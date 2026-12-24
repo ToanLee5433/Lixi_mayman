@@ -1,0 +1,85 @@
+/* The first two activities compose a Tết keepsake. */
+.fun-photo {--light:#f0f7ff;--dark:#d9eafe;--edge:#b7dbf8;--tint:#275a99}
+@media(min-width:1080px) {
+    .fun-grid {grid-template-columns:repeat(5,minmax(0,1fr));gap:15px}
+    .fun-card {padding:12px 14px 18px;min-height:227px;text-align:center;align-items:center}
+    .fun-card strong {font-size:clamp(1.02rem,1.38vw,1.19rem)}
+    .fun-card span {width:100%;font-size:.83rem;line-height:1.5;margin:7px 0 13px;text-wrap:balance}
+    .fun-card b {font-size:.85rem}
+    .fun-card img {position:static;order:-1;height:88px;width:auto;object-fit:contain;margin-bottom:4px}
+}
+@media(min-width:601px) and (max-width:1079px) {
+    .fun-grid {grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+    .fun-card {grid-column:span 3;min-height:150px;padding:18px}
+    .fun-card:nth-child(n+3) {grid-column:span 2;align-items:center;text-align:center;padding:12px 10px 16px}
+    .fun-card:nth-child(n+3) span {width:100%;margin:6px 0 12px;text-wrap:balance}
+    .fun-card:nth-child(n+3) img {position:static;order:-1;height:75px;width:auto;transform:none}
+}
+@media(max-width:600px) {
+    .fun-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+    .fun-card {grid-column:span 2}
+    .fun-photo,.fun-studio {grid-column:span 1;text-align:center;align-items:center;padding:8px 8px 15px}
+    .fun-photo img,.fun-studio img,.fun-photo:hover img,.fun-studio:hover img {position:static;order:-1;width:auto;height:76px;transform:none}
+    .fun-photo span,.fun-studio span {width:100%;font-size:.77rem;text-wrap:balance;margin:6px 0 10px;line-height:1.47}
+    .fun-photo strong,.fun-studio strong {font-size:clamp(.86rem,4vw,1.1rem)}
+    .fun-photo b,.fun-studio b {gap:4px;font-size:.78rem}
+}
+#photo-dialog {width:min(888px,calc(100% - 26px));max-height:94vh;max-height:94dvh}
+#photo-dialog .dialog-heading {margin-bottom:14px}
+.photo-layout {display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:25px}
+.photo-stage {position:relative;isolation:isolate;overflow:hidden;border-radius:17px;background:var(--soft);width:100%;margin:auto;box-shadow:0 10px 25px -16px #4d170e87}
+#photo-canvas {display:block;width:100%;height:auto}
+#photo-canvas:focus-visible {outline:3px solid var(--accent);outline-offset:-5px}
+#photo-canvas.movable {touch-action:none;cursor:grab}
+#photo-canvas.movable:active {cursor:grabbing}
+#photo-pick {display:flex;align-items:center;justify-content:center;gap:5px;flex-direction:column;position:absolute;inset:29% 17% 33%;border:2px dashed #b5341b9c;border-radius:18px;background:#fffcf0ed;color:#941b18;line-height:1.45}
+#photo-pick:hover {background:#fffaf0}
+#photo-pick span {font-size:.8rem;color:#813e2f}
+.photo-controls {display:grid;gap:11px;min-width:0}
+.photo-row,.photo-top,#photo-layers,.photo-row label,.photo-themes button {display:flex;align-items:center;gap:8px}
+.photo-top {justify-content:space-between}
+.photo-top:has(#photo-layers:empty) {display:none}
+.photo-row {justify-content:space-between}
+#photo-status,.photo-private {font-size:.83rem;line-height:1.55;color:var(--text-muted);text-wrap:pretty}
+#photo-status {color:#136552;font-weight:500}
+#photo-cancel {justify-self:start;min-height:42px}
+#photo-layers button:disabled {cursor:default;opacity:.7}
+#photo-adjust {display:grid;gap:7px}
+#photo-adjust button {font-weight:600;font-size:.83rem;color:var(--accent);min-height:36px}
+#photo-adjust label {font-size:.86rem;white-space:nowrap;min-height:40px}
+#photo-cut {width:17px;height:17px}
+#photo-size {flex:1;min-width:50px;width:30%;height:32px}
+#photo-scale {font-variant-numeric:tabular-nums;min-width:45px;text-align:right}
+#photo-layers {gap:4px}
+.photo-themes button,#photo-layers button {justify-content:center;flex:1;font-size:.83rem;font-weight:600;border-radius:12px;background:var(--surface);border:1px solid var(--line);min-height:41px;white-space:nowrap}
+#photo-layers button {padding:6px 10px;min-height:39px}
+.photo-themes button[aria-pressed=true],#photo-layers button[aria-pressed=true] {background:var(--soft);color:var(--accent);border-color:var(--accent)}
+.photo-themes i {width:14px;height:14px;display:inline-block;border-radius:50%;background:#d22c25}
+.photo-themes [data-frame=jade] i {background:#117767}
+.photo-themes [data-frame=peach] i {background:#fb93a6}
+#photo-dialog .input-field {padding:10px 12px;margin-top:4px}
+#photo-dialog textarea {line-height:1.45}
+.photo-actions button {flex:1}
+#photo-dialog .photo-private {font-size:.76rem;text-align:center;text-wrap:balance}
+#studio-dialog #studio-photo {font-size:.86rem;color:var(--accent);margin:7px auto 0;min-height:35px;display:block}
+@media(max-width:755px) {
+    #photo-dialog {width:min(480px,calc(100% - 20px));padding:16px}
+    .photo-layout {grid-template-columns:minmax(0,1fr);gap:15px}
+    .photo-stage {width:min(100%,300px,max(220px,35svh))}
+    #photo-dialog .dialog-heading h2 {font-size:1.27rem}
+    #photo-dialog .dialog-heading {margin-bottom:10px}
+    #photo-pick {font-size:.9rem;inset:30% 12% 32%}
+    #photo-pick span {font-size:.72rem}
+    .photo-controls {gap:9px}
+    .photo-themes button,#photo-layers button,#photo-add,#photo-adjust button,#photo-adjust label {font-size:.78rem;gap:5px}
+    #photo-dialog #photo-note,#photo-dialog #photo-signature {font-size:1rem}
+    #photo-adjust button,#photo-layers button,#photo-add,.photo-themes button {min-height:44px}
+    #photo-dialog .photo-actions .btn {padding-inline:8px;font-size:.9rem}
+    #photo-layers button {padding:3px 7px}
+}
+@media(max-width:370px) {
+    .photo-themes,.photo-row {gap:4px}
+    .photo-themes button,#photo-add,#photo-adjust button {font-size:.72rem}
+    #photo-add {padding-inline:6px}
+    .photo-themes i {width:10px;height:10px}
+}

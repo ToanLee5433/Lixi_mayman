@@ -1,0 +1,157 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /tetRooms/{code} {
+      function signed() {
+        return request.auth != null && request.auth.uid.matches('^[A-Za-z0-9_-]{1,128}$');
+      }
+      function room() {
+        return get(/databases/$(database)/documents/tetRooms/$(code)).data;
+      }
+      function entrant(uid) {
+        return get(/databases/$(database)/documents/tetRooms/$(code)/entrants/$(uid)).data;
+      }
+      function owner(r) { return r.ownerId == request.auth.uid; }
+      function provider() { return request.auth.token.firebase.sign_in_provider; }
+      function eligible(r) { return !r.googleOnly || provider() == 'google.com'; }
+      function open(r) {
+        return r.isOpen && r.remaining.size() > 0 && r.events.size() < 400
+          && (r.timerHours == 0 || request.time < r.createdAt + duration.value(r.timerHours, 'h'));
+      }
+      function label(s, max) { return s is string && s.size() > 0 && s.size() <= max; }
+      function validWeight(p) {
+        return p.size() == 3 && p.name.matches('^.{1,60}$')
+          && p.value is int && p.value >= -1 && p.value <= 1000000000
+          && p.w is int && p.w > 0 && p.w <= 10000 ? p.w : -1000000;
+      }
+      function validPrizes(p) {
+        let n = p.size();
+        return p is list && n >= 2 && n <= 12
+          && validWeight(p[0]) + validWeight(p[1])
+          + (n > 2 ? validWeight(p[2]) : 0)
+          + (n > 3 ? validWeight(p[3]) : 0)
+          + (n > 4 ? validWeight(p[4]) : 0)
+          + (n > 5 ? validWeight(p[5]) : 0)
+          + (n > 6 ? validWeight(p[6]) : 0)
+          + (n > 7 ? validWeight(p[7]) : 0)
+          + (n > 8 ? validWeight(p[8]) : 0)
+          + (n > 9 ? validWeight(p[9]) : 0)
+          + (n > 10 ? validWeight(p[10]) : 0)
+          + (n > 11 ? validWeight(p[11]) : 0) == 10000;
+      }
+      function weightBefore(r, end) {
+        return (end > 0 && 0 in r.remaining ? r.prizes[0].w : 0)
+          + (end > 1 && 1 in r.remaining ? r.prizes[1].w : 0)
+          + (end > 2 && 2 in r.remaining ? r.prizes[2].w : 0)
+          + (end > 3 && 3 in r.remaining ? r.prizes[3].w : 0)
+          + (end > 4 && 4 in r.remaining ? r.prizes[4].w : 0)
+          + (end > 5 && 5 in r.remaining ? r.prizes[5].w : 0)
+          + (end > 6 && 6 in r.remaining ? r.prizes[6].w : 0)
+          + (end > 7 && 7 in r.remaining ? r.prizes[7].w : 0)
+          + (end > 8 && 8 in r.remaining ? r.prizes[8].w : 0)
+          + (end > 9 && 9 in r.remaining ? r.prizes[9].w : 0)
+          + (end > 10 && 10 in r.remaining ? r.prizes[10].w : 0)
+          + (end > 11 && 11 in r.remaining ? r.prizes[11].w : 0);
+      }
+      function validRoom(r) {
+        return r.keys().hasOnly(['code','ownerId','name','mode','googleOnly','requireApproval',
+          'maxTurns','timerHours','greeting','removePrizeOnWin','isOpen','createdAt',
+          'prizes','remaining','events','pending','counts'])
+          && code.matches('^[1-9][0-9]{6}$') && r.code == code && owner(r)
+          && provider() in ['password','google.com']
+          && label(r.name,60) && r.mode in ['wheel','envelope','scratch']
+          && r.googleOnly is bool && r.requireApproval is bool && r.removePrizeOnWin is bool
+          && r.maxTurns is int && r.maxTurns >= 1 && r.maxTurns <= 10
+          && r.timerHours is int && r.timerHours in [0,1,6,24,72,168]
+          && r.greeting is string && r.greeting.size() <= 60
+          && r.isOpen == true && r.createdAt == request.time
+          && r.events == [] && r.counts == {} && r.pending == null
+          && validPrizes(r.prizes)
+          && r.remaining == [0,1,2,3,4,5,6,7,8,9,10,11][0:r.prizes.size()];
+      }
+      function account(r, uid) {
+        return r.counts.get(uid, {'ids':[], 'bonus':0, 'won':false});
+      }
+      // The player irrevocably consumes the next slot before its server time is known.
+      function reserve(r, next) {
+        let t = next.pending;
+        let uid = request.auth.uid;
+        let a = account(r,uid);
+        return t is map && next.diff(r).affectedKeys().hasOnly(['pending'])
+          && t.keys().hasOnly(['uid','id','at','playerName']) && t.uid == uid
+          && t.playerName == entrant(uid).name
+          && t.at == request.time && t.id is string && t.id.matches('^[0-9a-f]{32}$')
+          && !(t.id in a.ids) && a.ids.size() < r.maxTurns + a.bonus
+          && !owner(r) && open(r) && eligible(r) && entrant(uid).approved == true;
+      }
+      // Matches Fair.pick. The prior committed timestamp is never supplied at settlement.
+      function sample(t) {
+        let h = hashing.sha256(code + '|' + t.uid + '|' + t.id + '|'
+          + string(t.at.toMillis()) + '|' + string(t.at.nanos())).toHexString().lower();
+        let d = {'0':0,'1':1,'2':2,'3':3,'4':4,'5':5,'6':6,'7':7,'8':8,
+          '9':9,'a':10,'b':11,'c':12,'d':13,'e':14,'f':15};
+        return d[h[0:1]] * 268435456 + d[h[1:2]] * 16777216 + d[h[2:3]] * 1048576
+          + d[h[3:4]] * 65536 + d[h[4:5]] * 4096 + d[h[5:6]] * 256 + d[h[6:7]] * 16 + d[h[7:8]];
+      }
+      function correctIndex(r,i) {
+        let roll = sample(r.pending) % weightBefore(r,12);
+        let start = weightBefore(r,i);
+        return i is int && i in r.remaining && roll >= start && roll < start + r.prizes[i].w;
+      }
+      function settle(r,next) {
+        let t = r.pending;
+        let i = next.events[r.events.size()].index;
+        let a = account(r,t.uid);
+        let value = r.prizes[i].value;
+        let event = {'id':t.id, 'uid':t.uid, 'at':t.at, 'index':i, 'playerName':t.playerName};
+        return next.pending == null && next.diff(r).affectedKeys().hasOnly(['events','remaining','pending','counts'])
+          && next.events == r.events.concat([event])
+          && next.counts.diff(r.counts).affectedKeys().hasOnly([t.uid])
+          && next.counts[t.uid] == {'ids':a.ids.concat([t.id]),
+            'bonus':a.bonus + (value == -1 && a.bonus < 10 ? 1 : 0), 'won':a.won || value > 0}
+          && next.remaining == (r.removePrizeOnWin ? r.remaining.removeAll([i]) : r.remaining)
+          && (t.uid == request.auth.uid || owner(r) || entrant(request.auth.uid).approved)
+          && correctIndex(r,i);
+      }
+      function update(r,next) {
+        return (owner(r) && next.diff(r).affectedKeys().hasOnly(['isOpen']) && next.isOpen is bool)
+          || (r.pending == null ? reserve(r,next) : settle(r,next));
+      }
+      allow get: if signed() && (owner(resource.data) || entrant(request.auth.uid).approved == true);
+      allow create: if signed() && validRoom(request.resource.data);
+      allow update: if signed() && update(resource.data,request.resource.data);
+
+      match /entrants/{uid} {
+        function validEntry(r,p) {
+          return !owner(r) && open(r) && eligible(r) && p.keys().hasOnly(['uid','name','joinedAt','approved'])
+            && p.uid == uid && label(p.name,20) && p.joinedAt == request.time
+            && p.approved == !r.requireApproval;
+        }
+        allow get: if signed() && (request.auth.uid == uid || owner(room()));
+        allow list: if signed() && owner(room());
+        allow create: if signed() && request.auth.uid == uid && validEntry(room(),request.resource.data);
+        allow update: if signed() && owner(room()) && resource.data.approved == false
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['approved'])
+          && request.resource.data.approved == true;
+      }
+      match /payouts/{uid} {
+        function payout(p) {
+          return account(room(),uid).won == true && p.uid == uid && p.playerName == entrant(uid).name
+            && p.keys().hasOnly(['uid','playerName','bankName','bankAccount','bankHolder','qrImage','at'])
+            && p.at == request.time
+            && p.bankName is string && p.bankName.size() <= 80
+            && p.bankAccount is string && p.bankAccount.size() <= 40
+            && p.bankHolder is string && p.bankHolder.size() <= 80
+            && (p.qrImage == null
+              ? p.bankName.size() > 0 && p.bankAccount.size() > 0 && p.bankHolder.size() > 0
+              : p.qrImage is string && p.qrImage.size() <= 600000
+                && p.qrImage.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$'));
+        }
+        allow get: if signed() && (request.auth.uid == uid || owner(room()));
+        allow list: if signed() && owner(room());
+        allow create: if signed() && request.auth.uid == uid && payout(request.resource.data);
+        allow delete: if signed() && request.auth.uid == uid;
+      }
+    }
+  }
+}

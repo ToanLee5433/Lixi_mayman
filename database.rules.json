@@ -1,22 +1,216 @@
 {
-    "rules": {
-        "rooms": {
-            "$roomId": {
-                ".read": true,
-                ".write": "auth != null"
+  "rules": {
+    "rooms": {
+      "$roomId": {
+        ".read": "auth != null && (data.child('ownerId').val() == auth.uid || (!data.child('bankInfos').exists() && (data.child('requireApproval').val() != true || data.child('admissions').child(auth.uid).val() == true) && (data.child('players').child(auth.uid).exists() || data.child('members').child(auth.uid).exists())))",
+        ".write": "auth != null && data.exists() && data.child('ownerId').val() == auth.uid && !newData.exists() && !newData.parent().parent().child('bankInfos').child($roomId).exists()",
+        ".validate": "!newData.exists() || (newData.child('code').val() == $roomId && newData.child('ownerId').isString() && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 30 && newData.child('maxTurns').isNumber() && newData.child('maxTurns').val() >= 1 && newData.child('maxTurns').val() <= 10 && (newData.child('prizes').hasChildren() || (data.exists() && newData.child('removePrizeOnWin').val() == true && newData.child('initialPrizes').hasChildren())))",
+        "name": {
+          ".write": "auth != null && data.parent().child('ownerId').val() == auth.uid && !data.parent().child('players').exists()",
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 30"
+        },
+        "mode": {
+          ".write": "auth != null && data.parent().child('ownerId').val() == auth.uid && !data.parent().child('players').exists()",
+          ".validate": "newData.isString() && (newData.val() == 'wheel' || newData.val() == 'envelope' || newData.val() == 'scratch')"
+        },
+        "maxTurns": {
+          ".write": "auth != null && data.parent().child('ownerId').val() == auth.uid && !data.parent().child('players').exists()",
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 10"
+        },
+        "timerHours": {
+          ".write": "auth != null && data.parent().child('ownerId').val() == auth.uid && !data.parent().child('players').exists()",
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 720"
+        },
+        "greeting": {
+          ".write": "auth != null && data.parent().child('ownerId').val() == auth.uid && !data.parent().child('players').exists()",
+          ".validate": "newData.isString() && newData.val().length <= 160"
+        },
+        "createdAtMs": {
+          ".write": "auth != null && data.parent().child('ownerId').val() == auth.uid",
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "removePrizeOnWin": {
+          ".write": "auth != null && data.parent().child('ownerId').val() == auth.uid && !data.parent().child('players').exists()",
+          ".validate": "newData.isBoolean()"
+        },
+        "prizes": {
+          ".write": "auth != null && data.parent().child('ownerId').val() == auth.uid && (!data.parent().child('players').exists() || data.parent().child('removePrizeOnWin').val() == true)",
+          ".validate": "newData.hasChildren()",
+          "$index": {
+            ".validate": "newData.hasChildren(['name', 'weight', 'value']) && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 60 && newData.child('weight').isNumber() && newData.child('weight').val() > 0 && newData.child('weight').val() <= 100 && newData.child('value').isNumber() && newData.child('value').val() >= -1 && newData.child('value').val() <= 1000000000"
+          }
+        },
+        "isOpen": {
+          ".write": "auth != null && data.parent().child('ownerId').val() == auth.uid && (newData.val() == false || data.parent().child('timerHours').val() == 0 || now <= data.parent().child('createdAtMs').val() + data.parent().child('timerHours').val() * 3600000)",
+          ".validate": "newData.isBoolean()"
+        },
+        "players": {
+          ".write": "auth != null && data.parent().child('ownerId').val() == auth.uid",
+          "$uid": {
+            ".write": "auth != null && (data.parent().parent().child('ownerId').val() == auth.uid || (auth.uid == $uid && (root.child('rooms').child($roomId).child('googleOnly').val() != true || auth.token.firebase.sign_in_provider == 'google.com') && !data.exists() && !data.parent().parent().child('bankInfos').exists() && data.parent().parent().child('isOpen').val() == true && (data.parent().parent().child('timerHours').val() == 0 || now <= data.parent().parent().child('createdAtMs').val() + data.parent().parent().child('timerHours').val() * 3600000)))",
+            ".validate": "newData.hasChildren(['uid', 'name', 'joinedAt']) && newData.child('uid').val() == $uid && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 20 && newData.child('joinedAt').isString() && newData.child('joinedAt').val().length <= 40 && newData.child('name').val().matches(/.*[^ ].*/)",
+            ".read": "auth != null && auth.uid == $uid && data.exists() && !data.parent().parent().child('bankInfos').exists()",
+            "uid": {
+              ".validate": "true"
+            },
+            "name": {
+              ".validate": "true"
+            },
+            "joinedAt": {
+              ".validate": "true"
+            },
+            "$other": {
+              ".validate": "false"
             }
+          }
+        },
+        "members": {
+          ".write": "auth != null && data.parent().child('ownerId').val() == auth.uid",
+          "$uid": {
+            ".write": "auth != null && (root.child('rooms').child($roomId).child('ownerId').val() == auth.uid || (auth.uid == $uid && !data.exists() && root.child('rooms').child($roomId).child('players').child($uid).exists() && (root.child('rooms').child($roomId).child('requireApproval').val() != true || root.child('rooms').child($roomId).child('admissions').child($uid).val() == true) && !newData.child('pendingDraw').exists() && newData.child('lastDrawAt').val() == 0 && newData.child('turnsUsed').val() == 0 && newData.child('extraTurns').val() == 0 && newData.child('name').val() == root.child('rooms').child($roomId).child('players').child($uid).child('name').val()))",
+            ".validate": "newData.hasChildren(['uid', 'name', 'extraTurns', 'turnsUsed', 'lastDrawAt']) && newData.child('uid').val() == $uid && newData.child('name').isString() && newData.child('extraTurns').isNumber() && newData.child('turnsUsed').isNumber() && newData.child('lastDrawAt').isNumber() && newData.child('name').val().length <= 20",
+            "pendingDraw": {
+              ".write": "auth != null && (root.child('rooms').child($roomId).child('ownerId').val() == auth.uid || (auth.uid == $uid && (root.child('rooms').child($roomId).child('requireApproval').val() != true || root.child('rooms').child($roomId).child('admissions').child($uid).val() == true) && root.child('rooms').child($roomId).child('players').child($uid).exists() && root.child('rooms').child($roomId).child('prizes').exists() && !root.child('rooms').child($roomId).child('drawResults').child($uid).child(newData.child('requestId').val()).exists() && !data.exists() && newData.exists() && root.child('rooms').child($roomId).child('isOpen').val() == true && (root.child('rooms').child($roomId).child('timerHours').val() == 0 || now <= root.child('rooms').child($roomId).child('createdAtMs').val() + root.child('rooms').child($roomId).child('timerHours').val() * 3600000) && root.child('rooms').child($roomId).child('members').child($uid).child('turnsUsed').val() < root.child('rooms').child($roomId).child('maxTurns').val() + root.child('rooms').child($roomId).child('members').child($uid).child('extraTurns').val() && now > root.child('rooms').child($roomId).child('members').child($uid).child('lastDrawAt').val() + 1000))",
+              ".validate": "newData.hasChildren(['requestId', 'nonce', 'requestedAt']) && newData.child('requestId').isString() && newData.child('requestId').val().matches(/^[A-Za-z0-9_-]{1,80}$/) && newData.child('nonce').isString() && newData.child('nonce').val().matches(/^[A-Fa-f0-9]{32}$/) && newData.child('requestedAt').isNumber() && newData.child('requestedAt').val() >= now - 60000 && newData.child('requestedAt').val() <= now + 5000",
+              "requestId": {
+                ".validate": "true"
+              },
+              "nonce": {
+                ".validate": "true"
+              },
+              "requestedAt": {
+                ".validate": "true"
+              },
+              "$other": {
+                ".validate": "false"
+              }
+            },
+            "uid": {
+              ".validate": "true"
+            },
+            "name": {
+              ".validate": "true"
+            },
+            "extraTurns": {
+              ".validate": "true"
+            },
+            "turnsUsed": {
+              ".validate": "true"
+            },
+            "lastDrawAt": {
+              ".validate": "true"
+            },
+            "$other": {
+              ".validate": "false"
+            }
+          }
+        },
+        "history": {
+          ".write": "auth != null && data.parent().child('ownerId').val() == auth.uid",
+          "$eventId": {
+            ".write": "auth != null && data.parent().parent().child('ownerId').val() == auth.uid && !data.exists()",
+            ".validate": "newData.hasChildren(['requestId', 'uid', 'playerName', 'prizeName', 'value', 'prizeValue', 'prizeIndex', 'time']) && newData.child('requestId').isString() && newData.child('uid').isString() && newData.child('playerName').isString() && newData.child('prizeName').isString() && newData.child('value').isNumber() && newData.child('prizeValue').isNumber() && newData.child('prizeIndex').isNumber() && newData.child('time').isString()"
+          }
+        },
+        "drawResults": {
+          ".write": "auth != null && data.parent().child('ownerId').val() == auth.uid",
+          "$uid": {
+            "$requestId": {
+              ".write": "auth != null && data.parent().parent().parent().child('ownerId').val() == auth.uid && !data.exists()",
+              ".validate": "newData.hasChildren(['ok']) && newData.child('ok').isBoolean()"
+            }
+          }
+        },
+        "drawClaims": {
+          ".write": "auth != null && data.parent().child('ownerId').val() == auth.uid"
+        },
+        "drawLock": {
+          ".write": "auth != null && data.parent().child('ownerId').val() == auth.uid && (!newData.exists() || !data.exists() || now > data.child('startedAt').val() + 60000)",
+          ".validate": "!newData.exists() || (newData.hasChildren(['ownerUid', 'playerUid', 'requestId', 'startedAt', 'token']) && newData.child('ownerUid').val() == data.parent().child('ownerId').val() && newData.child('playerUid').isString() && newData.child('requestId').isString() && newData.child('startedAt').isNumber() && newData.child('token').isString() && newData.child('token').val().matches(/^[A-Fa-f0-9]{32}$/)) && newData.child('startedAt').val() <= now + 5000 && newData.child('startedAt').val() >= now - 60000"
+        },
+        "winnerClaims": {
+          ".write": "auth != null && data.parent().child('ownerId').val() == auth.uid"
         },
         "bankInfos": {
-            "$roomId": {
-                ".read": true,
-                ".write": true
-            }
+          ".write": "auth != null && data.parent().child('ownerId').val() == auth.uid"
         },
-        "users": {
-            "$uid": {
-                ".read": "auth != null && auth.uid == $uid",
-                ".write": "auth != null && auth.uid == $uid"
-            }
+        "initialPrizes": {
+          ".write": "auth != null && data.parent().child('ownerId').val() == auth.uid && !data.parent().child('players').exists()",
+          ".validate": "newData.hasChildren()",
+          "$index": {
+            ".validate": "newData.hasChildren(['name', 'weight', 'value']) && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 60 && newData.child('weight').isNumber() && newData.child('weight').val() > 0 && newData.child('weight').val() <= 100 && newData.child('value').isNumber() && newData.child('value').val() >= -1 && newData.child('value').val() <= 1000000000"
+          }
+        },
+        "createdAt": {
+          ".write": "auth != null && root.child('rooms').child($roomId).child('ownerId').val() == auth.uid",
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "pendingDraws": {
+          ".write": "auth != null && root.child('rooms').child($roomId).child('ownerId').val() == auth.uid && !newData.exists()"
+        },
+        "requireApproval": {
+          ".write": "auth != null && data.parent().child('ownerId').val() == auth.uid && !data.parent().child('players').exists()",
+          ".validate": "newData.isBoolean()"
+        },
+        "googleOnly": {
+          ".write": "auth != null && data.parent().child('ownerId').val() == auth.uid && !data.parent().child('players').exists()",
+          ".validate": "newData.isBoolean()"
+        },
+        "admissions": {
+          ".write": "auth != null && root.child('rooms').child($roomId).child('ownerId').val() == auth.uid",
+          "$uid": {
+            ".read": "auth != null && auth.uid == $uid && root.child('rooms').child($roomId).child('players').child($uid).exists()",
+            ".validate": "newData.isBoolean() && root.child('rooms').child($roomId).child('players').child($uid).exists()"
+          }
+        },
+        "lastCommit": {
+          ".write": "auth != null && root.child('rooms').child($roomId).child('ownerId').val() == auth.uid && (!newData.exists() || (newData.val() == data.parent().child('drawLock').child('token').val() && now <= data.parent().child('drawLock').child('startedAt').val() + 60000 && data.parent().child('members').child(data.parent().child('drawLock').child('playerUid').val()).child('pendingDraw').child('requestId').val() == data.parent().child('drawLock').child('requestId').val()))"
         }
+      }
+    },
+    "bankInfos": {
+      "$roomId": {
+        ".read": "auth != null && auth.uid == root.child('rooms').child($roomId).child('ownerId').val()",
+        ".write": "auth != null && auth.uid == root.child('rooms').child($roomId).child('ownerId').val()",
+        "$uid": {
+          ".read": "auth != null && (root.child('rooms').child($roomId).child('ownerId').val() == auth.uid || (auth.uid == $uid && root.child('rooms').child($roomId).child('players').child($uid).exists() && (!data.exists() || data.child('uid').val() == auth.uid)))",
+          ".write": "auth != null && ((auth.uid == $uid && data.child('uid').val() == auth.uid && !newData.exists()) || auth.uid == root.child('rooms').child($roomId).child('ownerId').val() || (auth.uid == $uid && (root.child('rooms').child($roomId).child('requireApproval').val() != true || root.child('rooms').child($roomId).child('admissions').child($uid).val() == true) && root.child('rooms').child($roomId).child('members').child($uid).exists() && root.child('rooms').child($roomId).child('winnerClaims').child($uid).val() == true))",
+          ".validate": "newData.hasChildren(['uid', 'playerName', 'bankName', 'bankAccount', 'bankHolder', 'time']) && newData.child('uid').val() == $uid && newData.child('playerName').isString() && newData.child('playerName').val().length <= 20 && newData.child('bankName').isString() && newData.child('bankName').val().length <= 80 && newData.child('bankAccount').isString() && newData.child('bankAccount').val().length <= 40 && newData.child('bankHolder').isString() && newData.child('bankHolder').val().length <= 80 && newData.child('time').isString() && (!newData.child('qrImage').exists() || (newData.child('qrImage').isString() && newData.child('qrImage').val().length <= 600000 && newData.child('qrImage').val().matches(/^data:image\\/(jpeg|png|webp);base64,[A-Za-z0-9+\\/=]+$/))) && newData.child('time').val().length <= 40 && (root.child('rooms').child($roomId).child('ownerId').val() == auth.uid || (newData.child('playerName').val() == root.child('rooms').child($roomId).child('players').child($uid).child('name').val() && (newData.child('qrImage').exists() || (newData.child('bankName').val().length > 0 && newData.child('bankAccount').val().length > 0 && newData.child('bankHolder').val().length > 0))))",
+          "uid": {
+            ".validate": "true"
+          },
+          "playerName": {
+            ".validate": "true"
+          },
+          "bankName": {
+            ".validate": "true"
+          },
+          "bankAccount": {
+            ".validate": "true"
+          },
+          "bankHolder": {
+            ".validate": "true"
+          },
+          "time": {
+            ".validate": "true"
+          },
+          "qrImage": {
+            ".validate": "true"
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        }
+      }
+    },
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        "history": {
+          ".read": "auth != null && auth.uid == $uid",
+          ".write": "auth != null && auth.uid == $uid"
+        }
+      }
     }
+  }
 }

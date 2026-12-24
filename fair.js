@@ -1,0 +1,257 @@
+// Seven-digit rooms use only Firestore for authoritative play. Never fall back
+// to the owner-operated RTDB protocol when a protected draw fails.
+const Fair = {
+    matches(code) { return /^[1-9]\d{6}$/.test(code); },
+    room(code) {
+        if (!window.fairDb) throw new Error('Chưa kết nối được Firestore. Hãy tải lại trang.');
+        return window.fairDb.collection('tetRooms').doc(code);
+    },
+    entry(code, uid) { return this.room(code).collection('entrants').doc(uid); },
+    payout(code, uid) { return this.room(code).collection('payouts').doc(uid); },
+    now() { return firebase.firestore.FieldValue.serverTimestamp(); },
+    async create(room) {
+        await window.loadFairDb();
+        const ownerId = auth.currentUser?.uid;
+        if (!ownerId || auth.currentUser.isAnonymous) throw new Error('Hãy đăng nhập để tạo phòng.');
+        const prizes = room.prizes.map(({ name, value, weight }) => ({ name, value, w: Math.round(weight * 100) }));
+        if (prizes.length > 12) throw new Error('Mỗi phòng có tối đa 12 giải.');
+        if (prizes.reduce((sum, p) => sum + p.w, 0) !== 10000) {
+            throw new Error('Tổng tỉ lệ cần đúng 100%. Bạn có thể chọn Chia đều.');
+        }
+        const data = {
+            ...room, ownerId, prizes, remaining: prizes.map((_, i) => i), events: [],
+            counts: {}, pending: null, isOpen: true, createdAt: this.now()
+        };
+        for (let attempt = 0; attempt < 3; attempt++) {
+            const code = String(1000000 + crypto.getRandomValues(new Uint32Array(1))[0] % 9000000);
+            try { await this.room(code).set({ ...data, code }); }
+            catch (e) {
+                if (e.code !== 'permission-denied') throw e;
+                continue;
+            }
+            return this.view((await this.room(code).get({ source: 'server' })).data());
+        }
+        throw new Error('Chưa tạo được phòng. Kiểm tra tài khoản và danh sách giải.');
+    },
+    // Money and bonus labels come from the verified numeric field. A host cannot
+    // pass off a free-text greeting as an actual cash prize in the published UI.
+    prize(p) {
+        const name = p.value > 0 ? App.formatMoney(p.value) : p.value < 0 ? 'Thêm 1 lượt' : p.name;
+        return { name, weight: p.w / 100, value: p.value };
+    },
+    view(data, players = []) {
+        const initialPrizes = data.prizes.map(p => this.prize(p));
+        const members = {}, admissions = {}, winnerClaims = {}, bonuses = {};
+        for (const p of players) admissions[p.uid] = p.approved;
+        for (const [uid, a] of Object.entries(data.counts)) {
+            members[uid] = { turnsUsed: a.ids.length, extraTurns: a.bonus };
+            if (a.won) winnerClaims[uid] = true;
+        }
+        if (data.pending) {
+            const { uid, id } = data.pending;
+            (members[uid] ||= {}).pendingDraw = { requestId: id };
+        }
+        const history = data.events.map((event, i) => {
+            const { uid, id, index, playerName, at } = event;
+            const prize = initialPrizes[index];
+            const extraTurnGranted = prize.value === -1 && (bonuses[uid] || 0) < 10;
+            if (extraTurnGranted) bonuses[uid] = (bonuses[uid] || 0) + 1;
+            return {
+                uid, requestId: id, playerName, prizeName: prize.name, prizeIndex: index, seq: i + 1,
+                value: Math.max(0, prize.value), prizeValue: prize.value, extraTurnGranted,
+                time: at.toDate().toISOString()
+            };
+        });
+        return {
+            ...data, fair: true, initialPrizes, prizes: data.remaining.map(i => initialPrizes[i]),
+            members, admissions, winnerClaims, players, history, createdAtMs: data.createdAt.toMillis()
+        };
+    },
+    async finishPending(ref, ticket) {
+        // Finish an interrupted draw even if the room expired after reservation.
+        try {
+            return await fairDb.runTransaction(async tx => {
+                const current = (await tx.get(ref)).data();
+                if (current.pending?.id !== ticket.id || current.pending.uid !== ticket.uid) return current;
+                const changes = await this.settle(current);
+                tx.update(ref, changes);
+                return { ...current, ...changes };
+            });
+        } catch {
+            return (await ref.get({ source: 'server' })).data();
+        }
+    },
+    async get(code) {
+        try {
+            await window.loadFairDb();
+            const uid = auth.currentUser.uid;
+            const ref = this.room(code);
+            let data = (await ref.get({ source: 'server' })).data();
+            if (!data) return null;
+            if (data.pending) data = await this.finishPending(ref, data.pending);
+            if (data.ownerId === uid) {
+                const all = await ref.collection('entrants').orderBy('joinedAt').get({ source: 'server' });
+                return this.view(data, all.docs.map(d => d.data()));
+            }
+            return this.view(data, [(await this.entry(code, uid).get({ source: 'server' })).data()]);
+        } catch { return null; }
+    },
+    async join(code, name) {
+        await window.loadFairDb();
+        const uid = auth.currentUser.uid;
+        const ref = this.entry(code, uid);
+        let p = (await ref.get({ source: 'server' })).data();
+        if (!p) {
+            // The room is private before admission. Try the automatic entry first,
+            // then the pending-only one. Each is checked against the frozen policy.
+            for (const approved of [true, false]) {
+                try {
+                    await ref.set({ uid, name, joinedAt: this.now(), approved });
+                    p = { uid, name, approved };
+                    break;
+                } catch (e) {
+                    if (e.code !== 'permission-denied') throw e;
+                }
+            }
+        }
+        if (!p) {
+            const room = await this.room(code).get({ source: 'server' }).catch(() => null);
+            if (room?.data()?.ownerId === uid) throw new Error('Chủ phòng không thể nhận giải trong phòng của mình.');
+            throw new Error('Kiểm tra mã, thời hạn, số giải còn lại hoặc đăng nhập Google nếu phòng yêu cầu.');
+        }
+        if (p.name !== name) throw new Error('Bạn đã tham gia với tên “' + p.name + '”.');
+        if (!p.approved) {
+            if (!document.querySelector('#screen-player-join.active')) throw new DOMException('Đã rời phòng', 'AbortError');
+            document.getElementById('join-help').textContent = 'Chờ duyệt. Báo chủ phòng mã người chơi #' + uid.slice(-6) + '.';
+            document.getElementById('btn-join-room').textContent = 'Đang chờ chủ phòng…';
+            await new Promise((resolve, reject) => {
+                const finish = error => {
+                    stop();
+                    App._cancelWaiting = null;
+                    error ? reject(error) : resolve();
+                };
+                const stop = ref.onSnapshot(s => {
+                    if (!s.metadata.hasPendingWrites && s.data()?.approved) finish();
+                }, finish);
+                App._cancelWaiting = () => finish(new DOMException('Đã rời phòng', 'AbortError'));
+            });
+        }
+        const r = await this.get(code);
+        if (!r || auth.currentUser?.uid !== uid) throw new Error('Không đọc được phòng. Thử lại sau.');
+        if (r.pending?.uid !== uid && (!r.isOpen || App.isRoomExpired(r)) && !r.members[uid]) {
+            throw new Error('Phòng đã khóa hoặc hết thời hạn.');
+        }
+        return r;
+    },
+    async pick(code, ticket, prizes, remaining) {
+        const msg = [code, ticket.uid, ticket.id, ticket.at.seconds * 1000 + Math.floor(ticket.at.nanoseconds / 1e6), ticket.at.nanoseconds].join('|');
+        const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(msg));
+        const total = remaining.reduce((sum, i) => sum + prizes[i].w, 0);
+        const roll = new DataView(digest).getUint32(0) % total;
+        let start = 0;
+        for (const index of remaining) {
+            const end = start + prizes[index].w;
+            if (roll < end) return { index, roll, start, end, total };
+            start = end;
+        }
+        throw new Error('Không còn giải.');
+    },
+    async settle(data) {
+        const t = data.pending;
+        const { index } = await this.pick(data.code, t, data.prizes, data.remaining);
+        const event = { ...t, index };
+        const a = data.counts[t.uid] || { ids: [], bonus: 0, won: false };
+        const value = data.prizes[index].value;
+        return {
+            events: [...data.events, event], pending: null,
+            remaining: data.removePrizeOnWin ? data.remaining.filter(i => i !== index) : data.remaining,
+            counts: { ...data.counts, [t.uid]: {
+                ids: [...a.ids, t.id], bonus: Math.min(10, a.bonus + Number(value === -1)), won: a.won || value > 0
+            } }
+        };
+    },
+    result(data, pos, players) {
+        const room = this.view(data, players);
+        const event = room.history[pos];
+        const used = new Set(data.removePrizeOnWin ? data.events.slice(0, pos).map(e => e.index) : []);
+        const prize = { ...room.initialPrizes[event.prizeIndex], extraTurnGranted: event.extraTurnGranted };
+        const displayPrizes = room.initialPrizes.filter((_, i) => !used.has(i));
+        return { room, displayPrizes, prize, prizeIndex: displayPrizes.indexOf(room.initialPrizes[event.prizeIndex]) };
+    },
+    async draw(code, id) {
+        const ref = this.room(code), uid = auth.currentUser.uid;
+        const { players, history } = App.currentRoom;
+        const name = App.currentPlayer;
+        const seen = history.filter(event => event.uid === uid).length;
+        const revision = data => [data.events.length, data.pending?.uid, data.pending?.id].join('/');
+        // A disconnected player leaves an irrevocable reservation. Any admitted
+        // player can finish exactly that result before taking the next slot.
+        for (let step = 0; step < 16; step++) {
+            let before;
+            const result = await fairDb.runTransaction(async tx => {
+                const data = (await tx.get(ref)).data();
+                before = revision(data);
+                const existing = data.events.findIndex(e => e.uid === uid && e.id === id);
+                if (existing >= 0) return this.result(data, existing, players);
+                if ((data.counts[uid]?.ids.length || 0) > seen) {
+                    return this.result(data, data.events.findLastIndex(e => e.uid === uid), players);
+                }
+                if (data.pending) {
+                    const changes = await this.settle(data);
+                    tx.update(ref, changes);
+                    if (data.pending.uid === uid) {
+                        return this.result({ ...data, ...changes }, data.events.length, players);
+                    }
+                    return null;
+                }
+                if (!data.isOpen || !data.remaining.length || data.events.length >= 400) {
+                    throw new Error('Phòng đã khóa, hết giải hoặc đạt giới hạn 400 lượt.');
+                }
+
+                tx.update(ref, { pending: { id, uid, playerName: name, at: this.now() } });
+                return null;
+            }).catch(async error => {
+                // A competing transaction can move the slot before rule evaluation.
+                // Only retry the same ticket if the committed revision really changed.
+                if (!before || !['aborted', 'permission-denied'].includes(error.code)) throw error;
+                const fresh = (await ref.get({ source: 'server' })).data();
+                if (revision(fresh) === before) throw error;
+                const pos = fresh.events.findIndex(e => e.uid === uid && e.id === id);
+                if (pos >= 0) return this.result(fresh, pos, players);
+                await new Promise(resolve => setTimeout(resolve, 40 + Math.random() * 150));
+                return null;
+            });
+            if (result) return result;
+        }
+        throw new Error('Nhiều người đang chơi. Hãy bấm lại để xem kết quả lượt này.');
+    },
+    watchers: new Map(),
+    watch(code, cb) {
+        this.stop(code);
+        const ref = this.room(code);
+        let data, players, recovery;
+        const refresh = () => { if (data && players) cb(this.view(data, players)); };
+        const fail = () => App.showToast('Đã ngắt kết nối với phòng. Thử mở lại trang.', 'error');
+        const docs = ref.onSnapshot(s => {
+            if (s.metadata.hasPendingWrites || !s.exists) return;
+            data = s.data(); refresh();
+            clearTimeout(recovery);
+            if (data.pending) {
+                const ticket = data.pending;
+                recovery = setTimeout(() => this.finishPending(ref, ticket).catch(fail), 6000);
+            }
+        }, fail);
+        const list = ref.collection('entrants').orderBy('joinedAt').onSnapshot(s => {
+            if (s.metadata.hasPendingWrites) return;
+            players = s.docs.map(d => d.data()); refresh();
+        }, fail);
+        this.watchers.set(code, () => { clearTimeout(recovery); docs(); list(); });
+    },
+    stop(code) { this.watchers.get(code)?.(); this.watchers.delete(code); },
+    watchPayouts(code, cb) {
+        this.stopPayouts?.();
+        this.stopPayouts = this.room(code).collection('payouts').onSnapshot(s => {
+            cb(s.docs.map(d => ({ ...d.data(), time: d.data().at?.toDate().toISOString() })));
+        }, () => App.showToast('Chưa tải được danh sách nhận thưởng.', 'error'));
+    }
+};

@@ -1,5 +1,21 @@
 {
+  "private": true,
+  "scripts": {
+    "test": "node tests/local-tools.cjs && node tests/gemini-draft.cjs && node tests/studio-collection.cjs && node tools/prepare-hosting.cjs",
+    "draft:tet": "node tools/gemini-free.cjs",
+    "review:tet": "node tools/tet-collection.cjs",
+    "test:hosting": "node tests/verify-hosting.cjs && node tests/ai-browser.cjs --released",
+    "test:browser": "node tests/ai-browser.cjs",
+    "test:rooms": "node tests/security-emulator.cjs && node tests/fair-emulator.cjs && node tests/burst-emulator.cjs"
+  },
   "dependencies": {
-    "firebase": "^12.9.0"
+    "@firebase/app": "0.15.0",
+    "@firebase/auth": "1.12.0",
+    "@firebase/database": "1.1.5",
+    "@mediapipe/tasks-vision": "1.5.0"
+  },
+  "devDependencies": {
+    "@firebase/firestore": "4.21.0",
+    "playwright": "1.61.1"
   }
 }

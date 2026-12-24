@@ -8,25 +8,316 @@ const Storage = {
     ensureArray(val) { if (Array.isArray(val)) return val; if (val && typeof val === 'object') return Object.values(val); return []; },
     roomRef(code) { return db.ref('rooms/' + code); },
     userRef(uid) { return db.ref('users/' + uid); },
-    async getRoom(code) {
+    async serverNow() {
         try {
-            const s = await this.roomRef(code).once('value');
-            const d = s.val();
-            if (!d) return null;
-            d.players = d.players || []; d.history = d.history || [];
-            return d;
+            const offset = Number((await db.ref('.info/serverTimeOffset').once('value')).val()) || 0;
+            return Date.now() + offset;
+        } catch (_) { return Date.now(); }
+    },
+    normalizeRoom(room) {
+        if (!room) return null;
+        room.players = this.ensureArray(room.players);
+        room.history = this.ensureArray(room.history);
+        room.prizes = this.ensureArray(room.prizes);
+        return room;
+    },
+    randomId() {
+        const bytes = new Uint8Array(16);
+        crypto.getRandomValues(bytes);
+        return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+    },
+    async getRoom(code) {
+        if (Fair.matches(code)) return Fair.get(code);
+        if (!/^\d{6}$/.test(code)) return null;
+        try {
+            const ref = this.roomRef(code);
+            let room = (await ref.once('value')).val();
+            if (!room) return null;
+            const uid = window.auth.currentUser?.uid;
+            if (room.ownerId === uid && (room.bankInfos || !Number.isFinite(Number(room.createdAtMs)) || Array.isArray(room.players) || Array.isArray(room.history))) {
+                await this.migrateLegacyRoom(code, room);
+                room = (await ref.once('value')).val();
+            }
+            return this.normalizeRoom(room);
         } catch (e) {
-            console.error('getRoom error:', e.code, e.message);
+            if (!/PERMISSION_DENIED|permission.?denied/i.test(String(e.code || e.message))) console.error('getRoom error:', e.code, e.message);
             return null;
         }
     },
-    async saveRoom(code, room) {
-        try { await this.roomRef(code).set(room); return true; }
-        catch (e) { console.error('saveRoom error:', e.code, e.message); return false; }
+    async migrateLegacyRoom(code, room) {
+        const uid = window.auth.currentUser?.uid;
+        if (!room || room.ownerId !== uid) return;
+        const players = this.ensureArray(room.players);
+        const updates = {};
+        if (!Number.isFinite(Number(room.createdAtMs))) {
+            const parsed = Date.parse(room.createdAt || '');
+            updates.createdAtMs = Number.isFinite(parsed) ? parsed : Date.now();
+        }
+        if (Array.isArray(room.players)) {
+            const mappedPlayers = {};
+            players.forEach((player, index) => {
+                const playerUid = String(player.uid || 'legacy-player-' + index);
+                mappedPlayers[playerUid] = {
+                    uid: playerUid,
+                    name: String(player.name || 'Người chơi').slice(0, 20),
+                    joinedAt: String(player.joinedAt || room.createdAt || new Date().toISOString())
+                };
+            });
+            updates.players = mappedPlayers;
+        }
+        if (Array.isArray(room.history)) {
+            const oldPrizes = this.ensureArray(room.initialPrizes || room.prizes);
+            const mappedHistory = {};
+            this.ensureArray(room.history).forEach((entry, index) => {
+                const player = players.find(item => item.uid && item.name === entry.playerName);
+                const eventUid = String(entry.uid || player?.uid || 'legacy-player-' + index);
+                const mappedIndex = oldPrizes.findIndex(prize => prize.name === entry.prizeName);
+                const eventKey = 'legacy-' + String(index).padStart(5, '0');
+                const value = Number(entry.value) || 0;
+                mappedHistory[eventKey] = {
+                    ...entry,
+                    requestId: String(entry.requestId || eventKey),
+                    uid: eventUid,
+                    playerName: String(entry.playerName || player?.name || 'Người chơi').slice(0, 20),
+                    prizeName: String(entry.prizeName || 'Giải thưởng').slice(0, 60),
+                    value,
+                    prizeValue: Number(entry.prizeValue ?? entry.value) || 0,
+                    prizeIndex: Number.isInteger(entry.prizeIndex) ? entry.prizeIndex : Math.max(0, mappedIndex),
+                    time: String(entry.time || room.createdAt || new Date().toISOString())
+                };
+            });
+            updates.history = mappedHistory;
+        }
+        if (room.bankInfos) {
+            const oldInfos = this.ensureArray(room.bankInfos);
+            const destination = this.bankInfoRef(code);
+            for (let index = 0; index < oldInfos.length; index++) {
+                const old = oldInfos[index] || {};
+                // Public legacy entries have no trusted account binding.
+                const key = 'legacy-' + index;
+                const qr = typeof old.qrImage === 'string' && old.qrImage.length <= 600000 && /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(old.qrImage) ? old.qrImage : null;
+                const safe = {
+                    uid: key,
+                    playerName: String(old.playerName || 'Người chơi').slice(0, 20),
+                    bankName: String(old.bankName || '').slice(0, 80),
+                    bankAccount: String(old.bankAccount || '').slice(0, 40),
+                    bankHolder: String(old.bankHolder || '').slice(0, 80),
+                    qrImage: qr,
+                    time: String(old.time || new Date().toISOString()).slice(0, 40)
+                };
+                await destination.child(key).transaction(current => current === null ? safe : undefined);
+            }
+            updates.bankInfos = null;
+        }
+        if (Object.keys(updates).length) await this.roomRef(code).update(updates);
     },
-    async deleteRoom(code) { try { await this.roomRef(code).remove(); } catch (e) { console.error(e); } },
-    onRoomChange(code, cb) { this.roomRef(code).on('value', s => { const d = s.val(); if (d) { d.players = d.players || []; d.history = d.history || []; cb(d); } }); },
-    offRoomChange(code) { this.roomRef(code).off('value'); },
+    async createRoom(room) { return Fair.create(room); },
+    async joinRoom(code, name) {
+        if (Fair.matches(code)) return Fair.join(code, name);
+        const uid = window.auth.currentUser?.uid;
+        if (!uid) throw new Error('Bạn cần đăng nhập để tham gia phòng.');
+        const ref = this.roomRef(code);
+        const playerRef = ref.child('players/' + uid);
+        try {
+            await playerRef.set({ uid, name, joinedAt: new Date().toISOString() });
+        } catch (error) {
+            const existing = (await playerRef.once('value').catch(() => null))?.val();
+            if (!existing) throw new Error('Kiểm tra mã và trạng thái phòng. Nếu phòng chỉ nhận Google, hãy đăng nhập Google.');
+            if (existing.name !== name) throw new Error('Bạn đã vào phòng với tên “' + existing.name + '”.');
+        }
+        let room = await this.getRoom(code);
+        if (!room) {
+            await App.waitForApproval(ref.child('admissions/' + uid), uid);
+            room = await this.getRoom(code);
+        }
+        if (!room || auth.currentUser?.uid !== uid) throw new Error('Không đọc được phòng. Hãy thử lại.');
+        if ((!room.isOpen || App.isRoomExpired(room)) && !room.history.some(event => event.uid === uid)) {
+            throw new Error('Phòng đã khoá hoặc hết hạn.');
+        }
+        const memberRef = ref.child('members/' + uid);
+        if (!room.members?.[uid]) await memberRef.set({ uid, name, extraTurns: 0, turnsUsed: 0, lastDrawAt: 0 });
+        return room;
+    },
+    async drawPrize(code, requestId) {
+        if (Fair.matches(code)) return Fair.draw(code, requestId);
+        const uid = window.auth.currentUser?.uid;
+        if (!uid) throw new Error('Bạn cần đăng nhập lại để chơi.');
+        const ref = this.roomRef(code);
+        const resultRef = ref.child('drawResults/' + uid + '/' + requestId);
+        const existingResult = (await resultRef.once('value')).val();
+        if (existingResult) {
+            if (!existingResult.ok) throw new Error(existingResult.message || 'Lượt chơi chưa được xác nhận.');
+            return this.resolveDrawResult(code, existingResult);
+        }
+        const pendingRef = ref.child('members/' + uid + '/pendingDraw');
+        const existingPending = (await pendingRef.once('value')).val();
+        if (existingPending && existingPending.requestId !== requestId) throw new Error('Lượt trước đang chờ chủ phòng xác nhận.');
+        if (!existingPending) {
+            await pendingRef.set({ requestId, nonce: this.randomId(), requestedAt: firebase.database.ServerValue.TIMESTAMP });
+        }
+        if (App.currentRoom?.ownerId === uid) await this.completeDraw(code, uid, requestId);
+        return new Promise((resolve, reject) => {
+            let complete = false;
+            const finish = (callback, value) => {
+                if (complete) return;
+                complete = true;
+                clearTimeout(timer);
+                resultRef.off('value', onResult);
+                callback(value);
+            };
+            const onResult = snapshot => {
+                const result = snapshot.val();
+                if (!result) return;
+                if (!result.ok) { finish(reject, new Error(result.message || 'Chủ phòng chưa thể xác nhận lượt chơi.')); return; }
+                this.resolveDrawResult(code, result).then(value => finish(resolve, value)).catch(error => finish(reject, error));
+            };
+            const timer = setTimeout(() => finish(reject, new Error('Đang chờ chủ phòng xử lý lượt chơi. Hãy thử lại sau.')), 45000);
+            resultRef.on('value', onResult, error => finish(reject, error));
+        });
+    },
+    async resolveDrawResult(code, result) {
+        const room = await this.getRoom(code);
+        if (!room) throw new Error('Không thể tải lại phòng.');
+        return { ...result, displayPrizes: result.displayPrizes || room.prizes,
+            prize: { ...result.prize, extraTurnGranted: result.extraTurnGranted }, room };
+    },
+    async completeDraw(code, playerUid, requestId) {
+        const ref = this.roomRef(code);
+        const ownerUid = window.auth.currentUser?.uid;
+        if (!ownerUid) throw new Error('Chủ phòng cần đăng nhập để xác nhận lượt chơi.');
+        const lockRef = ref.child('drawLock');
+        const lockToken = this.randomId();
+        const lockNow = await this.serverNow();
+        const roomLock = await lockRef.transaction(current => (!current || lockNow - Number(current.startedAt || 0) > 60000)
+            ? { ownerUid, playerUid, requestId, startedAt: lockNow, token: lockToken }
+            : undefined);
+        if (!roomLock.committed || roomLock.snapshot.val()?.token !== lockToken) return 'busy';
+        const releaseLock = () => lockRef.transaction(lock => lock?.token === lockToken ? null : undefined).catch(() => {});
+        let resultWritten = false;
+        try {
+            const room = this.normalizeRoom((await ref.once('value')).val());
+            if (!room) return 'done';
+            const member = room.members?.[playerUid];
+            const request = member?.pendingDraw;
+            if (!request || request.requestId !== requestId || room.drawResults?.[playerUid]?.[requestId]) return 'done';
+            const player = room.players.find(item => item.uid === playerUid);
+            const history = room.history || [];
+            const turnsUsed = Number(member.turnsUsed) || history.filter(entry => entry.uid === playerUid).length;
+            const turnLimit = (Number(room.maxTurns) || 1) + (Number(member.extraTurns) || 0);
+            let failure = '';
+            if (!room.isOpen) failure = 'Chủ phòng đã khóa phòng.';
+            else if (App.isRoomExpired(room)) failure = 'Phòng đã hết hạn.';
+            else if (!player || (room.requireApproval && playerUid !== ownerUid && room.admissions?.[playerUid] !== true)) failure = 'Chủ phòng chưa duyệt bạn.';
+            else if (turnsUsed >= turnLimit) failure = 'Bạn đã dùng hết lượt chơi.';
+            else if (lockNow - (Number(member.lastDrawAt) || 0) < 1000) failure = 'Bạn thao tác quá nhanh. Hãy thử lại sau.';
+            // The server checks the lease token and request again in this atomic update.
+            const updates = { lastCommit: lockToken, drawLock: null };
+            const resultPath = 'drawResults/' + playerUid + '/' + requestId;
+            if (failure) {
+                updates[resultPath] = { ok: false, message: failure };
+                updates['members/' + playerUid + '/pendingDraw'] = null;
+                updates['drawClaims/' + playerUid] = null;
+                await ref.update(updates);
+                resultWritten = true;
+                return 'done';
+            }
+            const displayPrizes = room.prizes.slice();
+            const weights = displayPrizes.map(prize => Math.round(Number(prize.weight) * 10000));
+            const total = weights.reduce((sum, weight) => sum + weight, 0);
+            if (!displayPrizes.length || weights.some(weight => !Number.isSafeInteger(weight) || weight <= 0) || !Number.isSafeInteger(total) || total <= 0) {
+                updates[resultPath] = { ok: false, message: 'Phòng đã hết giải thưởng hoặc cấu hình không hợp lệ.' };
+                updates['members/' + playerUid + '/pendingDraw'] = null;
+                updates['drawClaims/' + playerUid] = null;
+                await ref.update(updates);
+                resultWritten = true;
+                return 'done';
+            }
+            const randomValue = new Uint32Array(2);
+            const range = 1n << 53n;
+            const totalBig = BigInt(total);
+            const cutoff = range - (range % totalBig);
+            let sample;
+            do {
+                crypto.getRandomValues(randomValue);
+                sample = (BigInt(randomValue[0] & 0x001fffff) << 32n) | BigInt(randomValue[1]);
+            } while (sample >= cutoff);
+            let roll = Number(sample % totalBig);
+            let prizeIndex = weights.findIndex(weight => (roll < weight ? true : (roll -= weight, false)));
+            const prize = { ...displayPrizes[prizeIndex] };
+            const extraTurnGranted = Number(prize.value) === -1 && (Number(member.extraTurns) || 0) < 10;
+            const event = {
+                requestId, uid: playerUid, playerName: player.name, prizeName: prize.name,
+                value: Number(prize.value) === -1 ? 0 : Number(prize.value) || 0,
+                prizeValue: Number(prize.value) || 0, extraTurnGranted, prizeIndex, time: new Date().toISOString()
+            };
+            const eventKey = ref.child('history').push().key;
+            const nextExtraTurns = (Number(member.extraTurns) || 0) + (extraTurnGranted ? 1 : 0);
+            const result = { ok: true, prize, prizeIndex, extraTurnGranted };
+            if (room.removePrizeOnWin) result.displayPrizes = displayPrizes;
+            updates['history/' + eventKey] = event;
+            updates[resultPath] = result;
+            updates['members/' + playerUid + '/turnsUsed'] = turnsUsed + 1;
+            updates['members/' + playerUid + '/extraTurns'] = nextExtraTurns;
+            updates['members/' + playerUid + '/lastDrawAt'] = firebase.database.ServerValue.TIMESTAMP;
+            updates['members/' + playerUid + '/pendingDraw'] = null;
+            updates['drawClaims/' + playerUid] = null;
+            if (Number(prize.value) > 0) updates['winnerClaims/' + playerUid] = true;
+            if (room.removePrizeOnWin) updates.prizes = displayPrizes.filter((_, index) => index !== prizeIndex);
+            await ref.update(updates);
+            resultWritten = true;
+            return 'done';
+        } finally {
+            if (!resultWritten) await releaseLock();
+        }
+    },
+    async resetRoom(code) {
+        const room = await this.getRoom(code);
+        if (!room || room.ownerId !== window.auth.currentUser?.uid) throw new Error('Chỉ chủ phòng mới được đặt lại phòng.');
+        const serverNow = await this.serverNow();
+        const activeDraw = room.drawLock && serverNow - Number(room.drawLock.startedAt || 0) <= 60000;
+        const pendingDraw = Object.values(room.members || {}).some(member => member?.pendingDraw?.requestId);
+        if (activeDraw || pendingDraw) throw new Error('Có lượt chơi đang chờ xác nhận. Hãy đợi lượt hoàn tất rồi đặt lại phòng.');
+        const initialPrizes = this.ensureArray(room.initialPrizes || room.prizes);
+        const updates = {
+            players: null, members: null, history: null, pendingDraws: null, drawResults: null, admissions: null, lastCommit: null,
+            drawClaims: null, winnerClaims: null, drawLock: null, bankInfos: null,
+            createdAt: new Date().toISOString(), createdAtMs: firebase.database.ServerValue.TIMESTAMP
+        };
+        if (room.removePrizeOnWin) updates.prizes = initialPrizes;
+        await db.ref().update({
+            ...Object.fromEntries(Object.entries(updates).map(([key, value]) => ['rooms/' + code + '/' + key, value])),
+            ['bankInfos/' + code]: null
+        });
+    },
+    async setRoomOpen(code, isOpen) {
+        if (Fair.matches(code)) return Fair.room(code).update({ isOpen: !!isOpen });
+        await this.roomRef(code).child('isOpen').set(!!isOpen);
+    },
+    async deleteRoom(code) {
+        await db.ref().update({ ['rooms/' + code]: null, ['bankInfos/' + code]: null });
+    },
+    async updateRoomSettings(code, settings) {
+        await this.roomRef(code).update({ ...settings, initialPrizes: settings.prizes });
+        return await this.getRoom(code);
+    },
+    async submitBankInfo(code, details) {
+        if (Fair.matches(code)) return Fair.payout(code, auth.currentUser.uid).set({ ...details, uid: auth.currentUser.uid, playerName: App.currentPlayer, at: Fair.now() });
+        const uid = window.auth.currentUser?.uid;
+        if (!uid) throw new Error('Bạn cần đăng nhập để gửi thông tin nhận thưởng.');
+        await this.bankInfoRef(code).child(uid).set({
+            uid, playerName: App.currentPlayer,
+            bankName: String(details.bankName || '').slice(0, 80),
+            bankAccount: String(details.bankAccount || '').slice(0, 40),
+            bankHolder: String(details.bankHolder || '').slice(0, 80),
+            qrImage: details.qrImage || null, time: new Date().toISOString()
+        });
+    },
+    onRoomChange(code, cb) {
+        if (Fair.matches(code)) return Fair.watch(code, cb);
+        this.roomRef(code).on('value', s => { const d = this.normalizeRoom(s.val()); if (d) cb(d); }); },
+    offRoomChange(code) {
+        if (Fair.matches(code)) return Fair.stop(code);
+        this.roomRef(code).off('value'); },
     async getUserHistory(uid) { try { const s = await this.userRef(uid).child('history').once('value'); const d = s.val() || {}; return { created: this.ensureArray(d.created), joined: this.ensureArray(d.joined) }; } catch (e) { console.error('getUserHistory error for uid:', uid, e); return { created: [], joined: [] }; } },
     async saveCreatedRoom(uid, code, name) {
         try { const h = await this.getUserHistory(uid); if (!Array.isArray(h.created)) h.created = []; if (!h.created.find(r => r.code === code)) { h.created.unshift({ code, name, time: new Date().toISOString() }); if (h.created.length > 30) h.created = h.created.slice(0, 30); await this.userRef(uid).child('history').set(h); } } catch (e) { console.error('saveCreatedRoom error', e); }
@@ -60,20 +351,59 @@ const Storage = {
     },
     // --- BankInfos: stored at separate path to keep room data lean ---
     bankInfoRef(code) { return db.ref('bankInfos/' + code); },
-    onBankInfoChange(code, cb) { this.bankInfoRef(code).on('value', s => { const d = s.val(); cb(d ? Object.values(d) : []); }); },
-    offBankInfoChange(code) { this.bankInfoRef(code).off('value'); }
+    onBankInfoChange(code, cb) {
+        if (Fair.matches(code)) return Fair.watchPayouts(code, cb);
+        this.bankInfoRef(code).on('value', snap => {
+            const infos = [];
+            snap.forEach(child => {
+                const data = child.val();
+                if (data && typeof data === 'object') infos.push({ ...data, uid: child.key });
+            });
+            cb(infos);
+        }, () => App.showToast('Không đọc được danh sách nhận thưởng.', 'error'));
+    },
+    offBankInfoChange(code) {
+        if (Fair.matches(code)) return Fair.stopPayouts?.();
+        this.bankInfoRef(code).off('value'); }
 };
+
+// Restricted browsers may throw even when accessing a storage getter.
+// Keep settings and pending request IDs usable for the lifetime of this tab.
+function browserStore(name) {
+    const fallback = new Map();
+    return {
+        getItem(key) {
+            if (fallback.has(key)) return fallback.get(key);
+            try { return window[name].getItem(key); } catch { return null; }
+        },
+        setItem(key, value) {
+            try {
+                window[name].setItem(key, value);
+                fallback.delete(key);
+            } catch { fallback.set(key, String(value)); }
+        },
+        removeItem(key) {
+            try {
+                window[name].removeItem(key);
+                fallback.delete(key);
+            } catch { fallback.set(key, null); }
+        }
+    };
+}
+const preferences = browserStore('localStorage');
+const tabState = browserStore('sessionStorage');
 
 const State = {
     KEY: 'lixi_state',
-    save(d) { try { localStorage.setItem(this.KEY, JSON.stringify(d)); } catch (e) { } },
-    load() { try { return JSON.parse(localStorage.getItem(this.KEY)) || null; } catch (e) { return null; } },
-    clear() { localStorage.removeItem(this.KEY); }
+    save(d) { try { preferences.setItem(this.KEY, JSON.stringify(d)); } catch (e) { } },
+    load() { try { return JSON.parse(preferences.getItem(this.KEY)) || null; } catch (e) { return null; } },
+    clear() { preferences.removeItem(this.KEY); }
 };
 
 const Sound = {
     ctx: null,
     init() {
+        if (!this.ctx && navigator.userActivation?.hasBeenActive === false) return false;
         if (!this.ctx) {
             try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return false; }
         }
@@ -86,7 +416,7 @@ const Sound = {
         document.addEventListener('touchstart', resume, { once: false });
     },
     play(type) {
-        if (!this.init()) return;
+        if (!document.getElementById('game-sound').checked || !this.init()) return;
         const c = this.ctx, n = c.currentTime;
         if (type === 'click') { const o = c.createOscillator(), g = c.createGain(); o.connect(g).connect(c.destination); o.frequency.setValueAtTime(800, n); o.frequency.exponentialRampToValueAtTime(1200, n + 0.05); g.gain.setValueAtTime(0.15, n); g.gain.exponentialRampToValueAtTime(0.001, n + 0.1); o.start(n); o.stop(n + 0.1); }
         else if (type === 'spin') { const o = c.createOscillator(), g = c.createGain(); o.type = 'sawtooth'; o.connect(g).connect(c.destination); o.frequency.setValueAtTime(200, n); o.frequency.linearRampToValueAtTime(800, n + 0.5); o.frequency.linearRampToValueAtTime(100, n + 3); g.gain.setValueAtTime(0.08, n); g.gain.linearRampToValueAtTime(0.03, n + 2); g.gain.exponentialRampToValueAtTime(0.001, n + 3.5); o.start(n); o.stop(n + 3.5); }
@@ -100,12 +430,28 @@ const Sound = {
 
 const Confetti = {
     canvas: null, ctx: null, particles: [], running: false,
-    init() { this.canvas = document.getElementById('confetti-canvas'); this.ctx = this.canvas.getContext('2d'); this.resize(); window.addEventListener('resize', () => this.resize()); },
-    resize() { this.canvas.width = window.innerWidth; this.canvas.height = window.innerHeight; },
-    launch(dur = 4000) {
+    init() {
+        this.canvas = document.getElementById('confetti-canvas');
+        this.ctx = this.canvas.getContext('2d');
+        document.addEventListener('visibilitychange', () => { if (document.hidden) this.stop(); });
+    },
+    stop() {
+        clearTimeout(this.timeout);
+        cancelAnimationFrame(this.frame);
+        this.running = false;
+        this.canvas.hidden = true;
+        this.canvas.width = 1; this.canvas.height = 1;
+    },
+    launch(dur = 3000) {
+        this.stop();
+        if (App.lite || document.hidden) return;
+        this.canvas.width = Math.min(window.innerWidth, 1600);
+        this.canvas.height = Math.min(window.innerHeight, 1200);
+        this.canvas.hidden = false;
         this.particles = []; const cols = ['#fbbf24', '#f59e0b', '#e03131', '#ff6b6b', '#ff4757', '#ffd700', '#ff8c00', '#ff1493', '#00ff88', '#fff'];
-        for (let i = 0; i < 150; i++) this.particles.push({ x: Math.random() * this.canvas.width, y: -20 - Math.random() * 200, vx: (Math.random() - 0.5) * 8, vy: Math.random() * 4 + 2, w: Math.random() * 10 + 5, h: Math.random() * 6 + 3, color: cols[Math.floor(Math.random() * cols.length)], rot: Math.random() * 360, rs: (Math.random() - 0.5) * 10, g: 0.1 + Math.random() * 0.05, op: 1 });
-        this.running = true; this.animate(); setTimeout(() => { this.running = false; }, dur);
+        const particleCount = 80;
+        for (let i = 0; i < particleCount; i++) this.particles.push({ x: Math.random() * this.canvas.width, y: -20 - Math.random() * 200, vx: (Math.random() - 0.5) * 8, vy: Math.random() * 4 + 2, w: Math.random() * 10 + 5, h: Math.random() * 6 + 3, color: cols[Math.floor(Math.random() * cols.length)], rot: Math.random() * 360, rs: (Math.random() - 0.5) * 10, g: 0.1 + Math.random() * 0.05, op: 1 });
+        this.running = true; this.animate(); this.timeout = setTimeout(() => this.stop(), Math.min(dur, 2800));
     },
     animate() {
         if (!this.running && this.particles.every(p => p.op <= 0)) { this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height); return; }
@@ -115,39 +461,95 @@ const Confetti = {
             if (p.y > this.canvas.height + 20) { if (!this.running) { p.op = 0; return; } p.y = -20; p.x = Math.random() * this.canvas.width; p.vy = Math.random() * 4 + 2; }
             this.ctx.save(); this.ctx.translate(p.x, p.y); this.ctx.rotate(p.rot * Math.PI / 180); this.ctx.globalAlpha = p.op; this.ctx.fillStyle = p.color; this.ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); this.ctx.restore();
         });
-        requestAnimationFrame(() => this.animate());
+        this.frame = requestAnimationFrame(() => this.animate());
     }
 };
 
 const Wheel = {
-    canvas: null, ctx: null, angle: 0, spinning: false, prizes: [],
-    COLORS: ['#b91c1c', '#dc2626', '#b45309', '#d97706', '#991b1b', '#ef4444', '#92400e', '#f59e0b'],
-    init(prizes) { this.canvas = document.getElementById('wheelCanvas'); this.ctx = this.canvas.getContext('2d'); this.prizes = prizes; this.angle = Math.random() * Math.PI * 2; this.draw(); },
-    draw() {
-        const ctx = this.ctx, cx = this.canvas.width / 2, cy = this.canvas.height / 2, r = cx - 12, n = this.prizes.length, arc = 2 * Math.PI / n;
-        ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-        for (let i = 0; i < n; i++) {
-            const sa = this.angle + i * arc, ea = sa + arc, gr = ctx.createRadialGradient(cx, cy, 0, cx, cy, r), b = this.COLORS[i % this.COLORS.length];
-            gr.addColorStop(0, b + '99'); gr.addColorStop(0.5, b); gr.addColorStop(1, b + 'cc'); ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, sa, ea); ctx.closePath(); ctx.fillStyle = gr; ctx.fill();
-            ctx.strokeStyle = 'rgba(251,191,36,0.7)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + r * Math.cos(sa), cy + r * Math.sin(sa)); ctx.stroke();
-            ctx.save(); ctx.translate(cx, cy); ctx.rotate(sa + arc / 2); ctx.textAlign = 'right'; ctx.fillStyle = '#fff'; ctx.font = 'bold ' + Math.min(20, 160 / n) + 'px Outfit,sans-serif'; ctx.shadowColor = 'rgba(0,0,0,0.7)'; ctx.shadowBlur = 6;
-            const t = this.prizes[i].name, mw = r * 0.65; ctx.fillText(ctx.measureText(t).width > mw ? t.substring(0, 7) + '…' : t, r - 22, 6); ctx.restore();
-        }
-        ctx.beginPath(); ctx.arc(cx, cy, 42, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(251,191,36,0.5)'; ctx.lineWidth = 3; ctx.stroke();
-        ctx.beginPath(); ctx.arc(cx, cy, 38, 0, Math.PI * 2); const cg = ctx.createRadialGradient(cx, cy - 5, 0, cx, cy, 38); cg.addColorStop(0, '#3d0c0c'); cg.addColorStop(1, '#1a0505'); ctx.fillStyle = cg; ctx.fill();
-        const lc = n * 3; for (let i = 0; i < lc; i++) { const da = (i / lc) * Math.PI * 2 + performance.now() * 0.001; ctx.beginPath(); ctx.arc(cx + (r + 3) * Math.cos(da), cy + (r + 3) * Math.sin(da), 3.5, 0, Math.PI * 2); const br = Math.sin(da * 3 + performance.now() * 0.005) > 0; ctx.fillStyle = br ? '#fbbf24' : '#d97706'; ctx.shadowColor = br ? 'rgba(251,191,36,0.8)' : 'transparent'; ctx.shadowBlur = br ? 8 : 0; ctx.fill(); ctx.shadowBlur = 0; }
+    spinning: false,
+    palette: [
+        ['#cb2335', '#fff9df'], ['#ffe5a6', '#602012'], ['#0e796e', '#fffbe4'],
+        ['#fff4d4', '#8e1625'], ['#e84826', '#fffbe6'], ['#ffcc59', '#5f1b19'],
+        ['#8e1831', '#fff8e0'], ['#ffedc7', '#5c1c15'], ['#226257', '#fff8df'],
+        ['#ffbc68', '#542014'], ['#bf2131', '#fffcdf'], ['#ffeac0', '#6f2320']
+    ],
+    init(prizes) {
+        this.canvas = document.getElementById('wheelCanvas');
+        this.canvas.style.transform = '';
+        this.prizes = prizes;
+        this.draw();
+        document.fonts?.ready.then(() => { if (!this.spinning && this.prizes === prizes) this.draw(); });
     },
-    spin(cb) {
-        if (this.spinning) return; this.spinning = true; Sound.play('spin');
-        const pi = App.getWeightedRandom(this.prizes), n = this.prizes.length, arc = 2 * Math.PI / n;
-        const ta = -Math.PI / 2 - pi * arc - arc / 2 + (5 + Math.floor(Math.random() * 3)) * 2 * Math.PI, sa = this.angle, tr = ta - sa;
-        const dur = 4500 + Math.random() * 1000, st = performance.now(); let ls = -1;
-        const anim = (now) => {
-            const p = Math.min((now - st) / dur, 1), e = 1 - Math.pow(1 - p, 4); this.angle = sa + tr * e; this.draw();
-            const cs = Math.floor((((-this.angle - Math.PI / 2) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) / arc) % n; if (cs !== ls) { ls = cs; if (p < 0.85) Sound.play('tick'); }
-            if (p < 1) requestAnimationFrame(anim); else { this.spinning = false; cb(this.prizes[pi]); }
+    label(p, i) {
+        if (p.value === -1) return '+1 lượt';
+        if (p.value === 0) return 'Quà ' + (i + 1);
+        if (p.value >= 1e6 && p.value % 1e6 === 0) return (p.value / 1e6) + ' Tr';
+        if (p.value >= 1000 && p.value % 1000 === 0) return (p.value / 1000).toLocaleString('vi-VN') + 'K';
+        return p.value.toLocaleString('vi-VN');
+    },
+    draw() {
+        const c = this.canvas.getContext('2d'), n = this.prizes.length, turn = Math.PI * 2, arc = turn / n;
+        const circle = (x, y, r, color) => {
+            c.beginPath(); c.arc(x, y, r, 0, turn); c.fillStyle = color; c.fill();
         };
-        requestAnimationFrame(anim);
+        c.save();
+        c.clearRect(0, 0, 920, 920);
+        c.translate(460, 460);
+        const gold = c.createLinearGradient(-60, -460, 40, 460);
+        ['#ffc877', '#fff5b9', '#d98520', '#ffa830', '#fff2ad', '#b75216'].forEach((color, i) => gold.addColorStop(i / 5, color));
+        circle(0, 0, 458, '#a63216');
+        circle(0, 0, 454, gold);
+        circle(0, 0, 440, '#9d1426');
+        circle(0, 0, 410, gold);
+        circle(0, 0, 402, '#bc5419');
+        for (let j = 0; j < 48; j++) {
+            const a = j * turn / 48;
+            const x = 425 * Math.sin(a), y = -425 * Math.cos(a);
+            circle(x, y + 1, 8.5, '#ed8d27');
+            circle(x, y - 1, 6.5, '#fff1a9');
+        }
+        for (let i = 0; i < n; i++) {
+            const a = i * arc - Math.PI / 2;
+            const [bg, fg] = this.palette[i % this.palette.length];
+            c.beginPath(); c.moveTo(0,0); c.arc(0,0,398,a - arc/2,a + arc/2); c.closePath();
+            c.fillStyle = bg; c.fill();
+            c.lineWidth = 4; c.strokeStyle = '#ffda87'; c.stroke();
+            c.save(); c.rotate(a);
+            c.fillStyle = fg; c.globalAlpha = .75;
+            c.beginPath(); c.moveTo(347,0); c.lineTo(360,5); c.lineTo(365,17); c.lineTo(370,5);
+            c.lineTo(383,0); c.lineTo(370,-5); c.lineTo(365,-17); c.lineTo(360,-5);
+            c.closePath(); c.fill(); c.restore();
+        }
+        // Keep labels upright while the wheel is idle. Only the canvas layer spins.
+        this.prizes.forEach((p,i) => {
+            const a = i * arc - Math.PI / 2;
+            const radius = n > 8 ? 271 : 255;
+            const label = this.label(p, i);
+            c.fillStyle = this.palette[i % this.palette.length][1];
+            c.textAlign = 'center'; c.textBaseline = 'middle';
+            const max = n > 8 ? 110 : n > 6 ? 150 : 188;
+            let size = n > 8 ? 44 : n > 6 ? 51 : 58;
+            do { c.font = '700 ' + size + 'px "Be Vietnam Pro",sans-serif'; size -= 2; }
+            while (c.measureText(label).width > max && size > 29);
+            c.fillText(label, radius * Math.cos(a), radius * Math.sin(a) + 2, max);
+        });
+        c.restore();
+    },
+    spin(finish, index) {
+        if (this.spinning) return;
+        this.spinning = true;
+        if (!App.lite) Sound.play('spin');
+        const transform = 'rotate(' + (5 - index / this.prizes.length) + 'turn)';
+        const el = this.canvas;
+        const done = () => {
+            el.style.transform = transform;
+            setTimeout(() => { this.spinning = false; finish(); }, App.lite ? 140 : 400);
+        };
+        if (App.lite || !el.animate) return done();
+        const spin = el.animate([{ transform: 'rotate(0turn)' }, { transform }], {
+            duration: 3250, easing: 'cubic-bezier(.15,.74,.12,1)'
+        });
+        spin.onfinish = spin.oncancel = done;
     }
 };
 
@@ -158,7 +560,7 @@ const ScratchCard = {
         grid.innerHTML = '';
         const labels = ['MAY MẮN','PHÁT TÀI','VẠN SỰ','XUÂN VỀ','BÌNH AN','TÀI LỘC','AN KHANG','THỊNH VƯỢNG','HỶ SỰ'];
         for (let i = 0; i < 9; i++) {
-            const card = document.createElement('div');
+            const card = document.createElement('button');
             card.className = 'scratch-card-item';
             card.dataset.index = i;
             card.innerHTML = `
@@ -178,16 +580,24 @@ const ScratchCard = {
             grid.appendChild(card);
         }
     },
-    selectCard(idx) {
-        if (this.revealed) return;
+    async selectCard(idx) {
+        if (this.revealed || App._drawInFlight) return;
         const cards = document.querySelectorAll('.scratch-card-item');
         cards.forEach((c, i) => { if (i !== idx) c.classList.add('disabled'); });
         cards[idx].classList.add('selected');
-        Sound.play('click');
-        setTimeout(() => {
+        App._drawInFlight = true;
+        try {
+            const outcome = await App.drawFromServer();
+            this.prize = outcome.prize;
+            this.freshRoom = outcome.room;
             document.getElementById('scratch-overlay').classList.add('active');
             this.initCanvas();
-        }, 400);
+            document.getElementById('reveal-scratch').focus();
+        } catch (error) {
+            App._drawInFlight = false;
+            this.reset();
+            App.showToast(error.message, 'error');
+        }
     },
     initCanvas() {
         this.canvas = document.getElementById('scratchCanvas');
@@ -273,14 +683,17 @@ const ScratchCard = {
         };
     },
     init(prize, freshRoom) { this.prize = prize; this.freshRoom = freshRoom || null; this.revealed = false; this.renderGrid(); },
-    checkReveal() {
-        if (this.revealed) return;
+    checkReveal(force = false) {
+        if (this.revealed || !this.ctx) return;
+        const now = performance.now();
+        if (!force && now - (this.lastSample || 0) < 65) return;
+        this.lastSample = now;
         // Sample only the center zone (x:60-260, y:20-140) where the prize text is displayed.
         // Reveal as soon as 35% of that zone is scratched — so the number is "nearly visible".
         const d = this.ctx.getImageData(60, 20, 200, 120).data;
         let t = 0, c = 0;
         for (let i = 3; i < d.length; i += 4) { t++; if (d[i] < 128) c++; }
-        if (c / t > 0.35) {
+        if (force || c / t > 0.35) {
             this.revealed = true;
             this.ctx.clearRect(0, 0, 320, 200); // auto-wipe remaining scratch layer
             Sound.play('win');
@@ -300,8 +713,9 @@ const ScratchCard = {
 
 const App = {
     currentRoom: null, currentPlayer: null, currentUser: null, selectedMode: 'wheel',
-    dashboardListener: null, _bankInfoListener: null, _bankInfos: [],
-    settingsPrizes: [], _lastPlayerCount: 0, _settingsDirty: false,
+    get lite() { return document.documentElement.dataset.motion === 'reduce'; },
+    dashboardListener: null, _bankInfoListener: null, _bankInfos: [], _drawProcessing: new Set(), _drawQueue: Promise.resolve(), _drawRetryTimer: null,
+    settingsPrizes: [], _lastPlayerCount: 0, _settingsDirty: false, _drawInFlight: false, _expiryCloseRequested: null,
     defaultPrizes: [
         { name: '10,000d', weight: 30, value: 10000 }, { name: '20,000d', weight: 25, value: 20000 },
         { name: '50,000d', weight: 15, value: 50000 }, { name: '100,000d', weight: 8, value: 100000 },
@@ -310,21 +724,39 @@ const App = {
     ],
 
     init() {
+        const root = document.documentElement;
+        const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || false;
+        const lowPowerDevice = (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
+            (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+        root.dataset.motion = reduceMotion ? 'reduce' : 'full';
+        root.dataset.performance = lowPowerDevice ? 'lite' : 'full';
         Confetti.init();
-        this.createBgParticles();
-        this.createWheelSparkles();
+        Tet.init();
+        Studio.init();
+        Photo.init();
         this.renderPrizeList(this.defaultPrizes);
         this.initMusic();
         this.bindEvents();
-        this.initAuth();
+        Budget.init();
+        document.querySelectorAll('[data-studio]').forEach(btn => {
+            btn.onclick = () => Studio.open(btn.dataset.studio);
+        });
+        document.querySelectorAll('[data-demo]').forEach(btn => {
+            btn.onclick = () => { Tet.close(); this.previewGame(btn.dataset.demo); };
+        });
         this.handleDeepLink();
         this.restorePreferences();
+        if (this._deepLinkRoom) this.showScreen('screen-player-join');
+        else if (State.load()?.roomCode || preferences.getItem('lixi-auth-active')) {
+            RoomService.connect().catch(() => this.showToast('Chưa kết nối lại được phòng. Các tiện ích Tết vẫn dùng được.'));
+        }
         Sound.primeOnGesture();
     },
     handleDeepLink() {
         const p = new URLSearchParams(window.location.search);
         const rc = p.get('room');
-        if (rc && rc.length === 6) {
+        if (/^\d{6,7}$/.test(rc)) {
+            window.history.replaceState(null, '', location.pathname);
             const ci = document.getElementById('player-room-code');
             if (ci) ci.value = rc;
             this._deepLinkRoom = rc;
@@ -332,8 +764,9 @@ const App = {
     },
     isRoomExpired(r) {
         if (!r.timerHours || r.timerHours === 0) return false;
-        const created = new Date(r.createdAt).getTime();
-        return Date.now() > created + r.timerHours * 3600000;
+        const serverCreated = Number(r.createdAtMs);
+        const created = Number.isFinite(serverCreated) && serverCreated > 0 ? serverCreated : Date.parse(r.createdAt || '');
+        return Number.isFinite(created) && Date.now() > created + r.timerHours * 3600000;
     },
 
     // ==================== BIND ALL EVENTS ====================
@@ -341,14 +774,49 @@ const App = {
         const $ = id => document.getElementById(id);
         const on = (id, fn) => { const el = $(id); if (el) el.addEventListener('click', fn); };
 
+        // Role and mode cards are visually card-like; keep them usable by keyboard too.
+        document.querySelectorAll('.role-card[role="button"], .mode-card[role="button"]').forEach(card => {
+            card.addEventListener('keydown', (e) => {
+                if (e.key !== 'Enter' && e.key !== ' ') return;
+                e.preventDefault();
+                card.click();
+            });
+        });
+
         // Auth
         on('tab-btn-login', () => this.switchAuthTab('auth-login', $('tab-btn-login')));
         on('tab-btn-register', () => this.switchAuthTab('auth-register', $('tab-btn-register')));
         on('btn-login', () => this.loginEmail());
         on('btn-register', () => this.registerEmail());
         on('btn-google', () => this.loginGoogle());
-        on('btn-logout', () => this.logout());
-        on('btn-guest-play', () => this.guestPlay());
+        on('btn-logout', () => { Tet.close(); this.logout(); });
+        on('btn-guest-play', () => this.showScreen('screen-player-join'));
+        on('join-login', () => this.requireAccount('screen-player-join'));
+        on('reset-password', async () => {
+            const email = $('login-email').value.trim();
+            if (!email || !$('login-email').checkValidity()) { this.showToast('Nhập email hợp lệ để nhận liên kết đặt lại mật khẩu.'); return; }
+            $('reset-password').disabled = true;
+            try {
+                await auth.sendPasswordResetEmail(email);
+                this.showToast('Nếu tài khoản tồn tại, hãy kiểm tra email để đặt lại mật khẩu.');
+            } catch (error) {
+                this.showToast(error.code === 'auth/user-not-found' ? 'Nếu tài khoản tồn tại, hãy kiểm tra email để đặt lại mật khẩu.' : 'Chưa thể gửi liên kết. Vui lòng thử lại sau.');
+            } finally { $('reset-password').disabled = false; }
+        });
+        ['login','register'].forEach(kind => {
+            $(kind + '-password').addEventListener('keydown', event => {
+                if (event.key === 'Enter') $('btn-' + kind).click();
+            });
+        });
+        document.querySelectorAll('[data-go="home"]').forEach(button => button.onclick = () => this.showScreen('screen-home'));
+        document.querySelectorAll('.toggle-row').forEach(row => row.onclick = event => {
+            if (!event.target.closest('label')) row.querySelector('input')?.click();
+        });
+        document.querySelectorAll('.input-group, .toggle-switch').forEach(group => {
+            const label = group.querySelector('label:not(.toggle-switch)');
+            const input = group.querySelector('input, select');
+            if (label && input?.id && !label.htmlFor) label.htmlFor = input.id;
+        });
 
         const qrInput = $('bank-qr-upload');
         if (qrInput) qrInput.addEventListener('change', (e) => this.handleQRUpload(e));
@@ -357,6 +825,8 @@ const App = {
             $('bank-qr-upload').value = '';
             $('qr-preview-wrapper').style.display = 'none';
             $('qr-upload-label').style.display = 'flex';
+            this._uploadGeneration = (this._uploadGeneration || 0) + 1;
+            $('qr-preview-img').removeAttribute('src');
             this._uploadedQR = null;
             this.updateBankHint();
         });
@@ -371,51 +841,21 @@ const App = {
         if (pwInput) pwInput.addEventListener('input', () => this.checkPasswordLive(pwInput.value));
 
         // Home
-        on('btn-role-host', () => this.showScreen('screen-host-create'));
+        on('btn-role-host', () => this.requireAccount('screen-host-create'));
         on('btn-role-player', () => this.showScreen('screen-player-join'));
-        on('btn-history', () => this.showScreen('screen-history'));
-        on('btn-my-stats', () => { this.showScreen('screen-stats'); this.renderPersonalStats(); });
+        on('btn-history', () => this.currentUser ? this.showScreen('screen-history') : this.requireAccount('screen-history'));
+        on('btn-my-stats', () => { Tet.close(); this.showScreen('screen-stats'); });
         on('back-stats', () => this.showScreen('screen-home'));
 
         // Theme + Music
         const themeEl = document.getElementById('theme-selector');
         if (themeEl) themeEl.addEventListener('change', () => this.applyTheme(themeEl.value));
 
-        // Custom music picker
-        const pickerBtn = document.getElementById('music-picker-btn');
-        if (pickerBtn) {
-            pickerBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                const dd = document.getElementById('music-picker-dropdown');
-                const arrow = document.getElementById('music-picker-arrow');
-                const open = dd.classList.toggle('open');
-                arrow.classList.toggle('rotated', open);
-            });
-            const display = pickerBtn.querySelector('.music-picker-display');
-            const textEl = document.getElementById('music-picker-text');
-            pickerBtn.addEventListener('mouseenter', () => this._startMarquee(textEl, display));
-            pickerBtn.addEventListener('mouseleave', () => this._stopMarquee(textEl));
-        }
-        document.querySelectorAll('.music-option').forEach(opt => {
-            const inner = opt.querySelector('.music-opt-inner');
-            const box = opt.querySelector('.music-opt-textbox');
-            opt.addEventListener('click', () => {
-                this.changeMusic(opt.dataset.src);
-                document.getElementById('music-picker-dropdown').classList.remove('open');
-                document.getElementById('music-picker-arrow').classList.remove('rotated');
-            });
-            opt.addEventListener('mouseenter', () => this._startMarquee(inner, box));
-            opt.addEventListener('mouseleave', () => this._stopMarquee(inner));
-        });
-        document.getElementById('music-picker')?.addEventListener('click', e => e.stopPropagation());
-        document.addEventListener('click', () => {
-            const dd = document.getElementById('music-picker-dropdown');
-            if (dd && dd.classList.contains('open')) {
-                dd.classList.remove('open');
-                const arr = document.getElementById('music-picker-arrow');
-                if (arr) arr.classList.remove('rotated');
-            }
-        });
+        $('music-picker').onchange = e => this.changeMusic(e.target.value);
+        $('play-music').onclick = () => $('musicToggle').click();
+        $('light-mode').onchange = event => this.setLite(event.target.checked);
+        $('game-sound').onchange = event => preferences.setItem('lixi-sound', event.target.checked ? 'on' : 'off');
+        $('reveal-scratch').onclick = () => ScratchCard.checkReveal(true);
 
         // History
         on('back-history', () => this.showScreen('screen-home'));
@@ -429,6 +869,10 @@ const App = {
         on('mode-scratch', () => this.selectMode('scratch'));
         on('btn-add-prize', () => this.addPrize());
         on('btn-equal-prize', () => this.equalPrizes());
+        on('preset-kindness', () => this.applyPrizePreset('kindness'));
+        on('preset-family', () => this.applyPrizePreset('family'));
+        on('preset-friends', () => this.applyPrizePreset('friends'));
+        on('preset-office', () => this.applyPrizePreset('office'));
         on('btn-create-room', () => this.createRoom());
 
         // Dashboard
@@ -474,14 +918,16 @@ const App = {
         on('spinBtn', () => this.spinWheel());
         on('wheelCenterBtn', () => this.spinWheel());
         on('btn-play-again', () => this.playAgain());
+        on('btn-share-result', () => this.shareResultCard());
         on('btn-leave-result', () => this.leaveGame());
         on('btn-send-bank-info', () => this.sendBankInfo());
+        on('withdraw-details', () => this.withdrawDetails());
 
         // Room code: digits only
         const codeInput = $('player-room-code');
         if (codeInput) {
             codeInput.addEventListener('input', () => {
-                const clean = codeInput.value.replace(/\D/g, '').slice(0, 6);
+                const clean = codeInput.value.replace(/\D/g, '').slice(0, 7);
                 if (codeInput.value !== clean) codeInput.value = clean;
             });
             codeInput.addEventListener('keydown', (e) => {
@@ -512,77 +958,68 @@ const App = {
     },
 
     // ==================== AUTH ====================
-    initAuth() {
-        auth.onAuthStateChanged(async (user) => {
-            if (user) {
-                if (user.isAnonymous) {
-                    if (this._isGuest) {
-                        this.currentUser = user;
-                        this.updateUserBar(null);
-                        const btn = document.getElementById('btn-guest-play');
-                        if (btn) { btn.disabled = false; btn.textContent = '\uD83D\uDC7B Chơi ẩn danh'; }
-                        if (this._deepLinkRoom) {
-                            this.showScreen('screen-home', true);
-                            this.showScreen('screen-player-join');
-                        } else {
-                            this.showScreen('screen-player-join');
-                        }
-                        Sound.play('click');
-                    } else {
-                        // Stale anonymous session - sign out silently
-                        await auth.signOut();
-                    }
-                    return;
-                }
-                this.currentUser = user; this._isGuest = false; this.updateUserBar(user);
-                const state = State.load();
-                if (this._deepLinkRoom) {
-                    this.showScreen('screen-home', true);
-                    this.showScreen('screen-player-join');
-                } else if (state && state.screen && state.screen !== 'screen-auth') await this.restoreState(state);
-                else this.showScreen('screen-home', true);
-            } else {
-                if (!this._isGuest) {
-                    this.currentUser = null; this.currentRoom = null; this.currentPlayer = null;
-                    State.clear(); this.showScreen('screen-auth', true);
-                }
+    initAuth(onReady) {
+        let initial = true;
+        auth.onAuthStateChanged(async user => {
+            const first = initial;
+            initial = false;
+            this.currentUser = user;
+            if (user) preferences.setItem('lixi-auth-active', '1');
+            else preferences.removeItem('lixi-auth-active');
+            if (first) onReady();
+            this._isGuest = !!user?.isAnonymous;
+            this.updateUserBar(user);
+            if (this._joining && this._isGuest) return;
+            if (this._deepLinkRoom) { this.showScreen('screen-player-join'); return; }
+            if (!first && user && this._afterAuth) {
+                const next = this._afterAuth;
+                this._afterAuth = null;
+                this.showScreen(next);
+                return;
             }
+            if (first && !document.getElementById('screen-home').classList.contains('active')) return;
+            const state = State.load();
+            if (user && first && state?.uid === user.uid && state.roomCode) await this.restoreState(state);
+            else this.showScreen('screen-home', true);
         });
     },
-
-    updateUserBar(user) {
-        const n = document.getElementById('user-display-name');
-        const e = document.getElementById('user-email-display');
-        const a = document.getElementById('user-avatar');
-        const bar = document.getElementById('user-bar');
-        if (this._isGuest) {
-            n.textContent = '👻 Khách';
-            e.textContent = 'Chơi ẩn danh';
-            a.textContent = '👻'; a.style.fontSize = '1.2rem';
-            if (bar) bar.style.display = 'flex';
+    async requireAccount(destination) {
+        const intent = this._roomIntent = Symbol();
+        const screen = document.querySelector('.screen.active');
+        const active = () => this._roomIntent === intent && screen?.classList.contains('active') && !document.querySelector('dialog[open]');
+        const pending = 'Đang kết nối với dịch vụ phòng…';
+        const waiting = setTimeout(() => { if (active()) this.showToast(pending); }, 700);
+        try { await RoomService.connect(); }
+        catch {
+            if (active()) this.showToast('Chưa tải được dịch vụ phòng. Kiểm tra mạng rồi thử lại.', 'error');
+            return;
+        } finally {
+            clearTimeout(waiting);
+            const toast = document.getElementById('toast');
+            if (intent === this._roomIntent && toast.textContent === pending) toast.classList.remove('show');
+        }
+        if (!active()) return;
+        if (this.currentUser && (!this.currentUser.isAnonymous || destination === 'screen-history')) {
+            if (destination === 'screen-home') Tet.open('account');
+            else this.showScreen(destination);
             return;
         }
-        if (bar) bar.style.display = 'flex';
-        n.textContent = user.displayName || user.email.split('@')[0];
-        e.textContent = user.email;
-        if (user.photoURL) { a.innerHTML = '<img src="' + user.photoURL + '" alt="Avatar">'; }
-        else { a.textContent = (user.displayName || user.email)[0].toUpperCase(); a.style.fontSize = '1.2rem'; a.style.fontWeight = '800'; a.style.color = '#1a0505'; }
+        this._afterAuth = destination;
+        document.getElementById('auth-message').textContent = ({
+            'screen-host-create': 'Đăng nhập để tạo phòng và quản lý trao thưởng.',
+            'screen-player-join': 'Đăng nhập để vào phòng bằng tài khoản của bạn.',
+            'screen-history': 'Đăng nhập để xem lại các phòng đã tạo và đã chơi.'
+        })[destination] || 'Đăng nhập để quản lý phòng và lưu các lượt chơi.';
+        this.showScreen('screen-auth', true);
     },
-
-    guestPlay() {
-        this._isGuest = true;
-        const btn = document.getElementById('btn-guest-play');
-        if (btn) { btn.disabled = true; btn.textContent = '⏳ Đang kết nối...'; }
-        auth.signInAnonymously()
-            .catch((e) => {
-                // Anonymous auth not enabled - still allow guest with public read rules
-                console.warn('Anonymous auth unavailable:', e.code);
-                this.currentUser = null;
-                this.updateUserBar(null);
-                if (btn) { btn.disabled = false; btn.textContent = '👻 Chơi ẩn danh'; }
-                this.showScreen('screen-player-join');
-                Sound.play('click');
-            });
+    updateUserBar(user) {
+        const name = user && !user.isAnonymous ? (user.displayName || user.email?.split('@')[0] || 'Bạn') : '';
+        document.getElementById('account-name').textContent = name || 'Đăng nhập';
+        document.getElementById('user-display-name').textContent = name;
+        document.getElementById('user-email-display').textContent = user?.email || '';
+        document.getElementById('user-avatar').textContent = name.charAt(0).toUpperCase();
+        document.getElementById('join-login').hidden = !!name;
+        document.getElementById('join-help').textContent = name ? 'Bạn đang chơi với tài khoản ' + name + '.' : 'Bạn có thể vào phòng với tư cách khách.';
     },
 
     switchAuthTab(tabId, btnEl) {
@@ -657,7 +1094,7 @@ const App = {
         if (err) { this.showToast(err, 'error'); Sound.play('error'); return; }
         const btn = document.getElementById('btn-register');
         btn.disabled = true; btn.textContent = '⏳ Đang tạo tài khoản...';
-        try { const c = await auth.createUserWithEmailAndPassword(email, pw); await c.user.updateProfile({ displayName: name }); Sound.play('bigwin'); this.showToast('Chào mừng ' + name + '! 🎉', 'success'); }
+        try { const c = await auth.createUserWithEmailAndPassword(email, pw); await c.user.updateProfile({ displayName: name }); this.updateUserBar(c.user); Sound.play('bigwin'); this.showToast('Chào mừng ' + name + '! 🎉', 'success'); }
         catch (e) { this.showToast(this.getAuthErrorMessage(e.code), 'error'); Sound.play('error'); }
         finally { btn.disabled = false; btn.textContent = '📝 Tạo tài khoản'; }
     },
@@ -685,179 +1122,216 @@ const App = {
     },
 
     applyTheme(name) {
-        const themes = {
-            classic: {
-                '--red-50': '#fff5f5', '--red-100': '#ffe3e3', '--red-200': '#ffc9c9', '--red-300': '#ff8787', '--red-400': '#ff4d4d', '--red-500': '#e03131', '--red-600': '#c92a2a', '--red-700': '#a61e1e', '--red-800': '#841919', '--red-900': '#5c0d0d',
-                '--gold-50': '#fffbeb', '--gold-100': '#fef3c7', '--gold-200': '#fde68a', '--gold-300': '#fcd34d', '--gold-400': '#fbbf24', '--gold-500': '#f59e0b', '--gold-600': '#d97706', '--gold-700': '#b45309',
-                '--bg-primary': '#1a0505', '--bg-card': 'rgba(139,0,0,0.25)', '--bg-glass': 'rgba(255,255,255,0.08)', '--bg-glass-strong': 'rgba(255,255,255,0.15)',
-                '--text-primary': '#fff5f5', '--text-secondary': '#fcd34d', '--text-muted': 'rgba(255,245,245,0.6)',
-                '--border-glow': 'rgba(251,191,36,0.3)', '--shadow-gold': '0 0 30px rgba(251,191,36,0.2)', '--shadow-red': '0 0 30px rgba(224,49,49,0.3)',
-                '--gradient-bg': 'radial-gradient(ellipse at top,#3d0c0c 0%,#1a0505 50%,#0d0202 100%)',
-                '--gradient-red': 'linear-gradient(135deg,#e03131,#c92a2a)', '--gradient-gold': 'linear-gradient(135deg,#fbbf24,#f59e0b,#d97706)',
-                '--gradient-card': 'linear-gradient(145deg,rgba(200,40,40,0.3),rgba(139,0,0,0.15))',
-                '--gradient-button': 'linear-gradient(135deg,#fbbf24,#f59e0b)', '--gradient-button-red': 'linear-gradient(135deg,#e03131,#c92a2a)',
-                '--glow-primary': '251,191,36', '--glow-accent': '224,49,49', '--btn-gold-text': '#1a0505'
-            },
-            jade: {
-                '--red-50': '#f0fdf4', '--red-100': '#dcfce7', '--red-200': '#bbf7d0', '--red-300': '#86efac', '--red-400': '#4ade80', '--red-500': '#22c55e', '--red-600': '#16a34a', '--red-700': '#15803d', '--red-800': '#166534', '--red-900': '#14532d',
-                '--gold-50': '#ecfdf5', '--gold-100': '#d1fae5', '--gold-200': '#a7f3d0', '--gold-300': '#6ee7b7', '--gold-400': '#34d399', '--gold-500': '#10b981', '--gold-600': '#059669', '--gold-700': '#047857',
-                '--bg-primary': '#022c22', '--bg-card': 'rgba(6, 78, 59, 0.4)', '--bg-glass': 'rgba(209, 250, 229, 0.05)', '--bg-glass-strong': 'rgba(209, 250, 229, 0.1)',
-                '--text-primary': '#ecfdf5', '--text-secondary': '#6ee7b7', '--text-muted': 'rgba(236,253,245,0.6)',
-                '--border-glow': 'rgba(52,211,153,0.4)', '--shadow-gold': '0 0 30px rgba(52,211,153,0.15)', '--shadow-red': '0 0 30px rgba(16,185,129,0.25)',
-                '--gradient-bg': 'radial-gradient(ellipse at top, #064e3b 0%, #022c22 60%, #061e16 100%)',
-                '--gradient-red': 'linear-gradient(135deg, #15803d, #14532d)', '--gradient-gold': 'linear-gradient(135deg, #4ade80, #22c55e, #16a34a)',
-                '--gradient-card': 'linear-gradient(145deg, rgba(6, 78, 59, 0.6), rgba(2, 44, 34, 0.4))',
-                '--gradient-button': 'linear-gradient(135deg, #4ade80, #22c55e)', '--gradient-button-red': 'linear-gradient(135deg, #ef4444, #dc2626)',
-                '--glow-primary': '74, 222, 128', '--glow-accent': '34, 197, 94', '--btn-gold-text': '#022c22'
-            },
-            sakura: {
-                '--red-50': '#fff1f2', '--red-100': '#ffe4e6', '--red-200': '#fecdd3', '--red-300': '#fda4af', '--red-400': '#fb7185', '--red-500': '#f43f5e', '--red-600': '#e11d48', '--red-700': '#be123c', '--red-800': '#9f1239', '--red-900': '#881337',
-                '--gold-50': '#fdf2f8', '--gold-100': '#fce7f3', '--gold-200': '#fbcfe8', '--gold-300': '#f9a8d4', '--gold-400': '#f472b6', '--gold-500': '#ec4899', '--gold-600': '#db2777', '--gold-700': '#be185d',
-                '--bg-primary': '#2e0b16', '--bg-card': 'rgba(131, 24, 67, 0.3)', '--bg-glass': 'rgba(255, 228, 230, 0.05)', '--bg-glass-strong': 'rgba(255, 228, 230, 0.1)',
-                '--text-primary': '#fff1f2', '--text-secondary': '#fda4af', '--text-muted': 'rgba(255, 241, 242, 0.6)',
-                '--border-glow': 'rgba(251, 113, 133, 0.4)', '--shadow-gold': '0 0 30px rgba(251, 113, 133, 0.2)', '--shadow-red': '0 0 30px rgba(225, 29, 72, 0.3)',
-                '--gradient-bg': 'radial-gradient(ellipse at top, #831843 0%, #500724 50%, #2e0b16 100%)',
-                '--gradient-red': 'linear-gradient(135deg, #be123c, #9f1239)', '--gradient-gold': 'linear-gradient(135deg, #fb7185, #f43f5e, #e11d48)',
-                '--gradient-card': 'linear-gradient(145deg, rgba(159, 18, 57, 0.4), rgba(131, 24, 67, 0.2))',
-                '--gradient-button': 'linear-gradient(135deg, #fb7185, #f43f5e)', '--gradient-button-red': 'linear-gradient(135deg, #be123c, #9f1239)',
-                '--glow-primary': '251, 113, 133', '--glow-accent': '244, 63, 94', '--btn-gold-text': '#2e0b16'
-            },
-            royal: {
-                '--red-50': '#faf5ff', '--red-100': '#f3e8ff', '--red-200': '#e9d5ff', '--red-300': '#d8b4fe', '--red-400': '#c084fc', '--red-500': '#a855f7', '--red-600': '#9333ea', '--red-700': '#7e22ce', '--red-800': '#6b21a8', '--red-900': '#581c87',
-                '--gold-50': '#fffbeb', '--gold-100': '#fef3c7', '--gold-200': '#fde68a', '--gold-300': '#fcd34d', '--gold-400': '#fbbf24', '--gold-500': '#f59e0b', '--gold-600': '#d97706', '--gold-700': '#b45309',
-                '--bg-primary': '#190a2e', '--bg-card': 'rgba(88, 28, 135, 0.35)', '--bg-glass': 'rgba(233, 213, 255, 0.05)', '--bg-glass-strong': 'rgba(233, 213, 255, 0.1)',
-                '--text-primary': '#faf5ff', '--text-secondary': '#fcd34d', '--text-muted': 'rgba(250, 245, 255, 0.6)',
-                '--border-glow': 'rgba(251, 191, 36, 0.4)', '--shadow-gold': '0 0 35px rgba(251, 191, 36, 0.25)', '--shadow-red': '0 0 35px rgba(147, 51, 234, 0.3)',
-                '--gradient-bg': 'radial-gradient(ellipse at top, #4c1d95 0%, #2e1065 50%, #170a2b 100%)',
-                '--gradient-red': 'linear-gradient(135deg, #7e22ce, #6b21a8)', '--gradient-gold': 'linear-gradient(135deg, #fbbf24, #f59e0b, #d97706)',
-                '--gradient-card': 'linear-gradient(145deg, rgba(107, 33, 168, 0.4), rgba(88, 28, 135, 0.2))',
-                '--gradient-button': 'linear-gradient(135deg, #fbbf24, #f59e0b)', '--gradient-button-red': 'linear-gradient(135deg, #9333ea, #7e22ce)',
-                '--glow-primary': '251, 191, 36', '--glow-accent': '147, 51, 234', '--btn-gold-text': '#190a2e'
-            },
-            midnight: {
-                '--red-50': '#f0f9ff', '--red-100': '#e0f2fe', '--red-200': '#bae6fd', '--red-300': '#7dd3fc', '--red-400': '#38bdf8', '--red-500': '#0ea5e9', '--red-600': '#0284c7', '--red-700': '#0369a1', '--red-800': '#075985', '--red-900': '#0c4a6e',
-                '--gold-50': '#f0f9ff', '--gold-100': '#e0f2fe', '--gold-200': '#bae6fd', '--gold-300': '#7dd3fc', '--gold-400': '#38bdf8', '--gold-500': '#0ea5e9', '--gold-600': '#0284c7', '--gold-700': '#0369a1',
-                '--bg-primary': '#020617', '--bg-card': 'rgba(15, 23, 42, 0.6)', '--bg-glass': 'rgba(224, 242, 254, 0.05)', '--bg-glass-strong': 'rgba(224, 242, 254, 0.1)',
-                '--text-primary': '#f0f9ff', '--text-secondary': '#38bdf8', '--text-muted': 'rgba(240, 249, 255, 0.5)',
-                '--border-glow': 'rgba(56, 189, 248, 0.3)', '--shadow-gold': '0 0 40px rgba(14, 165, 233, 0.2)', '--shadow-red': '0 0 40px rgba(56, 189, 248, 0.15)',
-                '--gradient-bg': 'radial-gradient(ellipse at top, #0f172a 0%, #020617 70%, #000000 100%)',
-                '--gradient-red': 'linear-gradient(135deg, #0369a1, #075985)', '--gradient-gold': 'linear-gradient(135deg, #38bdf8, #0ea5e9, #0284c7)',
-                '--gradient-card': 'linear-gradient(145deg, rgba(30, 41, 59, 0.7), rgba(15, 23, 42, 0.5))',
-                '--gradient-button': 'linear-gradient(135deg, #38bdf8, #0ea5e9)', '--gradient-button-red': 'linear-gradient(135deg, #ef4444, #dc2626)',
-                '--glow-primary': '56, 189, 248', '--glow-accent': '14, 165, 233', '--btn-gold-text': '#020617'
-            }
-        };
-        const t = themes[name] || themes.classic;
-        Object.entries(t).forEach(([k, v]) => document.documentElement.style.setProperty(k, v));
-        // Also set body background
-        document.body.style.background = t['--gradient-bg'];
-        localStorage.setItem('lixi-theme', name);
-        Sound.play('click');
-    },
-    _startMarquee(textEl, container) {
-        if (!textEl || !container) return;
-        clearTimeout(textEl._mqTimer);
-        textEl.style.transition = 'none';
-        textEl.style.transform = 'translateX(0)';
-        const overflow = textEl.scrollWidth - container.clientWidth;
-        if (overflow <= 4) return;
-        const dur = Math.max(1.2, overflow * 0.033);
-        textEl._mqTimer = setTimeout(() => {
-            textEl.style.transition = `transform ${dur}s linear`;
-            textEl.style.transform = `translateX(-${overflow}px)`;
-        }, 300);
-    },
-    _stopMarquee(textEl) {
-        if (!textEl) return;
-        clearTimeout(textEl._mqTimer);
-        textEl.style.transition = 'transform 0.25s ease';
-        textEl.style.transform = 'translateX(0)';
+        const selector = document.getElementById('theme-selector');
+        selector.value = name;
+        const theme = selector.value || 'classic';
+        document.documentElement.dataset.theme = theme;
+        preferences.setItem('lixi-theme', theme);
     },
     changeMusic(src) {
-        const audio = document.getElementById('bgMusic');
-        if (!audio) return;
-        const TRACKS = {
-            'music1.mp3': 'Một năm mới bình an - Sơn Tùng MTP',
-            'music2.mp3': 'Như hoa mùa xuân - Hồ Ngọc Hà, Thuỷ Tiên, Minh Hằng',
-            'music3.mp3': 'Ngày xuân long phượng xum vầy - Bích Phương'
-        };
-        const playing = !audio.paused;
+        if (!/^music[123]\.mp3$/.test(src)) return;
+        const audio = document.getElementById('bgMusic'), playing = !audio.paused;
+        document.getElementById('music-picker').value = src;
         audio.src = src;
-        if (playing) audio.play().catch(() => { });
-        localStorage.setItem('lixi-music', src);
-        const textEl = document.getElementById('music-picker-text');
-        if (textEl) { textEl.style.transform = 'translateX(0)'; textEl.textContent = TRACKS[src] || src; }
-        document.querySelectorAll('.music-option').forEach(o => o.classList.toggle('selected', o.dataset.src === src));
-        Sound.play('click');
+        preferences.setItem('lixi-music', src);
+        if (playing) audio.play().catch(() => this.showToast('Chưa phát được nhạc.'));
+    },
+    setLite(enabled) {
+        const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        document.documentElement.dataset.motion = reduce || enabled ? 'reduce' : 'full';
+        document.documentElement.dataset.performance = enabled ? 'lite' : 'full';
+        document.getElementById('light-mode').checked = enabled;
+        preferences.setItem('lixi-lite', enabled ? 'yes' : 'no');
+        if (enabled || reduce) Confetti.stop();
     },
     restorePreferences() {
-        const theme = localStorage.getItem('lixi-theme');
-        if (theme && theme !== 'classic') {
-            this.applyTheme(theme);
-            const sel = document.getElementById('theme-selector');
-            if (sel) sel.value = theme;
-        }
-        const music = localStorage.getItem('lixi-music');
-        // Migrate old key 'music.mp3' -> 'music1.mp3' (persist the migration)
-        if (music === 'music.mp3') localStorage.setItem('lixi-music', 'music1.mp3');
-        const src = (music && music !== 'music.mp3') ? music : null;
-        if (src && src !== 'music1.mp3') {
-            const audio = document.getElementById('bgMusic');
-            if (audio) audio.src = src;
-            const TRACKS = {
-                'music1.mp3': 'Một năm mới bình an - Sơn Tùng MTP',
-                'music2.mp3': 'Như hoa mùa xuân - Hồ Ngọc Hà, Thuỷ Tiên, Minh Hằng',
-                'music3.mp3': 'Ngày xuân long phượng xum vầy - Bích Phương'
-            };
-            const textEl = document.getElementById('music-picker-text');
-            if (textEl) textEl.textContent = TRACKS[src] || src;
-            document.querySelectorAll('.music-option').forEach(o => o.classList.toggle('selected', o.dataset.src === src));
-        }
+        this.applyTheme(preferences.getItem('lixi-theme') || 'classic');
+        this.changeMusic(preferences.getItem('lixi-music') || 'music1.mp3');
+        document.getElementById('game-sound').checked = preferences.getItem('lixi-sound') !== 'off';
+        const stored = preferences.getItem('lixi-lite');
+        this.setLite(stored ? stored === 'yes' : document.documentElement.dataset.performance === 'lite' || navigator.connection?.saveData);
     },
 
     // ==================== STATE ====================
     async restoreState(state) {
-        try {
-            if (state.roomCode) { const r = await Storage.getRoom(state.roomCode); if (!r) { State.clear(); this.showScreen('screen-home', true); return; } this.currentRoom = r; }
-            if (state.playerName) this.currentPlayer = state.playerName;
-            if (state.screen === 'screen-host-dashboard' && this.currentRoom) this.showDashboard();
-            else if (state.screen === 'screen-game-wheel' && this.currentRoom && this.currentPlayer) this.startWheelGame();
-            else if (state.screen === 'screen-game-envelope' && this.currentRoom && this.currentPlayer) this.startEnvelopeGame();
-            else if (state.screen === 'screen-game-scratch' && this.currentRoom && this.currentPlayer) this.startScratchGame();
-            else this.showScreen(state.screen, true);
-        } catch (e) { State.clear(); this.showScreen('screen-home', true); }
+        const room = await Storage.getRoom(state.roomCode);
+        if (!room) { this.showScreen('screen-home', true); return; }
+        this.currentRoom = room;
+        if (state.screen === 'screen-host-dashboard' && room.ownerId === this.currentUser.uid) {
+            this.showDashboard(); return;
+        }
+        const player = room.players.find(p => p.uid === this.currentUser.uid);
+        if (!player) { this.showScreen('screen-home', true); return; }
+        this.currentPlayer = player.name;
+        this.enterGame(room, state.screen === 'screen-result');
     },
-    persistState(s) { State.save({ screen: s, roomCode: this.currentRoom ? this.currentRoom.code : null, playerName: this.currentPlayer }); },
+    persistState(screen) {
+        if (this.currentRoom && !this.currentRoom.preview && this.currentUser) State.save({ uid: this.currentUser.uid, screen, roomCode: this.currentRoom.code });
+    },
 
-    // ==================== UI ====================
-    createBgParticles() { const c = document.getElementById('bgParticles'), cols = ['#fbbf2440', '#e0313140', '#ffd70030', '#ff4d4d30']; for (let i = 0; i < 20; i++) { const p = document.createElement('div'); p.className = 'particle'; const s = Math.random() * 6 + 2; p.style.cssText = 'width:' + s + 'px;height:' + s + 'px;left:' + Math.random() * 100 + '%;background:' + cols[Math.floor(Math.random() * cols.length)] + ';animation-duration:' + (8 + Math.random() * 12) + 's;animation-delay:' + Math.random() * 10 + 's;'; c.appendChild(p); } },
-    createWheelSparkles() { const c = document.getElementById('wheel-sparkles'); if (!c) return; for (let i = 0; i < 12; i++) { const s = document.createElement('div'); s.className = 'wheel-sparkle'; const a = (i / 12) * 360, d = 48 + Math.random() * 5; s.style.cssText = 'top:' + (50 + d * Math.sin(a * Math.PI / 180)) + '%;left:' + (50 + d * Math.cos(a * Math.PI / 180)) + '%;animation-delay:' + (i / 12) * 2 + 's;'; c.appendChild(s); } },
-    initMusic() { const m = document.getElementById('bgMusic'), b = document.getElementById('musicToggle'); let p = false; b.addEventListener('click', () => { Sound.init(); if (p) { m.pause(); b.textContent = '🔇'; b.classList.remove('playing'); } else { m.play().catch(() => { }); b.textContent = '🎵'; b.classList.add('playing'); } p = !p; }); },
-
+    initMusic() {
+        const audio = document.getElementById('bgMusic'), btn = document.getElementById('musicToggle');
+        const sync = () => {
+            const label = audio.paused ? 'Bật nhạc' : 'Tắt nhạc';
+            btn.title = label;
+            btn.setAttribute('aria-label', label);
+            btn.setAttribute('aria-pressed', String(!audio.paused));
+            document.getElementById('play-music').textContent = label + ' nền';
+        };
+        audio.onplay = audio.onpause = sync;
+        btn.onclick = () => {
+            if (!audio.paused) audio.pause();
+            else audio.play().catch(() => { sync(); this.showToast('Chưa phát được nhạc. Hãy thử lại.'); });
+        };
+    },
     showScreen(id, skip) {
-        if (!this.currentUser && !this._isGuest && id !== 'screen-auth') return;
-        if (this.dashboardListener && id !== 'screen-host-dashboard') { Storage.offRoomChange(this.dashboardListener); this.dashboardListener = null; }
+        if (!skip) this._roomIntent = null;
+        if (this._drawInFlight && !this.currentRoom?.preview && !window.auth?.currentUser) { this._drawInFlight = false; ScratchCard.reset(); }
+        if (this._drawInFlight && id !== 'screen-result') {
+            this.showToast('Đang xử lý lượt chơi, vui lòng đợi.'); return;
+        }
+        if (id !== 'screen-player-join') this._cancelWaiting?.();
+        if (id !== 'screen-auth') this._afterAuth = null;
+        if (id !== 'screen-host-dashboard') {
+            if (this.dashboardListener) Storage.offRoomChange(this.dashboardListener);
+            this.dashboardListener = null;
+            clearInterval(this._clock);
+            clearTimeout(this._drawRetryTimer);
+            this._drawRetryTimer = null;
+        }
         if (this._bankInfoListener && id !== 'screen-host-dashboard') { Storage.offBankInfoChange(this._bankInfoListener); this._bankInfoListener = null; this._bankInfos = []; }
-        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-        const t = document.getElementById(id); if (t) { t.classList.add('active'); t.style.animation = 'none'; t.offsetHeight; t.style.animation = ''; }
+        if (id !== 'screen-result') this.clearBankFields();
+        if (id !== 'screen-auth') {
+            document.getElementById('login-password').value = '';
+            document.getElementById('register-password').value = '';
+        }
+        const target = document.getElementById(id);
+        if (!target) return;
+        document.querySelectorAll('.screen.active').forEach(screen => screen.classList.remove('active'));
+        target.classList.add('active');
+        document.body.dataset.screen = id;
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        const heading = target.querySelector('h1, h2');
+        if (heading && !skip) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
+        document.querySelectorAll('.site-header nav button').forEach(button => {
+            if ((button.id === 'btn-history' && id === 'screen-history') || (button.dataset.go === 'home' && id === 'screen-home')) button.setAttribute('aria-current','page');
+            else button.removeAttribute('aria-current');
+        });
         if (!skip) this.persistState(id);
         if (id === 'screen-home') {
-            if (this._isGuest) {
-                this._isGuest = false; this.currentRoom = null; this.currentPlayer = null; State.clear();
-                if (auth.currentUser && auth.currentUser.isAnonymous) auth.signOut();
-                this.showScreen('screen-auth', true); return;
-            }
             this.currentRoom = null; this.currentPlayer = null; State.clear();
+            const last = document.getElementById('last-room');
+            last.hidden = true;
+            const recent = this.currentUser && tabState.getItem('lixi-recent-' + this.currentUser.uid);
+            if (recent && /^\d{6,7}$/.test(recent)) {
+                last.hidden = false;
+                last.querySelector('span').textContent = 'Quay lại phòng #' + recent;
+                last.onclick = async () => {
+                    const room = await Storage.getRoom(recent);
+                    if (!room) { this.showToast('Phòng đã đóng hoặc bạn không còn quyền truy cập.'); last.hidden = true; return; }
+                    if (room.ownerId === this.currentUser?.uid) { this.currentRoom = room; this.showDashboard(); }
+                    else { document.getElementById('player-room-code').value = recent; this.showScreen('screen-player-join'); }
+                };
+            }
         }
+        if (id.startsWith('screen-game-')) this.showOdds(target);
+        if (id === 'screen-stats') this.renderPersonalStats();
         if (id === 'screen-history') this.renderHistoryScreen();
         if (id === 'screen-player-join') {
+            RoomService.connect().catch(() => {
+                if (target.classList.contains('active')) this.showToast('Chưa tải được dịch vụ phòng. Thử lại khi có mạng.', 'error');
+            });
             if (this.currentUser) { const ni = document.getElementById('player-name'); if (!ni.value) ni.value = this.currentUser.displayName || ''; }
             // Restore last used guest name
             const ni = document.getElementById('player-name');
-            if (ni && !ni.value) ni.value = localStorage.getItem('lixi-last-name') || '';
+            if (ni && !ni.value) ni.value = preferences.getItem('lixi-last-name') || '';
             if (this._deepLinkRoom) { document.getElementById('player-room-code').value = this._deepLinkRoom; this._deepLinkRoom = null; }
         }
         Sound.play('click');
+    },
+    showOdds(screen, room = this.currentRoom) {
+        screen.querySelector('.prize-odds')?.remove();
+        if (!room) return;
+        const panel = screen.querySelector('.play-info');
+        const details = document.createElement('details');
+        details.className = 'prize-odds';
+        const title = document.createElement('summary');
+        title.textContent = 'Giải thưởng & tỉ lệ';
+        details.append(title);
+        const total = room.prizes.reduce((sum, item) => sum + Number(item.weight), 0);
+        room.prizes.forEach((item, i) => {
+            const line = document.createElement('div');
+            const text = document.createElement('span');
+            const value = document.createElement('strong');
+            line.style.setProperty('--swatch', Wheel.palette[i % Wheel.palette.length][0]);
+            text.textContent = item.value > 0 ? this.formatMoney(item.value) : item.name;
+            if (item.value === 0) text.textContent = 'Quà ' + (i + 1) + ' · ' + item.name + ' (phi tiền mặt)';
+            value.textContent = (100 * item.weight / total).toLocaleString('vi-VN', { maximumFractionDigits: 3 }) + '%';
+            line.append(text, value);
+            details.append(line);
+        });
+        const note = document.createElement('p');
+        note.textContent = (room.mode === 'wheel' ? 'Các ô có cùng kích thước để dễ đọc. ' : '') +
+            (room.removePrizeOnWin ? 'Mỗi giải chỉ phát một lần. Tỉ lệ thay đổi khi có người trúng.' : 'Mỗi lượt áp dụng tỉ lệ trong bảng.');
+        details.append(note);
+        const secure = document.createElement('footer');
+        secure.className = 'play-trust' + (room.fair || room.preview ? '' : ' legacy');
+        const label = document.createElement('strong');
+        label.textContent = room.preview ? 'Chơi thử · Không phát thưởng' : room.fair ? 'Giải và tỉ lệ đã khóa' : 'Phòng cũ · Chủ phòng chốt giải';
+        const hint = document.createElement('span');
+        hint.textContent = room.preview ? 'Bạn có thể thử lại bao nhiêu lần tùy thích.' : room.fair
+            ? 'Chủ phòng không thể đổi kết quả. Bạn có thể kiểm tra lại sau khi chơi.'
+            : 'Phòng 6 số cần chủ phòng trực tuyến.';
+        secure.append(label, hint);
+        if (panel) {
+            panel.replaceChildren(details, secure);
+            details.open = matchMedia('(min-width: 790px)').matches;
+            screen.querySelector('.play-room').textContent = room.preview ? 'Chơi thử · Không phát thưởng' : room.name + '  ·  #' + room.code;
+        } else {
+            details.append(secure);
+            screen.querySelector('[id$="-turns-left"]').after(details);
+        }
+    },
+    previewGame(mode) {
+        const prizes = [
+            { name: '10.000 ₫', value: 10000, weight: 30 }, { name: '20.000 ₫', value: 20000, weight: 25 },
+            { name: '50.000 ₫', value: 50000, weight: 20 }, { name: '100.000 ₫', value: 100000, weight: 10 },
+            { name: '200.000 ₫', value: 200000, weight: 8 }, { name: '500.000 ₫', value: 500000, weight: 7 }
+        ];
+        this.currentRoom = { preview: true, name: 'Chơi thử', mode, prizes, history: [], maxTurns: 1, isOpen: true };
+        this.currentPlayer = 'Khách du xuân';
+        this.enterGame(this.currentRoom);
+    },
+    showReceipt(room) {
+        const details = document.getElementById('fair-receipt');
+        details.hidden = !room.fair;
+        details.open = false;
+        details.ontoggle = null;
+        if (!room.fair) return;
+        const uid = this.currentUser.uid;
+        const pos = room.events.findLastIndex(e => e.uid === uid);
+        if (pos < 0) { details.hidden = true; return; }
+        const ticket = room.events[pos];
+        details.querySelector('summary').textContent = 'Kiểm tra lượt #' + (pos + 1) + ' · Phòng ' + room.code;
+        const body = details.querySelector('p');
+        body.textContent = 'Đang đối chiếu với Firebase…';
+        details.ontoggle = async () => {
+            if (!details.open) return;
+            try {
+                const data = (await Fair.room(room.code).get({ source: 'server' })).data();
+                const recorded = data.events[pos];
+                if (recorded.id !== ticket.id || recorded.uid !== uid || !ticket.at.isEqual(recorded.at)) throw new Error();
+                const used = new Set(data.removePrizeOnWin ? data.events.slice(0,pos).map(e => e.index) : []);
+                const remaining = data.prizes.map((_,i) => i).filter(i => !used.has(i));
+                const check = await Fair.pick(data.code, recorded, data.prizes, remaining);
+                if (check.index !== ticket.index || check.index !== recorded.index) throw new Error();
+                const prize = Fair.prize(data.prizes[check.index]);
+                if (room !== this.currentRoom) return;
+                body.textContent = 'Đã đối chiếu · ' + prize.name + '\n' +
+                    'Điểm rút ' + (check.roll + 1) + '/' + check.total + ' thuộc khoảng ' + (check.start + 1) + '–' + check.end +
+                    '.\nGiờ máy chủ ' + ticket.at.toDate().toLocaleString('vi-VN') + '\nMã lượt ' + ticket.id;
+            } catch { if (room === this.currentRoom) body.textContent = 'Chưa xác minh được. Kiểm tra kết nối rồi mở lại mục này.'; }
+        };
     },
     showToast(msg, type) {
         const t = document.getElementById('toast');
@@ -869,6 +1343,24 @@ const App = {
 
     // ==================== MODE / PRIZE ====================
     selectMode(m) { this.selectedMode = m; document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('selected')); document.getElementById('mode-' + m).classList.add('selected'); Sound.play('click'); },
+    readPrizes(containerId) {
+        return [...document.querySelectorAll('#' + containerId + ' .prize-item')].map(row => {
+            const [title, weight] = row.querySelectorAll('input');
+            const name = title.value.trim();
+            const amount = name.match(/^([0-9][0-9., ]*)\s*(k|nghìn|đ|d|vnd|₫)?$/iu);
+            const bonus = /^thêm\s+(?:1|một)\s+lượt$/iu.test(name);
+            const value = bonus ? -1 : amount ? Number(amount[1].replace(/[., ]/g, '')) * (/^(k|nghìn)$/iu.test(amount[2]) ? 1000 : 1) : 0;
+            return { name, weight: Number(weight.value), value };
+        }).filter(item => item.name);
+    },
+    showPrizeTotal(containerId) {
+        const prizes = this.readPrizes(containerId);
+        const total = prizes.reduce((n, p) => n + Math.round(p.weight * 100), 0) / 100;
+        const amount = prizes.reduce((n, p) => n + Math.max(0, p.value), 0);
+        const output = document.getElementById(containerId + '-total');
+        output.textContent = 'Tổng tỉ lệ ' + Number(total.toFixed(2)) + '%  ·  Giá trị danh sách ' + this.formatMoney(amount);
+        output.classList.toggle('invalid', total !== 100 || prizes.some(p => p.value > 1e9 || p.weight < .01 || +p.weight.toFixed(2) !== p.weight));
+    },
     renderPrizeList(prizes, containerId, dataArray) {
         containerId = containerId || 'prize-list';
         dataArray = dataArray || 'defaultPrizes';
@@ -877,47 +1369,134 @@ const App = {
             const item = document.createElement('div'); item.className = 'prize-item';
             const n = document.createElement('input'); n.className = 'input-field'; n.type = 'text'; n.value = p.name; n.placeholder = 'Tên giải'; n.addEventListener('change', () => { this[dataArray][i].name = n.value; });
             const w = document.createElement('input'); w.className = 'input-field'; w.type = 'number'; w.value = p.weight; w.min = '0.01'; w.max = '100'; w.step = 'any'; w.placeholder = '%'; w.addEventListener('change', () => { this[dataArray][i].weight = parseFloat(w.value) || 1; });
+            n.maxLength = 60;
+            n.setAttribute('aria-label', 'Tên giải ' + (i + 1));
+            w.setAttribute('aria-label', 'Tỉ lệ giải ' + (i + 1) + ' (%)');
+            item.addEventListener('input', () => {
+                if (dataArray === 'settingsPrizes') this._settingsDirty = true;
+                this.showPrizeTotal(containerId);
+            });
             const d = document.createElement('button'); d.className = 'btn btn-icon'; d.textContent = '✕'; d.title = 'Xoá'; d.addEventListener('click', () => { if (dataArray === 'settingsPrizes') this.removeSettingsPrize(i); else this.removePrize(i); });
             item.appendChild(n); item.appendChild(w); item.appendChild(d); c.appendChild(item);
         });
+        this.showPrizeTotal(containerId);
     },
-    addPrize() { this.defaultPrizes.push({ name: 'Giải mới', weight: 10, value: 0 }); this.renderPrizeList(this.defaultPrizes); Sound.play('click'); },
+    addPrize() { if (this.defaultPrizes.length >= 12) return this.showToast('Mỗi phòng có tối đa 12 giải.'); this.defaultPrizes.push({ name: 'Giải mới', weight: 10, value: 0 }); this.renderPrizeList(this.defaultPrizes); Sound.play('click'); },
     removePrize(i) { if (this.defaultPrizes.length <= 2) { this.showToast('Cần ít nhất 2 giải', 'error'); Sound.play('error'); return; } this.defaultPrizes.splice(i, 1); this.renderPrizeList(this.defaultPrizes); Sound.play('click'); },
-    equalPrizes() { const n = this.defaultPrizes.length; const w = parseFloat((100 / n).toFixed(2)); this.defaultPrizes.forEach(p => { p.weight = w; }); this.renderPrizeList(this.defaultPrizes); this.showToast('Đã chia đều: ' + w + '% mỗi giải'); Sound.play('click'); },
+    equalPrizes() { const n = this.defaultPrizes.length; this.defaultPrizes.forEach((p, i) => { p.weight = (Math.floor(10000 / n) + Number(i < 10000 % n)) / 100; }); this.renderPrizeList(this.defaultPrizes); this.showToast('Đã chia đều đến 0,01%.'); Sound.play('click'); },
+    applyPrizePreset(kind) {
+        const presets = {
+            kindness: [
+                { name: 'Một bữa sáng do chủ phòng nấu', weight: 20, value: 0 },
+                { name: 'Một tấm ảnh cả nhà được in tặng', weight: 20, value: 0 },
+                { name: 'Một ngày được rửa bát hộ', weight: 15, value: 0 },
+                { name: 'Một lá thư tay đầu năm', weight: 15, value: 0 },
+                { name: 'Một buổi dạo xuân cùng nhau', weight: 15, value: 0 },
+                { name: 'Một buổi xem phim bạn chọn', weight: 15, value: 0 }
+            ],
+            family: [
+                { name: '10,000đ', weight: 40, value: 10000 }, { name: '20,000đ', weight: 25, value: 20000 },
+                { name: '50,000đ', weight: 15, value: 50000 }, { name: '100,000đ', weight: 5, value: 100000 },
+                { name: 'Chúc may mắn', weight: 10, value: 0 }, { name: 'Thêm 1 lượt', weight: 5, value: -1 }
+            ],
+            friends: [
+                { name: '10,000đ', weight: 25, value: 10000 }, { name: '20,000đ', weight: 25, value: 20000 },
+                { name: '50,000đ', weight: 20, value: 50000 }, { name: '100,000đ', weight: 15, value: 100000 },
+                { name: 'Chúc may mắn', weight: 10, value: 0 }, { name: 'Thêm 1 lượt', weight: 5, value: -1 }
+            ],
+            office: [
+                { name: '20,000đ', weight: 25, value: 20000 }, { name: '50,000đ', weight: 25, value: 50000 },
+                { name: '100,000đ', weight: 25, value: 100000 }, { name: '200,000đ', weight: 15, value: 200000 },
+                { name: 'Chúc may mắn', weight: 5, value: 0 }, { name: 'Thêm 1 lượt', weight: 5, value: -1 }
+            ]
+        };
+        this.defaultPrizes = presets[kind].map(prize => ({ ...prize }));
+        this.renderPrizeList(this.defaultPrizes);
+        const roomName = document.getElementById('host-room-name');
+        if (roomName && !roomName.value.trim()) roomName.value = ({ family: 'Lì xì gia đình', friends: 'Lì xì hội bạn', office: 'Lì xì công ty', kindness: 'Tết trao yêu thương' })[kind];
+        document.querySelectorAll('.prize-presets button').forEach(b => b.setAttribute('aria-pressed', String(b.id === 'preset-' + kind)));
+        Sound.play('click');
+    },
 
     // ==================== CREATE ROOM ====================
     async createRoom() {
         const name = document.getElementById('host-room-name').value.trim();
         if (!name) { this.showToast('Vui lòng nhập tên phòng', 'error'); Sound.play('error'); return; }
-        const prizes = [];
-        document.querySelectorAll('#prize-list .prize-item').forEach(item => { const inp = item.querySelectorAll('.input-field'); const pn = inp[0].value.trim(), pw = parseInt(inp[1].value) || 10; if (pn) { const m = pn.replace(/[,\.]/g, '').match(/(\d+)/); prizes.push({ name: pn, weight: pw, value: m ? parseInt(m[1]) : 0 }); } });
+        const prizes = this.readPrizes('prize-list');
+        if (prizes.some(p => +p.weight.toFixed(2) !== p.weight)) return this.showToast('Tỉ lệ chỉ nhận tối đa 2 chữ số thập phân.', 'error');
+        if (prizes.some(p => p.value > 1e9 || p.weight < .01)) return this.showToast('Giá trị tối đa 1 tỷ đồng, tỉ lệ tối thiểu 0,01%.', 'error');
         if (prizes.length < 2) { this.showToast('Cần ít nhất 2 giải', 'error'); Sound.play('error'); return; }
+        if (prizes.some(p => !Number.isFinite(p.weight) || p.weight <= 0 || p.weight > 100)) { this.showToast('Mỗi xác suất phải lớn hơn 0% và không quá 100%', 'error'); Sound.play('error'); return; }
+        if (prizes.reduce((sum, p) => sum + Math.round(p.weight * 100), 0) !== 10000) { this.showToast('Tổng xác suất giải thưởng phải bằng 100%', 'error'); Sound.play('error'); return; }
         const mt = parseInt(document.getElementById('host-max-turns').value) || 1;
+        if (mt < 1 || mt > 10) { this.showToast('Số lượt chơi phải từ 1 đến 10', 'error'); Sound.play('error'); return; }
         const removePrizeOnWin = document.getElementById('host-remove-prize').checked;
         const greeting = (document.getElementById('host-greeting').value || '').trim();
         const timerHours = parseInt(document.getElementById('host-timer').value) || 0;
-        const code = Math.floor(100000 + Math.random() * 900000).toString();
-        const room = { code, name, mode: this.selectedMode, prizes, maxTurns: mt, removePrizeOnWin, greeting, timerHours, isOpen: true, players: [], history: [], createdAt: new Date().toISOString(), ownerId: this.currentUser.uid };
+        const room = {
+            name, mode: this.selectedMode, prizes, maxTurns: mt, removePrizeOnWin, greeting, timerHours,
+            requireApproval: document.getElementById('host-approval').checked,
+            googleOnly: document.getElementById('host-google').checked
+        };
+        if (!navigator.onLine) return this.showToast('Cần có mạng để tạo phòng.', 'error');
         this.showToast('Đang tạo phòng...');
-        await Storage.saveRoom(code, room); await Storage.saveCreatedRoom(this.currentUser.uid, code, name);
-        this.currentRoom = room; Sound.play('win'); this.showToast('Tạo phòng thành công! 🎉', 'success'); this.showDashboard();
+        const btn = document.getElementById('btn-create-room');
+        if (btn) btn.disabled = true;
+        try {
+            const created = await Storage.createRoom(room);
+            await Storage.saveCreatedRoom(this.currentUser.uid, created.code, name);
+            this.currentRoom = created; Sound.play('win'); this.showToast('Tạo phòng thành công! 🎉', 'success'); this.showDashboard();
+        } catch (error) {
+            console.error('createRoom error:', error);
+            this.showToast(error.message || 'Không tạo được phòng. Kiểm tra kết nối Firebase.', 'error');
+        } finally {
+            if (btn) btn.disabled = false;
+        }
     },
 
     // ==================== DASHBOARD ====================
     showDashboard() {
-        const r = this.currentRoom; if (!r) return;
+        const r = this.currentRoom; if (!r || r.ownerId !== auth.currentUser?.uid) return;
+        this.switchTab('tab-players', document.getElementById('dtab-btn-players'));
+        tabState.setItem('lixi-recent-' + r.ownerId, r.code);
         document.getElementById('dashboard-room-name').textContent = r.name;
         document.getElementById('dashboard-room-code').textContent = r.code;
+        document.querySelector('#screen-host-dashboard .host-live-note').textContent = r.fair
+            ? (r.requireApproval ? 'Duyệt từng người một lần. Sau đó bạn có thể đóng web.' : 'Bạn có thể đóng web. Phòng vẫn tự ghi nhận lượt chơi.')
+            : 'Phòng cũ cần mở màn hình quản lý để xác nhận từng lượt.';
+        for (const id of ['btn-reset-room', 'btn-delete-room']) document.getElementById(id).hidden = !!r.fair;
         this._settingsDirty = false;
         // Separate listener for bankInfos — keeps QR images out of room data stream
         if (this._bankInfoListener) { Storage.offBankInfoChange(this._bankInfoListener); }
         this._bankInfos = []; this._bankInfoListener = r.code;
-        Storage.onBankInfoChange(r.code, infos => { this._bankInfos = infos; this.renderBankInfos(this.currentRoom); });
+        Storage.onBankInfoChange(r.code, infos => {
+            if (this.currentRoom?.code !== r.code) return;
+            this._bankInfos = infos;
+            this.renderBankInfos(this.currentRoom);
+            this.renderRoomHistory(this.currentRoom);
+        });
+        this._lastPlayerCount = 0;
+        this._lastHistoryLen = 0;
+        this._dashboardVersion = null;
+        this._expiryCloseRequested = null;
+        clearInterval(this._clock);
+        this._clock = setInterval(() => this.updateCountdown(), 10000);
+        this.updateCountdown();
         this.refreshDashboard(r); this.showScreen('screen-host-dashboard');
         this.dashboardListener = r.code; Storage.onRoomChange(r.code, d => { this.currentRoom = d; this.refreshDashboard(d); });
     },
     refreshDashboard(r) {
+        if (!r.fair) this.processPendingDraws(r);
         const pl = r.players || [], h = r.history || [];
+        const version = [r.name, r.isOpen, r.createdAtMs, pl.length, h.length, JSON.stringify(r.admissions), r.maxTurns, r.mode, r.greeting, r.timerHours, r.removePrizeOnWin, JSON.stringify(r.prizes)].join('|');
+        if (version === this._dashboardVersion) return;
+        this._dashboardVersion = version;
+        document.getElementById('dashboard-room-name').textContent = r.name;
+        document.getElementById('room-guard').textContent = [
+            r.requireApproval && 'Chủ phòng duyệt người chơi',
+            r.googleOnly && 'Chỉ nhận tài khoản Google',
+            r.removePrizeOnWin && ('Còn ' + r.prizes.length + ' giải')
+        ].filter(Boolean).join('  ·  ');
         // Host notification: new player joined
         if (this._lastPlayerCount > 0 && pl.length > this._lastPlayerCount) {
             const newest = pl[pl.length - 1];
@@ -935,8 +1514,9 @@ const App = {
         }
         this._lastHistoryLen = h.length;
         // Check expiry
-        if (this.isRoomExpired(r) && r.isOpen) {
-            r.isOpen = false; Storage.saveRoom(r.code, r);
+        if (this.isRoomExpired(r) && r.isOpen && this._expiryCloseRequested !== r.code) {
+            this._expiryCloseRequested = r.code;
+            Storage.setRoomOpen(r.code, false).catch(e => { this._expiryCloseRequested = null; console.warn('Could not close expired room:', e.code); });
             this.showToast('\u23f0 Phòng đã hết hạn và tự động khóa!');
         }
         document.getElementById('stat-players').textContent = pl.length;
@@ -944,34 +1524,106 @@ const App = {
         document.getElementById('stat-total').textContent = this.formatMoney(h.reduce((s, x) => s + (x.value > 0 ? x.value : 0), 0));
         const ptb = document.getElementById('players-tbody'), pe = document.getElementById('players-empty');
         if (!pl.length) { ptb.innerHTML = ''; pe.style.display = 'block'; }
-        else { pe.style.display = 'none'; ptb.innerHTML = pl.map((p, i) => { const tu = h.filter(x => x.playerName === p.name).length, tl = r.maxTurns - tu; return '<tr><td>' + (i + 1) + '</td><td>' + this.esc(p.name) + '</td><td>' + tl + '/' + r.maxTurns + '</td><td>' + (tl > 0 ? '<span class="badge badge-green">Chưa hết</span>' : '<span class="badge badge-red">Hết lượt</span>') + '</td></tr>'; }).join(''); }
+        else {
+            pe.style.display = 'none';
+            const counts = new Map();
+            h.forEach(item => counts.set(item.uid, (counts.get(item.uid) || 0) + 1));
+            ptb.innerHTML = pl.map((p, i) => {
+                const total = r.maxTurns + (r.members?.[p.uid]?.extraTurns || 0);
+                const left = Math.max(0, total - (counts.get(p.uid) || 0));
+                const mustApprove = r.requireApproval && p.uid !== r.ownerId;
+                const allowed = !mustApprove || r.admissions?.[p.uid] === true;
+                const badge = left > 0 ? '<span class="badge badge-green">Còn lượt</span>' : '<span class="badge badge-red">Hết lượt</span>';
+                const action = mustApprove && !(r.fair && allowed) ? '<button class="btn btn-sm btn-outline" data-approve="' + i + '">' + (allowed ? 'Tạm chặn' : 'Duyệt') + '</button>' : badge;
+                return '<tr><td>' + (i + 1) + '</td><td>' + this.playerLabel(p.name, p.uid) + '</td><td>' + (allowed ? left + '/' + total : 'Chờ duyệt') + '</td><td>' + action + '</td></tr>';
+            }).join('');
+            ptb.querySelectorAll('[data-approve]').forEach(button => {
+                button.onclick = async () => {
+                    const uid = pl[Number(button.dataset.approve)].uid;
+                    button.disabled = true;
+                    try {
+                        if (r.fair) await Fair.entry(r.code, uid).update({ approved: true });
+                        else await Storage.roomRef(r.code).child('admissions/' + uid).set(!r.admissions?.[uid]);
+                    }
+                    catch { button.disabled = false; this.showToast('Không đổi được quyền vào phòng.', 'error'); }
+                };
+            });
+        }
+        this.renderRoomHistory(r);
+        this.updateCountdown();
+        this.updateRoomStatusUI(r);
+        this.populateSettings(r);
+        this.renderLeaderboard(r);
+        this.renderBankInfos(r);
+    },
+    playerLabel(name, uid) {
+        return this.esc(name) + ' <small class="player-tag">#' + this.esc(String(uid || '').slice(-6)) + '</small>';
+    },
+    renderRoomHistory(r) {
+        const h = r.history || [];
         const htb = document.getElementById('history-tbody'), he = document.getElementById('history-empty');
         if (!h.length) { htb.innerHTML = ''; he.style.display = 'block'; }
         else {
             he.style.display = 'none';
-            // Merge old in-room bankInfos (backward compat) + new separate-path bankInfos
-            const bankMap = {};
-            Object.values(r.bankInfos || {}).forEach(b => { bankMap[b.playerName] = b; });
-            (this._bankInfos || []).forEach(b => { bankMap[b.playerName] = b; });
+            const bankMap = new Map(this._bankInfos.filter(b => b?.uid).map(b => [b.uid, b]));
             htb.innerHTML = h.slice().reverse().map(x => {
                 const t = new Date(x.time).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-                const b = bankMap[x.playerName];
+                const b = bankMap.get(x.uid);
                 let payInfo = '<span class="text-muted" style="font-size:0.7rem">N/A</span>';
                 if (b) {
-                    payInfo = `<button class="view-qr-btn" onclick="App.showPaymentDetail('${this.esc(x.playerName)}')">💳 Xem</button>`;
+                    payInfo = `<button class="view-qr-btn" data-action="show-payment-detail" data-player="${this.escAttr(x.uid)}">💳 Xem</button>`;
                 }
                 return `<tr>
-                    <td>${this.esc(x.playerName)}</td>
+                    <td>${this.playerLabel(x.playerName, x.uid)}</td>
                     <td><span class="badge ${x.value > 100000 ? 'badge-gold' : 'badge-green'}">${this.esc(x.prizeName)}</span></td>
                     <td>${payInfo}</td>
                     <td style="font-size:0.75rem">${t}</td>
                 </tr>`;
             }).join('');
+            htb.querySelectorAll('[data-action="show-payment-detail"]').forEach(button => {
+                button.addEventListener('click', () => this.showPaymentDetail(button.dataset.player));
+            });
         }
-        this.updateRoomStatusUI(r);
-        this.populateSettings(r);
-        this.renderLeaderboard(r);
-        this.renderBankInfos(r);
+    },
+    processPendingDraws(room) {
+        const uid = this.currentUser?.uid || window.auth.currentUser?.uid;
+        if (!room || !uid || room.ownerId !== uid) return;
+        Object.entries(room.members || {}).forEach(([playerUid, member]) => {
+            const pending = member?.pendingDraw;
+            if (!pending?.requestId) return;
+            const key = room.code + ':' + playerUid + ':' + pending.requestId;
+            if (this._drawProcessing.has(key)) return;
+            this._drawProcessing.add(key);
+            this._drawQueue = this._drawQueue.catch(() => {}).then(() => Storage.completeDraw(room.code, playerUid, pending.requestId))
+                .then(status => {
+                    if (status === 'busy') this.schedulePendingDrawRetry(room);
+                })
+                .catch(error => {
+                    console.error('Could not process pending draw:', error.code || error.message);
+                    this.showToast('Không xác nhận được lượt chơi. Hãy thử lại.', 'error');
+                    this.schedulePendingDrawRetry(room);
+                })
+                .finally(() => this._drawProcessing.delete(key));
+        });
+    },
+    schedulePendingDrawRetry(room) {
+        if (this._drawRetryTimer) return;
+        this._drawRetryTimer = setTimeout(() => {
+            this._drawRetryTimer = null;
+            if (this.currentRoom?.code === room.code) this.processPendingDraws(this.currentRoom);
+        }, 500);
+    },
+    updateCountdown() {
+        const room = this.currentRoom;
+        const label = document.getElementById('room-countdown');
+        label.hidden = !room?.timerHours;
+        if (label.hidden) return;
+        const minutes = Math.ceil((room.createdAtMs + room.timerHours * 3600000 - Date.now()) / 60000);
+        label.textContent = minutes <= 0 ? 'Đã hết hạn' : 'Còn ' + (minutes >= 60 ? Math.floor(minutes / 60) + ' giờ ' : '') + minutes % 60 + ' phút';
+        if (minutes <= 0 && room.isOpen && this._expiryCloseRequested !== room.code) {
+            this._expiryCloseRequested = room.code;
+            Storage.setRoomOpen(room.code, false).catch(() => { this._expiryCloseRequested = null; });
+        }
     },
     updateRoomStatusUI(r) {
         const s = document.getElementById('room-status'), t = document.getElementById('room-status-text'), b = document.getElementById('btn-toggle-room');
@@ -984,14 +1636,39 @@ const App = {
         card.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
         btn.classList.add('active'); document.getElementById(tabId).classList.add('active'); Sound.play('click');
     },
-    async toggleRoom() { if (!this.currentRoom) return; this.currentRoom.isOpen = !this.currentRoom.isOpen; await Storage.saveRoom(this.currentRoom.code, this.currentRoom); this.showToast(this.currentRoom.isOpen ? 'Phòng đã mở' : 'Phòng đã khoá'); Sound.play('click'); },
-    async resetRoom() { if (!this.currentRoom || !confirm('Reset phòng?')) return; this.currentRoom.players = []; this.currentRoom.history = []; await Storage.saveRoom(this.currentRoom.code, this.currentRoom); this.showToast('Đã reset phòng'); Sound.play('click'); },
-    async deleteRoom() { if (!this.currentRoom || !confirm('Xoá phòng vĩnh viễn?')) return; Storage.offRoomChange(this.currentRoom.code); this.dashboardListener = null; await Storage.deleteRoom(this.currentRoom.code); this.currentRoom = null; State.clear(); this.showScreen('screen-home'); this.showToast('Đã xoá phòng'); },
+    async toggleRoom() {
+        if (!this.currentRoom) return;
+        const next = !this.currentRoom.isOpen;
+        try { await Storage.setRoomOpen(this.currentRoom.code, next); this.currentRoom.isOpen = next; this.updateRoomStatusUI(this.currentRoom); this.showToast(next ? 'Phòng đã mở' : 'Phòng đã khoá'); Sound.play('click'); }
+        catch (e) { this.showToast(e.message || 'Không đổi được trạng thái phòng.', 'error'); }
+    },
+    async resetRoom() {
+        if (!this.currentRoom || !confirm('Đặt lại phòng sẽ xoá các lượt chơi, người tham gia và thông tin nhận thưởng trong phòng. Tiếp tục?')) return;
+        try { await Storage.resetRoom(this.currentRoom.code); this.showToast('Đã đặt lại phòng'); Sound.play('click'); }
+        catch (e) { this.showToast(e.message || 'Không thể reset phòng.', 'error'); }
+    },
+    async deleteRoom() {
+        if (!this.currentRoom || !confirm('Xoá phòng vĩnh viễn?')) return;
+        try { Storage.offRoomChange(this.currentRoom.code); this.dashboardListener = null; await Storage.deleteRoom(this.currentRoom.code); this.currentRoom = null; State.clear(); this.showScreen('screen-home'); this.showToast('Đã xoá phòng'); }
+        catch (e) { this.showToast(e.message || 'Không thể xóa phòng.', 'error'); }
+    },
     copyRoomCode() { if (!this.currentRoom) return; navigator.clipboard.writeText(this.currentRoom.code).then(() => this.showToast('Đã sao chép: ' + this.currentRoom.code)).catch(() => this.showToast('Mã: ' + this.currentRoom.code)); Sound.play('click'); },
     getRoomURL() { const base = window.location.origin + window.location.pathname; return base + '?room=' + this.currentRoom.code; },
-    showQRCode() {
+    async showQRCode() {
         if (!this.currentRoom) return;
         const container = document.getElementById('qr-code'); container.innerHTML = '';
+        if (typeof QRCode === 'undefined') {
+            this._qrPromise ||= new Promise(resolve => {
+                const script = document.createElement('script');
+                script.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+                script.crossOrigin = 'anonymous';
+                script.integrity = 'sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU';
+                script.onload = script.onerror = resolve;
+                document.head.append(script);
+            });
+            await this._qrPromise;
+        }
+        if (!this.currentRoom) return;
         if (typeof QRCode !== 'undefined') {
             new QRCode(container, { text: this.getRoomURL(), width: 220, height: 220, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H });
         } else { container.innerHTML = '<p class="text-muted">Không thể tạo QR. Mã phòng: ' + this.currentRoom.code + '</p>'; }
@@ -1005,38 +1682,104 @@ const App = {
         else { navigator.clipboard.writeText(text + '\n' + url).then(() => this.showToast('Đã sao chép link!')).catch(() => { }); }
         Sound.play('click');
     },
+    async shareResultCard() {
+        if (!this.currentRoom) return;
+        const button = document.getElementById('btn-share-result');
+        if (button) { button.disabled = true; button.setAttribute('aria-busy', 'true'); }
+        try {
+            const canvas = document.createElement('canvas');
+            canvas.width = 1080; canvas.height = 1350;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) throw new Error('Thiết bị không hỗ trợ tạo ảnh thiệp.');
+            const background = ctx.createLinearGradient(0, 0, 1080, 1350);
+            background.addColorStop(0, '#7d101b');
+            background.addColorStop(0.55, '#3b1014');
+            background.addColorStop(1, '#16090b');
+            ctx.fillStyle = background; ctx.fillRect(0, 0, 1080, 1350);
+            const glow = ctx.createRadialGradient(900, 210, 10, 900, 210, 600);
+            glow.addColorStop(0, 'rgba(255, 204, 105, .24)'); glow.addColorStop(1, 'rgba(255, 204, 105, 0)');
+            ctx.fillStyle = glow; ctx.fillRect(0, 0, 1080, 800);
+            ctx.strokeStyle = 'rgba(255, 219, 144, .78)'; ctx.lineWidth = 3;
+            ctx.strokeRect(40, 40, 1000, 1270); ctx.strokeStyle = 'rgba(255, 219, 144, .34)'; ctx.lineWidth = 1;
+            ctx.strokeRect(58, 58, 964, 1234);
+            for (let i = 0; i < 24; i++) {
+                const x = 90 + ((i * 173) % 900), y = 105 + ((i * 227) % 1120), size = i % 3 === 0 ? 5 : 2.5;
+                ctx.fillStyle = i % 2 ? 'rgba(255, 223, 151, .46)' : 'rgba(255, 255, 255, .25)';
+                ctx.beginPath(); ctx.arc(x, y, size, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.font = '800 34px Outfit, Arial, sans-serif'; ctx.fillStyle = '#ffe6a5';
+            ctx.fillText('LÌ XÌ MAY MẮN  •  TẾT SUM VẦY', 540, 185);
+            ctx.font = '112px "Segoe UI Emoji", sans-serif'; ctx.fillText('🧧', 540, 365);
+            ctx.font = '600 42px Outfit, Arial, sans-serif'; ctx.fillStyle = 'rgba(255, 248, 237, .88)';
+            ctx.fillText('Chúc mừng', 540, 520);
+            const playerName = String(this.currentPlayer || 'Bạn').slice(0, 32);
+            ctx.font = '800 66px Outfit, Arial, sans-serif'; ctx.fillStyle = '#fff7e9';
+            ctx.fillText(playerName, 540, 610, 900);
+            const prize = document.getElementById('result-prize')?.textContent?.trim() || 'Lộc đầu năm';
+            ctx.font = '800 80px Outfit, Arial, sans-serif'; ctx.fillStyle = '#ffd56f'; ctx.shadowColor = 'rgba(255, 196, 71, .35)'; ctx.shadowBlur = 24;
+            ctx.fillText(prize, 540, 765, 900); ctx.shadowBlur = 0;
+            ctx.strokeStyle = 'rgba(255, 218, 135, .46)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(220, 875); ctx.lineTo(860, 875); ctx.stroke();
+            ctx.font = '500 34px Outfit, Arial, sans-serif'; ctx.fillStyle = 'rgba(255, 248, 237, .82)';
+            ctx.fillText(String(this.currentRoom.name || 'Phòng lì xì').slice(0, 42), 540, 955, 860);
+            ctx.font = '700 30px Outfit, Arial, sans-serif'; ctx.fillStyle = '#ffe6a5';
+            ctx.fillText('VẠN SỰ NHƯ Ý', 540, 1035);
+            ctx.font = '400 25px Outfit, Arial, sans-serif'; ctx.fillStyle = 'rgba(255, 248, 237, .58)';
+            ctx.fillText('Chúc bạn một năm mới an khang, phát tài!', 540, 1190, 900);
+            const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+            if (!blob) throw new Error('Không thể xuất thiệp lúc này.');
+            const fileName = 'li-xi-may-man.png';
+            const shareText = '🧧 ' + playerName + ' vừa nhận lộc ở ' + this.currentRoom.name + '!';
+            const file = typeof File === 'function' ? new File([blob], fileName, { type: 'image/png' }) : null;
+            if (file && navigator.share && navigator.canShare?.({ files: [file] })) {
+                await navigator.share({ files: [file], title: 'Thiệp lì xì may mắn', text: shareText });
+            } else {
+                const url = URL.createObjectURL(blob), link = document.createElement('a');
+                link.href = url; link.download = fileName; link.click();
+                setTimeout(() => URL.revokeObjectURL(url), 30000);
+                this.showToast('Đã tạo thiệp. Ảnh đang được tải xuống!');
+            }
+            Sound.play('click');
+        } catch (error) {
+            if (error.name !== 'AbortError') this.showToast(error.message || 'Không tạo được thiệp.', 'error');
+        } finally {
+            if (button) { button.disabled = false; button.removeAttribute('aria-busy'); }
+        }
+    },
     renderLeaderboard(r) {
         const h = r.history || [], ll = document.getElementById('leaderboard-list'), le = document.getElementById('leaderboard-empty');
         if (!h.length) { ll.innerHTML = ''; le.style.display = 'block'; return; }
         le.style.display = 'none';
-        const map = {}; h.forEach(x => { if (!map[x.playerName]) map[x.playerName] = { total: 0, count: 0 }; map[x.playerName].total += (x.value > 0 ? x.value : 0); map[x.playerName].count++; });
-        const sorted = Object.entries(map).sort((a, b) => b[1].total - a[1].total);
+        const map = new Map();
+        h.forEach(x => {
+            const row = map.get(x.uid) || { name: x.playerName, total: 0, count: 0 };
+            row.total += Math.max(0, Number(x.value) || 0);
+            row.count++;
+            map.set(x.uid, row);
+        });
+        const sorted = [...map].sort((a, b) => b[1].total - a[1].total);
         const medals = ['\ud83e\udd47', '\ud83e\udd48', '\ud83e\udd49'];
-        ll.innerHTML = sorted.map(([name, d], i) => '<div class="leaderboard-item' + (i < 3 ? ' top-' + (i + 1) : '') + '"><span class="lb-rank">' + (medals[i] || (i + 1)) + '</span><span class="lb-name">' + this.esc(name) + '</span><span class="lb-value">' + this.formatMoney(d.total) + ' (' + d.count + ' lượt)</span></div>').join('');
+        ll.innerHTML = sorted.map(([uid, d], i) => '<div class="leaderboard-item' + (i < 3 ? ' top-' + (i + 1) : '') + '"><span class="lb-rank">' + (medals[i] || (i + 1)) + '</span><span class="lb-name">' + this.playerLabel(d.name, uid) + '</span><span class="lb-value">' + this.formatMoney(d.total) + ' (' + d.count + ' lượt)</span></div>').join('');
     },
     renderBankInfos(r) {
         const viewer = document.getElementById('bank-info-viewer');
         if (!viewer) return;
-        // Merge new separate-path infos with old in-room infos for backward compat
-        const newInfos = this._bankInfos || [];
-        const oldRoomInfos = Object.values(r ? (r.bankInfos || {}) : {});
-        const seen = new Set(newInfos.map(i => i.playerName));
-        const infos = [...newInfos, ...oldRoomInfos.filter(i => !seen.has(i.playerName))];
-        const history = r ? (r.history || []) : [];
-        // Winners = unique players who won a monetary prize (value > 0)
-        const winners = [...new Set(
-            history.filter(h => (h.value || 0) > 0).map(h => h.playerName)
-        )];
-
+        const infos = this._bankInfos.filter(info => info && typeof info === 'object');
+        const byUid = new Map(infos.filter(info => info.uid).map(info => [info.uid, info]));
+        const awards = new Map();
+        for (const entry of r?.history || []) {
+            if (!(entry.value > 0) || !entry.uid) continue;
+            if (!awards.has(entry.uid)) awards.set(entry.uid, []);
+            awards.get(entry.uid).push(entry);
+        }
+        const winners = [...awards.keys()];
+        const pending = winners.filter(uid => !byUid.has(uid)).length;
+        const tabBtn = document.getElementById('dtab-btn-payment');
+        tabBtn.innerHTML = 'Nhận thưởng' + (pending ? ' <span class="payment-badge">' + pending + '</span>' : '');
         if (!winners.length && !infos.length) {
-            viewer.innerHTML = '<div class="payment-empty"><div class="empty-icon">💳</div><p>Chưa có lượt trúng thưởng nào</p></div>';
+            viewer.innerHTML = '<div class="payment-empty"><p>Chưa có người trúng giải tiền mặt</p></div>';
             return;
         }
-
-        // Badge count on tab button
-        const pending = winners.filter(p => !infos.find(b => b.playerName === p)).length;
-        const tabBtn = document.getElementById('dtab-btn-payment');
-        if (tabBtn) tabBtn.innerHTML = '💳 Thanh toán' + (pending > 0 ? ' <span class="payment-badge">' + pending + '</span>' : '');
 
         const submitted = winners.length - pending;
         const summaryHtml = `
@@ -1055,9 +1798,10 @@ const App = {
                 </div>
             </div>`;
 
-        const cardsHtml = winners.map(playerName => {
-            const info = infos.find(b => b.playerName === playerName);
-            const playerPrizes = history.filter(h => h.playerName === playerName && (h.value || 0) > 0);
+        const cardsHtml = winners.map(uid => {
+            const info = byUid.get(uid);
+            const playerPrizes = awards.get(uid);
+            const playerName = playerPrizes[0].playerName;
             const totalValue = playerPrizes.reduce((s, h) => s + (h.value || 0), 0);
             const prizeNames = playerPrizes.map(h => this.esc(h.prizeName)).join(', ');
 
@@ -1065,7 +1809,7 @@ const App = {
                 // Winner hasn't submitted payment info yet
                 return `<div class="payment-card payment-card-pending">
                     <div class="payment-card-header">
-                        <div class="payment-card-name">📳 ${this.esc(playerName)}</div>
+                        <div class="payment-card-name">${this.playerLabel(playerName, uid)}</div>
                         <span class="payment-status-badge badge-pending">⏳ Chưa gửi</span>
                     </div>
                     <div class="payment-card-prizes">
@@ -1080,7 +1824,7 @@ const App = {
             const time = new Date(info.time).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
             return `<div class="payment-card payment-card-done">
                 <div class="payment-card-header">
-                    <div class="payment-card-name">✅ ${this.esc(playerName)}</div>
+                    <div class="payment-card-name">${this.playerLabel(playerName, uid)}</div>
                     <span class="payment-status-badge badge-done">✓ Đã gửi</span>
                 </div>
                 <div class="payment-card-prizes">
@@ -1096,7 +1840,7 @@ const App = {
                         <span class="payment-label">💳 Số TK</span>
                         <span class="payment-value">
                             <strong>${this.esc(info.bankAccount || '—')}</strong>
-                            ${info.bankAccount ? `<button class="copy-btn" onclick="App.copyText('${this.esc(info.bankAccount)}')" title="Sao chép">📋</button>` : ''}
+                            ${info.bankAccount ? `<button class="copy-btn" data-action="copy-bank" data-value="${this.escAttr(info.bankAccount)}" title="Sao chép">📋</button>` : ''}
                         </span>
                     </div>
                     <div class="payment-row">
@@ -1107,8 +1851,8 @@ const App = {
                         <span class="payment-label">🕒 Gửi lúc</span>
                         <span class="payment-value" style="font-size:0.78rem;opacity:0.7">${time}</span>
                     </div>
-                    ${info.qrImage ? `<div class="payment-qr-wrap">
-                        <img src="${info.qrImage}" class="payment-qr-img" alt="QR" onclick="App.showFullQR('${info.qrImage}')" title="Bấm để xem to">
+                    ${this.getPlayerQR(info.uid, playerName) ? `<div class="payment-qr-wrap">
+                        <img src="${this.escAttr(this.getPlayerQR(info.uid, playerName))}" class="payment-qr-img" alt="QR" data-action="show-qr" data-qr-uid="${this.escAttr(info.uid || '')}" data-qr-player="${this.escAttr(playerName)}" title="Bấm để xem to">
                         <div class="payment-qr-label">📃 Mã QR chuyển khoản (bấm để xem to)</div>
                     </div>` : '<div class="payment-no-qr">📷 Chưa có ảnh QR</div>'}
                 </div>
@@ -1116,40 +1860,51 @@ const App = {
         }).join('');
 
         // Also show people who submitted but aren't in our winner list (edge case)
-        const extraInfos = infos.filter(b => !winners.includes(b.playerName));
-        const extraHtml = extraInfos.length ? '<div class="payment-extra-header">📎 Thông tin khác</div>' +
+        const extraInfos = infos.filter(b => !awards.has(b.uid));
+        const extraHtml = extraInfos.length ? '<div class="payment-extra-header">Dữ liệu cũ chưa xác minh. Hãy đối chiếu trực tiếp với người nhận.</div>' +
             extraInfos.map(b => {
                 const time = new Date(b.time).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
                 return `<div class="payment-card payment-card-done">
                     <div class="payment-card-header">
                         <div class="payment-card-name">${this.esc(b.playerName)}</div>
-                        <span class="payment-status-badge badge-done">✓ Đã gửi</span>
+                        <span class="payment-status-badge badge-pending">Chưa đối chiếu</span>
                     </div>
                     <div class="payment-card-body">
                         <div class="payment-row"><span class="payment-label">🏦 NH</span><span class="payment-value">${this.esc(b.bankName || '—')}</span></div>
-                        <div class="payment-row"><span class="payment-label">💳 STK</span><span class="payment-value"><strong>${this.esc(b.bankAccount || '—')}</strong>${b.bankAccount ? `<button class="copy-btn" onclick="App.copyText('${this.esc(b.bankAccount)}')">📋</button>` : ''}</span></div>
+                        <div class="payment-row"><span class="payment-label">💳 STK</span><span class="payment-value"><strong>${this.esc(b.bankAccount || '—')}</strong>${b.bankAccount ? `<button class="copy-btn" data-action="copy-bank" data-value="${this.escAttr(b.bankAccount)}">📋</button>` : ''}</span></div>
                         <div class="payment-row"><span class="payment-label">👤 Chủ TK</span><span class="payment-value">${this.esc(b.bankHolder || '—')}</span></div>
-                        ${b.qrImage ? `<div class="payment-qr-wrap"><img src="${b.qrImage}" class="payment-qr-img" onclick="App.showFullQR('${b.qrImage}')"></div>` : ''}
+                        ${this.getPlayerQR(b.uid, b.playerName) ? `<div class="payment-qr-wrap"><img src="${this.escAttr(this.getPlayerQR(b.uid, b.playerName))}" class="payment-qr-img" alt="QR" data-action="show-qr" data-qr-uid="${this.escAttr(b.uid || '')}" data-qr-player="${this.escAttr(b.playerName)}"></div>` : ''}
                     </div>
                 </div>`;
             }).join('') : '';
 
         viewer.innerHTML = summaryHtml + cardsHtml + extraHtml;
+        viewer.querySelectorAll('[data-action="copy-bank"]').forEach(button => {
+            button.addEventListener('click', () => this.copyText(button.dataset.value));
+        });
+        viewer.querySelectorAll('[data-action="show-qr"]').forEach(image => {
+            image.addEventListener('click', () => this.showFullQR(this.getPlayerQR(image.dataset.qrUid, image.dataset.qrPlayer)));
+        });
     },
     copyText(text) {
         navigator.clipboard.writeText(text)
-            .then(() => this.showToast('Đã sao chép: ' + text))
-            .catch(() => this.showToast(text));
+            .then(() => this.showToast('Đã sao chép số tài khoản.'))
+            .catch(() => this.showToast('Chưa sao chép được. Hãy chọn số tài khoản để sao chép.'));
         Sound.play('click');
     },
     exportCSV() {
         if (!this.currentRoom || !this.currentRoom.history || !this.currentRoom.history.length) { this.showToast('Không có dữ liệu'); return; }
-        const rows = [['Tên', 'Giải thưởng', 'Giá trị', 'Thời gian']];
-        this.currentRoom.history.forEach(h => rows.push([h.playerName, h.prizeName, h.value || 0, h.time]));
-        const csv = rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\n');
+        const rows = [['Tên', 'Mã người chơi', 'Giải thưởng', 'Giá trị', 'Thời gian']];
+        this.currentRoom.history.forEach(h => rows.push([h.playerName, String(h.uid || '').slice(-6), h.prizeName, h.value || 0, h.time]));
+        const csv = rows.map(r => r.map(c => {
+            let value = String(c);
+            if (typeof c === 'string' && /^[\s\u0000-\u001f]*[=+@\-]/.test(value)) value = "'" + value;
+            return '"' + value.replace(/"/g, '""') + '"';
+        }).join(',')).join('\n');
         const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
         const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
         a.download = 'lixi_' + this.currentRoom.code + '.csv'; a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 30000);
         this.showToast('\u0110\u00e3 xuất CSV!'); Sound.play('click');
     },
     async renderPersonalStats() {
@@ -1166,7 +1921,11 @@ const App = {
 
     // ==================== SETTINGS ====================
     populateSettings(r) {
-        if (!r || this._settingsDirty) return; // skip if host is actively editing
+        if (!r) return;
+        const locked = !!r.fair || r.players.length > 0;
+        const save = document.getElementById('btn-save-settings');
+        save.disabled = locked; save.textContent = r.fair ? 'Đã khóa từ khi tạo phòng' : locked ? 'Đã khóa khi có người chơi' : 'Lưu thay đổi';
+        if (this._settingsDirty && !locked) return;
         const nameInput = document.getElementById('settings-room-name');
         const turnsInput = document.getElementById('settings-max-turns');
         if (nameInput) nameInput.value = r.name || '';
@@ -1180,8 +1939,9 @@ const App = {
         document.querySelectorAll('#tab-settings .mode-card').forEach(c => c.classList.remove('selected'));
         const modeEl = document.getElementById('settings-mode-' + (r.mode || 'wheel'));
         if (modeEl) modeEl.classList.add('selected');
-        this.settingsPrizes = (r.prizes || []).map(p => ({ name: p.name, weight: p.weight, value: p.value || 0 }));
+        this.settingsPrizes = (r.fair ? r.initialPrizes : r.prizes || []).map(p => ({ name: p.name, weight: p.weight, value: p.value || 0 }));
         this.renderPrizeList(this.settingsPrizes, 'settings-prize-list', 'settingsPrizes');
+        document.querySelectorAll('#tab-settings .input-group').forEach(group => { group.inert = locked; });
     },
     selectSettingsMode(m) {
         document.querySelectorAll('#tab-settings .mode-card').forEach(c => c.classList.remove('selected'));
@@ -1197,162 +1957,315 @@ const App = {
         if (!this.currentRoom) return;
         const name = document.getElementById('settings-room-name').value.trim();
         if (!name) { this.showToast('Vui lòng nhập tên phòng', 'error'); Sound.play('error'); return; }
-        // Read prizes from settings prize list
-        const prizes = [];
-        document.querySelectorAll('#settings-prize-list .prize-item').forEach(item => {
-            const inp = item.querySelectorAll('.input-field');
-            const pn = inp[0].value.trim(), pw = parseFloat(inp[1].value) || 10;
-            if (pn) { const m = pn.replace(/[,\.]/g, '').match(/(\d+)/); prizes.push({ name: pn, weight: pw, value: m ? parseInt(m[1]) : 0 }); }
-        });
+        const prizes = this.readPrizes('settings-prize-list');
+        if (prizes.some(p => p.value > 1e9 || p.weight < .01)) return this.showToast('Giá trị tối đa 1 tỷ đồng, tỉ lệ tối thiểu 0,01%.', 'error');
         if (prizes.length < 2) { this.showToast('Cần ít nhất 2 giải', 'error'); Sound.play('error'); return; }
+        if (prizes.some(p => !Number.isFinite(p.weight) || p.weight <= 0 || p.weight > 100)) { this.showToast('Mỗi xác suất phải lớn hơn 0% và không quá 100%', 'error'); Sound.play('error'); return; }
+        if (Math.abs(prizes.reduce((sum, p) => sum + p.weight, 0) - 100) > 0.1) { this.showToast('Tổng xác suất giải thưởng phải bằng 100%', 'error'); Sound.play('error'); return; }
         const mt = parseInt(document.getElementById('settings-max-turns').value) || 1;
+        if (mt < 1 || mt > 10) { this.showToast('Số lượt chơi phải từ 1 đến 10', 'error'); Sound.play('error'); return; }
         // Determine selected mode
         const modeEl = document.querySelector('#tab-settings .mode-card.selected');
         const mode = modeEl && modeEl.id === 'settings-mode-envelope' ? 'envelope' : modeEl && modeEl.id === 'settings-mode-scratch' ? 'scratch' : 'wheel';
-        // Update room
-        this.currentRoom.name = name;
-        this.currentRoom.mode = mode;
-        this.currentRoom.prizes = prizes;
-        this.currentRoom.maxTurns = mt;
-        this.currentRoom.removePrizeOnWin = document.getElementById('settings-remove-prize').checked;
-        this.currentRoom.greeting = (document.getElementById('settings-greeting').value || '').trim();
-        this.currentRoom.timerHours = parseInt(document.getElementById('settings-timer').value) || 0;
-        await Storage.saveRoom(this.currentRoom.code, this.currentRoom);
-        this._settingsDirty = false;
-        document.getElementById('dashboard-room-name').textContent = name;
-        this.showToast('Đã lưu thay đổi thành công! ✅');
-        Sound.play('win');
+        const settings = {
+            name, mode, prizes, maxTurns: mt,
+            removePrizeOnWin: document.getElementById('settings-remove-prize').checked,
+            greeting: (document.getElementById('settings-greeting').value || '').trim(),
+            timerHours: parseInt(document.getElementById('settings-timer').value) || 0
+        };
+        try {
+            this.currentRoom = await Storage.updateRoomSettings(this.currentRoom.code, settings);
+            this._settingsDirty = false;
+            document.getElementById('dashboard-room-name').textContent = name;
+            this.showToast('Đã lưu thay đổi thành công! ✅');
+            Sound.play('win');
+        } catch (e) { this.showToast(e.message || 'Không lưu được cấu hình phòng.', 'error'); }
     },
 
     // ==================== PLAYER ====================
     async joinRoom() {
-        const name = document.getElementById('player-name').value.trim();
-        const code = document.getElementById('player-room-code').value.replace(/\D/g, '').trim();
-        if (!name) { this.showToast('Vui lòng nhập tên', 'error'); Sound.play('error'); return; }
-        if (!code || code.length !== 6) { this.showToast('Mã phòng phải có 6 số', 'error'); Sound.play('error'); return; }
+        if (this._joining) return;
+        const name = document.getElementById('player-name').value.normalize('NFC').trim();
+        const code = document.getElementById('player-room-code').value.trim();
+        if (!name || name.length > 20) return this.showToast('Nhập tên từ 1 đến 20 ký tự.', 'error');
+        if (!/^\d{6,7}$/.test(code)) return this.showToast('Mã phòng gồm 7 số, hoặc 6 số với phòng cũ.', 'error');
+        if (!navigator.onLine) return this.showToast('Hãy kiểm tra kết nối mạng và thử lại.', 'error');
         const btn = document.getElementById('btn-join-room');
-        if (btn) { btn.disabled = true; btn.textContent = '⏳ Đang tìm...'; }
-        this.showToast('Đang tìm phòng...');
+        this._joining = true;
+        btn.disabled = true; btn.textContent = 'Đang vào phòng…';
         try {
-            const r = await Storage.getRoom(code);
-            if (!r) { this.showToast('Không tìm thấy phòng! Kiểm tra lại mã', 'error'); Sound.play('error'); return; }
-            if (!r.isOpen) { this.showToast('Phòng đã khoá', 'error'); Sound.play('error'); return; }
-            if (this.isRoomExpired(r)) { this.showToast('Phòng đã hết hạn!', 'error'); Sound.play('error'); return; }
-            const alreadyIn = r.players.find(p => p.name === name);
-            if (!alreadyIn) {
-                r.players.push({ name, joinedAt: new Date().toISOString(), uid: this.currentUser ? this.currentUser.uid : null });
-                const saved = await Storage.saveRoom(code, r);
-                if (!saved) {
-                    this.showToast('Lỗi quyền truy cập. Vui lòng đăng nhập để chơi', 'error');
-                    Sound.play('error');
-                    return;
-                }
-            }
-            const tu = r.history.filter(h => h.playerName === name).length;
-            if (tu >= r.maxTurns) { this.showToast('Bạn đã hết lượt!', 'error'); Sound.play('error'); return; }
+            await RoomService.connect();
+            if (!document.getElementById('screen-player-join').classList.contains('active')) return;
+            if (!auth.currentUser) await auth.signInAnonymously();
+            this.currentUser = auth.currentUser;
+            if (!document.getElementById('screen-player-join').classList.contains('active')) return;
+            const r = await Storage.joinRoom(code, name);
+            if (!document.getElementById('screen-player-join').classList.contains('active')) return;
             this.currentRoom = r; this.currentPlayer = name;
-            localStorage.setItem('lixi-last-name', name);
-            if (this.currentUser && !this.currentUser.isAnonymous) {
-                await Storage.saveJoinedRoom(this.currentUser.uid, code, r.name, name);
-            }
-            if (r.mode === 'wheel') this.startWheelGame();
-            else if (r.mode === 'scratch') this.startScratchGame();
-            else this.startEnvelopeGame();
+            preferences.setItem('lixi-last-name', name);
+            tabState.setItem('lixi-recent-' + this.currentUser.uid, code);
+            await Storage.saveJoinedRoom(this.currentUser.uid, code, r.name, name);
+            if (this.currentRoom?.code === code) this.enterGame(r);
+        } catch (e) {
+            if (e.name === 'AbortError') return;
+            const message = e.code?.startsWith('auth/') ? 'Chưa vào được bằng tài khoản khách. Hãy thử đăng nhập.' : e.message;
+            this.showToast(message || 'Không tham gia được phòng. Hãy thử lại.', 'error');
         } finally {
-            if (btn) { btn.disabled = false; btn.textContent = '🚪 Vào phòng'; }
+            this._joining = false;
+            btn.disabled = false; btn.textContent = 'Vào phòng';
+            this.updateUserBar(window.auth?.currentUser);
         }
+    },
+    waitForApproval(ref, uid) {
+        return new Promise((resolve, reject) => {
+            const abort = () => finish(new DOMException('Đã rời phòng', 'AbortError'));
+            const finish = error => {
+                ref.off('value', onDecision);
+                this._cancelWaiting = null;
+                error ? reject(error) : resolve();
+            };
+            const onDecision = snap => {
+                if (snap.val() === true) finish();
+                else if (snap.val() === false) finish(new Error('Chủ phòng đang tạm chặn tài khoản này.'));
+            };
+            if (!document.getElementById('screen-player-join').classList.contains('active')) { abort(); return; }
+            this._cancelWaiting = abort;
+            document.getElementById('join-help').textContent = 'Đang chờ duyệt. Báo chủ phòng mã người chơi #' + uid.slice(-6) + ' của bạn.';
+            document.getElementById('btn-join-room').textContent = 'Đang chờ chủ phòng…';
+            ref.on('value', onDecision, () => finish(new Error('Phòng không còn khả dụng.')));
+        });
+    },
+    enterGame(room, restore = false) {
+        const uid = this.currentUser?.uid;
+        const last = room.history.filter(h => h.uid === uid).at(-1);
+        if (last && room.fair) {
+            const key = 'lixi_draw_' + uid + '_' + room.code;
+            if (tabState.getItem(key) === last.requestId) {
+                this.clearDrawRequest(key);
+                restore = true;
+            }
+        }
+        const spent = !room.preview && room.pending?.uid !== uid && (!this.getPlayerTurnStatus(room).remaining || !room.prizes.length || !room.isOpen || this.isRoomExpired(room) || room.events?.length >= 400);
+        if ((restore || spent) && last) {
+            this.handlePrizeWon({ name: last.prizeName, value: last.prizeValue ?? last.value, extraTurnGranted: last.extraTurnGranted }, room, true);
+            return;
+        }
+        if (spent) { this.showScreen('screen-home'); this.showToast(room.events?.length >= 400 ? 'Phòng đã đạt giới hạn 400 lượt.' : 'Phòng đã đóng hoặc hết giải thưởng.'); return; }
+        if (room.mode === 'wheel') this.startWheelGame();
+        else if (room.mode === 'scratch') this.startScratchGame();
+        else this.startEnvelopeGame();
+    },
+
+    getDrawRequestId() {
+        const uid = this.currentUser?.uid || auth.currentUser?.uid || 'guest';
+        const key = 'lixi_draw_' + uid + '_' + this.currentRoom.code;
+        let id = this.currentRoom.members?.[uid]?.pendingDraw?.requestId || tabState.getItem(key);
+        if (!id) {
+            const bytes = new Uint8Array(16);
+            crypto.getRandomValues(bytes);
+            id = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+            tabState.setItem(key, id);
+        }
+        return { key, id };
+    },
+    clearDrawRequest(key) { if (key) tabState.removeItem(key); },
+    getPlayerTurnStatus(room) {
+        const uid = this.currentUser?.uid || window.auth?.currentUser?.uid;
+        const history = room.history || [];
+        const used = history.filter(entry => uid ? (entry.uid === uid || (!entry.uid && entry.playerName === this.currentPlayer)) : entry.playerName === this.currentPlayer).length;
+        const bonus = Number(room.members?.[uid]?.extraTurns) || 0;
+        const limit = (Number(room.maxTurns) || 1) + bonus;
+        return { used, limit, remaining: Math.max(0, limit - used) };
+    },
+    async drawFromServer() {
+        if (this.currentRoom?.preview) {
+            const room = this.currentRoom, displayPrizes = room.prizes;
+            let n = Math.random() * 100;
+            const prizeIndex = displayPrizes.findIndex(item => (n -= item.weight) < 0);
+            return { room, displayPrizes, prizeIndex, prize: displayPrizes[prizeIndex] };
+        }
+        const request = this.getDrawRequestId();
+        const room = this.currentRoom;
+        if (!navigator.onLine) throw new Error('Mất kết nối. Hãy thử lại khi có mạng.');
+        const pending = setTimeout(() => this.showToast(room.fair ? 'Đang ghi nhận lượt trên Firebase…' : 'Đang chờ chủ phòng xác nhận. Chủ phòng cần mở màn hình quản lý.'), 1700);
+        try {
+            const outcome = await Storage.drawPrize(this.currentRoom.code, request.id);
+            this.clearDrawRequest(request.key);
+            if (room.code !== this.currentRoom?.code) throw new Error('Bạn đã rời phòng.');
+            this.currentRoom = outcome.room;
+            if (room.removePrizeOnWin && room.prizes.length !== outcome.displayPrizes.length) {
+                this.showOdds(document.getElementById('screen-game-' + room.mode), { ...room, prizes: outcome.displayPrizes });
+            }
+            return outcome;
+        } catch (e) {
+            if (!room.fair && !String(e.message || '').startsWith('Đang chờ chủ phòng')) this.clearDrawRequest(request.key);
+            if (/permission.?denied/i.test(e.code || e.message)) throw new Error('Lượt chưa hợp lệ. Kiểm tra quyền chơi, thời hạn và số lượt còn lại.');
+            throw e;
+        } finally { clearTimeout(pending); }
     },
 
     // ==================== GAMES ====================
     startWheelGame() {
         document.getElementById('wheel-player-name').textContent = this.currentPlayer;
-        const tu = (this.currentRoom.history || []).filter(h => h.playerName === this.currentPlayer).length;
-        document.getElementById('wheel-turns-left').innerHTML = 'Bạn còn <strong>' + (this.currentRoom.maxTurns - tu) + '</strong> lượt';
+        const turns = this.getPlayerTurnStatus(this.currentRoom);
+        document.getElementById('wheel-turns-left').innerHTML = 'Bạn còn <strong>' + turns.remaining + '</strong> lượt';
         document.getElementById('spinBtn').disabled = false; document.getElementById('wheelCenterBtn').style.pointerEvents = 'auto';
         Wheel.init(this.currentRoom.prizes); this.showScreen('screen-game-wheel');
     },
     async spinWheel() {
-        if (Wheel.spinning) return; const r = await Storage.getRoom(this.currentRoom.code); if (!r) { this.showToast('Phòng không tồn tại'); return; }
-        this.currentRoom = r;
-        if (!r.prizes || r.prizes.length === 0) { this.showToast('Đã hết giải thưởng!', 'error'); Sound.play('error'); return; }
-        const tu = r.history.filter(h => h.playerName === this.currentPlayer).length; if (tu >= r.maxTurns) { this.showToast('Hết lượt!', 'error'); Sound.play('error'); return; }
+        if (Wheel.spinning || this._drawInFlight) return;
+        this._drawInFlight = true;
         document.getElementById('spinBtn').disabled = true; document.getElementById('wheelCenterBtn').style.pointerEvents = 'none';
-        Wheel.spin(p => this.handlePrizeWon(p, r));
+        try {
+            const outcome = await this.drawFromServer();
+            Wheel.init(outcome.displayPrizes);
+            Wheel.spin(() => this.handlePrizeWon(outcome.prize, outcome.room), outcome.prizeIndex);
+        } catch (e) {
+            this._drawInFlight = false;
+            document.getElementById('spinBtn').disabled = false; document.getElementById('wheelCenterBtn').style.pointerEvents = 'auto';
+            this.showToast(e.message || 'Không xác nhận được lượt chơi. Hãy thử lại.', 'error');
+            Sound.play('error');
+        }
     },
     startEnvelopeGame() {
         document.getElementById('envelope-player-name').textContent = this.currentPlayer;
-        const tu = (this.currentRoom.history || []).filter(h => h.playerName === this.currentPlayer).length;
-        document.getElementById('envelope-turns-left').innerHTML = 'Bạn còn <strong>' + (this.currentRoom.maxTurns - tu) + '</strong> lượt';
+        const turns = this.getPlayerTurnStatus(this.currentRoom);
+        document.getElementById('envelope-turns-left').innerHTML = 'Bạn còn <strong>' + turns.remaining + '</strong> lượt';
         this.renderEnvelopes(); this.showScreen('screen-game-envelope');
     },
     renderEnvelopes() {
-        const g = document.getElementById('envelope-grid'); g.innerHTML = '';
-        for (let i = 0; i < 9; i++) {
-            const e = document.createElement('div'); e.className = 'envelope'; e.id = 'envelope-' + i;
-            e.innerHTML = '<div class="envelope-inner"><div class="envelope-front"><div class="envelope-border-deco"></div><span class="envelope-text">LÌ XÌ</span></div><div class="envelope-back"><div class="prize-amount" id="env-prize-' + i + '">?</div><div class="prize-label">Phần thưởng</div></div></div>';
-            e.addEventListener('click', () => this.openEnvelope(i)); g.appendChild(e);
-        }
+        const grid = document.getElementById('envelope-grid');
+        grid.replaceChildren();
+        const names = ['An', 'Phúc', 'Lộc', 'Tài', 'Xuân', 'Thọ', 'Hỷ', 'Tâm', 'May'];
+        names.forEach((word, i) => {
+            const e = document.createElement('button');
+            e.setAttribute('aria-label', 'Mở bao số ' + (i + 1) + ' · ' + word);
+            e.className = 'packet'; e.id = 'envelope-' + i;
+            e.innerHTML = '<span class="packet-paper" aria-hidden="true"><span class="packet-num">0' + (i + 1) +
+                '</span><strong>' + word + '</strong></span><span class="packet-prize" id="env-prize-' + i + '"></span>';
+            e.addEventListener('click', () => this.openEnvelope(i)); grid.appendChild(e);
+        });
     },
     async openEnvelope(idx) {
         const env = document.getElementById('envelope-' + idx); if (env.classList.contains('flipped') || env.classList.contains('disabled')) return;
-        const r = await Storage.getRoom(this.currentRoom.code); if (!r) { this.showToast('Phòng không tồn tại', 'error'); return; }
-        this.currentRoom = r;
-        if (!r.prizes || r.prizes.length === 0) { this.showToast('Đã hết giải thưởng!', 'error'); Sound.play('error'); return; }
-        const tu = r.history.filter(h => h.playerName === this.currentPlayer).length; if (tu >= r.maxTurns) { this.showToast('Hết lượt!', 'error'); Sound.play('error'); return; }
-        const prize = r.prizes[this.getWeightedRandom(r.prizes)]; document.getElementById('env-prize-' + idx).textContent = prize.name;
-        document.querySelectorAll('.envelope').forEach(e => { if (e.id !== 'envelope-' + idx) e.classList.add('disabled'); });
-        Sound.play('flip'); env.classList.add('flipped'); setTimeout(() => this.handlePrizeWon(prize, r), 1200);
+        if (this._drawInFlight) return;
+        this._drawInFlight = true;
+        document.querySelectorAll('.packet').forEach(e => { e.disabled = true; });
+        env.classList.add('chosen');
+        try {
+            const outcome = await this.drawFromServer();
+            document.getElementById('env-prize-' + idx).textContent = outcome.prize.name;
+            Sound.play('flip'); env.classList.add('flipped');
+            setTimeout(() => this.handlePrizeWon(outcome.prize, outcome.room), this.lite ? 100 : 950);
+        } catch (e) {
+            this._drawInFlight = false;
+            env.classList.remove('chosen');
+            document.querySelectorAll('.packet').forEach(e => { e.disabled = false; });
+            this.showToast(e.message || 'Không xác nhận được lượt chơi. Hãy thử lại.', 'error'); Sound.play('error');
+        }
     },
     startScratchGame() {
         ScratchCard.reset();
         document.getElementById('scratch-player-name').textContent = this.currentPlayer;
-        const tu = (this.currentRoom.history || []).filter(h => h.playerName === this.currentPlayer).length;
-        document.getElementById('scratch-turns-left').innerHTML = 'Bạn còn <strong>' + (this.currentRoom.maxTurns - tu) + '</strong> lượt';
+        const turns = this.getPlayerTurnStatus(this.currentRoom);
+        document.getElementById('scratch-turns-left').innerHTML = 'Bạn còn <strong>' + turns.remaining + '</strong> lượt';
         this.showScreen('screen-game-scratch');
-        this.playScratch();
-    },
-    async playScratch() {
-        const r = await Storage.getRoom(this.currentRoom.code); if (!r) { this.showToast('Phòng không tồn tại', 'error'); return; }
-        this.currentRoom = r;
-        if (!r.prizes || r.prizes.length === 0) { this.showToast('Đã hết giải thưởng!', 'error'); Sound.play('error'); return; }
-        const tu = r.history.filter(h => h.playerName === this.currentPlayer).length; if (tu >= r.maxTurns) { this.showToast('Hết lượt!', 'error'); Sound.play('error'); return; }
-        const prize = r.prizes[this.getWeightedRandom(r.prizes)];
-        ScratchCard.init(prize, r);
+        ScratchCard.revealed = false;
+        ScratchCard.renderGrid();
     },
 
-    async handlePrizeWon(prize, cachedRoom) {
-        const r = cachedRoom || await Storage.getRoom(this.currentRoom.code); if (!r) return; r.history = r.history || [];
-        r.history.push({ playerName: this.currentPlayer, prizeName: prize.name, value: prize.value === -1 ? 0 : (prize.value || 0), time: new Date().toISOString(), uid: this.currentUser ? this.currentUser.uid : null });
-        // Extra turn prize: increment maxTurns so the player can actually play again
-        if (prize.value === -1) r.maxTurns = (r.maxTurns || 1) + 1;
-        // Remove prize from pool if enabled
-        if (r.removePrizeOnWin) {
-            const pi = r.prizes.findIndex(p => p.name === prize.name);
-            if (pi !== -1) r.prizes.splice(pi, 1);
-        }
-        const saved = await Storage.saveRoom(r.code, r);
-        if (!saved) { this.showToast('Lỗi lưu kết quả. Kết quả không được ghi lại!', 'error'); return; }
+    async handlePrizeWon(prize, cachedRoom, restored = false) {
+        this._drawInFlight = false;
+        const r = cachedRoom || this.currentRoom;
+        if (!r) return;
         this.currentRoom = r;
-        if (this.currentUser) await Storage.saveWin(this.currentUser.uid, r.code, r.name, this.currentPlayer, prize.name, prize.value === -1 ? 0 : (prize.value || 0));
-        const $ = id => document.getElementById(id), big = (prize.value || 0) >= 100000, luck = prize.value === 0 && prize.name.toLowerCase().includes('may man'), extra = prize.value === -1;
+        if (!r.preview && !restored && this.currentUser) void Storage.saveWin(this.currentUser.uid, r.code, r.name, this.currentPlayer, prize.name, prize.value === -1 ? 0 : (prize.value || 0));
+        const $ = id => document.getElementById(id), big = (prize.value || 0) >= 100000, luck = prize.value === 0 && /may m[aắ]n/i.test(prize.name), extra = prize.value === -1 && prize.extraTurnGranted !== false;
         if (luck) { $('result-emoji').textContent = '🍀'; $('result-title').textContent = 'Chúc may mắn!'; $('result-prize').textContent = prize.name; $('result-message').textContent = 'Lần sau sẽ may mắn hơn!'; }
         else if (extra) { $('result-emoji').textContent = '🎁'; $('result-title').textContent = 'Tuyệt vời!'; $('result-prize').textContent = 'Thêm 1 lượt!'; $('result-message').textContent = 'Bạn được thưởng thêm 1 lượt chơi'; }
+        else if (prize.value === -1) { $('result-emoji').textContent = '🎁'; $('result-title').textContent = 'Quà đặc biệt'; $('result-prize').textContent = prize.name; $('result-message').textContent = 'Bạn đã đạt giới hạn 10 lượt thưởng trong phòng này.'; }
         else if (big) { $('result-emoji').textContent = '🎆'; $('result-title').textContent = 'JACKPOT!'; $('result-prize').textContent = prize.name; $('result-message').textContent = 'Chúc mừng ' + this.currentPlayer + '! Trúng giải lớn!'; }
         else { $('result-emoji').textContent = '🎉'; $('result-title').textContent = 'Chúc mừng!'; $('result-prize').textContent = prize.name; $('result-message').textContent = this.currentPlayer + ' đã nhận được lì xì!'; }
-        const tl = r.maxTurns - r.history.filter(h => h.playerName === this.currentPlayer).length, btn = $('btn-play-again');
+        const tl = this.getPlayerTurnStatus(r).remaining, btn = $('btn-play-again');
         const noPrizes = r.removePrizeOnWin && (!r.prizes || r.prizes.length === 0);
-        if ((tl > 0 || extra) && !noPrizes) { btn.style.display = 'inline-flex'; btn.textContent = '🔄 Chơi tiếp (còn ' + tl + ' lượt)'; } else btn.style.display = 'none';
+        if (tl > 0 && !noPrizes && r.isOpen && !this.isRoomExpired(r) && !(r.events?.length >= 400)) { btn.style.display = 'inline-flex'; btn.textContent = '🔄 Chơi tiếp (còn ' + tl + ' lượt)'; } else btn.style.display = 'none';
         if (noPrizes) { this.showToast('🎯 Phòng đã hết giải thưởng!'); }
+        $('result-code').textContent = r.preview ? 'Chơi thử · Không có giá trị nhận thưởng' : 'Mã người chơi #' + this.currentUser.uid.slice(-6);
+        $('btn-share-result').hidden = !!r.preview;
+        this.showReceipt(r);
+        if (r.preview) {
+            $('result-title').textContent = 'Kết quả chơi thử';
+            $('result-message').textContent = 'Tạo phòng để mời người thân cùng chơi.';
+            btn.textContent = 'Chơi thử lại';
+        } else if (r.fair && prize.value === 0 && !luck) {
+            $('result-message').textContent = 'Quà phi tiền mặt · Không có tiền thưởng.';
+        }
         const greetEl = $('result-greeting');
         if (r.greeting) { greetEl.textContent = r.greeting; greetEl.style.display = 'block'; } else { greetEl.style.display = 'none'; }
         // Show bank info section for monetary prizes
-        const bankSection = $('bank-info-section');
-        if ((prize.value || 0) > 0) { bankSection.style.display = 'block'; this.updateBankHint(); } else { bankSection.style.display = 'none'; }
+        this.showPayoutForm(r, prize);
         this.showScreen('screen-result');
+        if (restored) return;
         if (big) { Sound.play('bigwin'); Confetti.launch(5000); } else if (!luck) { Sound.play('win'); Confetti.launch(3000); } else Sound.play('click');
     },
-    async playAgain() { const r = await Storage.getRoom(this.currentRoom.code); if (!r) { this.showToast('Phòng không còn tồn tại'); this.showScreen('screen-home'); return; } this.currentRoom = r; if (r.mode === 'wheel') this.startWheelGame(); else if (r.mode === 'scratch') this.startScratchGame(); else this.startEnvelopeGame(); },
-    leaveGame() { ScratchCard.reset(); this.currentPlayer = null; this.currentRoom = null; State.clear(); this.showScreen('screen-home'); },
+    async playAgain() {
+        if (this.currentRoom?.preview) return this.previewGame(this.currentRoom.mode);
+        const room = await Storage.getRoom(this.currentRoom.code);
+        if (!room || !room.isOpen || this.isRoomExpired(room)) {
+            this.showToast('Phòng không còn khả dụng.'); return;
+        }
+        this.currentRoom = room;
+        this.enterGame(room);
+    },
+    leaveGame() {
+        if (this._drawInFlight) { this.showToast('Đang xác nhận lượt chơi.'); return; }
+        ScratchCard.reset(); this.showScreen('screen-home');
+    },
+    async showPayoutForm(room, prize) {
+        const uid = this.currentUser?.uid;
+        const section = document.getElementById('bank-info-section');
+        const receipt = document.getElementById('payout-receipt');
+        section.style.display = 'none';
+        receipt.hidden = true;
+        if (room.preview || (!room.winnerClaims?.[uid] && !(prize.value > 0))) return;
+        const sent = room.fair
+            ? await Fair.payout(room.code, uid).get({ source: 'server' }).then(s => s.exists).catch(() => null)
+            : await Storage.bankInfoRef(room.code).child(uid).once('value').then(s => s.exists()).catch(() => null);
+        if (this.currentRoom !== room || auth.currentUser?.uid !== uid) return;
+        if (sent === null) return this.showToast('Không kiểm tra được thông tin nhận thưởng. Thử tải lại.', 'error');
+        receipt.hidden = !sent;
+        if (!sent) { section.style.display = 'block'; this.updateBankHint(); }
+    },
+    async withdrawDetails() {
+        const code = this.currentRoom?.code;
+        const uid = auth.currentUser?.uid;
+        if (!code || !uid || !confirm('Xoá thông tin ngân hàng và ảnh QR đã gửi khỏi phòng này? Kết quả lì xì vẫn được giữ.')) return;
+        const button = document.getElementById('withdraw-details');
+        button.disabled = true;
+        try {
+            if (Fair.matches(code)) await Fair.payout(code, uid).delete();
+            else await Storage.bankInfoRef(code).child(uid).remove();
+            if (this.currentRoom?.code !== code) return;
+            this.clearBankFields();
+            document.getElementById('payout-receipt').hidden = true;
+            document.getElementById('bank-info-section').style.display = 'block';
+            this.updateBankHint();
+            this.showToast('Đã xoá thông tin nhận thưởng khỏi phòng.', 'success');
+        } catch { this.showToast('Chưa xoá được. Hãy kiểm tra mạng và thử lại.', 'error'); }
+        finally { button.disabled = false; }
+    },
+    clearBankFields() {
+        this._uploadedQR = null;
+        this._uploadGeneration = (this._uploadGeneration || 0) + 1;
+        for (const id of ['bank-name','bank-account','bank-holder','bank-qr-upload']) document.getElementById(id).value = '';
+        document.getElementById('qr-preview-img').removeAttribute('src');
+        document.getElementById('qr-preview-wrapper').style.display = 'none';
+        document.getElementById('qr-upload-label').style.display = 'flex';
+        if (!this._bankInfoListener) {
+            document.getElementById('bank-info-viewer').replaceChildren();
+            document.querySelector('.qr-view-container').replaceChildren();
+        }
+    },
     updateBankHint() {
         const hint = document.getElementById('bank-info-hint');
         if (!hint) return;
@@ -1382,120 +2295,175 @@ const App = {
         }
 
         const data = {
-            playerName: this.currentPlayer,
             bankName: bn,
             bankAccount: ba,
             bankHolder: bh,
-            qrImage: this._uploadedQR || null,
-            time: new Date().toISOString()
+            qrImage: this._uploadedQR || null
         };
 
+        const code = this.currentRoom?.code;
+        const send = document.getElementById('btn-send-bank-info');
+        if (!code || send.disabled) return;
+        send.disabled = true;
         try {
-            const bankRef = Storage.bankInfoRef(this.currentRoom.code);
-            await bankRef.push().set(data);
-            this.showToast('Đã gửi thông tin chuyển khoản! ✅', 'success'); Sound.play('win');
+            await Storage.submitBankInfo(code, data);
+            if (this.currentRoom?.code !== code) return;
+            this.showToast('Đã gửi thông tin nhận thưởng.', 'success');
+            this.clearBankFields();
             document.getElementById('bank-info-section').style.display = 'none';
-            this._uploadedQR = null;
-            document.getElementById('bank-qr-upload').value = '';
-            document.getElementById('qr-preview-wrapper').style.display = 'none';
-            document.getElementById('qr-upload-label').style.display = 'flex';
-            this.updateBankHint();
-        } catch (e) { this.showToast('Gửi lỗi, vui lòng thử lại', 'error'); }
-        document.getElementById('bank-name').value = '';
-        document.getElementById('bank-account').value = '';
-        document.getElementById('bank-holder').value = '';
+            document.getElementById('payout-receipt').hidden = false;
+            Sound.play('win');
+        } catch { this.showToast('Chưa gửi được. Hãy kiểm tra thông tin và quyền xem phòng.', 'error'); }
+        finally { send.disabled = false; }
     },
     handleQRUpload(e) {
+        const generation = ++this._uploadGeneration;
         const file = e.target.files[0];
         if (!file) return;
+        if (file.size > 12 * 1024 * 1024) {
+            this.showToast('Ảnh quá lớn (tối đa 12 MB). Hãy chọn ảnh QR khác.', 'error');
+            e.target.value = '';
+            return;
+        }
+        if (!/^image\/(png|jpeg|webp)$/i.test(file.type)) {
+            this.showToast('Vui lòng chọn tệp ảnh hợp lệ.', 'error');
+            e.target.value = '';
+            return;
+        }
         const reader = new FileReader();
-        reader.onload = (event) => {
-            this._uploadedQR = event.target.result;
-            const preview = document.getElementById('qr-preview-img');
-            preview.src = this._uploadedQR;
-            document.getElementById('qr-preview-wrapper').style.display = 'block';
-            document.getElementById('qr-upload-label').style.display = 'none';
-            this.updateBankHint();
+        reader.onerror = () => this.showToast('Không đọc được ảnh. Hãy thử lại.', 'error');
+        reader.onload = async (event) => {
+            try {
+                let bitmap;
+                if (window.createImageBitmap) bitmap = await createImageBitmap(file);
+                else bitmap = await new Promise((resolve, reject) => {
+                    const image = new Image();
+                    image.onload = () => resolve(image);
+                    image.onerror = reject;
+                    image.src = event.target.result;
+                });
+                const scale = Math.min(1, 1200 / Math.max(bitmap.width, bitmap.height));
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+                canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+                const context = canvas.getContext('2d');
+                context.fillStyle = '#fff';
+                context.fillRect(0, 0, canvas.width, canvas.height);
+                context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+                if (bitmap.close) bitmap.close();
+                let compressed = canvas.toDataURL('image/jpeg', 0.88);
+                if (compressed.length > 560000) compressed = canvas.toDataURL('image/jpeg', 0.76);
+                if (compressed.length > 600000) {
+                    this.showToast('Ảnh QR vẫn quá nặng sau khi nén. Hãy chọn ảnh nhỏ hơn.', 'error');
+                    return;
+                }
+                if (generation !== this._uploadGeneration) return;
+                this._uploadedQR = compressed;
+                const preview = document.getElementById('qr-preview-img');
+                preview.src = compressed;
+                document.getElementById('qr-preview-wrapper').style.display = 'block';
+                document.getElementById('qr-upload-label').style.display = 'none';
+                this.updateBankHint();
+            } catch (error) {
+                this.showToast('Không xử lý được ảnh QR. Hãy thử ảnh khác.', 'error');
+            }
         };
         reader.readAsDataURL(file);
     },
-    showPaymentDetail(playerName) {
-        const allInfos = [...(this._bankInfos || []), ...Object.values(this.currentRoom ? (this.currentRoom.bankInfos || {}) : {})];
-        const info = allInfos.find(b => b.playerName === playerName);
+    showPaymentDetail(uid) {
+        const info = this._bankInfos.find(b => uid && b.uid === uid);
+        const playerName = info?.playerName;
         if (!info) { this.showToast('Không tìm thấy thông tin'); return; }
+        const qrImage = this.getPlayerQR(info.uid, playerName);
         const details = `
             <div style="text-align:left;padding:15px;background:rgba(0,0,0,0.2);border-radius:12px;border:1px solid var(--border-glow);margin-bottom:15px">
                 <div style="margin-bottom:8px">🏦 <strong>Ngân hàng:</strong> ${this.esc(info.bankName)}</div>
                 <div style="margin-bottom:8px">💳 <strong>STK:</strong> ${this.esc(info.bankAccount)}</div>
                 <div style="margin-bottom:8px">👤 <strong>Chủ TK:</strong> ${this.esc(info.bankHolder)}</div>
             </div>
-            ${info.qrImage ? `<img src="${info.qrImage}" style="width:100%;border-radius:12px;border:2px solid var(--gold-400);box-shadow:var(--shadow-gold)" onclick="App.showFullQR('${info.qrImage}')">` : '<p class="text-muted">Không có ảnh QR</p>'}
+            ${qrImage ? `<img src="${this.escAttr(qrImage)}" class="payment-detail-qr" data-qr-uid="${this.escAttr(info.uid || '')}" data-qr-player="${this.escAttr(playerName)}" style="width:100%;border-radius:12px;border:2px solid var(--gold-400);box-shadow:var(--shadow-gold)" alt="QR ngân hàng">` : '<p class="text-muted">Không có ảnh QR hợp lệ</p>'}
         `;
         const modal = document.getElementById('qr-view-modal');
-        modal.querySelector('.qr-view-container').innerHTML = details;
+        const container = modal.querySelector('.qr-view-container');
+        container.innerHTML = details;
+        container.querySelector('.payment-detail-qr')?.addEventListener('click', event => {
+            const image = event.currentTarget;
+            this.showFullQR(this.getPlayerQR(image.dataset.qrUid, image.dataset.qrPlayer));
+        });
         modal.classList.add('active');
         Sound.play('click');
     },
     showFullQR(src) {
+        if (!this.isSafeQRImage(src)) { this.showToast('Ảnh QR không hợp lệ.', 'error'); return; }
         const modal = document.getElementById('qr-view-modal');
-        modal.querySelector('.qr-view-container').innerHTML = `<img src="${src}" style="width:100%;border-radius:12px;border:2px solid var(--gold-400);box-shadow:var(--shadow-gold)">`;
+        modal.querySelector('.qr-view-container').innerHTML = `<img src="${this.escAttr(src)}" style="width:100%;border-radius:12px;border:2px solid var(--gold-400);box-shadow:var(--shadow-gold)" alt="Ảnh QR phóng to">`;
         modal.classList.add('active');
         Sound.play('click');
     },
     async renderHistoryScreen() {
         if (!this.currentUser) return;
-        const hist = await Storage.getUserHistory(this.currentUser.uid);
+        const viewer = this.currentUser.uid;
+        const hist = await Storage.getUserHistory(viewer);
+        if (this.currentUser?.uid !== viewer) return;
         hist.created = Storage.ensureArray(hist.created);
         hist.joined = Storage.ensureArray(hist.joined);
 
-        // Parallel-fetch ALL rooms at once — eliminates N+1 sequential Firebase calls
-        const [createdRooms, joinedRooms] = await Promise.all([
-            Promise.all(hist.created.map(rc => Storage.getRoom(rc.code))),
-            Promise.all(hist.joined.map(rj => Storage.getRoom(rj.code)))
-        ]);
-
-        const ml = document.getElementById('my-rooms-list'), me = document.getElementById('my-rooms-empty');
-        if (!hist.created.length) { ml.innerHTML = ''; ml.appendChild(me); me.style.display = 'block'; }
-        else {
-            ml.innerHTML = '';
-            hist.created.forEach((rc, idx) => {
-                const r = createdRooms[idx], card = document.createElement('div'); card.className = 'history-room-card';
-                if (r) { const pc = (r.history || []).length, plc = (r.players || []).length, tm = (r.history || []).reduce((s, h) => s + (h.value > 0 ? h.value : 0), 0); card.innerHTML = '<div class="history-room-header"><span class="history-room-name">' + this.esc(r.name) + '</span><span class="history-room-code">#' + r.code + '</span></div><div class="history-room-meta"><span>👥 ' + plc + '</span><span>🎰 ' + pc + '</span><span>💰 ' + this.formatMoney(tm) + '</span></div>'; card.addEventListener('click', () => { this.currentRoom = r; this.showDashboard(); }); }
-                else { card.innerHTML = '<div class="history-room-header"><span class="history-room-name">' + this.esc(rc.name) + '</span><span class="history-room-code">#' + rc.code + '</span></div><div class="history-room-meta"><span class="text-muted">Phòng đã xoá</span></div>'; card.style.opacity = '0.5'; card.style.cursor = 'default'; }
-                ml.appendChild(card);
-            });
-        }
-        const jl = document.getElementById('joined-rooms-list'), je = document.getElementById('joined-rooms-empty');
-        if (!hist.joined.length) { jl.innerHTML = ''; jl.appendChild(je); je.style.display = 'block'; }
-        else {
-            jl.innerHTML = '';
-            hist.joined.forEach((rj, idx) => {
-                const r = joinedRooms[idx];
-                let myWins = rj.wins || [];
-                if (myWins.length === 0 && r) {
-                    const h = r.history || [];
-                    myWins = h.filter(x => x.playerName === rj.playerName).reverse().map(x => ({ prizeName: x.prizeName, time: x.time, value: x.value }));
+        const uid = this.currentUser.uid;
+        const buildList = (records, created) => {
+            const target = document.getElementById(created ? 'my-rooms-list' : 'joined-rooms-list');
+            const empty = document.getElementById(created ? 'my-rooms-empty' : 'joined-rooms-empty');
+            target.replaceChildren(empty);
+            empty.hidden = records.length > 0;
+            for (const item of records) {
+                if (!/^\d{6,7}$/.test(item?.code)) continue;
+                const button = document.createElement('button');
+                button.className = 'history-room-card';
+                const wins = Storage.ensureArray(item.wins);
+                const date = new Date(item.time).toLocaleDateString('vi-VN');
+                const total = wins.reduce((sum, win) => sum + Math.max(0, Number(win.value) || 0), 0);
+                const summary = created ? 'Mở quản lý phòng' : this.esc(item.playerName) + ' · ' + wins.length + ' lượt · ' + this.formatMoney(total);
+                button.innerHTML = '<span class="history-room-header"><strong class="history-room-name">' + this.esc(item.name) +
+                    '</strong><span class="history-room-code">#' + item.code + '</span></span>' +
+                    '<span class="history-room-meta">' + date + ' · ' + summary + '</span>';
+                for (const win of wins) {
+                    const line = document.createElement('span');
+                    line.className = 'history-win';
+                    line.textContent = win.prizeName + ' · ' + new Date(win.time).toLocaleString('vi-VN');
+                    button.append(line);
                 }
-                const tm = myWins.reduce((s, h) => s + (h.value > 0 ? h.value : 0), 0);
-                const list = myWins.map(m => {
-                    const t = new Date(m.time).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-                    return '<div style="font-size:0.85rem;margin-top:4px;border-top:1px solid rgba(251,191,36,0.1);padding-top:4px;display:flex;justify-content:space-between"><span style="color:var(--gold-300)">' + this.esc(m.prizeName) + '</span><span style="color:var(--text-muted);font-size:0.75rem">' + t + '</span></div>';
-                }).join('');
-                const roomName = (r ? r.name : rj.name) || 'Phòng';
-                const status = r ? '' : ' <span class="text-muted" style="font-size:0.8em">(Đã xoá)</span>';
-                const card = document.createElement('div'); card.className = 'history-room-card';
-                card.innerHTML = '<div class="history-room-header"><span class="history-room-name">' + this.esc(roomName) + status + '</span><span class="history-room-code">#' + rj.code + '</span></div>' +
-                    '<div class="history-room-meta"><span>👤 ' + this.esc(rj.playerName) + '</span><span>🎰 ' + myWins.length + ' lượt</span><span>💰 ' + this.formatMoney(tm) + '</span></div>' +
-                    (list ? '<div style="margin-top:8px">' + list + '</div>' : '');
-                jl.appendChild(card);
-            });
-        }
+                button.onclick = async () => {
+                    if (!created) {
+                        document.getElementById('player-room-code').value = item.code;
+                        document.getElementById('player-name').value = item.playerName || '';
+                        this.showScreen('screen-player-join');
+                        return;
+                    }
+                    button.disabled = true;
+                    const room = await Storage.getRoom(item.code);
+                    button.disabled = false;
+                    if (auth.currentUser?.uid !== uid || !document.getElementById('screen-history').classList.contains('active')) return;
+                    if (!room || room.ownerId !== uid) { this.showToast('Không tìm thấy phòng của bạn.'); return; }
+                    this.currentRoom = room; this.showDashboard();
+                };
+                target.append(button);
+            }
+        };
+        buildList(hist.created, true);
+        buildList(hist.joined, false);
+        if (!hist.created.length && hist.joined.length) this.switchTab('htab-joined', document.getElementById('htab-btn-joined'));
     },
 
     // ==================== UTILS ====================
-    getWeightedRandom(p) { const t = p.reduce((s, x) => s + (x.weight || 1), 0); let r = Math.random() * t; for (let i = 0; i < p.length; i++) { r -= (p[i].weight || 1); if (r <= 0) return i; } return p.length - 1; },
-    formatMoney(a) { if (a >= 1000000) return (a / 1000000).toFixed(1) + 'tr'; if (a >= 1000) return Math.floor(a / 1000) + 'k'; return a + 'd'; },
-    esc(t) { const d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+    formatMoney(a) { return (Number(a) || 0).toLocaleString('vi-VN') + ' ₫'; },
+    esc(t) { const d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML; },
+    escAttr(t) { return String(t == null ? '' : t).replace(/[&<>"'`]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' })[char]); },
+    isSafeQRImage(value) { return typeof value === 'string' && value.length <= 600000 && /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(value); },
+    getPlayerQR(uid, playerName) {
+        const infos = this._bankInfos || [];
+        const info = infos.find(item => uid && item.uid === uid);
+        return this.isSafeQRImage(info?.qrImage) ? info.qrImage : null;
+    }
 };
 
-document.addEventListener('DOMContentLoaded', () => App.init());
+// This is a deferred script so all screens are already in the DOM.
+App.init();

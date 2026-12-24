@@ -3,7 +3,7 @@
    Theme: Tết Đỏ Vàng (Red & Gold)
    ============================================ */
 
-/* Google Fonts loaded via <link> in HTML for non-blocking render */
+/* Base styles for rooms and games. The shared theme is in tet.css. */
 
 /* --- CSS Custom Properties --- */
 :root {
@@ -82,7 +82,7 @@ html {
 }
 
 body {
-    font-family: 'Outfit', sans-serif;
+    font-family: "Be Vietnam Pro", sans-serif;
     background: var(--gradient-bg);
     color: var(--text-primary);
     min-height: 100vh;
@@ -90,77 +90,6 @@ body {
     overflow-x: hidden;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
-}
-
-/* --- Animated Background Particles --- */
-.bg-particles {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    overflow: hidden;
-}
-
-.bg-particles .particle {
-    position: absolute;
-    border-radius: 50%;
-    animation: floatUp linear infinite;
-    opacity: 0;
-}
-
-@keyframes floatUp {
-    0% {
-        transform: translateY(100vh) scale(0);
-        opacity: 0;
-    }
-
-    10% {
-        opacity: 1;
-    }
-
-    90% {
-        opacity: 0.6;
-    }
-
-    100% {
-        transform: translateY(-10vh) scale(1);
-        opacity: 0;
-    }
-}
-
-/* --- Lantern Decorations --- */
-.lanterns {
-    position: fixed;
-    top: -10px;
-    left: 0;
-    right: 0;
-    z-index: 1;
-    display: flex;
-    justify-content: space-around;
-    pointer-events: none;
-    padding: 0 20px;
-}
-
-.lantern {
-    font-size: 2rem;
-    animation: swingLantern 3s ease-in-out infinite;
-    filter: drop-shadow(0 0 10px rgba(255, 200, 0, 0.5));
-}
-
-.lantern:nth-child(even) {
-    animation-delay: -1.5s;
-}
-
-@keyframes swingLantern {
-
-    0%,
-    100% {
-        transform: rotate(-8deg);
-    }
-
-    50% {
-        transform: rotate(8deg);
-    }
 }
 
 /* --- Modal System --- */
@@ -337,7 +266,7 @@ body {
     padding: 14px 28px;
     border: none;
     border-radius: var(--radius-full);
-    font-family: 'Outfit', sans-serif;
+    font-family: "Be Vietnam Pro", sans-serif;
     font-size: 1rem;
     font-weight: 600;
     cursor: pointer;
@@ -442,7 +371,7 @@ body {
     border: 1px solid rgba(var(--glow-primary), 0.2);
     border-radius: var(--radius-md);
     color: var(--text-primary);
-    font-family: 'Outfit', sans-serif;
+    font-family: "Be Vietnam Pro", sans-serif;
     font-size: 1rem;
     outline: none;
     transition: var(--transition-fast);
@@ -469,70 +398,6 @@ select.input-field {
 select.input-field option {
     background: var(--bg-primary);
     color: var(--text-primary);
-}
-
-/* --- Role Selection Cards --- */
-.role-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-md);
-    width: 100%;
-    margin-top: var(--space-lg);
-}
-
-.role-card {
-    background: var(--gradient-card);
-    backdrop-filter: blur(10px);
-    border: 2px solid transparent;
-    border-radius: var(--radius-lg);
-    padding: var(--space-xl) var(--space-md);
-    text-align: center;
-    cursor: pointer;
-    transition: var(--transition-normal);
-    position: relative;
-    overflow: hidden;
-}
-
-.role-card::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(135deg, rgba(var(--glow-primary), 0.05), transparent);
-    opacity: 0;
-    transition: var(--transition-normal);
-}
-
-.role-card:hover {
-    border-color: var(--gold-400);
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-gold);
-}
-
-.role-card:hover::before {
-    opacity: 1;
-}
-
-.role-card .role-icon {
-    font-size: 3rem;
-    margin-bottom: var(--space-md);
-    display: block;
-}
-
-.role-card .role-name {
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: var(--gold-300);
-    margin-bottom: var(--space-xs);
-}
-
-.role-card .role-desc {
-    font-size: 0.8rem;
-    color: var(--text-muted);
-}
-
-/* --- History Button on Home --- */
-.home-history-btn {
-    margin-top: var(--space-lg);
 }
 
 /* --- Mode Selection Cards --- */
@@ -639,7 +504,7 @@ select.input-field option {
     border-radius: var(--radius-sm);
     background: transparent;
     color: var(--gold-400);
-    font-family: 'Outfit', sans-serif;
+    font-family: "Be Vietnam Pro", sans-serif;
     font-size: 0.9rem;
     cursor: pointer;
     transition: var(--transition-fast);
@@ -881,7 +746,7 @@ select.input-field option {
     border: none;
     background: transparent;
     color: var(--text-muted);
-    font-family: 'Outfit', sans-serif;
+    font-family: "Be Vietnam Pro", sans-serif;
     font-size: 0.82rem;
     font-weight: 500;
     border-radius: var(--radius-sm);
@@ -1352,55 +1217,22 @@ select.input-field option {
     flex-wrap: wrap;
 }
 
+.host-live-note {
+    max-width: 520px;
+    margin: 12px auto 0;
+    color: rgba(255, 224, 160, .86);
+    font-size: .78rem;
+    line-height: 1.5;
+}
+
+.result-actions .btn[aria-busy="true"] { opacity: .72; cursor: progress; }
+
 /* --- Confetti Canvas --- */
 #confetti-canvas {
     position: fixed;
     inset: 0;
     z-index: 100;
     pointer-events: none;
-}
-
-/* --- Music Toggle --- */
-.music-toggle {
-    position: fixed;
-    bottom: 20px;
-    right: 20px;
-    z-index: 50;
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    background: var(--gradient-card);
-    backdrop-filter: blur(10px);
-    border: 1px solid var(--border-glow);
-    color: var(--gold-400);
-    font-size: 1.3rem;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: var(--transition-fast);
-    box-shadow: var(--shadow-gold);
-}
-
-.music-toggle:hover {
-    transform: scale(1.1);
-    border-color: var(--gold-400);
-}
-
-.music-toggle.playing {
-    animation: musicPulse 1s ease-in-out infinite;
-}
-
-@keyframes musicPulse {
-
-    0%,
-    100% {
-        box-shadow: 0 0 15px rgba(251, 191, 36, 0.3);
-    }
-
-    50% {
-        box-shadow: 0 0 25px rgba(251, 191, 36, 0.6);
-    }
 }
 
 /* --- Back Button --- */
@@ -1410,7 +1242,7 @@ select.input-field option {
     background: transparent;
     border: none;
     color: var(--gold-400);
-    font-family: 'Outfit', sans-serif;
+    font-family: "Be Vietnam Pro", sans-serif;
     font-size: 0.9rem;
     cursor: pointer;
     display: flex;
@@ -1790,7 +1622,7 @@ select.input-field option {
     border-radius: var(--radius-full);
     cursor: pointer;
     transition: var(--transition-fast);
-    font-family: 'Outfit', sans-serif;
+    font-family: "Be Vietnam Pro", sans-serif;
     font-size: 0.95rem;
 }
 
@@ -2919,99 +2751,151 @@ select.input-field option {
 /* ==============================================
    MUSIC PICKER
    ============================================== */
-.music-picker {
-    position: relative;
+/* ==============================================
+   PREMIUM RESPONSIVE PASS
+   ============================================== */
+:root {
+    --bg-primary: #160707;
+    --bg-card: rgba(58, 18, 16, 0.72);
+    --bg-glass: rgba(255, 244, 220, 0.055);
+    --bg-glass-strong: rgba(255, 244, 220, 0.1);
+    --text-primary: #fff8ed;
+    --text-secondary: #ffe2a0;
+    --text-muted: rgba(255, 248, 237, 0.68);
+    --border-glow: rgba(255, 213, 128, 0.2);
+    --shadow-gold: 0 14px 42px rgba(7, 2, 2, 0.28), 0 0 28px rgba(251, 191, 36, 0.09);
+    --gradient-bg: radial-gradient(ellipse at 50% -12%, #67251b 0%, #2c100e 38%, #160707 76%, #100505 100%);
+    --gradient-card: linear-gradient(145deg, rgba(91, 30, 24, 0.78), rgba(39, 13, 13, 0.82));
+    --gradient-button: linear-gradient(135deg, #ffe29a 0%, #f8bd42 52%, #e99422 100%);
 }
-.music-picker-btn {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    width: 100%;
-    background: rgba(0, 0, 0, 0.3);
-    border: 1px solid rgba(var(--glow-primary), 0.2);
-    border-radius: var(--radius-md);
-    padding: 12px 14px;
-    color: var(--text-primary);
-    font-family: 'Outfit', sans-serif;
-    font-size: 0.85rem;
-    cursor: pointer;
-    transition: var(--transition-fast);
-    text-align: left;
+
+html { scroll-padding-top: 20px; }
+
+body {
+    background-attachment: fixed;
+    background-color: #160707;
 }
-.music-picker-btn:hover {
-    border-color: var(--gold-400);
-    background: rgba(0, 0, 0, 0.45);
+
+.app-container {
+    padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
 }
-.music-picker-note {
-    flex-shrink: 0;
+
+.screen { max-width: 540px; }
+.screen.wide { max-width: 960px; }
+
+.brand { margin: clamp(20px, 4vh, 36px) 0 24px; }
+.brand-icon { filter: drop-shadow(0 10px 24px rgba(255, 185, 62, 0.27)); }
+.brand-title { letter-spacing: -0.035em; }
+.brand-subtitle { color: rgba(255, 237, 207, 0.72); }
+
+.glass-card {
+    background: linear-gradient(145deg, rgba(93, 34, 27, 0.76), rgba(34, 13, 13, 0.82));
+    border-color: rgba(255, 219, 150, 0.19);
+    box-shadow: 0 18px 48px rgba(5, 1, 1, 0.25), inset 0 1px rgba(255, 255, 255, 0.045);
 }
-.music-picker-display {
-    flex: 1;
-    overflow: hidden;
+
+.glass-card:hover {
+    border-color: rgba(255, 214, 130, 0.34);
+    box-shadow: 0 20px 52px rgba(5, 1, 1, 0.3), 0 0 24px rgba(251, 191, 36, 0.08);
 }
-.music-picker-text {
-    display: inline-block;
-    white-space: nowrap;
-    will-change: transform;
+
+.btn {
+    min-height: 46px;
+    letter-spacing: 0.005em;
+    transition: transform 160ms ease, box-shadow 180ms ease, background-color 180ms ease, border-color 180ms ease;
+    touch-action: manipulation;
 }
-.music-picker-arrow {
-    flex-shrink: 0;
-    font-size: 0.7rem;
-    opacity: 0.7;
-    transition: transform 0.2s ease;
+
+.btn-gold { box-shadow: 0 8px 22px rgba(226, 155, 40, 0.2), inset 0 1px rgba(255, 255, 255, 0.36); }
+.btn-gold:hover { box-shadow: 0 12px 28px rgba(226, 155, 40, 0.28), inset 0 1px rgba(255, 255, 255, 0.4); }
+.btn-outline { border-width: 1px; border-color: rgba(255, 213, 128, 0.52); }
+
+.input-field {
+    min-height: 48px;
+    background: rgba(12, 5, 5, 0.48);
+    border-color: rgba(255, 213, 128, 0.2);
 }
-.music-picker-arrow.rotated {
-    transform: rotate(180deg);
+
+.input-field:focus-visible,
+.btn:focus-visible,
+.tab:focus-visible,
+.music-picker-btn:focus-visible,
+.music-option:focus-visible,
+.role-card:focus-visible,
+.mode-card:focus-visible {
+    outline: 3px solid rgba(255, 216, 133, 0.8);
+    outline-offset: 3px;
 }
-.music-picker-dropdown {
-    display: none;
-    position: absolute;
-    top: calc(100% + 4px);
-    left: 0;
-    right: 0;
-    z-index: 1100;
-    background: var(--gradient-card);
-    border: 1px solid var(--border-glow);
-    border-radius: var(--radius-md);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    overflow: hidden;
-    box-shadow: var(--shadow-gold);
+
+.role-card, .mode-card {
+    border-color: rgba(255, 213, 128, 0.17);
+    background: linear-gradient(150deg, rgba(100, 34, 27, 0.62), rgba(35, 13, 13, 0.68));
 }
-.music-picker-dropdown.open {
-    display: block;
-    animation: fadeSlideIn 0.18s ease;
+
+.role-card:hover, .mode-card:hover { transform: translateY(-3px); }
+.role-card .role-desc { line-height: 1.55; }
+.tabs { gap: 6px; padding: 5px; border-radius: 16px; }
+.tab { min-height: 42px; border-radius: 12px; }
+.user-bar { border-radius: 18px; }
+.music-picker-dropdown { background: rgba(35, 13, 13, 0.97); }
+
+@media (min-width: 720px) {
+    .app-container { padding-top: 28px; }
+    .screen { max-width: 580px; }
+    .screen.wide { max-width: 1040px; }
+    .glass-card { border-radius: 22px; }
 }
-.music-option {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 11px 14px;
-    cursor: pointer;
-    transition: var(--transition-fast);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+
+@media (max-width: 600px) {
+    .app-container { padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); }
+    .screen, .screen.wide { max-width: 100%; }
+    .glass-card { padding: clamp(16px, 5vw, 24px); border-radius: 19px; }
+    .brand { margin: 22px 0 18px; }
+    .brand-title { font-size: clamp(1.55rem, 7vw, 2rem); }
+    .brand-subtitle { font-size: 0.86rem; }
+    .role-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .role-card { padding: 18px 10px; }
+    .role-card .role-icon { font-size: 2.25rem; margin-bottom: 8px; }
+    .role-card .role-name { font-size: 0.98rem; }
+    .role-card .role-desc { font-size: 0.75rem; }
+    .mode-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .btn { padding-left: 18px; padding-right: 18px; }
+    .user-bar { gap: 10px; padding: 12px 14px; }
+    .user-email { max-width: 45vw; overflow: hidden; text-overflow: ellipsis; }
+    .toast { top: max(12px, env(safe-area-inset-top)); right: 12px; left: 12px; max-width: none; }
+    .data-table-wrap, .table-wrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 }
-.music-option:last-child {
-    border-bottom: none;
+
+@media (max-width: 360px) {
+    .app-container { padding-left: 10px; padding-right: 10px; }
+    .glass-card { padding: 15px; }
+    .role-card .role-desc { font-size: 0.7rem; }
+    .mode-grid-3 { grid-template-columns: 1fr; }
 }
-.music-option:hover {
-    background: rgba(var(--glow-primary), 0.1);
+
+html[data-performance="lite"] .glass-card,
+html[data-performance="lite"] .role-card,
+html[data-performance="lite"] .modal {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
 }
-.music-option.selected {
-    background: rgba(var(--glow-primary), 0.15);
-    color: var(--gold-400);
+
+html[data-performance="lite"] .lantern,
+html[data-performance="lite"] .bg-particles .particle,
+html[data-performance="lite"] .wheel-sparkle {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
 }
-.music-opt-note {
-    flex-shrink: 0;
-    font-size: 1rem;
+
+html[data-motion="reduce"] *,
+html[data-motion="reduce"] *::before,
+html[data-motion="reduce"] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
 }
-.music-opt-textbox {
-    flex: 1;
-    overflow: hidden;
-}
-.music-opt-inner {
-    display: inline-block;
-    white-space: nowrap;
-    font-size: 0.82rem;
-    will-change: transform;
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
 }

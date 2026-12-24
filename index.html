@@ -3,54 +3,178 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="Lì Xì May Mắn - Trò chơi bốc thăm và vòng quay may mắn dịp Tết Nguyên Đán">
-    <title>🧧 Lì Xì May Mắn</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧧</text></svg>">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap">
-    <link rel="stylesheet" href="style.css?v=20260221">
+    <meta name="theme-color" content="#fff9ee">
+    <meta name="recaptcha-site-key" content="6LdC90suAAAAAIUzgMLsVHzhTG4tclIe6L_pKHRh">
+    <title>Lì Xì May Mắn · Tết Đinh Mùi 2027</title>
+    <link rel="icon" href="art/mark.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="style.css?v=tet27.5">
+    <link rel="stylesheet" href="tet.css?v=tet27.5">
+    <link rel="stylesheet" href="play.css?v=tet27.5">
+    <link rel="stylesheet" href="budget.css?v=tet27.5">
+    <link rel="stylesheet" href="studio.css?v=tet27.5">
+    <link rel="stylesheet" href="photo.css?v=tet27.5">
 </head>
 
 <body>
 
-    <div class="bg-particles" id="bgParticles"></div>
-
-    <div class="lanterns">
-        <span class="lantern">🏮</span>
-        <span class="lantern">🧧</span>
-        <span class="lantern">🏮</span>
-        <span class="lantern">🧧</span>
-        <span class="lantern">🏮</span>
-    </div>
-
-    <canvas id="confetti-canvas"></canvas>
-
-    <button class="music-toggle" id="musicToggle" title="Bật/Tắt nhạc">🔇</button>
-
-    <div class="toast" id="toast"></div>
+    <header class="site-header">
+        <div class="site-inner">
+            <button class="wordmark" data-go="home" aria-label="Lì Xì May Mắn, về trang chủ"><img src="art/mark.svg" width="42" height="42" alt="">Lì Xì May Mắn</button>
+            <nav aria-label="Điều hướng chính">
+                <button data-go="home" aria-current="page"><svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="m3 10 9-7 9 7v10H14v-6h-4v6H3z"/></svg>Trang chủ</button>
+                <button id="btn-history"><svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6M12 7v5l4 2"/></svg>Lịch sử</button>
+                <button data-panel="guide"><svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 0 1 6 0c0 2-3 2-3 5m0 3v.1"/></svg>Hướng dẫn</button>
+            </nav>
+            <div class="site-tools">
+                <button class="round-tool" id="musicToggle" title="Bật nhạc" aria-pressed="false" aria-label="Bật nhạc"><svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="off" d="m16 10 5 5m0-5-5 5"/><path class="on" d="M15 9q3 3 0 6m3-9q6 6 0 12"/></svg></button>
+                <button class="round-tool" data-panel="settings" aria-label="Tuỳ chỉnh" title="Tuỳ chỉnh"><svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg></button>
+                <button class="account-btn" id="account"><svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></svg><span id="account-name">Đăng nhập</span></button>
+            </div>
+        </div>
+    </header>
+    <div class="offline-note" id="offline-note" role="status" hidden>Mất kết nối mạng. Bạn vẫn có thể mở Góc vui ngày Tết.</div>
+    <canvas id="confetti-canvas" hidden></canvas>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <dialog class="festival-dialog" id="photo-dialog" aria-labelledby="photo-title">
+        <div class="dialog-heading">
+            <h2 id="photo-title">Ảnh Tết đoàn viên</h2>
+            <button class="round-tool" id="photo-close" aria-label="Đóng và xóa ảnh khỏi trình chỉnh sửa">
+                <svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l12 12M4 16 16 4"/></svg>
+            </button>
+        </div>
+        <div class="photo-layout">
+            <div class="photo-stage">
+                <canvas id="photo-canvas" width="648" height="810" aria-label="Xem trước ảnh. Kéo để di chuyển hoặc dùng các phím mũi tên." tabindex="0"></canvas>
+                <button id="photo-pick">
+                    <svg aria-hidden="true" width="35" height="35" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="19" height="17" rx="3"/><circle cx="8" cy="10" r="2"/><path d="m3 19 5-4 3 2 5-6 5 5M19 2v5m-2.5-2.5h5"/></svg>
+                    <b>Chọn ảnh đầu tiên</b><span>Chân dung hoặc ảnh cả nhà</span>
+                </button>
+            </div>
+            <div class="photo-controls">
+                <div class="photo-top">
+                    <div id="photo-layers" role="group" aria-label="Chọn ảnh để chỉnh"></div>
+                    <button id="photo-add" class="btn btn-sm btn-outline">+ Thêm ảnh</button>
+                    <input type="file" accept="image/jpeg,image/png,image/webp" id="photo-input" hidden>
+                </div>
+                <p id="photo-status" role="status"></p>
+                <div id="photo-adjust" hidden>
+                    <div class="photo-row">
+                        <label><input type="checkbox" id="photo-cut"> Tách nền AI</label>
+                        <button id="photo-reset">Đặt lại</button><button id="photo-remove">Bỏ ảnh</button>
+                    </div>
+                    <label class="photo-row">Cỡ ảnh<input id="photo-size" type="range" min="45" max="230" value="100"><output for="photo-size" id="photo-scale">100%</output></label>
+                </div>
+                <div class="photo-row photo-themes" role="group" aria-label="Mẫu trang trí">
+                    <button data-frame="son" aria-pressed="true"><i></i>Đỏ son</button>
+                    <button data-frame="jade" aria-pressed="false"><i></i>Mai vàng</button>
+                    <button data-frame="peach" aria-pressed="false"><i></i>Hoa đào</button>
+                </div>
+                <label class="photo-greeting">Lời chúc
+                    <textarea class="input-field" id="photo-note" rows="2" maxlength="136" placeholder="Gửi lời chúc đến người thân"></textarea>
+                </label>
+                <label class="photo-sign">Ký tên<input class="input-field" id="photo-signature" maxlength="34" placeholder="Gia đình mình"></label>
+                <div class="photo-row photo-actions">
+                    <button class="btn btn-gold" id="photo-download">Tải ảnh PNG</button>
+                    <button class="btn btn-outline" id="photo-share">Chia sẻ</button>
+                </div>
+                <p class="photo-private">Ảnh chỉ xử lý trên máy và được xóa khỏi trình chỉnh sửa khi đóng. Hãy lưu ảnh trước khi rời đi.</p>
+            </div>
+        </div>
+    </dialog>
+    <dialog class="festival-dialog" id="festival-dialog" aria-labelledby="dialog-title">
+        <div class="dialog-heading"><h2 id="dialog-title"></h2><button class="round-tool" id="close-dialog" aria-label="Đóng"><svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+        <section id="panel-preview" data-heading="Chơi thử ngày Tết" hidden>
+            <p>Không cần tài khoản. Kết quả chơi thử không phát thưởng và không lưu vào lịch sử.</p>
+            <button class="btn btn-gold btn-block" data-demo="wheel">Vòng quay may mắn</button>
+            <button class="btn btn-outline btn-block" data-demo="envelope">Mở bao lì xì</button>
+            <button class="btn btn-outline btn-block" data-demo="scratch">Cào thẻ đầu năm</button>
+        </section>
+        <section id="panel-guide" data-heading="Cách chơi lì xì" hidden>
+            <ol class="guide-steps">
+                <li><strong>Chọn trò chơi</strong>Đăng nhập để tạo phòng rồi chọn vòng quay, bốc bao lì xì hoặc cào thẻ. Chọn mẫu giải và số lượt mỗi người.</li>
+                <li><strong>Mời người thân</strong>Chia sẻ mã 7 số hoặc mã QR. Phòng mới tự hoạt động khi bạn đóng web. Nếu bật duyệt thủ công, hãy duyệt từng người một lần.</li>
+                <li><strong>Vào phòng nhận lộc</strong>Nhập tên và mã phòng. Giữ nguyên tài khoản để xem lại kết quả. Trò chơi có thể yêu cầu đăng nhập Google.</li>
+                <li><strong>Đối chiếu giải</strong>Chủ phòng kiểm tra mã người chơi và tự trao lì xì. Chỉ gửi thông tin nhận thưởng khi bạn biết rõ chủ phòng.</li>
+            </ol>
+            <button class="btn btn-gold btn-block" id="guide-join">Nhập mã phòng <svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+        </section>
+        <section id="panel-account" data-heading="Tài khoản" hidden>
+            <div class="user-bar" id="user-bar"><div class="user-avatar" id="user-avatar"></div><div><strong id="user-display-name"></strong><p id="user-email-display"></p></div></div>
+            <button class="btn btn-outline btn-block" id="btn-my-stats">Thống kê cá nhân</button>
+            <button class="btn btn-outline btn-block" id="btn-logout">Đăng xuất</button>
+        </section>
+        <section id="panel-settings" data-heading="Tuỳ chỉnh" hidden>
+            <label class="preference-row">Chế độ nhẹ <input type="checkbox" id="light-mode"></label>
+            <p class="text-muted">Giảm chuyển động, rút ngắn vòng quay và tắt pháo giấy.</p>
+            <label class="preference-row">Âm thanh trò chơi <input type="checkbox" id="game-sound" checked></label>
+            <label class="preference-row">Giao diện
+                <select id="theme-selector" class="input-field">
+                    <option value="classic">Đỏ son</option><option value="jade">Ngọc bích</option><option value="sakura">Hoa đào</option>
+                    <option value="royal">Tím hoàng gia</option><option value="midnight">Đêm trăng</option>
+                </select>
+            </label>
+            <label for="music-picker">Nhạc nền</label>
+            <select class="input-field" id="music-picker">
+                <option value="music1.mp3">Một năm mới bình an</option>
+                <option value="music2.mp3">Như hoa mùa xuân</option>
+                <option value="music3.mp3">Ngày xuân long phụng sum vầy</option>
+            </select>
+            <button class="btn btn-outline btn-block" id="play-music">Bật nhạc nền</button>
+        </section>
+        <section id="panel-fortune" data-heading="Gieo quẻ đầu năm" class="activity" hidden>
+            <img src="art/fortune.svg" width="146" height="130" alt="">
+            <div aria-live="polite"><h3 id="fortune-title"></h3><p id="fortune-body"></p><p id="fortune-luck"></p></div>
+            <button class="btn btn-gold btn-block" id="fortune-next">Gieo quẻ hôm nay</button>
+            <button class="btn btn-outline btn-block" id="fortune-copy">Sao chép lời quẻ</button>
+        </section>
+        <section id="panel-challenge" data-heading="Thử thách Tết" class="activity" hidden>
+            <img src="art/challenge.svg" width="132" height="117" alt="">
+            <div class="challenge-types" role="group" aria-label="Chọn nhóm người chơi">
+                <button data-party="family" aria-pressed="true">Cả nhà</button>
+                <button data-party="friends" aria-pressed="false">Hội bạn</button>
+            </div>
+            <p id="challenge-text" aria-live="polite"></p><strong id="challenge-timer" hidden></strong>
+            <button class="btn btn-gold btn-block" id="challenge-next">Bốc thử thách</button>
+            <button class="text-button" data-studio="challenge">✦ Tạo thử thách bằng AI</button>
+            <button class="btn btn-outline btn-block" id="challenge-start">Bấm giờ 30 giây</button>
+        </section>
+        <section id="panel-card" data-heading="Thiệp chúc Tết" hidden>
+            <canvas id="card-preview" width="1080" height="810" aria-label="Xem trước thiệp Tết"></canvas>
+            <div class="card-fields">
+                <label>Gửi đến<input class="input-field" id="card-recipient" maxlength="32" placeholder="Ông bà"></label>
+                <label>Người gửi<input class="input-field" id="card-from" maxlength="28" placeholder="Tên của bạn"></label>
+            </div>
+            <label>Lời chúc<textarea class="input-field" rows="3" id="card-message" maxlength="136">Năm mới vạn sự như ý, sức khoẻ dồi dào, cả nhà mình luôn đầy ắp tiếng cười!</textarea></label>
+            <button class="text-button" data-studio="wish">✦ Gợi ý lời chúc bằng AI</button>
+            <div class="card-fields"><button id="another-wish" class="btn btn-outline">Đổi lời chúc</button>
+                <select id="card-theme" class="input-field" aria-label="Màu thiệp"><option value="ruby">Đỏ son</option><option value="teal">Ngọc bích</option><option value="plum">Tím mận</option></select>
+            </div>
+            <div class="card-fields card-export"><button class="btn btn-gold" id="save-card">Tải ảnh PNG</button><button class="btn btn-outline" id="share-card">Chia sẻ</button></div>
+        </section>
+    </dialog>
 
     <!-- QR View Modal -->
-    <div class="modal" id="qr-view-modal">
+    <div class="modal" id="qr-view-modal" role="dialog" aria-label="Thông tin nhận thưởng" aria-modal="true">
         <div class="modal-content glass-card" style="max-width:400px;text-align:center">
-            <h3 class="section-title">🖼️ Ảnh QR Ngân Hàng</h3>
+            <h3 class="section-title">Ảnh QR Ngân Hàng</h3>
             <div class="qr-view-container"></div>
-            <button class="btn btn-outline btn-block" id="btn-qr-view-close" style="margin-top:12px">✕ Đóng</button>
+            <button class="btn btn-outline btn-block" id="btn-qr-view-close" style="margin-top:12px">Đóng</button>
         </div>
     </div>
 
     <!-- QR Code Modal -->
-    <div class="modal-overlay" id="qr-modal">
+    <div class="modal-overlay" id="qr-modal" role="dialog" aria-label="Chia sẻ phòng" aria-modal="true">
         <div class="modal-content glass-card qr-modal-box">
-            <h3 class="section-title" style="justify-content:center;margin-bottom:4px">📱 Chia Sẻ Phòng</h3>
+            <h3 class="section-title" style="justify-content:center;margin-bottom:4px">Chia Sẻ Phòng</h3>
             <p class="text-muted text-center" style="font-size:0.82rem;margin-bottom:16px">Quét mã QR để vào phòng ngay</p>
             <div class="qr-code-frame">
                 <div id="qr-code"></div>
             </div>
             <div class="qr-modal-actions">
-                <button class="btn btn-gold btn-block" id="btn-share-native">📤 Chia sẻ</button>
-                <button class="btn btn-outline btn-block" id="btn-qr-close">✕ Đóng</button>
+                <button class="btn btn-gold btn-block" id="btn-share-native">Chia sẻ</button>
+                <button class="btn btn-outline btn-block" id="btn-qr-close">Đóng</button>
             </div>
         </div>
     </div>
@@ -59,62 +183,64 @@
     <div class="app-container">
 
         <!-- ========== SCREEN: AUTH (Login / Register) ========== -->
-        <div class="screen active" id="screen-auth">
+        <div class="screen" id="screen-auth">
+            <button class="back-btn" data-go="home">← Về trang chủ</button>
             <div class="brand">
-                <div class="brand-icon">🧧</div>
-                <h1 class="brand-title">Lì Xì May Mắn</h1>
-                <p class="brand-subtitle">Chúc Mừng Năm Mới 🎆 Vạn Sự Như Ý</p>
+                <img src="art/mark.svg" width="54" height="54" alt="">
+                <h1 class="brand-title">Chào bạn!</h1>
+                <p class="brand-subtitle" id="auth-message">Đăng nhập để quản lý phòng và lưu các lượt chơi.</p>
             </div>
 
             <div class="glass-card">
                 <div class="tabs" id="auth-tabs">
-                    <button class="tab active" id="tab-btn-login">🔑 Đăng nhập</button>
-                    <button class="tab" id="tab-btn-register">📝 Đăng ký</button>
+                    <button class="tab active" id="tab-btn-login">Đăng nhập</button>
+                    <button class="tab" id="tab-btn-register">Đăng ký</button>
                 </div>
 
                 <!-- Login Form -->
                 <div class="tab-content active" id="auth-login">
                     <div class="input-group">
-                        <label>📧 Email</label>
-                        <input class="input-field" id="login-email" type="email" placeholder="email@example.com">
+                        <label>Email</label>
+                        <input class="input-field" id="login-email" autocomplete="email" type="email" placeholder="email@example.com">
                     </div>
                     <div class="input-group">
-                        <label>🔒 Mật khẩu</label>
-                        <input class="input-field" id="login-password" type="password" placeholder="••••••••">
+                        <label>Mật khẩu</label>
+                        <input class="input-field" id="login-password" autocomplete="current-password" type="password" placeholder="••••••••">
                     </div>
                     <button class="btn btn-gold btn-block btn-lg mt-md" id="btn-login">
-                        🔑 Đăng nhập
+                        Đăng nhập
                     </button>
                 </div>
 
                 <!-- Register Form -->
                 <div class="tab-content" id="auth-register">
                     <div class="input-group">
-                        <label>👤 Tên hiển thị</label>
-                        <input class="input-field" id="register-name" type="text" placeholder="Tên của bạn"
+                        <label>Tên hiển thị</label>
+                        <input class="input-field" id="register-name" autocomplete="nickname" type="text" placeholder="Tên của bạn"
                             maxlength="20">
                     </div>
                     <div class="input-group">
-                        <label>📧 Email</label>
-                        <input class="input-field" id="register-email" type="email" placeholder="email@example.com">
+                        <label>Email</label>
+                        <input class="input-field" id="register-email" autocomplete="email" type="email" placeholder="email@example.com">
                     </div>
                     <div class="input-group">
-                        <label>🔒 Mật khẩu</label>
-                        <input class="input-field" id="register-password" type="password"
+                        <label>Mật khẩu</label>
+                        <input class="input-field" id="register-password" autocomplete="new-password" type="password"
                             placeholder="8+ ký tự: Hoa, thường, số, đặc biệt">
                     </div>
                     <div class="password-requirements" id="pw-requirements">
-                        <div class="pw-req" id="pw-len">✗ Ít nhất 8 ký tự</div>
-                        <div class="pw-req" id="pw-upper">✗ Có chữ IN HOA (A-Z)</div>
-                        <div class="pw-req" id="pw-lower">✗ Có chữ thường (a-z)</div>
-                        <div class="pw-req" id="pw-num">✗ Có chữ số (0-9)</div>
-                        <div class="pw-req" id="pw-spec">✗ Có ký tự đặc biệt (!@#$...)</div>
+                        <div class="pw-req" id="pw-len">Ít nhất 8 ký tự</div>
+                        <div class="pw-req" id="pw-upper">Có chữ IN HOA (A-Z)</div>
+                        <div class="pw-req" id="pw-lower">Có chữ thường (a-z)</div>
+                        <div class="pw-req" id="pw-num">Có chữ số (0-9)</div>
+                        <div class="pw-req" id="pw-spec">Có ký tự đặc biệt (!@#$...)</div>
                     </div>
                     <button class="btn btn-gold btn-block btn-lg mt-md" id="btn-register">
-                        📝 Tạo tài khoản
+                        Tạo tài khoản
                     </button>
                 </div>
 
+                <button class="text-button" id="reset-password">Quên mật khẩu?</button>
                 <div class="auth-divider">
                     <span>hoặc</span>
                 </div>
@@ -136,104 +262,58 @@
                 <div class="auth-divider"><span>hoặc</span></div>
 
                 <button class="btn btn-outline btn-block" id="btn-guest-play">
-                    👻 Chơi ẩn danh (không cần đăng nhập)
+                    Vào phòng với tư cách khách
                 </button>
             </div>
         </div>
 
         <!-- ========== SCREEN: HOME ========== -->
-        <div class="screen" id="screen-home">
-            <!-- User Profile Bar -->
-            <div class="user-bar glass-card" id="user-bar">
-                <div class="user-info">
-                    <div class="user-avatar" id="user-avatar">👤</div>
-                    <div>
-                        <div class="user-name" id="user-display-name">Người dùng</div>
-                        <div class="user-email" id="user-email-display">email@example.com</div>
+        <main class="screen active" id="screen-home">
+            <section class="festival-banner">
+                <div class="festival-copy">
+                    <p class="festival-year"><svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path fill="currentColor" stroke="none" d="M12 7C5-1 1 10 8 11c-10 0-6 12 1 5-3 9 10 9 6 0 7 7 11-5 1-5 7-1 3-12-4-4Z"/><circle cx="12" cy="12" r="2" fill="#ffe4a4" stroke="none"/></svg> Tết Đinh Mùi 2027</p>
+                    <h1>Khai xuân <span>đón lộc</span></h1>
+                    <p class="festival-intro">Tạo phòng lì xì, mời người thân và cùng nhau thử vận may đầu năm.</p>
+                    <div class="festival-actions">
+                        <button class="cta-create" id="btn-role-host"><svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M5 12h14M12 5v14"/></svg>Tạo phòng</button>
+                        <button class="cta-join" id="btn-role-player"><svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M13 3h6q2 0 2 2v14q0 2-2 2h-6M3 12h13m-5-5 5 5-5 5"/></svg>Vào phòng</button>
+                        <button class="preview-open" data-panel="preview"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="9.6"/><path d="M9 7l6 4-6 4Z" fill="currentColor" stroke-linejoin="round"/></svg>Chơi thử</button>
                     </div>
                 </div>
-                <button class="btn btn-sm btn-outline" id="btn-logout">🚪 Đăng xuất</button>
-            </div>
-
-            <div class="brand">
-                <div class="brand-icon">🧧</div>
-                <h1 class="brand-title">Lì Xì May Mắn</h1>
-                <p class="brand-subtitle">Chúc Mừng Năm Mới 🎆 Vạn Sự Như Ý</p>
-            </div>
-
-            <div class="glass-card text-center">
-                <h2 class="section-title" style="justify-content:center">Bạn là ai?</h2>
-                <p class="section-subtitle">Chọn vai trò của bạn để bắt đầu</p>
-
-                <div class="role-grid">
-                    <div class="role-card" id="btn-role-host">
-                        <span class="role-icon">🎩</span>
-                        <div class="role-name">Chủ Phòng</div>
-                        <div class="role-desc">Tạo phòng & quản lý giải thưởng</div>
-                    </div>
-                    <div class="role-card" id="btn-role-player">
-                        <span class="role-icon">🎮</span>
-                        <div class="role-name">Người Chơi</div>
-                        <div class="role-desc">Tham gia phòng & nhận lì xì</div>
-                    </div>
+                <img class="festival-art" src="art/spring.svg?v=tet27.5" width="660" height="440" alt="" fetchpriority="high">
+            </section>
+            <button id="last-room" hidden><span></span> <svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+            <section class="festival-games" aria-labelledby="games-title">
+                <h2 id="games-title"><svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M10 2Q11 11 19 12Q11 13 10 22Q9 13 1 12Q9 11 10 2Z" fill="currentColor"/><path d="M19 1v6m-3-3h6"/></svg> Góc vui ngày Tết</h2>
+                <div class="fun-grid">
+                    <button class="fun-card fun-photo" id="open-photo">
+                        <strong>Ghép ảnh Tết AI</strong><span>Ghép những người ở xa vào cùng một khung.</span><b>Ghép ảnh <svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></b>
+                        <img src="art/photo.svg" width="180" height="160" alt="">
+                    </button>
+                    <button class="fun-card fun-studio" data-studio="wish">
+                        <strong>Trợ lý Tết AI</strong><span>Soạn câu đối, lời chúc và lời mời sum họp.</span><b>Sáng tác <svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></b>
+                        <img src="art/ink.svg" width="180" height="160" alt="">
+                    </button>
+                    <button class="fun-card fun-fortune" data-panel="fortune">
+                        <strong>Gieo quẻ đầu năm</strong><span>Rút một quẻ xem vận may hôm nay.</span><b>Gieo quẻ <svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></b>
+                        <img src="art/fortune.svg" width="180" height="160" alt="">
+                    </button>
+                    <button class="fun-card" data-panel="card">
+                        <strong>Thiệp chúc Tết</strong><span>Viết lời chúc dành riêng cho người thương.</span><b>Tạo thiệp <svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></b>
+                        <img src="art/card.svg" width="180" height="160" alt="">
+                    </button>
+                    <button class="fun-card fun-challenge" data-panel="challenge">
+                        <strong>Thử thách Tết</strong><span>Bốc một nhiệm vụ vui cho cả nhà.</span><b>Bốc thử thách <svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></b>
+                        <img src="art/challenge.svg" width="180" height="160" alt="">
+                    </button>
                 </div>
-            </div>
-
-            <div style="display:flex;gap:8px;width:100%;margin-top:16px">
-                <button class="btn btn-outline btn-block" id="btn-history">📜 Lịch sử</button>
-                <button class="btn btn-outline btn-block" id="btn-my-stats">📊 Thống kê</button>
-            </div>
-
-            <!-- Theme + Music Selectors -->
-            <div class="glass-card" style="margin-top:12px">
-                <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
-                    <div style="flex:1;min-width:130px">
-                        <label style="font-size:0.8rem;color:var(--gold-300);margin-bottom:4px;display:block">🎨 Giao
-                            diện</label>
-                        <select class="input-field" id="theme-selector" style="font-size:0.85rem">
-                            <option value="classic">🏮 Cổ điển Đỏ-Vàng</option>
-                            <option value="jade">🍀 Phỉ Thuý Xanh</option>
-                            <option value="sakura">🌸 Hoa Anh Đào</option>
-                            <option value="royal">👑 Hoàng Gia Tím</option>
-                            <option value="midnight">🌙 Đêm Trăng</option>
-                        </select>
-                    </div>
-                    <div style="flex:1;min-width:130px">
-                        <label style="font-size:0.8rem;color:var(--gold-300);margin-bottom:4px;display:block">🎵 Nhạc
-                            nền</label>
-                        <div class="music-picker" id="music-picker">
-                            <button class="music-picker-btn" id="music-picker-btn" type="button">
-                                <span class="music-picker-note">🎵</span>
-                                <span class="music-picker-display">
-                                    <span class="music-picker-text" id="music-picker-text">Một năm mới bình an - Sơn Tùng MTP</span>
-                                </span>
-                                <span class="music-picker-arrow" id="music-picker-arrow">▾</span>
-                            </button>
-                            <div class="music-picker-dropdown" id="music-picker-dropdown">
-                                <div class="music-option selected" data-src="music1.mp3">
-                                    <span class="music-opt-note">🎵</span>
-                                    <span class="music-opt-textbox"><span class="music-opt-inner">Một năm mới bình an - Sơn Tùng MTP</span></span>
-                                </div>
-                                <div class="music-option" data-src="music2.mp3">
-                                    <span class="music-opt-note">🎶</span>
-                                    <span class="music-opt-textbox"><span class="music-opt-inner">Như hoa mùa xuân - Hồ Ngọc Hà, Thuỷ Tiên, Minh Hằng</span></span>
-                                </div>
-                                <div class="music-option" data-src="music3.mp3">
-                                    <span class="music-opt-note">🎼</span>
-                                    <span class="music-opt-textbox"><span class="music-opt-inner">Ngày xuân long phượng xum vầy - Bích Phương</span></span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- ========== SCREEN: PERSONAL STATS ========== -->
+            </section>
+            <div class="festive-foot" aria-hidden="true"><svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path fill="currentColor" stroke="none" d="M12 7C5-1 1 10 8 11c-10 0-6 12 1 5-3 9 10 9 6 0 7 7 11-5 1-5 7-1 3-12-4-4Z"/><circle cx="12" cy="12" r="2" fill="#ffe4a4" stroke="none"/></svg></div>
+        </main>
         <div class="screen" id="screen-stats">
             <button class="back-btn" id="back-stats">← Quay lại</button>
             <div class="brand">
-                <div class="brand-icon">📊</div>
+                <div class="brand-icon"><img src="art/mark.svg" width="46" height="46" alt=""></div>
                 <h1 class="brand-title" style="font-size:1.5rem">Thống Kê Cá Nhân</h1>
             </div>
             <div class="dashboard-stats" style="width:100%">
@@ -251,7 +331,7 @@
                 </div>
             </div>
             <div class="glass-card" style="width:100%;margin-top:16px">
-                <h3 class="section-title">🏆 Giải lớn nhất</h3>
+                <h3 class="section-title">Giải lớn nhất</h3>
                 <div id="ps-best" class="text-muted">Chưa có dữ liệu</div>
             </div>
         </div>
@@ -261,15 +341,15 @@
             <button class="back-btn" id="back-history">← Quay lại</button>
 
             <div class="brand">
-                <div class="brand-icon">📜</div>
+                <div class="brand-icon"><img src="art/mark.svg" width="46" height="46" alt=""></div>
                 <h1 class="brand-title" style="font-size:1.5rem">Lịch Sử Phòng</h1>
                 <p class="brand-subtitle">Xem lại các phòng bạn đã tạo hoặc tham gia</p>
             </div>
 
             <div class="glass-card">
                 <div class="tabs">
-                    <button class="tab active" id="htab-btn-created">🎩 Phòng đã tạo</button>
-                    <button class="tab" id="htab-btn-joined">🎮 Phòng đã chơi</button>
+                    <button class="tab active" id="htab-btn-created">Phòng đã tạo</button>
+                    <button class="tab" id="htab-btn-joined">Phòng đã chơi</button>
                 </div>
 
                 <div class="tab-content active" id="htab-my-rooms">
@@ -297,60 +377,67 @@
             <button class="back-btn" id="back-host-create">← Quay lại</button>
 
             <div class="brand">
-                <div class="brand-icon">🎩</div>
-                <h1 class="brand-title" style="font-size:1.5rem">Tạo Phòng Mới</h1>
+                <div class="brand-icon"><img src="art/mark.svg" width="46" height="46" alt=""></div>
+                <h1 class="brand-title" style="font-size:1.5rem">Tạo phòng mới</h1>
             </div>
 
             <div class="glass-card">
                 <div class="input-group">
-                    <label>📛 Tên phòng</label>
+                    <label>Tên phòng</label>
                     <input class="input-field" id="host-room-name" type="text" placeholder="VD: Lì Xì Công Ty ABC"
                         maxlength="30">
                 </div>
 
                 <div class="input-group">
-                    <label>🎮 Chế độ chơi</label>
+                    <label>Chế độ chơi</label>
                     <div class="mode-grid mode-grid-3">
-                        <div class="mode-card selected" id="mode-wheel">
+                        <div class="mode-card selected" id="mode-wheel" role="button" tabindex="0">
                             <div class="mode-icon">🎡</div>
-                            <div class="mode-name">Vòng Quay</div>
+                            <div class="mode-name">Vòng quay</div>
                         </div>
-                        <div class="mode-card" id="mode-envelope">
+                        <div class="mode-card" id="mode-envelope" role="button" tabindex="0">
                             <div class="mode-icon">🧧</div>
-                            <div class="mode-name">Bốc Thăm</div>
+                            <div class="mode-name">Bốc thăm</div>
                         </div>
-                        <div class="mode-card" id="mode-scratch">
+                        <div class="mode-card" id="mode-scratch" role="button" tabindex="0">
                             <div class="mode-icon">🎫</div>
-                            <div class="mode-name">Cào Thẻ</div>
+                            <div class="mode-name">Cào thẻ</div>
                         </div>
                     </div>
                 </div>
 
                 <div class="input-group">
                     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px">
-                        <label style="margin-bottom:0">🎁 Cấu hình giải thưởng</label>
+                        <label style="margin-bottom:0">Cấu hình giải thưởng</label>
                         <button class="btn btn-sm btn-outline" id="btn-equal-prize"
-                            style="font-size:0.75rem;padding:4px 12px">⚖️ Chia đều</button>
+                            style="font-size:0.75rem;padding:4px 12px">Chia đều</button>
                     </div>
-                    <p class="text-muted" style="font-size:0.8rem; margin-bottom:8px">Nhập tên giải và xác suất (tổng =
-                        100%)</p>
+                    <p class="text-muted" style="font-size:0.8rem; margin-bottom:8px">Nhập tên giải và xác suất (tổng 100%). Ví dụ 50.000đ, 20k hoặc Thêm 1 lượt.</p>
+                    <div class="prize-presets" aria-label="Mẫu xác suất giải thưởng">
+                        <span class="preset-label">MẪU NHANH</span>
+                        <button class="btn btn-sm btn-outline" type="button" id="preset-family">Gia đình</button>
+                        <button class="btn btn-sm btn-outline" type="button" id="preset-friends">Bạn bè</button>
+                        <button class="btn btn-sm btn-outline" type="button" id="preset-office">Công ty</button>
+                        <button class="btn btn-sm btn-outline" type="button" id="preset-kindness">Quà tinh thần</button>
+                    </div>
                     <div class="prize-list" id="prize-list"></div>
+                    <output id="prize-list-total" class="prize-total" aria-live="polite"></output>
                     <button class="add-prize-btn" id="btn-add-prize">+ Thêm giải thưởng</button>
                 </div>
 
                 <div class="input-group">
-                    <label>🔄 Số lượt chơi / người</label>
+                    <label>Số lượt chơi / người</label>
                     <input class="input-field" id="host-max-turns" type="number" value="1" min="1" max="10">
                 </div>
 
                 <div class="input-group">
-                    <div class="toggle-row" onclick="document.getElementById('host-remove-prize').click()">
+                    <div class="toggle-row">
                         <div class="toggle-label">
-                            <span class="toggle-label-text">🎯 Lì xì đã mở sẽ được loại bỏ</span>
+                            <span class="toggle-label-text">Lì xì đã mở sẽ được loại bỏ</span>
                             <span class="toggle-label-desc">Giải thưởng đã trúng sẽ bị xóa, người sau không thể nhận
                                 lại</span>
                         </div>
-                        <label class="toggle-switch" onclick="event.stopPropagation()">
+                        <label class="toggle-switch">
                             <input type="checkbox" id="host-remove-prize">
                             <span class="toggle-slider"></span>
                         </label>
@@ -358,13 +445,13 @@
                 </div>
 
                 <div class="input-group">
-                    <label>💬 Lời chúc riêng (tuỳ chọn)</label>
+                    <label>Lời chúc riêng (tuỳ chọn)</label>
                     <input class="input-field" id="host-greeting" type="text"
                         placeholder="VD: Chúc mừng năm mới từ ABC!" maxlength="60">
                 </div>
 
                 <div class="input-group">
-                    <label>⏰ Thời hạn phòng</label>
+                    <label>Thời hạn phòng</label>
                     <select class="input-field" id="host-timer">
                         <option value="0">Không giới hạn</option>
                         <option value="1">1 giờ</option>
@@ -375,8 +462,15 @@
                     </select>
                 </div>
 
+                <fieldset class="access-options">
+                    <legend>Kiểm soát người tham gia</legend>
+                    <label><input type="checkbox" id="host-approval"> Duyệt từng người trước khi chơi</label>
+                    <label><input type="checkbox" id="host-google"> Chỉ nhận tài khoản Google</label>
+                    <p>Với giải tiền mặt, nên bật cả hai. Đối chiếu mã người chơi trước khi duyệt vì không thể rút lại quyền đã cấp.</p>
+                </fieldset>
+                <p class="host-live-note">Chủ phòng không nhận giải. Sau khi tạo, phòng không thể sửa giải, đặt lại hay xóa. Tối đa 400 lượt. Tắt duyệt thủ công để mọi người tự vào khi bạn vắng mặt.</p>
                 <button class="btn btn-gold btn-block btn-lg mt-md" id="btn-create-room">
-                    🚀 Tạo Phòng
+                    Tạo phòng
                 </button>
             </div>
         </div>
@@ -385,7 +479,7 @@
         <div class="screen wide" id="screen-host-dashboard">
             <div class="dashboard-header">
                 <div>
-                    <h2 class="section-title" style="margin-bottom:4px">📊 Quản Lý Phòng</h2>
+                    <h2 class="section-title" style="margin-bottom:4px">Quản lý phòng</h2>
                     <div id="dashboard-room-name" class="text-muted" style="font-size:0.85rem"></div>
                 </div>
                 <div class="flex-row gap-sm">
@@ -396,14 +490,20 @@
                 </div>
             </div>
 
-            <div class="glass-card text-center mb-lg">
+            <div class="glass-card text-center mb-lg dashboard-invite">
                 <div class="room-code-label">MÃ PHÒNG</div>
+                <div id="room-countdown" hidden></div>
                 <div class="room-code" id="dashboard-room-code"></div>
                 <p class="text-muted mt-sm" style="font-size:0.8rem">Chia sẻ mã này cho người chơi</p>
+                <p id="room-guard"></p>
+                <p class="host-live-note">Giải và tỉ lệ đã khóa.</p>
                 <div style="display:flex;gap:8px;justify-content:center;margin-top:12px">
-                    <button class="btn btn-outline btn-sm" id="btn-copy-code">📋 Sao chép</button>
-                    <button class="btn btn-outline btn-sm" id="btn-show-qr">📱 QR Code</button>
-                    <button class="btn btn-outline btn-sm" id="btn-share-room">📤 Chia sẻ</button>
+                    <button class="btn btn-outline btn-sm" id="btn-copy-code">Sao chép</button>
+                    <button class="btn btn-outline btn-sm" id="btn-show-qr">QR Code</button>
+                    <button class="btn btn-outline btn-sm" id="btn-share-room">Chia sẻ</button>
+                </div>
+                <div>
+                    <button class="text-button" data-studio="invite">✦ Soạn lời mời với trợ lý Tết</button>
                 </div>
             </div>
 
@@ -424,11 +524,11 @@
 
             <div class="glass-card">
                 <div class="tabs">
-                    <button class="tab active" id="dtab-btn-players">👥 Người chơi</button>
-                    <button class="tab" id="dtab-btn-leaderboard">🏆 Xếp hạng</button>
-                    <button class="tab" id="dtab-btn-history">📜 Lịch sử</button>
-                    <button class="tab" id="dtab-btn-payment">💳 Thanh toán</button>
-                    <button class="tab" id="dtab-btn-settings">⚙️ Cài đặt</button>
+                    <button class="tab active" id="dtab-btn-players">Người chơi</button>
+                    <button class="tab" id="dtab-btn-leaderboard">Xếp hạng</button>
+                    <button class="tab" id="dtab-btn-history">Lịch sử</button>
+                    <button class="tab" id="dtab-btn-payment">Thanh toán</button>
+                    <button class="tab" id="dtab-btn-settings">Cài đặt</button>
                 </div>
 
                 <div class="tab-content active" id="tab-players">
@@ -494,26 +594,26 @@
                     <div class="flex-col gap-md">
                         <!-- Room Name -->
                         <div class="input-group">
-                            <label>📛 Tên phòng</label>
+                            <label>Tên phòng</label>
                             <input class="input-field" id="settings-room-name" type="text"
                                 placeholder="VD: Lì Xì Công Ty ABC" maxlength="30">
                         </div>
 
                         <!-- Game Mode -->
                         <div class="input-group">
-                            <label>🎮 Chế độ chơi</label>
+                            <label>Chế độ chơi</label>
                             <div class="mode-grid mode-grid-3">
-                                <div class="mode-card" id="settings-mode-wheel">
+                                <div class="mode-card" id="settings-mode-wheel" role="button" tabindex="0">
                                     <div class="mode-icon">🎡</div>
-                                    <div class="mode-name">Vòng Quay</div>
+                                    <div class="mode-name">Vòng quay</div>
                                 </div>
-                                <div class="mode-card" id="settings-mode-envelope">
+                                <div class="mode-card" id="settings-mode-envelope" role="button" tabindex="0">
                                     <div class="mode-icon">🧧</div>
-                                    <div class="mode-name">Bốc Thăm</div>
+                                    <div class="mode-name">Bốc thăm</div>
                                 </div>
-                                <div class="mode-card" id="settings-mode-scratch">
+                                <div class="mode-card" id="settings-mode-scratch" role="button" tabindex="0">
                                     <div class="mode-icon">🎫</div>
-                                    <div class="mode-name">Cào Thẻ</div>
+                                    <div class="mode-name">Cào thẻ</div>
                                 </div>
                             </div>
                         </div>
@@ -522,31 +622,32 @@
                         <div class="input-group">
                             <div
                                 style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px">
-                                <label style="margin-bottom:0">🎁 Cấu hình giải thưởng</label>
+                                <label style="margin-bottom:0">Cấu hình giải thưởng</label>
                                 <button class="btn btn-sm btn-outline" id="settings-btn-equal-prize"
-                                    style="font-size:0.75rem;padding:4px 12px">⚖️ Chia đều</button>
+                                    style="font-size:0.75rem;padding:4px 12px">Chia đều</button>
                             </div>
                             <p class="text-muted" style="font-size:0.8rem; margin-bottom:8px">Nhập tên giải và xác suất
                                 (tổng = 100%)</p>
                             <div class="prize-list" id="settings-prize-list"></div>
+                    <output id="settings-prize-list-total" class="prize-total" aria-live="polite"></output>
                             <button class="add-prize-btn" id="settings-btn-add-prize">+ Thêm giải thưởng</button>
                         </div>
 
                         <!-- Max Turns -->
                         <div class="input-group">
-                            <label>🔄 Số lượt chơi / người</label>
+                            <label>Số lượt chơi / người</label>
                             <input class="input-field" id="settings-max-turns" type="number" value="1" min="1" max="10">
                         </div>
 
                         <!-- Remove Prize on Win -->
                         <div class="input-group">
-                            <div class="toggle-row" onclick="document.getElementById('settings-remove-prize').click()">
+                            <div class="toggle-row">
                                 <div class="toggle-label">
-                                    <span class="toggle-label-text">🎯 Lì xì đã mở sẽ được loại bỏ</span>
+                                    <span class="toggle-label-text">Lì xì đã mở sẽ được loại bỏ</span>
                                     <span class="toggle-label-desc">Giải thưởng đã trúng sẽ bị xóa, người sau không thể
                                         nhận lại</span>
                                 </div>
-                                <label class="toggle-switch" onclick="event.stopPropagation()">
+                                <label class="toggle-switch">
                                     <input type="checkbox" id="settings-remove-prize">
                                     <span class="toggle-slider"></span>
                                 </label>
@@ -554,13 +655,13 @@
                         </div>
 
                         <div class="input-group">
-                            <label>💬 Lời chúc riêng</label>
+                            <label>Lời chúc riêng</label>
                             <input class="input-field" id="settings-greeting" type="text"
                                 placeholder="VD: Chúc mừng năm mới!" maxlength="60">
                         </div>
 
                         <div class="input-group">
-                            <label>⏰ Thời hạn phòng</label>
+                            <label>Thời hạn phòng</label>
                             <select class="input-field" id="settings-timer">
                                 <option value="0">Không giới hạn</option>
                                 <option value="1">1 giờ</option>
@@ -572,20 +673,20 @@
                         </div>
 
                         <!-- Save Button -->
-                        <button class="btn btn-gold btn-block btn-lg" id="btn-save-settings">💾 Lưu thay đổi</button>
+                        <button class="btn btn-gold btn-block btn-lg" id="btn-save-settings">Lưu thay đổi</button>
 
                         <!-- Divider -->
                         <div style="border-top:1px solid rgba(251,191,36,0.15);margin:8px 0"></div>
 
                         <!-- Room Actions -->
-                        <button class="btn btn-outline btn-block" id="btn-toggle-room">🔒 Khóa phòng</button>
-                        <button class="btn btn-outline btn-block" id="btn-reset-room">🔄 Reset phòng</button>
-                        <button class="btn btn-red btn-block" id="btn-delete-room">🗑️ Xóa phòng</button>
+                        <button class="btn btn-outline btn-block" id="btn-toggle-room">Khóa phòng</button>
+                        <button class="btn btn-outline btn-block" id="btn-reset-room">Đặt lại phòng</button>
+                        <button class="btn btn-red btn-block" id="btn-delete-room">Xóa phòng</button>
                     </div>
                 </div>
             </div>
 
-            <button class="btn btn-outline btn-block mt-lg" id="btn-dashboard-home">🏠 Về trang chủ</button>
+            <button class="btn btn-outline btn-block mt-lg" id="btn-dashboard-home">Về trang chủ</button>
         </div>
 
         <!-- ========== SCREEN: PLAYER JOIN ========== -->
@@ -593,63 +694,63 @@
             <button class="back-btn" id="back-player-join">← Quay lại</button>
 
             <div class="brand">
-                <div class="brand-icon">🎮</div>
-                <h1 class="brand-title" style="font-size:1.5rem">Tham Gia Phòng</h1>
+                <div class="brand-icon"><img src="art/mark.svg" width="46" height="46" alt=""></div>
+                <h1 class="brand-title" style="font-size:1.5rem">Tham gia phòng</h1>
             </div>
 
             <div class="glass-card">
                 <div class="input-group">
-                    <label>👤 Tên của bạn</label>
+                    <label>Tên của bạn</label>
                     <input class="input-field" id="player-name" type="text" placeholder="Nhập tên..." maxlength="20">
                 </div>
                 <div class="input-group">
-                    <label>🔑 Mã phòng</label>
-                    <input class="input-field" id="player-room-code" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Nhập mã 6 số..."
-                        maxlength="6" style="text-align:center; font-size:1.5rem; letter-spacing:8px; font-weight:700">
+                    <label for="player-room-code">Mã phòng <small>· 7 số hoặc mã cũ 6 số</small></label>
+                    <input class="input-field" id="player-room-code" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="•••••••"
+                        maxlength="7" style="text-align:center; font-size:1.5rem; letter-spacing:8px; font-weight:700">
                 </div>
-                <button class="btn btn-gold btn-block btn-lg mt-md" id="btn-join-room">🚪 Vào Phòng</button>
+                <p class="join-help" id="join-help" role="status">Phòng mới có mã 7 số. Mã cũ 6 số cần chủ phòng trực tuyến.</p>
+                <button class="btn btn-gold btn-block btn-lg mt-md" id="btn-join-room">Vào phòng</button>
+                <button class="text-button" id="join-login">Đăng nhập tài khoản để chơi</button>
             </div>
         </div>
 
         <!-- ========== SCREEN: GAME WHEEL ========== -->
-        <div class="screen" id="screen-game-wheel">
-            <button class="back-btn" id="back-wheel">← Rời phòng</button>
-
-            <div class="player-greeting">
-                Xin chào, <span id="wheel-player-name"></span>! 🎉
+        <div class="screen play-screen" id="screen-game-wheel">
+            <div class="play-bar">
+                <button class="back-btn" id="back-wheel">← Rời phòng</button>
+                <span class="play-room"></span>
             </div>
-
-            <h2 class="section-title" style="justify-content:center">🎡 Vòng Quay May Mắn</h2>
-            <p class="text-muted text-center mb-md" id="wheel-turns-left">Bạn còn <strong>1</strong> lượt</p>
-
-            <div class="wheel-stage" id="wheel-stage">
-                <div class="wheel-outer-ring"></div>
-                <div class="wheel-sparkles" id="wheel-sparkles"></div>
-                <div class="wheel-container">
-                    <div class="wheel-pointer"></div>
-                    <canvas class="wheel-canvas" id="wheelCanvas" width="640" height="640"></canvas>
-                    <div class="wheel-center" id="wheelCenterBtn">QUAY</div>
-                </div>
-            </div>
-
-            <div class="spin-btn-container">
-                <button class="btn btn-gold btn-lg" id="spinBtn">🎰 Quay ngay!</button>
+            <div class="play-board">
+                <section class="play-side">
+                    <h2>Vòng quay may mắn</h2>
+                    <div class="play-welcome"><span id="wheel-player-name"></span><span id="wheel-turns-left"></span></div>
+                    <div class="lucky-stage" id="wheel-stage">
+                        <canvas id="wheelCanvas" width="920" height="920" aria-hidden="true"></canvas>
+                        <span class="dial-pin" aria-hidden="true">
+                            <svg viewBox="0 0 50 60"><path fill="#ac1324" stroke="#ffe499" stroke-width="3" d="M25 56C20 45 5 31 5 20a20 18 0 0 1 40 0c0 11-15 25-20 36Z"/><circle cx="25" cy="20" r="10" fill="#ffa436"/><circle cx="25" cy="18" r="8" fill="#ffdf80"/></svg>
+                        </span>
+                        <button class="dial-start" id="wheelCenterBtn" aria-label="Quay vòng may mắn">QUAY</button>
+                    </div>
+                    <button class="btn btn-gold btn-lg" id="spinBtn"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" aria-hidden="true"><path d="M20 9a8.6 8.6 0 1 0 .2 6M20 4v5h-5"/></svg>Quay ngay</button>
+                </section>
+                <aside class="play-info"></aside>
             </div>
         </div>
 
-        <!-- ========== SCREEN: GAME ENVELOPE ========== -->
-        <div class="screen" id="screen-game-envelope">
-            <button class="back-btn" id="back-envelope">← Rời phòng</button>
-
-            <div class="player-greeting">
-                Xin chào, <span id="envelope-player-name"></span>! 🎉
+        <div class="screen play-screen" id="screen-game-envelope">
+            <div class="play-bar">
+                <button class="back-btn" id="back-envelope">← Rời phòng</button>
+                <span class="play-room"></span>
             </div>
-
-            <h2 class="section-title" style="justify-content:center">🧧 Bốc Thăm Lì Xì</h2>
-            <p class="text-muted text-center mb-md" id="envelope-turns-left">Bạn còn <strong>1</strong> lượt</p>
-            <p class="text-muted text-center mb-lg" style="font-size:0.85rem">Chọn một bao lì xì bất kỳ 👇</p>
-
-            <div class="envelope-grid" id="envelope-grid"></div>
+            <div class="play-board">
+                <section class="play-side">
+                    <h2>Chọn bao lì xì</h2>
+                    <div class="play-welcome"><span id="envelope-player-name"></span><span id="envelope-turns-left"></span></div>
+                    <div class="packet-grid" id="envelope-grid"></div>
+                    <p class="play-hint">Chạm một bao để mở lộc đầu năm</p>
+                </section>
+                <aside class="play-info"></aside>
+            </div>
         </div>
 
         <!-- ========== SCREEN: GAME SCRATCH ========== -->
@@ -658,7 +759,7 @@
             <div class="player-greeting">
                 Xin chào, <span id="scratch-player-name"></span>! 🎉
             </div>
-            <h2 class="section-title" style="justify-content:center">🎫 Cào Thẻ May Mắn</h2>
+            <h2 class="section-title" style="justify-content:center">Cào thẻ may mắn</h2>
             <p class="text-muted text-center mb-md" id="scratch-turns-left">Bạn còn <strong>1</strong> lượt</p>
             <p class="text-muted text-center mb-lg" style="font-size:0.85rem">Chọn một thẻ cào bất kỳ 👇</p>
             <div class="scratch-grid" id="scratch-grid"></div>
@@ -667,12 +768,13 @@
         <!-- Scratch Overlay (zoomed card) -->
         <div class="scratch-overlay" id="scratch-overlay">
             <div class="scratch-overlay-card">
-                <div class="scratch-overlay-header">🎫 Thẻ Cào May Mắn</div>
+                <div class="scratch-overlay-header">Thẻ Cào May Mắn</div>
                 <p class="scratch-overlay-subtitle">Cào lớp phủ để lộ giải thưởng của bạn</p>
                 <div class="scratch-stage">
                     <canvas id="scratchCanvas" width="320" height="200"></canvas>
                     <div class="scratch-prize" id="scratch-prize-text"></div>
                 </div>
+                <button class="btn btn-outline btn-block" id="reveal-scratch">Mở thẻ ngay</button>
                 <div class="scratch-hint">
                     <span class="scratch-hint-icon">👆</span>
                     <span class="scratch-hint-text">Dùng ngón tay hoặc chuột để cào</span>
@@ -687,31 +789,39 @@
                 <div class="result-emoji animated-emoji" id="result-emoji">🎉</div>
                 <h2 class="result-title" id="result-title">Chúc mừng!</h2>
                 <div class="result-prize result-prize-glow" id="result-prize">50,000đ</div>
+                <span class="player-tag" id="result-code"></span>
                 <p class="result-message" id="result-message">Bạn đã nhận được lì xì!</p>
                 <p class="result-greeting" id="result-greeting" style="display:none"></p>
 
+                <details id="fair-receipt" class="prize-odds" hidden>
+                    <summary>Kiểm tra lượt</summary>
+                    <p aria-live="polite"></p>
+                </details>
+                <div id="payout-receipt" class="prize-odds" hidden>
+                    <p>Thông tin nhận thưởng đã gửi cho chủ phòng.</p>
+                    <button class="btn btn-sm btn-outline" id="withdraw-details">Xoá thông tin đã gửi</button>
+                </div>
                 <!-- Bank Info Section -->
                 <div class="bank-info-section" id="bank-info-section" style="display:none">
-                    <div class="bank-info-header">🏦 Gửi thông tin nhận thưởng</div>
-                    <p class="text-muted" style="font-size:0.8rem;margin-bottom:10px">Để chủ phòng chuyển thưởng cho bạn
-                        sau khi phòng kết thúc</p>
+                    <div class="bank-info-header">Gửi thông tin nhận thưởng</div>
+                    <p class="text-muted" style="font-size:0.8rem;margin-bottom:10px">Chỉ gửi khi bạn biết rõ chủ phòng. Chủ phòng sẽ tự chuyển thưởng cho bạn.</p>
 
                     <div class="bank-info-hint" id="bank-info-hint">
-                        <span class="bank-hint-option">📋 Điền đủ 3 thông tin</span>
+                        <span class="bank-hint-option">Điền đủ 3 thông tin</span>
                         <span class="bank-hint-or">hoặc</span>
-                        <span class="bank-hint-option">📸 Chỉ cần ảnh QR</span>
+                        <span class="bank-hint-option">Chỉ cần ảnh QR</span>
                     </div>
 
                     <div class="bank-form-grid">
                         <div class="input-group">
-                            <input class="input-field" id="bank-name" type="text"
+                            <input class="input-field" id="bank-name" maxlength="80" aria-label="Tên ngân hàng" type="text"
                                 placeholder="Tên ngân hàng (VD: Vietcombank)">
                         </div>
                         <div class="input-group">
-                            <input class="input-field" id="bank-account" type="text" placeholder="Số tài khoản">
+                            <input class="input-field" id="bank-account" maxlength="40" aria-label="Số tài khoản" type="text" placeholder="Số tài khoản">
                         </div>
                         <div class="input-group">
-                            <input class="input-field" id="bank-holder" type="text" placeholder="Tên chủ tài khoản">
+                            <input class="input-field" id="bank-holder" maxlength="80" aria-label="Tên chủ tài khoản" type="text" placeholder="Tên chủ tài khoản">
                         </div>
                     </div>
 
@@ -721,20 +831,21 @@
                             <div class="qr-upload-icon">📸</div>
                             <div class="qr-upload-text">Thêm ảnh QR ngân hàng</div>
                         </label>
-                        <input type="file" id="bank-qr-upload" accept="image/*" hidden>
+                        <input type="file" id="bank-qr-upload" accept="image/jpeg,image/png,image/webp" hidden>
                         <div class="qr-preview-wrapper" id="qr-preview-wrapper" style="display:none">
-                            <img id="qr-preview-img" src="" alt="QR Preview">
+                            <img id="qr-preview-img" alt="Ảnh QR đã chọn">
                             <button class="remove-qr-btn" id="btn-remove-qr">✕</button>
                         </div>
                     </div>
 
-                    <button class="btn btn-gold btn-block" id="btn-send-bank-info" style="margin-top:15px">🚀 Gửi thông
+                    <button class="btn btn-gold btn-block" id="btn-send-bank-info" style="margin-top:15px">Gửi thông
                         tin ngay</button>
                 </div>
 
                 <div class="result-actions">
-                    <button class="btn btn-gold" id="btn-play-again">🔄 Chơi tiếp</button>
-                    <button class="btn btn-outline" id="btn-leave-result">🏠 Trang chủ</button>
+                    <button class="btn btn-gold" id="btn-play-again">Chơi tiếp</button>
+                    <button class="btn btn-outline" id="btn-share-result">Tạo thiệp khoe lộc</button>
+                    <button class="btn btn-outline" id="btn-leave-result">Trang chủ</button>
                 </div>
             </div>
         </div>
@@ -745,26 +856,16 @@
         <source src="music1.mp3" type="audio/mpeg">
     </audio>
 
-    <!-- Firebase SDK -->
-    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-    <!-- QR Code Library (async: only needed on-demand) -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" async></script>
-    <script>
-        firebase.initializeApp({
-            apiKey: "AIzaSyDm-SsIDxDhYST_5K6TM53z5aXLMrojyRo",
-            authDomain: "lixi-may-man.firebaseapp.com",
-            databaseURL: "https://lixi-may-man-default-rtdb.asia-southeast1.firebasedatabase.app",
-            projectId: "lixi-may-man",
-            storageBucket: "lixi-may-man.firebasestorage.app",
-            messagingSenderId: "912090490369",
-            appId: "1:912090490369:web:16dab9a11b7257c870c200"
-        });
-        window.db = firebase.database();
-        window.auth = firebase.auth();
-    </script>
-    <script src="app.js?v=20260221" defer></script>
+    <script defer src="tet.js?v=tet27.5"></script>
+    <script defer src="fair.js?v=tet27.5"></script>
+    <script defer src="ai.js?v=tet27.5"></script>
+    <script async src="art/tet-collection.js?v=tet27.6"></script>
+    <script defer src="studio.js?v=tet27.6"></script>
+    <script defer src="budget.js?v=tet27.5"></script>
+    <script defer src="art/portrait.js?v=tet27.5"></script>
+    <script defer src="photo.js?v=tet27.5"></script>
+    <script defer src="firebase-client.js?v=tet27.5"></script>
+    <script defer src="app.js?v=tet27.5"></script>
 </body>
 
 </html>

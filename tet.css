@@ -1,0 +1,392 @@
+@font-face{font-family:"Be Vietnam Pro";font-weight:400;font-display:swap;src:url("art/fonts/be-vietnam-pro-vietnamese-400-normal.woff2") format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:"Be Vietnam Pro";font-weight:400;font-display:swap;src:url("art/fonts/be-vietnam-pro-latin-400-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Be Vietnam Pro";font-weight:600;font-display:swap;src:url("art/fonts/be-vietnam-pro-vietnamese-600-normal.woff2") format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:"Be Vietnam Pro";font-weight:600;font-display:swap;src:url("art/fonts/be-vietnam-pro-latin-600-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Be Vietnam Pro";font-weight:700;font-display:swap;src:url("art/fonts/be-vietnam-pro-vietnamese-700-normal.woff2") format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:"Be Vietnam Pro";font-weight:700;font-display:swap;src:url("art/fonts/be-vietnam-pro-latin-700-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Lora";font-weight:400 700;font-display:swap;src:url("art/fonts/lora-vietnamese-wght-normal.woff2") format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:"Lora";font-weight:400 700;font-display:swap;src:url("art/fonts/lora-latin-wght-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root {
+    --ink:#401d1b; --paper:#fffaf1; --accent:#b61e2b; --deep:#990f26; --red-bright:#e83c25; --line:#eddccc;
+    --surface:#fffefa; --soft:#fff0e9; --serif:'Lora',Georgia,serif; --sans:'Be Vietnam Pro',Arial,sans-serif;
+    --text-primary:var(--ink); --text-secondary:var(--accent); --text-muted:#765f55;
+    --gold-300:var(--ink); --gold-400:var(--accent); --gold-500:#ae5014; --red-300:#b71d2b;
+    --glow-primary:190,64,27; --border-glow:var(--line); --btn-gold-text:#fff;
+    --gradient-button:linear-gradient(120deg,var(--accent),var(--deep));
+    --shadow-gold:0 8px 24px #9b382415; --page:1160px; --gutter:clamp(18px,5vw,74px);
+}
+:root[data-theme=jade]{--ink:#103e38;--accent:#0c7062;--deep:#034e48;--red-bright:#209783;--soft:#e0f5ed;--paper:#f5faf3;--line:#c5dfd4}
+:root[data-theme=sakura]{--ink:#532037;--accent:#b52b57;--deep:#951b47;--red-bright:#e65073;--soft:#ffe5ec;--paper:#fff7f9;--line:#f0cfdb}
+:root[data-theme=royal]{--ink:#432647;--accent:#814080;--deep:#582259;--red-bright:#ac568a;--soft:#fbe9ff;--paper:#fcf7ff;--line:#e5cde5}
+:root[data-theme=midnight]{--ink:#172e51;--accent:#285285;--deep:#172e51;--red-bright:#356698;--soft:#e6efff;--paper:#f5f8ff;--line:#cfddf6}
+body { background:var(--paper); color:var(--ink); font-family:var(--sans); }
+body:has(dialog[open]) { overflow:hidden }
+[hidden] {display:none!important}
+button, select, input, textarea, .btn, .input-field, .back-btn, .tab {font-family:var(--sans)}
+button {color:inherit; border:0; background:none; cursor:pointer; touch-action:manipulation; font-size:inherit}
+button:disabled {cursor:default}
+button:focus-visible,.input-field:focus-visible,.btn:focus-visible,.tab:focus-visible,.mode-card:focus-visible {
+    outline:3px solid #de9e4b; outline-offset:3px;
+}
+.icon {display:block; flex:none}
+.site-header {background:var(--surface); border-bottom:1px solid var(--line); padding:max(env(safe-area-inset-top),0px) var(--gutter) 0}
+.site-inner,.site-tools,.wordmark,.site-header nav,.site-header nav button,.round-tool,.account-btn,.festival-year,.festival-actions,.festival-actions button,.festival-games h2,.fun-card b,#last-room,.festive-foot {display:flex; align-items:center}
+.site-inner {width:100%;max-width:var(--page); margin:auto;height:84px;justify-content:space-between;gap:20px}
+.wordmark {gap:10px; font:700 1.42rem/1.3 var(--serif); color:var(--accent);letter-spacing:-.045em;white-space:nowrap}
+.site-header nav {gap:clamp(16px,2.7vw,38px); height:100%}
+.site-header nav button {height:100%;position:relative;gap:8px;font-size:.9rem;color:#705951;font-weight:600;white-space:nowrap}
+.site-header nav .icon,.account-btn .icon {width:19px;height:19px}
+.site-header nav [aria-current],.site-header nav button:hover {color:var(--accent)}
+.site-header nav [aria-current]::after {content:"";height:3px;background:var(--accent);position:absolute;inset:auto 0 -1px;border-radius:4px}
+.site-tools {gap:10px}
+.round-tool,.account-btn {justify-content:center; border-radius:100px; border:1px solid var(--line); background:var(--surface); height:43px; width:43px;transition:background-color .16s,color .16s}
+.round-tool:hover,.round-tool[aria-pressed=true] {background:var(--soft); color:var(--accent)}
+.round-tool .icon {width:20px;height:20px}
+#musicToggle[aria-pressed=true] .off,#musicToggle[aria-pressed=false] .on {display:none}
+.account-btn {width:auto;gap:8px; padding:0 19px; margin-left:5px; background:var(--accent); border-color:var(--accent); color:white;font-size:.9rem;font-weight:600}
+.account-btn:hover {background:var(--deep)}
+#account-name {overflow:hidden; text-overflow:ellipsis; white-space:nowrap;max-width:125px}
+.app-container {padding:32px var(--gutter) max(28px,env(safe-area-inset-bottom)); min-height:0;}
+#screen-home {max-width:var(--page);align-items:stretch;animation:none;gap:0}
+.festival-banner {
+    position:relative; isolation:isolate; overflow:hidden; display:flex; align-items:center;
+    min-height:clamp(328px,30vw,395px);
+    border-radius:28px; color:#fff8e9; background:radial-gradient(ellipse at 76% 38%,#ffb24e44,transparent 40%),
+        linear-gradient(105deg,var(--deep),var(--accent) 45%,var(--red-bright));
+    box-shadow:0 14px 30px -16px #92311235;
+}
+.festival-banner::before {content:"";position:absolute;inset:0;z-index:-2;opacity:.08;
+    background-image:radial-gradient(circle at 50% 100%,transparent 25%,#ffdf9b 26%,transparent 27%,transparent 44%,#ffdf9b 45%,transparent 46%,transparent 63%,#ffdf9b 64%,transparent 65%);
+    background-size:64px 32px;mask-image:linear-gradient(120deg,#000,transparent 42%,#000)}
+.festival-banner::after {content:"";position:absolute;inset:11px;border:1px solid #ffd88969; border-radius:19px; pointer-events:none}
+.festival-copy {padding:48px 0 48px clamp(38px,5vw,72px); width:59%}
+.festival-year {font-size:.82rem;letter-spacing:.18em;text-transform:uppercase;font-weight:700;gap:9px;color:#ffdf92}
+.festival-year .icon {width:23px;height:23px;color:#ffce68}
+.festival-year::after {content:"";height:1px;width:55px;background:#ffce68bb}
+.festival-banner h1 {font:700 clamp(2.38rem,4.82vw,4.06rem)/1.26 var(--serif);letter-spacing:-.038em;margin:13px 0 12px}
+.festival-banner h1 span {color:#ffda75;white-space:nowrap}
+.festival-intro {font-size:clamp(.99rem,1.32vw,1.13rem); line-height:1.7;max-width:24em;color:#ffefe4;text-wrap:pretty}
+.festival-actions {margin-top:30px;gap:14px}
+.festival-actions button {gap:9px;justify-content:center; padding:0 26px; height:54px; border-radius:14px;font-weight:700;transition:transform .18s,background-color .18s}
+.cta-create {background:linear-gradient(#ffe496,#ffca56);color:#71210d;box-shadow:inset 0 1px #ffefb4,0 4px 8px #600c1d33}
+.cta-join {color:#fff9ed;border:1.5px solid #ffdea8bf;background:#7a00151c}
+.festival-actions button:focus-visible {outline-color:#fff}
+.festival-art {position:absolute;z-index:-1;right:0;bottom:0;width:53%;height:100%;object-fit:cover;object-position:right bottom;pointer-events:none}
+#last-room {margin:18px 0 0;gap:10px;align-self:flex-start;color:var(--accent);font-weight:600;font-size:.9rem}
+.festival-games {margin-top:38px}
+.festival-games h2 {gap:12px;font:700 clamp(1.55rem,2.3vw,1.95rem)/1.3 var(--serif);letter-spacing:-.035em;margin-bottom:21px}
+.festival-games h2 .icon {color:#df8721;width:26px;height:26px}
+.fun-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.fun-card {min-height:180px;padding:26px 24px;overflow:hidden;position:relative;isolation:isolate;text-align:left;
+    border-radius:22px;display:flex;flex-direction:column;align-items:flex-start;border:1px solid var(--edge);
+    background:linear-gradient(118deg,var(--light),var(--dark));color:var(--tint);transition:transform .2s,box-shadow .2s}
+.fun-fortune {--light:#fff5dc;--dark:#ffe8b8;--edge:#f6d896;--tint:#984309}
+.fun-card[data-panel=card] {--light:#fff0ed;--dark:#ffddd8;--edge:#f8c9bc;--tint:#ac2438}
+.fun-challenge {--light:#e8f7ed;--dark:#d1efe4;--edge:#bfe4d7;--tint:#126253}
+.fun-card strong {font-size:clamp(1rem,1.52vw,1.26rem);letter-spacing:-.035em;color:#3e241c}
+.fun-card span {font-size:.9rem;width:58%;line-height:1.6;margin:8px 0 19px;color:#604c42}
+.fun-card b {margin-top:auto;gap:8px;font-size:.9rem}
+.fun-card b svg {width:18px;height:18px}
+.fun-card img {position:absolute;width:41%;height:auto;right:2.5%;bottom:11%;z-index:-1;transition:transform .22s ease-out}
+@media(hover:hover) {
+    .fun-card:hover,.festival-actions button:hover {transform:translateY(-3px);box-shadow:0 12px 24px -16px #79381e70}
+    .fun-card:hover img {transform:rotate(4deg) scale(1.045)}
+    .cta-join:hover {background:#fff2}
+}
+.festival-actions button:active,.fun-card:active {transform:scale(.98)}
+.festive-foot {gap:14px;justify-content:center;margin-top:36px;color:#d9956a}
+.festive-foot::before,.festive-foot::after {content:"";display:block;width:80px;height:1px;background:var(--line)}
+.offline-note {text-align:center;padding:10px 16px;color:#773817;background:#ffeab9}
+
+/* Shared screens and controls */
+.screen.active:not(#screen-home) {animation:screen-in .19s ease-out}
+@keyframes screen-in {from {opacity:.3;transform:translateY(5px)}}
+.brand {margin:6px 0 24px}
+.brand-icon {animation:none;filter:none;font-size:1rem;line-height:1;margin:0 0 8px}
+.brand-title,.room-code,.stat-value,.result-prize,.result-title {
+    color:var(--accent);background:none;-webkit-text-fill-color:currentColor;filter:none;
+    text-shadow:none;animation:none;
+}
+.brand-title {font:700 2rem/1.35 var(--serif)!important;letter-spacing:-.04em}
+.brand-subtitle,.section-subtitle,.back-btn,.text-muted,.empty-state,.player-greeting,.result-message {color:var(--text-muted)}
+.brand-subtitle {letter-spacing:normal;text-transform:none;font-size:.95rem}
+.back-btn,.back-btn:hover {margin:0 0 12px;padding:9px 0;color:var(--accent);box-shadow:none;align-self:flex-start;background:none}
+.glass-card,.glass-card:hover,.history-room-card,.stat-card,.bank-info-section,.payment-card,.leaderboard-item,.payment-stat,.user-bar,.result-container {
+    background:var(--surface);border:1px solid var(--line);box-shadow:0 8px 28px #77411e0d;backdrop-filter:none;
+}
+.glass-card {border-radius:22px;padding:clamp(20px,3vw,32px)}
+.glass-card .glass-card {box-shadow:none}
+input,textarea,select {color-scheme:light;accent-color:var(--accent)}
+.input-group label, .section-title, .toggle-label-text,.player-greeting span,.bank-info-header,.payment-value,.payment-card-name {color:var(--ink);letter-spacing:normal;font-weight:600}
+.section-title {font:700 1.3rem var(--serif)}
+.input-field,.input-field:focus {color:var(--ink);border:1px solid #e6d5c7;background-color:#fffcf8;font-size:1rem;min-width:0;padding:12px 14px}
+.input-field::placeholder {color:#947e73}
+select.input-field {appearance:auto;background-image:none;padding-right:6px}
+select.input-field option {background:#fff;color:var(--ink)}
+.input-field:focus {border-color:var(--accent);box-shadow:0 0 0 3px var(--soft)}
+.btn,.btn:hover {border-radius:12px;letter-spacing:normal;padding:12px 18px;white-space:normal;line-height:1.35;font-size:.98rem;text-align:center;box-shadow:none}
+.btn-lg {min-height:52px}
+.btn-sm,.btn-sm:hover {padding:8px 13px;font-size:.85rem;min-height:40px}
+.btn-gold {background:var(--accent);color:white}
+.btn-gold:hover {background:var(--deep)}
+.btn-outline,.btn-google,.btn-google:hover,.view-qr-btn,.copy-btn {color:var(--accent);border:1px solid var(--line);background:var(--surface)}
+.btn-outline:hover,.btn-google:hover,.history-room-card:hover {background:var(--soft);border-color:var(--accent);box-shadow:none}
+.btn-google {color:var(--ink)}
+.btn-icon,.btn-icon:hover {color:var(--accent);padding:0;border:0;min-height:38px;width:38px;background:var(--soft)}
+.tabs,.toggle-row,.auth-divider span,.prize-item,.password-requirements,.bank-info-hint,.payment-card-body,.payment-card-prizes,.toggle-row:hover {background:var(--soft);border-color:var(--line)}
+.auth-divider span {background:var(--surface)}
+.tabs {max-width:100%;border-radius:14px;scrollbar-width:thin}
+.tab {flex:1;font-weight:600;font-size:.86rem;color:var(--text-muted)}
+.tab.active {background:var(--surface);color:var(--accent);box-shadow:0 2px 4px #642d1817}
+.mode-grid-3 {grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mode-card,.mode-card:hover {background:#fffcf7;border:1px solid var(--line);box-shadow:none;border-radius:15px;padding:16px 6px}
+.mode-card.selected {background:var(--soft);box-shadow:inset 0 0 0 1px var(--accent);border-color:var(--accent)}
+.mode-card.selected .mode-name,.mode-name,.stat-label,.history-room-name,.payment-label,.toggle-label-desc {color:var(--ink)}
+.prize-presets {display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.preset-label {font-size:.68rem;letter-spacing:.08em;font-weight:700;color:var(--text-muted)}
+.prize-item {display:grid;grid-template-columns:minmax(0,1fr) minmax(72px,21%) 38px;align-items:center;background:transparent;padding:0;gap:8px}
+.prize-item .input-field {width:100%;font-size:1rem;min-height:40px;padding:9px 12px}
+.prize-total,.access-options p,.join-help,.host-live-note,#room-guard,.player-tag {font-size:.84rem;line-height:1.6;color:#216854}
+.prize-total {display:block;margin:12px 0;text-align:center;font-weight:600}
+.prize-total.invalid {color:#b91d22}
+.add-prize-btn {color:var(--accent);border-color:var(--line);background:var(--surface)}
+.access-options {padding:15px 17px;border:1px solid var(--line);border-radius:14px}
+.access-options legend {font-size:.94rem;font-weight:600}
+.access-options label,.preference-row {display:flex;gap:10px;align-items:center;margin:8px 0;font-size:.9rem}
+.access-options p {color:var(--text-muted)}
+input[type=checkbox]:not(.toggle-switch input) {height:19px;width:19px;flex:none}
+.toggle-slider {background:#cbbeb2}
+.toggle-switch input:checked + .toggle-slider {background:var(--accent)}
+.toggle-switch input:checked + .toggle-slider:before,.toggle-slider:before {background:white}
+.text-button {display:block;margin:15px auto 2px;color:var(--accent);font-size:.9rem;font-weight:600}
+.join-help,.host-live-note {text-align:center;margin-top:10px}
+#screen-player-join,#screen-auth {max-width:470px}
+#screen-host-create {max-width:640px}
+#screen-host-dashboard .tabs {flex-wrap:wrap}
+#screen-host-dashboard .input-group[inert] {opacity:.68}
+.dashboard-header,.dashboard-stats {width:100%;gap:12px;flex-wrap:wrap}
+.stat-card {min-width:0;padding:20px 6px;border-radius:16px}
+.stat-value {font-size:clamp(1.18rem,3.2vw,1.85rem);letter-spacing:-.035em;overflow-wrap:anywhere}
+.room-code {font-weight:700;letter-spacing:.12em}
+.room-status.open,.badge-green,.badge-done,.payment-stat.ps-green .ps-num {color:#126349}
+.badge-red,.room-status.closed {color:#a5222e}
+.data-table th,.data-table td {color:var(--ink);border-color:var(--line)}
+.data-table th {background:var(--soft)}
+.scroll-area {max-width:100%;overflow:auto}
+.player-tag {display:block;font-size:.74rem;letter-spacing:.04em}
+.toast,.toast.show,.toast.toast-success,.toast.toast-error {background:#40251f;color:white;border:1px solid #fff4;box-shadow:0 6px 25px #70231026;max-width:min(420px,calc(100% - 28px));padding:14px 20px;line-height:1.5;border-radius:14px;white-space:normal;overflow-wrap:anywhere}
+.toast {pointer-events:none}
+.toast:not(.show) {visibility:hidden;transform:none}
+.toast.toast-error {background:#941c2b}
+.toast.show {transition-duration:.18s}
+.history-room-card {display:block;width:100%;text-align:left}
+.history-win {display:block;padding:8px 0 0;color:var(--text-muted);font-size:.82rem}
+.prize-item {border:0}
+.prize-item .btn-icon {background:var(--soft);border:none}
+.prize-presets button[aria-pressed=true] {box-shadow:inset 0 0 0 1px var(--accent);background:var(--soft)}
+.prize-odds {margin:0 auto 16px;width:min(100%,400px);background:var(--surface);border:1px solid var(--line);border-radius:14px;text-align:left;font-size:.86rem;padding:0 15px}
+.prize-odds summary {padding:12px 0;font-weight:600;color:var(--accent);cursor:pointer;text-align:center}
+.prize-odds div {display:flex;justify-content:space-between;gap:15px;padding:6px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.prize-odds p {color:var(--text-muted);font-size:.8rem;padding:8px 0 12px}
+.dashboard-invite {position:relative;overflow:hidden;background:linear-gradient(120deg,var(--surface),var(--soft))}
+.dashboard-invite:hover {background:linear-gradient(120deg,var(--surface),var(--soft))}
+#room-countdown {color:var(--text-muted);font-size:.82rem}
+#screen-host-dashboard .room-code {font-variant-numeric:tabular-nums}
+#screen-host-dashboard .host-live-note {font-weight:600}
+#screen-host-dashboard .dashboard-header {align-items:center}
+#screen-host-dashboard .dashboard-header .section-title {font-size:1.6rem}
+.result-actions {margin-top:16px;flex-wrap:wrap}
+#screen-game-scratch .ticket-brand,#screen-game-scratch .ticket-stars,#screen-game-scratch .ticket-num {color:#ffebac}
+#screen-game-scratch .scratch-card-item {box-shadow:0 6px 12px #61211026}
+#screen-game-scratch .ticket-num {font-size:.64rem;letter-spacing:.055em}
+#screen-game-scratch .ticket-top {padding:4px 8px}
+.payment-value,.payment-card-name,.result-greeting,.stat-value,.history-room-card {overflow-wrap:anywhere}
+#tab-settings .toggle-row,#tab-settings .input-group {min-width:0}
+#screen-player-join #player-room-code {font-variant-numeric:tabular-nums}
+#player-room-code::placeholder {color:#c6a798;font-size:1.3rem}
+#screen-host-create .input-group .toggle-label-text {font-size:.9rem}
+#auth-tabs .tab{min-width:0}
+.qr-modal-box .text-muted {color:var(--text-muted)}
+@media(min-width:900px){
+    #screen-host-dashboard .dashboard-invite {padding-block:24px}
+    .dashboard-invite::before,.dashboard-invite::after {content:"";position:absolute;width:225px;height:190px;top:50%;transform:translateY(-50%);background:center / contain no-repeat url(art/card.svg);pointer-events:none}
+    .dashboard-invite::before {left:5%}
+    .dashboard-invite::after {right:5%;background-image:url(art/fortune.svg)}
+}
+.toast.toast-success {background:#125944}
+#confetti-canvas {width:100%;height:100%}
+.result-container {padding:26px;border-radius:24px;width:100%;max-width:570px}
+.result-prize {font-size:clamp(2rem,6vw,3rem);overflow-wrap:anywhere}
+.result-spotlight {display:none}
+.result-greeting {color:var(--accent)}
+.result-emoji {animation-iteration-count:1}
+.scratch-overlay .btn {background:#fff4da;color:#a72625}
+.scratch-overlay-card {max-width:min(94vw,390px);max-height:94dvh;overflow:auto}
+.scratch-stage {max-width:100%;height:auto;aspect-ratio:1.6}
+.scratch-stage canvas {width:100%;height:100%}
+.scratch-card-item,.envelope {padding:0;border:0}
+#screen-game-wheel .player-greeting,#screen-game-envelope .player-greeting,#screen-game-scratch .player-greeting {margin-top:10px}
+#screen-game-wheel .section-title,#screen-game-scratch .section-title {text-align:center}
+#screen-stats .glass-card {padding:20px}
+#qr-modal .glass-card,#qr-view-modal .glass-card {background:#fffaf1;max-height:90dvh;overflow:auto}
+.qr-code-frame {max-width:100%}
+.qr-code-frame img {max-width:100%;height:auto}
+
+/* Dialogs and small screens */
+.festival-dialog {color:var(--ink);background:var(--surface);border:0;border-radius:24px;margin:auto;padding:26px;width:min(470px,calc(100% - 26px));max-height:92dvh;overscroll-behavior:contain;box-shadow:0 24px 80px #45121333}
+.festival-dialog[open]{animation:screen-in .2s ease-out}
+.festival-dialog::backdrop {background:#27110fc2}
+.dialog-heading {display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:20px}
+.dialog-heading h2 {font:700 1.55rem/1.3 var(--serif);letter-spacing:-.035em}
+.dialog-heading .round-tool {flex:none;width:38px;height:38px}
+.festival-dialog section {display:grid;gap:14px;font-size:.92rem}
+.festival-dialog label {font-size:.86rem;font-weight:600}
+.festival-dialog .input-field {margin-top:5px}
+.festival-dialog textarea {resize:vertical;line-height:1.55;display:block}
+.guide-steps {margin:0 0 5px 23px;color:var(--text-muted)}
+.guide-steps li {line-height:1.6;padding-left:7px;margin-bottom:13px}
+.guide-steps li::marker {color:var(--accent);font-weight:700}
+.guide-steps strong {display:block;color:var(--ink)}
+.festival-dialog .preference-row {justify-content:space-between;margin:0;font-size:.98rem}
+.preference-row select {max-width:54%}
+.festival-dialog .user-bar {overflow-wrap:anywhere;margin:0;gap:14px;justify-content:flex-start}
+#user-email-display {font-size:.84rem}
+.card-fields,.challenge-types {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#card-preview {width:100%;height:auto;border-radius:15px}
+.card-export:has(#share-card[hidden]) {grid-template-columns:1fr}
+#payout-receipt {margin:24px auto 15px;padding:12px 16px 16px;text-align:center}
+#payout-receipt p {font-size:.92rem}
+#payout-receipt button {font-weight:600}
+#screen-result .result-actions {margin-top:18px}
+#screen-result .result-container .bank-info-section {margin:18px auto}
+#screen-result .result-container .player-tag {font-size:.84rem;margin-bottom:8px}
+.card-fields .btn,.card-fields select {margin:0!important;padding:10px}
+.activity{text-align:center}
+.activity img {margin:auto;display:block;max-height:19dvh;width:auto}
+.activity h3 {font:700 1.55rem var(--serif);color:var(--accent);margin-bottom:10px}
+.activity p {line-height:1.7;margin:6px 0 10px;font-size:1rem}
+#fortune-luck {font-size:.86rem;color:var(--text-muted)}
+.challenge-types button {border-radius:12px;padding:10px;background:var(--paper);font-weight:600}
+.challenge-types [aria-pressed=true] {background:var(--soft);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+#challenge-timer {font:700 1.5rem var(--serif);color:var(--accent)}
+@media (max-width:1060px) {
+    :root {--gutter:3.7vw}
+    .site-inner {height:76px}
+    .wordmark {font-size:1.28rem;gap:5px}
+    .site-header nav {gap:18px}
+    .site-header nav button {gap:5px;font-size:.84rem}
+    .site-tools {gap:6px}
+    .festival-copy {padding:42px 0 42px 4.2vw}
+    .festival-actions button {padding:0 20px;height:50px;font-size:.95rem}
+    .festival-intro {max-width:21em}
+    .fun-grid {gap:13px}
+    .fun-card {padding:20px 16px;min-height:172px}
+    .fun-card span {font-size:.82rem;width:62%}
+    .fun-card img {right:0;bottom:10%}
+}
+@media(max-width:890px) {
+    .site-header nav .icon {display:none}
+    .account-btn {padding:0 12px; margin-left:1px}
+    .round-tool,.account-btn {height:39px}
+    .round-tool {width:39px}
+    .festival-banner {min-height:292px}
+    .festival-copy {padding:38px 0 38px 4.4vw}
+    .festival-art {width:51%;object-fit:contain}
+    .festival-actions {gap:9px;margin-top:22px}
+    .festival-actions button {padding:0 15px;font-size:.9rem;gap:6px}
+    .festival-intro {font-size:.93rem;max-width:20em}
+    .fun-card span {width:100%}
+    .fun-card img {width:34%;bottom:4px}
+    .fun-card b {font-size:.8rem}
+}
+@media(max-width:760px) {
+    :root {--gutter:max(15px,env(safe-area-inset-right),env(safe-area-inset-left))}
+    .site-inner {height:auto;flex-wrap:wrap;gap:0;padding:13px 0 0}
+    .site-header nav {order:3;display:flex;width:100%;gap:0;justify-content:space-around;height:47px;margin-top:5px}
+    .site-header nav .icon {display:block;width:17px;height:17px}
+    .site-header nav button {font-size:.82rem;gap:6px}
+    .app-container {padding-top:19px}
+    .festival-banner {min-height:0}
+    .festival-copy {width:58%;padding:30px 0 32px 30px}
+    .festival-banner h1 {font-size:4.8vw}
+    .festival-intro {max-width:88%}
+    .festival-year {font-size:.7rem}
+    .festival-actions button {padding:0 12px;font-size:.85rem;height:46px}
+    .fun-grid {grid-template-columns:1fr}
+    .fun-card {padding:21px 22px;min-height:143px}
+    .fun-card strong {font-size:1.17rem}
+    .fun-card span {width:62%;font-size:.88rem;margin:5px 0 13px}
+    .fun-card img {width:35%;max-width:142px;bottom:50%;right:3%;transform:translateY(50%)}
+    .fun-card:hover img {transform:translateY(50%)}
+    .festival-games {margin-top:25px}
+    .festival-games h2 {margin-bottom:16px}
+    .festival-dialog {padding:20px}
+}
+@media(max-width:600px) {
+    .site-tools {gap:6px}
+    .wordmark {font-size:1.1rem;gap:5px}
+    .wordmark img {width:32px;height:32px}
+    .account-btn,.round-tool {height:36px;font-size:.8rem}
+    .round-tool {width:36px}
+    #account-name {max-width:80px}
+    .account-btn .icon {display:none}
+    .festival-banner {border-radius:22px;flex-direction:column;align-items:stretch;text-align:center;background:linear-gradient(160deg,var(--deep),var(--accent) 55%,var(--red-bright))}
+    .festival-banner::after {inset:7px;border-radius:16px}
+    .festival-copy {width:100%;padding:29px 20px 0}
+    .festival-year {justify-content:center;font-size:.7rem;gap:6px;letter-spacing:.15em}
+    .festival-year::after {display:none}
+    .festival-banner h1 {font-size:clamp(1.8rem,8.5vw,2.87rem);margin:8px 0 9px}
+    .festival-intro {font-size:.91rem;line-height:1.6;margin:0 auto;max-width:22em;text-wrap:balance}
+    .festival-actions {justify-content:center;margin:20px auto 0;width:100%;max-width:360px;gap:10px}
+    .festival-actions button {padding:0 5px;flex:1;gap:7px;font-size:.88rem;border-radius:12px}
+    .festival-actions .icon {width:18px;height:18px}
+    .festival-art {position:relative;display:block;width:min(100%,390px);margin:6px auto 0;height:auto;object-fit:contain;max-height:226px;object-position:center bottom}
+    .festival-games h2 {font-size:1.48rem;gap:9px}
+    .festival-games h2 .icon {width:22px}
+    .fun-card {padding:18px;min-height:135px;border-radius:17px}
+    .fun-card img {right:2%}
+    .fun-card span {font-size:.84rem}
+    .fun-card b {font-size:.85rem}
+    .fun-card strong {font-size:1.1rem}
+    .festive-foot {margin-top:22px}
+    .brand-title {font-size:1.65rem!important}
+    .brand {margin:0 0 16px}
+    .glass-card {padding:18px 15px;border-radius:18px}
+    .btn-sm,.btn-sm:hover {padding:8px 10px;font-size:.78rem}
+    .dashboard-stats {gap:6px}
+    .stat-label {font-size:.7rem;letter-spacing:0}
+    .stat-card {padding:12px 5px}
+    .prize-presets {gap:5px}
+    .preset-label {width:100%}
+    .toast,.toast.show {left:50%;right:auto;transform:translateX(-50%);top:14px;width:max-content;font-size:.86rem}
+    .mode-grid-3 {grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+    .mode-card {padding:12px 4px}
+    .mode-name {font-size:.77rem}
+    .result-container {padding:20px 12px}
+    .result-container .flex-row {flex-wrap:wrap}
+    #screen-host-dashboard .glass-card>div[style*="display:flex"] {flex-wrap:wrap}
+    .qr-modal-actions {flex-wrap:wrap}
+    #tab-settings .btn {min-width:0}
+}
+@media(max-width:365px) {
+    .wordmark {font-size:.98rem}
+    .wordmark img {width:26px;height:26px}
+    .round-tool,.account-btn {height:34px}
+    .round-tool {width:34px}
+    .account-btn {padding:0 8px;font-size:.73rem}
+    .site-tools {gap:4px}
+    .site-header nav button {font-size:.74rem}
+    .festival-copy {padding-inline:14px}
+    .festival-banner h1 {font-size:8.3vw}
+    .wordmark {font-size:.89rem}
+    .festival-intro {font-size:.83rem}
+    .festival-actions button {gap:4px;font-size:.8rem}
+    .button-row {flex-wrap:wrap}
+    .prize-item {grid-template-columns:minmax(0,1fr) 62px 35px;gap:5px}
+    .prize-item .input-field {padding-inline:6px}
+    .fun-card span {width:66%}
+    .btn,.btn:hover {padding-inline:10px}
+}
+@media(prefers-reduced-motion:reduce) {
+    *,*::before,*::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}

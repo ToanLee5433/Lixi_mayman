@@ -1,77 +1,129 @@
-# Lì Xì May Mắn - Walkthrough
+# Lì Xì May Mắn · Tết Đinh Mùi 2027
 
-## 🌐 Live: [https://lixi-may-man.web.app](https://lixi-may-man.web.app)
+[Sảnh Tết](https://lixi-may-man.web.app) có vòng quay, bốc bao lì xì và thẻ cào. Khách có thể gieo quẻ mỗi ngày theo giờ Việt Nam, làm thiệp PNG hoặc chơi thử thách 30 giây. Chọn **Chơi thử** để trải nghiệm cả ba trò không cần tài khoản, không phát tiền và không ghi lịch sử.
 
----
+**Trợ lý Tết AI** nhận câu gợi ý tiếng Việt, kể cả không dấu, để chọn lời chúc, câu đối 5 hoặc 7 chữ, lời mời và thử thách. Thử nhập “chuc ong ba manh khoe” hoặc “cau doi 7 chu tai loc”. Bấm **Chỉnh lời** để thêm lời nhắn riêng, **Bản trước** để quay lại tối đa 5 bản theo từng loại nội dung trong tab. Bấm **Đưa vào thiệp** để ghi tên rồi lưu ảnh hoặc lưu gợi ý yêu thích trên máy.
 
-## Phase 3: Firebase Authentication
+Mô hình nhẹ trong `ai.js` phân loại ý định, đối tượng, chủ đề và giọng văn bằng TF-IDF và láng giềng gần nhất có trọng số. Khi bấm **AI gợi ý**, trợ lý ưu tiên nội dung đã biên tập phù hợp trong **Bộ sưu tập Tết**. Nếu hết mẫu, không tải được bộ sưu tập hoặc cần xưng hô riêng như “mẹ” thay vì “bố mẹ”, trợ lý phối lời mới và hiện **Gợi ý trên máy**. Sau khi tải trang, trợ lý dùng được cả khi mất mạng. Mô hình có thể hiểu nhầm ý, hãy kiểm tra nội dung trước khi chia sẻ.
 
-### Tính năng mới
+## Ảnh Tết đoàn viên
 
-**🔑 Đăng nhập / Đăng ký**
-- Tab **Đăng nhập**: Email + Mật khẩu
-- Tab **Đăng ký**: Tên hiển thị + Email + Mật khẩu
-- **Đăng nhập bằng Google** (1 click)
-- Thông báo lỗi tiếng Việt (sai mật khẩu, email đã dùng, v.v.)
+- Chọn **Ghép ảnh Tết AI** hoặc chuyển lời chúc từ trợ lý sang ảnh. Có thể kết hợp 1–3 ảnh JPG, PNG hoặc WebP. Giới hạn 16 MB và 50 triệu điểm ảnh mỗi tệp. Dùng ảnh chính diện, sáng và rõ vai. Tóc, vật cầm tay, nét mặt nhỏ hoặc ảnh đông người có thể bị tách thiếu. Bỏ chọn **Tách nền AI** để dùng ảnh gốc.
+- Chọn ảnh cần căn, kéo hoặc dùng phím mũi tên và thanh cỡ ảnh. Chọn nền Đỏ son, Mai vàng hoặc Hoa đào. Thêm lời chúc và ký tên rồi lưu PNG 1080 × 1350. Đóng trình chỉnh sửa sẽ bỏ bản tạm.
+- [MediaPipe Image Segmenter](https://developers.google.com/edge/mediapipe/solutions/vision/image_segmenter) dùng mô hình [Selfie Segmenter float16 bản 1](https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/1/selfie_segmenter.tflite) cục bộ trong `art/models`. Phần AI chạy trong Web Worker khi chọn ảnh. Dữ liệu ảnh không gửi đến Firebase hay nhà cung cấp AI. Trình duyệt tải mã WebAssembly của MediaPipe 1.5.0 từ jsDelivr với kiểm tra tính toàn vẹn SHA-384, không gửi cookie hoặc liên kết trang. Lần đầu tốn khoảng 3,5 MB khi được nén Brotli, giải nén khoảng 13,8 MB. Tối đa ba ảnh dùng chung một mô hình trong phiên chỉnh, giải phóng sau 25 giây chờ trên máy yếu hoặc 60 giây trên máy khác. Đóng cửa sổ ghép ảnh cũng giải phóng mô hình. Khi bật chế độ tiết kiệm dữ liệu, cần chủ động bật tách nền. Nếu trình duyệt không hỗ trợ hoặc mạng chặn tải, người dùng có thể ghép ảnh gốc.
+- Công cụ đóng gói chép thư viện, LICENSE và NOTICE từ `@mediapipe/tasks-vision` sang `vendor/vision-1.5.0` trong thư mục Hosting. Khi nâng phiên bản phải cập nhật đường dẫn, giá trị integrity trong `cutout.worker.js`, CSP và phiên bản trong `tools/prepare-hosting.cjs`. Không đưa toàn bộ node_modules lên Hosting.
 
-**👤 User Profile Bar** (trang chủ)
-- Hiện avatar (ảnh Google hoặc chữ cái đầu), tên, email
-- Nút đăng xuất
+## Tổ chức một buổi lì xì
 
-**📜 Lịch sử gắn với tài khoản**
-- Lịch sử phòng đã tạo/tham gia lưu trên Firebase DB dưới `users/{uid}/history`
-- Đổi máy/trình duyệt vẫn giữ lịch sử
+1. Chủ phòng đăng nhập bằng Google hoặc email, chọn **Tạo phòng**, đặt tên, chế độ, số lượt và thời hạn. Có các mẫu gia đình, bạn bè, công ty và quà tinh thần. Quà tinh thần gồm các món quà do chủ phòng thực hiện như nấu bữa sáng hoặc viết thư tay.
+2. Nhập giải như `50.000đ` hoặc `20k`. Tên `Thêm 1 lượt` tặng lượt với giới hạn 10 lượt thưởng mỗi tài khoản. Các tên khác như `Một cái ôm` là quà phi tiền mặt. Dùng 2–12 dòng, tỉ lệ mỗi dòng có tối đa hai chữ số sau dấu phẩy và tổng đúng 100%. **Chia ngân sách lì xì** giúp phân phối một số tiền thành 2–12 bao, đặt một lượt mỗi người và chỉ phát mỗi dòng một lần. Nếu bật loại bỏ giải, mỗi dòng chỉ phát một lần. Nếu cho phép lặp, tổng giá trị danh sách không giới hạn tổng tiền có thể trúng.
+3. Với giải tiền mặt, nên bật cả **Duyệt từng người** và **Chỉ nhận tài khoản Google** ngay khi tạo. Kiểm tra mã người chơi 6 ký tự qua kênh liên lạc quen biết trước khi duyệt. Mã này dùng để đối chiếu, khác mã phòng mới 7 chữ số. Tài khoản chủ phòng không được dự thưởng, kể cả khi tắt duyệt. Hai người trùng tên vẫn có hai kết quả theo UID riêng.
+4. Chia sẻ QR hoặc mã qua nhóm riêng. **Phòng mới hoạt động khi chủ phòng đã đóng web.** Nếu bật duyệt thủ công, chủ phòng cần duyệt một lần cho từng người trước khi rời đi. Quyền đã duyệt không thể rút lại. Nếu cần nhận khách lúc chủ phòng vắng mặt, tắt duyệt từ lúc tạo phòng. Giữ nguyên tài khoản và dữ liệu trình duyệt để quay lại.
+5. Đối chiếu trong **Nhận thưởng**. Chủ phòng tự trao thưởng. Ứng dụng không chuyển tiền. Người chơi có thể dùng **Xoá thông tin đã gửi** trên màn hình kết quả để thu hồi bản ghi trong phòng. Không dùng ảnh thiệp làm bằng chứng. CSV được xuất theo mã người chơi và không chứa tài khoản ngân hàng.
+6. Mỗi phòng mới tối đa 400 lượt, tính cả lượt thưởng. Chủ phòng có thể tạm khóa các lượt mới. Cấu hình, danh sách giải và kết quả được giữ nguyên. Muốn thay đổi, hãy tạo phòng khác. Không nhập thông tin nhạy cảm vào tên hoặc lời chúc. Bản ghi phòng và lịch sử không tự xóa khi hết giờ.
+7. Mã **6 số** thuộc phiên bản cũ, cần chủ phòng mở trang quản lý và không có cơ chế đối chiếu mới. Phiên bản này chặn tạo thêm phòng kiểu cũ. Chức năng xóa và đặt lại chỉ dành cho các phòng cũ.
 
-**🔒 Database Rules bảo mật**
-- Rooms: chỉ user đã đăng nhập mới read/write
-- User history: chỉ chính chủ mới truy cập được
+## Dịch vụ và giới hạn miễn phí
 
-### Files đã cập nhật
+Dự án `lixi-may-man` dùng Spark, không liên kết Cloud Billing. Không cần Cloud Functions, Cloud Storage, máy chủ riêng hay nâng lên Blaze. Giới hạn được đối chiếu tháng 12/2026.
 
-| File | Thay đổi |
-|------|----------|
-| [index.html](file:///d:/LiXiMayMan/index.html) | Auth screen, Firebase Auth SDK, user bar |
-| [style.css](file:///d:/LiXiMayMan/style.css) | Auth UI: Google btn, divider, user bar, spinner |
-| [app.js](file:///d:/LiXiMayMan/app.js) | v3: Auth flow, user history in DB, error msgs |
-| [database.rules.json](file:///d:/LiXiMayMan/database.rules.json) | Auth-secured rules |
+| Dịch vụ | Giới hạn cần theo dõi |
+| --- | --- |
+| [Cloud Firestore](https://firebase.google.com/docs/firestore/quotas) | 1 GiB lưu trữ, 50.000 lượt đọc và 20.000 lượt ghi mỗi ngày. Một lượt chơi cần hai lượt ghi, ngoài ra còn có đọc khi xác thực, nghe cập nhật và thử lại |
+| Realtime Database | 1 GB lưu trữ, 10 GB tải xuống/tháng và 100 kết nối đồng thời trên cả cơ sở dữ liệu |
+| Firebase Hosting | 10 GB lưu trữ, 360 MB truyền tải/ngày. Các bản nhạc chỉ tải khi người dùng chọn phát |
+| App Check qua reCAPTCHA | 10.000 lượt đánh giá/tháng dùng chung trong tổ chức khi không bật thanh toán |
 
-### Cấu trúc Firebase DB
+Đây là hạn mức hoạt động. Khi hết hạn mức, dịch vụ có thể từ chối yêu cầu. Số kết nối không tương đương với số người trong một phòng. Một người có thể mở nhiều tab. Xem [bảng giá Firebase](https://firebase.google.com/pricing), [hạn mức reCAPTCHA](https://cloud.google.com/recaptcha/quotas) và [giới hạn RTDB](https://firebase.google.com/docs/database/usage/limits).
 
+## Ước tính với 20 người dùng mỗi ngày
+
+| Tình huống giả định | Mức sử dụng |
+| --- | --- |
+| Mỗi người xin 5 gợi ý | 100 lượt xử lý văn bản trên thiết bị, 0 lượt gọi Gemini |
+| Mỗi người ghép 1–3 ảnh | Xử lý trên máy, không ghi ảnh lên Firebase. Mỗi máy cần tải thư viện và mô hình nếu chưa có trong bộ nhớ đệm |
+| 1 phòng tự duyệt, 20 người vào, mỗi người chơi 5 lượt | 1 lần tạo phòng + 20 lượt đăng ký + 200 lượt ghi cho 100 lần chơi = 221 lượt ghi Firestore, khoảng 1,1% hạn mức ngày. Chưa tính trả thưởng, thao tác quản lý, cập nhật khác và các lượt đọc |
+| 20 máy mới tải toàn bộ tệp Hosting một lần | Khoảng 56 MB chưa nén khi bỏ nhạc, khoảng 290 MB nếu mỗi máy tải đủ cả ba bản nhạc. Không gồm tài nguyên ngoài Hosting, tải lại, truy cập khác hoặc chi phí giao thức |
+
+Đo thử bản `tet27.5` bằng Chromium với bộ nhớ đệm trống, không mở nhạc hay vào phòng, sảnh tải khoảng 0,265 MB từ Hosting. Gợi ý văn bản không tải thêm. Khi bật tách nền, cộng cả các tệp Web Worker thì tổng từ Hosting khoảng 0,58 MB/máy, tức khoảng 11,6 MB cho 20 máy. Thư viện WASM tải riêng từ jsDelivr. Dung lượng thực tế thay đổi theo trình duyệt, nén và bộ nhớ đệm.
+
+Đây là kịch bản để dự trù, không phải số đo lưu lượng người dùng thật. Theo dõi cả [lưu lượng Hosting theo tháng](https://firebase.google.com/docs/hosting/usage-quotas-pricing). Với 20 người chơi cùng lúc, các giao dịch trên cùng một phòng có thể phải thử lại. Cần tính thêm lượt đọc của người theo dõi, giao dịch và quy tắc bảo mật. Kiểm thử trên Emulator không đại diện cho độ trễ mạng hay hạn mức thật.
+
+Khách mới mở sảnh, chơi thử hoặc dùng trợ lý không tải Firebase SDK và reCAPTCHA. Tài khoản có phiên trước hoặc thao tác cần dịch vụ phòng sẽ khởi tạo kết nối. Khi trình duyệt chặn lưu trữ, một số tùy chọn và mã lượt chỉ tồn tại trong tab. Không nên dùng phiên riêng tư để chơi có thưởng.
+
+### Soạn bản nháp riêng bằng Gemini miễn phí
+
+Gemini 3.5 Flash-Lite hỗ trợ biên tập viên soạn trước 56 mục gồm lời chúc, câu đối, thử thách và lời mời. Người chơi không gọi Gemini trực tiếp. Một lần soạn dùng tối đa một yêu cầu với các chủ đề cố định. Công cụ không nhận ảnh, nội dung người chơi gõ, mã phòng hay dữ liệu trả thưởng. Việc chơi và kiểm thử thông thường không tiêu tốn hạn mức Gemini.
+
+Chỉ dùng công cụ riêng cho công việc biên tập khi đáp ứng [điều khoản Gemini](https://ai.google.dev/gemini-api/terms), gồm điều kiện đủ 18 tuổi và vùng hỗ trợ. Google có thể sử dụng dữ liệu dịch vụ miễn phí để cải thiện sản phẩm. Không thêm thông tin riêng tư vào chủ đề. Hạn mức theo mô hình có thể thay đổi, xem [Google AI Studio](https://aistudio.google.com/rate-limit).
+
+1. Dùng Google Cloud CLI đã đăng nhập tài khoản có quyền đọc thông tin thanh toán và khóa của dự án. Chạy `npm run draft:tet` để tạo lại bản nháp riêng trong `.firebase/tet-draft.json`. Lệnh thay thế tệp nháp trước, không thay bộ sưu tập công khai.
+2. Công cụ kiểm tra dự án `lixi-may-man` chưa liên kết tài khoản thanh toán trước khi đọc khóa và ngay trước khi gọi Gemini. Công cụ chỉ nhận khóa `Default Gemini Key` của đúng dự án, giới hạn vào Gemini Developer API, giữ khóa trong bộ nhớ. Nếu không xác minh được, hết hạn mức (429), lỗi mạng, nội dung bị chặn hoặc quá 45 giây chờ Gemini, các mục còn thiếu được tạo bằng `ai.js`. Không tự thử lại hoặc chuyển sang dịch vụ trả phí.
+3. Chạy `npm run review:tet` để xem bản nháp. Đọc từng mục, sửa trường `text` hoặc bỏ mục không phù hợp trong tệp nháp. Để dùng bản đã duyệt, chạy `npm run review:tet -- --accept` rồi `npm test`. Tệp `art/tet-collection.js` chỉ gồm dữ liệu hiển thị. Thay phiên bản đường dẫn tệp trong `index.html` khi cập nhật bộ sưu tập, sau đó phát hành Hosting như hướng dẫn bên dưới.
+
+Chạy `npm test` để kiểm tra chuyển về máy khi dịch vụ lỗi, khóa không phù hợp, không xác nhận được gói miễn phí và khi dùng hết bộ sưu tập. Các bài thử giả lập dịch vụ, không lấy khóa và không gọi Gemini. Chỉ `npm run draft:tet` thực hiện yêu cầu thật. Giữ Cloud Billing tắt để duy trì [gói miễn phí](https://firebase.google.com/docs/ai-logic/pricing).
+
+[Điều khoản Gemini Developer API](https://ai.google.dev/gemini-api/terms) hạn chế sử dụng trong ứng dụng có khả năng được người dưới 18 tuổi truy cập. Dữ liệu gửi dịch vụ miễn phí cũng có thể được Google sử dụng để cải thiện sản phẩm. Vì vậy không tích hợp API này vào sảnh gia đình. Không đặt [khóa Gemini](https://ai.google.dev/gemini-api/docs/api-key) trong JavaScript công khai. Công cụ đóng gói kiểm tra dấu vân tay SHA-256 của khóa web Firebase hiện có, một số mẫu khóa và địa chỉ AI từ xa, kèm mã kiểm tra tệp WASM và mô hình. Cập nhật dấu vân tay trong `tools/prepare-hosting.cjs` khi đổi cấu hình Firebase. Đây là kiểm tra bổ sung, không thay thế rà soát mã.
+
+## Cấu hình Firebase
+
+- Phòng 7 số nằm trong Cloud Firestore Native, cơ sở dữ liệu `(default)`, khu vực `nam5` của dự án này. Quy tắc trong `firestore.rules` chỉ cấp quyền cho `tetRooms` và hai bộ sưu tập con. Nếu dùng dự án riêng, hãy tạo cơ sở dữ liệu mặc định miễn phí và cấu hình đăng nhập, RTDB, Hosting và App Check theo tên miền của bạn. Cập nhật `firebase-client.js`, thẻ cấu hình reCAPTCHA và danh sách miền CSP trong `firebase.json`. Khi dùng chung Firestore với ứng dụng khác, hợp nhất quy tắc trước khi triển khai.
+
+- Firebase Authentication dùng Anonymous cho khách, Email/Password và Google cho tài khoản thường. Hai miền Hosting là `lixi-may-man.web.app` và `lixi-may-man.firebaseapp.com`.
+- Realtime Database tại Singapore dùng `database.rules.json`. Chủ phòng cũ cần mở lại từ **Lịch sử** để chuyển đổi dữ liệu. Hồ sơ nhận thưởng cũ thiếu định danh đáng tin cậy được hiển thị riêng để đối chiếu. Quyền mới chỉ bảo vệ dữ liệu kể từ khi áp dụng.
+- App Check sử dụng `ReCaptchaEnterpriseProvider` với khoá web theo điểm, giới hạn hai miền Hosting. Cấu hình hiện tại dùng hạn mức miễn phí, TTL 4 giờ. Khoá trong thẻ `recaptcha-site-key` là khoá công khai. Tránh lưu bí mật hoặc token quản trị trong mã nguồn.
+- Bản phát hành mở đầu ở chế độ theo dõi. Trong [App Check](https://console.firebase.google.com/project/lixi-may-man/appcheck), xem tỉ lệ yêu cầu hợp lệ của Firestore và RTDB trên các trình duyệt thực tế trước khi bắt buộc xác minh. Khi chưa bật enforcement, App Check chưa chặn yêu cầu thiếu token. Xem [thiết lập web trên Spark](https://firebase.google.com/docs/app-check/web/recaptcha-enterprise-provider) và [cách bật enforcement](https://firebase.google.com/docs/app-check/enable-enforcement).
+
+## Cơ chế chống gian lận trong phòng 7 số
+
+1. Firestore chỉ cho chủ phòng có tài khoản email hoặc Google tạo cấu hình hợp lệ với tổng 10.000 đơn vị. Người chơi chỉ được đăng ký UID của mình. Chỉ người đã được duyệt và chủ phòng mới được đọc phòng theo mã. Họ xem được tên, UID và kết quả những người đã chơi. Dữ liệu ngân hàng trong `payouts/{uid}` chỉ người trúng tiền tương ứng và chủ phòng được đọc. Người trúng tự xóa thông tin đã gửi. Ảnh QR được nén trên máy.
+2. Mỗi lượt có một mã ngẫu nhiên 128 bit. Giao dịch đầu tiên đặt chỗ duy nhất trong phòng. Quy tắc kiểm tra quyền, số lượt, lịch sử mã, hạn phòng và thời gian Firebase. Không ai có thể hủy hoặc thay thế lượt đã đặt kể cả khi chủ phòng khóa phòng. Giao dịch sau ghi đồng thời kết quả, số lượt và các giải còn lại. Trình duyệt người chơi chốt ngay. Nếu bị gián đoạn, người vào sau hoặc trang quản lý có thể hoàn tất đúng kết quả đó. Phải có máy kết nối để chạy giao dịch.
+3. Đối chiếu bằng cách lấy SHA-256 của chuỗi UTF-8 `mãPhòng|uid|mãLượt|miliGiâyUnix|nanoGiâyTrongGiây` với thời gian đã ghi. Đọc bốn byte đầu thành số nguyên không dấu theo thứ tự byte lớn trước. Lấy phần dư theo tổng trọng số còn lại. Chọn khoảng trọng số chứa số này trong danh sách gốc sau khi bỏ các giải đã phát một lần. Màn hình **Kiểm tra lượt** hiển thị điểm và hai đầu của khoảng theo cách đánh số từ 1. Xem `Fair.pick` và `sample` trong quy tắc. Kiểm tra này xác nhận dữ liệu khớp phép tính. Hình ảnh vòng quay, phong bì và thẻ cào không quyết định giải.
+4. Thời gian máy chủ không phải nguồn ngẫu nhiên được chứng nhận. Phép lấy phần dư có sai lệch làm tròn rất nhỏ. Quy tắc chặn quyền sửa của chủ phòng thông thường. Người có đặc quyền quản trị Firebase có thể vượt qua quy tắc. Ứng dụng không ngăn tuyệt đối nhiều tài khoản, đoán mã, người tạo ưu tiên duyệt người quen hoặc không trao thưởng. Tài khoản khách có thể mất khi xóa dữ liệu trình duyệt. Chỉ chia sẻ phòng với người tin cậy.
+5. Giới hạn một tài liệu cho mỗi phòng giúp chốt kết quả tuần tự. Khi nhiều người chơi cùng lúc có thể cần chờ và bấm lại. Thử lại với cùng mã để tránh trừ thêm lượt. Mất kết nối với Firebase hoặc hết hạn mức có thể tạm dừng trò chơi. Lịch sử cá nhân trong RTDB dùng để tìm lại phòng, không dùng làm bằng chứng.
+
+## Xem trước và kiểm tra trên Windows
+
+Khuyến nghị Node.js 24.12 trở lên để đáp ứng phiên bản Firestore SDK trong kiểm thử, Java 21 và Firebase CLI. Cài các gói tại thư mục gốc. Điều chỉnh đường dẫn Java cho máy sử dụng.
+
+```powershell
+npm ci
+npm install -g firebase-tools
+$env:JAVA_HOME = 'C:\Program Files\Java\jdk-21'
+$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+firebase emulators:start --config firebase.emulator.json --only auth,database,firestore,hosting --project demo-lixi
 ```
-rooms/
-  {roomCode}/
-    code, name, mode, prizes, history[], players[], ownerId
-users/
-  {uid}/
-    history/
-      created: [{code, name, time}]
-      joined: [{code, name, playerName, time}]
+
+Mở [bản cục bộ](http://127.0.0.1:5000). Trên `localhost` và `127.0.0.1`, ứng dụng trỏ tới Auth, RTDB và Firestore Emulator của `demo-lixi`, bỏ qua App Check. Các tên miền khác dùng cấu hình thật. Dùng tài khoản và dữ liệu giả để thử.
+
+Khi Emulator đang chạy, mở cửa sổ PowerShell khác trong cùng thư mục.
+
+```powershell
+npm test
+npm run test:rooms
+npm audit
 ```
-## Phase 4: Final Polish & GitHub (Complete)
 
-### ✨ Tính năng Đã Hoàn Thiện
-1. **Chia Đều Giải Thưởng**: Nút "Chia đều" tự động chia % cho tất cả giải (VD: 8 giải → mỗi giải 12.5%).
-2. **Tiếng Việt Có Dấu**: Đã sửa toàn bộ giao diện và thông báo lỗi sang tiếng Việt chuẩn.
-3. **Lịch Sử Nâng Cao**:
-   - Hiện đầy đủ ngày giờ (dd/MM/yyyy HH:mm).
-   - Xem chi tiết giải thưởng đã trúng trong các phòng đã tham gia.
-4. **Sửa Lỗi Giao Diện**:
-   - Nút đăng ký/Google bấm được bình thường.
-   - Toast thông báo hiện góc trên phải, tự tắt sau 5s.
-5. **Khắc Phục Lỗi Mất Lịch Sử**:
-   - Sửa lỗi mất thông tin người chơi khi reload trang (F5).
-   - Tự động tạo lại dữ liệu lịch sử nếu bị sót.
+Để chạy bài kiểm thử trình duyệt, cài Chromium cho Playwright một lần hoặc đặt `CHROMIUM_PATH` tới trình duyệt tương thích có sẵn.
 
-### 💾 Tính năng Lưu Trữ Nâng Cao (Mới)
-Lịch sử giải thưởng hiện đã được lưu trực tiếp vào tài khoản người chơi.
-*   **Lợi ích**: Ngay cả khi chủ phòng xoá phòng, bạn vẫn xem lại được mình đã trúng giải gì và vào lúc nào.
-*   **Lưu ý**: Lịch sử này chỉ áp dụng cho các lượt chơi MỚI (sau khi cập nhật). Các lượt chơi cũ nếu phòng đã bị xoá sẽ không hiện lại được.
+```powershell
+npx playwright install chromium --only-shell
+npm run test:browser
+```
 
-### 📦 Source Code
-Đã đẩy toàn bộ mã nguồn lên GitHub:
-[https://github.com/ToanLee5433/Lixi_mayman](https://github.com/ToanLee5433/Lixi_mayman)
+Bài thử mở tuần tự 20 phiên Chromium độc lập, dùng một [ảnh mẫu công khai](https://storage.googleapis.com/mediapipe-assets/portrait.jpg) và tệp WASM đúng phiên bản từ thư mục cài đặt để tránh tải lặp. Kiểm tra cả trường hợp chặn lưu trữ, 100 gợi ý, sửa và hoàn tác, 22 lần tách nền, 20 ảnh PNG và không có POST từ luồng AI. Bài thử phòng dùng 20 tài khoản đồng thời trên Emulator khi chủ phòng ngoại tuyến và kiểm tra mã lượt khi thử lại.
 
-### ✅ Trạng thái Kiểm Tra
-- **Deploy**: Thành công (Firebase Hosting).
-- **Git**: Đã tạo repo, commit full source (bao gồm file nhạc), push lên branch `main`.
-- **Validation**: Không còn lỗi tiếng Việt, logic chia đều hoạt động chính xác với số thập phân.
+Các dòng `permission_denied` là kết quả mong đợi của những ca bị từ chối. Kiểm tra mã thoát và thông báo cuối.
+
+## Phát hành
+
+```powershell
+firebase login
+firebase deploy --only "firestore:rules,database,hosting" --project lixi-may-man
+```
+
+Firebase CLI chạy `tools/prepare-hosting.cjs` để chép các tệp public vào `.firebase/spark-public`. Sau khi phát hành, người còn mở bản cũ nên tải lại trang. Khi thay đổi CSS hoặc JS, cập nhật phiên bản tài nguyên trong `index.html`. Không đưa thư mục `.firebase` vào Git.
+
+Sau khi phát hành, chạy `npm run test:hosting` bằng Playwright để đối chiếu HTML và tiêu đề Content-Security-Policy của sảnh công khai với bản cục bộ, cả qua HTTPS trực tiếp và trình duyệt. Có thể đặt `CHROMIUM_PATH` để thử một trình duyệt Chromium cụ thể với hồ sơ tạm. Bước đầu tắt JavaScript và kiểm tra cả ba tệp của trợ lý. Khi bản phát hành khớp, bước sau mở trang, ngắt mạng và thử chuyển sang AI trên máy khi hết mẫu hoặc không tải được tệp mẫu. Không bước nào đăng nhập. Nếu có sai khác, hãy kiểm tra bản phát hành, bộ nhớ đệm, trình duyệt và các bộ lọc HTTPS trước khi nhập dữ liệu nhạy cảm. Phép thử này không phát hiện mọi kiểu can thiệp.
+
+Phông Be Vietnam Pro và Lora được lưu tại `art/fonts` kèm giấy phép. Tranh vector Tết nằm trong `art`. Mã sảnh và tiện ích đặt trong `tet.js` và `tet.css`, logic phòng và trò chơi trong `app.js`, `fair.js` và `play.css`, phần kết nối Firebase trong `firebase-client.js`.

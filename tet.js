@@ -1,0 +1,216 @@
+// The three activities run entirely in the browser and never write to a room.
+const Tet = (() => {
+    const el = id => document.getElementById(id);
+    const dialog = el('festival-dialog');
+    const fortunes = [
+        ['Lộc gõ cửa', 'Một lời mời bất ngờ có thể dẫn đến một cuộc gặp thật vui. Thử nhận lời nhé!', 'Đỏ son'],
+        ['Bình an', 'Một bữa cơm thong thả cùng người thương sẽ là món quà quý nhất hôm nay.', 'Xanh ngọc'],
+        ['Như ý', 'Việc đã dự định bấy lâu có thể bắt đầu bằng một bước nhỏ ngay hôm nay.', 'Vàng mai'],
+        ['Sum vầy', 'Có người đang mong được nghe giọng bạn. Gọi một cuộc điện thoại chúc Tết nhé!', 'Hồng đào'],
+        ['Khởi sắc', 'Một ý tưởng hay sẽ đến khi bạn thử làm điều quen thuộc theo cách mới.', 'Cam quýt'],
+        ['Hoan hỉ', 'Kể một câu chuyện vui hồi nhỏ, biết đâu cả nhà sẽ có thêm một kỷ niệm mới.', 'Tím mận'],
+        ['Gặp duyên', 'Một câu chúc chân thành sẽ kéo hai người lâu ngày không gặp lại gần nhau.', 'Xanh lam'],
+        ['Thuận buồm', 'Kế hoạch đầu năm sẽ nhẹ nhàng hơn khi có một người bạn đồng hành.', 'Xanh lá'],
+        ['Vạn phúc', 'Một điều tử tế bạn làm hôm nay có thể trở thành niềm vui của cả tuần.', 'Đỏ gạch'],
+        ['An nhiên', 'Đừng quên dành một buổi sáng cho chính mình, một tách trà và một bản nhạc.', 'Trắng kem']
+    ];
+    const challenges = {
+        family: [
+            'Kể tên 5 món ăn ngày Tết, mỗi món bắt đầu bằng một chữ cái khác nhau.',
+            'Hát một đoạn nhạc xuân bằng tiếng “la” để cả nhà đoán tên bài.',
+            'Chúc Tết mọi người bằng một câu có đủ ba từ “mai”, “vui” và “lộc”.',
+            'Diễn tả việc gói bánh chưng bằng động tác để người bên cạnh đoán.',
+            'Kể một kỷ niệm Tết hồi nhỏ mà ít ai trong nhà biết.',
+            'Mời cả nhà tạo dáng như đang nhận một bao lì xì khổng lồ.',
+            'Nói một điều bạn biết ơn về người ngồi bên trái.',
+            'Kể tên các con giáp theo thứ tự, bắt đầu từ tuổi của bạn.',
+            'Chúc Tết bằng hai câu thơ lục bát có tên người đối diện.'
+        ],
+        friends: [
+            'Đọc lời chúc năm mới như một bình luận viên bóng đá đang tường thuật bàn thắng.',
+            'Dùng 3 động tác để mô tả một người trong nhóm cho cả hội đoán.',
+            'Kể tên 5 bài nhạc Tết. Hát một câu trong bài cuối cùng.',
+            'Nói một lời chúc năm mới thật vui mà không dùng từ “chúc” và “năm”.',
+            'Kể một chuyện vui của hội mình bằng đúng 10 từ.',
+            'Đặt biệt danh ngày Tết cho ba người bạn, mỗi tên có một loại trái cây.',
+            'Quảng cáo một chiếc bánh chưng như thể đó là món đồ công nghệ mới ra mắt.',
+            'Chọn một người bạn và cùng nhau diễn tả cảnh đi chợ Tết không dùng lời.',
+            'Nói liên tiếp 5 câu có vần “ang” mà không lặp từ cuối.'
+        ]
+    };
+    const wishes = [
+        'Năm mới vạn sự như ý, sức khoẻ dồi dào, cả nhà mình luôn đầy ắp tiếng cười!',
+        'Chúc bạn một năm nhiều chuyến đi, nhiều cuộc gặp và thật nhiều điều khiến bạn mỉm cười.',
+        'Mong mọi ngày đều có niềm vui nhỏ, mọi nẻo đường đều có người thương đồng hành.',
+        'Xuân sang rực rỡ như hoa, bình an gõ cửa, cả nhà an vui!',
+        'Chúc năm mới công việc thuận lợi, dự định thành công, tan làm đúng giờ và luôn vui khoẻ!'
+    ];
+    const themes = {
+        ruby: ['#ad1024', '#ed4222'], teal: ['#054e49', '#148879'], plum: ['#592044', '#ae3c63']
+    };
+    let timer, party = 'family', deck = [], wish = 0, frame;
+    const dailyKey = 'lixi-fortune-v1';
+    const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });
+    function fortune(draw) {
+        let item;
+        try { item = JSON.parse(localStorage.getItem(dailyKey)); } catch { /* Storage unavailable. */ }
+        if (!item || item.day !== today() || !fortunes[item.index]) item = null;
+        if (!item && draw) {
+            item = { day: today(), index: Math.floor(Math.random() * fortunes.length), number: 1 + Math.floor(Math.random() * 99) };
+            try { localStorage.setItem(dailyKey, JSON.stringify(item)); } catch { /* A private session may be temporary. */ }
+        }
+        const [name, body, color] = item ? fortunes[item.index] : ['Một quẻ mỗi ngày', 'Nghĩ đến một điều bạn mong ước rồi gieo quẻ để nhận lời chúc đầu năm.'];
+        el('fortune-title').textContent = name;
+        el('fortune-body').textContent = body;
+        el('fortune-luck').textContent = item ? color + '  ·  Số may mắn ' + item.number + '  ·  Mai gieo tiếp nhé!' : '';
+        el('fortune-next').hidden = !!item;
+        el('fortune-copy').hidden = !item;
+    }
+    function stopTimer() {
+        clearInterval(timer);
+        el('challenge-timer').hidden = true;
+        el('challenge-start').textContent = 'Bấm giờ 30 giây';
+    }
+    function nextChallenge() {
+        stopTimer();
+        if (!deck.length) {
+            deck = [...challenges[party]];
+            for (let i = deck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [deck[i], deck[j]] = [deck[j], deck[i]];
+            }
+            if (deck.at(-1) === el('challenge-text').textContent) deck.reverse();
+        }
+        el('challenge-text').textContent = deck.pop();
+    }
+    function startTimer() {
+        const timerEl = el('challenge-timer');
+        if (!timerEl.hidden) { stopTimer(); return; }
+        const end = Date.now() + 30000;
+        timerEl.hidden = false;
+        timerEl.textContent = '30 giây';
+        el('challenge-start').textContent = 'Dừng đồng hồ';
+        timer = setInterval(() => {
+            const seconds = Math.ceil((end - Date.now()) / 1000);
+            timerEl.textContent = seconds > 0 ? seconds + ' giây' : 'Hết giờ!';
+            if (seconds <= 0) {
+                clearInterval(timer);
+                el('challenge-start').textContent = 'Đặt lại đồng hồ';
+                Sound.play('win');
+            }
+        }, 250);
+    }
+    function renderCard() {
+        cancelAnimationFrame(frame);
+        const canvas = el('card-preview'), ctx = canvas.getContext('2d');
+        const [a, b] = themes[el('card-theme').value];
+        const bg = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+        bg.addColorStop(0, a); bg.addColorStop(1, b);
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, 1080, 810);
+        ctx.strokeStyle = '#ffda92'; ctx.lineWidth = 3;
+        ctx.strokeRect(29, 29, 1022, 752);
+        ctx.lineWidth = 1; ctx.strokeRect(40, 40, 1000, 730);
+        for (const [x, y] of [[53, 53], [1027, 53], [53, 757], [1027, 757]]) {
+            ctx.save(); ctx.translate(x, y);
+            for (let i = 0; i < 5; i++) {
+                ctx.rotate(Math.PI * 2 / 5);
+                ctx.fillStyle = '#ffd98f'; ctx.beginPath(); ctx.ellipse(0, 26, 17, 26, 0, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.fillStyle = a; ctx.beginPath(); ctx.arc(0, 0, 11, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        }
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#ffdc96'; ctx.font = '600 28px "Be Vietnam Pro", sans-serif';
+        ctx.fillText('✦    TẾT ĐINH MÙI  2027    ✦', 540, 113);
+        ctx.font = '700 76px Lora, Georgia, serif'; ctx.fillText('Chúc Mừng Năm Mới', 540, 217, 920);
+        ctx.fillStyle = '#fffbeb'; ctx.font = '600 40px "Be Vietnam Pro", sans-serif';
+        ctx.fillText('Gửi ' + (el('card-recipient').value.trim() || 'người thương'), 540, 328, 886);
+        const msg = el('card-message').value.trim() || wishes[0];
+        ctx.font = '400 36px "Be Vietnam Pro", sans-serif';
+        const lines = [''];
+        for (const word of msg.split(/(\n)|[^\S\n]+/u).filter(Boolean)) {
+            if (word === '\n') { if (lines.at(-1)) lines.push(''); continue; }
+            const line = (lines.at(-1) + ' ' + word).trim();
+            if (ctx.measureText(line).width > 860 && lines.at(-1)) lines.push(word);
+            else lines[lines.length - 1] = line;
+        }
+        const step = Math.min(54, 228 / lines.length);
+        ctx.font = '400 ' + Math.min(36, Math.floor(step * 0.78)) + 'px "Be Vietnam Pro", sans-serif';
+        lines.forEach((line, i) => ctx.fillText(line, 540, 485 + (i - (lines.length - 1) / 2) * step, 880));
+        ctx.fillStyle = '#ffdc96'; ctx.font = '700 38px Lora, Georgia, serif';
+        ctx.fillText(el('card-from').value.trim() || 'Thân mến', 540, 681, 856);
+    }
+    async function saveCard(share) {
+        renderCard();
+        const blob = await new Promise(resolve => el('card-preview').toBlob(resolve, 'image/png'));
+        if (!blob) return;
+        const filename = 'thiep-chuc-tet.png';
+        if (share && window.File && navigator.canShare) {
+            const files = [new File([blob], filename, { type: blob.type })];
+            try {
+                if (navigator.canShare({ files })) return await navigator.share({ files, title: 'Chúc mừng năm mới!' });
+            } catch (err) { if (err.name === 'AbortError') return; }
+        }
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob); link.download = filename; link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    }
+    function open(panel) {
+        const section = el('panel-' + panel);
+        dialog.querySelectorAll('section').forEach(item => { item.hidden = item !== section; });
+        el('dialog-title').textContent = section.dataset.heading;
+        if (panel === 'fortune') fortune(false);
+        if (panel === 'challenge' && !el('challenge-text').textContent) nextChallenge();
+        if (panel === 'card') {
+            renderCard();
+            document.fonts?.ready.then(renderCard);
+            el('share-card').hidden = !navigator.share || !navigator.canShare;
+        }
+        dialog.showModal();
+        dialog.scrollTop = 0;
+    }
+    function init() {
+        document.querySelectorAll('[data-panel]').forEach(button => {
+            button.addEventListener('click', () => open(button.dataset.panel));
+        });
+        el('close-dialog').onclick = () => dialog.close();
+        dialog.addEventListener('click', event => {
+            const { left, right, top, bottom } = dialog.getBoundingClientRect();
+            if (event.target === dialog && (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom)) dialog.close();
+        });
+        dialog.addEventListener('close', stopTimer);
+        el('guide-join').onclick = () => { dialog.close(); App.showScreen('screen-player-join'); };
+        el('account').onclick = () => {
+            if (App.currentUser && !App.currentUser.isAnonymous) open('account');
+            else App.requireAccount('screen-home');
+        };
+        el('fortune-next').onclick = () => { fortune(true); Sound.play('win'); };
+        el('fortune-copy').onclick = async () => {
+            try {
+                await navigator.clipboard.writeText(el('fortune-title').textContent + ' — ' + el('fortune-body').textContent);
+                el('fortune-copy').textContent = 'Đã sao chép';
+            } catch { el('fortune-copy').textContent = 'Chọn lời quẻ để sao chép'; }
+        };
+        el('challenge-next').onclick = nextChallenge;
+        el('challenge-start').onclick = startTimer;
+        document.querySelectorAll('[data-party]').forEach(button => {
+            button.onclick = () => {
+                party = button.dataset.party;
+                document.querySelectorAll('[data-party]').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+                deck = []; nextChallenge();
+            };
+        });
+        el('panel-card').oninput = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(renderCard); };
+        el('another-wish').onclick = () => {
+            wish = (wish + 1) % wishes.length;
+            el('card-message').value = wishes[wish]; renderCard();
+        };
+        el('save-card').onclick = () => saveCard(false);
+        el('share-card').onclick = () => saveCard(true);
+        function network() { el('offline-note').hidden = navigator.onLine; }
+        window.addEventListener('online', network);
+        window.addEventListener('offline', network);
+        network();
+    }
+    return { init, open, close: () => dialog.close() };
+})();
