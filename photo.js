@@ -96,12 +96,14 @@ const Photo = (() => {
         release(small);
         const data = await ask({ kind: 'head', picture, place }, [picture.data.buffer]);
         if (!data.alpha) return null;
-        const sum = [0, 0, 0, 0], under = [0, 0, 0, 0];
+        const sum = [0, 0, 0, 0], left = [0, 0, 0, 0], right = [0, 0, 0, 0];
         for (let i = 0; i < data.skin.length; i++) {
             const y = Math.floor(i / CROP), x = i % CROP;
             const add = (into, w) => { into[0] += colors[i * 4] * w; into[1] += colors[i * 4 + 1] * w; into[2] += colors[i * 4 + 2] * w; into[3] += w; };
             if (data.skin[i] > 128) add(sum, 1);
-            if (data.alpha[i] > 200 && y > place.chinY + 8 && y < place.chinY + UNIT * .7 && Math.abs(x - place.chinX) < UNIT * .4) add(under, 1);
+            // Màu cổ thật đo riêng nửa trái và nửa phải, để phần cổ vẽ thêm cùng bên sáng, bên tối.
+            if (data.throat[i] > 160 && x < place.chinX - UNIT * .12) add(left, 1);
+            if (data.throat[i] > 160 && x > place.chinX + UNIT * .12) add(right, 1);
         }
         if (sum[3] < 400) return null;
         const mean = list => list.slice(0, 3).map(v => v / list[3]);
@@ -125,14 +127,14 @@ const Photo = (() => {
         const lit = color => color.map((v, i) => Math.min(255, v * warm[i]));
         return {
             id: ++serial, sprite: head, unit: UNIT * FINE, chinX: place.chinX * FINE, chinY: place.chinY * FINE,
-            skin: lit(skin), neck: lit(under[3] > 200 ? mean(under) : skin.map(v => v * .92)),
+            skin: lit(skin), neck: [left, right].map(side => lit(side[3] > 120 ? mean(side) : skin.map((v, i) => v * [.8, .72, .68][i]))),
             span: limit(wide, 1.45, 2), midX: b > a ? ((a + b) / 2 - place.chinX) / UNIT : 0, brow: -top[1] - .1
         };
     }
     // Khi máy không chạy được AI: khung bầu dục, các thanh chỉnh sẽ phóng và dời ảnh bên trong khung.
     function oval(source) {
         const head = { id: 0, source, sprite: board(CROP, CROP), unit: UNIT, chinX: CROP / 2, chinY: CROP * .69,
-            skin: [214, 164, 134], neck: [206, 156, 128], span: 1.6, midX: 0, brow: 1.6 };
+            skin: [214, 164, 134], neck: [[180, 128, 100], [180, 128, 100]], span: 1.6, midX: 0, brow: 1.6 };
         frame({ head, size: 100, fx: 0, fy: 0, tilt: 0 });
         return head;
     }

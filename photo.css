@@ -2,7 +2,8 @@
 #photo-dialog {width:min(1080px,calc(100% - 26px));max-height:96vh;max-height:96dvh}
 #photo-dialog .dialog-heading {margin-bottom:14px}
 .photo-layout {display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);align-items:start;gap:26px}
-.photo-stage {position:sticky;top:0;isolation:isolate;overflow:hidden;border-radius:14px;border:var(--vien);background:#4d070d;width:min(100%,calc((96dvh - 130px)*.8));margin:0 auto}
+.photo-stage {position:sticky;top:0;isolation:isolate}
+.photo-frame {position:relative;overflow:hidden;border-radius:14px;border:var(--vien);background:#4d070d;width:min(100%,calc((96dvh - 130px)*.8));margin:0 auto}
 #photo-canvas {display:block;width:100%;height:auto;aspect-ratio:4/5}
 #photo-canvas:focus-visible {outline:3px solid #ffd76a;outline-offset:-5px}
 #photo-shuffle {position:absolute;right:4.5%;top:3.6%;display:flex;align-items:center;gap:7px;min-height:44px;padding:6px 15px 6px 12px;border-radius:99px;background:#5d050de6;border:1px solid #ffd98a;color:#ffe9bd;font-weight:700;font-size:.88rem}
@@ -48,7 +49,9 @@
 @media(max-width:800px) {
     #photo-dialog {width:min(520px,calc(100% - 14px));padding:14px}
     .photo-layout {grid-template-columns:minmax(0,1fr);gap:13px}
-    .photo-stage {width:min(100%,calc(50dvh*.8));z-index:2;box-shadow:0 0 0 14px var(--surface)}
+    /* Nền kín cả bề ngang để nội dung cuộn phía sau không lộ ra hai bên khung ảnh. */
+    .photo-stage {z-index:2;margin-inline:-11px;padding-inline:11px;background:var(--surface);box-shadow:0 -14px 0 var(--surface),0 10px 0 var(--surface)}
+    .photo-frame {width:min(100%,calc(50dvh*.8))}
     #photo-shuffle {width:44px;padding:0;justify-content:center;font-size:0;gap:0}
     .photo-panel {min-height:190px}
     .photo-tabs button {font-size:.85rem}

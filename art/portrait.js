@@ -93,18 +93,14 @@ const PortraitArt = (() => {
         c.putImageData(pixels, box[0], box[1]);
         return layer;
     }
-    function neck(c, head, kid) {
-        const [r, g, b] = head.neck, w = kid ? .44 : .47;
-        const shade = c.createLinearGradient(0, -1, 0, .5);
-        shade.addColorStop(0, `rgb(${r * .74},${g * .66},${b * .62})`);
-        shade.addColorStop(.55, `rgb(${r * .95},${g * .93},${b * .91})`);
-        shade.addColorStop(1, `rgb(${r * .86},${g * .81},${b * .78})`);
-        c.fillStyle = shade;
-        c.beginPath(); c.moveTo(-w * .94, -1.15); c.quadraticCurveTo(-w * .9, -.4, -w * 1.12, .5);
-        c.lineTo(w * 1.12, .5); c.quadraticCurveTo(w * .9, -.4, w * .94, -1.15); c.fill();
+    // Phần cổ nối đầu với áo, lấy đúng màu cổ hai bên trong ảnh nên không thấy đường ghép.
+    function neck(c, head, w, top) {
+        const [left, right] = head.neck, tone = (k, m) => `rgb(${left.map((v, i) => (v + (right[i] - v) * k) * m)})`;
         const side = c.createLinearGradient(-w, 0, w, 0);
-        side.addColorStop(0, 'rgba(60,20,10,.4)'); side.addColorStop(.3, 'rgba(60,20,10,0)'); side.addColorStop(.75, 'rgba(60,20,10,0)'); side.addColorStop(1, 'rgba(60,20,10,.45)');
-        c.fillStyle = side; c.fill();
+        for (const [at, k, m] of [[0, 0, .8], [.2, 0, .97], [.38, .15, 1], [.62, .85, 1], [.8, 1, .97], [1, 1, .8]]) side.addColorStop(at, tone(k, m));
+        c.fillStyle = side;
+        c.beginPath(); c.moveTo(-w * .94, top - .5); c.quadraticCurveTo(-w * .92, top + .4, -w * 1.1, .5);
+        c.lineTo(w * 1.1, .5); c.quadraticCurveTo(w * .92, top + .4, w * .94, top - .5); c.fill();
     }
     function build(person, art, light, unit) {
         const layer = board(SPRITE.width * unit, SPRITE.height * unit), c = layer.getContext('2d');
@@ -116,9 +112,9 @@ const PortraitArt = (() => {
         // Đầu: cằm nằm ngay trên cổ áo, trẻ em nhỏ hơn một chút.
         // Ảnh ghép tay đã chỉnh cỡ và vị trí bên trong khung nên không áp thêm lần nữa.
         const own = person.head?.source ? 0 : 1, fx = person.fx * own, fy = person.fy * own;
-        const size = (kid ? .78 : item.group === 'nu' ? .87 : .94) * (own ? person.size / 100 : 1), chin = kid ? -.5 : -.66;
+        const size = (kid ? .9 : item.group === 'nu' ? .97 : 1.04) * (own ? person.size / 100 : 1), chin = kid ? -.24 : -.3;
         if (person.head) {
-            neck(c, person.head, kid);
+            neck(c, person.head, kid ? .42 : item.group === 'nu' ? .52 : .6, chin + fy);
             c.save(); c.translate(fx, chin + fy); c.rotate(person.tilt * Math.PI / 180); c.scale(size, size);
             const { sprite, unit: u, chinX, chinY } = person.head;
             c.drawImage(sprite, -chinX / u, -chinY / u, sprite.width / u, sprite.height / u);
@@ -143,9 +139,9 @@ const PortraitArt = (() => {
         const paint = board(layer.width, layer.height), p = paint.getContext('2d');
         p.drawImage(layer, 0, 0); p.globalCompositeOperation = 'source-in';
         const [r, g, b, a] = light.tone;
-        p.fillStyle = `rgb(${255 - (255 - r) * a * 2.4},${255 - (255 - g) * a * 2.4},${255 - (255 - b) * a * 2.4})`; p.fillRect(0, 0, paint.width, paint.height);
+        p.fillStyle = `rgb(${255 - (255 - r) * a * 1.5},${255 - (255 - g) * a * 1.5},${255 - (255 - b) * a * 1.5})`; p.fillRect(0, 0, paint.width, paint.height);
         const foot = p.createLinearGradient(0, SPRITE.top * unit, 0, (SPRITE.top + 7) * unit);
-        foot.addColorStop(0, 'rgba(70,10,20,0)'); foot.addColorStop(1, `rgba(50,6,14,${light.shade})`);
+        foot.addColorStop(.3, 'rgba(70,10,20,0)'); foot.addColorStop(1, `rgba(50,6,14,${light.shade})`);
         p.globalCompositeOperation = 'source-atop'; p.fillStyle = foot; p.fillRect(0, 0, paint.width, paint.height);
         c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(paint, 0, 0);
         paint.width = 0;

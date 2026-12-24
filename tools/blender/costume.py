@@ -17,12 +17,14 @@ class NT:
     def link(s,a,b): s.l.new(a,b)
 def cloth_mat(name,col,rough=.42,sheen=.4,img=None,scale=(1,1),off=(0,0),gold='#f0b53a',weave=.02,metal=.75,box=False,coat=0):
     m=bpy.data.materials.new(name); m.use_nodes=True; t=NT(m); b=t.n['Principled BSDF']
-    b.inputs['Roughness'].default_value=rough; b.inputs['Sheen Weight'].default_value=sheen; b.inputs['Sheen Roughness'].default_value=.4
+    b.inputs['Roughness'].default_value=rough; b.inputs['Specular IOR Level'].default_value=.32; b.inputs['Anisotropic'].default_value=.6; b.inputs['Sheen Weight'].default_value=sheen; b.inputs['Sheen Roughness'].default_value=.4
     b.inputs['Sheen Tint'].default_value=(*[min(1,c*1.6+.12) for c in srgb(col)],1); b.inputs['Coat Weight'].default_value=coat
     base=(*srgb(col),1); b.inputs['Base Color'].default_value=base
     co=t.add('ShaderNodeAttribute',attribute_name='rest').outputs['Vector']
-    noi=t.add('ShaderNodeTexNoise'); noi.inputs['Scale'].default_value=55; t.link(co,noi.inputs['Vector'])
-    bu=t.add('ShaderNodeBump'); bu.inputs['Strength'].default_value=.18; bu.inputs['Distance'].default_value=weave; t.link(noi.outputs['Fac'],bu.inputs['Height']); t.link(bu.outputs['Normal'],b.inputs['Normal'])
+    # Soi det: van ngang mong keo dai, thay cho hat san lam vai giong nhua
+    ma0=t.add('ShaderNodeMapping'); ma0.inputs['Scale'].default_value=(12,12,150); t.link(co,ma0.inputs['Vector'])
+    noi=t.add('ShaderNodeTexNoise'); noi.inputs['Scale'].default_value=1; noi.inputs['Detail'].default_value=3; t.link(ma0.outputs['Vector'],noi.inputs['Vector'])
+    bu=t.add('ShaderNodeBump'); bu.inputs['Strength'].default_value=.11; bu.inputs['Distance'].default_value=weave; t.link(noi.outputs['Fac'],bu.inputs['Height']); t.link(bu.outputs['Normal'],b.inputs['Normal'])
     if img:
         im=t.add('ShaderNodeTexImage',image=bpy.data.images.load(img),extension='REPEAT' if box else 'CLIP')
         im.image.colorspace_settings.name='Non-Color'
@@ -92,7 +94,7 @@ def lights():
     def area(l,e,sz,col,aim=(0,0,-3)):
         d=bpy.data.lights.new('l','AREA'); d.energy=e; d.size=sz; d.color=col; o=bpy.data.objects.new('l',d); S.collection.objects.link(o); o.location=l
         o.rotation_euler=(Vector(aim)-Vector(l)).to_track_quat('-Z','Y').to_euler()
-    area((-10,-16,8),3600,7,(1,.88,.74)); area((12,-13,1),900,10,(1,.75,.62)); area((8,10,8),4200,4,(1,.62,.3)); area((-8,10,6),3200,4,(1,.62,.3))
+    area((-10,-16,8),3600,11,(1,.88,.74)); area((12,-13,1),900,10,(1,.75,.62)); area((8,10,8),2000,7,(1,.7,.45)); area((-8,10,6),1600,7,(1,.7,.45))
     S.world=bpy.data.worlds.new('w'); S.world.use_nodes=True; S.world.node_tree.nodes['Background'].inputs[0].default_value=(.34,.22,.18,1); S.world.node_tree.nodes['Background'].inputs[1].default_value=.8
 # Khung hinh: 1 don vi = PX diem anh; goc (0,0) = chan co, luon o cung vi tri trong moi anh
 PX=100

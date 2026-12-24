@@ -3,7 +3,7 @@ from costume import *
 from mathutils.bvhtree import BVHTree
 which=sys.argv[1]; res=float(sys.argv[2]) if len(sys.argv)>2 else .6; samples=int(sys.argv[3]) if len(sys.argv)>3 else 24
 C=json.load(open('/tmp/bl/costumes.json'))[which]
-B=json.loads(json.dumps(WOMAN if C['sex']=='f' else MAN))
+B=json.loads(json.dumps(KID if C.get('kid') else WOMAN if C['sex']=='f' else MAN))
 if 'body' in C:   # chinh hinh: rong vai, rong eo, chieu cao than
     kw,kz=C['body']
     kn=max(kw,.7) if C.get('kid') else 1
@@ -15,10 +15,11 @@ def arm(s):
     if POSE=='front': e,w=(1.95,.1,-3.75),(.78,-1.75,-4.75)
     elif POSE=='back': e,w=(1.86,.5,-3.7),(1.15,1.5,-5.0)
     elif POSE=='side': e,w=(2.15,.2,-3.8),(2.05,-.25,-6.3)
-    if C['sex']=='m': e=(e[0]*1.17,e[1],e[2]*1.03); w=(w[0]*(1.0 if POSE=='front' else 1.2),w[1]*1.08,w[2]*1.03)
+    if C.get('kid'): e=(e[0]*(1.06 if POSE=='front' else .9),e[1],e[2]*.98); w=(w[0]*(1 if POSE=='front' else .95),w[1],w[2]*(1 if POSE=='front' else .94))
+    elif C['sex']=='m': e=(e[0]*1.17,e[1],e[2]*1.03); w=(w[0]*(1.0 if POSE=='front' else 1.2),w[1]*1.08,w[2]*1.03)
     f=lambda p:(s*p[0]*KW,p[1]*KW,p[2]*KZ)
     return [(s*B['sh'][0],B['sh'][1],B['sh'][2]),f(e),f(w)]
-re_,rw=((.35,.23) if C['sex']=='f' else (.44,.28)); re_*=KW; rw*=KW
+re_,rw=((.35,.23) if C['sex']=='f' or C.get('kid') else (.44,.28)); re_*=KW; rw*=KW
 def arms(p,off,wr,k=.12,offe=None):
     d=None
     for s in(1,-1):
@@ -92,7 +93,7 @@ if K in('aodai','nguthan'):
     man=K=='nguthan'
     def gar(p):
         z=p[...,2]/KZ; fl=np.clip(-4.0-z,0,99)*C.get('flare',.055)
-        return smin(torso(p,B,loose*KW+fl),arms(p,.1*KW if not man else .13*KW,C.get('wrist',.4)*KW),.2)
+        return smin(torso(p,B,loose*KW+fl),arms(p,.1*KW if not man else .13*KW,C.get('wrist',.4)*KW),.09 if C.get('kid') else .2)
     v,f=nets(gar,(-3.7,-3.0,-11.6*KZ),(3.7,2.6,.22),H); g=mesh('gar',v,f)
     sl=-4.75*KZ
     def pr(c):
@@ -101,11 +102,11 @@ if K in('aodai','nguthan'):
         return k
     cut(g,pr)
     simulate(g,bo,lambda c:np.clip((c[:,2]+.55)/.2,0,1)*(np.abs(c[:,0])<1.0*KW),C.get('frames',18),C.get('shrink',-.035),C.get('bend',.05))
-    mt=cloth_mat('vai',C['col'],C.get('rough',.42),C.get('sheen',.4),f"/tmp/bl/{C['img']}.png" if 'img' in C else None,C.get('is',(.141,.094)),C.get('io',(.5,1.0)),C.get('gold','#f0b53a'),box=C.get('box',False),metal=C.get('metal',.75))
+    mt=cloth_mat('vai',C['col'],C.get('rough',.5),C.get('sheen',.3),f"/tmp/bl/{C['img']}.png" if 'img' in C else None,C.get('is',(.141,.094)),C.get('io',(.5,1.0)),C.get('gold','#f0b53a'),box=C.get('box',False),metal=C.get('metal',.75))
     g.data.materials.append(mt)
     r=max(a for z,a,b,y in B['prof'][:2])*1.12
     so=g.modifiers.new('t','SOLIDIFY'); so.thickness=.03
-    R=collar(mt,-.12,C.get('colh',.42),r,r*.98,.1,.16,.1,trim=gold if C.get('trim',1) else None)
+    R=collar(mt,-.12,C.get('colh',.26 if C.get('kid') else .34),r,r*.98,.1,.16,.1,trim=gold if C.get('trim',1) else None)
     bv=front_bvh(g)
     bmat=gold
     if man:  # nam cuc khuy ben phai
@@ -123,13 +124,13 @@ if K in('aodai','nguthan'):
         for i in range(n):
             t=math.pi*(i/(n-1)); x=math.cos(t)*.86*KW; z=-.18-math.sin(t)*1.15*KZ; p=proj(bv,x,z,.06); ball(p,.075+.02*math.sin(t),pm)
     if C.get('bodice'): pass
-    tr=bo; cut(tr,lambda c:c[:,2]>-4.7*KZ); tr.data.materials.append(simple('quan',C.get('quan','#fff6e6'),.45,Sheen_Weight=.3)); smooth(tr)
+    tr=bo; cut(tr,lambda c:(c[:,2]>-4.7*KZ)|(torso(c,B)>.05)); tr.data.materials.append(simple('quan',C.get('quan','#fff6e6'),.45,Sheen_Weight=.3)); smooth(tr)
     if POSE=='front' :
         hands_front(-4.62*KZ/KU,-2.12*KW/KU)
         if C.get('prop','lixi')=='lixi': n0=set(S.objects); envelope(0,-4.62*KZ/KU,-2.12*KW/KU)
         for o in set(S.objects)-n0: o.location=o.location*KU; o.scale=o.scale*KU
 if K=='vest':
-    shirt=simple('somi',C.get('shirt','#fffaf2'),.55,Sheen_Weight=.25)
+    shirt=simple('somi',C.get('shirt','#f7faff'),.6,Sheen_Weight=.2,Emission_Strength=.22,Emission_Color=(.8,.9,1,1))
     v,f=nets(lambda p:torso(p,B,.05),(-2.6,-2.2,-4.9*KZ),(2.6,2,.1),.09); v=v.copy(); sh=mesh('shirt',v,f,shirt); sub(sh)
     def gar(p):
         z=p[...,2]/KZ

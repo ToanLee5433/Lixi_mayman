@@ -67,18 +67,36 @@ function faces(models, picture) {
 
 const step = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
+function blurRows(from, width, radius) {
+    const out = new Float32Array(from.length);
+    for (let row = 0; row < from.length; row += width) {
+        let sum = 0;
+        for (let x = -radius; x < width; x++) {
+            if (x + radius < width) sum += from[row + x + radius];
+            if (x - radius > 0) sum -= from[row + x - radius - 1];
+            if (x >= 0) out[row + x] = sum / (2 * radius + 1);
+        }
+    }
+    return out;
+}
+
 // Ảnh vào đã được xoay thẳng, cằm nằm ở (chinX, chinY), một "đơn vị" dài unit điểm ảnh.
 // Giữ tóc, da mặt, kính và đoạn cổ. Bỏ áo, nền và người đứng cạnh.
 function head(models, picture, { chinX, chinY, unit }) {
     const { width, height } = picture, n = width * height;
-    const alpha = new Uint8ClampedArray(n), skin = new Uint8ClampedArray(n);
+    const alpha = new Uint8ClampedArray(n), skin = new Uint8ClampedArray(n), throat = new Uint8ClampedArray(n);
     models.segmenter.segment(picture, result => {
         const [, hair, body, face, , other] = result.confidenceMasks.map(mask => mask.getAsFloat32Array());
+        const whole = new Float32Array(n);
+        for (let i = 0; i < n; i++) whole[i] = hair[i] + body[i] + face[i];
+        const soft = blurRows(whole, width, Math.round(unit * .13));
         for (let i = 0; i < n; i++) {
             const x = Math.abs(i % width - chinX) / unit, y = (Math.floor(i / width) - chinY) / unit;
             const neck = (1 - step(.6, .82, x)) * (1 - step(.9, 1.3, y));
-            const value = hair[i] * (1 - step(.7, 1.3, y)) + face[i] + body[i] * neck + other[i] * (1 - step(-.35, .05, y)) * (1 - step(1, 1.4, x));
-            alpha[i] = 255 * step(.5, .94, value);
+            // Mép cổ được làm mềm để hòa vào phần cổ vẽ thêm; đường hàm và tóc giữ nguyên.
+            const value = hair[i] * (1 - step(.7, 1.3, y)) + face[i] + body[i] * neck * step(.5, .97, soft[i]) + other[i] * (1 - step(-.35, .05, y)) * (1 - step(1, 1.4, x));
+            throat[i] = 255 * step(.8, .97, body[i]) * (1 - step(.4, .55, x)) * step(-.3, -.1, y) * (1 - step(.7, .9, y));
+            alpha[i] = 255 * step(.62, .98, value);
             skin[i] = 255 * step(.7, .95, face[i]);
         }
     });
@@ -94,7 +112,7 @@ function head(models, picture, { chinX, chinY, unit }) {
         }
     }
     for (let i = 0; i < n; i++) if (!keep[i]) alpha[i] = 0;
-    return { alpha, skin, width, height };
+    return { alpha, skin, throat, width, height };
 }
 
 let ready;
@@ -104,6 +122,6 @@ self.onmessage = async ({ data }) => {
         if (data.kind === 'faces') return self.postMessage({ faces: faces(models, data.picture) });
         const result = head(models, data.picture, data.place);
         if (!result) return self.postMessage({ error: 'subject' });
-        self.postMessage(result, [result.alpha.buffer, result.skin.buffer]);
+        self.postMessage(result, [result.alpha.buffer, result.skin.buffer, result.throat.buffer]);
     } catch { self.postMessage({ error: 'unavailable' }); }
 };
