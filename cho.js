@@ -49,7 +49,56 @@ const Cho = (() => {
         else if (left > -7) { number.textContent = 1 - left; unit.textContent = 'mùng ' + (1 - left); text.textContent = 'Đang Tết! Chúc mừng năm mới Đinh Mùi.'; }
         else { number.textContent = 'Mùi'; unit.textContent = '2027'; text.textContent = 'Hết Tết rồi nhưng lì xì thì lúc nào cũng hợp.'; }
     }
-    if (typeof HoiArt !== 'undefined') document.querySelectorAll('[data-hinh]').forEach(box => { box.innerHTML = HoiArt.svg(box.dataset.hinh); });
+    // ---------- Cảnh đêm hội: pháo hoa xa, bụi vàng và các lớp lệch nhau theo con trỏ ----------
+    const scene = el('hoi-cho'), sky = el('phao-hoa'), pen = sky.getContext('2d');
+    const calm = () => App.lite || document.documentElement.dataset.motion === 'reduce' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const colors = ['#ffd263', '#ffe9ae', '#ff8a5a', '#ff9fbd', '#8ff0cf'];
+    let sparks = [], dust = [], frame = 0, last = 0, next = 0, onView = true, w = 0, h = 0;
+    function size() {
+        const scale = Math.min(devicePixelRatio || 1, 1.5);
+        w = sky.clientWidth; h = sky.clientHeight;
+        sky.width = w * scale; sky.height = h * scale; pen.setTransform(scale, 0, 0, scale, 0, 0);
+        dust = Array.from({ length: Math.min(46, Math.round(w / 22)) }, () => ({ x: Math.random() * w, y: Math.random() * h, r: .6 + Math.random() * 1.8, v: 6 + Math.random() * 16, p: Math.random() * 6 }));
+    }
+    function firework() {
+        const x = w * (.1 + Math.random() * .8), y = h * (.12 + Math.random() * .34), color = colors[Math.floor(Math.random() * colors.length)];
+        const n = w < 700 ? 34 : 54, power = 70 + Math.random() * 70;
+        for (let i = 0; i < n; i++) {
+            const a = i / n * Math.PI * 2, v = power * (i % 2 ? 1 : .62) * (.92 + Math.random() * .16);
+            sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, life: 1.3 + Math.random() * .6, color: i % 5 ? color : '#fff6dc' });
+        }
+    }
+    function draw(now) {
+        frame = 0;
+        if (!onView || document.hidden || calm()) { pen.clearRect(0, 0, w, h); return; }
+        frame = requestAnimationFrame(draw);
+        const dt = Math.min(.05, (now - last) / 1000); last = now;
+        if (now > next) { firework(); next = now + 1500 + Math.random() * 2400; }
+        pen.clearRect(0, 0, w, h);
+        pen.globalCompositeOperation = 'lighter';
+        for (const d of dust) {
+            d.y -= d.v * dt; if (d.y < -4) { d.y = h + 4; d.x = Math.random() * w; }
+            pen.globalAlpha = .28 + .3 * Math.sin(now / 700 + d.p); pen.fillStyle = '#ffd98a';
+            pen.beginPath(); pen.arc(d.x + Math.sin(now / 1500 + d.p) * 9, d.y, d.r, 0, 7); pen.fill();
+        }
+        pen.lineCap = 'round'; pen.lineWidth = 2;
+        sparks = sparks.filter(s => (s.t += dt) < s.life);
+        for (const s of sparks) {
+            const drag = Math.pow(.2, dt); s.vx *= drag; s.vy = s.vy * drag + 34 * dt; s.x += s.vx * dt; s.y += s.vy * dt;
+            pen.globalAlpha = (1 - s.t / s.life) * .85; pen.strokeStyle = s.color;
+            pen.beginPath(); pen.moveTo(s.x, s.y); pen.lineTo(s.x - s.vx * .09, s.y - s.vy * .09); pen.stroke();
+        }
+        pen.globalAlpha = 1; pen.globalCompositeOperation = 'source-over';
+    }
+    const start = () => { if (!frame && onView && !document.hidden && !calm()) { last = performance.now(); frame = requestAnimationFrame(draw); } };
+    new ResizeObserver(() => { if (sky.clientWidth) size(); start(); }).observe(sky);
+    new IntersectionObserver(list => { onView = list.at(-1).isIntersecting; start(); }).observe(scene);
+    document.addEventListener('visibilitychange', start);
+    if (matchMedia('(hover: hover)').matches) scene.addEventListener('pointermove', event => {
+        if (calm()) return;
+        scene.style.setProperty('--px', (event.clientX / innerWidth * 2 - 1).toFixed(3));
+        scene.style.setProperty('--py', (event.clientY / innerHeight * 2 - 1).toFixed(3));
+    }, { passive: true });
     el('de-loc').addEventListener('click', poke);
     calendar();
     return { calendar, bleat };

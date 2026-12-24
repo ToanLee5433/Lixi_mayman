@@ -46,10 +46,10 @@ const Tet = (() => {
         'Chúc năm mới công việc thuận lợi, dự định thành công, tan làm đúng giờ và luôn vui khoẻ!'
     ];
     const themes = {
-        ruby: ['#d4201c', '#c01714', '#ffc629'], teal: ['#12704a', '#0e6341', '#ff86a8'], plum: ['#ffc629', '#ffb800', '#ff86a8']
+        ruby: ['#6d040b', '#ee2f27', ['#ffc93d', '#f0930f']], teal: ['#03382a', '#18a375', ['#ff9dba', '#e63d74']], plum: ['#c96a0c', '#ffd869', ['#ff9dba', '#e63d74']]
     };
     const goat = new Image();
-    goat.src = 'art/de-dau.svg';
+    goat.src = 'art/3d/dau-vui.webp';
     let timer, party = 'family', deck = [], wish = 0, frame;
     const dailyKey = 'lixi-fortune-v1';
     const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });
@@ -106,30 +106,37 @@ const Tet = (() => {
         cancelAnimationFrame(frame);
         const canvas = el('card-preview'), ctx = canvas.getContext('2d');
         const [ground, ray, bloom] = themes[el('card-theme').value];
-        const ink = '#2a1410', display = '"Dela Gothic One", sans-serif';
-        ctx.fillStyle = ground; ctx.fillRect(0, 0, 1080, 810);
-        ctx.fillStyle = ray;
-        for (let i = 0; i < 20; i++) {
-            ctx.beginPath(); ctx.moveTo(540, 405);
-            ctx.arc(540, 405, 800, i * Math.PI / 10, (i + .5) * Math.PI / 10); ctx.fill();
-        }
-        ctx.lineJoin = 'round'; ctx.strokeStyle = ink;
+        const ink = '#3a0d0a', display = '"Phudu", sans-serif';
+        const glow = ctx.createRadialGradient(540, 200, 40, 540, 400, 760);
+        glow.addColorStop(0, ray); glow.addColorStop(1, ground);
+        ctx.fillStyle = glow; ctx.fillRect(0, 0, 1080, 810);
+        const gold = ctx.createLinearGradient(0, 200, 300, 760);
+        [[0, '#fff3c4'], [.4, '#ffd263'], [.7, '#d98a1c'], [1, '#ffe08a']].forEach(stop => gold.addColorStop(...stop));
+        // Vân đồng tâm mờ như mặt trống đồng
+        ctx.strokeStyle = '#ffd98a2e'; ctx.lineWidth = 3;
+        for (let r = 90; r < 700; r += r % 3 ? 26 : 44) { ctx.beginPath(); ctx.arc(540, 170, r, 0, 7); ctx.stroke(); }
         // Tờ giấy ở giữa, chú dê ngó qua mép trên
-        if (goat.complete && goat.naturalWidth) ctx.drawImage(goat, 420, 22, 240, 227);
-        ctx.beginPath(); ctx.roundRect(80, 206, 920, 540, 34);
-        ctx.fillStyle = '#fffaf0'; ctx.fill(); ctx.lineWidth = 8; ctx.stroke();
-        for (const [x, y, r] of [[84, 214, 52], [160, 178, 34], [996, 740, 56], [920, 772, 34], [1000, 640, 32], [82, 300, 28]]) {
-            ctx.save(); ctx.translate(x, y); ctx.scale(r / 50, r / 50); ctx.lineWidth = 280 / r;
+        if (goat.complete && goat.naturalWidth) ctx.drawImage(goat, 400, 4, 280, 280 * goat.naturalHeight / goat.naturalWidth);
+        ctx.save(); ctx.shadowColor = '#2a020680'; ctx.shadowBlur = 34; ctx.shadowOffsetY = 14;
+        ctx.beginPath(); ctx.roundRect(80, 226, 920, 520, 40); ctx.fillStyle = '#fff8ea'; ctx.fill(); ctx.restore();
+        ctx.strokeStyle = gold; ctx.lineWidth = 6; ctx.stroke();
+        for (const [x, y, r] of [[84, 234, 54], [166, 206, 32], [996, 740, 58], [912, 768, 34], [1002, 636, 32], [82, 322, 28]]) {
+            ctx.save(); ctx.translate(x, y); ctx.scale(r / 50, r / 50);
+            const petal = ctx.createRadialGradient(0, 0, 6, 0, 0, 54);
+            petal.addColorStop(0, bloom[1]); petal.addColorStop(.55, bloom[0]); petal.addColorStop(1, '#ffffff');
+            ctx.shadowColor = '#2a020666'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 4;
             for (let i = 0; i < 5; i++) {
                 ctx.rotate(Math.PI * 2 / 5);
-                ctx.fillStyle = bloom; ctx.beginPath(); ctx.ellipse(0, -27, 21, 26, 0, 0, 7); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = petal; ctx.beginPath(); ctx.ellipse(0, -27, 21, 26, 0, 0, 7); ctx.fill();
             }
-            ctx.fillStyle = '#fffaf0'; ctx.beginPath(); ctx.arc(0, 0, 12, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore();
+            ctx.shadowColor = 'transparent'; ctx.fillStyle = '#ffd263';
+            for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.arc(Math.cos(i * .7) * 12, Math.sin(i * .7) * 12, 3, 0, 7); ctx.fill(); }
+            ctx.restore();
         }
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillStyle = '#d4201c'; ctx.font = '400 64px ' + display; ctx.fillText('Chúc mừng năm mới', 540, 300, 780);
+        ctx.fillStyle = '#c20f19'; ctx.font = '900 82px ' + display; ctx.fillText('Chúc mừng năm mới', 540, 322, 780);
         ctx.fillStyle = ink; ctx.font = '700 38px "Be Vietnam Pro", sans-serif';
-        ctx.fillText('Gửi ' + (el('card-recipient').value.trim() || 'người thương'), 540, 384, 800);
+        ctx.fillText('Gửi ' + (el('card-recipient').value.trim() || 'người thương'), 540, 400, 800);
         const msg = el('card-message').value.trim() || wishes[0];
         ctx.font = '400 36px "Be Vietnam Pro", sans-serif';
         const lines = [''];
@@ -141,9 +148,9 @@ const Tet = (() => {
         }
         const step = Math.min(54, 200 / lines.length);
         ctx.font = '400 ' + Math.min(36, Math.floor(step * 0.78)) + 'px "Be Vietnam Pro", sans-serif';
-        lines.forEach((line, i) => ctx.fillText(line, 540, 512 + (i - (lines.length - 1) / 2) * step, 800));
-        ctx.fillStyle = '#d4201c'; ctx.font = '400 36px ' + display;
-        ctx.fillText(el('card-from').value.trim() || 'Thân mến', 540, 680, 760);
+        lines.forEach((line, i) => ctx.fillText(line, 540, 526 + (i - (lines.length - 1) / 2) * step, 800));
+        ctx.fillStyle = '#c20f19'; ctx.font = '700 42px ' + display;
+        ctx.fillText(el('card-from').value.trim() || 'Thân mến', 540, 690, 760);
     }
     async function saveCard(share) {
         renderCard();
@@ -168,7 +175,7 @@ const Tet = (() => {
         if (panel === 'challenge' && !el('challenge-text').textContent) nextChallenge();
         if (panel === 'card') {
             renderCard();
-            document.fonts?.load('400 64px "Dela Gothic One"', 'Chúc mừng năm mới').then(renderCard, renderCard);
+            document.fonts?.load('900 64px "Phudu"', 'Chúc mừng năm mới').then(renderCard, renderCard);
             goat.decode().then(renderCard, () => {});
             el('share-card').hidden = !navigator.share || !navigator.canShare;
         }

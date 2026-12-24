@@ -176,7 +176,7 @@ const Hoi = (() => {
                 <button class="btn btn-gold btn-lg btn-block" id="hoi-roll">Lắc bát</button>
                 <p class="hoi-note">Hạt dưa chỉ để vui, không đổi được ra tiền. Trúng một con ăn một, hai con ăn hai, ba con ăn ba.</p>
             </div></div>`;
-        function bowl() { return `<svg viewBox="0 0 200 130" aria-hidden="true"><g stroke="#2a1410" stroke-width="5" stroke-linejoin="round"><path d="M14 118C14 52 52 22 100 22s86 30 86 96c0 6-172 6-172 0Z" fill="#1d4f91"/><path d="M74 24c0-19 52-19 52 0" fill="#fffaf0"/></g><path d="M20 98q13-15 27 0t27 0 27 0 27 0 27 0 25-2" fill="none" stroke="#fffaf0" stroke-width="7"/><g fill="#fffaf0"><path d="M100 48l6 11 12 2-9 8 2 12-11-6-11 6 2-12-9-8 12-2Z"/><circle cx="58" cy="66" r="5"/><circle cx="142" cy="66" r="5"/></g></svg>`; }
+        function bowl() { return '<img src="art/3d/h-bat.webp" width="384" height="250" alt="">'; }
         const total = () => Object.values(bets).reduce((a, b) => a + b, 0);
         const drawDice = () => { $('#hoi-dice').innerHTML = dice.map(face => `<i>${art(face)}</i>`).join(''); };
         function refresh() {
@@ -481,9 +481,11 @@ const Hoi = (() => {
         function scene() {
             const ordered = [...tray].sort((a, b) => (b === 'chuoi') - (a === 'chuoi')), banana = ordered[0] === 'chuoi';
             const fruit = ordered.map((key, i) => { const [x, y, size] = banana && !i ? [112, 40, 180] : slots[banana ? [0, 0, 1, 2, 3][i] : i]; return `<g transform="translate(${x} ${y}) scale(${size / 100})">${HoiArt.group(key)}</g>`; }).join('');
-            return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" width="1200" height="960" role="img" aria-label="Mâm ngũ quả đang có ${tray.length} loại quả"><path d="M0 0h400v320H0Z" fill="#9c1016"/><g fill="#d4201c" stroke="#2a1410" stroke-width="3"><circle cx="200" cy="128" r="112"/></g><circle cx="200" cy="128" r="101" fill="none" stroke="#ffc629" stroke-width="3" stroke-dasharray="2 11" stroke-linecap="round"/>
-                <g transform="translate(4 150) scale(.7)">${HoiArt.group('nen')}</g><g transform="translate(326 150) scale(.7)">${HoiArt.group('nen')}</g><path d="M-4 218h408v106H-4Z" fill="#ffc629" stroke="#2a1410" stroke-width="4"/><path d="M0 244h400" stroke="#d4201c" stroke-width="7" stroke-dasharray="26 14"/>
-                <path d="M152 226h96l16 42H136Z" fill="#1d4f91" stroke="#2a1410" stroke-width="4" stroke-linejoin="round"/>${fruit}<path d="M66 186h268c-4 36-62 50-134 50S70 222 66 186Z" fill="#1d4f91" stroke="#2a1410" stroke-width="4" stroke-linejoin="round"/><path d="M92 206q18-13 36 0t36 0 36 0 36 0 36 0 34-1" fill="none" stroke="#fffaf0" stroke-width="5"/></svg>`;
+            return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" width="1200" height="960" role="img" aria-label="Mâm ngũ quả đang có ${tray.length} loại quả">
+                <defs><radialGradient id="hq-nen" cx=".5" cy=".4" r=".75"><stop stop-color="#f0402c"/><stop offset=".5" stop-color="#a90b15"/><stop offset="1" stop-color="#4a050b"/></radialGradient><linearGradient id="hq-ban" x2="0" y2="1"><stop stop-color="#ffdf8a"/><stop offset=".2" stop-color="#e39a24"/><stop offset="1" stop-color="#8f4a0c"/></linearGradient></defs>
+                <path d="M0 0h400v320H0Z" fill="url(#hq-nen)"/><image href="art/3d/trong.webp" x="82" y="10" width="236" height="236"/><path d="M0 222h400v98H0Z" fill="url(#hq-ban)"/><path d="M0 222h400v5H0Z" fill="#fff0bd"/>
+                <image href="${HoiArt.src('nen')}" x="2" y="156" width="78" height="78"/><image href="${HoiArt.src('nen')}" x="320" y="156" width="78" height="78"/><ellipse cx="200" cy="268" rx="92" ry="9" fill="#5a2206" opacity=".5"/>
+                ${fruit}<image href="art/3d/h-mam.webp" x="60" y="180" width="280" height="95"/></svg>`;
         }
         function paint(message) {
             $('#hoi-scene').innerHTML = scene();
@@ -495,11 +497,17 @@ const Hoi = (() => {
             $('#hoi-photo').onclick = () => photo(title);
         }
         async function photo(title) {
-            const picture = new Image(); picture.src = 'data:image/svg+xml,' + encodeURIComponent(scene());
-            await picture.decode(); await document.fonts.load('400 60px "Dela Gothic One"', title);
+            // Ảnh SVG không tự tải được tệp ngoài, nên nhúng sẵn từng hình vào trước khi vẽ
+            let source = scene();
+            for (const url of new Set(source.match(/art\/3d\/[a-z-]+\.webp/g))) {
+                const blob = await (await fetch(url)).blob();
+                source = source.replaceAll(url, await new Promise(done => { const reader = new FileReader(); reader.onload = () => done(reader.result); reader.readAsDataURL(blob); }));
+            }
+            const picture = new Image(); picture.src = 'data:image/svg+xml,' + encodeURIComponent(source);
+            await picture.decode(); await document.fonts.load('900 66px "Phudu"', title);
             const canvas = document.createElement('canvas'), c = canvas.getContext('2d'); canvas.width = 1200; canvas.height = 1200;
-            c.fillStyle = '#fffaf0'; c.fillRect(0, 0, 1200, 1200); c.drawImage(picture, 0, 0, 1200, 960); c.fillStyle = '#2a1410'; c.fillRect(0, 960, 1200, 8);
-            c.textAlign = 'center'; c.font = '400 60px "Dela Gothic One", sans-serif'; c.fillText(title, 600, 1072, 1100);
+            c.fillStyle = '#fffaf0'; c.fillRect(0, 0, 1200, 1200); c.drawImage(picture, 0, 0, 1200, 960); c.fillStyle = '#e39a24'; c.fillRect(0, 960, 1200, 8); c.fillStyle = '#3a0d0a';
+            c.textAlign = 'center'; c.font = '900 66px "Phudu", sans-serif'; c.fillText(title, 600, 1072, 1100);
             c.font = '600 32px "Be Vietnam Pro", sans-serif'; c.fillText('Mâm ngũ quả ' + D.regions[region].name + ', Tết Đinh Mùi 2027', 600, 1136, 1100);
             savePng(canvas, 'mam-ngu-qua.png');
         }
@@ -532,7 +540,7 @@ const Hoi = (() => {
         const flecks = Array.from({ length: 210 }, () => [next() * 900, next() * 1260, 1 + next() * 5, next() * 3]);
         function draw(progress) {
             const [text, , six, eight] = word;
-            c.fillStyle = '#d4201c'; c.fillRect(0, 0, 900, 1260);
+            const son = c.createRadialGradient(450, 480, 80, 450, 600, 900); son.addColorStop(0, '#ea2a26'); son.addColorStop(1, '#8f0a14'); c.fillStyle = son; c.fillRect(0, 0, 900, 1260);
             c.fillStyle = '#ffc629'; for (const [x, y, size, angle] of flecks) { c.save(); c.translate(x, y); c.rotate(angle); c.globalAlpha = .55; c.fillRect(0, 0, size * 1.7, size); c.restore(); }
             c.strokeStyle = '#ffc629'; c.lineWidth = 10; c.strokeRect(36, 36, 828, 1188); c.lineWidth = 3; c.strokeRect(56, 56, 788, 1148);
             for (const [x, y, sx, sy] of [[56, 56, 1, 1], [844, 56, -1, 1], [56, 1204, 1, -1], [844, 1204, -1, -1]]) { c.save(); c.translate(x, y); c.scale(sx, sy); c.lineWidth = 7; c.beginPath(); c.moveTo(0, 92); c.lineTo(92, 92); c.lineTo(92, 0); c.moveTo(26, 118); c.lineTo(26, 26); c.lineTo(118, 26); c.stroke(); c.restore(); }
@@ -546,7 +554,7 @@ const Hoi = (() => {
             const tail = Math.max(0, Math.min(1, (progress - .82) / .18)); c.globalAlpha = tail; c.fillStyle = '#ffe08a'; c.textAlign = 'center';
             c.font = '700 48px Charm, cursive'; c.fillText(six, 450, 850, 740); c.fillText(eight, 450, 920, 740);
             c.font = '600 30px "Be Vietnam Pro", sans-serif'; c.fillText(name || 'Xuân Đinh Mùi 2027', 450, 1050, 620); if (name) c.fillText('Xuân Đinh Mùi 2027', 450, 1098, 620);
-            c.fillStyle = '#ffc629'; c.fillRect(650, 1006, 88, 88); c.fillStyle = '#d4201c'; c.font = '400 25px "Dela Gothic One", sans-serif'; c.fillText('HỘI', 694, 1043); c.fillText('XUÂN', 694, 1076, 78); c.globalAlpha = 1;
+            c.fillStyle = '#ffc629'; c.fillRect(650, 1006, 88, 88); c.fillStyle = '#d4201c'; c.font = '900 28px "Phudu", sans-serif'; c.fillText('HỘI', 694, 1043); c.fillText('XUÂN', 694, 1076, 78); c.globalAlpha = 1;
         }
         function write() {
             cancelAnimationFrame(frame); canvas.setAttribute('aria-label', `Chữ ${word[0]} viết thư pháp trên giấy đỏ. ${word[2]}, ${word[3]}`);
@@ -558,7 +566,7 @@ const Hoi = (() => {
         }
         cleanup.push(() => cancelAnimationFrame(frame)); draw(0);
         const here = canvas;
-        Promise.all([document.fonts.load('700 200px Charm', 'Phúc ẫọ'), document.fonts.load('400 25px "Dela Gothic One"', 'HỘI XUÂN'), document.fonts.load('600 30px "Be Vietnam Pro"', 'Xuân ộ')]).catch(() => {}).then(() => { if (!here.isConnected) return; ready = true; write(); });
+        Promise.all([document.fonts.load('700 200px Charm', 'Phúc ẫọ'), document.fonts.load('900 28px "Phudu"', 'HỘI XUÂN'), document.fonts.load('600 30px "Be Vietnam Pro"', 'Xuân ộ')]).catch(() => {}).then(() => { if (!here.isConnected) return; ready = true; write(); });
         $$('[data-word]').forEach((button, i) => { button.onclick = () => { word = D.words[i]; write(); if (innerWidth < 760) canvas.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' }); }; });
         $('#hoi-any').onclick = () => { word = D.pick(D.words.filter(w => w !== word)); write(); $('#hoi-say').textContent = `Thầy nhìn mặt, vuốt râu rồi cho chữ ${word[0]}. ${word[1]}`; if (innerWidth < 760) canvas.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' }); };
         $('#hoi-to').oninput = event => { name = event.target.value.trim(); cancelAnimationFrame(frame); draw(1); };
@@ -622,8 +630,8 @@ const Hoi = (() => {
         function letters(text) {
             const mask = document.createElement('canvas'), k = mask.getContext('2d'), width = Math.floor(w * .9);
             mask.width = width; mask.height = Math.floor(h * .5); let size = Math.min(mask.height * .62, 150);
-            k.font = `400 ${size}px "Dela Gothic One", sans-serif`; size = Math.min(size, size * width * .96 / k.measureText(text).width);
-            k.font = `400 ${size}px "Dela Gothic One", sans-serif`; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText(text, width / 2, mask.height / 2);
+            k.font = `900 ${size}px "Phudu", sans-serif`; size = Math.min(size, size * width * .96 / k.measureText(text).width);
+            k.font = `900 ${size}px "Phudu", sans-serif`; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText(text, width / 2, mask.height / 2);
             const pixels = k.getImageData(0, 0, width, mask.height).data, points = [];
             let gap = Math.max(3, size / 17), limit = 1500;
             for (let y = 0; y < mask.height; y += gap) for (let x = 0; x < width; x += gap) if (pixels[(Math.floor(y) * width + Math.floor(x)) * 4 + 3] > 130) points.push([x + w * .05, y + h * .12]);
@@ -646,9 +654,9 @@ const Hoi = (() => {
         }
         frame = requestAnimationFrame(tick);
         canvas.onpointerdown = event => { const box = canvas.getBoundingClientRect(); idle = 0; $('#hoi-sky-hint').hidden = true; launch(event.clientX - box.left, Math.min(h * .85, event.clientY - box.top)); seal('phaohoa'); };
-        $('#hoi-launch').onsubmit = async event => { event.preventDefault(); const text = $('#hoi-text').value.trim() || '2027'; idle = -2; seal('phaohoa'); $('#hoi-sky-hint').hidden = true; document.activeElement?.blur(); await document.fonts.load('400 80px "Dela Gothic One"', text).catch(() => {}); if (canvas.isConnected) { letters(text); canvas.scrollIntoView({ block: 'nearest' }); } };
+        $('#hoi-launch').onsubmit = async event => { event.preventDefault(); const text = $('#hoi-text').value.trim() || '2027'; idle = -2; seal('phaohoa'); $('#hoi-sky-hint').hidden = true; document.activeElement?.blur(); await document.fonts.load('900 80px "Phudu"', text).catch(() => {}); if (canvas.isConnected) { letters(text); canvas.scrollIntoView({ block: 'nearest' }); } };
         $('#hoi-many').onclick = () => { seal('phaohoa'); $('#hoi-sky-hint').hidden = true; for (let i = 0; i < (calm() ? 3 : 12); i++) later(() => launch(w * (.1 + Math.random() * .8), h * (.12 + Math.random() * .4)), i * 190); };
-        later(() => document.fonts.load('400 80px "Dela Gothic One"', '2027').catch(() => {}).then(() => { if (canvas.isConnected) letters('2027'); }), 350);
+        later(() => document.fonts.load('900 80px "Phudu"', '2027').catch(() => {}).then(() => { if (canvas.isConnected) letters('2027'); }), 350);
     }
 
     const views = { hub, nhip, baucua, loto, oanquan, dovui, nguqua, xinchu, lich, phaohoa };

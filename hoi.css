@@ -3,18 +3,19 @@
 @font-face{font-family:"Charm";font-weight:700;font-display:swap;src:url("art/fonts/charm-latin-700-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F}
 
 #screen-hoi.active {display:block;width:100%;max-width:var(--page);margin-inline:auto;text-align:left}
-.hoi-back {padding-left:0;color:var(--ink)}
+.hoi-back {padding-left:0;color:var(--tren-nen)}
 #hoi-title,#hoi-stage h2,#hoi-stage h3 {word-spacing:.14em}
 .hoi-bowlside {scroll-margin-top:12px}
-#hoi-title {font-size:clamp(1.9rem,5.2vw,3.3rem);margin:2px 0 18px;color:var(--ink)}
+#hoi-title {font-size:clamp(1.9rem,5.2vw,3.3rem);margin:2px 0 18px}
 #hoi-stage h2 {font-size:clamp(1.2rem,2.4vw,1.55rem)}
 #hoi-stage .khung {min-width:0}
-.hoi-art {width:100%;height:auto}
+.hoi-art {filter:drop-shadow(0 4px 4px #5a1a0a4d);width:100%;height:auto}
+.hoi-lead,.hoi-progress,.hoi-under,.hoi-launch .hoi-field {color:var(--tren-nen)}
 .hoi-lead {max-width:36em;margin:-6px 0 34px;font-size:1.1rem}
 
 /* Cổng hội */
 .hoi-stalls {padding:10px;grid-template-columns:repeat(5,minmax(0,1fr));gap:30px 26px}
-.hoi-stalls .sap:first-child {grid-column:span 2;background:var(--giay)}
+.hoi-stalls .sap:first-child {grid-column:span 2}
 .hoi-stalls .sap:first-child .sap-hinh {width:min(70%,170px)}
 .hoi-stalls .sap:first-child strong {font-size:1.45rem}
 .hoi-stalls .sap:first-child > span {font-size:1rem}
@@ -47,21 +48,21 @@
 
 /* Bầu cua */
 .hoi-plate {position:relative;display:block;width:min(100%,340px);aspect-ratio:1.18;margin:0 auto 24px}
-.hoi-plate::before {content:"";position:absolute;inset:36% 0 0;border:5px solid var(--ink);border-radius:50%;background:radial-gradient(closest-side,var(--giay) 74%,var(--cham) 75% 79%,var(--giay) 80%)}
+.hoi-plate::before {content:"";position:absolute;inset:36% 0 0;border-radius:50%;background:radial-gradient(closest-side,#fff 60%,#e6eefb 72%,#2660c8 73% 77%,#fff 79% 92%,#cfdcf2);box-shadow:0 9px 0 #a9bcdd,0 20px 24px #5a1a0a59,inset 0 -6px 14px #8aa4d440}
 .hoi-dice {position:absolute;inset:44% 20% 11%}
-.hoi-dice i {position:absolute;width:33%;padding:3%;border:3px solid var(--ink);border-radius:12px;background:#fff}
+.hoi-dice i {position:absolute;width:33%;padding:3%;border:1.5px solid #d9a045;border-radius:12px;background:#fff}
 .hoi-dice i:nth-child(1) {left:1%;top:32%;transform:rotate(-14deg)} .hoi-dice i:nth-child(2) {left:35%;top:-4%;transform:rotate(7deg)} .hoi-dice i:nth-child(3) {right:0;top:36%;transform:rotate(16deg)}
 .hoi-bowl {position:absolute;inset:auto 9% 17%;transition:transform .45s cubic-bezier(.3,.7,.3,1)}
-.hoi-bowl svg {width:100%;height:auto}
+.hoi-bowl img {width:100%;height:auto}
 .hoi-bowl.open {transform:translate(16%,-52%) rotate(22deg)}
 .hoi-plate.shaking {animation:hoi-lac .17s linear infinite}
 @keyframes hoi-lac {25% {transform:translate(-7px,-5px) rotate(-3deg)} 75% {transform:translate(7px,-2px) rotate(3deg)}}
 .hoi-betside .btn-block {margin-top:16px}
 .hoi-purse {display:flex;align-items:center;gap:8px;min-height:44px;margin-bottom:12px}
-.hoi-purse > b {font:400 1.7rem/1 var(--serif);font-variant-numeric:tabular-nums}
+.hoi-purse > b {font:900 1.8rem/1 var(--serif);font-variant-numeric:tabular-nums}
 .hoi-purse button {margin-left:auto}
 .hoi-seed {width:30px}
-.hoi-mat {display:grid;grid-template-columns:repeat(3,1fr);border:4px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--ink);gap:4px}
+.hoi-mat {display:grid;grid-template-columns:repeat(3,1fr);border:3px solid #d9a045;border-radius:12px;overflow:hidden;background:#d9a045;gap:2px}
 .hoi-mat button {position:relative;display:grid;justify-items:center;padding:10px 6px 8px;background:var(--giay);font-weight:700}
 .hoi-mat button:nth-child(even) {background:var(--soft)}
 .hoi-mat .hoi-art {width:min(74%,118px)}
@@ -78,14 +79,14 @@
 .hoi-caller {text-align:center}
 .hoi-caller .hoi-mc {min-height:6.4em}
 .hoi-paper .hoi-seg {margin-top:18px}
-.hoi-ball {display:grid;place-content:center;width:150px;height:150px;margin:0 auto 14px;border:var(--vien);border-radius:50%;background:radial-gradient(closest-side,var(--giay) 71%,var(--ink) 72% 74%,var(--son) 75%);box-shadow:var(--bong);font:400 3.3rem/1 var(--serif)}
+.hoi-ball {display:grid;place-content:center;width:150px;height:150px;margin:0 auto 14px;border:var(--vien);border-radius:50%;background:radial-gradient(circle at 38% 26%,#ffffffd9,transparent 26%),radial-gradient(closest-side,#fff8ea 60%,#d9a045 61% 64%,transparent 65%),radial-gradient(circle at 38% 30%,#ff4a3a,#a50a15 75%);box-shadow:0 14px 24px #2502046b;font:900 3.4rem/1 var(--serif)}
 .hoi-ball.pop {animation:hoi-pop .32s ease-out}
 @keyframes hoi-pop {from {transform:translateY(-46px) rotate(-60deg)} 70% {transform:translateY(5px)}}
 .hoi-recent {display:flex;justify-content:center;gap:6px;min-height:36px}
-.hoi-recent span {display:grid;place-content:center;width:36px;height:36px;border:2px solid var(--ink);border-radius:50%;font-weight:700;font-size:.9rem;background:var(--soft)}
+.hoi-recent span {display:grid;place-content:center;width:36px;height:36px;border:1.5px solid #d9a045;border-radius:50%;font-weight:700;font-size:.9rem;background:var(--soft)}
 .hoi-caller .hoi-actions {justify-content:center;margin:16px 0 2px}
 .hoi-options {display:flex;flex-wrap:wrap;gap:0 22px;margin-top:10px}
-.hoi-ticket {display:grid;grid-template-columns:repeat(9,1fr);gap:2px;padding:2px;border:4px solid var(--ink);background:var(--ink);border-radius:8px}
+.hoi-ticket {display:grid;grid-template-columns:repeat(9,1fr);gap:2px;padding:2px;border:3px solid #d9a045;background:#b9802f;border-radius:8px}
 .hoi-ticket > * {aspect-ratio:1/1.12;display:grid;place-content:center;background:var(--giay);font:700 clamp(1rem,3.8vw,1.42rem)/1 var(--sans);font-variant-numeric:tabular-nums}
 .hoi-ticket i {background:var(--dong)}
 .hoi-ticket [aria-pressed=true] {background:var(--son);color:#fff}
@@ -103,15 +104,15 @@
 .hoi-score {display:flex;justify-content:space-between;gap:12px;margin-bottom:12px}
 .hoi-score div {display:flex;align-items:center;gap:12px;padding:6px 16px;border:var(--vien);border-radius:12px;background:var(--giay)}
 .hoi-score div:first-child {order:2}
-.hoi-score b {font:400 1.35rem/1.2 var(--serif)}
+.hoi-score b {font:700 1.35rem/1.2 var(--serif)}
 .hoi-score .turn {background:var(--mai)}
-.hoi-board {display:grid;grid-template-columns:.86fr repeat(5,1fr) .86fr;grid-template-areas:"c0 c11 c10 c9 c8 c7 c6" "c0 c1 c2 c3 c4 c5 c6";gap:4px;padding:4px;border-radius:min(22vw,150px);background:var(--ink);overflow:hidden}
+.hoi-board {display:grid;grid-template-columns:.86fr repeat(5,1fr) .86fr;grid-template-areas:"c0 c11 c10 c9 c8 c7 c6" "c0 c1 c2 c3 c4 c5 c6";gap:4px;padding:4px;border-radius:min(22vw,150px);background:#7a4312;box-shadow:var(--bong);overflow:hidden}
 .hoi-board button {position:relative;display:grid;place-items:center;min-width:0;background:#e8bd80}
 .hoi-board .dan {aspect-ratio:1/1.12}
 .hoi-board .quan {background:#d9a45f}
 .hoi-board svg {width:92%;height:auto;overflow:visible}
-.hoi-board circle {fill:var(--giay);stroke:var(--ink);stroke-width:3}
-.hoi-board .big {fill:var(--son);stroke:var(--ink);stroke-width:4}
+.hoi-board circle {fill:var(--giay);stroke:#8a5a20;stroke-width:3}
+.hoi-board .big {fill:var(--son);stroke:#ffcf6a;stroke-width:4}
 .hoi-board b {position:absolute;right:5px;bottom:3px;min-width:22px;padding:0 4px;border-radius:7px;background:var(--ink);color:#fff;font-size:.8rem;line-height:1.5}
 .hoi-board b:empty {display:none}
 .hoi-board .quan b {right:auto;bottom:18%}
@@ -131,7 +132,7 @@
 /* Đố vui */
 .hoi-quiz {max-width:760px;margin-inline:auto}
 .hoi-dots {display:flex;gap:7px;margin-bottom:20px}
-.hoi-dots i {flex:1;height:12px;border:2px solid var(--ink);border-radius:6px}
+.hoi-dots i {flex:1;height:12px;border:1.5px solid #d9a045;border-radius:6px}
 .hoi-dots .now {background:var(--mai)} .hoi-dots .ok {background:var(--dong)} .hoi-dots .no {background:var(--son)}
 .hoi-answers {display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0}
 .hoi-answers .btn {min-height:66px;opacity:1}
@@ -157,18 +158,18 @@
 #hoi-scroll {display:block;width:min(100%,440px);height:auto;margin-inline:auto;border:var(--vien);box-shadow:var(--bong);scroll-margin-top:90px}
 .hoi-words {display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-bottom:16px}
 .hoi-words button {min-height:62px;padding:0 6px 6px;border:var(--vien);border-radius:6px;background:var(--son);color:var(--mai);font:700 1.6rem/1.4 Charm,cursive}
-.hoi-words [aria-pressed=true] {background:var(--ink)}
+.hoi-words [aria-pressed=true] {background:var(--kim);color:#7a0710}
 
 /* Lịch Tết */
 .hoi-count {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px 30px;margin-bottom:22px}
 .hoi-count > div:first-child {flex:1 1 280px}
 .hoi-clock {display:flex;gap:10px}
 .hoi-clock span {width:clamp(62px,17vw,84px);padding:10px 4px 8px;border:var(--vien);border-radius:12px;background:var(--son);color:#fff;text-align:center;font-weight:600;font-size:.86rem}
-.hoi-clock b {display:block;font:400 clamp(1.5rem,5vw,2.1rem)/1.25 var(--serif);font-variant-numeric:tabular-nums}
+.hoi-clock b {display:block;font:900 clamp(1.5rem,5vw,2.1rem)/1.25 var(--serif);font-variant-numeric:tabular-nums}
 .hoi-cal {grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
 .hoi-side {display:grid;gap:22px}
 .hoi-days {list-style:none;margin:14px 0 20px}
-.hoi-days li {display:grid;grid-template-columns:136px minmax(0,1fr);gap:20px;padding:18px 0;border-top:2.5px solid var(--ink)}
+.hoi-days li {display:grid;grid-template-columns:136px minmax(0,1fr);gap:20px;padding:18px 0;border-top:2.3px solid #d9a045}
 .hoi-days h3 {font-size:1.1rem;margin-bottom:5px}
 .hoi-date b,.hoi-date span,.hoi-date i {display:block;line-height:1.45}
 .hoi-date span {font-size:.88rem;color:var(--text-muted)}

@@ -17,60 +17,21 @@ const DeLoc = (() => {
     const sound = type => { if (typeof Sound !== 'undefined') Sound.play(type); };
 
     // ---------- Nét mặt ----------
-    const eyes = {
-        cuoi: '<g fill="none" stroke-width="10"><path d="M182 236Q208 200 234 236M286 236Q312 200 338 236"/></g>',
-        soc: '<g fill="#fff"><ellipse cx="208" cy="224" rx="34" ry="35"/><ellipse cx="312" cy="224" rx="34" ry="35"/></g><g fill="#2a1410" stroke="none"><rect x="197" y="217" width="22" height="13" rx="6"/><rect x="301" y="217" width="22" height="13" rx="6"/></g>',
-        nghi: '<g fill="#fff"><ellipse cx="208" cy="228" rx="27" ry="23"/><ellipse cx="312" cy="226" rx="27" ry="25"/></g><g fill="#2a1410" stroke="none"><rect x="204" y="224" width="29" height="17" rx="8"/><rect x="308" y="218" width="29" height="18" rx="8"/></g><path d="M178 214L240 222M286 188Q312 172 340 190" stroke-width="10"/>',
-        thuong: '<g fill="#fff"><ellipse cx="208" cy="228" rx="27" ry="24"/><ellipse cx="312" cy="228" rx="27" ry="24"/></g><g fill="#2a1410" stroke="none"><rect x="190" y="219" width="36" height="22" rx="11"/><rect x="294" y="219" width="36" height="22" rx="11"/></g><path d="M178 206Q198 190 226 190M342 206Q322 190 294 190" stroke-width="8"/>'
-    };
-    const mouths = {
-        soc: '<ellipse cx="260" cy="346" rx="21" ry="24" fill="#8c0f14"/>',
-        nghi: '<path d="M224 346Q250 336 268 344T300 332" stroke-width="9"/>',
-        thuong: '<path d="M230 334Q260 358 290 334" stroke-width="9"/>'
-    };
-    let art;
-    const loadArt = () => art ||= fetch('art/de-dau.svg?v=tet27.10').then(r => { if (!r.ok) throw r.status; return r.text(); }).catch(() => { art = null; return ''; });
-    function portrait(source, mood) {
-        const doc = new DOMParser().parseFromString(source, 'image/svg+xml'), svg = doc.documentElement;
-        const swap = (query, markup) => {
-            const node = svg.querySelector(query);
-            if (!node || !markup) return;
-            const part = new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg"><g>' + markup + '</g></svg>', 'image/svg+xml').documentElement.firstChild;
-            node.replaceChildren(...[...part.childNodes].map(n => doc.importNode(n, true)));
-        };
-        if (mood !== 'ngau') svg.querySelector('#kinh,.de-kinh')?.remove();
-        swap('#mat,.de-mat', eyes[mood]);
-        swap('#mieng,.de-mieng', mouths[mood]);
-        return svg;
-    }
-    async function face(holder, mood = 'vui') {
+    const heads = { ngau: 'cool', soc: 'soc', nghi: 'nghi', thuong: 'thuong' };
+    const headOf = mood => Object.assign(new Image(420, 373), { src: 'art/3d/dau-' + (heads[mood] || 'vui') + '.webp', alt: '' });
+    function face(holder, mood = 'vui') {
         if (holder.dataset.mood === mood) return;
         holder.dataset.mood = mood;
-        const source = await loadArt();
-        if (holder.dataset.mood !== mood) return;
-        if (!source) { holder.replaceChildren(Object.assign(new Image(), { src: 'art/de-dau.svg', alt: '' })); return; }
-        const svg = document.importNode(portrait(source, mood), true);
-        svg.setAttribute('aria-hidden', 'true');
-        holder.replaceChildren(svg);
+        holder.replaceChildren(headOf(mood));
         if (!calm()) holder.animate?.([{ transform: 'scale(1.1,.88)' }, { transform: 'scale(.95,1.07)' }, { transform: 'none' }], { duration: 300, easing: 'ease-out' });
     }
 
     // ---------- Họ hàng ----------
     const nguoi = {
-        co: { ten: 'Cô Ba', goi: 'cô', ao: '#ff86a8', toc: '<path d="M46 98C34 30 166 30 154 98 160 58 128 60 100 60 72 60 40 58 46 98Z" fill="#2a1410"/><circle cx="100" cy="28" r="19" fill="#2a1410"/><path d="M116 20l14-10" stroke="#ffc629" stroke-width="7"/>', them: '<g fill="#ffc629"><circle cx="45" cy="118" r="7"/><circle cx="155" cy="118" r="7"/></g>', moi: '#d4201c' },
-        chu: { ten: 'Chú Năm', goi: 'chú', ao: '#12704a', toc: '<path d="M46 92C40 34 160 30 154 92 140 70 118 74 100 64 84 76 58 70 46 92Z" fill="#2a1410"/>', them: '<path d="M54 60H146" stroke-width="6"/><path d="M60 56h32q0 22-17 22-15 0-15-22zM108 56h32q0 22-15 22-17 0-17-22z" fill="#1d4f91"/>', moi: '#8c0f14' },
-        bac: { ten: 'Bác Cả', goi: 'bác', ao: '#1d4f91', toc: '<path d="M38 74C44 22 150 14 162 66 166 82 42 88 38 74Z" fill="#6b4a3a"/><path d="M98 26v-10"/>', them: '<path d="M100 128C88 120 72 124 64 136 78 142 92 140 100 134 108 140 122 142 136 136 128 124 112 120 100 128Z" fill="#fffaf0"/>', moi: '#8c0f14' },
-        ba: { ten: 'Bà Tám', goi: 'bà', ao: '#8c4a9c', toc: '<path d="M44 98C36 36 164 36 156 98 146 66 122 62 100 62 78 62 54 66 44 98Z" fill="#fffaf0"/><path d="M48 66C70 30 130 30 152 66 124 46 76 46 48 66Z" fill="#d4201c"/>', them: '<g stroke-width="5"><circle cx="76" cy="104" r="18"/><circle cx="124" cy="104" r="18"/><path d="M94 102q6-5 12 0"/></g>', moi: '#d4201c' }
+        co: { ten: 'Cô Ba', goi: 'cô' }, chu: { ten: 'Chú Năm', goi: 'chú' },
+        bac: { ten: 'Bác Cả', goi: 'bác' }, ba: { ten: 'Bà Tám', goi: 'bà' }
     };
-    function drawPerson(key, mood) {
-        const p = nguoi[key];
-        const eye = { hoi: '<circle cx="78" cy="104" r="5" fill="#2a1410"/><circle cx="126" cy="104" r="5" fill="#2a1410"/><path d="M66 88q10-8 22-3M114 82q12-6 22 5"/>', ung: '<path d="M68 107q9-13 18 0M114 107q9-13 18 0"/>', gat: '<circle cx="78" cy="106" r="5" fill="#2a1410"/><circle cx="124" cy="106" r="5" fill="#2a1410"/><path d="M64 86l24 9M138 86l-24 9"/>' }[mood];
-        const mouth = { hoi: '<path d="M84 143q18 10 32-5" stroke-width="7"/>', ung: '<path d="M78 138q22 10 44 0-4 23-22 23t-22-23z" fill="' + p.moi + '"/>', gat: '<path d="M84 152q16-12 32 0" stroke-width="7"/>' }[mood];
-        return '<svg viewBox="0 0 200 220" aria-hidden="true" fill="none" stroke="#2a1410" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">' +
-            '<path d="M12 222C14 184 60 170 100 170S186 184 188 222Z" fill="' + p.ao + '"/><path d="M80 160v16q20 20 40 0v-16" fill="#ffd3b0"/>' +
-            '<path d="M48 96C48 58 152 58 152 96 154 140 130 168 100 168S46 140 48 96Z" fill="#ffd3b0"/><g fill="#ff86a8" stroke="none"><circle cx="64" cy="128" r="9"/><circle cx="136" cy="128" r="9"/></g>' +
-            p.toc + eye + '<path d="M100 108q-9 14 2 14"/>' + mouth + p.them + '</svg>';
-    }
+    const drawPerson = (key, mood) => '<img src="art/3d/n-' + key + '-' + mood + '.webp" width="240" height="264" alt="">';
 
     // ---------- Khung hộp thoại ----------
     const tabs = { chat: 'Hỏi Dê Lộc', hohang: 'Đấu trí họ hàng', chiso: 'Chỉ số Tết', ve: 'Vè Tết' };
@@ -356,41 +317,38 @@ const DeLoc = (() => {
         await paint(canvas, data);
     }
     async function paint(canvas, data) {
-        const c = canvas.getContext('2d'), ink = '#2a1410';
-        const [source] = await Promise.all([loadArt(), document.fonts?.load('60px "Dela Gothic One"', data.name + data.title), document.fonts?.load('600 34px "Be Vietnam Pro"', data.skill)]).catch(() => ['']);
-        let goat;
-        if (source) {
-            const svg = portrait(source, ['cuoi', 'thuong', 'ngau', 'soc'][me.phe]);
-            svg.setAttribute('width', 508); svg.setAttribute('height', 480);
-            goat = new Image(); goat.src = 'data:image/svg+xml,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
-            await goat.decode().catch(() => { goat = null; });
-        }
-        const head = size => size + 'px "Dela Gothic One", sans-serif', body = (size, w = 600) => w + ' ' + size + 'px "Be Vietnam Pro", sans-serif';
-        const box = (x, y, w, h, r, fill) => { c.beginPath(); c.roundRect(x, y, w, h, r); c.fillStyle = fill; c.fill(); c.lineWidth = 7; c.strokeStyle = ink; c.stroke(); };
-        const color = [['#d4201c', '#ffc629'], ['#1d4f91', '#ff86a8'], ['#12704a', '#ffc629'], ['#ff86a8', '#d4201c']][me.phe];
-        c.fillStyle = color[0]; c.fillRect(0, 0, 1080, 1350);
-        // Tia nắng kiểu tranh in gỗ sau đầu dê
-        c.save(); c.translate(540, 285); c.fillStyle = color[1]; c.globalAlpha = .9;
-        for (let i = 0; i < 18; i++) { c.rotate(Math.PI / 9); c.beginPath(); c.moveTo(0, 0); c.lineTo(-70, -900); c.lineTo(70, -900); c.fill(); }
-        c.restore();
-        if (goat) c.drawImage(goat, 335, 40, 410, 388);
-        c.fillStyle = ink; c.beginPath(); c.roundRect(50, 422, 980, 888, 38); c.fill();
-        box(50, 408, 980, 888, 38, '#fffaf0');
+        const c = canvas.getContext('2d'), ink = '#3a0d0a', red = '#c20f19';
+        const goat = headOf(['cuoi', 'thuong', 'ngau', 'soc'][me.phe]);
+        const ready = await Promise.all([goat.decode().then(() => true, () => false), document.fonts?.load('900 60px "Phudu"', data.name + data.title).catch(() => {}), document.fonts?.load('600 34px "Be Vietnam Pro"', data.skill).catch(() => {})]);
+        const head = size => '900 ' + size + 'px "Phudu", sans-serif', body = (size, w = 600) => w + ' ' + size + 'px "Be Vietnam Pro", sans-serif';
+        const color = [['#7d0610', '#ff4a30'], ['#0f2766', '#4d8dff'], ['#04402c', '#22b27f'], ['#8f1f4c', '#ff8fb2']][me.phe];
+        const glow = c.createRadialGradient(540, 230, 40, 540, 420, 1000);
+        glow.addColorStop(0, color[1]); glow.addColorStop(1, color[0]);
+        c.fillStyle = glow; c.fillRect(0, 0, 1080, 1350);
+        const gold = c.createLinearGradient(0, 0, 1080, 1350);
+        [[0, '#fff3c4'], [.3, '#ffd263'], [.6, '#d98a1c'], [1, '#ffe08a']].forEach(stop => gold.addColorStop(...stop));
+        // Vân đồng tâm mờ như mặt trống đồng sau đầu dê
+        c.strokeStyle = '#ffe2a033'; c.lineWidth = 3;
+        for (let r = 110; r < 760; r += r % 3 ? 26 : 46) { c.beginPath(); c.arc(540, 220, r, 0, 7); c.stroke(); }
+        if (ready[0]) c.drawImage(goat, 325, 18, 430, 430 * goat.naturalHeight / goat.naturalWidth);
+        c.save(); c.shadowColor = '#1c0104a0'; c.shadowBlur = 40; c.shadowOffsetY = 16;
+        c.beginPath(); c.roundRect(50, 408, 980, 896, 42); c.fillStyle = '#fff8ea'; c.fill(); c.restore();
+        c.lineWidth = 6; c.strokeStyle = gold; c.stroke();
         c.textAlign = 'center'; c.fillStyle = ink; c.textBaseline = 'alphabetic';
         const fit = (text, y, size, width, font) => { do { c.font = font(size); size -= 2; } while (c.measureText(text).width > width && size > 18); c.fillText(text, 540, y); };
-        fit(data.name, 482, 44, 880, body); c.fillStyle = '#d4201c'; fit(data.title, 562, 70, 890, head); c.fillStyle = ink; fit(data.sub, 614, 36, 880, body);
+        fit(data.name, 482, 44, 880, body); c.fillStyle = red; fit(data.title, 566, 82, 890, head); c.fillStyle = ink; fit(data.sub, 614, 36, 880, body);
         data.stats.forEach(([label, n], i) => {
             const y = 640 + i * 76;
             c.textAlign = 'left'; c.font = body(29); c.fillStyle = ink; c.fillText(label, 100, y + 26);
-            c.textAlign = 'right'; c.font = head(32); c.fillText(n, 980, y + 28);
+            c.textAlign = 'right'; c.font = head(38); c.fillText(n, 980, y + 28);
             c.beginPath(); c.roundRect(100, y + 38, 880, 22, 11); c.fillStyle = '#ffe9c2'; c.fill();
-            c.save(); c.clip(); c.fillStyle = ['#d4201c', '#1d4f91', '#12704a', '#ffb800', '#ff86a8'][i]; c.fillRect(100, y + 38, 880 * n / 100, 22); c.restore();
-            c.beginPath(); c.roundRect(100, y + 38, 880, 22, 11); c.lineWidth = 4; c.stroke();
+            c.save(); c.clip(); const pair = [['#ff5a3c', '#b50d18'], ['#6da2ff', '#1f4bb0'], ['#3fd09a', '#0b7450'], ['#ffe07a', '#ee9418'], ['#ffb3c8', '#e8527f']][i], fill = c.createLinearGradient(100, 0, 980, 0);
+            fill.addColorStop(0, pair[1]); fill.addColorStop(1, pair[0]); c.fillStyle = fill; c.fillRect(100, y + 38, 880 * n / 100, 22); c.restore();
         });
         c.textAlign = 'left';
         [['Tuyệt chiêu', data.skill], ['Điểm yếu', data.weak], ['Nhiệm vụ mùng Một', data.quest]].forEach(([k, v], i) => {
             const y = 1058 + i * 64;
-            c.fillStyle = '#d4201c'; c.font = body(25, 700); c.fillText(k, 100, y);
+            c.fillStyle = red; c.font = body(25, 700); c.fillText(k, 100, y);
             c.fillStyle = ink; let size = 29; do { c.font = body(size); size--; } while (c.measureText(v).width > 880); c.fillText(v, 100, y + 33);
         });
         c.textAlign = 'center'; c.font = body(24); c.fillStyle = '#6b4a3a'; c.fillText('Dê Lộc đo vui Tết Đinh Mùi 2027 | ' + location.host, 540, 1274);

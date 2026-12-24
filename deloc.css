@@ -1,14 +1,14 @@
 /* Dê Lộc: hộp thoại, trò Đấu trí họ hàng, thẻ chỉ số, bài vè. Màu và nút lấy từ theme.css. */
 .dl-hop {width:min(620px,calc(100% - 20px));max-width:none;height:min(780px,calc(100dvh - 20px));max-height:none;margin:auto;padding:0;overflow:auto;overscroll-behavior:contain;border:var(--vien);border-radius:24px;background:var(--surface);color:var(--ink);box-shadow:var(--bong)}
 .dl-hop[open] {display:flex;flex-direction:column}
-.dl-hop::backdrop {background:#2a1410b8}
-.dl-dau {display:flex;align-items:center;gap:12px;padding:12px 14px 12px 16px;background:var(--paper)}
+.dl-hop::backdrop {background:#2a0206c4}
+.dl-dau {color:var(--tren-nen);display:flex;align-items:center;gap:12px;padding:12px 14px 12px 16px;background:radial-gradient(circle at 20% 0,#d81a24,#8d0912 70%)}
 .dl-dau h2 {flex:1;min-width:0;font-size:clamp(1.25rem,5vw,1.7rem)}
 .dl-mat {display:block;flex:none;width:76px;aspect-ratio:508/480;transform-origin:50% 100%}
 .dl-mat :is(svg,img) {width:100%;height:100%}
-.dl-tab {display:flex;flex:none;gap:4px;overflow-x:auto;scrollbar-width:none;padding:0 12px;background:var(--paper);border-bottom:var(--vien)}
-.dl-tab button {flex:1 0 auto;min-height:46px;padding:6px 13px;border:var(--vien);border-color:transparent;border-bottom:0;border-radius:12px 12px 0 0;font-size:.93rem;font-weight:700;white-space:nowrap}
-.dl-tab [aria-current] {border-color:var(--ink);background:var(--surface);position:relative}
+.dl-tab {display:flex;flex:none;gap:4px;overflow-x:auto;scrollbar-width:none;padding:0 12px;background:#7a0710;border-bottom:var(--vien)}
+.dl-tab button {flex:1 0 auto;min-height:46px;padding:6px 13px;border:var(--vien);border-color:transparent;border-bottom:0;border-radius:12px 12px 0 0;color:#ffe6b8;font-size:.93rem;font-weight:700;white-space:nowrap}
+.dl-tab [aria-current] {border-color:#e9b557;color:var(--ink);background:var(--surface);position:relative}
 .dl-tab [aria-current]::after {content:"";position:absolute;inset:auto 0 -3px;height:4px;background:var(--surface)}
 .dl-hop section:not([hidden]) {flex:1;min-height:0}
 .dl-nho {font-size:.82rem;line-height:1.45;color:var(--text-muted)}
@@ -24,7 +24,7 @@
 .dl-nghi {font-size:1.5rem;line-height:1;font-weight:700}
 .dl-viec,.dl-hang {display:flex;flex-wrap:wrap;gap:10px}
 .dl-goi {display:flex;flex:none;gap:8px;overflow-x:auto;scrollbar-width:none;padding:6px 18px 10px}
-.dl-chip {flex:none;min-height:44px;padding:4px 15px;border:2px solid var(--ink);border-radius:30px;background:var(--mai);font-size:.9rem;font-weight:600}
+.dl-chip {flex:none;min-height:44px;padding:4px 15px;border:1.5px solid #d08d22;border-radius:30px;background:linear-gradient(#ffe9ad,#ffc95a);font-size:.9rem;font-weight:600}
 .dl-chip:active {transform:translateY(2px)}
 #dl-hoi {display:flex;gap:10px;padding:4px 18px 8px}
 #dl-hoi input {min-width:0;flex:1}
@@ -35,15 +35,15 @@
 .dl-tro:not([hidden]) {display:flex;flex-direction:column;gap:18px;padding:20px 18px 24px}
 .dl-doi {display:grid;grid-template-columns:repeat(4,1fr);align-items:end;border-bottom:var(--vien)}
 .dl-doi .dl-nguoi {margin:0 -4px}
-.dl-nguoi svg {width:100%;height:auto}
+.dl-nguoi img {width:100%;height:auto}
 .dl-cot {display:grid;gap:12px}
 .dl-vong {display:grid;grid-template-columns:repeat(5,1fr);gap:7px;list-style:none}
-.dl-vong li {display:grid;place-items:center;height:32px;border:2px solid var(--ink);border-radius:8px;background:#fff;font-weight:700;font-size:.9rem}
+.dl-vong li {display:grid;place-items:center;height:32px;border:1.5px solid #d9a045;border-radius:8px;background:#fff;font-weight:700;font-size:.9rem}
 .dl-vong li:not(:empty) {background:var(--mai)}
 .dl-vong .dang {background:var(--accent)}
 .dl-canh {display:grid;grid-template-columns:minmax(104px,34%) 1fr;align-items:end;gap:18px;border-bottom:var(--vien)}
 .dl-noi {position:relative;align-self:center;margin-bottom:16px;padding:12px 16px;border:var(--vien);border-radius:18px;background:var(--soft)}
-.dl-noi::before {content:"";position:absolute;left:-12px;bottom:22px;width:20px;height:20px;background:inherit;border:solid var(--ink);border-width:0 0 2.5px 2.5px;transform:rotate(45deg)}
+.dl-noi::before {content:"";position:absolute;left:-12px;bottom:22px;width:20px;height:20px;background:inherit;border:solid #d9a045;border-width:0 0 1.5px 1.5px;transform:rotate(45deg)}
 .dl-noi b {font-size:.86rem}
 .dl-noi p {font-size:1.1rem;font-weight:600;line-height:1.45;overflow-wrap:anywhere}
 .dl-noi-ban {background:var(--cham);color:#fff}
@@ -51,14 +51,14 @@
 .dl-dap {display:grid;gap:12px}
 .dl-hang .btn {flex:1 1 138px;padding-inline:12px}
 .dl-mom {display:grid;gap:8px}
-.dl-mom button {padding:10px 14px;border:2px dashed var(--ink);border-radius:12px;text-align:left;font-size:.95rem;line-height:1.5}
+.dl-mom button {padding:10px 14px;border:1.5px dashed #c98a25;border-radius:12px;text-align:left;font-size:.95rem;line-height:1.5}
 .dl-mom button:hover {background:var(--soft)}
 .dl-cham {display:grid;grid-template-columns:auto 1fr;align-items:center;gap:18px}
-.dl-dau-diem {display:grid;place-items:center;align-content:center;width:104px;height:104px;border:5px solid var(--accent);border-radius:50%;color:var(--accent);font:400 2.3rem/1 var(--serif);transform:rotate(-9deg);animation:dl-dong .28s cubic-bezier(.2,1.4,.5,1)}
+.dl-dau-diem {display:grid;place-items:center;align-content:center;width:104px;height:104px;border:5px solid var(--accent);border-radius:50%;color:var(--accent);font:900 2.4rem/1 var(--serif);transform:rotate(-9deg);animation:dl-dong .28s cubic-bezier(.2,1.4,.5,1)}
 .dl-dau-diem small {font:700 .8rem/1.4 var(--sans)}
 @keyframes dl-dong {from{transform:rotate(12deg) scale(2);opacity:0}}
 .dl-cham ul {display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;list-style:none}
-.dl-cham li {padding:2px 10px;border:2px solid var(--ink);border-radius:7px;background:var(--mai);font-size:.82rem;font-weight:700}
+.dl-cham li {padding:2px 10px;border:1.5px solid #d9a045;border-radius:7px;background:var(--mai);font-size:.82rem;font-weight:700}
 .dl-danh {font-size:clamp(1.6rem,7vw,2.3rem);color:var(--accent)}
 .dl-phieu {display:grid;gap:20px}
 .dl-ten-ban,.dl-chon legend {font-weight:700}
@@ -68,7 +68,7 @@
 .dl-chon label {position:relative}
 .dl-chon input {position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
 .dl-chon span {display:grid;place-items:center;min-height:50px;padding:6px 8px;border:var(--vien);border-radius:12px;background:#fff;text-align:center;font-weight:600;font-size:.95rem;line-height:1.3}
-.dl-chon :checked+span {background:var(--mai);box-shadow:inset 0 0 0 2px var(--ink)}
+.dl-chon :checked+span {background:var(--mai);box-shadow:inset 0 0 0 2px #c97a10}
 .dl-chon :focus-visible+span {outline:3px solid var(--cham);outline-offset:3px}
 .dl-the {display:block;width:100%;max-width:440px;height:auto;margin:0 auto;border:var(--vien);border-radius:16px}
 .dl-bai {display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:2px 18px;padding:16px;border:var(--vien);border-radius:16px;background:var(--soft)}
@@ -79,7 +79,7 @@
 .dl-binh {display:flex;align-items:center;gap:12px;max-width:420px;margin:14px auto;padding:0 10px;text-align:left}
 .dl-binh .dl-mat {width:64px}
 .dl-binh p {position:relative;padding:10px 15px;border:var(--vien);border-radius:16px;border-bottom-left-radius:3px;background:var(--surface);color:var(--ink);font-size:.97rem;font-weight:600;line-height:1.5}
-.dl-noi-goc {position:fixed;z-index:30;right:max(14px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));width:74px;height:74px;padding:7px;border:var(--vien);border-radius:50%;background:var(--surface);box-shadow:var(--bong-nho)}
+.dl-noi-goc {position:fixed;z-index:30;right:max(14px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));width:74px;height:74px;padding:7px;border:2px solid #ffcf6a;border-radius:50%;background:radial-gradient(circle at 50% 30%,#ff5a3c,#a50a15);box-shadow:0 8px 22px #2a0206a6,inset 0 2px 5px #ffd9a080}
 .dl-noi-goc:active {transform:translateY(3px);box-shadow:none}
 .dl-noi-goc :is(svg,img) {width:100%;height:100%}
 @media(max-width:760px) {.dl-noi-goc {bottom:calc(76px + env(safe-area-inset-bottom));width:64px;height:64px}}

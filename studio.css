@@ -210,24 +210,24 @@
 #studio-dialog #studio-idea::placeholder {font-size:.84rem}
 @media(max-width:365px){#studio-dialog #studio-idea::placeholder {font-size:.77rem}}
 
-/* --- Cùng nét mực với cả khu chợ --- */
+/* --- Cùng chất sơn mài với cả trang --- */
 #studio-dialog button {font-weight:700}
 #studio-dialog .round-tool,#studio-dialog #studio-library {border:var(--vien);border-radius:12px;color:var(--ink)}
 #studio-dialog [data-studio-kind],#studio-choice {border:var(--vien);border-radius:13px;background-color:#fff}
 #studio-dialog [data-studio-kind] svg {color:currentColor}
-#studio-dialog [data-studio-kind][aria-pressed=true] {border-color:var(--ink);background:var(--mai);color:var(--ink);box-shadow:var(--bong-nho)}
+#studio-dialog [data-studio-kind][aria-pressed=true] {border-color:#c97a10;background:var(--kim);color:#5a040b;box-shadow:var(--bong-nho)}
 .studio-tones {border:var(--vien);background:var(--soft);padding:4px}
 #studio-dialog [data-studio-tone] {color:var(--ink)}
-#studio-dialog [data-studio-tone][aria-pressed=true] {background:var(--ink);color:#fff;box-shadow:none}
-#studio-dialog :is(#studio-local,#studio-generate,#studio-apply,#studio-done,#studio-cancel) {border:var(--vien);border-radius:13px;box-shadow:0 4px 0 var(--ink)}
-#studio-dialog :is(#studio-local,#studio-generate,#studio-apply,#studio-done,#studio-cancel):enabled:active {transform:translateY(4px);box-shadow:0 0 0 var(--ink)}
+#studio-dialog [data-studio-tone][aria-pressed=true] {background:var(--son);color:#fff;box-shadow:none}
+#studio-dialog :is(#studio-local,#studio-generate,#studio-apply,#studio-done,#studio-cancel) {border:var(--vien);border-radius:13px;box-shadow:0 3px 0 #a8650f}
+#studio-dialog :is(#studio-local,#studio-generate,#studio-apply,#studio-done,#studio-cancel):enabled:active {transform:translateY(3px);box-shadow:none}
 #studio-dialog :is(#studio-local,#studio-cancel) {background:var(--surface);color:var(--ink)}
-#studio-dialog #studio-apply {background:var(--mai);color:var(--ink);border-color:var(--ink);margin-bottom:6px}
-.studio-paper {border:var(--vien);border-radius:14px;background:var(--son);padding:26px 24px}
-.studio-paper::before {border:2.5px solid var(--mai);border-radius:8px}
+#studio-dialog #studio-apply {background:var(--kim);color:#5a040b;margin-bottom:6px}
+.studio-paper {border:var(--vien);border-radius:14px;background:radial-gradient(circle at 50% 0,#ef2b2b,#a50a15 60%,#74040d);padding:26px 24px}
+.studio-paper::before {border:1.5px solid #ffcf6a;border-radius:9px}
 .studio-paper::after,.studio-sprig {display:none}
 #studio-source {color:var(--mai);font-size:.86rem;text-transform:none;letter-spacing:0}
-#studio-text {color:#fff;font-weight:400}
+#studio-text {color:#fff;font-family:var(--sans);font-weight:600}
 #studio-dialog .studio-tools button {color:#fff}
 #studio-dialog .studio-tools button:hover {background:var(--deep)}
 #studio-privacy {font-size:.86rem}

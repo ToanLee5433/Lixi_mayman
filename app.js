@@ -443,18 +443,19 @@ const Sound = {
 
 const Wheel = {
     spinning: false,
+    // Màu đậm và nhạt của ô, màu chữ
     palette: [
-        ['#d4201c', '#fffaf0'], ['#ffc629', '#2a1410'], ['#12704a', '#fffaf0'],
-        ['#ff86a8', '#2a1410'], ['#1d4f91', '#fffaf0'], ['#fffaf0', '#2a1410'],
-        ['#e8731f', '#2a1410'], ['#8fd0b8', '#2a1410'], ['#9c1016', '#fffaf0'],
-        ['#ffdf8a', '#2a1410'], ['#5b2a86', '#fffaf0'], ['#ffc9b0', '#2a1410']
+        ['#e5202a', '#fff6dc', '#8d0710'], ['#ffcf4d', '#6d040b', '#f0981e'], ['#17a070', '#fff6dc', '#055038'],
+        ['#ff9ab6', '#6d040b', '#e8527f'], ['#3a74e0', '#fff6dc', '#15327f'], ['#fff6e0', '#8a0812', '#ffdf9e'],
+        ['#ff9a3a', '#5a0a10', '#df5c10'], ['#a6e6cd', '#07402e', '#5bbd98'], ['#b01020', '#fff6dc', '#5c040b'],
+        ['#ffe9a8', '#6d040b', '#f7c04c'], ['#8f45c8', '#fff6dc', '#4a1a78'], ['#ffd2bd', '#6d040b', '#f7a07f']
     ],
     init(prizes) {
         this.canvas = document.getElementById('wheelCanvas');
         this.canvas.style.transform = '';
         this.prizes = prizes;
         this.draw();
-        document.fonts?.load('400 40px "Dela Gothic One"', 'Quà 10K').then(() => { if (!this.spinning && this.prizes === prizes) this.draw(); });
+        document.fonts?.load('900 40px "Phudu"', 'Quà 10K').then(() => { if (!this.spinning && this.prizes === prizes) this.draw(); });
     },
     label(p, i) {
         if (p.value === -1) return '+1 lượt';
@@ -471,20 +472,19 @@ const Wheel = {
         c.save();
         c.clearRect(0, 0, 920, 920);
         c.translate(460, 460);
-        // Vành gỗ sơn vàng, đinh đỏ, nét mực đậm
-        circle(0, 0, 457, '#2a1410');
-        circle(0, 0, 447, '#ffc629');
-        circle(0, 0, 404, '#2a1410');
-        for (let j = 0; j < 24; j++) {
-            const a = j * turn / 24, x = 425 * Math.sin(a), y = -425 * Math.cos(a);
-            circle(x, y, 13, '#2a1410');
-            circle(x, y, 8, j % 2 ? '#fffaf0' : '#d4201c');
+        // Mặt vòng tráng men, nan vàng. Khung vàng 3D là ảnh riêng, đứng yên.
+        circle(0, 0, 436, '#5a040b');
+        for (let i = 0; i < n; i++) {
+            const a = i * arc - Math.PI / 2, color = this.palette[i % this.palette.length];
+            const shade = c.createRadialGradient(0, 0, 60, 0, 0, 430);
+            shade.addColorStop(0, color[2]); shade.addColorStop(.62, color[0]); shade.addColorStop(1, color[2]);
+            c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 430, a - arc / 2, a + arc / 2); c.closePath();
+            c.fillStyle = shade; c.fill();
         }
         for (let i = 0; i < n; i++) {
-            const a = i * arc - Math.PI / 2;
-            c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 394, a - arc / 2, a + arc / 2); c.closePath();
-            c.fillStyle = this.palette[i % this.palette.length][0]; c.fill();
-            c.lineWidth = 8; c.lineJoin = 'round'; c.strokeStyle = '#2a1410'; c.stroke();
+            const a = (i + .5) * arc - Math.PI / 2;
+            c.beginPath(); c.moveTo(0, 0); c.lineTo(430 * Math.cos(a), 430 * Math.sin(a));
+            c.lineWidth = 9; c.strokeStyle = '#9a5a12'; c.stroke(); c.lineWidth = 5; c.strokeStyle = '#ffe2a0'; c.stroke();
         }
         // Keep labels upright while the wheel is idle. Only the canvas layer spins.
         this.prizes.forEach((p,i) => {
@@ -494,8 +494,8 @@ const Wheel = {
             c.fillStyle = this.palette[i % this.palette.length][1];
             c.textAlign = 'center'; c.textBaseline = 'middle';
             const max = n > 8 ? 110 : n > 6 ? 150 : 188;
-            let size = n > 8 ? 42 : n > 6 ? 50 : 60;
-            do { c.font = '400 ' + size + 'px "Dela Gothic One",sans-serif'; size -= 2; }
+            let size = n > 8 ? 52 : n > 6 ? 62 : 76;
+            do { c.font = '900 ' + size + 'px "Phudu",sans-serif'; size -= 2; }
             while (c.measureText(label).width > max && size > 29);
             c.fillText(label, radius * Math.cos(a), radius * Math.sin(a) + 2, max);
         });
@@ -530,7 +530,7 @@ const ScratchCard = {
             card.className = 'scratch-card-item';
             card.setAttribute('aria-label', 'Cào vé ' + (i + 1) + ', ' + labels[i]);
             card.dataset.index = i;
-            card.innerHTML = '<span class="scratch-ticket" aria-hidden="true"><img src="art/de-dau.svg" width="112" height="106" alt="">' +
+            card.innerHTML = '<span class="scratch-ticket" aria-hidden="true"><img src="art/3d/dau-cool.webp" width="420" height="373" alt="">' +
                 '<span class="ticket-num">' + labels[i] + '</span><span class="ticket-bac">Cào</span></span>';
             card.addEventListener('click', () => this.selectCard(i));
             grid.appendChild(card);
@@ -566,11 +566,13 @@ const ScratchCard = {
         // Lớp bạc: sọc chéo và dòng chữ mời cào
         const ink = this.ctx;
         ink.globalCompositeOperation = 'source-over';
-        ink.fillStyle = '#cfc4b4'; ink.fillRect(0, 0, W, H);
-        ink.strokeStyle = '#e4dccf'; ink.lineWidth = 15; ink.lineCap = 'butt';
+        const foil = ink.createLinearGradient(0, 0, W, H);
+        ['#aeb4c2', '#eef1f7', '#b9bfcc', '#f6f7fb', '#a4abbb'].forEach((color, i) => foil.addColorStop(i / 4, color));
+        ink.fillStyle = foil; ink.fillRect(0, 0, W, H);
+        ink.strokeStyle = '#ffffff40'; ink.lineWidth = 15; ink.lineCap = 'butt';
         for (let x = -H; x < W + H; x += 40) { ink.beginPath(); ink.moveTo(x, H + 10); ink.lineTo(x + H, -10); ink.stroke(); }
-        ink.textAlign = 'center'; ink.fillStyle = '#2a1410';
-        ink.font = '400 34px "Dela Gothic One",sans-serif'; ink.fillText('Cào đi, sợ gì!', W / 2, H / 2 + 4);
+        ink.textAlign = 'center'; ink.fillStyle = '#6b1a24';
+        ink.font = '900 42px "Phudu",sans-serif'; ink.fillText('Cào đi, sợ gì!', W / 2, H / 2 + 4);
         ink.font = '600 15px "Be Vietnam Pro",sans-serif'; ink.fillText('Chà mạnh tay vào nhé', W / 2, H / 2 + 34);
 
         this.ctx.globalCompositeOperation = 'destination-out';
@@ -1635,35 +1637,39 @@ const App = {
             canvas.width = 1080; canvas.height = 1350;
             const ctx = canvas.getContext('2d');
             if (!ctx) throw new Error('Thiết bị không hỗ trợ tạo ảnh thiệp.');
-            await document.fonts?.load('400 80px "Dela Gothic One"', 'Lì xì đê 100.000đ').catch(() => {});
-            const goat = new Image();
-            goat.src = 'art/de.svg';
-            await goat.decode().catch(() => {});
+            await Promise.all([document.fonts?.load('900 80px "Phudu"', 'Khoe lộc đầu năm 100.000đ'), document.fonts?.load('600 40px "Be Vietnam Pro"', 'vừa rinh về')]).catch(() => {});
+            const picture = src => { const image = new Image(); image.src = 'art/3d/' + src + '.webp'; return image.decode().then(() => image, () => null); };
+            const [goat, drum, left, right] = await Promise.all(['de-vui', 'trong', 'canh-mai', 'canh-dao'].map(picture));
             const playerName = String(this.currentPlayer || 'Bạn').slice(0, 32);
             const prize = document.getElementById('result-prize')?.textContent?.trim() || 'Lộc đầu năm';
-            const ink = '#2a1410', display = '"Dela Gothic One", sans-serif', body = '"Be Vietnam Pro", Arial, sans-serif';
+            const display = '"Phudu", sans-serif', body = '"Be Vietnam Pro", Arial, sans-serif';
             const line = (text, y, size, font, color, max = 900) => {
                 ctx.fillStyle = color;
                 do { ctx.font = font.replace('$', size); size -= 4; } while (ctx.measureText(text).width > max && size > 26);
                 ctx.fillText(text, 540, y, max);
             };
-            ctx.fillStyle = '#ffc629'; ctx.fillRect(0, 0, 1080, 1350);
-            ctx.fillStyle = '#ffb800';
-            for (let i = 0; i < 24; i++) {
-                ctx.beginPath(); ctx.moveTo(540, 1000);
-                ctx.arc(540, 1000, 1500, i * Math.PI / 12, (i + .5) * Math.PI / 12); ctx.fill();
-            }
+            const gold = (top, bottom) => { const g = ctx.createLinearGradient(0, top, 0, bottom); [[0, '#fff3c4'], [.4, '#ffd263'], [.75, '#f5a92a'], [1, '#ffcf6a']].forEach(stop => g.addColorStop(...stop)); return g; };
+            const ground = ctx.createRadialGradient(540, 760, 60, 540, 700, 960);
+            ground.addColorStop(0, '#f0402c'); ground.addColorStop(.35, '#bb0f1a'); ground.addColorStop(1, '#420408');
+            ctx.fillStyle = ground; ctx.fillRect(0, 0, 1080, 1350);
+            if (drum) { ctx.globalAlpha = .9; ctx.drawImage(drum, 130, 430, 820, 820); ctx.globalAlpha = 1; }
+            if (left) ctx.drawImage(left, -190, -70, 620, 620 * left.naturalHeight / left.naturalWidth);
+            if (right) ctx.drawImage(right, 660, -70, 620, 620 * right.naturalHeight / right.naturalWidth);
+            if (goat) ctx.drawImage(goat, 135, 455, 810, 810 * goat.naturalHeight / goat.naturalWidth);
+            const shade = ctx.createLinearGradient(0, 1080, 0, 1350);
+            shade.addColorStop(0, '#42040800'); shade.addColorStop(.55, '#420408e6'); shade.addColorStop(1, '#420408');
+            ctx.fillStyle = shade; ctx.fillRect(0, 1080, 1080, 270);
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            line('Khoe lộc đầu năm', 120, 74, '400 $px ' + display, ink);
-            ctx.fillStyle = '#12704a'; ctx.fillRect(0, 1190, 1080, 160);
-            ctx.fillStyle = ink; ctx.fillRect(0, 1186, 1080, 8);
-            if (goat.naturalWidth) ctx.drawImage(goat, 190, 500, 736, 690);
-            ctx.beginPath(); ctx.roundRect(70, 205, 940, 300, 36);
-            ctx.fillStyle = '#fffaf0'; ctx.fill(); ctx.lineWidth = 8; ctx.strokeStyle = ink; ctx.stroke();
-            line(playerName + ' vừa rinh về', 268, 40, '600 $px ' + body, ink, 860);
-            line(prize, 382, 132, '400 $px ' + display, '#d4201c', 860);
-            line(String(this.currentRoom.name || 'Phòng lì xì').slice(0, 42), 1246, 44, '400 $px ' + display, '#ffffff');
-            line('Tết Đinh Mùi 2027', 1302, 30, '600 $px ' + body, '#ffffff');
+            ctx.shadowColor = '#2a0206b3'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 7;
+            line('Khoe lộc đầu năm', 118, 96, '900 $px ' + display, gold(70, 160), 700);
+            ctx.beginPath(); ctx.roundRect(110, 205, 860, 270, 44); ctx.fillStyle = '#fff6e6'; ctx.fill();
+            ctx.shadowColor = 'transparent';
+            ctx.lineWidth = 5; ctx.strokeStyle = gold(205, 475); ctx.stroke();
+            line(playerName + ' vừa rinh về', 264, 38, '600 $px ' + body, '#3a0d0a', 780);
+            line(prize, 372, 168, '900 $px ' + display, '#c20f19', 780);
+            line(String(this.currentRoom.name || 'Phòng lì xì').slice(0, 42), 1246, 56, '900 $px ' + display, gold(1215, 1280));
+            line('Tết Đinh Mùi 2027', 1302, 30, '600 $px ' + body, '#fff0d2');
+            ctx.lineWidth = 6; ctx.strokeStyle = gold(0, 1350); ctx.beginPath(); ctx.roundRect(24, 24, 1032, 1302, 40); ctx.stroke();
             const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
             if (!blob) throw new Error('Không thể xuất thiệp lúc này.');
             const fileName = 'li-xi-may-man.png';

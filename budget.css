@@ -56,7 +56,7 @@
     cursor: pointer;
 }
 .budget-modes input:checked + span {background: var(--accent);color: white}
-.budget-modes input:focus-visible + span,#budget-planner summary:focus-visible {outline: 3px solid #de9e4b;outline-offset: 2px}
+.budget-modes input:focus-visible + span,#budget-planner summary:focus-visible {outline: 3px solid #c97a10;outline-offset: 2px}
 .budget-body p,#budget-note {font-size: .8rem;color: var(--text-muted)}
 #budget-status {color: var(--ink);font-weight: 700;font-variant-numeric: tabular-nums}
 #budget-note,#budget-planner:has([aria-invalid=true]) #budget-status {color: #a52626}

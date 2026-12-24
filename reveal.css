@@ -5,9 +5,9 @@
 
 /* --- Bao lì xì --- */
 .bao {
-    --son-tuoi: #e8331f; --son-toi: #8c0f14;
-    --nap: #c81a17;
-    --nhuy: #d4201c;
+    --son-tuoi: url(#g-tui); --son-toi: #5a040b;
+    --nap: url(#g-nap);
+    --nhuy: #c8360e;
     position: relative;
     width: 100%;
     aspect-ratio: 3 / 4;
@@ -27,7 +27,7 @@
 }
 
 .bao > .bao-flap.is-back {
-    --nap: #a51512;
+    --nap: #8f0a14;
     z-index: 1;
 }
 
@@ -47,13 +47,13 @@
 }
 
 /* --- Màu thiệp theo mệnh giá --- */
-.tint-10 { --giay: #ffdf8a; }
-.tint-20 { --giay: #a9cdf2; }
-.tint-50 { --giay: #ffb0c6; }
-.tint-100 { --giay: #a8dbb0; }
-.tint-200 { --giay: #ffb58f; }
-.tint-500 { --giay: #8fd8d8; }
-.tint-giay { --giay: #fffaf0; }
+.tint-10 { --giay: linear-gradient(160deg, #fff3cf, #ffd878); }
+.tint-20 { --giay: linear-gradient(160deg, #eaf4ff, #9cc6f2); }
+.tint-50 { --giay: linear-gradient(160deg, #ffeaf0, #ffa6bf); }
+.tint-100 { --giay: linear-gradient(160deg, #ecfaee, #97d6a2); }
+.tint-200 { --giay: linear-gradient(160deg, #fff0e6, #ffab7f); }
+.tint-500 { --giay: linear-gradient(160deg, #e6fbfa, #7fd3d2); }
+.tint-giay { --giay: linear-gradient(160deg, #fffdf6, #ffe9c4); }
 
 /* --- Màn kết quả --- */
 #screen-result {
@@ -122,8 +122,9 @@ body.reveal-lock {
     width: 88%;
     height: 87%;
     overflow: hidden;
-    border-radius: 10px;
-    border: 3px solid var(--ink);
+    border-radius: 12px;
+    border: 2px solid #f3b545;
+    box-shadow: inset 0 0 0 5px #fff8, inset 0 0 0 6px #c98a2566, 0 10px 24px #2a020680;
     background: var(--giay);
     color: var(--ink);
     will-change: transform;
@@ -148,8 +149,9 @@ body.reveal-lock {
     top: 4%;
     left: 50%;
     width: 38%;
+    height: auto;
     transform: translateX(-50%);
-    fill: currentColor;
+    filter: drop-shadow(0 5px 6px #5a1a0a55);
 }
 
 .thiep-chu {
@@ -169,7 +171,8 @@ body.reveal-lock {
 .thiep-so {
     margin: 0.06em 0 0.18em;
     font-family: var(--serif);
-    font-weight: 400;
+    font-weight: 900;
+    color: #b40d17;
     line-height: 1.16;
     overflow-wrap: break-word;
     text-wrap: balance;
@@ -187,11 +190,10 @@ body.reveal-lock {
 }
 
 .thiep-mai {
-    --nhuy: #ffc629;
+    --nhuy: #c8360e;
     right: 0;
     bottom: 0;
     width: 30%;
-    fill: #ff86a8;
 }
 
 /* Vệt sáng lướt qua thiệp một lần khi vừa rút xong */
@@ -215,8 +217,9 @@ body.reveal-lock {
     right: 0;
     bottom: max(7vh, env(safe-area-inset-bottom));
     z-index: 3;
-    font: 400 1.35rem/1.3 var(--serif);
-    color: var(--ink);
+    font: 900 1.6rem/1.3 var(--serif);
+    color: var(--mai);
+    text-shadow: 0 2px 10px #2a0206;
     pointer-events: none;
     opacity: 0;
 }
@@ -263,7 +266,7 @@ body.reveal-lock {
     height: 900px;
     margin-left: -450px;
     border-radius: 50%;
-    background: repeating-conic-gradient(#fffaf0 0 9deg, transparent 9deg 20deg);
+    background: repeating-conic-gradient(#ffc84d66 0 9deg, transparent 9deg 20deg);
     -webkit-mask-image: radial-gradient(circle, #000 15%, transparent 62%);
     mask-image: radial-gradient(circle, #000 15%, transparent 62%);
 }
@@ -331,9 +334,9 @@ body.reveal-lock {
 /* --- Lời nhắn sau khi mở --- */
 #screen-result { max-width: 620px; }
 .result-title { font-size: clamp(2rem, 8vw, 3.2rem); letter-spacing: -0.03em; }
-.result-message { margin: 6px auto 0; max-width: 26em; font-size: 1.08rem; font-weight: 600; text-wrap: balance; }
-.result-info > .player-tag { margin-top: 6px; font-size: 0.93rem; color: var(--ink); }
-.result-greeting { width: fit-content; max-width: 100%; margin: 18px auto 0; padding: 12px 20px; border: var(--vien); border-radius: 14px; background: var(--surface); font-weight: 700; overflow-wrap: anywhere; }
+.result-message { margin: 6px auto 0; max-width: 26em; color: var(--tren-nen); font-size: 1.08rem; font-weight: 600; text-wrap: balance; }
+.result-info > .player-tag { margin-top: 6px; font-size: 0.93rem; color: var(--tren-nen); }
+.result-greeting { width: fit-content; max-width: 100%; margin: 18px auto 0; padding: 12px 20px; border: var(--vien); border-radius: 14px; background: var(--surface); color: var(--ink); font-weight: 700; overflow-wrap: anywhere; }
 #fair-receipt { margin: 20px auto 0; max-width: 440px; }
 .result-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 24px; }
-.result-info > .payout { width: 100%; max-width: 460px; padding: 22px; border: var(--vien); border-radius: var(--bo); background: var(--surface); box-shadow: var(--bong); }
+.result-info > .payout { width: 100%; max-width: 460px; padding: 22px; border: var(--vien); border-radius: var(--bo); background: var(--surface); color: var(--ink); box-shadow: var(--bong); }

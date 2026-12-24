@@ -21,9 +21,10 @@ const assets = [
     'photo.js', 'photo.css', 'art/tet-collection.js', 'art/portrait.js', 'cutout.worker.js', 'art/models/selfie_segmenter.tflite',
     'index.html', 'theme.css', 'style.css', 'cho.js', 'app.js', 'tet.js', 'fair.js', 'ai.js', 'studio.js', 'studio.css', 'budget.js', 'budget.css', 'reveal.js', 'reveal.css', 'payout.js', 'payout.css', 'deloc-brain.js', 'deloc.js', 'deloc.css', 'hoi.js', 'hoi.css', 'hoi-data.js', 'hoi-art.js', 'firebase-client.js',
     'music1.mp3', 'music2.mp3', 'music3.mp3',
-    ...['mark', 'photo', 'ink', 'packet', 'fortune', 'card', 'challenge', 'de', 'de-dau', 'vong', 'cao', 'boc', 'dao', 'banh', 'phao', 'canh', 'hohang', 'chiso', 've'].map(name => 'art/' + name + '.svg'),
+    'art/mark.svg', 'art/de-dau.svg',
+    ...fs.readdirSync(path.join(root, 'art', '3d')).filter(name => /^[a-z0-9-]+\.webp$/.test(name)).map(name => 'art/3d/' + name),
     ...fs.readdirSync(path.join(root, 'art', 'fonts'))
-        .filter(name => /^(?:be-vietnam-pro|lora|dela-gothic-one|charm)-[a-z0-9-]+\.woff2$|^LICENSE-(?:be-vietnam-pro|lora|dela-gothic-one|charm)\.txt$/.test(name))
+        .filter(name => /^(?:be-vietnam-pro|lora|dela-gothic-one|phudu|charm)-[a-z0-9-]+\.woff2$|^LICENSE-(?:be-vietnam-pro|lora|dela-gothic-one|phudu|charm)\.txt$/.test(name))
         .map(name => 'art/fonts/' + name)
 ];
 // Check the exact SRI and versioned URL used by the photo worker before shipping.
@@ -52,7 +53,8 @@ for (const file of assets) {
 }
 fs.mkdirSync(output, { recursive: true });
 // Copies left by earlier builds. Anything else unexpected still stops the build.
-for (const file of ['play.css', 'tet.css', 'art/spring.svg']) {
+const oldArt = ['spring', 'photo', 'ink', 'packet', 'fortune', 'card', 'challenge', 'de', 'vong', 'cao', 'boc', 'dao', 'banh', 'phao', 'canh', 'hohang', 'chiso', 've'].map(name => 'art/' + name + '.svg');
+for (const file of ['play.css', 'tet.css', ...oldArt]) {
     if (!assets.includes(file)) fs.rmSync(path.join(output, file), { force: true });
 }
 for (const file of fs.readdirSync(output, { recursive: true, withFileTypes: true })) {
