@@ -104,7 +104,8 @@ const Storage = {
         for (let attempt = 0; attempt < 8; attempt++) {
             const r = await this.getRoom(code); if (!r) return false;
             const left = r.deckTo - r.nextSlot;
-            if (r.removePrizeOnWin ? (left > 0 || !r.prizes.length) : left >= this.DECK_REFILL_BELOW) return true;
+            // Còn lượt chưa ghi xong thì r.prizes vẫn chứa giải của lượt đó, bốc thêm lúc này sẽ trao trùng giải
+            if (r.removePrizeOnWin ? (left > 0 || !r.prizes.length || r.pending.length > 0) : left >= this.DECK_REFILL_BELOW) return true;
             const from = Math.max(r.deckTo, r.nextSlot), up = {};
             const deck = this.buildDeck(r.prizes, r.removePrizeOnWin);
             deck.forEach((p, i) => { up['draws/' + code + '/' + (from + i)] = p; });
@@ -171,7 +172,7 @@ const Storage = {
                 if (!r.isOpen) return { error: 'Phòng đã khoá' };
                 if (App.isRoomExpired(r)) return { error: 'Phòng đã hết hạn!' };
                 if (this.turnsLeft(r, player) <= 0) return { error: 'Hết lượt!' };
-                if (r.nextSlot >= r.deckTo) return { error: r.removePrizeOnWin && !r.prizes.length ? 'Đã hết giải thưởng!' : 'Phòng chưa sẵn sàng, nhờ chủ phòng mở bảng điều khiển' };
+                if (r.nextSlot >= r.deckTo) return { error: r.removePrizeOnWin && (!r.prizes.length || r.pending.length) ? 'Đã hết giải thưởng!' : 'Phòng chưa sẵn sàng, nhờ chủ phòng mở bảng điều khiển' };
                 if (!r.joinedUids.has(uid)) return { error: 'Phòng vừa được đặt lại, vui lòng vào lại' };
                 const own = r.plays.filter(p => p.uid === uid), slot = r.nextSlot;
                 const claim = { uid, playerName: name, slot, turn: own.length, bonus: own.filter(p => p.value === -1).length, time: firebase.database.ServerValue.TIMESTAMP };

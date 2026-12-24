@@ -149,6 +149,16 @@ test('mỗi giải một lần: không trùng giải khi nhiều người chơi 
     assert.equal((await host.Storage.getRoom(CODE)).prizes.length, 0);
 });
 
+test('mỗi giải một lần: giải cuối đang chờ ghi thì không bốc lại giải đó', async () => {
+    const host = await makeRoom({ removePrizeOnWin: true, prizes: [prize('A', 1000)] });
+    const a = await join('a'), b = await join('b');
+    a.Storage.finishPlay = async () => { throw new Error('offline'); }; a.Storage.pause = async () => { };
+    await a.play();
+    await host.Storage.ensureDeck(CODE);
+    assert.equal((await host.Storage.getRoom(CODE)).deckTo, 1);
+    assert.equal((await b.play()).error, 'Đã hết giải thưởng!');
+});
+
 test('chủ phòng đổi giải trong lúc có người trúng: giải đã trúng không quay lại', async () => {
     const list = ['A', 'B', 'C'].map(n => prize(n, 1000));
     const host = await makeRoom({ removePrizeOnWin: true, prizes: list });
