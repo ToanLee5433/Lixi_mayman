@@ -15,7 +15,7 @@ def arm(s):
     if POSE=='front': e,w=(1.95,.1,-3.75),(.78,-1.75,-4.75)
     elif POSE=='back': e,w=(1.86,.5,-3.7),(1.15,1.5,-5.0)
     elif POSE=='side': e,w=(2.15,.2,-3.8),(2.05,-.25,-6.3)
-    if C.get('kid'): e=(e[0]*(1.06 if POSE=='front' else .9),e[1],e[2]*.98); w=(w[0]*(1 if POSE=='front' else .95),w[1],w[2]*(1 if POSE=='front' else .94))
+    if C.get('kid'): e=(e[0]*(1.0 if POSE=='front' else .9),e[1],e[2]*.98); w=(w[0]*(1 if POSE=='front' else .95),w[1],w[2]*(1 if POSE=='front' else .94))
     elif C['sex']=='m': e=(e[0]*1.17,e[1],e[2]*1.03); w=(w[0]*(1.0 if POSE=='front' else 1.2),w[1]*1.08,w[2]*1.03)
     f=lambda p:(s*p[0]*KW,p[1]*KW,p[2]*KZ)
     return [(s*B['sh'][0],B['sh'][1],B['sh'][2]),f(e),f(w)]
@@ -93,7 +93,7 @@ if K in('aodai','nguthan'):
     man=K=='nguthan'
     def gar(p):
         z=p[...,2]/KZ; fl=np.clip(-4.0-z,0,99)*C.get('flare',.055)
-        return smin(torso(p,B,loose*KW+fl),arms(p,.1*KW if not man else .13*KW,C.get('wrist',.4)*KW),.09 if C.get('kid') else .2)
+        return smin(torso(p,B,loose*KW+fl),arms(p,.1*KW if not man else .13*KW,C.get('wrist',.4)*KW),.05 if C.get('kid') else .2)
     v,f=nets(gar,(-3.7,-3.0,-11.6*KZ),(3.7,2.6,.22),H); g=mesh('gar',v,f)
     sl=-4.75*KZ
     def pr(c):
@@ -147,9 +147,9 @@ if K=='vest':
         return k
     cut(g,pr)
     simulate(g,bo,lambda c:np.clip((c[:,2]+1.2)/.3,0,1)*(np.abs(c[:,0])<1.6*KW),12,-.012,3,.3,40)
-    mt=cloth_mat('vai',C['col'],.75,.35,weave=.03); g.data.materials.append(mt)
+    mt=cloth_mat('vai',C['col'],.92,.25,weave=.03,spec=.12); g.data.materials.append(mt)
     so=g.modifiers.new('t','SOLIDIFY'); so.thickness=.07; so.offset=1
-    bv=front_bvh(g); lap=cloth_mat('ve',C.get('lapel',C['col']),C.get('lrough',.7),.35)
+    bv=front_bvh(g); lap=cloth_mat('ve',C.get('lapel',C['col']),C.get('lrough',.85),C.get('lsheen',.2),spec=C.get('lspec',.12))
     bs=front_bvh(sh)
     for s in(1,-1):
         rows=[]; n=40
@@ -190,11 +190,12 @@ if K=='vest':
         c_=grid_mesh('canh',rows,shirt,thick=.05); sub(c_,2)
     tm=cloth_mat('cavat',C.get('tie') or '#c01818',.3,.3,C.get('timg') and f"/tmp/bl/{C['timg']}.png",(1.1,1.1),(0,0),box=True,metal=.7)
     yk=.1-r-.12
+    KN=.72 if C.get('kid') else 1
     if C.get('bow'):
         for s in(1,-1):
-            rows=[[(s*(.08+.62*u),yk-.12-.1*math.sin(math.pi*u),-.17+(w-.5)*(.2+.46*u)) for w in np.linspace(0,1,7)] for u in np.linspace(0,1,10)]
+            rows=[[(s*(.07+.5*u)*KN,yk-.12-.1*math.sin(math.pi*u),-.17+(w-.5)*(.17+.34*u)*KN) for w in np.linspace(0,1,7)] for u in np.linspace(0,1,10)]
             o=grid_mesh('no',rows,tm,thick=.12); rest(o); sub(o,2)
-        o=ball((0,yk-.22,-.17),.13,tm,(1,.7,1.15)); rest(o)
+        o=ball((0,yk-.22,-.17),.105*KN,tm,(1,.7,1.15)); rest(o)
     elif C.get('tie'):
         rows=[]
         for t in np.linspace(0,1,40):

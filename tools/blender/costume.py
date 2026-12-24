@@ -15,9 +15,9 @@ class NT:
         for a,b in k.items(): setattr(n,a,b)
         return n
     def link(s,a,b): s.l.new(a,b)
-def cloth_mat(name,col,rough=.42,sheen=.4,img=None,scale=(1,1),off=(0,0),gold='#f0b53a',weave=.02,metal=.75,box=False,coat=0):
+def cloth_mat(name,col,rough=.42,sheen=.4,img=None,scale=(1,1),off=(0,0),gold='#f0b53a',weave=.02,metal=.75,box=False,coat=0,spec=.32):
     m=bpy.data.materials.new(name); m.use_nodes=True; t=NT(m); b=t.n['Principled BSDF']
-    b.inputs['Roughness'].default_value=rough; b.inputs['Specular IOR Level'].default_value=.32; b.inputs['Anisotropic'].default_value=.6; b.inputs['Sheen Weight'].default_value=sheen; b.inputs['Sheen Roughness'].default_value=.4
+    b.inputs['Roughness'].default_value=rough; b.inputs['Specular IOR Level'].default_value=spec; b.inputs['Anisotropic'].default_value=.6; b.inputs['Sheen Weight'].default_value=sheen; b.inputs['Sheen Roughness'].default_value=.4
     b.inputs['Sheen Tint'].default_value=(*[min(1,c*1.6+.12) for c in srgb(col)],1); b.inputs['Coat Weight'].default_value=coat
     base=(*srgb(col),1); b.inputs['Base Color'].default_value=base
     co=t.add('ShaderNodeAttribute',attribute_name='rest').outputs['Vector']

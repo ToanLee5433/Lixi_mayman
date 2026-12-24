@@ -141,10 +141,12 @@
   "pose": "back",
   "col": "#17161a",
   "lapel": "#0c0b0d",
-  "lrough": 0.25,
+  "lrough": 0.7,
   "bow": 1,
   "tie": "#8e0f18",
-  "khan": "#fffaf0"
+  "khan": "#fffaf0",
+  "lspec": 0.14,
+  "lsheen": 0
  },
  "vest-be": {
   "sex": "m",
@@ -241,7 +243,7 @@
   "sex": "m",
   "kind": "vest",
   "pose": "back",
-  "col": "#23407c",
+  "col": "#1f3a70",
   "bow": 1,
   "tie": "#d4201c",
   "kid": 1,
