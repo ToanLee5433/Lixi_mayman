@@ -240,7 +240,9 @@ const Fair = {
         let data, players, recovery;
         const refresh = () => { if (data && players) cb(this.view(data, players)); };
         const fail = () => App.showToast('Đã ngắt kết nối với phòng. Thử mở lại trang.', 'error');
-        const docs = ref.onSnapshot(s => {
+        // The confirmation of our own write only changes metadata, so ask for it.
+        const confirmed = { includeMetadataChanges: true };
+        const docs = ref.onSnapshot(confirmed, s => {
             if (s.metadata.hasPendingWrites || !s.exists) return;
             data = s.data(); refresh();
             clearTimeout(recovery);
@@ -249,7 +251,7 @@ const Fair = {
                 recovery = setTimeout(() => this.finishPending(ref, ticket).catch(fail), 6000);
             }
         }, fail);
-        const list = ref.collection('entrants').orderBy('joinedAt').onSnapshot(s => {
+        const list = ref.collection('entrants').orderBy('joinedAt').onSnapshot(confirmed, s => {
             if (s.metadata.hasPendingWrites) return;
             players = s.docs.map(d => d.data()); refresh();
         }, fail);

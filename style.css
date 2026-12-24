@@ -29,7 +29,7 @@ body {overflow-x:clip;min-height:100vh;min-height:100dvh;display:flex;flex-direc
 .screen.wide {max-width:var(--page)}
 #screen-host-create {max-width:660px}
 #screen-home {max-width:none}
-.back-btn {display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:4px 12px 4px 0;font-weight:700}
+.back-btn {white-space:nowrap;flex:none;display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:4px 12px 4px 0;font-weight:700}
 .back-btn::before {content:"";width:10px;height:10px;margin-left:3px;border:solid currentColor;border-width:0 0 3px 3px;border-radius:1px;transform:rotate(45deg)}
 .text-muted {color:var(--text-muted);font-size:.9rem}
 .text-center {text-align:center} .flex-col {display:flex;flex-direction:column} .gap-md {gap:16px}
@@ -329,7 +329,7 @@ body:has(dialog[open]) {overflow:hidden}
 
 /* --- Điện thoại --- */
 @media(max-width:900px) {
-    .site-header nav .icon {display:none} .site-header nav button {padding:6px 11px}
+    .site-header nav .icon {display:none} .site-header nav {gap:0} .site-header nav button {padding:6px 9px} .site-inner {gap:10px} .account-btn .icon {display:none}
     .hoi-cho {grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);min-height:0;padding-top:76px}
 }
 @media(max-width:789px) {
@@ -371,8 +371,9 @@ body:has(dialog[open]) {overflow:hidden}
     .packet-grid {padding-top:84px;gap:26px 16px;width:min(100%,max(270px,calc(88svh - 280px)))}
 }
 @media(max-width:365px) {
-    .wordmark span {display:none}
+    .wordmark span {display:none} .hc-dao {width:150px} .hc-lich {max-width:74%;font-size:.86rem}
     .brand {gap:14px;padding-left:0} .brand > img {width:78px}
     .prize-item {grid-template-columns:minmax(0,1fr) 66px 42px;gap:5px} .prize-item .input-field {padding-inline:8px}
 }
 @media(min-width:1000px) {.day-sap {grid-template-columns:repeat(4,minmax(0,1fr));gap:34px 30px} .khu .sap {padding-inline:18px} .khu .sap strong {font-size:1.22rem} .khu .sap > span {font-size:.95rem} .khu .sap-hinh {max-width:160px}}
+@media(min-width:701px) and (max-width:770px) {.wordmark span {display:none}}
