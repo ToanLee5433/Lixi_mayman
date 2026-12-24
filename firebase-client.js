@@ -75,7 +75,8 @@ const RoomService = (() => {
     }
     function connect() {
         if (!ready) ready = init().catch(error => { ready = null; throw error; });
-        return ready;
+        // Bàn đấu Gộp quả ngắt Realtime Database khi rời bàn; ai cần tới phòng thì nối lại ở đây.
+        return ready.then(() => { window.db.goOnline(); });
     }
     return { connect };
 })();

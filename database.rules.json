@@ -203,6 +203,88 @@
         }
       }
     },
+    "hoiBan": {
+      "$ban": {
+        ".read": "auth != null",
+        ".write": "auth != null && $ban.matches(/^[A-HJ-NP-Z]{6}$/) && ((newData.exists() && (!data.exists() || data.child('tao').val() < now - 21600000) && newData.child('tao').val() == now && newData.child('ghe/0/u').val() == auth.uid && !newData.child('van').exists() && !newData.child('nem').exists()) || (!newData.exists() && ((!data.child('ghe/0').exists() || data.child('ghe/0/u').val() == auth.uid) && (!data.child('ghe/1').exists() || data.child('ghe/1/u').val() == auth.uid) && (!data.child('ghe/2').exists() || data.child('ghe/2/u').val() == auth.uid) && (!data.child('ghe/3').exists() || data.child('ghe/3/u').val() == auth.uid) && (!data.child('ghe/4').exists() || data.child('ghe/4/u').val() == auth.uid) && (!data.child('ghe/5').exists() || data.child('ghe/5/u').val() == auth.uid) && (!data.child('ghe/6').exists() || data.child('ghe/6/u').val() == auth.uid) && (!data.child('ghe/7').exists() || data.child('ghe/7/u').val() == auth.uid))))",
+        ".validate": "newData.child('tao').isNumber()",
+        "tao": {
+          ".validate": "newData.val() == data.val() || newData.val() == now"
+        },
+        "ghe": {
+          "$i": {
+            ".write": "auth != null && data.parent().parent().child('tao').exists() && (!data.exists() || data.child('u').val() == auth.uid || data.child('at').val() < now - 10800000) && (!newData.exists() || newData.child('u').val() == auth.uid)",
+            ".validate": "$i.matches(/^[0-7]$/) && newData.hasChildren(['u', 'n', 'at'])",
+            "u": {
+              ".validate": "newData.val() == auth.uid"
+            },
+            "n": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20"
+            },
+            "at": {
+              ".validate": "newData.val() == data.val() || newData.val() == now"
+            },
+            "r": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999 && newData.val() % 1 == 0"
+            },
+            "s": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99999 && newData.val() % 1 == 0"
+            },
+            "h": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100 && newData.val() % 1 == 0"
+            },
+            "b": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10 && newData.val() % 1 == 0"
+            },
+            "o": {
+              ".validate": "newData.val() == 0 || newData.val() == 1 || newData.val() == 2"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "van": {
+          ".write": "auth != null && newData.exists() && (data.parent().child('ghe/0/u').val() == auth.uid || data.parent().child('ghe/1/u').val() == auth.uid || data.parent().child('ghe/2/u').val() == auth.uid || data.parent().child('ghe/3/u').val() == auth.uid || data.parent().child('ghe/4/u').val() == auth.uid || data.parent().child('ghe/5/u').val() == auth.uid || data.parent().child('ghe/6/u').val() == auth.uid || data.parent().child('ghe/7/u').val() == auth.uid) && (!data.exists() || data.child('b').val() < now - 15000)",
+          ".validate": "newData.hasChildren(['r', 's', 'b'])",
+          "r": {
+            ".validate": "newData.isNumber() && newData.val() <= 9999 && ((!data.exists() && newData.val() == 1) || newData.val() == data.val() + 1)"
+          },
+          "s": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4294967295 && newData.val() % 1 == 0"
+          },
+          "b": {
+            ".validate": "newData.val() == now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "nem": {
+          "$den": {
+            "$tu": {
+              ".write": "auth != null && newData.exists() && data.parent().parent().parent().child('ghe').child($tu).child('u').val() == auth.uid",
+              ".validate": "$den.matches(/^[0-7]$/) && $tu.matches(/^[0-7]$/) && $den != $tu && newData.hasChildren(['n', 'q', 'r'])",
+              "n": {
+                ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 500 && newData.val() % 1 == 0"
+              },
+              "q": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99 && newData.val() % 1 == 0"
+              },
+              "r": {
+                ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 9999 && newData.val() % 1 == 0"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
     "users": {
       "$uid": {
         ".read": "auth != null && auth.uid == $uid",

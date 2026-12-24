@@ -32,7 +32,8 @@ const Hoi = (() => {
         ['lich', 'neu', 'dong', 'Lịch Tết', 'Đếm ngược, việc cần làm, tuổi xông đất.'],
         ['phaohoa', 'phao', 'cham', 'Bắn pháo hoa', 'Viết tên ai đó lên trời. Hợp pháp.']
     ];
-    const titleOf = id => stalls.find(s => s[0] === id)[3];
+    const extra = {}; // Trò thêm vào từ tệp khác qua Hoi.add
+    const titleOf = id => extra[id]?.title || stalls.find(s => s[0] === id)[3];
     function seal(id) { if (!store.seals.includes(id)) { store.seals.push(id); save(); } }
 
     async function share(text, button) {
@@ -62,6 +63,7 @@ const Hoi = (() => {
     function hub() {
         const left = daysTo('2027-02-05'), done = store.seals.length;
         stage.innerHTML = `<p class="hoi-lead">${left > 0 ? `Còn <b>${left} ngày</b> nữa tới đêm giao thừa. Vào hội khởi động trước cho đỡ bỡ ngỡ.` : left === 0 ? 'Đêm nay giao thừa! Dọn nhà xong chưa mà vào đây?' : 'Năm Đinh Mùi tới rồi! Rủ cả nhà vào hội cho xôm.'}</p>
+            ${Object.values(extra).map(e => e.banner?.() || '').join('')}
             <div class="day-sap hoi-stalls">${stalls.map(([id, picture, colour, name, text]) => `<button class="sap sap-${colour}" data-hoi="${id}">${HoiArt.svg(picture).replace('hoi-art', 'hoi-art sap-hinh')}<strong>${name}</strong><span>${text}</span>${store.seals.includes(id) ? '<i class="hoi-seal">đã<br>ghé</i>' : ''}</button>`).join('')}</div>
             <p class="hoi-progress" role="status">${done === stalls.length ? 'Đủ chín dấu ghé sạp. Bạn chính thức là Hội trưởng Hội xuân, quyền lợi gồm có danh hiệu này.' : done ? `Bạn đã ghé ${done} trên ${stalls.length} sạp. Ghé đủ sẽ được phong chức.` : 'Ghé đủ chín sạp để được phong chức. Chức gì thì tới đó biết.'}</p>`;
     }
@@ -666,7 +668,16 @@ const Hoi = (() => {
         document.getElementById('hoi-title').textContent = id === 'hub' ? 'Hội xuân Đinh Mùi' : titleOf(id);
         document.getElementById('hoi-back').textContent = id === 'hub' ? '← Trang chủ' : '← Các sạp khác';
         views[id]();
+        document.dispatchEvent(new CustomEvent('hoi:mo', { detail: id }));
     }
+    // Cho trò lớn nằm ở tệp riêng: thêm màn mới và dùng chung hạt dưa, âm thanh, hẹn giờ.
+    function add(id, title, view, banner) { extra[id] = { title, banner }; views[id] = () => view(stage); }
+    const kit = {
+        later, every, wait, sound, calm, today, daysTo, savePng, save,
+        onLeave: fn => cleanup.push(fn),
+        get seeds() { return store.seeds; },
+        earn(n) { store.seeds = Math.max(0, store.seeds + Math.round(n)); save(); }
+    };
     function open(id = 'hub') {
         if (!views[id]) id = 'hub';
         App.showScreen('screen-hoi');
@@ -684,5 +695,5 @@ const Hoi = (() => {
         if (wanted && !App._deepLinkRoom) { history.replaceState(null, '', location.pathname); open(wanted); }
     }
     document.addEventListener('DOMContentLoaded', init);
-    return { open };
+    return { open, add, kit };
 })();

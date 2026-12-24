@@ -27,3 +27,7 @@ for name, colors in json.load(open(src+'/lop.json')).items():
     im = Image.fromarray((np.dstack([acc, alpha])*255).clip(0,255).astype('uint8'), 'RGBA')
     k = .5 if name[:2] == 'h-' and im.width == 400 else .6
     im = im.resize((round(im.width*k), round(im.height*k)), Image.LANCZOS); im.save(f'{out}/{name}.webp', quality=84, method=6)
+    # Quả lớn của trò Gộp quả hiện to gấp đôi nên cần thêm bản nét hơn.
+    if name in ('h-xoai', 'h-mangcau', 'h-thanhlong', 'h-buoi', 'h-dua', 'h-duahau'):
+        to = Image.fromarray((np.dstack([acc, alpha])*255).clip(0,255).astype('uint8'), 'RGBA')
+        to.save(f'{out}/g-{name[2:]}.webp', quality=82, method=6)

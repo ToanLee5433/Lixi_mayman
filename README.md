@@ -14,6 +14,14 @@ Chín sạp chơi ngay, không cần tài khoản: đọc theo nhịp, bầu cua
 - Nút có `data-hoi="baucua"` (hoặc `hub`, `nhip`, `loto`, `oanquan`, `dovui`, `nguqua`, `xinchu`, `lich`, `phaohoa`) mở thẳng một sạp. Liên kết `?hoi=loto` cũng vậy, tiện gửi vào nhóm nhà.
 - Tháng Chạp năm Bính Ngọ có 29 ngày, giao thừa là đêm thứ Sáu 5/2/2027. Đừng ghi “30 Tết” cho năm nay.
 
+### Gộp quả và Săn Ngũ Phúc
+
+- `gop-core.js`: luật, vật lý và bốn họ hàng do máy chơi, chạy được bằng node. `gop.js`, `gop.css`: màn chơi, Mâm hôm nay (60 quả, cùng thứ tự cho mọi người trong ngày, ba lượt), link thách bạn, Săn Ngũ Phúc. Tiến độ lưu trong trình duyệt.
+- `gop-ban.js`: bàn đấu trực tiếp tối đa tám người ở Realtime Database `hoiBan/{mã 6 chữ}`. Ai có mã và đã đăng nhập (kể cả khách) thì đọc được tên, điểm trong bàn; không ai liệt kê được các bàn. Mỗi người chỉ ghi được ghế của mình. Điểm do máy người chơi gửi lên nên có thể bị sửa: chỉ để vui, không gắn với tiền thưởng.
+- Mất kết nối thì máy chủ dọn ghế. Người cuối cùng rời bàn sẽ xoá bàn; bàn bỏ quên quá sáu giờ thì mã được dùng lại. Rời bàn sẽ ngắt kết nối Realtime Database, `RoomService.connect()` nối lại khi cần.
+- `node tests/gop-core.cjs` kiểm tra luật. `node tests/gop-emulator.cjs` kiểm tra quy tắc `hoiBan` trên Emulator, nằm trong `npm run test:rooms`.
+- Khi triển khai, đưa `database.rules.json` lên trước Hosting.
+
 ## Tiệm ảnh Tết
 
 - Chọn **Tiệm ảnh Tết** hoặc chuyển lời chúc từ trợ lý sang ảnh. Ảnh có 1–6 người, 7 khung cảnh và 17 trang phục (áo dài, áo ngũ thân, áo vest, cỡ trẻ em), kèm khăn đóng hoặc mấn. Chỗ chưa có ảnh mặt do Dê Lộc đóng thế.

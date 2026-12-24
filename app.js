@@ -918,6 +918,8 @@ const App = {
                 this.showScreen(next);
                 return;
             }
+            // Bàn đấu Gộp quả tự đăng nhập khách, người chơi phải ở lại Hội xuân.
+            if (document.getElementById('screen-hoi').classList.contains('active')) return;
             if (first && !document.getElementById('screen-home').classList.contains('active')) return;
             const state = State.load();
             if (user && first && state?.uid === user.uid && state.roomCode) await this.restoreState(state);
