@@ -14,12 +14,12 @@ function shim(raw, path = '') { // Đủ phần của SDK compat mà bai-ban.js 
     const here = path ? D.ref(raw, path) : D.ref(raw), stops = new Map();
     return { child: p => shim(raw, path + '/' + p), get: () => D.get(here), set: v => D.set(here, v), update: v => D.update(here, v), remove: () => D.remove(here), onDisconnect: () => D.onDisconnect(here), on(_, fn) { stops.set(fn, D.onValue(here, fn)); }, off(_, fn) { if (fn) stops.get(fn)?.(); else stops.forEach(stop => stop()); } };
 }
-async function client(name, { speed = 25, signIn = true } = {}) {
+async function client(name, { speed = 25, signIn = true, core = BaiCore } = {}) {
     const app = initializeApp({ apiKey: 'demo-key', authDomain: `${projectId}.firebaseapp.com`, databaseURL: `https://${projectId}.firebaseio.com`, projectId }, 'bai-' + name);
     const auth = getAuth(app), raw = D.getDatabase(app); connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true }); D.connectDatabaseEmulator(raw, '127.0.0.1', 9000);
     if (signIn) await signInAnonymously(auth);
     const refs = new Map(), db = { ref: path => { if (!refs.has(path || '')) refs.set(path || '', shim(raw, path)); return refs.get(path || ''); }, goOffline: () => D.goOffline(raw), goOnline: () => D.goOnline(raw) };
-    const ban = source(BaiCore, db, auth, { database: { ServerValue: { TIMESTAMP: D.serverTimestamp() } } }, { connect: async () => D.goOnline(raw) }, (fn, ms) => setTimeout(fn, ms / speed), undefined);
+    const ban = source(core, db, auth, { database: { ServerValue: { TIMESTAMP: D.serverTimestamp() } } }, { connect: async () => D.goOnline(raw) }, (fn, ms) => setTimeout(fn, ms / speed), undefined);
     return { name, ban, db, uid: auth.currentUser?.uid, at: path => D.ref(raw, path) };
 }
 const rule = (g, m = true) => ({ g, m, c: true });
@@ -73,6 +73,11 @@ async function dropout() { // Rớt mạng: máy đánh hộ, có mạng lại t
     a.setAuto(true); people[0].db.goOffline(); await until(() => b.data.lai !== '0', 'có chủ bàn mới', 20000); await until(() => [a, b].every(t => t.S.phase === 'het'), 'ván vẫn xong khi mất chủ bàn', 90000);
     assert.deepEqual(a.S, b.S); assert.deepEqual(b.S.dead, []); await a.leave(); await b.leave();
 }
+async function reopen() { // Lá mở đầu là Họ hàng cộng 4: chia lại, giữ nguyên số ván và người đi trước
+    let bad; const L = { ...BaiCore.LaCuoi, badStart: id => (bad ??= id) === id }, core = { ...BaiCore, LaCuoi: L, games: { ...BaiCore.games, lacuoi: L } };
+    const people = await Promise.all([client('Lật', { core }), client('Lại', { core: { ...BaiCore, LaCuoi: L, games: core.games } })]), tables = await gather(people, rule('lacuoi', false)); await tables[0].start(); await until(() => bad !== undefined, 'lá mở đầu'); const dau = tables[0].data.van.dau;
+    await until(() => tables.every(t => t.S.phase === 'choi' && t.hands[t.me]?.length === 7), 'chia lại', 15000); assert.deepEqual(tables.map(t => [t.round, t.S.dau, t.lost.length]), [[1, dau, 0], [1, dau, 0]]); for (const t of tables) await t.leave();
+}
 async function idle() { // Người ngồi đó mà không bấm: hết 25 giây tự bỏ lượt. Người vào giữa ván ngồi thay ghế của máy.
     const [an, moi] = [await client('Lơ đãng'), await client('Tới trễ')], [t] = await gather([an], rule('tienlen'));
     await t.start(); await until(() => t.hands[t.me]?.length === 13, 'có bài'); const late = await moi.ban.join(t.code, 'Tới trễ'); await until(() => late.me >= 0 && late.S && late.hands[late.me]?.length === late.S.counts[late.me], 'ngồi thay máy');
@@ -80,7 +85,7 @@ async function idle() { // Người ngồi đó mà không bấm: hết 25 giây
     let acted = false; t.onMove = ({ m }) => { if (m.g === t.me && ['danh', 'bo'].includes(m.k)) acted = true; }; await until(() => acted || t.S.phase === 'het', 'hết giờ tự đi', 45000); await late.leave(); await t.leave();
 }
 (async () => {
-    const jobs = { secrets, 'tienlen 4': () => full('tienlen', ['A', 'B', 'C', 'D'], false), 'tienlen 2 + may': () => full('tienlen', ['E', 'F'], true), 'lacuoi 6': () => full('lacuoi', ['G', 'H', 'I', 'K', 'L', 'M'], false), 'lacuoi 3 + may': () => full('lacuoi', ['N', 'O', 'P'], true), dropout, idle };
+    const jobs = { secrets, 'tienlen 4': () => full('tienlen', ['A', 'B', 'C', 'D'], false), 'tienlen 2 + may': () => full('tienlen', ['E', 'F'], true), 'lacuoi 6': () => full('lacuoi', ['G', 'H', 'I', 'K', 'L', 'M'], false), 'lacuoi 3 + may': () => full('lacuoi', ['N', 'O', 'P'], true), dropout, idle, 'lat lai': reopen };
     const wanted = process.argv.slice(2), list = Object.entries(jobs).filter(([k]) => !wanted.length || wanted.includes(k));
     const got = await Promise.allSettled(list.map(async ([k, job]) => { const begin = Date.now(), extra = await job(); console.log('ok', k, Date.now() - begin, 'ms', extra || ''); }));
     got.forEach((r, i) => { if (r.status === 'rejected') console.error('HỎNG', list[i][0], r.reason); });

@@ -31,7 +31,8 @@ const BaiBan = (() => {
             timers.forEach(clearTimeout); timers = [];
             if (table.S?.phase === 'het') { table.total = table.seats().map(s => s.total); last = table.S.rank[0]; }
             if (!crew.length) crew = B.shuffled(4).slice(0, rivals).map(i => relatives[i]);
-            const n = crew.length + 1, order = B.shuffled(G.cards), map = B.owners(id, n);
+            const n = crew.length + 1, map = B.owners(id, n);
+            let order; do order = B.shuffled(G.cards); while (id === 'lacuoi' && G.badStart(order[n * G.deal]));
             table.order = order; table.hands = {}; table.round++;
             Object.entries(map).forEach(([pos, g]) => { (table.hands[g] ||= []).push(order[Number(pos)]); });
             table.S = G.create({ n, dau: last >= 0 ? last : id === 'tienlen' && n === 4 ? -1 : B.below(n), chong });
@@ -122,7 +123,7 @@ const BaiBan = (() => {
         function begin(v) {
             const seat = String(table.seat), late = first;
             begun = v.b; applied = 0; cache = new Map(); timers.forEach(clearTimeout); timers.clear(); misses = 0; xongAt = 0;
-            table.id = v.g; table.hands = {}; table.auto = false; table.round++; table.stage = 'xao';
+            table.id = v.g; table.hands = {}; table.auto = false; if (table.S?.phase !== 'mo') table.round++; table.stage = 'xao';
             const found = Object.entries(v.cho).find(([, i]) => i === seat); table.me = found ? Number(found[0]) : -1;
             table.S = G().create({ n: v.n, dau: v.dau, chong: v.c !== false });
             const lop = Object.values(v.lop || {}), k = lop.indexOf(uid);
@@ -178,6 +179,7 @@ const BaiBan = (() => {
             const plan = (key, fn, ms) => { key = step + ':' + key; if (!timers.has(key)) timers.set(key, setTimeout(() => { if (!closed && applied === step && begun === v.b) fn(); }, ms)); };
             for (const [s, hand] of Object.entries(table.hands)) {
                 const g = s === 'm' ? s : Number(s), self = g === table.me && !table.auto; if (g !== 'm' && hand.length !== S.counts[g]) continue;
+                if (g === 'm' && S.phase === 'mo' && G().badStart(hand[0])) { plan('lai', redeal, 200); continue; }
                 const move = decide(table.id, S, g, hand, relative(v.ten[s])?.[2] ?? .9, self);
                 if (move) plan(s, () => { if (g !== table.me || table.auto || self) push(g, move); }, self || g === 'm' ? 300 : S.phase === 'lat' ? 450 : pause());
             }
@@ -202,6 +204,7 @@ const BaiBan = (() => {
                 return;
             }
             const S = table.S; if (!S) return;
+            if (S.phase === 'mo' && v.het) { if (isDriver()) start().catch(() => {}); return; }
             if (S.phase === 'het') { if (isDriver() && !v.het) van.child('het').set(true).catch(() => {}); return; }
             if (table.me >= 0 && !table.auto && S.turn === table.me && mine(table.me) && table.remaining() <= 0 && table.hands[table.me]?.length === S.counts[table.me]) {
                 const move = G().timeout(S, table.me, table.hands[table.me]);
@@ -217,6 +220,7 @@ const BaiBan = (() => {
         }
 
         // ---------- Mở ván ----------
+        async function redeal() { try { await van.child('het').set(true); await start(); } catch { /* Nhịp giây sau thử lại. */ } }
         function lineup() { // Ai sẽ ngồi ván kế: người đang có mặt, thiếu thì họ hàng do máy đánh.
             const rule = table.data.luat, game = B.games[rule.g], people = Object.keys(table.data.ghe || {}).map(Number).filter(i => ghe(i).on !== false).sort((a, b) => a - b).slice(0, game.max);
             const list = [...people]; if (rule.m) for (let i = 0; list.length < 4 && i < seatsMax; i++) if (!list.includes(i) && !ghe(i)) list.push(i);
@@ -237,7 +241,7 @@ const BaiBan = (() => {
             });
             people.forEach((i, k) => { lop[k] = ghe(i).u; });
             const champion = done && old.g === rule.g ? list.indexOf(Number(old.cho[table.S.rank[0]])) : -1;
-            const dau = champion >= 0 ? champion : rule.g === 'tienlen' && n === 4 ? -1 : B.below(n);
+            const dau = champion >= 0 ? champion : old && !done && table.S?.phase === 'mo' && old.n === n && old.dau >= 0 ? old.dau : rule.g === 'tienlen' && n === 4 ? -1 : B.below(n);
             if (rule.g === 'lacuoi') quyen.m = uid;
             const k = turnKey(G.create({ n, dau, chong: rule.c }));
             writing++;

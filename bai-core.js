@@ -227,7 +227,7 @@ const BaiCore = (() => {
     })();
 
     // ==================== LÁ CUỐI ====================
-    // 108 lá: bốn màu hoa, mỗi màu một số 0, hai bộ 1–9 và hai lá mỗi loại Ngủ nướng, Quay xe, Khách tới; thêm 4 Đổi gió, 4 Họ hàng.
+    // 108 lá: bốn màu hoa, mỗi màu một số 0, hai bộ 1–9 và hai lá mỗi loại Ngủ nướng, Quay xe, Khách tới; thêm 4 Đổi gió, 4 Họ hàng (không làm lá mở đầu).
     const LaCuoi = (() => {
         const cards = 108, deal = 7, colours = ['Đào', 'Mai', 'Trúc', 'Mây'];
         const titles = { ngu: 'Ngủ nướng', quay: 'Quay xe', hai: 'Khách tới', gio: 'Đổi gió', bon: 'Họ hàng' };
@@ -352,7 +352,8 @@ const BaiCore = (() => {
             if (s.phase !== 'choi' || s.owe[g] || s.turn !== g) return bot(s, g, hand);
             return left(s) === 0 || (s.drew && !s.pend) ? { k: 'bo' } : draw(s);
         }
-        return { id: 'lacuoi', cards, deal, max: 6, colours, titles, face, points, nameOf, check, fits, create, apply, kick, bot, ranked, timeout, draw, fine, left, bestColour, start: n => n * deal + 1 };
+        const badStart = id => face(id).v === 'bon'; // Họ hàng cộng 4 không được làm lá mở đầu, phải chia lại
+        return { id: 'lacuoi', badStart, cards, deal, max: 6, colours, titles, face, points, nameOf, check, fits, create, apply, kick, bot, ranked, timeout, draw, fine, left, bestColour, start: n => n * deal + 1 };
     })();
 
     const games = { tienlen: TienLen, lacuoi: LaCuoi };

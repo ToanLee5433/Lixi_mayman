@@ -35,7 +35,7 @@
 .bai-khach b {max-width:100%;margin-top:7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.86rem} .bai-khach .con {display:flex;align-items:center;justify-content:center;gap:4px;font-weight:600;color:#ffe3a8;white-space:nowrap} .bai-khach .diem {font-style:normal;font-size:.74rem}
 .xap {display:inline-block;width:calc(9px + var(--n)*2.500px);height:14px;border-radius:2px;background:repeating-linear-gradient(90deg,#ffe3a8 0 1px,#b3101a 1px 2.500px)}
 .bai-khach .bo .mat,.bai-khach .ngoai .mat,.bai-khach .vang .mat {filter:grayscale(.85) brightness(.75)}
-.bai-khach q {position:absolute;z-index:5;top:calc(100% - 10px);left:50%;width:max-content;max-width:150px;padding:6px 11px;border-radius:14px;background:#fff6e6;color:var(--ink);font-size:.82rem;font-weight:700;line-height:1.3;quotes:none;transform:translateX(-50%);box-shadow:0 5px 14px #1f010380;animation:gop-no .25s cubic-bezier(.2,1.5,.4,1) backwards;animation-name:bai-noi} .bai-khach li:first-child:not(:last-child) q {left:0;transform:none} .bai-khach li:last-child:not(:first-child) q {left:auto;right:0;transform:none}
+.bai-khach q {position:absolute;z-index:5;top:calc(100% + 1px);left:50%;width:max-content;max-width:150px;padding:6px 11px;border-radius:14px;background:#fff6e6;color:var(--ink);font-size:.82rem;font-weight:700;line-height:1.3;quotes:none;transform:translateX(-50%);box-shadow:0 5px 14px #1f010380;animation:gop-no .25s cubic-bezier(.2,1.5,.4,1) backwards;animation-name:bai-noi} .bai-khach li:first-child:not(:last-child) q {left:0;transform:none} .bai-khach li:last-child:not(:first-child) q {left:auto;right:0;transform:none}
 @keyframes bai-noi {from {opacity:0;scale:.6}}
 
 /* Chiếu cói viền đỏ, nơi cả nhà ngồi đánh bài */

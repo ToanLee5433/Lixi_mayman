@@ -191,7 +191,7 @@ const Bai = (() => {
             armed = armed && table.S.counts?.[me()] === 2; draw(); if (table.S.phase === 'het') result();
             else if (myTurn() && soonAt !== 'keng' + table.S.turn + table.S.counts) { soonAt = id === 'lacuoi' ? soonAt : 'keng' + table.S.turn + table.S.counts; note(784, .12, 'triangle', .1); buzz(20); }
         }
-        function begin() { paid = false; root.querySelector('.bai-ket')?.remove(); queue = []; ghosts = []; tray = []; notes = []; chosen = []; armed = false; hint = 0; shown = null; said = {}; asking = null; root.querySelector('.bai-chon')?.remove(); $('#b-tay').innerHTML = ''; draw(); swish(); }
+        function begin() { paid = false; seats().forEach(s => { if (s.face) for (const mood of ['ung', 'gat']) new Image().src = `art/3d/n-${s.face}-${mood}.webp`; }); root.querySelector('.bai-ket')?.remove(); queue = []; ghosts = []; tray = []; notes = []; chosen = []; armed = false; hint = 0; shown = null; said = {}; asking = null; root.querySelector('.bai-chon')?.remove(); $('#b-tay').innerHTML = ''; draw(); swish(); }
 
         // ---------- Người chơi bấm ----------
         const complain = text => { $('#b-bao').textContent = text; tell(text); const tay = $('#b-tay'); tay.classList.remove('lac'); void tay.offsetWidth; tay.classList.add('lac'); };
