@@ -4,6 +4,21 @@
    All events via addEventListener
    ============================================ */
 
+// A prize's kind comes from its name, the only thing the host types.
+const Prize = {
+    // Lowercase without accents: 'Chúc may mắn' -> 'chuc may man'
+    plain(name) { return String(name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/đ/g, 'd'); },
+    isExtraTurn(name) { return /^[^a-z0-9+]*(them|tang|\+)\s*(1|mot)?\s*luot/.test(this.plain(name)); },
+    // Money amount in the name, -1 for an extra turn, 0 for anything else
+    valueOf(name) {
+        if (this.isExtraTurn(name)) return -1;
+        const m = String(name).replace(/[,\.]/g, '').match(/(\d+)/);
+        return m ? parseInt(m[1]) : 0;
+    },
+    // 'Quà may mắn' is a real gift; only the 'chúc may mắn' / 'may mắn lần sau' wishes mean no win
+    isNoWin(name, value) { return !value && /chuc.*may man|may man lan sau/.test(this.plain(name)); }
+};
+
 const Storage = {
     ensureArray(val) { if (Array.isArray(val)) return val; if (val && typeof val === 'object') return Object.values(val); return []; },
     roomRef(code) { return db.ref('rooms/' + code); },
@@ -14,6 +29,8 @@ const Storage = {
             const d = s.val();
             if (!d) return null;
             d.players = d.players || []; d.history = d.history || [];
+            // Rooms created before the extra-turn fix stored that prize as 1đ
+            (d.prizes || []).forEach(p => { if (Prize.isExtraTurn(p.name)) p.value = -1; });
             return d;
         } catch (e) {
             console.error('getRoom error:', e.code, e.message);
@@ -823,7 +840,7 @@ const App = {
     restoreResult() {
         const r = this.currentRoom, last = r && this.currentPlayer && r.history.filter(h => h.playerName === this.currentPlayer).pop();
         if (!last) { State.clear(); this.showScreen('screen-home', true); return; }
-        const extra = !last.value && /^them \d+ luot/.test(PrizeLook.plain(last.prizeName));
+        const extra = !last.value && Prize.isExtraTurn(last.prizeName);
         this.showResult({ name: last.prizeName, value: extra ? -1 : (last.value || 0) }, r, { still: true });
     },
     persistState(s) { State.save({ screen: s, roomCode: this.currentRoom ? this.currentRoom.code : null, playerName: this.currentPlayer }); },
@@ -890,7 +907,7 @@ const App = {
         const name = document.getElementById('host-room-name').value.trim();
         if (!name) { this.showToast('Vui lòng nhập tên phòng', 'error'); Sound.play('error'); return; }
         const prizes = [];
-        document.querySelectorAll('#prize-list .prize-item').forEach(item => { const inp = item.querySelectorAll('.input-field'); const pn = inp[0].value.trim(), pw = parseInt(inp[1].value) || 10; if (pn) { const m = pn.replace(/[,\.]/g, '').match(/(\d+)/); prizes.push({ name: pn, weight: pw, value: m ? parseInt(m[1]) : 0 }); } });
+        document.querySelectorAll('#prize-list .prize-item').forEach(item => { const inp = item.querySelectorAll('.input-field'); const pn = inp[0].value.trim(), pw = parseInt(inp[1].value) || 10; if (pn) prizes.push({ name: pn, weight: pw, value: Prize.valueOf(pn) }); });
         if (prizes.length < 2) { this.showToast('Cần ít nhất 2 giải', 'error'); Sound.play('error'); return; }
         const mt = parseInt(document.getElementById('host-max-turns').value) || 1;
         const removePrizeOnWin = document.getElementById('host-remove-prize').checked;
@@ -1157,7 +1174,7 @@ const App = {
         const hist = await Storage.getUserHistory(this.currentUser.uid);
         const joined = Storage.ensureArray(hist.joined);
         let totalWins = 0, totalValue = 0, bestPrize = null, bestValue = 0;
-        joined.forEach(rj => { const w = rj.wins || []; totalWins += w.length; w.forEach(win => { const v = win.value || 0; totalValue += v; if (v > bestValue) { bestValue = v; bestPrize = win.prizeName; } }); });
+        joined.forEach(rj => { const w = (rj.wins || []).filter(x => !Prize.isNoWin(x.prizeName, x.value)); totalWins += w.length; w.forEach(win => { const v = win.value || 0; totalValue += v; if (v > bestValue) { bestValue = v; bestPrize = win.prizeName; } }); });
         document.getElementById('ps-rooms').textContent = joined.length;
         document.getElementById('ps-wins').textContent = totalWins;
         document.getElementById('ps-total').textContent = this.formatMoney(totalValue);
@@ -1202,7 +1219,7 @@ const App = {
         document.querySelectorAll('#settings-prize-list .prize-item').forEach(item => {
             const inp = item.querySelectorAll('.input-field');
             const pn = inp[0].value.trim(), pw = parseFloat(inp[1].value) || 10;
-            if (pn) { const m = pn.replace(/[,\.]/g, '').match(/(\d+)/); prizes.push({ name: pn, weight: pw, value: m ? parseInt(m[1]) : 0 }); }
+            if (pn) prizes.push({ name: pn, weight: pw, value: Prize.valueOf(pn) });
         });
         if (prizes.length < 2) { this.showToast('Cần ít nhất 2 giải', 'error'); Sound.play('error'); return; }
         const mt = parseInt(document.getElementById('settings-max-turns').value) || 1;

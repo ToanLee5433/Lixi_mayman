@@ -26,17 +26,16 @@ const Motion = {
     back: t => 1 + 2.4 * Math.pow(t - 1, 3) + 1.4 * Math.pow(t - 1, 2)
 };
 
-// Cách đọc một giải thưởng để hiển thị
+// Cách trình bày một giải thưởng (loại giải do Prize trong app.js quyết định)
 const PrizeLook = {
-    plain(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase(); },
     // Số tiền thật của giải, kể cả khi chủ phòng gõ "50k" (value khi đó chỉ là 50)
     money(p) {
-        const m = this.plain(p.name).replace(/[.,\s]/g, '').match(/^(\d+)(k|d|dong|vnd)?$/);
+        const m = Prize.plain(p.name).replace(/[.,\s]/g, '').match(/^(\d+)(k|d|dong|vnd)?$/);
         if (!m) return (p.value || 0) >= 1000 ? p.value : 0;
         const n = parseInt(m[1], 10) * (m[2] === 'k' ? 1000 : 1);
         return n >= 1000 ? n : 0;
     },
-    isPureMoney(p) { return /^\d+(k|d|dong|vnd)?$/.test(this.plain(p.name).replace(/[.,\s]/g, '')); },
+    isPureMoney(p) { return /^\d+(k|d|dong|vnd)?$/.test(Prize.plain(p.name).replace(/[.,\s]/g, '')); },
     label(p) {
         const n = this.money(p);
         return n && this.isPureMoney(p) ? n.toLocaleString('vi-VN') + 'đ' : p.name;
@@ -46,7 +45,7 @@ const PrizeLook = {
         const n = this.money(p);
         if (n >= 100000) return 'big';
         if (n) return 'money';
-        if (/chuc.*may man|may man lan sau/.test(this.plain(p.name))) return 'luck';
+        if (Prize.isNoWin(p.name, p.value)) return 'luck';
         return 'gift';
     },
     // Màu tấm thiệp gợi theo màu tờ tiền polymer cùng mệnh giá
