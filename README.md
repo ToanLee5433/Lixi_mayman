@@ -14,12 +14,14 @@ Chín sạp chơi ngay, không cần tài khoản: đọc theo nhịp, bầu cua
 - Nút có `data-hoi="baucua"` (hoặc `hub`, `nhip`, `loto`, `oanquan`, `dovui`, `nguqua`, `xinchu`, `lich`, `phaohoa`) mở thẳng một sạp. Liên kết `?hoi=loto` cũng vậy, tiện gửi vào nhóm nhà.
 - Tháng Chạp năm Bính Ngọ có 29 ngày, giao thừa là đêm thứ Sáu 5/2/2027. Đừng ghi “30 Tết” cho năm nay.
 
-## Ảnh Tết đoàn viên
+## Tiệm ảnh Tết
 
-- Chọn **Ghép ảnh Tết AI** hoặc chuyển lời chúc từ trợ lý sang ảnh. Có thể kết hợp 1–3 ảnh JPG, PNG hoặc WebP. Giới hạn 16 MB và 50 triệu điểm ảnh mỗi tệp. Dùng ảnh chính diện, sáng và rõ vai. Tóc, vật cầm tay, nét mặt nhỏ hoặc ảnh đông người có thể bị tách thiếu. Bỏ chọn **Tách nền AI** để dùng ảnh gốc.
-- Chọn ảnh cần căn, kéo hoặc dùng phím mũi tên và thanh cỡ ảnh. Chọn nền Đỏ son, Mai vàng hoặc Hoa đào. Thêm lời chúc và ký tên rồi lưu PNG 1080 × 1350. Đóng trình chỉnh sửa sẽ bỏ bản tạm.
-- [MediaPipe Image Segmenter](https://developers.google.com/edge/mediapipe/solutions/vision/image_segmenter) dùng mô hình [Selfie Segmenter float16 bản 1](https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/1/selfie_segmenter.tflite) cục bộ trong `art/models`. Phần AI chạy trong Web Worker khi chọn ảnh. Dữ liệu ảnh không gửi đến Firebase hay nhà cung cấp AI. Trình duyệt tải mã WebAssembly của MediaPipe 1.5.0 từ jsDelivr với kiểm tra tính toàn vẹn SHA-384, không gửi cookie hoặc liên kết trang. Lần đầu tốn khoảng 3,5 MB khi được nén Brotli, giải nén khoảng 13,8 MB. Tối đa ba ảnh dùng chung một mô hình trong phiên chỉnh, giải phóng sau 25 giây chờ trên máy yếu hoặc 60 giây trên máy khác. Đóng cửa sổ ghép ảnh cũng giải phóng mô hình. Khi bật chế độ tiết kiệm dữ liệu, cần chủ động bật tách nền. Nếu trình duyệt không hỗ trợ hoặc mạng chặn tải, người dùng có thể ghép ảnh gốc.
-- Công cụ đóng gói chép thư viện, LICENSE và NOTICE từ `@mediapipe/tasks-vision` sang `vendor/vision-1.5.0` trong thư mục Hosting. Khi nâng phiên bản phải cập nhật đường dẫn, giá trị integrity trong `cutout.worker.js`, CSP và phiên bản trong `tools/prepare-hosting.cjs`. Không đưa toàn bộ node_modules lên Hosting.
+- Chọn **Tiệm ảnh Tết** hoặc chuyển lời chúc từ trợ lý sang ảnh. Ảnh có 1–6 người, 7 khung cảnh và 17 trang phục (áo dài, áo ngũ thân, áo vest, cỡ trẻ em), kèm khăn đóng hoặc mấn. Chỗ chưa có ảnh mặt do Dê Lộc đóng thế.
+- Thêm một hoặc nhiều ảnh JPG, PNG, WebP, tối đa 16 MB và 50 triệu điểm ảnh mỗi tệp. Ảnh chụp chung được tách thành từng người, lần lượt từ trái sang phải. Ảnh nhìn thẳng, đủ sáng, thấy rõ tóc cho kết quả tốt nhất. Trang phục là nhân vật 3D vẽ sẵn, chỉ phần đầu lấy từ ảnh của khách.
+- Kéo người trên ảnh hoặc dùng phím mũi tên để xếp chỗ. Thẻ **Khuôn mặt** chỉnh cỡ, độ nghiêng và vị trí. Kết quả là PNG 1080 × 1350. Đóng cửa sổ sẽ xóa ảnh và mặt đã tách.
+- `cutout.worker.js` chạy [Face Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker) để tìm mặt và [Selfie Multiclass](https://developers.google.com/edge/mediapipe/solutions/vision/image_segmenter) để tách tóc, mặt và cổ, ngay trên máy. Ảnh không được gửi đi đâu. Lần đầu trình duyệt tải khoảng 22 MB: WebAssembly từ jsDelivr và hai mô hình từ kho công khai của Google, đều kiểm tra mã băm và không kèm cookie hay địa chỉ trang. Nếu không tải được, khách vẫn ghép được bằng khung bầu dục và tự chỉnh.
+- `art/portrait.js` xếp chỗ, dựng từng người và phối ánh sáng theo cảnh. Hình trong `art/anh` được dựng bằng Blender từ mã trong `tools/blender`, không dùng ảnh hay phông của bên thứ ba ngoài các phông có trong dự án.
+- Công cụ đóng gói chép thư viện, LICENSE và NOTICE từ `@mediapipe/tasks-vision` sang `vendor/vision-1.5.0`. Khi nâng phiên bản phải cập nhật đường dẫn và mã băm trong `cutout.worker.js`, `firebase.json` và công cụ đóng gói.
 
 ## Tổ chức một buổi lì xì
 
@@ -49,11 +51,11 @@ Dự án `lixi-may-man` dùng Spark, không liên kết Cloud Billing. Không c�
 | Tình huống giả định | Mức sử dụng |
 | --- | --- |
 | Mỗi người xin 5 gợi ý | 100 lượt xử lý văn bản trên thiết bị, 0 lượt gọi Gemini |
-| Mỗi người ghép 1–3 ảnh | Xử lý trên máy, không ghi ảnh lên Firebase. Mỗi máy cần tải thư viện và mô hình nếu chưa có trong bộ nhớ đệm |
+| Mỗi người ghép ảnh Tết | Xử lý trên máy, không ghi ảnh lên Firebase. Mỗi máy cần tải thư viện và mô hình nếu chưa có trong bộ nhớ đệm |
 | 1 phòng tự duyệt, 20 người vào, mỗi người chơi 5 lượt | 1 lần tạo phòng + 20 lượt đăng ký + 200 lượt ghi cho 100 lần chơi = 221 lượt ghi Firestore, khoảng 1,1% hạn mức ngày. Chưa tính trả thưởng, thao tác quản lý, cập nhật khác và các lượt đọc |
 | 20 máy mới tải toàn bộ tệp Hosting một lần | Khoảng 56 MB chưa nén khi bỏ nhạc, khoảng 290 MB nếu mỗi máy tải đủ cả ba bản nhạc. Không gồm tài nguyên ngoài Hosting, tải lại, truy cập khác hoặc chi phí giao thức |
 
-Đo thử bản `tet27.5` bằng Chromium với bộ nhớ đệm trống, không mở nhạc hay vào phòng, sảnh tải khoảng 0,265 MB từ Hosting. Gợi ý văn bản không tải thêm. Khi bật tách nền, cộng cả các tệp Web Worker thì tổng từ Hosting khoảng 0,58 MB/máy, tức khoảng 11,6 MB cho 20 máy. Thư viện WASM tải riêng từ jsDelivr. Dung lượng thực tế thay đổi theo trình duyệt, nén và bộ nhớ đệm.
+Đo thử bản `tet27.5` bằng Chromium với bộ nhớ đệm trống, không mở nhạc hay vào phòng, sảnh tải khoảng 0,265 MB từ Hosting. Gợi ý văn bản không tải thêm. Mở tiệm ảnh tải thêm khoảng 1 MB hình từ Hosting. Thư viện WASM tải từ jsDelivr, hai mô hình tải từ kho của Google. Dung lượng thực tế thay đổi theo trình duyệt, nén và bộ nhớ đệm.
 
 Đây là kịch bản để dự trù, không phải số đo lưu lượng người dùng thật. Theo dõi cả [lưu lượng Hosting theo tháng](https://firebase.google.com/docs/hosting/usage-quotas-pricing). Với 20 người chơi cùng lúc, các giao dịch trên cùng một phòng có thể phải thử lại. Cần tính thêm lượt đọc của người theo dõi, giao dịch và quy tắc bảo mật. Kiểm thử trên Emulator không đại diện cho độ trễ mạng hay hạn mức thật.
 
@@ -125,7 +127,7 @@ npx playwright install chromium --only-shell
 npm run test:browser
 ```
 
-Bài thử mở tuần tự 20 phiên Chromium độc lập, dùng một [ảnh mẫu công khai](https://storage.googleapis.com/mediapipe-assets/portrait.jpg) và tệp WASM đúng phiên bản từ thư mục cài đặt để tránh tải lặp. Kiểm tra cả trường hợp chặn lưu trữ, 100 gợi ý, sửa và hoàn tác, 22 lần tách nền, 20 ảnh PNG và không có POST từ luồng AI. Bài thử phòng dùng 20 tài khoản đồng thời trên Emulator khi chủ phòng ngoại tuyến và kiểm tra mã lượt khi thử lại.
+Bài thử mở tuần tự 20 phiên Chromium độc lập, dùng một [ảnh mẫu công khai](https://storage.googleapis.com/mediapipe-assets/business-person.png) và tệp WASM đúng phiên bản từ thư mục cài đặt để tránh tải lặp. Kiểm tra cả trường hợp chặn lưu trữ, 100 gợi ý, sửa và hoàn tác, 22 lần tách nền, 20 ảnh PNG và không có POST từ luồng AI. Bài thử phòng dùng 20 tài khoản đồng thời trên Emulator khi chủ phòng ngoại tuyến và kiểm tra mã lượt khi thử lại.
 
 Các dòng `permission_denied` là kết quả mong đợi của những ca bị từ chối. Kiểm tra mã thoát và thông báo cuối.
 

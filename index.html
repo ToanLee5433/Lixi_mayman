@@ -16,7 +16,7 @@
     <link rel="stylesheet" href="payout.css?v=cho1">
     <link rel="stylesheet" href="budget.css?v=cho1">
     <link rel="stylesheet" href="studio.css?v=cho1">
-    <link rel="stylesheet" href="photo.css?v=cho3">
+    <link rel="stylesheet" href="photo.css?v=anh1">
     <link rel="stylesheet" href="hoi.css?v=cho1">
     <link rel="stylesheet" href="deloc.css?v=cho2">
 </head>
@@ -74,47 +74,59 @@
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <dialog class="festival-dialog" id="photo-dialog" aria-labelledby="photo-title">
         <div class="dialog-heading">
-            <h2 id="photo-title">Ảnh Tết đoàn viên</h2>
+            <h2 id="photo-title">Tiệm ảnh Tết</h2>
             <button class="round-tool" id="photo-close" aria-label="Đóng và xóa ảnh khỏi trình chỉnh sửa">
                 <svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l12 12M4 16 16 4"/></svg>
             </button>
         </div>
         <div class="photo-layout">
             <div class="photo-stage">
-                <canvas id="photo-canvas" width="648" height="810" aria-label="Xem trước ảnh. Kéo để di chuyển hoặc dùng các phím mũi tên." tabindex="0"></canvas>
-                <button id="photo-pick">
-                    <svg aria-hidden="true" width="35" height="35" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="19" height="17" rx="3"/><circle cx="8" cy="10" r="2"/><path d="m3 19 5-4 3 2 5-6 5 5M19 2v5m-2.5-2.5h5"/></svg>
-                    <b>Chọn ảnh đầu tiên</b><span>Chân dung hoặc ảnh cả nhà</span>
-                </button>
+                <canvas id="photo-canvas" width="864" height="1080" aria-label="Xem trước ảnh Tết. Chạm vào một người để chọn, kéo hoặc dùng phím mũi tên để xếp chỗ." tabindex="0"></canvas>
+                <button type="button" id="photo-shuffle"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3c5 0 7 10 12 10h3M3 17h3c1.700 0 3-1.200 4.100-2.800M13.900 9.800C15 8.200 16.300 7 18 7h3M18.500 4.500 21 7l-2.500 2.500M18.500 14.500 21 17l-2.500 2.500"/></svg>Phối ngẫu nhiên</button>
             </div>
             <div class="photo-controls">
-                <div class="photo-top">
-                    <div id="photo-layers" role="group" aria-label="Chọn ảnh để chỉnh"></div>
-                    <button id="photo-add" class="btn btn-sm btn-outline">+ Thêm ảnh</button>
-                    <input type="file" accept="image/jpeg,image/png,image/webp" id="photo-input" hidden>
-                </div>
-                <p id="photo-status" role="status"></p>
-                <div id="photo-adjust" hidden>
-                    <div class="photo-row">
-                        <label><input type="checkbox" id="photo-cut"> Tách nền AI</label>
-                        <button id="photo-reset">Đặt lại</button><button id="photo-remove">Bỏ ảnh</button>
+                <div class="photo-cast">
+                    <div id="photo-layers" role="group" aria-label="Chọn người để đổi đồ hoặc đổi mặt"></div>
+                    <div class="photo-count" role="group" aria-label="Số người trong ảnh">
+                        <button type="button" id="photo-less" aria-label="Bớt một người">−</button><output id="photo-count">4</output><button type="button" id="photo-more" aria-label="Thêm một người">+</button>
                     </div>
-                    <label class="photo-row">Cỡ ảnh<input id="photo-size" type="range" min="45" max="230" value="100"><output for="photo-size" id="photo-scale">100%</output></label>
                 </div>
-                <div class="photo-row photo-themes" role="group" aria-label="Mẫu trang trí">
-                    <button data-frame="son" aria-pressed="true"><i></i>Đỏ son</button>
-                    <button data-frame="jade" aria-pressed="false"><i></i>Mai vàng</button>
-                    <button data-frame="peach" aria-pressed="false"><i></i>Hoa đào</button>
+                <button type="button" class="btn btn-gold btn-block" id="photo-add">Thêm ảnh khuôn mặt</button>
+                <input type="file" accept="image/jpeg,image/png,image/webp" id="photo-input" multiple hidden>
+                <p class="photo-line"><span id="photo-status" role="status"></span><button type="button" class="text-button" id="photo-cancel" hidden>Dừng</button></p>
+                <div class="photo-tabs" role="tablist" aria-label="Chỉnh ảnh Tết">
+                    <button type="button" role="tab" data-photo-tab="canh" aria-controls="photo-tab-canh">Khung cảnh</button>
+                    <button type="button" role="tab" data-photo-tab="do" aria-controls="photo-tab-do">Trang phục</button>
+                    <button type="button" role="tab" data-photo-tab="mat" aria-controls="photo-tab-mat">Khuôn mặt</button>
+                    <button type="button" role="tab" data-photo-tab="chu" aria-controls="photo-tab-chu">Lời chúc</button>
                 </div>
-                <label class="photo-greeting">Lời chúc
-                    <textarea class="input-field" id="photo-note" rows="2" maxlength="136" placeholder="Gửi lời chúc đến người thân"></textarea>
-                </label>
-                <label class="photo-sign">Ký tên<input class="input-field" id="photo-signature" maxlength="34" placeholder="Gia đình mình"></label>
+                <div class="photo-panel" id="photo-tab-canh" role="tabpanel" aria-label="Khung cảnh"><div class="photo-tiles photo-tiles-canh" id="photo-scenes"></div></div>
+                <div class="photo-panel" id="photo-tab-do" role="tabpanel" aria-label="Trang phục" hidden>
+                    <div class="photo-groups" role="group" aria-label="Nhóm trang phục">
+                        <button type="button" data-photo-group="nu">Nữ</button><button type="button" data-photo-group="nam">Nam</button><button type="button" data-photo-group="be">Trẻ em</button>
+                    </div>
+                    <div class="photo-tiles" id="photo-outfits"></div>
+                </div>
+                <div class="photo-panel" id="photo-tab-mat" role="tabpanel" aria-label="Khuôn mặt" hidden>
+                    <p id="photo-face-empty">Người này chưa có ảnh mặt nên Dê đang đóng thế. Ảnh nhìn thẳng, đủ sáng và thấy rõ tóc sẽ đẹp nhất.</p>
+                    <div id="photo-face-tools" hidden>
+                        <label class="photo-hat" id="photo-hat-row"><input type="checkbox" id="photo-hat"> <span id="photo-hat-name">Đội khăn đóng</span></label>
+                        <label>Cỡ mặt<input id="photo-size" type="range" min="70" max="135" value="100"></label>
+                        <label>Nghiêng<input id="photo-tilt" type="range" min="-20" max="20" value="0"></label>
+                        <label>Cao thấp<input id="photo-lift" type="range" min="-60" max="60" value="0"></label>
+                        <label>Trái phải<input id="photo-side" type="range" min="-60" max="60" value="0"></label>
+                        <div class="photo-row"><button type="button" class="text-button" id="photo-swap">Đổi ảnh</button><button type="button" class="text-button" id="photo-reset">Đặt lại</button><button type="button" class="text-button" id="photo-remove">Bỏ mặt này</button></div>
+                    </div>
+                </div>
+                <div class="photo-panel" id="photo-tab-chu" role="tabpanel" aria-label="Lời chúc" hidden>
+                    <label>Lời chúc trên ảnh<textarea class="input-field" id="photo-note" rows="3" maxlength="136" placeholder="Gửi lời chúc đến người thân"></textarea></label>
+                    <label>Ký tên<input class="input-field" id="photo-signature" maxlength="34" placeholder="Gia đình mình"></label>
+                </div>
                 <div class="photo-row photo-actions">
-                    <button class="btn btn-gold" id="photo-download">Tải ảnh PNG</button>
-                    <button class="btn btn-outline" id="photo-share">Chia sẻ</button>
+                    <button type="button" class="btn btn-red" id="photo-download">Tải ảnh</button>
+                    <button type="button" class="btn" id="photo-share">Chia sẻ</button>
                 </div>
-                <p class="photo-private">Ảnh chỉ xử lý trên máy và được xóa khỏi trình chỉnh sửa khi đóng. Hãy lưu ảnh trước khi rời đi.</p>
+                <p class="photo-private">Ảnh của bạn không rời khỏi máy: việc tìm mặt và ghép chạy ngay trong trình duyệt. Đóng cửa sổ là ảnh được xóa, nên nhớ tải về trước.</p>
             </div>
         </div>
     </dialog>
@@ -359,7 +371,7 @@
             <section class="khu" aria-labelledby="games-title">
                 <h2 id="games-title">Dạo chợ Tết</h2>
                 <div class="day-sap" id="cho-tet">
-                    <button class="sap sap-cham fun-photo" id="open-photo"><img class="sap-hinh" src="art/photo.svg" width="200" height="170" alt=""><strong>Tiệm ảnh Tết</strong><span>Ghép người ở xa vào chung một khung.</span></button>
+                    <button class="sap sap-cham fun-photo" id="open-photo"><img class="sap-hinh" src="art/photo.svg" width="200" height="170" alt=""><strong>Tiệm ảnh Tết</strong><span>Ghép mặt cả nhà vào áo dài, áo vest.</span></button>
                     <button class="sap sap-son fun-studio" data-studio="wish"><img class="sap-hinh" src="art/ink.svg" width="200" height="170" alt=""><strong>Trợ lý viết chữ</strong><span>Lời chúc, câu đối, lời mời có ngay.</span></button>
                     <button class="sap sap-dong fun-fortune" data-panel="fortune"><img class="sap-hinh" src="art/fortune.svg" width="200" height="170" alt=""><strong>Gieo quẻ</strong><span>Mỗi ngày một quẻ, xin nhiều dê dỗi.</span></button>
                     <button class="sap sap-dao" data-panel="card"><img class="sap-hinh" src="art/card.svg" width="200" height="170" alt=""><strong>Quầy thiệp</strong><span>Viết cho người thương, tải về gửi luôn.</span></button>
@@ -940,8 +952,8 @@
     <script async src="art/tet-collection.js?v=tet27.6"></script>
     <script defer src="studio.js?v=tet27.6"></script>
     <script defer src="budget.js?v=tet27.5"></script>
-    <script defer src="art/portrait.js?v=cho3"></script>
-    <script defer src="photo.js?v=cho3"></script>
+    <script defer src="art/portrait.js?v=anh1"></script>
+    <script defer src="photo.js?v=anh1"></script>
     <script defer src="firebase-client.js?v=tet27.5"></script>
     <script defer src="payout.js?v=tet27.9"></script>
     <script defer src="reveal.js?v=cho1"></script>

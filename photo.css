@@ -1,69 +1,63 @@
-/* Trình ghép ảnh Tết. */
-#photo-dialog {width:min(888px,calc(100% - 26px));max-height:94vh;max-height:94dvh}
+/* Tiệm ảnh Tết */
+#photo-dialog {width:min(1080px,calc(100% - 26px));max-height:96vh;max-height:96dvh}
 #photo-dialog .dialog-heading {margin-bottom:14px}
-.photo-layout {display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:25px}
-.photo-stage {position:relative;isolation:isolate;overflow:hidden;border-radius:17px;background:var(--soft);width:100%;margin:auto;box-shadow:0 10px 25px -16px #4d170e87}
-#photo-canvas {display:block;width:100%;height:auto}
-#photo-canvas:focus-visible {outline:3px solid var(--accent);outline-offset:-5px}
-#photo-canvas.movable {touch-action:none;cursor:grab}
-#photo-canvas.movable:active {cursor:grabbing}
-#photo-pick {display:flex;align-items:center;justify-content:center;gap:5px;flex-direction:column;position:absolute;inset:29% 17% 33%;border:2px dashed #b5341b9c;border-radius:18px;background:#fffcf0ed;color:#941b18;line-height:1.45}
-#photo-pick:hover {background:#fffaf0}
-#photo-pick span {font-size:.8rem;color:#813e2f}
-.photo-controls {display:grid;gap:11px;min-width:0}
-.photo-row,.photo-top,#photo-layers,.photo-row label,.photo-themes button {display:flex;align-items:center;gap:8px}
-.photo-top {justify-content:space-between}
-.photo-top:has(#photo-layers:empty) {display:none}
-.photo-row {justify-content:space-between}
-#photo-status,.photo-private {font-size:.83rem;line-height:1.55;color:var(--text-muted);text-wrap:pretty}
-#photo-status {color:#136552;font-weight:500}
-#photo-cancel {justify-self:start;min-height:42px}
-#photo-layers button:disabled {cursor:default;opacity:.7}
-#photo-adjust {display:grid;gap:7px}
-#photo-adjust button {font-weight:600;font-size:.83rem;color:var(--accent);min-height:36px}
-#photo-adjust label {display:flex;align-items:center;gap:8px;margin:0;font-size:.86rem;white-space:nowrap;min-height:40px}
-#photo-cut {width:17px;height:17px}
-#photo-size {flex:1;min-width:50px;width:30%;height:32px}
-#photo-scale {font-variant-numeric:tabular-nums;min-width:45px;text-align:right}
-#photo-layers {gap:4px}
-.photo-themes button,#photo-layers button {justify-content:center;flex:1;font-size:.83rem;font-weight:600;border-radius:12px;background:var(--surface);border:1px solid var(--line);min-height:41px;white-space:nowrap}
-#photo-layers button {padding:6px 10px;min-height:39px}
-.photo-themes button[aria-pressed=true],#photo-layers button[aria-pressed=true] {background:var(--soft);color:var(--accent);border-color:var(--accent)}
-.photo-themes i {width:14px;height:14px;display:inline-block;border-radius:50%;background:#d22c25}
-.photo-themes [data-frame=jade] i {background:#117767}
-.photo-themes [data-frame=peach] i {background:#fb93a6}
-#photo-dialog .input-field {padding:10px 12px;margin-top:4px}
-#photo-dialog textarea {line-height:1.45}
-.photo-actions button {flex:1}
-#photo-dialog .photo-private {font-size:.76rem;text-align:center;text-wrap:balance}
+.photo-layout {display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);align-items:start;gap:26px}
+.photo-stage {position:sticky;top:0;isolation:isolate;overflow:hidden;border-radius:14px;border:var(--vien);background:#4d070d;width:min(100%,calc((96dvh - 130px)*.8));margin:0 auto}
+#photo-canvas {display:block;width:100%;height:auto;aspect-ratio:4/5}
+#photo-canvas:focus-visible {outline:3px solid #ffd76a;outline-offset:-5px}
+#photo-shuffle {position:absolute;right:4.5%;top:3.6%;display:flex;align-items:center;gap:7px;min-height:44px;padding:6px 15px 6px 12px;border-radius:99px;background:#5d050de6;border:1px solid #ffd98a;color:#ffe9bd;font-weight:700;font-size:.88rem}
+#photo-shuffle:hover {background:#8a0812}
+.photo-controls {display:grid;gap:13px;min-width:0}
+.photo-cast {display:flex;align-items:center;justify-content:space-between;gap:10px}
+#photo-layers {display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+#photo-layers button {width:50px;height:50px;padding:0;border-radius:50%;overflow:hidden;background:var(--soft);border:2px solid var(--hair)}
+#photo-layers button[aria-pressed=true] {border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+#photo-layers canvas {display:block;width:100%;height:100%}
+.photo-count {display:flex;align-items:center;flex:none;border:var(--vien);border-radius:12px;background:var(--surface)}
+.photo-count button {width:44px;height:44px;font-size:1.35rem;font-weight:700;line-height:1}
+.photo-count button:disabled {opacity:.35}
+.photo-count output {min-width:20px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.photo-line {display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;font-size:.92rem;line-height:1.45}
+#photo-status {text-wrap:pretty}
+#photo-status.dang-cho::before {content:"";display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;border-radius:50%;border:2.5px solid var(--hair);border-top-color:var(--accent);animation:photo-quay .8s linear infinite}
+@keyframes photo-quay {to {transform:rotate(1turn)}}
+.photo-tabs {display:grid;grid-template-columns:repeat(4,auto);border-bottom:2px solid var(--hair)}
+.photo-tabs button {min-height:46px;padding:6px 4px;font-weight:700;font-size:.93rem;color:var(--text-muted);white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-2px}
+.photo-tabs button[aria-selected=true] {color:var(--accent);border-color:var(--accent)}
+.photo-panel {min-height:252px}
+.photo-tiles {display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.photo-tiles button {display:grid;gap:5px;padding:0;font-size:.8rem;font-weight:600;line-height:1.3;color:var(--ink);align-content:start}
+.photo-tiles img {width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 0;border-radius:11px;background:linear-gradient(#8a0812,#4d070d);border:2px solid transparent}
+.photo-tiles-canh img {aspect-ratio:4/5;object-position:50% 50%}
+.photo-tiles button[aria-pressed=true] img {border-color:#ffbe3a;outline:3px solid var(--accent)}
+.photo-tiles button[aria-pressed=true] span {color:var(--accent);font-weight:700}
+.photo-groups {display:flex;gap:7px;margin-bottom:12px}
+.photo-groups button {min-height:44px;padding:4px 17px;border-radius:99px;font-weight:700;font-size:.9rem;border:1.5px solid var(--hair)}
+.photo-groups button[aria-pressed=true] {background:var(--accent);border-color:var(--accent);color:#fff}
+#photo-dialog .photo-panel label {display:block;margin:0;font-size:.92rem;font-weight:700}
+#photo-face-tools {display:grid;gap:4px}
+#photo-dialog #photo-face-tools label {display:grid;grid-template-columns:88px 1fr;align-items:center;min-height:44px}
+#photo-dialog #photo-face-tools .photo-hat {display:flex;gap:10px}
+#photo-face-tools input[type=range] {width:100%;height:32px}
+.photo-row {display:flex;align-items:center;justify-content:space-between;gap:10px}
+#photo-tab-chu:not([hidden]) {display:grid;gap:14px;align-content:start}
+#photo-dialog .photo-panel .input-field {margin-top:6px;font-weight:400}
+.photo-actions .btn {flex:1}
+.photo-private {font-size:.84rem;line-height:1.5;color:var(--text-muted);text-wrap:pretty}
 #studio-dialog #studio-photo {font-size:.86rem;color:var(--accent);margin:7px auto 0;min-height:35px;display:block}
-@media(max-width:755px) {
-    #photo-dialog {width:min(480px,calc(100% - 20px));padding:16px}
-    .photo-layout {grid-template-columns:minmax(0,1fr);gap:15px}
-    .photo-stage {width:min(100%,300px,max(220px,35svh))}
-    #photo-dialog .dialog-heading h2 {font-size:1.27rem}
-    #photo-dialog .dialog-heading {margin-bottom:10px}
-    #photo-pick {font-size:.9rem;inset:30% 12% 32%}
-    #photo-pick span {font-size:.72rem}
-    .photo-controls {gap:9px}
-    .photo-themes button,#photo-layers button,#photo-add,#photo-adjust button,#photo-adjust label {font-size:.78rem;gap:5px}
+@media(max-width:800px) {
+    #photo-dialog {width:min(520px,calc(100% - 14px));padding:14px}
+    .photo-layout {grid-template-columns:minmax(0,1fr);gap:13px}
+    .photo-stage {width:min(100%,calc(50dvh*.8));z-index:2;box-shadow:0 0 0 14px var(--surface)}
+    #photo-shuffle {width:44px;padding:0;justify-content:center;font-size:0;gap:0}
+    .photo-panel {min-height:190px}
+    .photo-tabs button {font-size:.85rem}
+    .photo-tiles {grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}
+    #photo-layers button {width:46px;height:46px}
     #photo-dialog #photo-note,#photo-dialog #photo-signature {font-size:1rem}
-    #photo-adjust button,#photo-layers button,#photo-add,.photo-themes button {min-height:44px}
-    #photo-dialog .photo-actions .btn {padding-inline:8px;font-size:.9rem}
-    #photo-layers button {padding:3px 7px}
 }
 @media(max-width:370px) {
-    .photo-themes,.photo-row {gap:4px}
-    .photo-themes button,#photo-add,#photo-adjust button {font-size:.72rem}
-    #photo-add {padding-inline:6px}
-    .photo-themes i {width:10px;height:10px}
+    .photo-tabs button {font-size:.76rem;padding-inline:2px}
+    #photo-layers button {width:44px;height:44px}
+    .photo-cast {align-items:flex-start}
 }
-
-/* --- Cùng nét mực với cả khu chợ --- */
-.photo-stage {border:var(--vien);border-radius:14px;box-shadow:none}
-#photo-pick {border:2.5px dashed var(--ink);background:var(--surface);color:var(--ink)}
-#photo-pick span {color:var(--text-muted)}
-.photo-themes button,#photo-layers button {border:var(--vien);font-weight:700}
-.photo-themes button[aria-pressed=true],#photo-layers button[aria-pressed=true] {background:var(--mai);color:var(--ink);border-color:var(--ink)}
-.photo-themes i {border:2px solid var(--ink);background:#e8331f} .photo-themes [data-frame=jade] i {background:#ffc629} .photo-themes [data-frame=peach] i {background:#ff86a8}
-#photo-dialog .photo-private {font-size:.84rem}

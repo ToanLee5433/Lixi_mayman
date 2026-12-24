@@ -1,69 +1,231 @@
-// Portrait layers share a 1080 × 1350 design space. The caller owns the photo and lettering.
+// Phông cảnh, trang phục và cách dựng ảnh Tết. Mọi hình đều là nhân vật và bối cảnh 3D vẽ sẵn;
+// chỉ phần đầu lấy từ ảnh của khách. Một "đơn vị" bằng khoảng 10 cm trên người lớn, gốc ở chân cổ áo.
 const PortraitArt = (() => {
-    const ink = '#2a1410', tau = Math.PI * 2;
-    const palettes = {
-        son: { sky: '#e8331f', ray: '#d4201c', sun: '#ffc629', sunRay: '#ffb800', ground: '#9c1016', bat: '#ffc629', bloom: '#ffc629', heart: '#d4201c' },
-        jade: { sky: '#ffc629', ray: '#ffb800', sun: '#fffaf0', sunRay: '#ffedbd', ground: '#12704a', bat: '#d4201c', bloom: '#ffdf5c', heart: '#d4201c' },
-        peach: { sky: '#ffb0c6', ray: '#ff9db8', sun: '#fffaf0', sunRay: '#ffe1ea', ground: '#ffd3df', bat: '#ff6f98', bloom: '#ff86a8', heart: '#ffc629' }
-    };
-    const goat = new Image();
-    goat.src = 'art/de-dau.svg';
-    const paletteOf = theme => palettes[theme] || palettes.son;
-    function shape(c, path, fill, width = 8) {
-        const p = typeof path === 'string' ? new Path2D(path) : path;
-        if (fill) { c.fillStyle = fill; c.fill(p); }
-        if (width) { c.lineWidth = width; c.strokeStyle = ink; c.stroke(p); }
-    }
-    function circle(c, x, y, r, fill, width) {
-        const p = new Path2D(); p.arc(x, y, r, 0, tau); shape(c, p, fill, width);
-    }
-    function rays(c, x, y, r, count, color) {
-        c.fillStyle = color;
-        for (let i = 0; i < count; i++) {
-            c.beginPath(); c.moveTo(x, y); c.arc(x, y, r, i * tau / count, (i + .5) * tau / count); c.fill();
+    const WIDTH = 1080, HEIGHT = 1350, folder = 'art/anh/';
+    const version = new URL(document.currentScript.src).search;
+    // tone: màu ánh sáng phủ lên người để hợp với cảnh.
+    const scenes = [
+        { id: 'phong', name: 'Phòng khách', tone: [255, 214, 170, .22], shade: .28 },
+        { id: 'studio', name: 'Vòng nguyệt', tone: [255, 220, 190, .16], shade: .2 },
+        { id: 'pho', name: 'Phố lồng đèn', tone: [255, 190, 130, .34], shade: .34 },
+        { id: 'vuon', name: 'Vườn đào', tone: [255, 236, 232, .12], shade: .12 },
+        { id: 'san', name: 'Sân nhà nội', tone: [255, 236, 208, .16], shade: .14 },
+        { id: 'cho', name: 'Chợ hoa', tone: [255, 236, 208, .16], shade: .14 },
+        { id: 'phaohoa', name: 'Đêm pháo hoa', tone: [255, 204, 172, .26], shade: .26 }
+    ];
+    const outfits = [
+        { id: 'nu-do', name: 'Áo dài đỏ', group: 'nu', hat: 'man-do' },
+        { id: 'nu-hong', name: 'Áo dài hồng đào', group: 'nu', hat: 'man-hong' },
+        { id: 'nu-nga', name: 'Áo dài ngà', group: 'nu', hat: 'man-do' },
+        { id: 'nu-ngoc', name: 'Áo dài ngọc', group: 'nu', hat: 'man-ngoc' },
+        { id: 'nu-vang', name: 'Áo dài hoàng yến', group: 'nu', hat: 'man-vang' },
+        { id: 'ba-tim', name: 'Áo dài gấm tím', group: 'nu', hat: 'man-tim' },
+        { id: 'vest-nu', name: 'Vest đỏ', group: 'nu' },
+        { id: 'vest-xanh', name: 'Vest xanh than', group: 'nam' },
+        { id: 'vest-den', name: 'Vest đen nơ đỏ', group: 'nam' },
+        { id: 'vest-be', name: 'Vest nâu sữa', group: 'nam' },
+        { id: 'nam-lam', name: 'Ngũ thân lam', group: 'nam', hat: 'dong-lam' },
+        { id: 'nam-do', name: 'Ngũ thân đỏ', group: 'nam', hat: 'dong-do' },
+        { id: 'ong-gam', name: 'Ngũ thân gấm nâu', group: 'nam', hat: 'dong-nau' },
+        { id: 'gai-do', name: 'Áo dài đỏ bé', group: 'be', hat: 'man-do' },
+        { id: 'gai-hong', name: 'Áo dài hồng bé', group: 'be', hat: 'man-hong' },
+        { id: 'trai-xanh', name: 'Ngũ thân bé', group: 'be', hat: 'dong-xanh' },
+        { id: 'trai-vest', name: 'Vest bé', group: 'be' }
+    ];
+    const hands = new Set(['nu-do', 'nu-hong', 'nu-nga', 'nu-ngoc', 'nu-vang', 'ba-tim', 'gai-do', 'gai-hong']);
+    const HAND_SKIN = [214, 164, 134];
+    const outfit = id => outfits.find(item => item.id === id) || outfits[0];
+    const scene = id => scenes.find(item => item.id === id) || scenes[0];
+
+    // --- Tải hình, mỗi hình một lần ---
+    const cache = new Map();
+    function image(path) {
+        if (!cache.has(path)) {
+            const img = new Image();
+            img.src = folder + path + '.webp' + version;
+            const job = img.decode().then(() => img);
+            job.catch(() => cache.delete(path));
+            cache.set(path, job);
         }
+        return cache.get(path);
     }
-    function flower(c, x, y, r, tilt, p) {
-        c.save(); c.translate(x, y); c.rotate(tilt); c.scale(r / 50, r / 50);
-        for (let i = 0; i < 5; i++) {
-            const petal = new Path2D(); petal.ellipse(0, -27, 21, 26, 0, 0, tau);
-            shape(c, petal, p.bloom, 350 / r); c.rotate(tau / 5);
+    const thumb = path => folder + 'nho/' + path + '.webp' + version;
+    async function kit(person) {
+        const item = outfit(person.outfit);
+        const [front, back, hand, hat, goat] = await Promise.all([
+            image(item.id), image(item.id + '-sau'), hands.has(item.id) ? image(item.id + '-tay') : null,
+            person.hat && item.hat ? image(item.hat) : null, person.head ? null : image('de')
+        ]);
+        return { front, back, hand, hat, goat };
+    }
+
+    // --- Xếp chỗ: người lớn hàng sau, trẻ em và người lớn thứ tư trở đi đứng hàng trước ---
+    function arrange(people) {
+        const kids = people.filter(p => outfit(p.outfit).group === 'be');
+        const adults = people.filter(p => !kids.includes(p));
+        const lead = adults.length > 3 ? Math.ceil(people.length / 2) : adults.length;
+        const back = adults.length ? adults.slice(0, lead) : [];
+        const front = adults.length ? [...adults.slice(lead)] : [];
+        kids.forEach((kid, i) => i % 2 ? front.push(kid) : front.unshift(kid));
+        const rows = back.length ? [back, front] : [front, []];
+        const widest = Math.max(rows[0].length, rows[1].length);
+        const scale = [0, 124, 118, 100, 90, 78, 70][widest] || 72;
+        rows.forEach((row, r) => row.forEach((person, i) => {
+            const kid = kids.includes(person), gap = scale * (r && row.length > 1 && back.length > 1 && row.length < back.length ? 3.3 : r && back.length === 2 ? 2.9 : kid ? 3.5 : 3.55);
+            // Một bé đứng cùng một hoặc ba người lớn thì lệch sang bên để không che mặt áo.
+            const nudge = r && row.length === 1 && back.length % 2 ? scale * (back.length === 1 ? 2.15 : 1.75) : 0;
+            person.x = WIDTH / 2 + (i - (row.length - 1) / 2) * gap + nudge - (r === 0 && back.length === 1 && front.length === 1 ? scale * .95 : 0);
+            person.y = (back.length ? 0 : 60) + (back.length === 1 && !front.length ? 590 : front.length ? 520 : 560) + r * scale * (kid ? 3.3 : 2.95);
+            person.scale = scale * (r && !kid ? 1.04 : 1);
+            person.row = r;
+        }));
+    }
+
+    // --- Dựng một người lên mặt vẽ riêng ---
+    const SPRITE = { left: 3.6, top: 4.4, width: 7.2, height: 15 };
+    const board = (width, height) => Object.assign(document.createElement('canvas'), { width: Math.ceil(width), height: Math.ceil(height) });
+    function tinted(img, skin) {
+        const layer = board(img.naturalWidth, img.naturalHeight), c = layer.getContext('2d', { willReadFrequently: true });
+        c.drawImage(img, 0, 0);
+        const box = [layer.width * .25, layer.height * .3, layer.width * .5, layer.height * .35].map(Math.round);
+        const pixels = c.getImageData(...box), d = pixels.data, k = skin.map((v, i) => Math.max(.72, Math.min(1.3, v / HAND_SKIN[i])));
+        for (let i = 0; i < d.length; i += 4) { d[i] *= k[0]; d[i + 1] *= k[1]; d[i + 2] *= k[2]; }
+        c.putImageData(pixels, box[0], box[1]);
+        return layer;
+    }
+    function neck(c, head, kid) {
+        const [r, g, b] = head.neck, w = kid ? .44 : .47;
+        const shade = c.createLinearGradient(0, -1, 0, .5);
+        shade.addColorStop(0, `rgb(${r * .74},${g * .66},${b * .62})`);
+        shade.addColorStop(.55, `rgb(${r * .95},${g * .93},${b * .91})`);
+        shade.addColorStop(1, `rgb(${r * .86},${g * .81},${b * .78})`);
+        c.fillStyle = shade;
+        c.beginPath(); c.moveTo(-w * .94, -1.15); c.quadraticCurveTo(-w * .9, -.4, -w * 1.12, .5);
+        c.lineTo(w * 1.12, .5); c.quadraticCurveTo(w * .9, -.4, w * .94, -1.15); c.fill();
+        const side = c.createLinearGradient(-w, 0, w, 0);
+        side.addColorStop(0, 'rgba(60,20,10,.4)'); side.addColorStop(.3, 'rgba(60,20,10,0)'); side.addColorStop(.75, 'rgba(60,20,10,0)'); side.addColorStop(1, 'rgba(60,20,10,.45)');
+        c.fillStyle = side; c.fill();
+    }
+    function build(person, art, light, unit) {
+        const layer = board(SPRITE.width * unit, SPRITE.height * unit), c = layer.getContext('2d');
+        c.imageSmoothingQuality = 'high';
+        c.scale(unit, unit); c.translate(SPRITE.left, SPRITE.top);
+        const item = outfit(person.outfit), kid = item.group === 'be';
+        const garment = img => c.drawImage(img, -3.6, -1, 7.2, 7.2 * img.height / img.width);
+        garment(art.back);
+        // Đầu: cằm nằm ngay trên cổ áo, trẻ em nhỏ hơn một chút.
+        // Ảnh ghép tay đã chỉnh cỡ và vị trí bên trong khung nên không áp thêm lần nữa.
+        const own = person.head?.source ? 0 : 1, fx = person.fx * own, fy = person.fy * own;
+        const size = (kid ? .78 : item.group === 'nu' ? .87 : .94) * (own ? person.size / 100 : 1), chin = kid ? -.5 : -.66;
+        if (person.head) {
+            neck(c, person.head, kid);
+            c.save(); c.translate(fx, chin + fy); c.rotate(person.tilt * Math.PI / 180); c.scale(size, size);
+            const { sprite, unit: u, chinX, chinY } = person.head;
+            c.drawImage(sprite, -chinX / u, -chinY / u, sprite.width / u, sprite.height / u);
+            if (art.hat) hatOn(c, art.hat, person.head);
+            c.restore();
+        } else {
+            const s = size * 1.02;
+            c.drawImage(art.goat, fx - 2.2 * s, chin + fy - 2.95 * s, 4.4 * s, 4.4 * s * art.goat.height / art.goat.width);
         }
-        circle(c, 0, 0, 13, p.heart, 300 / r);
+        // Bóng cằm chỉ đổ lên áo ở phía trước, không in lên cổ.
+        const coat = board(layer.width, layer.height), k = coat.getContext('2d');
+        k.imageSmoothingQuality = 'high'; k.setTransform(c.getTransform());
+        k.drawImage(art.front, -3.6, -1, 7.2, 7.2 * art.front.height / art.front.width);
+        k.globalCompositeOperation = 'source-atop';
+        const drop = k.createRadialGradient(0, -.5, .1, 0, -.5, 1.35);
+        drop.addColorStop(0, 'rgba(40,4,0,.26)'); drop.addColorStop(1, 'rgba(40,4,0,0)');
+        k.fillStyle = drop; k.fillRect(-1.4, -1, 2.8, 2.4);
+        c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(coat, 0, 0); c.restore(); coat.width = 0;
+        if (art.hand) garment(person.head ? tinted(art.hand, person.head.skin) : art.hand);
+        // Ánh sáng của cảnh
+        c.globalCompositeOperation = 'multiply';
+        const paint = board(layer.width, layer.height), p = paint.getContext('2d');
+        p.drawImage(layer, 0, 0); p.globalCompositeOperation = 'source-in';
+        const [r, g, b, a] = light.tone;
+        p.fillStyle = `rgb(${255 - (255 - r) * a * 2.4},${255 - (255 - g) * a * 2.4},${255 - (255 - b) * a * 2.4})`; p.fillRect(0, 0, paint.width, paint.height);
+        const foot = p.createLinearGradient(0, SPRITE.top * unit, 0, (SPRITE.top + 7) * unit);
+        foot.addColorStop(0, 'rgba(70,10,20,0)'); foot.addColorStop(1, `rgba(50,6,14,${light.shade})`);
+        p.globalCompositeOperation = 'source-atop'; p.fillStyle = foot; p.fillRect(0, 0, paint.width, paint.height);
+        c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(paint, 0, 0);
+        paint.width = 0;
+        return layer;
+    }
+    // Khăn đóng hoặc mấn: gốc ảnh nằm ở chân tóc, hai đơn vị ảnh bằng bề ngang đầu.
+    function hatOn(c, img, head) {
+        const dome = !img.src.includes('dong'), k = head.span / 2 * (dome ? .97 : 1.04), w = 4.4 * k;
+        c.drawImage(img, -w / 2 + head.midX, -head.brow - (dome ? 2.36 : 2.3) * k, w, w * img.height / img.width);
+    }
+
+    function cover(c, img) { c.drawImage(img, 0, 0, WIDTH, HEIGHT); }
+    function plaque(c, note, signature) {
+        const x = 118, y = 1150, w = 844, h = 164;
+        c.save();
+        c.shadowColor = 'rgba(30,0,4,.55)'; c.shadowBlur = 34; c.shadowOffsetY = 10;
+        const lacquer = c.createLinearGradient(0, y, 0, y + h);
+        lacquer.addColorStop(0, '#9c0a16'); lacquer.addColorStop(1, '#5d050d');
+        const plate = (d, r) => { c.beginPath(); c.roundRect ? c.roundRect(x + d, y + d, w - 2 * d, h - 2 * d, r) : c.rect(x + d, y + d, w - 2 * d, h - 2 * d); };
+        plate(0, 26); c.fillStyle = lacquer; c.fill();
+        c.shadowColor = 'transparent';
+        const gold = c.createLinearGradient(x, y, x + w, y + h);
+        for (const [at, color] of [[0, '#ffe2a0'], [.3, '#d9902a'], [.55, '#ffe9b8'], [.8, '#c97c1c'], [1, '#ffd980']]) gold.addColorStop(at, color);
+        c.strokeStyle = gold; c.lineWidth = 6; c.stroke(); plate(13, 16); c.lineWidth = 2; c.stroke();
+        c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#ffe2a0';
+        const fits = size => {
+            c.font = `700 ${size}px "Charm","Be Vietnam Pro",sans-serif`;
+            const lines = [];
+            for (const part of note.split(/\n+/)) {
+                let line = '';
+                for (const word of part.split(/\s+/)) {
+                    const next = (line + ' ' + word).trim();
+                    if (line && c.measureText(next).width > w - 90) { lines.push(line); line = word; } else line = next;
+                }
+                if (line) lines.push(line);
+            }
+            return lines;
+        };
+        const room = signature ? 94 : 128;
+        let size = 54, lines = fits(size);
+        while (size > 22 && lines.length * size * 1.12 > room) lines = fits(size -= 2);
+        const middle = y + (signature ? 64 : h / 2);
+        lines.forEach((line, i) => c.fillText(line, WIDTH / 2, middle + (i - (lines.length - 1) / 2) * size * 1.12, w - 70));
+        if (signature) {
+            c.font = '600 25px "Be Vietnam Pro",sans-serif'; c.fillStyle = '#fff6e6';
+            c.fillText(signature, WIDTH / 2, y + h - 34, w - 90);
+        }
         c.restore();
     }
-    function start(c) { c.save(); c.lineJoin = c.lineCap = 'round'; }
-    return {
-        back(c, theme) {
-            const p = paletteOf(theme);
-            start(c);
-            c.fillStyle = p.sky; c.fillRect(0, 0, 1080, 1350);
-            rays(c, 540, 700, 1100, 22, p.ray);
-            circle(c, 540, 700, 440, p.sun, 10);
-            rays(c, 540, 700, 434, 22, p.sunRay);
-            c.restore();
-        },
-        front(c, theme) {
-            const p = paletteOf(theme);
-            start(c);
-            // Nền chữ phía dưới
-            shape(c, 'M-20 1114Q70 1072 160 1108T340 1108T540 1108T740 1108T920 1108T1100 1108V1380H-20Z', p.ground, 10);
-            // Mái bạt
-            for (let i = 0; i < 12; i++) shape(c, 'M' + i * 90 + '-10h90v52a45 34 0 0 1-90 0z', i % 2 ? '#fffaf0' : p.bat, 7);
-            // Cành hoa hai góc
-            for (const right of [false, true]) {
-                c.save();
-                if (right) { c.translate(1080, 0); c.scale(-1, 1); }
-                const twig = 'M-20 1190C40 1120 60 1050 74 930M44 1080C100 1060 150 1050 214 1066';
-                shape(c, twig, null, 26);
-                c.lineWidth = 11; c.strokeStyle = '#7a4326'; c.stroke(new Path2D(twig));
-                shape(c, 'M72 1010Q110 960 158 962 146 1014 72 1010Z', '#8fd0b8', 7);
-                for (const [x, y, r, a] of [[74, 922, 42, .2], [36, 1030, 50, -.3], [128, 1066, 56, .4], [226, 1072, 38, 0], [40, 1140, 58, .5]]) flower(c, x, y, r, a, p);
-                c.restore();
+    // ready: { back, front } là hai lớp cảnh; people đã có .art và chỗ đứng.
+    function paint(target, layers, people, look, text, active) {
+        const c = target.getContext('2d'), ratio = target.width / WIDTH;
+        c.setTransform(ratio, 0, 0, ratio, 0, 0); c.imageSmoothingQuality = 'high';
+        c.clearRect(0, 0, WIDTH, HEIGHT);
+        cover(c, layers.back);
+        for (const person of [...people].sort((a, b) => a.row - b.row || a.y + a.dy - b.y - b.dy)) {
+            if (!person.art) continue;
+            const unit = person.scale * ratio, key = [person.outfit, person.head?.id, person.hat, person.size, person.tilt, person.fx, person.fy, look.id, unit].join();
+            if (person.key !== key) {
+                if (person.sprite) person.sprite.width = 0;
+                person.sprite = build(person, person.art, look, unit); person.key = key;
             }
-            if (goat.complete && goat.naturalWidth) c.drawImage(goat, 868, 236, 176, 166);
-            c.lineWidth = 16; c.strokeStyle = ink; c.strokeRect(8, 8, 1064, 1334);
+            const s = person.scale, x = person.x + person.dx - SPRITE.left * s, y = person.y + person.dy - SPRITE.top * s;
+            c.save();
+            c.shadowColor = 'rgba(30,2,6,.5)'; c.shadowBlur = 26 * ratio; c.shadowOffsetX = 7 * ratio; c.shadowOffsetY = 9 * ratio;
+            if (active === person) { c.shadowColor = '#ffd76a'; c.shadowBlur = 30 * ratio; c.shadowOffsetX = c.shadowOffsetY = 0; }
+            c.drawImage(person.sprite, x, y, SPRITE.width * s, SPRITE.height * s);
             c.restore();
         }
-    };
+        cover(c, layers.front);
+        plaque(c, text.note, text.signature);
+        c.strokeStyle = '#e9b455'; c.lineWidth = 5; c.strokeRect(17, 17, WIDTH - 34, HEIGHT - 34);
+        c.strokeStyle = 'rgba(255,226,160,.7)'; c.lineWidth = 1.5; c.strokeRect(27, 27, WIDTH - 54, HEIGHT - 54);
+    }
+    // Người ở gần nhất tại điểm chạm
+    function hit(people, x, y) {
+        return [...people].sort((a, b) => b.row - a.row).find(p => {
+            const u = (x - p.x - p.dx) / p.scale, v = (y - p.y - p.dy) / p.scale;
+            return v > -3.4 && v < 9 && Math.abs(u) < (v < .1 ? 1.25 : 2.1);
+        });
+    }
+    return { WIDTH, HEIGHT, scenes, outfits, outfit, scene, image, thumb, kit, arrange, paint, hit };
 })();
