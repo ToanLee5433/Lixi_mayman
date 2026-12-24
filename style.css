@@ -360,11 +360,11 @@ body:has(dialog[open]) {overflow:hidden}
     .hoi-cho h1 {order:1;z-index:2;margin:10px 0 -26px} .hoi-cho h1 img {width:min(100%,460px);margin:0 auto}
     .hc-de {order:2;width:min(100%,430px,calc(100svh - 385px));margin:0 auto;padding-bottom:0}
     .de-loc {width:112%;margin:0 -6%}
-    .hc-thoai {right:auto;left:0;top:14%;max-width:41%;padding:10px 13px;font-size:.98rem} .hc-tam {bottom:4px}
+    .hc-thoai {right:auto;left:0;top:59%;max-width:56%;padding:7px 11px;border-radius:20px 5px 20px 20px;font-size:.9rem} .hc-tam {bottom:4px;left:70%}
     .hc-loi {order:4;z-index:3;margin:20px auto 0;padding-bottom:70px;text-align:center}
     .hc-nut {order:3;z-index:2;gap:12px;margin-top:16px} .hc-nut .btn {flex:1 1 140px;padding-inline:10px}
     .hc-trong,.hc-hao {left:50%;top:43%} .hc-trong {width:118vw;max-width:600px}
-    .hc-mai {display:none} .hc-dao {width:270px;top:-46px;right:-86px}
+    .hc-mai {display:none} .hc-dao {width:200px;top:-34px;right:-88px}
     .d1 {left:3%;top:120px;width:48px} .d2 {left:78%;top:92px;width:58px} .d3,.d4 {display:none}
     .khu > h2 {margin-bottom:18px}
     .day-tro {gap:22px 14px;grid-template-columns:repeat(2,minmax(0,1fr));padding-top:14px} .tro {padding:0 12px 20px;border-radius:26px} .tro span {font-size:.88rem} .tro-quay {grid-column:1/-1}
@@ -379,6 +379,7 @@ body:has(dialog[open]) {overflow:hidden}
 }
 @media(max-width:365px) {
     .wordmark span {display:none} .hc-lich {font-size:.86rem}
+    .hc-dao {width:158px;right:-78px}
     .brand {gap:10px} .brand > img {width:92px}
     .prize-item {grid-template-columns:minmax(0,1fr) 66px 42px;gap:5px} .prize-item .input-field {padding-inline:8px}
 }
