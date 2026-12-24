@@ -1,29 +1,4 @@
-/* The first two activities compose a Tết keepsake. */
-.fun-photo {--light:#f0f7ff;--dark:#d9eafe;--edge:#b7dbf8;--tint:#275a99}
-@media(min-width:1080px) {
-    .fun-grid {grid-template-columns:repeat(5,minmax(0,1fr));gap:15px}
-    .fun-card {padding:12px 14px 18px;min-height:227px;text-align:center;align-items:center}
-    .fun-card strong {font-size:clamp(1.02rem,1.38vw,1.19rem)}
-    .fun-card span {width:100%;font-size:.83rem;line-height:1.5;margin:7px 0 13px;text-wrap:balance}
-    .fun-card b {font-size:.85rem}
-    .fun-card img {position:static;order:-1;height:88px;width:auto;object-fit:contain;margin-bottom:4px}
-}
-@media(min-width:601px) and (max-width:1079px) {
-    .fun-grid {grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
-    .fun-card {grid-column:span 3;min-height:150px;padding:18px}
-    .fun-card:nth-child(n+3) {grid-column:span 2;align-items:center;text-align:center;padding:12px 10px 16px}
-    .fun-card:nth-child(n+3) span {width:100%;margin:6px 0 12px;text-wrap:balance}
-    .fun-card:nth-child(n+3) img {position:static;order:-1;height:75px;width:auto;transform:none}
-}
-@media(max-width:600px) {
-    .fun-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
-    .fun-card {grid-column:span 2}
-    .fun-photo,.fun-studio {grid-column:span 1;text-align:center;align-items:center;padding:8px 8px 15px}
-    .fun-photo img,.fun-studio img,.fun-photo:hover img,.fun-studio:hover img {position:static;order:-1;width:auto;height:76px;transform:none}
-    .fun-photo span,.fun-studio span {width:100%;font-size:.77rem;text-wrap:balance;margin:6px 0 10px;line-height:1.47}
-    .fun-photo strong,.fun-studio strong {font-size:clamp(.86rem,4vw,1.1rem)}
-    .fun-photo b,.fun-studio b {gap:4px;font-size:.78rem}
-}
+/* Trình ghép ảnh Tết. */
 #photo-dialog {width:min(888px,calc(100% - 26px));max-height:94vh;max-height:94dvh}
 #photo-dialog .dialog-heading {margin-bottom:14px}
 .photo-layout {display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:25px}
