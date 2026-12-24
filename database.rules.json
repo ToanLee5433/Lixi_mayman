@@ -2,8 +2,11 @@
     "rules": {
         "rooms": {
             "$roomId": {
-                ".read": true,
-                ".write": "auth != null && (data.exists() ? data.child('ownerId').val() === auth.uid : newData.child('ownerId').val() === auth.uid)",
+                // Phòng còn bankInfos kiểu cũ bên trong thì chỉ chủ phòng đọc được.
+                ".read": "!data.child('bankInfos').exists() || (auth != null && data.child('ownerId').val() === auth.uid)",
+                // Mã phòng còn thông tin ngân hàng của phòng đã xoá thì không ai tạo lại được, vì chủ phòng mới sẽ đọc được chúng.
+                ".write": "auth != null && (data.exists() ? data.child('ownerId').val() === auth.uid : (newData.child('ownerId').val() === auth.uid && !root.child('bankInfos').child($roomId).exists()))",
+                "bankInfos": { ".validate": false },
                 "ownerId": {
                     ".validate": "newData.val() === auth.uid"
                 }
@@ -60,8 +63,23 @@
         },
         "bankInfos": {
             "$roomId": {
-                ".read": true,
-                ".write": true
+                // Chủ phòng đọc, chuyển dữ liệu cũ và xoá. Người chơi chỉ đọc và ghi được mục mang uid của mình.
+                ".read": "auth != null && root.child('rooms').child($roomId).child('ownerId').val() === auth.uid",
+                ".write": "auth != null && root.child('rooms').child($roomId).child('ownerId').val() === auth.uid",
+                "$uid": {
+                    ".read": "auth != null && $uid === auth.uid",
+                    ".write": "auth != null && $uid === auth.uid && root.child('rooms').child($roomId).exists()",
+                    // Mục không có uid là dữ liệu cũ, chỉ chủ phòng chuyển sang được.
+                    ".validate": "newData.hasChildren(['playerName', 'time']) && (newData.child('uid').exists() ? (newData.child('uid').val() === $uid && newData.child('playerName').val() === root.child('games').child($roomId).child('players').child($uid).child('name').val()) : root.child('rooms').child($roomId).child('ownerId').val() === auth.uid)",
+                    "uid": { ".validate": "newData.isString()" },
+                    "playerName": { ".validate": "newData.isString() && newData.val().length <= 100" },
+                    "bankName": { ".validate": "newData.isString() && newData.val().length <= 100" },
+                    "bankAccount": { ".validate": "newData.isString() && newData.val().length <= 100" },
+                    "bankHolder": { ".validate": "newData.isString() && newData.val().length <= 100" },
+                    "qrImage": { ".validate": "newData.isString() && newData.val().beginsWith('data:image/')" },
+                    "time": { ".validate": "newData.isString() && newData.val().length <= 100" },
+                    "$other": { ".validate": false }
+                }
             }
         },
         "users": {

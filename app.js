@@ -72,7 +72,7 @@ const Storage = {
             return await this.ensureDeck(code);
         } catch (e) { console.error('resetRoom error:', e.code, e.message); return false; }
     },
-    async deleteRoom(code) { try { await db.ref().update({ ['rooms/' + code]: null, ['games/' + code]: null, ['draws/' + code]: null }); } catch (e) { console.error(e); } },
+    async deleteRoom(code) { try { await db.ref().update({ ['rooms/' + code]: null, ['games/' + code]: null, ['draws/' + code]: null, ['bankInfos/' + code]: null }); return true; } catch (e) { console.error('deleteRoom error:', e.code, e.message); return false; } },
     onRoomChange(code, cb) {
         let d, g, gotD = false, gotG = false;
         const emit = () => { if (gotD && gotG && d) cb(this.composeRoom(d, g)); };
@@ -220,7 +220,17 @@ const Storage = {
     },
     // --- BankInfos: stored at separate path to keep room data lean ---
     bankInfoRef(code) { return db.ref('bankInfos/' + code); },
-    onBankInfoChange(code, cb) { this.bankInfoRef(code).on('value', s => { const d = s.val(); cb(d ? Object.values(d) : []); }); },
+    onBankInfoChange(code, cb) { this.bankInfoRef(code).on('value', s => { const d = s.val(); cb(d ? Object.values(d) : []); }, e => { console.error('bankInfos error:', e.code, e.message); cb([]); }); },
+    async sendBankInfo(code, uid, info) { await this.bankInfoRef(code).child(uid).set({ ...info, uid }); },
+    // Bản cũ lưu thông tin ngân hàng ngay trong phòng, nơi ai có mã phòng cũng đọc được. Chủ phòng mở bảng điều khiển thì chuyển đi.
+    async moveOldBankInfos(code, infos) {
+        const up = { ['rooms/' + code + '/bankInfos']: null };
+        Object.entries(infos).forEach(([k, b]) => { if (b) up['bankInfos/' + code + '/old-' + k] = b; });
+        try { await db.ref().update(up); return true; }
+        catch (e) { console.error('moveOldBankInfos error:', e.code, e.message); return false; }
+    },
+    // Ghép theo uid, không theo tên: người khác đặt trùng tên không thể nhận thay tiền. Mục cũ không có uid mới ghép theo tên.
+    bankInfoOf(infos, p) { return infos.find(b => b.uid && b.uid === p.uid) || infos.find(b => !b.uid && b.playerName === p.playerName); },
     offBankInfoChange(code) { this.bankInfoRef(code).off('value'); }
 };
 
@@ -645,6 +655,7 @@ const App = {
         on('btn-play-again', () => this.playAgain());
         on('btn-leave-result', () => this.leaveGame());
         on('btn-send-bank-info', () => this.sendBankInfo());
+        ['bank-info-viewer', 'history-tbody'].forEach(id => { const el = $(id); if (el) el.addEventListener('click', e => this.onPaymentClick(e)); });
 
         // Room code: digits only
         const codeInput = $('player-room-code');
@@ -1080,7 +1091,8 @@ const App = {
         // Separate listener for bankInfos — keeps QR images out of room data stream
         if (this._bankInfoListener) { Storage.offBankInfoChange(this._bankInfoListener); }
         this._bankInfos = []; this._bankInfoListener = r.code;
-        Storage.onBankInfoChange(r.code, infos => { this._bankInfos = infos; this.renderBankInfos(this.currentRoom); });
+        if (r.bankInfos) Storage.moveOldBankInfos(r.code, r.bankInfos);
+        Storage.onBankInfoChange(r.code, infos => { this._bankInfos = infos; if (this.currentRoom) this.refreshDashboard(this.currentRoom); });
         this.refreshDashboard(r); this.showScreen('screen-host-dashboard');
         this.dashboardListener = r.code; Storage.onRoomChange(r.code, d => { this.currentRoom = d; this.refreshDashboard(d); this.tendRoom(d); });
     },
@@ -1128,16 +1140,13 @@ const App = {
         if (!h.length) { htb.innerHTML = ''; he.style.display = 'block'; }
         else {
             he.style.display = 'none';
-            // Merge old in-room bankInfos (backward compat) + new separate-path bankInfos
-            const bankMap = {};
-            Object.values(r.bankInfos || {}).forEach(b => { bankMap[b.playerName] = b; });
-            (this._bankInfos || []).forEach(b => { bankMap[b.playerName] = b; });
+            const infos = this.allBankInfos(r);
             htb.innerHTML = h.slice().reverse().map(x => {
                 const t = new Date(x.time).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-                const b = bankMap[x.playerName];
+                const i = infos.indexOf(Storage.bankInfoOf(infos, x));
                 let payInfo = '<span class="text-muted" style="font-size:0.7rem">N/A</span>';
-                if (b) {
-                    payInfo = `<button class="view-qr-btn" onclick="App.showPaymentDetail('${this.esc(x.playerName)}')">💳 Xem</button>`;
+                if (i !== -1) {
+                    payInfo = `<button class="view-qr-btn" data-pay="detail" data-i="${i}">💳 Xem</button>`;
                 }
                 return `<tr>
                     <td>${this.esc(x.playerName)}</td>
@@ -1165,7 +1174,7 @@ const App = {
     },
     async toggleRoom() { if (!this.currentRoom) return; const isOpen = !this.currentRoom.isOpen; if (!await Storage.updateRoom(this.currentRoom.code, { isOpen })) { this.showToast('Không lưu được, vui lòng thử lại', 'error'); return; } this.currentRoom.isOpen = isOpen; this.updateRoomStatusUI(this.currentRoom); this.showToast(isOpen ? 'Phòng đã mở' : 'Phòng đã khoá'); Sound.play('click'); },
     async resetRoom() { if (!this.currentRoom || !confirm('Reset phòng?')) return; const ok = await Storage.resetRoom(this.currentRoom.code); this.showToast(ok ? 'Đã reset phòng' : 'Không reset được, vui lòng thử lại', ok ? undefined : 'error'); Sound.play('click'); },
-    async deleteRoom() { if (!this.currentRoom || !confirm('Xoá phòng vĩnh viễn?')) return; Storage.offRoomChange(this.currentRoom.code); this.dashboardListener = null; await Storage.deleteRoom(this.currentRoom.code); this.currentRoom = null; State.clear(); this.showScreen('screen-home'); this.showToast('Đã xoá phòng'); },
+    async deleteRoom() { if (!this.currentRoom || !confirm('Xoá phòng vĩnh viễn?')) return; if (!(await Storage.deleteRoom(this.currentRoom.code))) { this.showToast('Không xoá được phòng, vui lòng thử lại', 'error'); return; } Storage.offRoomChange(this.currentRoom.code); this.dashboardListener = null; this.currentRoom = null; State.clear(); this.showScreen('screen-home'); this.showToast('Đã xoá phòng'); },
     copyRoomCode() { if (!this.currentRoom) return; navigator.clipboard.writeText(this.currentRoom.code).then(() => this.showToast('Đã sao chép: ' + this.currentRoom.code)).catch(() => this.showToast('Mã: ' + this.currentRoom.code)); Sound.play('click'); },
     getRoomURL() { const base = window.location.origin + window.location.pathname; return base + '?room=' + this.currentRoom.code; },
     showQRCode() {
@@ -1193,19 +1202,21 @@ const App = {
         const medals = ['\ud83e\udd47', '\ud83e\udd48', '\ud83e\udd49'];
         ll.innerHTML = sorted.map((d, i) => '<div class="leaderboard-item' + (i < 3 ? ' top-' + (i + 1) : '') + '"><span class="lb-rank">' + (medals[i] || (i + 1)) + '</span><span class="lb-name">' + this.esc(d.name) + '</span><span class="lb-value">' + this.formatMoney(d.total) + ' (' + d.count + ' lượt)</span></div>').join('');
     },
+    allBankInfos(r) { return [...(this._bankInfos || []), ...Object.values((r && r.bankInfos) || {})].filter(b => b && typeof b === 'object'); },
     renderBankInfos(r) {
         const viewer = document.getElementById('bank-info-viewer');
         if (!viewer) return;
-        // Merge new separate-path infos with old in-room infos for backward compat
-        const newInfos = this._bankInfos || [];
-        const oldRoomInfos = Object.values(r ? (r.bankInfos || {}) : {});
-        const seen = new Set(newInfos.map(i => i.playerName));
-        const infos = [...newInfos, ...oldRoomInfos.filter(i => !seen.has(i.playerName))];
+        const infos = this.allBankInfos(r);
         const history = r ? (r.history || []) : [];
-        // Winners = unique players who won a monetary prize (value > 0)
-        const winners = [...new Set(
-            history.filter(h => (h.value || 0) > 0).map(h => h.playerName)
-        )];
+        // Winners = unique players (by uid; by name for old plays without uid) who won a monetary prize
+        const byPlayer = new Map();
+        history.filter(h => (h.value || 0) > 0).forEach(h => {
+            const key = h.uid ? 'uid:' + h.uid : 'name:' + h.playerName;
+            if (!byPlayer.has(key)) byPlayer.set(key, { uid: h.uid, playerName: h.playerName, prizes: [] });
+            byPlayer.get(key).prizes.push(h);
+        });
+        const winners = [...byPlayer.values()];
+        winners.forEach(w => { w.info = Storage.bankInfoOf(infos, w); });
 
         if (!winners.length && !infos.length) {
             viewer.innerHTML = '<div class="payment-empty"><div class="empty-icon">💳</div><p>Chưa có lượt trúng thưởng nào</p></div>';
@@ -1213,7 +1224,7 @@ const App = {
         }
 
         // Badge count on tab button
-        const pending = winners.filter(p => !infos.find(b => b.playerName === p)).length;
+        const pending = winners.filter(w => !w.info).length;
         const tabBtn = document.getElementById('dtab-btn-payment');
         if (tabBtn) tabBtn.innerHTML = '💳 Thanh toán' + (pending > 0 ? ' <span class="payment-badge">' + pending + '</span>' : '');
 
@@ -1234,9 +1245,8 @@ const App = {
                 </div>
             </div>`;
 
-        const cardsHtml = winners.map(playerName => {
-            const info = infos.find(b => b.playerName === playerName);
-            const playerPrizes = history.filter(h => h.playerName === playerName && (h.value || 0) > 0);
+        const cardsHtml = winners.map(({ playerName, prizes: playerPrizes, info }) => {
+            const i = infos.indexOf(info);
             const totalValue = playerPrizes.reduce((s, h) => s + (h.value || 0), 0);
             const prizeNames = playerPrizes.map(h => this.esc(h.prizeName)).join(', ');
 
@@ -1275,7 +1285,7 @@ const App = {
                         <span class="payment-label">💳 Số TK</span>
                         <span class="payment-value">
                             <strong>${this.esc(info.bankAccount || '—')}</strong>
-                            ${info.bankAccount ? `<button class="copy-btn" onclick="App.copyText('${this.esc(info.bankAccount)}')" title="Sao chép">📋</button>` : ''}
+                            ${info.bankAccount ? `<button class="copy-btn" data-pay="copy" data-i="${i}" title="Sao chép">📋</button>` : ''}
                         </span>
                     </div>
                     <div class="payment-row">
@@ -1287,7 +1297,7 @@ const App = {
                         <span class="payment-value" style="font-size:0.78rem;opacity:0.7">${time}</span>
                     </div>
                     ${info.qrImage ? `<div class="payment-qr-wrap">
-                        <img src="${info.qrImage}" class="payment-qr-img" alt="QR" onclick="App.showFullQR('${info.qrImage}')" title="Bấm để xem to">
+                        <img src="${this.escAttr(info.qrImage)}" class="payment-qr-img" alt="QR" data-pay="qr" data-i="${i}" title="Bấm để xem to">
                         <div class="payment-qr-label">📃 Mã QR chuyển khoản (bấm để xem to)</div>
                     </div>` : '<div class="payment-no-qr">📷 Chưa có ảnh QR</div>'}
                 </div>
@@ -1295,9 +1305,10 @@ const App = {
         }).join('');
 
         // Also show people who submitted but aren't in our winner list (edge case)
-        const extraInfos = infos.filter(b => !winners.includes(b.playerName));
+        const extraInfos = infos.filter(b => !winners.some(w => w.info === b));
         const extraHtml = extraInfos.length ? '<div class="payment-extra-header">📎 Thông tin khác</div>' +
             extraInfos.map(b => {
+                const i = infos.indexOf(b);
                 const time = new Date(b.time).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
                 return `<div class="payment-card payment-card-done">
                     <div class="payment-card-header">
@@ -1306,9 +1317,9 @@ const App = {
                     </div>
                     <div class="payment-card-body">
                         <div class="payment-row"><span class="payment-label">🏦 NH</span><span class="payment-value">${this.esc(b.bankName || '—')}</span></div>
-                        <div class="payment-row"><span class="payment-label">💳 STK</span><span class="payment-value"><strong>${this.esc(b.bankAccount || '—')}</strong>${b.bankAccount ? `<button class="copy-btn" onclick="App.copyText('${this.esc(b.bankAccount)}')">📋</button>` : ''}</span></div>
+                        <div class="payment-row"><span class="payment-label">💳 STK</span><span class="payment-value"><strong>${this.esc(b.bankAccount || '—')}</strong>${b.bankAccount ? `<button class="copy-btn" data-pay="copy" data-i="${i}">📋</button>` : ''}</span></div>
                         <div class="payment-row"><span class="payment-label">👤 Chủ TK</span><span class="payment-value">${this.esc(b.bankHolder || '—')}</span></div>
-                        ${b.qrImage ? `<div class="payment-qr-wrap"><img src="${b.qrImage}" class="payment-qr-img" onclick="App.showFullQR('${b.qrImage}')"></div>` : ''}
+                        ${b.qrImage ? `<div class="payment-qr-wrap"><img src="${this.escAttr(b.qrImage)}" class="payment-qr-img" alt="QR" data-pay="qr" data-i="${i}"></div>` : ''}
                     </div>
                 </div>`;
             }).join('') : '';
@@ -1568,8 +1579,7 @@ const App = {
         };
 
         try {
-            const bankRef = Storage.bankInfoRef(this.currentRoom.code);
-            await bankRef.push().set(data);
+            await Storage.sendBankInfo(this.currentRoom.code, this.currentUser.uid, data);
             this.showToast('Đã gửi thông tin chuyển khoản! ✅', 'success'); Sound.play('win');
             document.getElementById('bank-info-section').style.display = 'none';
             this._uploadedQR = null;
@@ -1596,17 +1606,23 @@ const App = {
         };
         reader.readAsDataURL(file);
     },
-    showPaymentDetail(playerName) {
-        const allInfos = [...(this._bankInfos || []), ...Object.values(this.currentRoom ? (this.currentRoom.bankInfos || {}) : {})];
-        const info = allInfos.find(b => b.playerName === playerName);
+    // Nội dung người chơi gửi không bao giờ được đặt vào mã onclick: nút chỉ mang số thứ tự, dữ liệu lấy từ bộ nhớ.
+    onPaymentClick(e) {
+        const el = e.target.closest('[data-pay]'); if (!el) return;
+        const info = this.allBankInfos(this.currentRoom)[+el.dataset.i];
         if (!info) { this.showToast('Không tìm thấy thông tin'); return; }
+        if (el.dataset.pay === 'copy') this.copyText(info.bankAccount);
+        else if (el.dataset.pay === 'qr') this.showFullQR(info.qrImage);
+        else this.showPaymentDetail(info);
+    },
+    showPaymentDetail(info) {
         const details = `
             <div style="text-align:left;padding:15px;background:rgba(0,0,0,0.2);border-radius:12px;border:1px solid var(--border-glow);margin-bottom:15px">
                 <div style="margin-bottom:8px">🏦 <strong>Ngân hàng:</strong> ${this.esc(info.bankName)}</div>
                 <div style="margin-bottom:8px">💳 <strong>STK:</strong> ${this.esc(info.bankAccount)}</div>
                 <div style="margin-bottom:8px">👤 <strong>Chủ TK:</strong> ${this.esc(info.bankHolder)}</div>
             </div>
-            ${info.qrImage ? `<img src="${info.qrImage}" style="width:100%;border-radius:12px;border:2px solid var(--gold-400);box-shadow:var(--shadow-gold)" onclick="App.showFullQR('${info.qrImage}')">` : '<p class="text-muted">Không có ảnh QR</p>'}
+            ${info.qrImage ? `<img src="${this.escAttr(info.qrImage)}" alt="QR" style="width:100%;border-radius:12px;border:2px solid var(--gold-400);box-shadow:var(--shadow-gold)">` : '<p class="text-muted">Không có ảnh QR</p>'}
         `;
         const modal = document.getElementById('qr-view-modal');
         modal.querySelector('.qr-view-container').innerHTML = details;
@@ -1615,7 +1631,7 @@ const App = {
     },
     showFullQR(src) {
         const modal = document.getElementById('qr-view-modal');
-        modal.querySelector('.qr-view-container').innerHTML = `<img src="${src}" style="width:100%;border-radius:12px;border:2px solid var(--gold-400);box-shadow:var(--shadow-gold)">`;
+        modal.querySelector('.qr-view-container').innerHTML = `<img src="${this.escAttr(src)}" alt="QR" style="width:100%;border-radius:12px;border:2px solid var(--gold-400);box-shadow:var(--shadow-gold)">`;
         modal.classList.add('active');
         Sound.play('click');
     },
@@ -1671,6 +1687,7 @@ const App = {
 
     // ==================== UTILS ====================
     formatMoney(a) { if (a >= 1000000) return (a / 1000000).toFixed(1) + 'tr'; if (a >= 1000) return Math.floor(a / 1000) + 'k'; return a + 'd'; },
+    escAttr(t) { return this.esc(t).replace(/"/g, '&quot;'); },
     esc(t) { const d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
 };
 
