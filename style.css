@@ -436,3 +436,8 @@ body:has(dialog[open]) {overflow:hidden}
     .scratch-overlay-card {width:min(100%,440px,calc((100svh - 190px) * 1.6 + 44px));min-width:min(100%,280px);padding:12px 22px}
     .scratch-overlay-header {font-size:1.35rem} .scratch-overlay-subtitle {margin:0 0 8px;font-size:.88rem}
 }
+
+/* Máy thấp (360x640, 375x667...): đưa hai nút lên ngay dưới chữ, khỏi bị thanh dưới che */
+@media(max-width:700px) and (max-height:760px) {
+    .hc-nut {order:2;margin-top:34px} .hc-de {order:3;margin-top:12px}
+}
