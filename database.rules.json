@@ -285,6 +285,214 @@
         }
       }
     },
+    "baiBan": {
+      "$ban": {
+        ".read": "auth != null",
+        ".write": "auth != null && $ban.matches(/^[A-HJ-NP-Z]{6}$/) && ((newData.exists() && (!data.exists() || data.child('tao').val() < now - 21600000) && newData.child('tao').val() == now && newData.child('ghe/0/u').val() == auth.uid && newData.child('lai').val() == '0' && !newData.child('van').exists()) || (!newData.exists() && (!data.child('ghe/0').exists() || data.child('ghe/0/u').val() == auth.uid || (data.child('ghe/0/on').val() == false && data.child('ghe/0/t').val() < now - 60000)) && (!data.child('ghe/1').exists() || data.child('ghe/1/u').val() == auth.uid || (data.child('ghe/1/on').val() == false && data.child('ghe/1/t').val() < now - 60000)) && (!data.child('ghe/2').exists() || data.child('ghe/2/u').val() == auth.uid || (data.child('ghe/2/on').val() == false && data.child('ghe/2/t').val() < now - 60000)) && (!data.child('ghe/3').exists() || data.child('ghe/3/u').val() == auth.uid || (data.child('ghe/3/on').val() == false && data.child('ghe/3/t').val() < now - 60000)) && (!data.child('ghe/4').exists() || data.child('ghe/4/u').val() == auth.uid || (data.child('ghe/4/on').val() == false && data.child('ghe/4/t').val() < now - 60000)) && (!data.child('ghe/5').exists() || data.child('ghe/5/u').val() == auth.uid || (data.child('ghe/5/on').val() == false && data.child('ghe/5/t').val() < now - 60000))))",
+        ".validate": "newData.hasChildren(['tao', 'luat', 'lai'])",
+        "tao": {
+          ".validate": "newData.val() == data.val() || newData.val() == now"
+        },
+        "luat": {
+          ".write": "auth != null && root.child('baiBan').child($ban).child('ghe').child(root.child('baiBan').child($ban).child('lai').val()).child('u').val() == auth.uid && newData.exists()",
+          ".validate": "newData.hasChildren(['g', 'm', 'c'])",
+          "g": {
+            ".validate": "newData.val() == 'tienlen' || newData.val() == 'lacuoi'"
+          },
+          "m": {
+            ".validate": "newData.isBoolean()"
+          },
+          "c": {
+            ".validate": "newData.isBoolean()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "lai": {
+          ".write": "auth != null && newData.exists() && root.child('baiBan').child($ban).child('ghe').child(newData.val()).child('u').val() == auth.uid && (!root.child('baiBan').child($ban).child('ghe').child(data.val()).exists() || root.child('baiBan').child($ban).child('ghe').child(data.val()).child('u').val() == auth.uid || root.child('baiBan').child($ban).child('ghe').child(data.val()).child('on').val() == false || root.child('baiBan').child($ban).child('van').child('moc/t').val() < now - 45000)",
+          ".validate": "newData.isString() && newData.val().matches(/^[0-5]$/)"
+        },
+        "ghe": {
+          "$i": {
+            ".write": "auth != null && root.child('baiBan').child($ban).child('tao').exists() && (!data.exists() || data.child('u').val() == auth.uid || (data.child('on').val() == false && data.child('t').val() < now - 60000)) && (!newData.exists() || newData.child('u').val() == auth.uid)",
+            ".validate": "$i.matches(/^[0-5]$/) && newData.hasChildren(['u', 'n', 'on', 't'])",
+            "u": {
+              ".validate": "newData.val() == auth.uid"
+            },
+            "n": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20"
+            },
+            "on": {
+              ".validate": "newData.isBoolean()"
+            },
+            "t": {
+              ".validate": "newData.val() == data.val() || newData.val() == now"
+            },
+            "e": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99999999"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "van": {
+          ".write": "auth != null && root.child('baiBan').child($ban).child('ghe').child(root.child('baiBan').child($ban).child('lai').val()).child('u').val() == auth.uid && newData.exists() && newData.child('b').val() == now && !newData.child('xong').exists() && !newData.child('het').exists() && !newData.child('nuoc').exists() && newData.child('moc/n').val() == 0 && newData.child('moc/t').val() == now && (!data.exists() || data.child('het').val() == true || (data.child('xong').val() != true && data.child('moc/t').val() < now - 10000) || data.child('moc/t').val() < now - 60000)",
+          ".validate": "newData.hasChildren(['b', 'g', 'n', 'k', 'lop', 'cho', 'quyen', 'chu', 'moc', 'dau', 'ten'])",
+          "b": {
+            ".validate": "newData.val() == data.val() || newData.val() == now"
+          },
+          "g": {
+            ".validate": "newData.val() == 'tienlen' || newData.val() == 'lacuoi'"
+          },
+          "n": {
+            ".validate": "newData.isNumber() && newData.val() >= 2 && newData.val() <= 6 && newData.val() % 1 == 0"
+          },
+          "k": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 6 && newData.val() % 1 == 0 && newData.parent().child('lop').child('' + (newData.val() - 1)).exists() && !newData.parent().child('lop').child('' + newData.val()).exists()"
+          },
+          "c": {
+            ".validate": "newData.isBoolean()"
+          },
+          "dau": {
+            ".validate": "newData.isNumber() && newData.val() >= -1 && newData.val() < newData.parent().child('n').val() && newData.val() % 1 == 0"
+          },
+          "lop": {
+            "$k": {
+              ".validate": "$k.matches(/^[0-5]$/) && newData.isString() && newData.val().length <= 128"
+            }
+          },
+          "cho": {
+            "$s": {
+              ".validate": "$s.matches(/^[0-5]$/) && newData.isString() && newData.val().matches(/^[0-5]$/)"
+            }
+          },
+          "ten": {
+            "$s": {
+              ".validate": "$s.matches(/^[0-5]$/) && newData.isString() && newData.val().length > 0 && newData.val().length <= 20"
+            }
+          },
+          "d": {
+            "$s": {
+              ".validate": "$s.matches(/^[0-5]$/) && newData.isNumber() && newData.val() >= -99999 && newData.val() <= 99999"
+            }
+          },
+          "quyen": {
+            "$s": {
+              ".write": "auth != null && data.exists() && newData.val() == auth.uid && (root.child('baiBan').child($ban).child('ghe').child(root.child('baiBan').child($ban).child('van').child('cho').child($s).val()).child('u').val() == auth.uid || (root.child('baiBan').child($ban).child('ghe').child(root.child('baiBan').child($ban).child('lai').val()).child('u').val() == auth.uid && ($s == 'm' || !root.child('baiBan').child($ban).child('ghe').child(root.child('baiBan').child($ban).child('van').child('cho').child($s).val()).exists() || (root.child('baiBan').child($ban).child('ghe').child(root.child('baiBan').child($ban).child('van').child('cho').child($s).val()).child('on').val() == false && root.child('baiBan').child($ban).child('ghe').child(root.child('baiBan').child($ban).child('van').child('cho').child($s).val()).child('t').val() < now - 6000) || (root.child('baiBan').child($ban).child('van').child('moc/k').val() == $s && root.child('baiBan').child($ban).child('van').child('moc/t').val() < now - 34000))))",
+              ".validate": "$s.matches(/^[0-5m]$/) && newData.isString() && newData.val().length <= 128"
+            }
+          },
+          "chu": {
+            "$pos": {
+              ".write": "auth != null && !data.exists() && root.child('baiBan').child($ban).child('van').child('xong').val() == true && newData.parent().parent().child('moc/n').val() == root.child('baiBan').child($ban).child('van').child('moc/n').val() + 1 && newData.parent().parent().child('nuoc').child('' + newData.parent().parent().child('moc/n').val()).child('k').val() == 'rut' && newData.parent().parent().child('nuoc').child('' + newData.parent().parent().child('moc/n').val()).child('g').val() == newData.val() && root.child('baiBan').child($ban).child('van').child('quyen').child(newData.val()).val() == auth.uid && $pos >= newData.parent().parent().child('nuoc').child('' + newData.parent().parent().child('moc/n').val()).child('tu').val() && $pos < newData.parent().parent().child('nuoc').child('' + newData.parent().parent().child('moc/n').val()).child('den').val()",
+              ".validate": "$pos.matches(/^[0-9]{3}$/) && $pos < '108' && newData.isString() && newData.val().matches(/^[0-5m]$/)"
+            }
+          },
+          "xong": {
+            ".write": "auth != null && !data.exists() && newData.val() == true && (root.child('baiBan').child($ban).child('van').child('k').val() < 1 || root.child('baiKin').child($ban).child('0').child('b').val() == root.child('baiBan').child($ban).child('van').child('b').val()) && (root.child('baiBan').child($ban).child('van').child('k').val() < 2 || root.child('baiKin').child($ban).child('1').child('b').val() == root.child('baiBan').child($ban).child('van').child('b').val()) && (root.child('baiBan').child($ban).child('van').child('k').val() < 3 || root.child('baiKin').child($ban).child('2').child('b').val() == root.child('baiBan').child($ban).child('van').child('b').val()) && (root.child('baiBan').child($ban).child('van').child('k').val() < 4 || root.child('baiKin').child($ban).child('3').child('b').val() == root.child('baiBan').child($ban).child('van').child('b').val()) && (root.child('baiBan').child($ban).child('van').child('k').val() < 5 || root.child('baiKin').child($ban).child('4').child('b').val() == root.child('baiBan').child($ban).child('van').child('b').val()) && (root.child('baiBan').child($ban).child('van').child('k').val() < 6 || root.child('baiKin').child($ban).child('5').child('b').val() == root.child('baiBan').child($ban).child('van').child('b').val())",
+            ".validate": "newData.val() == true"
+          },
+          "het": {
+            ".write": "auth != null && root.child('baiBan').child($ban).child('ghe').child(root.child('baiBan').child($ban).child('lai').val()).child('u').val() == auth.uid && newData.val() == true",
+            ".validate": "newData.val() == true"
+          },
+          "moc": {
+            ".write": "auth != null && newData.exists() && ((newData.child('n').val() == data.child('n').val() + 1 && newData.parent().child('nuoc').child('' + newData.child('n').val()).child('s').val() == newData.child('k').val() && newData.parent().child('nuoc').child('' + newData.child('n').val()).child('t').val() == now && root.child('baiBan').child($ban).child('van').child('quyen').child(newData.parent().child('nuoc').child('' + newData.child('n').val()).child('g').val()).val() == auth.uid) || (newData.child('n').val() == 0 && !root.child('baiBan').child($ban).child('van').child('xong').exists() && newData.parent().child('xong').val() == true))",
+            ".validate": "newData.hasChildren(['n', 't', 'k'])",
+            "n": {
+              ".validate": "newData.isNumber() && newData.val() <= 3000"
+            },
+            "t": {
+              ".validate": "newData.val() == now || newData.val() == data.val()"
+            },
+            "k": {
+              ".validate": "newData.isString() && newData.val().matches(/^[0-5x]$/)"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "nuoc": {
+            "$n": {
+              ".write": "auth != null && !data.exists() && root.child('baiBan').child($ban).child('van').child('xong').val() == true && $n == '' + newData.child('n').val() && newData.child('n').val() == root.child('baiBan').child($ban).child('van').child('moc/n').val() + 1 && newData.parent().parent().child('moc/n').val() == newData.child('n').val() && root.child('baiBan').child($ban).child('van').child('quyen').child(newData.child('g').val()).val() == auth.uid",
+              ".validate": "newData.hasChildren(['n', 'g', 'k', 's', 't'])",
+              "n": {
+                ".validate": "newData.isNumber()"
+              },
+              "g": {
+                ".validate": "newData.isString() && newData.val().matches(/^[0-5m]$/)"
+              },
+              "k": {
+                ".validate": "newData.isString() && newData.val().matches(/^(co|trang|danh|bo|lat|mo|rut|ho|bat)$/)"
+              },
+              "s": {
+                ".validate": "newData.isString() && newData.val().matches(/^[0-5x]$/)"
+              },
+              "t": {
+                ".validate": "newData.val() == now"
+              },
+              "x": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3"
+              },
+              "h": {
+                ".validate": "newData.val() == 1"
+              },
+              "d": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5"
+              },
+              "tu": {
+                ".validate": "newData.isString() && newData.val().matches(/^[0-9]{3}$/)"
+              },
+              "den": {
+                ".validate": "newData.isString() && newData.val().matches(/^[0-9]{3}$/)"
+              },
+              "c": {
+                "$la": {
+                  ".validate": "$la.matches(/^[0-9]{3}$/) && newData.val() == true && ((root.child('baiBan').child($ban).child('van').child('k').val() == 1 && (root.child('baiBan').child($ban).child('van').child('chu').child(root.child('baiKin').child($ban).child('0').child('v').child($la).val()).val() == newData.parent().parent().child('g').val())) || (root.child('baiBan').child($ban).child('van').child('k').val() == 2 && (root.child('baiBan').child($ban).child('van').child('chu').child(root.child('baiKin').child($ban).child('0').child('v').child(root.child('baiKin').child($ban).child('1').child('v').child($la).val()).val()).val() == newData.parent().parent().child('g').val())) || (root.child('baiBan').child($ban).child('van').child('k').val() == 3 && (root.child('baiBan').child($ban).child('van').child('chu').child(root.child('baiKin').child($ban).child('0').child('v').child(root.child('baiKin').child($ban).child('1').child('v').child(root.child('baiKin').child($ban).child('2').child('v').child($la).val()).val()).val()).val() == newData.parent().parent().child('g').val())) || (root.child('baiBan').child($ban).child('van').child('k').val() == 4 && (root.child('baiBan').child($ban).child('van').child('chu').child(root.child('baiKin').child($ban).child('0').child('v').child(root.child('baiKin').child($ban).child('1').child('v').child(root.child('baiKin').child($ban).child('2').child('v').child(root.child('baiKin').child($ban).child('3').child('v').child($la).val()).val()).val()).val()).val() == newData.parent().parent().child('g').val())) || (root.child('baiBan').child($ban).child('van').child('k').val() == 5 && (root.child('baiBan').child($ban).child('van').child('chu').child(root.child('baiKin').child($ban).child('0').child('v').child(root.child('baiKin').child($ban).child('1').child('v').child(root.child('baiKin').child($ban).child('2').child('v').child(root.child('baiKin').child($ban).child('3').child('v').child(root.child('baiKin').child($ban).child('4').child('v').child($la).val()).val()).val()).val()).val()).val() == newData.parent().parent().child('g').val())) || (root.child('baiBan').child($ban).child('van').child('k').val() == 6 && (root.child('baiBan').child($ban).child('van').child('chu').child(root.child('baiKin').child($ban).child('0').child('v').child(root.child('baiKin').child($ban).child('1').child('v').child(root.child('baiKin').child($ban).child('2').child('v').child(root.child('baiKin').child($ban).child('3').child('v').child(root.child('baiKin').child($ban).child('4').child('v').child(root.child('baiKin').child($ban).child('5').child('v').child($la).val()).val()).val()).val()).val()).val()).val() == newData.parent().parent().child('g').val())))"
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "baiKin": {
+      "$ban": {
+        ".write": "auth != null && !newData.exists() && !newData.parent().parent().child('baiBan').child($ban).exists()",
+        "$k": {
+          ".write": "auth != null && newData.exists() && root.child('baiBan').child($ban).child('van').child('xong').val() != true && root.child('baiBan').child($ban).child('van').child('lop').child($k).val() == auth.uid && newData.child('b').val() == root.child('baiBan').child($ban).child('van').child('b').val() && data.child('b').val() != root.child('baiBan').child($ban).child('van').child('b').val()",
+          ".validate": "$k.matches(/^[0-5]$/) && newData.hasChildren(['b', 'p', 'v'])",
+          "b": {
+            ".validate": "newData.isNumber()"
+          },
+          "p": {
+            "$j": {
+              ".read": "auth != null && root.child('baiBan').child($ban).child('van').child('xong').val() == true && (($k == '0' && root.child('baiBan').child($ban).child('van').child('quyen').child(root.child('baiBan').child($ban).child('van').child('chu').child($j).val()).val() == auth.uid) || ($k == '1' && root.child('baiBan').child($ban).child('van').child('quyen').child(root.child('baiBan').child($ban).child('van').child('chu').child(root.child('baiKin').child($ban).child('0').child('v').child($j).val()).val()).val() == auth.uid) || ($k == '2' && root.child('baiBan').child($ban).child('van').child('quyen').child(root.child('baiBan').child($ban).child('van').child('chu').child(root.child('baiKin').child($ban).child('0').child('v').child(root.child('baiKin').child($ban).child('1').child('v').child($j).val()).val()).val()).val() == auth.uid) || ($k == '3' && root.child('baiBan').child($ban).child('van').child('quyen').child(root.child('baiBan').child($ban).child('van').child('chu').child(root.child('baiKin').child($ban).child('0').child('v').child(root.child('baiKin').child($ban).child('1').child('v').child(root.child('baiKin').child($ban).child('2').child('v').child($j).val()).val()).val()).val()).val() == auth.uid) || ($k == '4' && root.child('baiBan').child($ban).child('van').child('quyen').child(root.child('baiBan').child($ban).child('van').child('chu').child(root.child('baiKin').child($ban).child('0').child('v').child(root.child('baiKin').child($ban).child('1').child('v').child(root.child('baiKin').child($ban).child('2').child('v').child(root.child('baiKin').child($ban).child('3').child('v').child($j).val()).val()).val()).val()).val()).val() == auth.uid) || ($k == '5' && root.child('baiBan').child($ban).child('van').child('quyen').child(root.child('baiBan').child($ban).child('van').child('chu').child(root.child('baiKin').child($ban).child('0').child('v').child(root.child('baiKin').child($ban).child('1').child('v').child(root.child('baiKin').child($ban).child('2').child('v').child(root.child('baiKin').child($ban).child('3').child('v').child(root.child('baiKin').child($ban).child('4').child('v').child($j).val()).val()).val()).val()).val()).val()).val() == auth.uid))",
+              ".validate": "$j.matches(/^[0-9]{3}$/) && ((root.child('baiBan').child($ban).child('van').child('g').val() == 'tienlen' && $j < '052') || (root.child('baiBan').child($ban).child('van').child('g').val() == 'lacuoi' && $j < '108')) && newData.isString() && newData.parent().parent().child('v').child(newData.val()).val() == $j"
+            }
+          },
+          "v": {
+            "$j": {
+              ".validate": "$j.matches(/^[0-9]{3}$/) && ((root.child('baiBan').child($ban).child('van').child('g').val() == 'tienlen' && $j < '052') || (root.child('baiBan').child($ban).child('van').child('g').val() == 'lacuoi' && $j < '108')) && newData.isString() && newData.parent().parent().child('p').child(newData.val()).val() == $j"
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
     "users": {
       "$uid": {
         ".read": "auth != null && auth.uid == $uid",

@@ -22,6 +22,16 @@ Chín sạp chơi ngay, không cần tài khoản: đọc theo nhịp, bầu cua
 - `node tests/gop-core.cjs` kiểm tra luật. `node tests/gop-emulator.cjs` kiểm tra quy tắc `hoiBan` trên Emulator, nằm trong `npm run test:rooms`.
 - Khi triển khai, đưa `database.rules.json` lên trước Hosting.
 
+### Chiếu bài: Tiến lên miền Nam và Lá Cuối
+
+- `bai-core.js`: luật hai trò và máy chơi, chạy được bằng node. `bai-ban.js`: bàn trực tiếp và ván với máy. `bai.js`, `bai.css`: lá bài, chiếu, phòng chờ. Mở bằng `?hoi=tienlen` hoặc `?hoi=lacuoi`, thêm `&ban=MÃ` để vào thẳng bàn.
+- **Lá Cuối** chơi theo lối đánh lá cùng màu hoặc cùng số. Tên, lá bài và chữ trên lá đều tự thiết kế; đừng thêm tên, logo hay mẫu lá của UNO (nhãn hiệu của Mattel) vào trang công khai này.
+- Phần công khai nằm ở `baiBan/{mã}`: ghế, luật, và danh sách nước đi chỉ được thêm vào cuối. Máy nào cũng tự tính lại ván từ danh sách đó; ghế nào gửi nước sai luật bị cả bàn mời ra.
+- Chia bài kín không cần máy chủ riêng: mỗi người góp một lớp xáo ở `baiKin/{mã}`, gửi trước khi ai biết vị trí nào là lá gì. Lá bài là kết quả đi qua mọi lớp. Quy tắc dữ liệu chỉ cho mỗi người đọc đúng những ô dẫn tới bài của mình, và chỉ nhận nước đánh bằng lá thật sự nằm ở ghế đó.
+- Giới hạn cần biết: chủ bàn giữ bài của ghế máy và của người rớt mạng hoặc hết giờ quá lâu (để đánh hộ), nên một chủ bàn sửa trang có thể xem các bài đó. Quản trị viên Firebase xem được mọi dữ liệu. Hai người rủ nhau đọc bài qua điện thoại thì không trò nào chặn được. Điểm chỉ để vui.
+- Mỗi lượt 25 giây. Rớt mạng 7 giây thì chủ bàn đánh hộ, có mạng lại thì lấy lại ghế. Chủ bàn mất thì người khác tự lên thay. Người vào giữa ván ngồi thay ghế máy.
+- `node tests/bai-core.cjs` kiểm tra luật và cho máy đấu máy. `node tests/bai-emulator.cjs` cho nhiều máy khách chơi qua quy tắc thật trên Emulator và thử nhìn trộm bài; nằm trong `npm run test:rooms`.
+
 ## Tiệm ảnh Tết
 
 - Chọn **Tiệm ảnh Tết** hoặc chuyển lời chúc từ trợ lý sang ảnh. Ảnh có 1–6 người, 7 khung cảnh và 17 trang phục (áo dài, áo ngũ thân, áo vest, cỡ trẻ em), kèm khăn đóng hoặc mấn. Chỗ chưa có ảnh mặt do Dê Lộc đóng thế.
