@@ -119,3 +119,13 @@ body.gop-dang-choi {overflow:hidden}
     .gop-doithu {grid-column:1;grid-row:1/-1;grid-template-columns:minmax(0,1fr);justify-items:center;align-self:center} .gop-mat {width:130px;margin-bottom:-12px} .gop-minibox,.gop-minibox canvas {width:230px} .gop-minibox b {font-size:1.05rem;margin:8px 0}
     .gop-ban-nguoi {grid-column:1;grid-row:1/-1;flex-direction:column;align-self:center} .gop-ban-nguoi li {flex:none;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;justify-items:start;gap:8px;padding:9px 12px;font-size:.94rem} .gop-ban-nguoi li::before {inset:0 auto 0 0;height:auto;width:var(--cao)} .gop-ban-nguoi .btn {grid-column:1/-1;width:100%}
 }
+
+/* Điện thoại xoay ngang: mâm ở giữa cao hết màn, điểm và thang quả bên trái, đối thủ bên phải */
+@media (orientation:landscape) and (max-height:520px) {
+    .gop-san {grid-template-columns:minmax(0,1fr) calc((100svh - 16px) * .68) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;column-gap:12px;padding:8px max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left))}
+    .gop-san > .gop-giua {grid-column:2;grid-row:1/-1;height:100%}
+    .gop-tren {grid-column:1;grid-row:1;flex-wrap:wrap;width:100%} .gop-diem {order:1;flex:1 0 100%}
+    .gop-duoi {grid-column:1;grid-row:3;flex-direction:column;align-items:stretch;gap:8px;width:100%} .gop-thang {flex-wrap:wrap} .gop-thang li {flex:0 0 16.6%}
+    .gop-doithu {grid-column:3;grid-row:1/-1;align-self:center;grid-template-columns:64px minmax(0,1fr);width:100%} .gop-minibox {grid-column:1/-1;justify-self:center}
+    .gop-ban-nguoi {grid-column:3;grid-row:1/-1;flex-direction:column;align-self:center;width:100%;max-height:100%;overflow-y:auto} .gop-ban-nguoi li {flex:none}
+}

@@ -403,3 +403,36 @@ body:has(dialog[open]) {overflow:hidden}
 
 /* Màn vừa: bóng thoại không đè lên tờ lịch */
 @media(min-width:701px) and (max-width:1100px) {.hc-thoai {right:54%;top:0}}
+
+/* --- Cảm ứng: vùng bấm đủ to cho ngón tay --- */
+.wordmark {min-height:44px}
+.toggle-switch input {height:46px;top:-6px}
+@media(pointer:coarse) {.copy-btn,.view-qr-btn,#studio-dialog #studio-edit,#studio-dialog #studio-photo,#studio-dialog [data-studio-tone] {min-height:44px}}
+@media(max-width:700px) {
+    .hoi-ticket > * {aspect-ratio:1/1.35}
+    /* Đang gõ thì cất thanh điều hướng dưới, khỏi che ô nhập trên bàn phím */
+    body:has(input:not([type=checkbox],[type=radio],[type=range],[type=file]):focus,textarea:focus) .site-header nav {display:none}
+}
+@media(max-width:365px) {
+    .hc-thoai {left:-44px;top:50%} .hc-tam {left:auto;right:-46px;bottom:-4px;transform:none} .hc-tam:enabled:active {transform:translateY(3px)}
+}
+
+/* --- Điện thoại xoay ngang: màn thấp, mọi thứ phải vừa chiều cao; chừa tai thỏ hai bên --- */
+@media(orientation:landscape) and (max-height:520px) {
+    .site-header {position:relative;padding-left:max(var(--gutter),env(safe-area-inset-left));padding-right:max(var(--gutter),env(safe-area-inset-right))}
+    .site-inner {height:56px} .wordmark img {width:44px}
+    .app-container {padding-top:14px;padding-left:max(var(--gutter),env(safe-area-inset-left));padding-right:max(var(--gutter),env(safe-area-inset-right))}
+    .hoi-cho {min-height:0;margin-top:-14px}
+    .hc-chu {padding:12px 0 40px} .hc-lich {font-size:.86rem} .lich-to {width:64px} .lich-to b {font-size:1.5rem}
+    .hoi-cho h1 {margin:8px 0 4px} .hoi-cho h1 img {width:min(100%,340px)}
+    .hc-loi {display:none} .hc-nut {margin-top:10px}
+    .hc-de {align-self:center;padding-bottom:30px} .de-loc {width:min(100%,calc(100svh - 50px));margin:0 auto}
+    .hc-thoai {right:auto;left:0;top:58%;max-width:46%;font-size:.86rem;padding:7px 11px} .hc-tam {bottom:4px;left:72%}
+    .hc-may {height:64px}
+    .lucky-stage {width:min(100%,calc(100svh - 120px));margin:30px auto 12px}
+    .play-side h2 {font-size:1.9rem}
+    .packet-grid {padding-top:104px;width:min(100%,330px)}
+    .scratch-overlay {place-items:safe center;padding:8px}
+    .scratch-overlay-card {width:min(100%,440px,calc((100svh - 190px) * 1.6 + 44px));min-width:min(100%,280px);padding:12px 22px}
+    .scratch-overlay-header {font-size:1.35rem} .scratch-overlay-subtitle {margin:0 0 8px;font-size:.88rem}
+}

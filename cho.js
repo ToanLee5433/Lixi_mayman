@@ -58,13 +58,15 @@ const Cho = (() => {
     const root = document.documentElement, rich = () => root.dataset.canh === 'du';
     const covered = () => !!document.querySelector('dialog[open]'); // Hộp thoại che gần hết cảnh thì cho cảnh nghỉ
     const colors = ['#ffd263', '#ffe9ae', '#ff8a5a', '#ff9fbd', '#8ff0cf'];
-    let sparks = [], dust = [], frame = 0, last = 0, next = 0, onView = true, w = 0, h = 0;
+    // Điện thoại: không có bụi vàng, và chỉ vẽ khi có chùm pháo đang nổ. Khung vẽ đứng yên thì máy được nghỉ.
+    const small = matchMedia('(max-width: 700px), (pointer: coarse) and (max-height: 600px)');
+    let waiting = 0, sparks = [], dust = [], frame = 0, last = 0, next = 0, onView = true, w = 0, h = 0;
     function size() {
         w = sky.clientWidth; h = sky.clientHeight;
         // Pháo hoa ở xa nên không cần quá 0,8 triệu điểm ảnh
-        const scale = Math.min(devicePixelRatio || 1, 1.5, Math.max(.7, Math.sqrt(.8e6 / (w * h || 1))));
+        const scale = small.matches ? 1 : Math.min(devicePixelRatio || 1, 1.5, Math.max(.7, Math.sqrt(.8e6 / (w * h || 1))));
         sky.width = w * scale; sky.height = h * scale; pen.setTransform(scale, 0, 0, scale, 0, 0);
-        dust = Array.from({ length: Math.min(46, Math.round(w / 22)) }, () => ({ x: Math.random() * w, y: Math.random() * h, r: .6 + Math.random() * 1.8, v: 6 + Math.random() * 16, p: Math.random() * 6 }));
+        dust = Array.from({ length: small.matches ? 0 : Math.min(46, Math.round(w / 22)) }, () => ({ x: Math.random() * w, y: Math.random() * h, r: .6 + Math.random() * 1.8, v: 6 + Math.random() * 16, p: Math.random() * 6 }));
     }
     function firework() {
         const x = w * (.1 + Math.random() * .8), y = h * (.12 + Math.random() * .34), color = colors[Math.floor(Math.random() * colors.length)];
@@ -78,8 +80,9 @@ const Cho = (() => {
         frame = 0;
         if (!onView || document.hidden || covered() || calm() || !rich()) { pen.clearRect(0, 0, w, h); return; }
         frame = requestAnimationFrame(draw);
+        if (small.matches && now - last < 30) return; // 30 hình/giây là đủ cho pháo hoa trên điện thoại
         const dt = Math.min(.05, (now - last) / 1000); last = now;
-        if (now > next) { firework(); next = now + 1500 + Math.random() * 2400; }
+        if (now > next) { firework(); next = now + (small.matches ? 4500 : 1500) + Math.random() * (small.matches ? 3500 : 2400); }
         pen.clearRect(0, 0, w, h);
         pen.globalCompositeOperation = 'lighter';
         for (const d of dust) {
@@ -95,9 +98,10 @@ const Cho = (() => {
             pen.beginPath(); pen.moveTo(s.x, s.y); pen.lineTo(s.x - s.vx * .09, s.y - s.vy * .09); pen.stroke();
         }
         pen.globalAlpha = 1; pen.globalCompositeOperation = 'source-over';
+        if (!dust.length && !sparks.length) { cancelAnimationFrame(frame); frame = 0; waiting = setTimeout(() => { waiting = 0; start(); }, Math.max(0, next - now)); }
     }
     let ready = false; // Pháo hoa chờ trang tải xong rồi mới bắn
-    const start = () => { if (!frame && ready && onView && !document.hidden && !covered() && !calm() && rich()) { last = performance.now(); frame = requestAnimationFrame(draw); } };
+    const start = () => { if (!frame && !waiting && ready && onView && !document.hidden && !covered() && !calm() && rich()) { last = performance.now(); frame = requestAnimationFrame(draw); } };
     new ResizeObserver(() => { if (sky.clientWidth) size(); start(); }).observe(sky);
     new IntersectionObserver(list => { onView = list.at(-1).isIntersecting; scene.classList.toggle('nghi', !onView); start(); }).observe(scene);
     document.addEventListener('visibilitychange', start);
@@ -136,7 +140,8 @@ const Cho = (() => {
             setTimeout(pace, 600);
         });
     }
-    const light = () => setTimeout(() => { ready = true; start(); setTimeout(pace, 1200); }, 2500);
+    // Điện thoại nghỉ lâu hơn trước chùm đầu, để máy lo xong việc mở trang
+    const light = () => setTimeout(() => { ready = true; start(); setTimeout(pace, 1200); }, small.matches ? 6000 : 2500);
     if (document.readyState === 'complete') light(); else addEventListener('load', light, { once: true });
     el('de-loc').addEventListener('click', poke);
     calendar();
