@@ -172,6 +172,13 @@ Hình trong `art/3d` dựng bằng mã, không lấy từ kho ảnh. Nguồn n�
 
 Hình lớn có thêm bản `-vua`, `-lon`; trang chọn bằng `srcset`/`sizes` theo độ rộng và độ nét màn hình, nên máy nhỏ không phải tải bản to. Trình duyệt giữ ảnh 7 ngày, nên khi thay hình cùng tên phải tăng `?v=` ở `index.html`, `style.css`, `theme.css` và các tệp `.js`, `.css` có gọi tới hình đó.
 
+### Giữ trang tải nhanh
+
+- `mau.js` chạy ở đầu trang để đặt màu nền và cờ hiệu ứng trước lần vẽ đầu. Ảnh nền có thẻ `preload` theo cỡ màn hình, đổi ảnh thì sửa cả hai chỗ.
+- Kiểu của các màn mở sau nằm cuối `body`, giữ nguyên thứ tự tệp.
+- Firebase chỉ nạp khi cần. Khách quen ở trang chủ được nối lại sau khi trang tải xong, hoặc ngay khi họ chạm lần đầu.
+- Phần dựng cho màn hình đang ẩn thì để lúc mở màn đó, đừng đặt trong `App.init`.
+
 ### Giữ trang mượt
 
 - Lớp chuyển động chỉ đổi `transform`, `rotate`, `translate`. Đừng đặt `filter`, `mask` hay `backdrop-filter` lên chính lớp đó hoặc lớp phủ cả màn hình.

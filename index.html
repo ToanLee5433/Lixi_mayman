@@ -11,16 +11,11 @@
     <link rel="icon" href="art/mark.svg" type="image/svg+xml">
     <link rel="preload" href="art/fonts/phudu-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="theme.css?v=net1">
-    <link rel="stylesheet" href="style.css?v=net2">
-    <link rel="stylesheet" href="reveal.css?v=son1">
-    <link rel="stylesheet" href="payout.css?v=son1">
-    <link rel="stylesheet" href="budget.css?v=son1">
-    <link rel="stylesheet" href="studio.css?v=son1">
-    <link rel="stylesheet" href="photo.css?v=anh4">
-    <link rel="stylesheet" href="hoi.css?v=son1">
-    <link rel="stylesheet" href="gop.css?v=gop1">
-    <link rel="stylesheet" href="bai.css?v=net2">
-    <link rel="stylesheet" href="deloc.css?v=son1">
+    <link rel="stylesheet" href="style.css?v=nhanh1">
+    <script src="mau.js?v=nhanh1"></script>
+    <link rel="preload" as="image" type="image/webp" fetchpriority="high" href="art/3d/nen-doc.webp?v=net1" media="(max-width:700px)">
+    <link rel="preload" as="image" type="image/webp" fetchpriority="high" href="art/3d/nen.webp?v=net1" media="(min-width:701px) and (max-width:1200px) and (max-resolution:1.19dppx)">
+    <link rel="preload" as="image" type="image/webp" fetchpriority="high" href="art/3d/nen-lon.webp?v=net1" media="(min-width:1201px),(min-width:701px) and (min-resolution:1.2dppx)">
 </head>
 
 <body>
@@ -317,11 +312,11 @@
                     <span class="hc-nen"></span>
                     <canvas id="phao-hoa"></canvas>
                     <span class="hc-hao"></span>
-                    <img class="hc-trong" sizes="(max-width:700px) 60vw,(max-width:1300px) 53vw,690px" srcset="art/3d/trong.webp?v=net1 720w,art/3d/trong-lon.webp?v=net1 1200w" src="art/3d/trong.webp?v=net1" width="720" height="720" alt="">
-                    <span class="hc-den d1"><img src="art/3d/den.webp?v=net1" width="220" height="457" alt=""></span>
-                    <span class="hc-den d2"><img src="art/3d/den.webp?v=net1" width="220" height="457" alt=""></span>
-                    <span class="hc-den d3"><img src="art/3d/den.webp?v=net1" width="220" height="457" alt=""></span>
-                    <span class="hc-den d4"><img src="art/3d/den.webp?v=net1" width="220" height="457" alt=""></span>
+                    <img class="hc-trong" fetchpriority="low" sizes="(max-width:700px) 60vw,(max-width:1300px) 53vw,690px" srcset="art/3d/trong.webp?v=net1 720w,art/3d/trong-lon.webp?v=net1 1200w" src="art/3d/trong.webp?v=net1" width="720" height="720" alt="">
+                    <span class="hc-den d1"><img fetchpriority="low" src="art/3d/den.webp?v=net1" width="220" height="457" alt=""></span>
+                    <span class="hc-den d2"><img fetchpriority="low" src="art/3d/den.webp?v=net1" width="220" height="457" alt=""></span>
+                    <span class="hc-den d3"><img fetchpriority="low" src="art/3d/den.webp?v=net1" width="220" height="457" alt=""></span>
+                    <span class="hc-den d4"><img fetchpriority="low" src="art/3d/den.webp?v=net1" width="220" height="457" alt=""></span>
                     <img class="hc-mai" loading="lazy" sizes="(max-width:1280px) 42vw,540px" srcset="art/3d/canh-mai.webp?v=net1 640w,art/3d/canh-mai-lon.webp?v=net1 960w" src="art/3d/canh-mai.webp?v=net1" width="640" height="433" alt="">
                     <img class="hc-dao" sizes="(max-width:700px) 200px,(max-width:1330px) 42vw,560px" srcset="art/3d/canh-dao.webp?v=net1 640w,art/3d/canh-dao-lon.webp?v=net1 960w" src="art/3d/canh-dao.webp?v=net1" width="640" height="442" alt="">
                 </div>
@@ -937,6 +932,17 @@
         <source src="music1.mp3" type="audio/mpeg">
     </audio>
 
+    <!-- Kiểu của các màn mở sau: đặt cuối trang để không chặn lần vẽ đầu, thứ tự tệp vẫn như cũ -->
+    <link rel="stylesheet" href="reveal.css?v=son1">
+    <link rel="stylesheet" href="payout.css?v=son1">
+    <link rel="stylesheet" href="budget.css?v=son1">
+    <link rel="stylesheet" href="studio.css?v=son1">
+    <link rel="stylesheet" href="photo.css?v=anh4">
+    <link rel="stylesheet" href="hoi.css?v=son1">
+    <link rel="stylesheet" href="gop.css?v=gop1">
+    <link rel="stylesheet" href="bai.css?v=net2">
+    <link rel="stylesheet" href="deloc.css?v=son1">
+
     <script defer src="tet.js?v=net2"></script>
     <script defer src="fair.js?v=cho2"></script>
     <script defer src="ai.js?v=tet27.10"></script>
@@ -948,7 +954,7 @@
     <script defer src="firebase-client.js?v=gop1"></script>
     <script defer src="payout.js?v=tet27.9"></script>
     <script defer src="reveal.js?v=net2"></script>
-    <script defer src="app.js?v=net1"></script>
+    <script defer src="app.js?v=nhanh1"></script>
     <script defer src="deloc-brain.js?v=cho3"></script>
     <script defer src="deloc.js?v=net2"></script>
     <script defer src="hoi-art.js?v=son1"></script>
@@ -960,7 +966,7 @@
     <script defer src="bai-core.js?v=bai2"></script>
     <script defer src="bai-ban.js?v=bai2"></script>
     <script defer src="bai.js?v=net2"></script>
-    <script defer src="cho.js?v=net1"></script>
+    <script defer src="cho.js?v=nhanh1"></script>
 </body>
 
 </html>

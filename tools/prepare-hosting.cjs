@@ -15,7 +15,7 @@ const assets = [
     'photo.js', 'photo.css', 'art/tet-collection.js', 'art/portrait.js', 'cutout.worker.js',
     ...['', 'nho/'].flatMap(folder => fs.readdirSync(path.join(root, 'art/anh', folder))
         .filter(name => /^[a-z-]+\.webp$/.test(name)).map(name => 'art/anh/' + folder + name)),
-    'index.html', 'theme.css', 'style.css', 'cho.js', 'app.js', 'tet.js', 'fair.js', 'ai.js', 'studio.js', 'studio.css', 'budget.js', 'budget.css', 'reveal.js', 'reveal.css', 'payout.js', 'payout.css', 'deloc-brain.js', 'deloc.js', 'deloc.css', 'hoi.js', 'hoi.css', 'hoi-data.js', 'hoi-art.js', 'gop-core.js', 'gop-ban.js', 'gop.js', 'gop.css', 'bai-core.js', 'bai-ban.js', 'bai.js', 'bai.css', 'firebase-client.js',
+    'index.html', 'mau.js', 'theme.css', 'style.css', 'cho.js', 'app.js', 'tet.js', 'fair.js', 'ai.js', 'studio.js', 'studio.css', 'budget.js', 'budget.css', 'reveal.js', 'reveal.css', 'payout.js', 'payout.css', 'deloc-brain.js', 'deloc.js', 'deloc.css', 'hoi.js', 'hoi.css', 'hoi-data.js', 'hoi-art.js', 'gop-core.js', 'gop-ban.js', 'gop.js', 'gop.css', 'bai-core.js', 'bai-ban.js', 'bai.js', 'bai.css', 'firebase-client.js',
     'music1.mp3', 'music2.mp3', 'music3.mp3',
     'art/mark.svg',
     ...fs.readdirSync(path.join(root, 'art', '3d')).filter(name => /^[a-z0-9-]+\.webp$/.test(name)).map(name => 'art/3d/' + name),

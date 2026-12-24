@@ -661,16 +661,11 @@ const App = {
     ],
 
     init() {
-        const root = document.documentElement;
-        const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || false;
-        root.dataset.motion = reduceMotion ? 'reduce' : 'full';
-        root.dataset.performance = 'full';
         Petals.init();
         Reveal.init();
         Tet.init();
         Studio.init();
         Photo.init();
-        this.renderPrizeList(this.defaultPrizes);
         this.initMusic();
         this.bindEvents();
         Budget.init();
@@ -683,10 +678,28 @@ const App = {
         this.handleDeepLink();
         this.restorePreferences();
         if (this._deepLinkRoom) this.showScreen('screen-player-join');
-        else if (State.load()?.roomCode || preferences.getItem('lixi-auth-active')) {
-            RoomService.connect().catch(() => this.showToast('Chưa kết nối lại được phòng. Các tiện ích Tết vẫn dùng được.'));
+        else {
+            const known = preferences.getItem('lixi-auth-active');
+            const connect = () => RoomService.connect().catch(() => this.showToast('Chưa kết nối lại được phòng. Các tiện ích Tết vẫn dùng được.'));
+            if (known && known !== '1') document.getElementById('account-name').textContent = known;
+            if (State.load()?.roomCode) connect(); // Đang dở trong phòng thì nối lại ngay
+            else if (known) this.whenCalm(connect);
         }
         Sound.primeOnGesture();
+    },
+    // Khách quen ở trang chủ chưa cần bộ đăng nhập (vài trăm KB mã) ngay. Đợi trang tải xong, hoặc khách chạm lần đầu.
+    whenCalm(work) {
+        const events = ['pointerdown', 'keydown'];
+        let timer, started = false;
+        const start = () => {
+            if (started) return;
+            started = true; clearTimeout(timer);
+            events.forEach(name => removeEventListener(name, start, true));
+            (window.requestIdleCallback || setTimeout)(work);
+        };
+        events.forEach(name => addEventListener(name, start, { capture: true, passive: true }));
+        const wait = () => { timer = setTimeout(start, 4000); };
+        if (document.readyState === 'complete') wait(); else addEventListener('load', wait, { once: true });
     },
     handleDeepLink() {
         const p = new URLSearchParams(window.location.search);
@@ -903,7 +916,7 @@ const App = {
             const first = initial;
             initial = false;
             this.currentUser = user;
-            if (user) preferences.setItem('lixi-auth-active', '1');
+            if (user) preferences.setItem('lixi-auth-active', !user.isAnonymous && (user.displayName || user.email?.split('@')[0]) || '1');
             else preferences.removeItem('lixi-auth-active');
             if (first) onReady();
             this._isGuest = !!user?.isAnonymous;
@@ -921,7 +934,13 @@ const App = {
             if (first && !document.getElementById('screen-home').classList.contains('active')) return;
             const state = State.load();
             if (user && first && state?.uid === user.uid && state.roomCode) await this.restoreState(state);
-            else this.showScreen('screen-home', true);
+            else {
+                // Nối xong thì khách có thể đã cuộn xuống dưới, đừng kéo họ về đầu trang
+                const top = first && !this._booted ? scrollY : 0;
+                this._booted = true;
+                this.showScreen('screen-home', true);
+                if (top) window.scrollTo({ top, behavior: 'instant' });
+            }
         });
     },
     async requireAccount(destination) {
@@ -1082,7 +1101,7 @@ const App = {
         document.documentElement.dataset.motion = reduce || enabled ? 'reduce' : 'full';
         document.documentElement.dataset.performance = enabled ? 'lite' : 'full';
         document.getElementById('light-mode').checked = enabled;
-                if (enabled || reduce) Petals.clear();
+        if (enabled || reduce) Petals.clear();
     },
     restorePreferences() {
         this.applyTheme(preferences.getItem('lixi-theme') || 'classic');
@@ -1148,6 +1167,8 @@ const App = {
         }
         const target = document.getElementById(id);
         if (!target) return;
+        // Bảng giải chỉ dựng khi mở màn Tạo phòng, khỏi tốn lúc vào trang
+        if (id === 'screen-host-create' && !document.getElementById('prize-list').firstElementChild) this.renderPrizeList(this.defaultPrizes);
         document.querySelectorAll('.screen.active').forEach(screen => screen.classList.remove('active'));
         target.classList.add('active');
         document.body.dataset.screen = id;

@@ -96,7 +96,8 @@ const Cho = (() => {
         }
         pen.globalAlpha = 1; pen.globalCompositeOperation = 'source-over';
     }
-    const start = () => { if (!frame && onView && !document.hidden && !covered() && !calm() && rich()) { last = performance.now(); frame = requestAnimationFrame(draw); } };
+    let ready = false; // Pháo hoa chờ trang tải xong rồi mới bắn
+    const start = () => { if (!frame && ready && onView && !document.hidden && !covered() && !calm() && rich()) { last = performance.now(); frame = requestAnimationFrame(draw); } };
     new ResizeObserver(() => { if (sky.clientWidth) size(); start(); }).observe(sky);
     new IntersectionObserver(list => { onView = list.at(-1).isIntersecting; scene.classList.toggle('nghi', !onView); start(); }).observe(scene);
     document.addEventListener('visibilitychange', start);
@@ -135,8 +136,8 @@ const Cho = (() => {
             setTimeout(pace, 600);
         });
     }
-    root.dataset.canh = navigator.deviceMemory <= 2 || navigator.hardwareConcurrency <= 2 ? 'it' : 'du';
-    setTimeout(pace, 1800);
+    const light = () => setTimeout(() => { ready = true; start(); setTimeout(pace, 1200); }, 2500);
+    if (document.readyState === 'complete') light(); else addEventListener('load', light, { once: true });
     el('de-loc').addEventListener('click', poke);
     calendar();
     return { calendar, bleat };

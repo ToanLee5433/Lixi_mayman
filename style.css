@@ -94,6 +94,8 @@ body {overflow-x:clip;min-height:100vh;min-height:100dvh;display:flex;flex-direc
 .hc-tam:enabled:active {transform:translate(-50%,3px)}
 
 #last-room {margin:22px auto 0;display:flex}
+/* Khu nằm ngoài màn hình thì trình duyệt chưa cần dựng; overflow-clip-margin chừa chỗ cho hình lố khung và bóng đổ */
+#screen-home > .khu {content-visibility:auto;contain-intrinsic-size:auto 760px;overflow-clip-margin:64px}
 .khu {max-width:var(--page);margin:clamp(44px,6vw,72px) auto 0}
 .khu > h2 {margin-bottom:26px;font-size:clamp(1.9rem,4.2vw,3.1rem);text-align:center;color:var(--vang-nhat);background:var(--kim);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 0 #5a0408)}
 .day-tro {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,26px)}
