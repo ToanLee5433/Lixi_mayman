@@ -184,46 +184,54 @@ const Fair = {
         const name = App.currentPlayer;
         const seen = history.filter(event => event.uid === uid).length;
         const revision = data => [data.events.length, data.pending?.uid, data.pending?.id].join('/');
-        // A disconnected player leaves an irrevocable reservation. Any admitted
-        // player can finish exactly that result before taking the next slot.
-        for (let step = 0; step < 16; step++) {
-            let before;
-            const result = await fairDb.runTransaction(async tx => {
-                const data = (await tx.get(ref)).data();
-                before = revision(data);
-                const existing = data.events.findIndex(e => e.uid === uid && e.id === id);
-                if (existing >= 0) return this.result(data, existing, players);
-                if ((data.counts[uid]?.ids.length || 0) > seen) {
-                    return this.result(data, data.events.findLastIndex(e => e.uid === uid), players);
-                }
-                if (data.pending) {
+        // firestore.rules is the lock: it rejects a reservation while another one is
+        // pending, and any settlement that does not extend the current history. Plain
+        // updates are therefore safe, and avoid the SDK's one-second transaction backoff.
+        // The ticket id makes a repeated or late write harmless.
+        const commit = changes => this.online(ref.update(changes)).then(() => true, error => {
+            if (['permission-denied', 'aborted', 'failed-precondition'].includes(error.code)) return false;
+            throw error;
+        });
+        const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+        const deadline = Date.now() + 45000;
+        let last, since = 0, denied = 0, lost = 0;
+        const helpAfter = 3000 + Math.random() * 2000;
+        while (Date.now() < deadline) {
+            const data = (await this.online(ref.get({ source: 'server' }))).data();
+            const existing = data.events.findIndex(e => e.uid === uid && e.id === id);
+            if (existing >= 0) return this.result(data, existing, players);
+            if ((data.counts[uid]?.ids.length || 0) > seen) {
+                return this.result(data, data.events.findLastIndex(e => e.uid === uid), players);
+            }
+            const now = revision(data);
+            if (now !== last) { last = now; since = Date.now(); denied = 0; }
+            if (data.pending) {
+                // A disconnected player leaves an irrevocable reservation. Give its owner a
+                // moment, then any admitted player can finish exactly that result.
+                const mine = data.pending.uid === uid;
+                if (mine || Date.now() - since > helpAfter) {
                     const changes = await this.settle(data);
-                    tx.update(ref, changes);
-                    if (data.pending.uid === uid) {
-                        return this.result({ ...data, ...changes }, data.events.length, players);
-                    }
-                    return null;
-                }
-                if (!data.isOpen || !data.remaining.length || data.events.length >= 400) {
-                    throw new Error('Phòng đã khóa, hết giải hoặc đạt giới hạn 400 lượt.');
-                }
-
-                tx.update(ref, { pending: { id, uid, playerName: name, at: this.now() } });
-                return null;
-            }).catch(async error => {
-                // A competing transaction can move the slot before rule evaluation.
-                // Only retry the same ticket if the committed revision really changed.
-                if (!before || !['aborted', 'permission-denied'].includes(error.code)) throw error;
-                const fresh = (await ref.get({ source: 'server' })).data();
-                if (revision(fresh) === before) throw error;
-                const pos = fresh.events.findIndex(e => e.uid === uid && e.id === id);
-                if (pos >= 0) return this.result(fresh, pos, players);
-                await new Promise(resolve => setTimeout(resolve, 40 + Math.random() * 150));
-                return null;
-            });
-            if (result) return result;
+                    if (await commit(changes) && mine) return this.result({ ...data, ...changes }, data.events.length, players);
+                } else await wait(100 + Math.random() * 250);
+                continue;
+            }
+            if (!data.isOpen || !data.remaining.length || data.events.length >= 400) {
+                throw new Error('Phòng đã khóa, hết giải hoặc đạt giới hạn 400 lượt.');
+            }
+            if (await commit({ pending: { id, uid, playerName: name, at: this.now() } })) continue;
+            // Losing the slot moves the revision. Several refusals without any movement
+            // mean the room itself says no (no turns left, expired, not approved).
+            if (++denied >= 4) throw new Error('Bạn đã hết lượt hoặc phòng đã đóng.');
+            // Spread the crowd out: refused writes still hold the document for a while.
+            await wait(60 + Math.random() * Math.min(2500, 150 * 2 ** lost++));
         }
         throw new Error('Nhiều người đang chơi. Hãy bấm lại để xem kết quả lượt này.');
+    },
+    // Firestore queues requests while offline instead of failing them.
+    online(request) {
+        let timer;
+        const lost = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('Mất kết nối. Kiểm tra mạng rồi bấm lại, lượt của bạn vẫn được giữ.')), 12000); });
+        return Promise.race([request, lost]).finally(() => clearTimeout(timer));
     },
     watchers: new Map(),
     watch(code, cb) {

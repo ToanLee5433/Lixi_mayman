@@ -9,7 +9,7 @@ const vm = require('node:vm');
 const { initializeApp, deleteApp } = require('@firebase/app');
 const { getAuth, connectAuthEmulator, signInAnonymously, createUserWithEmailAndPassword } = require('@firebase/auth');
 const {
-    getFirestore, connectFirestoreEmulator, runTransaction, disableNetwork, getDocFromServer,
+    getFirestore, connectFirestoreEmulator, updateDoc, disableNetwork, getDocFromServer,
     doc, setDoc, serverTimestamp, setLogLevel
 } = require('@firebase/firestore');
 const apps = [];
@@ -41,7 +41,7 @@ async function main() {
     });
     await disableNetwork(host.db);
     const users=await Promise.all(Array.from({length:n},(_,i)=>makeClient(i+1)));
-    let transactions=0;
+    let writes=0,reads=0;
     await Promise.all(users.map(async u=>{
         const {db,uid,auth,name}=u;
         const ref=doc(db,path);
@@ -50,12 +50,8 @@ async function main() {
         const App = {currentPlayer:name, currentRoom:{players:[{uid,name}],history:[]},formatMoney:String};
         const Fair = makeFair(App,auth,fairDb,webcrypto);
         Fair.now=serverTimestamp;
-        Fair.room=()=>({native:ref, get:()=>getDocFromServer(ref)});
         // Only adapt the Firestore compat SDK method signatures.
-        fairDb.runTransaction=fn=>runTransaction(db,tx=>{
-            transactions++;
-            return fn({get:r=>tx.get(r.native),update:(r,d)=>tx.update(r.native,d)});
-        });
+        Fair.room=()=>({get:()=>{reads++;return getDocFromServer(ref);},update:d=>{writes++;return updateDoc(ref,d);}});
         u.draw=()=>Fair.draw(code,u.ticket);
         u.ticket=id();
     }));
@@ -67,7 +63,7 @@ async function main() {
     }));
     const ok=results.filter(r=>r.status==='fulfilled').map(r=>r.value.elapsed).sort((a,b)=>a-b);
     const state=(await getDocFromServer(doc(users[0].db,path))).data();
-    console.log({players:n, ok:ok.length, transactions, p50:ok[Math.ceil(n*.50)-1], p95:ok[Math.ceil(n*.95)-1], maxMs:ok.at(-1), events:state.events.length});
+    console.log({players:n, ok:ok.length, reads, writes, p50:ok[Math.ceil(n*.50)-1], p95:ok[Math.ceil(n*.95)-1], maxMs:ok.at(-1), events:state.events.length});
     for (const r of results.filter(r=>r.status==='rejected').slice(0,3)) console.error(String(r.reason.message).slice(0,180));
     assert.equal(ok.length,n);
     assert.equal(state.pending,null);
