@@ -154,6 +154,9 @@ const DeLoc = (() => {
         }
         if (reply.name) me.name = reply.name;
         if (reply.open) add({ hohang: 'Vào phòng tập', chiso: 'Xem Chỉ số Tết', ve: 'Làm vè luôn' }[reply.open], () => show(reply.open));
+        // Nút này chỉ hiện khi trò Gộp quả của Hội xuân có trên trang.
+        const fruit = reply.game && document.querySelector('[data-hoi="gopqua"]');
+        if (fruit) add('Chơi Gộp quả', () => { dialog.close(); fruit.click(); });
         if (reply.again) add(reply.again, () => ask('Câu khác đi'));
         if (reply.serious) chips([]);
         else if (reply.unsure || !el('goi').childElementCount) chips(['Dê làm được gì?', 'Chú hỏi lương', 'Câu thả thính Tết', 'Giao nhiệm vụ cho mình', 'Kể chuyện cười']);

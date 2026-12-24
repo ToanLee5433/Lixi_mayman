@@ -211,7 +211,7 @@ const DeLocBrain = (() => {
             return { text: 'Đỡ thế này: “' + fresh(key, topic.replies) + '”', mood: 'ngau', open: 'hohang', again: 'Câu khác' };
         }
         const item = talk.find(t => t[0] === key), text = fresh(key, item[2]);
-        return { text: state.name && key === 'chao' ? state.name + ' ơi, ' + text[0].toLowerCase() + text.slice(1) : text, mood: item[3], open: item[4], again: item[2].length > 2 ? 'Nói thêm đi' : undefined };
+        return { text: state.name && key === 'chao' ? state.name + ' ơi, ' + text[0].toLowerCase() + text.slice(1) : text, mood: item[3], open: item[4], game: key === 'kechuyen', again: item[2].length > 2 ? 'Nói thêm đi' : undefined };
     }
 
     // ---------- Chấm câu đối đáp với họ hàng ----------
