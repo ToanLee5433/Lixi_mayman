@@ -519,7 +519,7 @@ const Gop = (() => {
         }; });
     }
 
-    const banner = () => `<div class="gop-bien"><button class="gop-bien-chinh" data-hoi="gopqua">${pile}<strong>Gộp quả</strong><span>Trò mới, dính như bánh chưng. Chơi một mình, đấu họ hàng, hoặc rủ cả nhà vào chung bàn.</span></button><button class="gop-bien-phu" data-hoi="nguphuc"><img src="art/3d/bao-0.webp" alt="" loading="lazy"><strong>Săn Ngũ Phúc</strong><span>${phuc().tickets ? `Có ${phuc().tickets} bao chưa mở` : 'Mỗi ngày một bao, đủ năm chữ đổi mâm'}</span></button></div>`;
+    const banner = () => `<div class="gop-bien"><button class="gop-bien-chinh" data-hoi="gopqua">${pile}<strong>Gộp quả</strong><span>Trò mới, dính như bánh chưng. Chơi một mình, đấu họ hàng, hoặc rủ cả nhà vào chung bàn.</span></button><button class="gop-bien-phu" data-hoi="nguphuc"><img src="art/3d/bao-0.webp?v=net1" alt="" loading="lazy"><strong>Săn Ngũ Phúc</strong><span>${phuc().tickets ? `Có ${phuc().tickets} bao chưa mở` : 'Mỗi ngày một bao, đủ năm chữ đổi mâm'}</span></button></div>`;
     Hoi.add('gopqua', 'Gộp quả', lobby, banner);
     Hoi.add('nguphuc', 'Săn Ngũ Phúc', nguphuc);
     document.addEventListener('hoi:mo', event => { if (!['hub', 'gopqua', 'nguphuc'].includes(event.detail)) { const p = phuc(); p.seen = p.seenDay === p.day ? p.seen || [] : []; p.seenDay = p.day; if (!p.seen.includes(event.detail)) { p.seen.push(event.detail); mark('sap'); save(); } } });
