@@ -169,3 +169,11 @@ Hình trong `art/3d` dựng bằng mã, không lấy từ kho ảnh. Nguồn n�
 - `lib.py`, `hero.py`, `icons.py`: dựng dê, trống đồng, hoa, đèn, bao và biểu tượng bằng Blender (gói Python `bpy`). `nen.py` vẽ nền sơn mài và mây.
 - `tach-lop.cjs`, `nan-dat-set.py`: đắp nổi nét vẽ trong `net-ve-hoi.js` và `net-ve-ho-hang.js` thành hình đất sét.
 - `conv.py`: cắt gọn và nén sang webp. Đường dẫn tạm trong các tệp này là `/tmp/w`, sửa lại trước khi chạy.
+
+Hình lớn có thêm bản `-vua`, `-lon`; trang chọn bằng `srcset`/`sizes` theo độ rộng và độ nét màn hình, nên máy nhỏ không phải tải bản to. Trình duyệt giữ ảnh 7 ngày, nên khi thay hình cùng tên phải tăng `?v=` ở `index.html`, `style.css`, `theme.css`, `app.js`.
+
+### Giữ trang mượt
+
+- Lớp chuyển động chỉ đổi `transform`, `rotate`, `translate`. Đừng đặt `filter`, `mask` hay `backdrop-filter` lên chính lớp đó hoặc lớp phủ cả màn hình.
+- `cho.js` đo nhịp khung hình thật rồi đặt `data-canh` trên thẻ `html`: `du`, `vua` (bỏ pháo hoa nền), `it` (cảnh nền đứng yên). Hiệu ứng khi chơi luôn giữ.
+- "Chế độ nhẹ" (`data-motion=reduce`) chỉ bật khi người dùng tự chọn hoặc máy yêu cầu giảm chuyển động.

@@ -3,7 +3,7 @@ from lib import *
 F='/tmp/w/b3/f.ttf'
 def L_de(mood='cool'):
     s=reset();m=M();studio(1);goat(m,font=F,mood=mood);pile(m,46,1.75,.7,.42,3,F,cx=0,cy=-.75,z=-.42,lix=5)
-    area((0,-3,-.2),(0,0,1),3,60,'#ffb347');cam((0,-13,1.9),(.14,0,1.36),104);render(f'/tmp/w/b3/a/de-{mood}.png',1100,1100,56)
+    area((0,-3,-.2),(0,0,1),3,60,'#ffb347');cam((0,-13,1.9),(.14,0,1.36),104);render(f'/tmp/w/b3/a/de-{mood}.png',1600,1600,72)
 def L_dau(mood):
     s=reset();m=M();studio(1);goat(m,font=F,mood=mood);
     for o in list(bpy.data.objects):pass
@@ -19,7 +19,7 @@ def L_dau(mood):
         if o.type=='EMPTY' and o.instance_type=='COLLECTION' and not under(o):o.hide_render=True
     bpy.context.scene.camera.data.lens=100;render(f'/tmp/w/b3/a/dau-{mood}.png',560,560,56)
 def L_trong():
-    s=reset();m=M();studio(1.35);m['vt']=vang('vt',[(0,'#d98a1c'),(.12,'#fff0b0'),(.25,'#e39a24'),(.42,'#ffd667'),(.5,'#c9770f'),(.62,'#fff0b0'),(.75,'#e08f1e'),(.9,'#ffd667'),(1,'#d98a1c')],'quat');drum(m,g='vt');cam((0,-20,0),(0,0,0),50,ortho=6.3);render('/tmp/w/b3/a/trong.png',1000,1000,40)
+    s=reset();m=M();studio(1.35);m['vt']=vang('vt',[(0,'#d98a1c'),(.12,'#fff0b0'),(.25,'#e39a24'),(.42,'#ffd667'),(.5,'#c9770f'),(.62,'#fff0b0'),(.75,'#e08f1e'),(.9,'#ffd667'),(1,'#d98a1c')],'quat');drum(m,g='vt');cam((0,-20,0),(0,0,0),50,ortho=6.3);render('/tmp/w/b3/a/trong.png',1500,1500,48)
 def L_nen():
     s=reset();m=M();world('#5a0a10','#240206',.8);box((0,6,3),(60,.2,34),mat('wall','#a00a15',.5,bump=(1.2,.12)));box((0,0,-.55),(60,14,.2),mat('floor','#86070f',.16,coat=.7))
     area((-5,-8,8),(1,0,1.5),4,800,'#fff4e4');area((3.2,4,2.6),(3.2,6,2.6),3.4,900,'#ff9a3a');area((-6,3,9),(-6,6,3),3,500,'#ff4a2a');area((3,4.4,.3),(3,0,-.5),4,260,'#ffb04a')
@@ -32,10 +32,11 @@ def L_canh(k):
 def L_den():
     s=reset();m=M();studio(.8);m['paper']=mat('pp','#d8101a',.35,emit=.42,emitcol='#ff2410');lantern(m,None,(0,0,.1),1);cam((0,-16,0),(0,0,-.05),50,ortho=4.6);render('/tmp/w/b3/a/den.png',560,560,40)
 def L_chu():
-    for t,n,w in(('LÌ XÌ ĐÊ!','chu',1500),):
-        s=reset();m=M();studio(1);TG=vang('tg',[(.1,'#e07a08'),(.3,'#ffc02e'),(.46,'#ffe384'),(.58,'#fff8d2'),(.64,'#ffcb3d'),(.82,'#ffe899'),(.92,'#fff7cf')],emit=.22);SD=mat('sd','#8a0612',.3,coat=.7)
-        text(t,F,2,.16,.13,SD,None,(0,.1,0),(90,0,0),spacing=1.1);text(t,F,2,.2,.045,TG,None,(0,-.12,0),(90,0,0),spacing=1.1);area((0,-6,-6),(0,0,0),8,500,'#ff8a2a');area((0,-7,7),(0,0,0),10,700,'#fff0c0')
-        cam((0,-20,1.8),(0,0,0),50,ortho=7.9);render(f'/tmp/w/b3/a/{n}.png',w,620,56)
+    # mặt chữ vàng tươi có dải sáng gắt, viền đỏ thẫm nhám để mép chữ tách hẳn khỏi nền
+    s=reset();m=M();studio(.8);TG=vang('tg',[(.24,'#f08a00'),(.36,'#ffae12'),(.47,'#ffc414'),(.485,'#fff2a0'),(.56,'#ffe04a'),(.66,'#ffd020'),(.72,'#fff0a0')],metal=.25,rough=.3,emit=.42);SD=mat('sd','#4a0009',.7,coat=0);SE=mat('se','#c30d18',.3,coat=.6)
+    t='LÌ XÌ ĐÊ!'
+    text(t,F,2,.16,.05,SD,None,(0,.16,0),(90,0,0),spacing=1.1,offset=.085);text(t,F,2,.2,.06,SE,None,(0,.02,0),(90,0,0),spacing=1.1,offset=.03);text(t,F,2,.2,.045,TG,None,(0,-.14,0),(90,0,0),spacing=1.1,offset=-.012);area((0,-7,7),(0,0,0),10,420,'#fff0c0')
+    cam((0,-20,1.8),(0,0,0),50,ortho=7.9);render('/tmp/w/b3/a/chu.png',2000,826,64)
 def L_bao():
     for i,c in enumerate(('#d3121b','#ff6f95','#1c4fae','#f08a12')):
         s=reset();m=M();studio(.95);b=m['red'] if i==0 else mat('bao%d'%i,c,.34,coat=.6);e=empty((0,0,0));lixi(m,e,col=b,sign=' ',font=F);cam((0,-12,.0),(0,0,0),50,ortho=1.72);render(f'/tmp/w/b3/a/bao-{i}.png',420,420,36)

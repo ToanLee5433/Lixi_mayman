@@ -530,7 +530,7 @@ const ScratchCard = {
             card.className = 'scratch-card-item';
             card.setAttribute('aria-label', 'Cào vé ' + (i + 1) + ', ' + labels[i]);
             card.dataset.index = i;
-            card.innerHTML = '<span class="scratch-ticket" aria-hidden="true"><img src="art/3d/dau-cool.webp" width="300" height="267" alt="">' +
+            card.innerHTML = '<span class="scratch-ticket" aria-hidden="true"><img src="art/3d/dau-cool.webp?v=net1" width="300" height="267" alt="">' +
                 '<span class="ticket-num">' + labels[i] + '</span><span class="ticket-bac">Cào</span></span>';
             card.addEventListener('click', () => this.selectCard(i));
             grid.appendChild(card);
@@ -663,10 +663,8 @@ const App = {
     init() {
         const root = document.documentElement;
         const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || false;
-        const lowPowerDevice = (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
-            (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
         root.dataset.motion = reduceMotion ? 'reduce' : 'full';
-        root.dataset.performance = lowPowerDevice ? 'lite' : 'full';
+        root.dataset.performance = 'full';
         Petals.init();
         Reveal.init();
         Tet.init();
@@ -794,7 +792,7 @@ const App = {
 
         $('music-picker').onchange = e => this.changeMusic(e.target.value);
         $('play-music').onclick = () => $('musicToggle').click();
-        $('light-mode').onchange = event => this.setLite(event.target.checked);
+        $('light-mode').onchange = event => { this.setLite(event.target.checked); preferences.setItem('lixi-nhe', event.target.checked ? 'yes' : 'no'); };
         $('game-sound').onchange = event => preferences.setItem('lixi-sound', event.target.checked ? 'on' : 'off');
         $('reveal-scratch').onclick = () => ScratchCard.checkReveal(true);
 
@@ -1084,15 +1082,15 @@ const App = {
         document.documentElement.dataset.motion = reduce || enabled ? 'reduce' : 'full';
         document.documentElement.dataset.performance = enabled ? 'lite' : 'full';
         document.getElementById('light-mode').checked = enabled;
-        preferences.setItem('lixi-lite', enabled ? 'yes' : 'no');
-        if (enabled || reduce) Petals.clear();
+                if (enabled || reduce) Petals.clear();
     },
     restorePreferences() {
         this.applyTheme(preferences.getItem('lixi-theme') || 'classic');
         this.changeMusic(preferences.getItem('lixi-music') || 'music1.mp3');
         document.getElementById('game-sound').checked = preferences.getItem('lixi-sound') !== 'off';
-        const stored = preferences.getItem('lixi-lite');
-        this.setLite(stored ? stored === 'yes' : document.documentElement.dataset.performance === 'lite' || navigator.connection?.saveData);
+        // Chỉ bật khi người dùng tự chọn. Khoá cũ 'lixi-lite' từng tự ghi 'yes' trên máy 4 nhân nên không đọc nữa;
+        // máy yếu nay được cho.js đo nhịp khung hình rồi bớt cảnh nền.
+        this.setLite(preferences.getItem('lixi-nhe') === 'yes');
     },
 
     // ==================== STATE ====================

@@ -88,7 +88,7 @@ const Petals = {
         };
     },
     resize() {
-        this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.dpr = Math.min(window.devicePixelRatio || 1, this.slow ? 1 : 2);
         this.canvas.width = window.innerWidth * this.dpr;
         this.canvas.height = window.innerHeight * this.dpr;
     },
@@ -123,6 +123,9 @@ const Petals = {
     },
     frame(now) {
         const dt = Math.min((now - this.last) / 1000, 0.05), c = this.ctx, d = this.dpr;
+        // Máy vẽ không kịp thì hạ độ nét cánh hoa cho đỡ khựng
+        if (now - this.last > 26) this.late = (this.late || 0) + 1;
+        if (!this.slow && this.late > 14) { this.slow = true; this.resize(); return void (this.raf = requestAnimationFrame(t => this.frame(t))); }
         this.last = now;
         c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, this.canvas.width, this.canvas.height);
         this.items = this.items.filter(p => {

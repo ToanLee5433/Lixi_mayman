@@ -47,7 +47,8 @@ body {position:relative;color:var(--tren-nen);font:400 1rem/1.6 var(--sans);-web
 /* Nền sơn mài và mặt trống đồng chìm, đứng yên khi cuộn */
 body::before,body::after {content:"";position:fixed;z-index:-2;inset:0;pointer-events:none}
 body::before {background:radial-gradient(120vmax 90vmax at 50% -12%,var(--nen-1),var(--nen-2) 48%,var(--nen-3))}
-body::after {z-index:-1;left:50%;top:50%;right:auto;bottom:auto;width:150vmin;height:150vmin;margin:-75vmin;background:url(art/3d/trong.webp) center/contain no-repeat;opacity:.075;filter:grayscale(1) brightness(2)}
+body::after {z-index:-1;left:50%;top:50%;right:auto;bottom:auto;width:150vmin;height:150vmin;margin:-75vmin;background:url(art/3d/trong.webp?v=net1) center/contain no-repeat;opacity:.075;filter:grayscale(1) brightness(2)}
+@media(min-width:701px) and (min-resolution:1.1dppx) {body::after {background-image:url(art/3d/trong-lon.webp?v=net1)}}
 button,select,input,textarea {font-family:var(--sans);color:inherit}
 button {border:0;background:none;cursor:pointer;touch-action:manipulation;font-size:inherit}
 button:disabled {cursor:default}

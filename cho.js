@@ -38,7 +38,7 @@ const Cho = (() => {
         bleat();
         // Hình dê cười chỉ tải khi có người chọc
         const smile = goat.querySelector('[data-src]');
-        if (smile) { smile.src = smile.dataset.src; smile.removeAttribute('data-src'); await smile.decode().catch(() => {}); }
+        if (smile) { smile.sizes = goat.firstElementChild.sizes; smile.srcset = smile.dataset.srcset; smile.src = smile.dataset.src; smile.removeAttribute('data-src'); await smile.decode().catch(() => {}); }
         goat.classList.remove('cuoi'); void goat.offsetWidth; goat.classList.add('cuoi');
         clearTimeout(timer); timer = setTimeout(() => goat.classList.remove('cuoi'), 1500);
     }
@@ -55,11 +55,14 @@ const Cho = (() => {
     // ---------- Cảnh đêm hội: pháo hoa xa, bụi vàng và các lớp lệch nhau theo con trỏ ----------
     const scene = el('hoi-cho'), sky = el('phao-hoa'), pen = sky.getContext('2d');
     const calm = () => App.lite || document.documentElement.dataset.motion === 'reduce' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const root = document.documentElement, rich = () => root.dataset.canh === 'du';
+    const covered = () => !!document.querySelector('dialog[open]'); // Hộp thoại che gần hết cảnh thì cho cảnh nghỉ
     const colors = ['#ffd263', '#ffe9ae', '#ff8a5a', '#ff9fbd', '#8ff0cf'];
     let sparks = [], dust = [], frame = 0, last = 0, next = 0, onView = true, w = 0, h = 0;
     function size() {
-        const scale = Math.min(devicePixelRatio || 1, 1.5);
         w = sky.clientWidth; h = sky.clientHeight;
+        // Pháo hoa ở xa nên không cần quá 0,8 triệu điểm ảnh
+        const scale = Math.min(devicePixelRatio || 1, 1.5, Math.max(.7, Math.sqrt(.8e6 / (w * h || 1))));
         sky.width = w * scale; sky.height = h * scale; pen.setTransform(scale, 0, 0, scale, 0, 0);
         dust = Array.from({ length: Math.min(46, Math.round(w / 22)) }, () => ({ x: Math.random() * w, y: Math.random() * h, r: .6 + Math.random() * 1.8, v: 6 + Math.random() * 16, p: Math.random() * 6 }));
     }
@@ -73,7 +76,7 @@ const Cho = (() => {
     }
     function draw(now) {
         frame = 0;
-        if (!onView || document.hidden || calm()) { pen.clearRect(0, 0, w, h); return; }
+        if (!onView || document.hidden || covered() || calm() || !rich()) { pen.clearRect(0, 0, w, h); return; }
         frame = requestAnimationFrame(draw);
         const dt = Math.min(.05, (now - last) / 1000); last = now;
         if (now > next) { firework(); next = now + 1500 + Math.random() * 2400; }
@@ -93,15 +96,47 @@ const Cho = (() => {
         }
         pen.globalAlpha = 1; pen.globalCompositeOperation = 'source-over';
     }
-    const start = () => { if (!frame && onView && !document.hidden && !calm()) { last = performance.now(); frame = requestAnimationFrame(draw); } };
+    const start = () => { if (!frame && onView && !document.hidden && !covered() && !calm() && rich()) { last = performance.now(); frame = requestAnimationFrame(draw); } };
     new ResizeObserver(() => { if (sky.clientWidth) size(); start(); }).observe(sky);
-    new IntersectionObserver(list => { onView = list.at(-1).isIntersecting; start(); }).observe(scene);
+    new IntersectionObserver(list => { onView = list.at(-1).isIntersecting; scene.classList.toggle('nghi', !onView); start(); }).observe(scene);
     document.addEventListener('visibilitychange', start);
+    document.addEventListener('close', start, true);
+    // Các lớp trôi theo con trỏ, đuổi dần cho êm rồi dừng đúng điểm ảnh để hình không bị nhoè
+    const layers = [['.hc-trong', -10, -7, '-50%'], ['.hc-mai', -22, -12], ['.hc-dao', -26, -12], ['.d1', -8, 0], ['.d2', -15, 0], ['.d3', -12, 0], ['.d4', -8, 0], ['.de-loc', 12, 6], ['.hc-may', -16, 0]]
+        .map(([name, x, y, base]) => ({ node: scene.querySelector(name), x, y, base }));
+    let px = 0, py = 0, toX = 0, toY = 0, moving = 0, before = 0;
+    const snap = value => Math.round(value * devicePixelRatio) / devicePixelRatio;
+    function drift(now) {
+        const ease = 1 - Math.exp(-Math.min(50, now - before) / 110); before = now;
+        px += (toX - px) * ease; py += (toY - py) * ease;
+        const done = Math.abs(toX - px) + Math.abs(toY - py) < .012;
+        for (const { node, x, y, base } of layers) {
+            const dx = done ? snap(px * x) : px * x, dy = done ? snap(py * y) : py * y;
+            node.style.translate = base ? `calc(${base} + ${dx.toFixed(2)}px) calc(${base} + ${dy.toFixed(2)}px)` : `${dx.toFixed(2)}px ${dy.toFixed(2)}px`;
+        }
+        moving = done || !onView ? 0 : requestAnimationFrame(drift);
+    }
     if (matchMedia('(hover: hover)').matches) scene.addEventListener('pointermove', event => {
-        if (calm()) return;
-        scene.style.setProperty('--px', (event.clientX / innerWidth * 2 - 1).toFixed(3));
-        scene.style.setProperty('--py', (event.clientY / innerHeight * 2 - 1).toFixed(3));
+        if (calm() || !rich()) return;
+        toX = event.clientX / innerWidth * 2 - 1; toY = event.clientY / innerHeight * 2 - 1;
+        if (!moving) { before = performance.now(); moving = requestAnimationFrame(drift); }
     }, { passive: true });
+    // Đo nhịp khung hình thật. Máy theo không kịp thì bớt cảnh nền từng nấc, hiệu ứng khi chơi vẫn giữ.
+    function pace() {
+        if (calm() || root.dataset.canh === 'it') return;
+        const gaps = []; let previous = 0;
+        requestAnimationFrame(function step(now) {
+            if (!onView || document.hidden || covered()) return void setTimeout(pace, 4000);
+            if (previous) gaps.push(now - previous);
+            previous = now;
+            if (gaps.length < 70) return requestAnimationFrame(step);
+            if (gaps.sort((a, b) => a - b)[42] < 21) return;
+            root.dataset.canh = rich() ? 'vua' : 'it';
+            setTimeout(pace, 600);
+        });
+    }
+    root.dataset.canh = navigator.deviceMemory <= 2 || navigator.hardwareConcurrency <= 2 ? 'it' : 'du';
+    setTimeout(pace, 1800);
     el('de-loc').addEventListener('click', poke);
     calendar();
     return { calendar, bleat };
