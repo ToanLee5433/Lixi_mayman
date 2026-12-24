@@ -1,0 +1,680 @@
+// Hội xuân: các sạp trò chơi và tục lệ Tết. Chạy trọn trong trình duyệt,
+// điểm chỉ để vui, không đọc hay ghi gì vào phòng lì xì.
+const Hoi = (() => {
+    const D = HoiData, art = HoiArt.svg;
+    const storeKey = 'lixi-hoi-v1';
+    const vn = n => n.toLocaleString('vi-VN');
+    let root, stage, current = null, cleanup = [], store = { seeds: 100, seals: [], tasks: [], beat: 0 };
+    try { store = { ...store, ...JSON.parse(localStorage.getItem(storeKey)) }; } catch { /* Trình duyệt chặn lưu trữ. */ }
+    if (!Array.isArray(store.seals)) store.seals = [];
+    if (!Array.isArray(store.tasks)) store.tasks = [];
+    if (!Number.isFinite(store.seeds) || store.seeds < 0) store.seeds = 100;
+    const save = () => { try { localStorage.setItem(storeKey, JSON.stringify(store)); } catch { /* Chỉ giữ trong tab này. */ } };
+    const calm = () => document.documentElement.dataset.motion === 'reduce' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const sound = type => { try { Sound.play(type); } catch { /* Không có âm thanh vẫn chơi được. */ } };
+    const $ = selector => stage.querySelector(selector);
+    const $$ = selector => [...stage.querySelectorAll(selector)];
+
+    // Mọi hẹn giờ gắn với sạp đang mở và bị huỷ khi rời sạp.
+    const later = (fn, ms) => { const id = setTimeout(fn, ms); cleanup.push(() => clearTimeout(id)); return id; };
+    const every = (fn, ms) => { const id = setInterval(fn, ms); cleanup.push(() => clearInterval(id)); return id; };
+    const wait = ms => new Promise(resolve => later(resolve, ms));
+    function leave() { cleanup.forEach(fn => fn()); cleanup = []; }
+
+    const stalls = [
+        ['nhip', 'nhip', 'dao', 'Đọc theo nhịp', 'Trống dồn, hình tới, líu lưỡi là uống nước.'],
+        ['baucua', 'batlac', 'son', 'Bầu cua', 'Đặt hạt dưa, lắc bát, hồi hộp mở.'],
+        ['loto', 'loto', 'mai', 'Lô tô', 'Có người rao thơ, đủ hàng thì hô Kinh.'],
+        ['oanquan', 'banquan', 'dong', 'Ô ăn quan', 'Đấu với máy hoặc với đứa em láu cá.'],
+        ['dovui', 'dovui', 'cham', 'Đố vui Tết', 'Tám câu, có một đáp án rất đáng ngờ.'],
+        ['nguqua', 'nguqua', 'mai', 'Bày mâm ngũ quả', 'Ba miền ba kiểu, chụp gửi nhóm nhà.'],
+        ['xinchu', 'but', 'son', 'Xin chữ ông đồ', 'Chọn một chữ, xem mực chạy, tải về.'],
+        ['lich', 'neu', 'dong', 'Lịch Tết', 'Đếm ngược, việc cần làm, tuổi xông đất.'],
+        ['phaohoa', 'phao', 'cham', 'Bắn pháo hoa', 'Viết tên ai đó lên trời. Hợp pháp.']
+    ];
+    const titleOf = id => stalls.find(s => s[0] === id)[3];
+    function seal(id) { if (!store.seals.includes(id)) { store.seals.push(id); save(); } }
+
+    async function share(text, button) {
+        const url = location.origin + location.pathname + '?hoi=' + current;
+        try {
+            if (navigator.share) { await navigator.share({ title: 'Hội xuân Đinh Mùi', text, url }); return; }
+            await navigator.clipboard.writeText(text + '\n' + url);
+            button.textContent = 'Đã sao chép, dán vào nhóm nhà thôi';
+        } catch (err) { if (err.name !== 'AbortError') button.textContent = 'Máy không cho chia sẻ'; }
+    }
+    async function savePng(canvas, name) {
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+        if (!blob) return;
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob); link.download = name; link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    }
+    const segmented = (name, label, options, chosen) => `<div class="hoi-seg" role="group" aria-label="${label}">` +
+        options.map(([value, text]) => `<button type="button" data-${name}="${value}" aria-pressed="${value === chosen}">${text}</button>`).join('') + '</div>';
+    const onSegment = (name, fn) => $$(`[data-${name}]`).forEach(button => {
+        button.onclick = () => { $$(`[data-${name}]`).forEach(b => b.setAttribute('aria-pressed', String(b === button))); fn(button.dataset[name]); };
+    });
+    const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });
+    const daysTo = date => Math.round((Date.parse(date) - Date.parse(today())) / 864e5);
+
+    // ---------- Cổng hội ----------
+    function hub() {
+        const left = daysTo('2027-02-05'), done = store.seals.length;
+        stage.innerHTML = `<p class="hoi-lead">${left > 0 ? `Còn <b>${left} ngày</b> nữa tới đêm giao thừa. Vào hội khởi động trước cho đỡ bỡ ngỡ.` : left === 0 ? 'Đêm nay giao thừa! Dọn nhà xong chưa mà vào đây?' : 'Năm Đinh Mùi tới rồi! Rủ cả nhà vào hội cho xôm.'}</p>
+            <div class="day-sap hoi-stalls">${stalls.map(([id, picture, colour, name, text]) => `<button class="sap sap-${colour}" data-hoi="${id}">${HoiArt.svg(picture).replace('hoi-art', 'hoi-art sap-hinh')}<strong>${name}</strong><span>${text}</span>${store.seals.includes(id) ? '<i class="hoi-seal">đã<br>ghé</i>' : ''}</button>`).join('')}</div>
+            <p class="hoi-progress" role="status">${done === stalls.length ? 'Đủ chín dấu ghé sạp. Bạn chính thức là Hội trưởng Hội xuân, quyền lợi gồm có danh hiệu này.' : done ? `Bạn đã ghé ${done} trên ${stalls.length} sạp. Ghé đủ sẽ được phong chức.` : 'Ghé đủ chín sạp để được phong chức. Chức gì thì tới đó biết.'}</p>`;
+    }
+
+    // ---------- Đọc theo nhịp ----------
+    const beatRanks = [[6, 'Lưỡi không xương thật'], [5, 'MC đám cưới tương lai'], [4, 'Phát thanh viên của xóm'], [3, 'Người kể chuyện có tâm'], [2, 'Cần thêm một ly trà'], [0, 'Lưỡi đang nghỉ Tết sớm']];
+    function nhip() {
+        let deck = 'tet', names = true, playing = false, level = 0;
+        stage.innerHTML = `<div class="khung hoi-beat">
+            <p class="hoi-mc" id="hoi-say" role="status">Nghe bốn tiếng trống lấy đà, rồi đọc to tên từng hình đúng nhịp. Mỗi vòng một nhanh.</p>
+            ${segmented('deck', 'Bộ hình', Object.entries(D.decks).map(([key, d]) => [key, d.name]), deck)}
+            <div class="hoi-beat-grid" id="hoi-row"></div>
+            <div class="hoi-actions"><button class="btn btn-gold btn-lg" id="hoi-go">Vào nhịp</button><button class="btn" id="hoi-oops" hidden>Líu lưỡi rồi!</button></div>
+            <label class="hoi-check"><input type="checkbox" id="hoi-names" checked> Hiện tên dưới hình</label>
+            <p class="hoi-note">Chơi cả nhóm: chuyền máy theo vòng tròn, ai líu lưỡi thì cả nhà bấm giúp. Hình phạt do bà nội quyết.</p></div>`;
+        const show = row => {
+            $('#hoi-row').innerHTML = row.map(([picture, name]) => `<figure>${art(picture)}<figcaption>${name}</figcaption></figure>`).join('');
+            $('#hoi-row').classList.toggle('no-names', !names);
+        };
+        show(D.decks[deck].items.slice(0, 8).concat(D.decks[deck].items).slice(0, 8));
+        const music = document.getElementById('bgMusic');
+        const audio = () => { try { return document.getElementById('game-sound').checked && Sound.init() ? Sound.ctx : null; } catch { return null; } };
+        function drum(ctx, time, strong) {
+            const o = ctx.createOscillator(), g = ctx.createGain();
+            o.connect(g).connect(ctx.destination);
+            o.frequency.setValueAtTime(strong ? 190 : 130, time); o.frequency.exponentialRampToValueAtTime(48, time + 0.13);
+            g.gain.setValueAtTime(strong ? 0.5 : 0.32, time); g.gain.exponentialRampToValueAtTime(0.001, time + 0.2);
+            o.start(time); o.stop(time + 0.21);
+        }
+        // Đồng hồ âm thanh giữ nhịp đều, hình chạy theo cùng mốc thời gian.
+        function measure(bpm, row, resume) {
+            return new Promise(resolve => {
+                const ctx = audio(), gap = 60 / bpm, begin = performance.now() + 140, base = ctx ? ctx.currentTime + 0.14 : 0;
+                let beat = -1, queued = 0, frame;
+                const cells = $$('#hoi-row figure');
+                const tick = () => {
+                    const time = (performance.now() - begin) / 1000;
+                    while (ctx && queued < 12 && base + queued * gap < ctx.currentTime + 0.12) { drum(ctx, Math.max(ctx.currentTime, base + queued * gap), queued % 4 === 0); queued++; }
+                    const now = Math.floor(time / gap);
+                    if (now !== beat && now >= 0) {
+                        beat = now;
+                        if (beat < 4) $('#hoi-say').textContent = ['Bốn...', 'Ba...', 'Hai...', 'Đọc!'][beat];
+                        cells.forEach((cell, i) => { cell.classList.toggle('on', i === beat - 4); cell.classList.toggle('past', i < beat - 4); });
+                    }
+                    if (!resume.live) { cancelAnimationFrame(frame); resolve(false); return; }
+                    if (time >= gap * 12) { cells.forEach(cell => cell.classList.remove('on')); resolve(true); return; }
+                    frame = requestAnimationFrame(tick);
+                };
+                tick();
+            });
+        }
+        let run = { live: false };
+        const stop = () => { run.live = false; };
+        cleanup.push(stop);
+        const cheers = ['Ngon! Trống nhanh hơn nhé.', 'Chưa líu à? Bá khí đấy.', 'Hàng xóm bắt đầu ngó sang.', 'Cô MC hội chợ vừa xin số bạn.', 'Vòng cuối. Hít một hơi thật sâu.'];
+        function finish(cleared) {
+            playing = false; stop();
+            store.beat = Math.max(store.beat || 0, cleared); save(); seal('nhip');
+            const rank = beatRanks.find(r => cleared >= r[0])[1];
+            $('#hoi-say').innerHTML = `Qua <b>${cleared} trên ${D.rounds.length} vòng</b>. Danh hiệu: <b>${rank}</b>.${store.beat > cleared ? ` Kỷ lục của máy này là ${store.beat}.` : ''}`;
+            $('#hoi-oops').hidden = true;
+            $('#hoi-go').hidden = false; $('#hoi-go').textContent = 'Chơi lại';
+            $$('[data-deck]').forEach(b => { b.disabled = false; });
+            let button = $('#hoi-brag');
+            if (!button) { button = document.createElement('button'); button.className = 'btn'; button.id = 'hoi-brag'; $('.hoi-actions').append(button); }
+            button.hidden = false; button.textContent = 'Thách bạn bè';
+            button.onclick = () => share(`Tôi đọc theo nhịp Tết qua ${cleared}/${D.rounds.length} vòng, danh hiệu “${rank}”. Bạn trụ được mấy vòng?`, button);
+            sound(cleared >= 4 ? 'bigwin' : 'win');
+        }
+        $('#hoi-go').onclick = async () => {
+            if (playing) return;
+            playing = true; level = 0; run = { live: true };
+            const mine = run;
+            music?.pause();
+            $('#hoi-go').hidden = true; $('#hoi-oops').hidden = false; if ($('#hoi-brag')) $('#hoi-brag').hidden = true;
+            $$('[data-deck]').forEach(b => { b.disabled = true; });
+            while (mine.live && level < D.rounds.length) {
+                show(D.beatRow(deck, level));
+                const ok = await measure(D.rounds[level][0], null, mine);
+                if (!ok || !mine.live) return;
+                level++;
+                if (level < D.rounds.length) { $('#hoi-say').textContent = `Vòng ${level} xong. ${cheers[level - 1]}`; await wait(1500); }
+            }
+            if (mine.live) finish(level);
+        };
+        $('#hoi-oops').onclick = () => { if (playing) { sound('error'); finish(level); } };
+        $('#hoi-names').onchange = event => { names = event.target.checked; $('#hoi-row').classList.toggle('no-names', !names); };
+        onSegment('deck', value => { deck = value; show([...D.decks[deck].items, ...D.decks[deck].items].slice(0, 8)); });
+    }
+
+    // ---------- Bầu cua ----------
+    function baucua() {
+        const say = {
+            start: ['Xuống hạt dưa đi bà con, bát sắp úp rồi!', 'Linh cảm đầu năm mách con gì thì đặt con đó.', 'Nhìn con nào nó nháy mắt lại thì đặt.'],
+            shake: ['Lắc cho đều, lắc cho kêu...', 'Đừng nhìn bát, nhìn nhà cái kìa!', 'Ai đang chắp tay đó, thấy rồi nha.'],
+            wait: ['Bát úp rồi. Chạm vào bát để mở, hoặc hồi hộp thêm chút.', 'Im lặng nào. Tim đập đủ chưa? Chạm vào bát để mở.'],
+            lose: ['Hụt rồi! Tiền đi thay... à, hạt dưa đi thay người.', 'Con đó hôm nay về quê rồi.', 'Thua keo này, bóc hạt dưa keo khác.'],
+            win: ['Trúng rồi! Cả chiếu quay sang nhìn bạn.', 'Tay này đi hái lộc là hết cây.', 'Có lộc! Nhớ chia hạt dưa cho người ngồi bên.'],
+            triple: ['Bão! Ba con giống nhau, cả xóm nghe tiếng hú!']
+        };
+        let bets = {}, last = {}, chip = 10, state = 'bet', dice = ['ga', 'cua', 'ca'], solo = true;
+        stage.innerHTML = `<div class="hoi-table">
+            <div class="khung hoi-bowlside">
+                <p class="hoi-mc" id="hoi-say" role="status">${D.pick(say.start)}</p>
+                <button class="hoi-plate" id="hoi-plate" aria-label="Mở bát" disabled><span class="hoi-dice" id="hoi-dice"></span><span class="hoi-bowl" id="hoi-bowl">${bowl()}</span></button>
+                ${segmented('solo', 'Cách chơi', [['1', 'Một mình'], ['0', 'Chỉ lắc cho cả nhà']], '1')}
+            </div>
+            <div class="khung hoi-betside">
+                <div class="hoi-purse"><span class="hoi-seed">${art('hatdua')}</span><b id="hoi-seeds"></b><span>hạt dưa</span><button class="text-button" id="hoi-clear">Rút hết về</button></div>
+                <div class="hoi-mat">${D.faces.map(([id, name]) => `<button data-face="${id}" aria-label="${name}">${art(id)}<span>${name}</span><b hidden></b></button>`).join('')}</div>
+                <div class="hoi-chips"><span>Mỗi lần chạm đặt</span>${segmented('chip', 'Số hạt dưa mỗi lần đặt', [['5', '5'], ['10', '10'], ['50', '50']], '10')}<button class="btn btn-sm" id="hoi-again" hidden>Đặt như ván trước</button></div>
+                <button class="btn btn-gold btn-lg btn-block" id="hoi-roll">Lắc bát</button>
+                <p class="hoi-note">Hạt dưa chỉ để vui, không đổi được ra tiền. Trúng một con ăn một, hai con ăn hai, ba con ăn ba.</p>
+            </div></div>`;
+        function bowl() { return `<svg viewBox="0 0 200 130" aria-hidden="true"><g stroke="#2a1410" stroke-width="5" stroke-linejoin="round"><path d="M14 118C14 52 52 22 100 22s86 30 86 96c0 6-172 6-172 0Z" fill="#1d4f91"/><path d="M74 24c0-19 52-19 52 0" fill="#fffaf0"/></g><path d="M20 98q13-15 27 0t27 0 27 0 27 0 27 0 25-2" fill="none" stroke="#fffaf0" stroke-width="7"/><g fill="#fffaf0"><path d="M100 48l6 11 12 2-9 8 2 12-11-6-11 6 2-12-9-8 12-2Z"/><circle cx="58" cy="66" r="5"/><circle cx="142" cy="66" r="5"/></g></svg>`; }
+        const total = () => Object.values(bets).reduce((a, b) => a + b, 0);
+        const drawDice = () => { $('#hoi-dice').innerHTML = dice.map(face => `<i>${art(face)}</i>`).join(''); };
+        function refresh() {
+            $('#hoi-seeds').textContent = vn(store.seeds);
+            $$('[data-face]').forEach(button => {
+                const amount = bets[button.dataset.face] || 0, badge = button.querySelector('b');
+                badge.hidden = !amount; badge.textContent = amount;
+                button.setAttribute('aria-label', D.faces.find(f => f[0] === button.dataset.face)[1] + (amount ? ', đã đặt ' + amount : ''));
+            });
+            $('#hoi-clear').hidden = !total() || state !== 'bet';
+            const before = Object.values(last).reduce((a, b) => a + b, 0);
+            $('#hoi-again').hidden = !before || total() > 0 || state !== 'bet' || before > store.seeds;
+            $('#hoi-roll').textContent = state === 'ready' ? 'Mở bát!' : state === 'shake' ? 'Đang lắc...' : 'Lắc bát';
+            $('#hoi-roll').disabled = state === 'shake';
+            $('#hoi-plate').disabled = state !== 'ready';
+        }
+        function settleUp() {
+            state = 'bet'; sound('flip'); seal('baucua');
+            $('#hoi-bowl').className = 'hoi-bowl open';
+            $$('[data-face]').forEach(b => b.classList.toggle('hit', dice.includes(b.dataset.face)));
+            const names = dice.map(face => D.faces.find(f => f[0] === face)[1]).join(', ');
+            const back = D.settle(bets, dice), staked = total(), triple = dice.every(face => face === dice[0]);
+            store.seeds += back;
+            let text = names + '. ';
+            if (!solo) text += triple ? say.triple[0] : 'Nhà cái chung chi đi nào!';
+            else if (triple && back) text += say.triple[0] + ` Lời ${back - staked} hạt.`;
+            else if (back > staked) text += D.pick(say.win) + ` Lời ${back - staked} hạt.`;
+            else if (back) text += back === staked ? 'Huề vốn, coi như tập thể dục tay.' : `Gỡ lại được ${back} hạt, còn hơn không.`;
+            else text += D.pick(say.lose);
+            if (solo && store.seeds < 5) { store.seeds = 100; text += ' Hết sạch hạt dưa, bà ngoại dúi thêm 100 hạt và dặn chơi ít thôi.'; }
+            $('#hoi-say').textContent = text;
+            sound(back > staked ? (triple ? 'bigwin' : 'win') : 'paper');
+            last = bets; bets = {}; save(); refresh();
+        }
+        async function roll() {
+            if (state === 'ready') return settleUp();
+            if (state !== 'bet') return;
+            if (solo && !total()) { $('#hoi-say').textContent = 'Chưa đặt con nào mà. Chạm vào một con đi đã.'; return; }
+            state = 'shake'; refresh(); save();
+            // Trên điện thoại nút lắc nằm dưới bàn, nên kéo màn hình về chỗ cái bát.
+            const side = $('.hoi-bowlside');
+            if (side.getBoundingClientRect().top < 0) side.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });
+            $$('[data-face]').forEach(b => b.classList.remove('hit'));
+            $('#hoi-bowl').className = 'hoi-bowl';
+            $('#hoi-say').textContent = D.pick(say.shake);
+            await wait(calm() ? 60 : 380);
+            dice = Array.from({ length: 3 }, () => D.faces[D.random(6)][0]); drawDice();
+            $('#hoi-plate').classList.add('shaking');
+            for (let i = 0; i < 6; i++) { sound('tick'); await wait(calm() ? 40 : 170); }
+            $('#hoi-plate').classList.remove('shaking');
+            state = 'ready'; $('#hoi-say').textContent = D.pick(say.wait); refresh();
+        }
+        $('#hoi-roll').onclick = $('#hoi-plate').onclick = roll;
+        $$('[data-face]').forEach(button => {
+            button.onclick = () => {
+                if (state !== 'bet' || !solo) return;
+                if (store.seeds < chip) { $('#hoi-say').textContent = `Còn ${store.seeds} hạt thôi, hạ mức đặt xuống nào.`; return; }
+                $$('.hit').forEach(b => b.classList.remove('hit'));
+                bets[button.dataset.face] = (bets[button.dataset.face] || 0) + chip;
+                store.seeds -= chip; sound('click'); refresh();
+            };
+        });
+        const refund = () => { store.seeds += total(); bets = {}; };
+        $('#hoi-clear').onclick = () => { if (state === 'bet') { refund(); refresh(); } };
+        $('#hoi-again').onclick = () => { bets = { ...last }; store.seeds -= total(); refresh(); };
+        onSegment('chip', value => { chip = Number(value); });
+        onSegment('solo', value => {
+            if (state === 'bet') refund();
+            solo = value === '1';
+            $('.hoi-betside').classList.toggle('watch', !solo);
+            $('#hoi-say').textContent = solo ? D.pick(say.start) : 'Đặt máy giữa chiếu, cả nhà tự đặt kẹo bên ngoài. Máy lo phần lắc.';
+            refresh();
+        });
+        // Rời sạp giữa chừng thì trả lại phần đang đặt.
+        cleanup.push(() => { refund(); save(); });
+        drawDice(); refresh();
+    }
+
+    // ---------- Lô tô ----------
+    function vietVoice() { try { return speechSynthesis.getVoices().find(v => /^vi/i.test(v.lang)); } catch { return null; } }
+    function loto() {
+        const rivals = ['Bà Năm', 'Chú Tư', 'Bé Na'];
+        let mode = 'play', grid, bots, bag, called, marked, live = false, timer, speed = 4200, winner = null;
+        cleanup.push(() => { clearTimeout(timer); try { speechSynthesis.cancel(); } catch { /* Không có giọng đọc. */ } });
+        stage.innerHTML = `<div class="hoi-table hoi-loto">
+            <div class="khung hoi-caller">
+                <div class="hoi-ball" id="hoi-ball" aria-live="polite"></div>
+                <p class="hoi-mc" id="hoi-verse"></p>
+                <div class="hoi-recent" id="hoi-recent" aria-label="Các số vừa ra"></div>
+                <div class="hoi-actions"><button class="btn btn-gold" id="hoi-start"></button><button class="btn" id="hoi-next" hidden>Số tiếp</button></div>
+            </div>
+            <div class="khung hoi-paper"><div id="hoi-sheet"></div><div id="hoi-sheet-tools"></div>
+                ${segmented('mode', 'Cách chơi', [['play', 'Dò vé'], ['call', 'Rao cho cả nhà']], 'play')}
+                <div class="hoi-options"><label class="hoi-check"><input type="checkbox" id="hoi-fast"> Rao nhanh</label><label class="hoi-check" id="hoi-voice-row"><input type="checkbox" id="hoi-voice" checked> Đọc thành tiếng</label></div></div></div>`;
+        const voiceRow = () => { $('#hoi-voice-row').hidden = !vietVoice(); };
+        voiceRow();
+        try { speechSynthesis.addEventListener('voiceschanged', voiceRow); cleanup.push(() => speechSynthesis.removeEventListener('voiceschanged', voiceRow)); } catch { /* Không hỗ trợ. */ }
+        function speak(text) {
+            const voice = vietVoice();
+            if (!voice || !$('#hoi-voice').checked) return;
+            speechSynthesis.cancel();
+            const line = new SpeechSynthesisUtterance(text);
+            line.voice = voice; line.lang = voice.lang; line.rate = speed < 3500 ? 1.15 : 1;
+            speechSynthesis.speak(line);
+        }
+        function drawSheet() {
+            if (mode === 'call') {
+                $('#hoi-sheet').innerHTML = `<div class="hoi-ninety">${Array.from({ length: 90 }, (_, i) => `<span class="${called.has(i + 1) ? 'on' : ''}">${i + 1}</span>`).join('')}</div>`;
+                $('#hoi-sheet-tools').innerHTML = '<p class="hoi-note">Dùng tờ lô tô giấy ở nhà, hoặc mỗi người mở trang này để lấy một tờ vé riêng. Ai đủ năm số một hàng thì hô “Kinh!”, rồi dò lại trên bảng.</p>';
+                return;
+            }
+            $('#hoi-sheet').innerHTML = `<div class="hoi-ticket">${grid.map((row, r) => row.map((n, c) => n ? `<button data-cell="${r}-${c}" aria-pressed="${marked.has(n)}">${n}</button>` : '<i></i>').join('')).join('')}</div>`;
+            $('#hoi-sheet-tools').innerHTML = `<div class="hoi-actions"><button class="btn btn-gold" id="hoi-kinh">Kinh!</button><button class="btn" id="hoi-swap" ${called.size && !winner ? 'disabled' : ''}>Đổi vé khác</button></div>
+                <ul class="hoi-rivals">${rivals.map((name, i) => `<li><b>${name}</b> <span data-bot="${i}"></span></li>`).join('')}</ul>`;
+            $$('[data-cell]').forEach(button => {
+                button.onclick = () => {
+                    const n = Number(button.textContent);
+                    if (!live && !called.has(n)) return;
+                    if (!called.has(n)) { $('#hoi-verse').textContent = `Số ${n} chưa ra mà. Dò kỹ lại nào, đừng nôn.`; return; }
+                    if (marked.has(n)) marked.delete(n); else marked.add(n);
+                    button.setAttribute('aria-pressed', String(marked.has(n))); sound('click');
+                };
+            });
+            $('#hoi-swap').onclick = () => { reset(); };
+            $('#hoi-kinh').onclick = () => {
+                if (!live) return;
+                const row = D.fullRow(grid, n => called.has(n) && marked.has(n));
+                if (row >= 0) return finish('Bạn', row);
+                $('#hoi-verse').textContent = 'Kinh hụt! Cả hội cười nghiêng ngả. Phải đủ năm số đã ra trên cùng một hàng.'; sound('error');
+            };
+            drawRivals();
+        }
+        function drawRivals() {
+            if (mode === 'call') return;
+            bots.forEach((sheet, i) => {
+                const best = Math.max(...sheet.map(row => row.filter(n => n && called.has(n)).length));
+                $(`[data-bot="${i}"]`).textContent = best >= 5 ? 'Kinh rồi!' : best === 4 ? 'chờ một số, tay run run' : `trúng nhiều nhất ${best} số một hàng`;
+            });
+        }
+        function reset() {
+            clearTimeout(timer); live = false; winner = null;
+            grid = D.ticket(); bots = rivals.map(() => D.ticket()); marked = new Set(); called = new Set();
+            bag = D.shuffle(Array.from({ length: 90 }, (_, i) => i + 1));
+            $('#hoi-ball').textContent = '?'; $('#hoi-recent').innerHTML = '';
+            $('#hoi-verse').textContent = mode === 'call' ? 'Máy làm người rao. Cả nhà cầm vé sẵn chưa?' : 'Vé của bạn đây. Nghe rao, chạm số trùng, đủ năm số một hàng thì bấm Kinh trước ba đối thủ.';
+            $('#hoi-start').textContent = 'Bắt đầu rao'; $('#hoi-start').hidden = false; $('#hoi-next').hidden = true;
+            drawSheet();
+        }
+        function schedule(ms = speed) { clearTimeout(timer); if (live) timer = setTimeout(draw, ms); }
+        function draw() {
+            if (!live) return;
+            if (!bag.length) { live = false; $('#hoi-verse').textContent = 'Hết 90 số rồi. Nghỉ tay ăn miếng mứt đã.'; $('#hoi-start').textContent = 'Ván mới'; $('#hoi-next').hidden = true; return; }
+            const n = bag.pop(), verse = D.verses[n % 10];
+            called.add(n);
+            $('#hoi-ball').textContent = n; $('#hoi-ball').classList.remove('pop'); void $('#hoi-ball').offsetWidth; $('#hoi-ball').classList.add('pop');
+            $('#hoi-verse').innerHTML = `${verse[0]}<br>${verse[1]}<br><b>Số ${D.spell(n)}!</b>`;
+            $('#hoi-recent').innerHTML = [...called].slice(-7, -1).reverse().map(x => `<span>${x}</span>`).join('');
+            sound('tick'); speak((speed < 3500 ? '' : verse.join(' ') + ' ') + 'Số ' + D.spell(n));
+            if (mode === 'call') $$('.hoi-ninety span')[n - 1].classList.add('on');
+            else {
+                drawRivals(); $('#hoi-swap').disabled = true;
+                const done = bots.findIndex(sheet => D.fullRow(sheet, x => called.has(x)) >= 0);
+                // Đối thủ hô sau một nhịp, để người chơi kịp giành phần thắng.
+                if (done >= 0) { clearTimeout(timer); timer = setTimeout(() => { if (live) finish(rivals[done]); }, speed * 0.85); return; }
+            }
+            schedule();
+        }
+        function finish(name, row) {
+            live = false; clearTimeout(timer); winner = name; seal('loto');
+            $('#hoi-start').textContent = 'Ván mới'; $('#hoi-start').hidden = false; $('#hoi-next').hidden = true; $('#hoi-swap').disabled = false;
+            if (name === 'Bạn') {
+                $$(`[data-cell^="${row}-"]`).forEach(b => b.classList.add('win'));
+                $('#hoi-verse').innerHTML = `<b>Kinh! Bạn thắng sau ${called.size} số.</b><br>Bà Năm đòi soi vé, soi xong gật đầu.`; sound('bigwin'); speak('Kinh! Có người kinh rồi bà con ơi!');
+            } else {
+                $('#hoi-verse').innerHTML = `<b>${name} hô Kinh mất rồi!</b><br>${D.pick(['Chậm một nhịp thôi. Ván sau gỡ.', 'Nghi có buff nhưng không có bằng chứng.', 'Ngồi cạnh người may, hy vọng lây chút vía.'])}`; sound('paper');
+            }
+        }
+        $('#hoi-start').onclick = () => {
+            if (live) { live = false; clearTimeout(timer); $('#hoi-start').textContent = 'Rao tiếp'; return; }
+            if (winner || !bag.length) reset();
+            live = true; $('#hoi-start').textContent = 'Tạm dừng'; $('#hoi-next').hidden = mode !== 'call';
+            draw();
+        };
+        $('#hoi-next').onclick = () => { if (live) draw(); };
+        $('#hoi-fast').onchange = event => { speed = event.target.checked ? 2400 : 4200; };
+        onSegment('mode', value => { mode = value; reset(); });
+        reset();
+    }
+
+    // ---------- Ô ăn quan ----------
+    function oanquan() {
+        let board = D.newBoard(), rival = '2', chosen = null, busy = false, speed = 190;
+        const taunt = { gain: ['Ăn đậm! Đối thủ ngồi thẳng lưng lên rồi.', 'Quơ một mẻ, tay nhanh hơn mắt.', 'Nước này bà ngoại cũng phải gật gù.'], none: ['Rải cho vui cửa vui nhà.', 'Nước này gọi là chiến thuật dài hơi.', 'Chưa ăn được gì, nhưng thần thái ổn.'] };
+        const spots = Array.from({ length: 24 }, (_, i) => { const a = i * 2.4, r = 5 + 6.1 * Math.sqrt(i); return [50 + r * Math.cos(a), 50 + r * Math.sin(a)]; });
+        stage.innerHTML = `<div class="khung hoi-quan">
+            <p class="hoi-mc" id="hoi-say" role="status"></p>
+            <div class="hoi-score"><div data-score="1"><span></span><b></b></div><div data-score="0"><span></span><b></b></div></div>
+            <div class="hoi-board" id="hoi-board">${Array.from({ length: 12 }, (_, i) => `<button class="${D.quanCell(i) ? 'quan' : 'dan'}" data-cell="${i}" style="grid-area:c${i}"></button>`).join('')}</div>
+            <div class="hoi-way" id="hoi-way" hidden><button class="btn" data-way="-1">← Rải sang trái</button><button class="btn" data-way="1">Rải sang phải →</button></div>
+            <div class="hoi-quan-tools">${segmented('rival', 'Đối thủ', [['0', 'Máy dễ'], ['2', 'Máy vừa'], ['5', 'Máy khó'], ['x', 'Hai người']], rival)}<button class="btn btn-sm" id="hoi-new">Ván mới</button></div>
+            <details class="hoi-rules"><summary>Luật chơi</summary><ul><li>Mỗi ô dân có 5 quân, mỗi quan tính 10. Chọn một ô bên mình, bốc hết và rải từng quân theo một chiều.</li><li>Rải xong mà ô kế tiếp có dân thì bốc lên rải tiếp.</li><li>Ô kế tiếp trống, ô sau nó có quân thì ăn ô đó. Cứ cách một ô trống lại ăn tiếp.</li><li>Gặp hai ô trống liền nhau, hoặc gặp ô quan còn quân, thì mất lượt.</li><li>Hết dân trên sân mình thì lấy 5 quân đã ăn rải lại, thiếu thì vay đối thủ.</li><li>Hai ô quan đều hết thì ván kết thúc, dân còn lại bên nào thuộc bên đó. Đây là luật phổ biến, mỗi nơi có thể hơi khác.</li></ul></details></div>`;
+        const people = () => (rival === 'x' ? ['Người dưới', 'Người trên'] : ['Bạn', ['Máy dễ', 'Máy vừa', 'Máy khó'][['0', '2', '5'].indexOf(rival)]]);
+        const canPlay = i => !busy && !board.over && !D.quanCell(i) && (i < 6 ? 0 : 1) === board.turn && board.dan[i] > 0 && (rival === 'x' || board.turn === 0);
+        function paintCell(i, dan, quan, extra = '') {
+            const cell = $(`[data-cell="${i}"]`), count = dan[i], big = D.quanCell(i) && quan[i / 6], k = count < 8 ? 1.55 : count < 15 ? 1.2 : 1;
+            cell.innerHTML = `<svg viewBox="0 0 100 ${D.quanCell(i) ? 170 : 100}" aria-hidden="true"><g transform="translate(0 ${D.quanCell(i) ? 35 : 0})">${big ? '<ellipse cx="50" cy="50" rx="33" ry="44" class="big"/>' : ''}${spots.slice(0, Math.min(24, count)).map(([x, y]) => `<circle cx="${(50 + (x - 50) * k).toFixed(1)}" cy="${(50 + (y - 50) * k).toFixed(1)}" r="${7.5 * k}"/>`).join('')}</g></svg><b>${count + (big ? 10 : 0) || ''}</b>`;
+            cell.className = (D.quanCell(i) ? 'quan' : 'dan') + (extra ? ' ' + extra : '') + (canPlay(i) ? ' can' : '') + (chosen === i ? ' chosen' : '');
+            cell.disabled = !canPlay(i);
+            cell.setAttribute('aria-label', (D.quanCell(i) ? 'Ô quan' : 'Ô dân') + ', ' + (count + (big ? 10 : 0)) + ' điểm');
+        }
+        function paint() {
+            for (let i = 0; i < 12; i++) paintCell(i, board.dan, board.quan);
+            people().forEach((name, p) => {
+                const box = $(`[data-score="${p}"]`);
+                box.querySelector('span').textContent = name; box.querySelector('b').textContent = board.score[p] < 0 ? 'nợ ' + -board.score[p] : board.score[p];
+                box.classList.toggle('turn', !board.over && board.turn === p);
+            });
+            $('#hoi-way').hidden = chosen === null;
+            // Bên trên ngồi đối diện nên trái phải trên màn hình bị đảo so với chiều đi.
+            $('#hoi-way').classList.toggle('top', chosen !== null && chosen > 6);
+        }
+        function ended() {
+            const [a, b] = board.score, names = people(); seal('oanquan');
+            $('#hoi-say').textContent = a === b ? `Hòa ${a} đều. Dắt nhau đi ăn chè cho công bằng.` : a > b
+                ? (rival === 'x' ? `${names[0]} thắng ${a}–${b}. Người thua rót trà.` : `Bạn thắng ${a}–${b}! ${rival === '5' ? 'Hạ được máy khó, về khoe cả họ được rồi.' : 'Quan về tay, dân cũng về theo.'}`)
+                : (rival === 'x' ? `${names[1]} thắng ${b}–${a}. Người thua rót trà.` : `Máy thắng ${b}–${a}. Bảo là nhường nó cũng được, không ai kiểm tra đâu.`);
+            sound(a > b || rival === 'x' ? 'bigwin' : 'paper');
+        }
+        let game = 0;
+        async function go(cell, dir) {
+            const mine = game, mover = board.turn, result = D.play(board, cell, dir);
+            if (!result) return;
+            busy = true; chosen = null; $('#hoi-way').hidden = true;
+            const dan = [...board.dan], quan = [...board.quan], score = [...board.score];
+            let gained = 0;
+            const all = extra => { for (let i = 0; i < 12; i++) paintCell(i, dan, quan, extra[i]); };
+            all({});
+            for (const step of result.steps) {
+                let pause = calm() ? 60 : speed;
+                if (step.type === 'lift') { dan[step.at] = 0; all({ [step.at]: 'lift' }); pause *= 1.5; }
+                if (step.type === 'drop') { dan[step.at]++; all({ [step.at]: 'drop' }); sound('tick'); }
+                if (step.type === 'eat') { dan[step.at] = 0; if (D.quanCell(step.at)) quan[step.at / 6] = 0; score[mover] += step.gain; gained += step.gain; $(`[data-score="${mover}"] b`).textContent = score[mover]; all({ [step.at]: 'eat' }); sound('flip'); pause = 620; }
+                if (step.type === 'refill') { $('#hoi-say').textContent = people()[step.player] + ' hết dân, lấy 5 quân rải lại.'; pause = 900; }
+                await wait(pause);
+                if (mine !== game) return;
+            }
+            board = result.board; busy = false; paint();
+            if (board.over) return ended();
+            const who = people()[mover];
+            $('#hoi-say').textContent = (gained ? `${who} ăn ${gained} điểm. ${D.pick(taunt.gain)}` : `${who} không ăn được quân nào. ${D.pick(taunt.none)}`) + (rival === 'x' ? ` Tới ${people()[board.turn].toLowerCase()}.` : '');
+            if (rival !== 'x' && board.turn === 1) {
+                busy = true; paint(); await wait(750); if (mine !== game) return;
+                const move = D.think(board, Number(rival)); busy = false; go(...move);
+            }
+        }
+        function restart() { game++; busy = false; chosen = null; board = D.newBoard(); $('#hoi-say').textContent = rival === 'x' ? 'Oẳn tù tì chọn người đi trước, người đó ngồi phía dưới.' : 'Bạn đi trước. Chọn một ô ở hàng dưới.'; paint(); }
+        $$('[data-cell]').forEach(button => { button.onclick = () => { const i = Number(button.dataset.cell); if (!canPlay(i)) return; chosen = chosen === i ? null : i; sound('click'); paint(); }; });
+        $$('[data-way]').forEach(button => { button.onclick = () => { if (chosen === null) return; const way = Number(button.dataset.way); go(chosen, chosen > 6 ? -way : way); }; });
+        cleanup.push(() => { game++; });
+        $('#hoi-new').onclick = restart;
+        onSegment('rival', value => { rival = value; restart(); });
+        restart();
+    }
+
+    // ---------- Đố vui ----------
+    function dovui() {
+        let questions, index, right;
+        const good = ['Chuẩn không cần chỉnh.', 'Ông bà gật đầu.', 'Đúng rồi, thưởng miếng mứt.', 'Kiến thức này ngồi mâm trên được.'], bad = ['Sai rồi, nhưng tự tin là tốt.', 'Bác cả vừa ho nhẹ một tiếng.', 'Chưa đúng. Giả vờ bấm nhầm đi.', 'Trượt, mà trượt rất nghệ.'];
+        function ask() {
+            const [question, answers] = questions[index], order = D.shuffle(answers);
+            stage.innerHTML = `<div class="khung hoi-quiz"><div class="hoi-dots" aria-label="Câu ${index + 1} trên ${questions.length}">${questions.map((q, i) => `<i class="${i < index ? (q.ok ? 'ok' : 'no') : i === index ? 'now' : ''}"></i>`).join('')}</div>
+                <h2>${question}</h2><div class="hoi-answers">${order.map(a => `<button class="btn">${a}</button>`).join('')}</div><div id="hoi-why" role="status"></div></div>`;
+            $$('.hoi-answers button').forEach((button, i) => {
+                button.onclick = () => {
+                    const ok = order[i] === answers[0];
+                    questions[index].ok = ok; if (ok) right++;
+                    $$('.hoi-answers button').forEach((b, j) => { b.disabled = true; b.classList.toggle('ok', order[j] === answers[0]); b.classList.toggle('no', b === button && !ok); });
+                    $('#hoi-why').innerHTML = `<p><b>${D.pick(ok ? good : bad)}</b> ${questions[index][2]}</p><button class="btn btn-gold">${index + 1 < questions.length ? 'Câu tiếp theo' : 'Xem danh hiệu'}</button>`;
+                    sound(ok ? 'win' : 'error');
+                    const next = $('#hoi-why button'); next.onclick = () => { index++; if (index < questions.length) ask(); else result(); }; next.focus({ preventScroll: true });
+                    next.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' });
+                };
+            });
+        }
+        function result() {
+            const [, title, text] = D.quizRanks.find(rank => right >= rank[0]); seal('dovui');
+            stage.innerHTML = `<div class="khung hoi-quiz hoi-result">${art(right > 5 ? 'banhchung' : 'hatdua')}<p>Đúng ${right} trên ${questions.length} câu</p><h2>${title}</h2><p>${text}</p><div class="hoi-actions"><button class="btn btn-gold" id="hoi-again">Làm đề khác</button><button class="btn" id="hoi-share">Thách cả họ</button></div></div>`;
+            sound('bigwin'); $('#hoi-again').onclick = start;
+            $('#hoi-share').onclick = event => share(`Tôi đạt “${title}”, đúng ${right}/${questions.length} câu đố vui Tết. Cả nhà thử xem ai ngồi mâm trên.`, event.currentTarget);
+        }
+        function start() { questions = D.shuffle(D.quiz).slice(0, 8).map(q => [...q]); index = right = 0; ask(); }
+        start();
+    }
+
+    // ---------- Mâm ngũ quả ----------
+    function nguqua() {
+        let region = 'nam', tray = [];
+        // Quả đặt sau nằm phía trước. Nải chuối luôn lót dưới cùng.
+        const slots = [[138, 30, 124], [60, 74, 110], [230, 74, 110], [106, 112, 102], [192, 112, 102]];
+        stage.innerHTML = `<div class="hoi-table hoi-fruit"><div class="khung hoi-altar">${segmented('region', 'Vùng miền', Object.entries(D.regions).map(([key, r]) => [key, r.name]), region)}<div id="hoi-scene"></div><div id="hoi-judge" role="status"></div></div>
+            <div class="khung"><p class="hoi-mc" id="hoi-say"></p><div class="hoi-basket">${Object.entries(D.fruits).map(([key, [name]]) => `<button data-fruit="${key}" aria-pressed="false">${art(key)}<span>${name}</span></button>`).join('')}</div><button class="btn btn-sm" id="hoi-empty">Bày lại từ đầu</button></div></div>`;
+        function scene() {
+            const ordered = [...tray].sort((a, b) => (b === 'chuoi') - (a === 'chuoi')), banana = ordered[0] === 'chuoi';
+            const fruit = ordered.map((key, i) => { const [x, y, size] = banana && !i ? [112, 40, 180] : slots[banana ? [0, 0, 1, 2, 3][i] : i]; return `<g transform="translate(${x} ${y}) scale(${size / 100})">${HoiArt.group(key)}</g>`; }).join('');
+            return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" width="1200" height="960" role="img" aria-label="Mâm ngũ quả đang có ${tray.length} loại quả"><path d="M0 0h400v320H0Z" fill="#9c1016"/><g fill="#d4201c" stroke="#2a1410" stroke-width="3"><circle cx="200" cy="128" r="112"/></g><circle cx="200" cy="128" r="101" fill="none" stroke="#ffc629" stroke-width="3" stroke-dasharray="2 11" stroke-linecap="round"/>
+                <g transform="translate(4 150) scale(.7)">${HoiArt.group('nen')}</g><g transform="translate(326 150) scale(.7)">${HoiArt.group('nen')}</g><path d="M-4 218h408v106H-4Z" fill="#ffc629" stroke="#2a1410" stroke-width="4"/><path d="M0 244h400" stroke="#d4201c" stroke-width="7" stroke-dasharray="26 14"/>
+                <path d="M152 226h96l16 42H136Z" fill="#1d4f91" stroke="#2a1410" stroke-width="4" stroke-linejoin="round"/>${fruit}<path d="M66 186h268c-4 36-62 50-134 50S70 222 66 186Z" fill="#1d4f91" stroke="#2a1410" stroke-width="4" stroke-linejoin="round"/><path d="M92 206q18-13 36 0t36 0 36 0 36 0 36 0 34-1" fill="none" stroke="#fffaf0" stroke-width="5"/></svg>`;
+        }
+        function paint(message) {
+            $('#hoi-scene').innerHTML = scene();
+            $$('[data-fruit]').forEach(b => b.setAttribute('aria-pressed', String(tray.includes(b.dataset.fruit))));
+            $('#hoi-say').textContent = message || D.regions[region].note + ' Chọn năm loại quả.';
+            if (tray.length < 5) { $('#hoi-judge').innerHTML = `<p>Đã bày ${tray.length} trên 5 quả.</p>`; return; }
+            const [title, text] = D.judgeTray(region, tray); seal('nguqua');
+            $('#hoi-judge').innerHTML = `<h2>${title}</h2><p>${text}</p><button class="btn btn-gold" id="hoi-photo">Tải ảnh mâm quả</button>`;
+            $('#hoi-photo').onclick = () => photo(title);
+        }
+        async function photo(title) {
+            const picture = new Image(); picture.src = 'data:image/svg+xml,' + encodeURIComponent(scene());
+            await picture.decode(); await document.fonts.load('400 60px "Dela Gothic One"', title);
+            const canvas = document.createElement('canvas'), c = canvas.getContext('2d'); canvas.width = 1200; canvas.height = 1200;
+            c.fillStyle = '#fffaf0'; c.fillRect(0, 0, 1200, 1200); c.drawImage(picture, 0, 0, 1200, 960); c.fillStyle = '#2a1410'; c.fillRect(0, 960, 1200, 8);
+            c.textAlign = 'center'; c.font = '400 60px "Dela Gothic One", sans-serif'; c.fillText(title, 600, 1072, 1100);
+            c.font = '600 32px "Be Vietnam Pro", sans-serif'; c.fillText('Mâm ngũ quả ' + D.regions[region].name + ', Tết Đinh Mùi 2027', 600, 1136, 1100);
+            savePng(canvas, 'mam-ngu-qua.png');
+        }
+        $$('[data-fruit]').forEach(button => {
+            button.onclick = () => {
+                const key = button.dataset.fruit, [name, meaning] = D.fruits[key];
+                if (tray.includes(key)) { tray = tray.filter(f => f !== key); paint(`Đã lấy ${name.toLowerCase()} xuống. Ăn vụng thì nhớ để lại vỏ.`); return; }
+                if (tray.length === 5) { $('#hoi-say').textContent = 'Đủ năm quả rồi. Chạm một quả trên danh sách để đổi.'; return; }
+                tray.push(key); sound(tray.length === 5 ? 'win' : 'click');
+                paint(`${name}: ${meaning}${D.regions[region].avoid[key] ? ' Nhưng khoan: ' + D.regions[region].avoid[key] : ''}`);
+            };
+        });
+        $('#hoi-empty').onclick = () => { tray = []; paint(); };
+        onSegment('region', value => { region = value; paint(); });
+        paint();
+    }
+
+    // ---------- Xin chữ ----------
+    function xinchu() {
+        let word = D.words[0], name = '', frame, ready = false;
+        stage.innerHTML = `<div class="hoi-table hoi-ink"><canvas id="hoi-scroll" width="900" height="1260" role="img"></canvas>
+            <div class="khung"><p class="hoi-mc" id="hoi-say" role="status"></p><div class="hoi-words">${D.words.map(([w], i) => `<button data-word="${i}" aria-pressed="${!i}">${w}</button>`).join('')}</div>
+            <button class="btn btn-block" id="hoi-any">Thầy chọn giúp con</button>
+            <label class="hoi-field">Đề tặng (không bắt buộc)<input class="input-field" id="hoi-to" maxlength="28" autocomplete="off" placeholder="Ví dụ: Kính tặng bà nội"></label>
+            <button class="btn btn-gold btn-lg btn-block" id="hoi-keep">Tải chữ về</button><p class="hoi-note">In ra giấy đỏ hoặc đặt làm hình nền. Ông đồ không nhận chuyển khoản.</p></div></div>`;
+        const canvas = $('#hoi-scroll'), c = canvas.getContext('2d');
+        const layer = document.createElement('canvas'); layer.width = 900; layer.height = 1260;
+        // Vụn nhũ cố định để giấy không nhấp nháy khi vẽ lại.
+        let seed = 7; const next = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+        const flecks = Array.from({ length: 210 }, () => [next() * 900, next() * 1260, 1 + next() * 5, next() * 3]);
+        function draw(progress) {
+            const [text, , six, eight] = word;
+            c.fillStyle = '#d4201c'; c.fillRect(0, 0, 900, 1260);
+            c.fillStyle = '#ffc629'; for (const [x, y, size, angle] of flecks) { c.save(); c.translate(x, y); c.rotate(angle); c.globalAlpha = .55; c.fillRect(0, 0, size * 1.7, size); c.restore(); }
+            c.strokeStyle = '#ffc629'; c.lineWidth = 10; c.strokeRect(36, 36, 828, 1188); c.lineWidth = 3; c.strokeRect(56, 56, 788, 1148);
+            for (const [x, y, sx, sy] of [[56, 56, 1, 1], [844, 56, -1, 1], [56, 1204, 1, -1], [844, 1204, -1, -1]]) { c.save(); c.translate(x, y); c.scale(sx, sy); c.lineWidth = 7; c.beginPath(); c.moveTo(0, 92); c.lineTo(92, 92); c.lineTo(92, 0); c.moveTo(26, 118); c.lineTo(26, 26); c.lineTo(118, 26); c.stroke(); c.restore(); }
+            const k = layer.getContext('2d'); k.globalCompositeOperation = 'source-over'; k.clearRect(0, 0, 900, 1260);
+            let size = 400; k.font = `700 ${size}px Charm, cursive`;
+            const width = k.measureText(text).width; if (width > 640) size *= 640 / width;
+            k.font = `700 ${size}px Charm, cursive`; k.textAlign = 'center'; k.textBaseline = 'alphabetic'; k.fillStyle = '#1b0d0a'; k.fillText(text, 450, 640);
+            // Lộ chữ dần từ trái sang phải với mép xơ như đầu bút.
+            if (progress < 1) { k.globalCompositeOperation = 'destination-in'; k.beginPath(); const edge = 60 + progress * 800; k.moveTo(0, 0); for (let y = 0; y <= 1260; y += 18) k.lineTo(edge + 34 * Math.sin(y / 47) + 14 * Math.sin(y / 9), y); k.lineTo(0, 1260); k.fill(); }
+            c.drawImage(layer, 0, 0);
+            const tail = Math.max(0, Math.min(1, (progress - .82) / .18)); c.globalAlpha = tail; c.fillStyle = '#ffe08a'; c.textAlign = 'center';
+            c.font = '700 48px Charm, cursive'; c.fillText(six, 450, 850, 740); c.fillText(eight, 450, 920, 740);
+            c.font = '600 30px "Be Vietnam Pro", sans-serif'; c.fillText(name || 'Xuân Đinh Mùi 2027', 450, 1050, 620); if (name) c.fillText('Xuân Đinh Mùi 2027', 450, 1098, 620);
+            c.fillStyle = '#ffc629'; c.fillRect(650, 1006, 88, 88); c.fillStyle = '#d4201c'; c.font = '400 25px "Dela Gothic One", sans-serif'; c.fillText('HỘI', 694, 1043); c.fillText('XUÂN', 694, 1076, 78); c.globalAlpha = 1;
+        }
+        function write() {
+            cancelAnimationFrame(frame); canvas.setAttribute('aria-label', `Chữ ${word[0]} viết thư pháp trên giấy đỏ. ${word[2]}, ${word[3]}`);
+            $('#hoi-say').textContent = `Chữ ${word[0]}: ${word[1]}`; $$('[data-word]').forEach((b, i) => b.setAttribute('aria-pressed', String(D.words[i] === word)));
+            if (!ready) return;
+            if (calm()) return draw(1);
+            const begin = performance.now(), step = now => { const p = Math.min(1, (now - begin) / 2300); draw(p < .82 ? .82 * (1 - Math.pow(1 - p / .82, 1.6)) : p); if (p < 1) frame = requestAnimationFrame(step); };
+            sound('paper'); frame = requestAnimationFrame(step);
+        }
+        cleanup.push(() => cancelAnimationFrame(frame)); draw(0);
+        const here = canvas;
+        Promise.all([document.fonts.load('700 200px Charm', 'Phúc ẫọ'), document.fonts.load('400 25px "Dela Gothic One"', 'HỘI XUÂN'), document.fonts.load('600 30px "Be Vietnam Pro"', 'Xuân ộ')]).catch(() => {}).then(() => { if (!here.isConnected) return; ready = true; write(); });
+        $$('[data-word]').forEach((button, i) => { button.onclick = () => { word = D.words[i]; write(); if (innerWidth < 760) canvas.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' }); }; });
+        $('#hoi-any').onclick = () => { word = D.pick(D.words.filter(w => w !== word)); write(); $('#hoi-say').textContent = `Thầy nhìn mặt, vuốt râu rồi cho chữ ${word[0]}. ${word[1]}`; if (innerWidth < 760) canvas.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' }); };
+        $('#hoi-to').oninput = event => { name = event.target.value.trim(); cancelAnimationFrame(frame); draw(1); };
+        $('#hoi-keep').onclick = () => { cancelAnimationFrame(frame); draw(1); seal('xinchu'); savePng(canvas, 'xin-chu-dau-nam.png'); };
+        write();
+    }
+
+    // ---------- Lịch Tết ----------
+    function lich() {
+        const nextUp = D.calendar.find(item => daysTo(item.date) >= 0);
+        const day = date => new Date(date + 'T12:00Z').toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'numeric', timeZone: 'UTC' });
+        const distance = date => { const n = daysTo(date); return n > 1 ? `còn ${n} ngày` : n === 1 ? 'ngày mai' : n === 0 ? 'hôm nay' : 'đã qua'; };
+        const years = chosen => Array.from({ length: 81 }, (_, i) => 2018 - i).map(y => `<option value="${y}" ${y === chosen ? 'selected' : ''}>${y} (${D.yearName(y)})</option>`).join('');
+        stage.innerHTML = `<div class="khung hoi-count"><div><h2 id="hoi-count-title">Tới giao thừa Đinh Mùi</h2><p>0 giờ thứ Bảy 6/2/2027. Năm nay không có ngày 30 Tết, tháng Chạp chỉ tới 29.</p></div><div class="hoi-clock" id="hoi-clock" role="timer"></div></div>
+            <div class="hoi-table hoi-cal"><section class="khung"><h2>Từ tiễn Táo quân tới rằm</h2><ol class="hoi-days">${D.calendar.map((item, i) => `<li class="${daysTo(item.date) < 0 ? 'past' : item === nextUp ? 'next' : ''}"><div class="hoi-date"><b>${item.lunar}</b><span>${day(item.date)}</span><i>${distance(item.date)}</i></div><div><h3>${item.title}</h3><p>${item.body}</p>${item.tasks.map((task, j) => `<label class="hoi-check"><input type="checkbox" data-task="${i}-${j}" ${store.tasks.includes(i + '-' + j) ? 'checked' : ''}> ${task}</label>`).join('')}</div></li>`).join('')}</ol><button class="btn" id="hoi-ics">Thêm vào lịch trên máy</button></section>
+            <div class="hoi-side"><section class="khung"><h2>Ai xông đất nhà mình?</h2><p>Theo quan niệm tam hợp, lục hợp và xung tuổi. Xem cho vui, người vui vẻ tử tế thì tuổi nào cũng đáng mời.</p><label class="hoi-field">Năm sinh gia chủ<select class="input-field" id="hoi-host">${years(1975)}</select></label><label class="hoi-field">Năm sinh khách<select class="input-field" id="hoi-guest">${years(1990)}</select></label><button class="btn btn-gold btn-block" id="hoi-match">Xem hợp không</button><div id="hoi-foot" role="status"></div></section>
+            <section class="khung"><h2>Nên và kiêng</h2><dl class="hoi-customs">${D.customs.map(([kind, title, text]) => `<div class="${kind === 'Nên' ? 'do' : 'dont'}"><dt><i>${kind}</i> ${title}</dt><dd>${text}</dd></div>`).join('')}</dl><p class="hoi-note">Tục lệ khác nhau theo vùng và theo nhà. Hỏi ông bà mình là chuẩn nhất.</p></section></div></div>`;
+        let was = Infinity;
+        function clock() {
+            const left = D.newYear - Date.now();
+            if (left <= 0) { if (was !== Infinity) { open('phaohoa'); return; } $('#hoi-count-title').textContent = 'Chúc mừng năm mới Đinh Mùi!'; $('#hoi-clock').innerHTML = '<button class="btn btn-gold" data-hoi="phaohoa">Bắn pháo hoa</button>'; return; }
+            was = left; const s = Math.floor(left / 1000), parts = [[Math.floor(s / 86400), 'ngày'], [Math.floor(s / 3600) % 24, 'giờ'], [Math.floor(s / 60) % 60, 'phút'], [s % 60, 'giây']];
+            $('#hoi-clock').innerHTML = parts.map(([n, unit]) => `<span><b>${String(n).padStart(2, '0')}</b>${unit}</span>`).join('');
+        }
+        clock(); if (was !== Infinity) every(clock, 1000);
+        seal('lich');
+        $$('[data-task]').forEach(box => { box.onchange = () => { store.tasks = store.tasks.filter(t => t !== box.dataset.task); if (box.checked) { store.tasks.push(box.dataset.task); sound('click'); } save(); }; });
+        $('#hoi-match').onclick = () => {
+            const host = Number($('#hoi-host').value), guest = Number($('#hoi-guest').value), r = D.firstFoot(host, guest);
+            $('#hoi-foot').innerHTML = `<h3>${r.title}</h3><p>${r.body}</p><p class="hoi-note">Gia chủ ${r.host}, khách ${r.guest}. ${r.reasons.join(' ')} Ai sinh tháng 1 hoặc tháng 2 có thể vẫn thuộc năm âm lịch trước.</p>`; sound(r.score >= 60 ? 'win' : 'paper');
+        };
+        $('#hoi-ics').onclick = () => {
+            const clean = text => text.replace(/([,;\\])/g, '\\$1'), compact = date => date.replaceAll('-', '');
+            const after = date => new Date(Date.parse(date) + 864e5).toISOString().slice(0, 10);
+            // Dòng .ics dài tối đa 75 byte, nên mỗi sự kiện chỉ ghi tiêu đề ngắn.
+            const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Hoi xuan//Tet 2027//VI', ...D.calendar.flatMap((item, i) => ['BEGIN:VEVENT', `UID:tet-2027-${i}@hoi-xuan`, 'DTSTAMP:20261224T000000Z', 'DTSTART;VALUE=DATE:' + compact(item.date), 'DTEND;VALUE=DATE:' + compact(after(item.date)), 'SUMMARY:' + clean(item.title), 'DESCRIPTION:' + clean(item.lunar), 'END:VEVENT']), 'END:VCALENDAR', ''];
+            const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/calendar' })); link.download = 'lich-tet-2027.ics'; link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+        };
+    }
+
+    // ---------- Pháo hoa ----------
+    function phaohoa() {
+        stage.innerHTML = `<div class="hoi-sky"><canvas id="hoi-sky" aria-label="Bầu trời pháo hoa, chạm để bắn"></canvas><p id="hoi-sky-hint">Chạm lên trời để bắn</p></div>
+            <form class="khung hoi-launch" id="hoi-launch"><label class="hoi-field">Viết lên trời<input class="input-field" id="hoi-text" maxlength="14" autocomplete="off" value="Chúc Tết!"></label><button class="btn btn-gold btn-lg">Bắn chữ</button><button class="btn btn-lg" type="button" id="hoi-many">Bắn một tràng</button></form><p class="hoi-under">Pháo này không khói, không tiếng nổ thật, không ai gõ cửa nhắc nhở.</p>`;
+        const canvas = $('#hoi-sky'), c = canvas.getContext('2d'), colours = ['#ffc629', '#ff5a4d', '#ff86a8', '#5fd39a', '#7fb2ff', '#fffaf0'];
+        let w, h, shells = [], sparks = [], frame, last = performance.now(), idle = 0;
+        function fit() { const box = canvas.getBoundingClientRect(), ratio = Math.min(2, devicePixelRatio || 1); w = box.width; h = box.height; canvas.width = w * ratio; canvas.height = h * ratio; c.setTransform(ratio, 0, 0, ratio, 0, 0); c.fillStyle = '#101c3d'; c.fillRect(0, 0, w, h); }
+        fit(); addEventListener('resize', fit); cleanup.push(() => { removeEventListener('resize', fit); cancelAnimationFrame(frame); });
+        const spark = (x, y, vx, vy, colour, life, drag = 1.5, extra = {}) => { if (sparks.length < 2600) sparks.push({ x, y, vx, vy, colour, life, full: life, drag, ...extra }); };
+        function launch(x, y, burst) { shells.push({ x: x + (Math.random() - .5) * 40, y: h, tx: x, ty: y, t: 0, time: .75 + Math.random() * .25, burst }); }
+        function flower(x, y) {
+            const colour = D.pick(colours), second = D.pick(colours), kind = D.random(4), count = calm() ? 36 : 96, reach = Math.min(w, h) * (.55 + Math.random() * .3);
+            for (let i = 0; i < count; i++) {
+                const a = i / count * Math.PI * 2;
+                let v = reach * (.35 + Math.random() * .65);
+                if (kind === 1) v = reach * (i % 2 ? 1 : .55); // hai vòng
+                if (kind === 2) v = reach * (.55 + .45 * Math.abs(Math.cos(a * 2.5))); // năm cánh mai
+                spark(x, y, Math.cos(a) * v, Math.sin(a) * v, i % 2 ? colour : second, kind === 3 ? 2.4 : 1.5, kind === 3 ? 2.6 : 1.9, { fall: kind === 3 ? 75 : 45 });
+            }
+        }
+        function letters(text) {
+            const mask = document.createElement('canvas'), k = mask.getContext('2d'), width = Math.floor(w * .9);
+            mask.width = width; mask.height = Math.floor(h * .5); let size = Math.min(mask.height * .62, 150);
+            k.font = `400 ${size}px "Dela Gothic One", sans-serif`; size = Math.min(size, size * width * .96 / k.measureText(text).width);
+            k.font = `400 ${size}px "Dela Gothic One", sans-serif`; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText(text, width / 2, mask.height / 2);
+            const pixels = k.getImageData(0, 0, width, mask.height).data, points = [];
+            let gap = Math.max(3, size / 17), limit = 1500;
+            for (let y = 0; y < mask.height; y += gap) for (let x = 0; x < width; x += gap) if (pixels[(Math.floor(y) * width + Math.floor(x)) * 4 + 3] > 130) points.push([x + w * .05, y + h * .12]);
+            const chosen = points.length > limit ? D.shuffle(points).slice(0, limit) : points, dot = Math.max(1.6, gap * .36);
+            launch(w / 2, h * .36, (x, y) => { const pair = D.shuffle(colours).slice(0, 2); sparks = sparks.filter(s => !s.home); for (const point of chosen) spark(x, y, 0, 0, point[0] < w / 2 ? pair[0] : pair[1], 3.6, 0, { home: point, from: [x, y], dot }); });
+        }
+        function tick(now) {
+            const dt = Math.min(.04, (now - last) / 1000); last = now; idle += dt;
+            c.globalCompositeOperation = 'source-over'; c.fillStyle = 'rgba(16,28,61,.24)'; c.fillRect(0, 0, w, h);
+            shells = shells.filter(s => { s.t += dt / s.time; const e = 1 - Math.pow(1 - Math.min(1, s.t), 2), x = s.x + (s.tx - s.x) * e, y = h + (s.ty - h) * e; c.fillStyle = '#ffe08a'; c.beginPath(); c.arc(x, y, 2.6, 0, 7); c.fill(); if (s.t < 1) return true; (s.burst || flower)(x, y); sound('tear'); return false; });
+            sparks = sparks.filter(s => {
+                s.life -= dt; if (s.life <= 0) return false;
+                if (s.home) { const age = s.full - s.life, e = 1 - Math.pow(1 - Math.min(1, age / .7), 3), sink = Math.max(0, age - 2.5); s.x = s.from[0] + (s.home[0] - s.from[0]) * e; s.y = s.from[1] + (s.home[1] - s.from[1]) * e + sink * sink * 45; }
+                else { const drag = Math.exp(-s.drag * dt); s.vx *= drag; s.vy = s.vy * drag + s.fall * dt; s.x += s.vx * dt; s.y += s.vy * dt; }
+                c.globalAlpha = Math.min(1, s.life / s.full * 1.7); c.fillStyle = s.colour; const r = s.dot || 1.8; if (s.dot) { c.beginPath(); c.arc(s.x, s.y, r, 0, 7); c.fill(); } else c.fillRect(s.x - r, s.y - r, r * 2, r * 2); return true;
+            });
+            c.globalAlpha = 1;
+            if (idle > 2.6 && !calm()) { idle = 0; launch(w * (.15 + Math.random() * .7), h * (.15 + Math.random() * .35)); }
+            frame = requestAnimationFrame(tick);
+        }
+        frame = requestAnimationFrame(tick);
+        canvas.onpointerdown = event => { const box = canvas.getBoundingClientRect(); idle = 0; $('#hoi-sky-hint').hidden = true; launch(event.clientX - box.left, Math.min(h * .85, event.clientY - box.top)); seal('phaohoa'); };
+        $('#hoi-launch').onsubmit = async event => { event.preventDefault(); const text = $('#hoi-text').value.trim() || '2027'; idle = -2; seal('phaohoa'); $('#hoi-sky-hint').hidden = true; document.activeElement?.blur(); await document.fonts.load('400 80px "Dela Gothic One"', text).catch(() => {}); if (canvas.isConnected) { letters(text); canvas.scrollIntoView({ block: 'nearest' }); } };
+        $('#hoi-many').onclick = () => { seal('phaohoa'); $('#hoi-sky-hint').hidden = true; for (let i = 0; i < (calm() ? 3 : 12); i++) later(() => launch(w * (.1 + Math.random() * .8), h * (.12 + Math.random() * .4)), i * 190); };
+        later(() => document.fonts.load('400 80px "Dela Gothic One"', '2027').catch(() => {}).then(() => { if (canvas.isConnected) letters('2027'); }), 350);
+    }
+
+    const views = { hub, nhip, baucua, loto, oanquan, dovui, nguqua, xinchu, lich, phaohoa };
+    function render(id) {
+        leave(); current = id;
+        root.dataset.view = id;
+        document.getElementById('hoi-title').textContent = id === 'hub' ? 'Hội xuân Đinh Mùi' : titleOf(id);
+        document.getElementById('hoi-back').textContent = id === 'hub' ? '← Trang chủ' : '← Các sạp khác';
+        views[id]();
+    }
+    function open(id = 'hub') {
+        if (!views[id]) id = 'hub';
+        App.showScreen('screen-hoi');
+        // Trang đang bận quay thưởng thì App giữ nguyên màn hiện tại.
+        if (!root.classList.contains('active')) return;
+        render(id); window.scrollTo({ top: 0, behavior: 'instant' });
+        const title = document.getElementById('hoi-title'); title.tabIndex = -1; title.focus({ preventScroll: true });
+    }
+    function init() {
+        root = document.getElementById('screen-hoi'); stage = document.getElementById('hoi-stage');
+        document.addEventListener('click', event => { const button = event.target.closest('[data-hoi]'); if (button) { document.querySelector('dialog[open]')?.close(); open(button.dataset.hoi); } });
+        document.getElementById('hoi-back').onclick = () => { if (current === 'hub') App.showScreen('screen-home'); else open('hub'); };
+        new MutationObserver(() => { if (!root.classList.contains('active') && current) { leave(); current = null; stage.innerHTML = ''; } }).observe(root, { attributes: true, attributeFilter: ['class'] });
+        const wanted = new URLSearchParams(location.search).get('hoi');
+        if (wanted && !App._deepLinkRoom) { history.replaceState(null, '', location.pathname); open(wanted); }
+    }
+    document.addEventListener('DOMContentLoaded', init);
+    return { open };
+})();
