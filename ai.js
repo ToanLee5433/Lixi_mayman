@@ -58,7 +58,7 @@ const TetAI = (() => {
         const corpus = docs.map(({label, words}) => ({
             label, v: vector(words), pairs: words.filter(t => t.includes(' '))
         }));
-        return words => {
+        return (words, detailed) => {
             const input = vector(words);
             const nearest = corpus.map(({label, v, pairs}) => {
                 // One common syllable cannot establish a multiword intent.
@@ -71,7 +71,8 @@ const TetAI = (() => {
             if (nearest[0].score < 0.42) return null;
             const votes = classes.map(() => 0);
             for (const {label,score} of nearest) votes[label] += score ** 4;
-            return votes.indexOf(Math.max(...votes));
+            const label = votes.indexOf(Math.max(...votes));
+            return detailed ? { label, score: nearest[0].score } : label;
         };
     }
 
@@ -255,5 +256,5 @@ const TetAI = (() => {
         }
         return { ...spec,text,ai:true };
     }
-    return { generate, infer, recipient: draft => profile(draft)?.[1] };
+    return { generate, infer, fold, terms, train, recipient: draft => profile(draft)?.[1] };
 })();
