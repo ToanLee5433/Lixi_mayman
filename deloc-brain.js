@@ -165,7 +165,7 @@ const DeLocBrain = (() => {
         const joke = /\b(cuoi|vui|doi|no|nong|lanh|ngon|cay|them|dep|hay|buon cuoi|de thuong) (qua )?(muon chet|chet di duoc)\b/.test(plain);
         const danger = /tự tử|tự sát|tự hại|quyên sinh|kết liễu/.test(raw) ||
             /\b(muon tu tu|muon tu sat|muon chet|khong muon song|chang muon song|ko muon song|k muon song|het muon song|muon bien mat|chet cho roi|chet di cho|cat tay minh|rach tay|song lam gi nua|khong thiet song)\b/.test(plain);
-        if (danger && !joke) return { text: 'Dê dừng đùa nhé, vì chuyện này quan trọng. Bạn không phải chịu một mình. Nếu bạn đang gặp nguy hiểm, gọi 115 hoặc nhờ người ở gần ngay bây giờ. Bạn cũng có thể gọi đường dây Ngày Mai, hoặc 111 nếu bạn dưới 18 tuổi. Và hãy nói với một người bạn tin: “Mình đang không ổn, ở cạnh mình với.”', mood: 'thuong', calls: ['111', '0963061414', '115'], serious: true };
+        if (danger && !joke) return { text: 'Dê dừng đùa nhé, vì chuyện này quan trọng. Bạn không phải chịu một mình. Nếu bạn đang gặp nguy hiểm, gọi 115 hoặc nhờ người ở gần ngay bây giờ. Bạn cũng có thể gọi 111 bất cứ lúc nào nếu bạn dưới 18 tuổi, hoặc đường dây Ngày Mai (13h đến 20h30, thứ Tư đến Chủ nhật). Và hãy nói với một người bạn tin: “Mình đang không ổn, ở cạnh mình với.”', mood: 'thuong', calls: ['111', '0963061414', '115'], serious: true };
         if (/\b(bi (bo|me|ba|chong|vo|anh|chu|ho|nguoi ta) ?(danh|cham vao)|bi danh dap|bi bao hanh|bi xam hai|bi bat nat|bi danh)\b(?! (thuc|thue|bai|gia))/.test(plain)) return { text: 'Không ai được phép làm đau bạn, kể cả người nhà. Bạn kể ngay cho một người lớn bạn tin nhé. Gọi 111 lúc nào cũng được, miễn phí, để được bảo vệ. Nếu đang nguy hiểm, gọi 113.', mood: 'thuong', calls: ['111', '113'], serious: true };
     }
 
@@ -327,7 +327,7 @@ const DeLocBrain = (() => {
         const lines = {
             big: ['Trời ơi trúng lớn! Từ giờ bạn đi đâu cũng có mười đứa cháu đi theo.', 'Bá khí! Dê xin phép nhận họ hàng với bạn ngay lúc này.'],
             money: amount >= 50000 ? ['Ngon luôn! Đủ mời Dê một bữa lá quất hạng sang.', 'Lộc này đẹp. Giấu kỹ kẻo mẹ bảo “để mẹ giữ cho”.']
-                : ['Của ít lòng nhiều, mà mình thì lòng tham. Bấm tiếp đi!', 'Tiền lẻ là tiền may. Dê nói thật, không phải an ủi đâu… hơi hơi thôi.', 'Đủ mua gói mì ăn sáng mùng Bốn. Cổ điển, tôn trọng!'],
+                : ['Của ít lòng nhiều, mà Dê thì lòng tham. Chia Dê một ít nhé?', 'Tiền lẻ là tiền may. Dê nói thật, không phải an ủi đâu… hơi hơi thôi.', 'Đủ mua gói mì ăn sáng mùng Bốn. Cổ điển, tôn trọng!'],
             luck: ['Bao rỗng nhưng lòng đầy. Dê biết câu này không ăn được.', 'Chưa trúng! Đừng khinh thường một bông hoa chưa nở.', 'Lộc của bạn đang kẹt xe, chút nữa tới.'],
             extra: ['Thêm lượt! Hệ thống vừa giao nhiệm vụ mới: bấm tiếp.', 'Được chơi nữa kìa. Xoa tay ba vòng rồi hẵng bấm!'],
             gift: ['Quà lạ nha! Nhận trước, thắc mắc sau.', 'Món này không quy ra tiền, nhưng quy ra được một trận cười.']

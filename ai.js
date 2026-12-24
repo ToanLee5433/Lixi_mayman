@@ -179,7 +179,7 @@ const TetAI = (() => {
     ];
     const endings = [
         ['Mong ngày nào cũng ấm như căn bếp chiều cuối năm!', 'Mong niềm vui nở rộ như mai trước ngõ!', 'Mong tiếng cười mãi rộn ràng như sáng mùng Một!'],
-        ['Chúc túi luôn đầy lộc, bụng luôn còn chỗ cho bánh chưng!', 'Chuyện buồn ngắn như cuống quýt, chuyện vui dài cả năm!', 'Dư tiếng cười, thiếu hẳn muộn phiền nhé!'],
+        ['Chúc túi luôn đầy lộc, bụng luôn còn chỗ cho bánh chưng!', 'Chuyện buồn ngắn như cuống quýt, chuyện vui dài cả năm!', 'Dư tiếng cười, thiếu hẳn muộn phiền nhé!', 'Lộc về đúng hẹn, không kẹt xe dọc đường!', 'Nhiệm vụ hệ thống năm nay: cười nhiều, lo ít!', 'Ăn Tết hết mình, cân nặng để ra Giêng tính!'],
         ['Mong gia đình luôn an vui, vạn sự hanh thông!', 'Mong mọi dự định tốt đẹp đều thành hiện thực!', 'Kính chúc an khang, thịnh vượng và hạnh phúc!']
     ];
     const thanks = [

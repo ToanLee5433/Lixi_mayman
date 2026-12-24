@@ -51,6 +51,12 @@ Dự án `lixi-may-man` dùng Spark, không liên kết Cloud Billing. Không c�
 
 Khách mới mở sảnh, chơi thử hoặc dùng trợ lý không tải Firebase SDK và reCAPTCHA. Tài khoản có phiên trước hoặc thao tác cần dịch vụ phòng sẽ khởi tạo kết nối. Khi trình duyệt chặn lưu trữ, một số tùy chọn và mã lượt chỉ tồn tại trong tab. Không nên dùng phiên riêng tư để chơi có thưởng.
 
+### Dê Lộc
+
+`deloc-brain.js` nhận diện ý, đối đáp, chấm điểm, làm thẻ và làm vè bằng cùng mô hình nhỏ với `ai.js`. `deloc.js` và `deloc.css` lo phần hiển thị. Tất cả chạy trên thiết bị, không gọi mạng ngoài tệp hình `art/de-dau.svg` của chính trang. Lời người dùng gõ không được lưu, chỉ có điểm cao nhất nằm trong `localStorage`. Giọng đọc chỉ dùng giọng tiếng Việt cài sẵn trên máy.
+
+Mở từ bất kỳ nút nào có `data-deloc="chat"`, `"hohang"`, `"chiso"` hoặc `"ve"`. Lời có dấu hiệu tự hại hoặc bị bạo hành luôn được xét trước và nhận câu trả lời nghiêm túc kèm số hỗ trợ. Giữ phần này và các bài thử của nó trong `tests/deloc.cjs` khi sửa câu trả lời.
+
 ### Soạn bản nháp riêng bằng Gemini miễn phí
 
 Gemini 3.5 Flash-Lite hỗ trợ biên tập viên soạn trước 56 mục gồm lời chúc, câu đối, thử thách và lời mời. Người chơi không gọi Gemini trực tiếp. Một lần soạn dùng tối đa một yêu cầu với các chủ đề cố định. Công cụ không nhận ảnh, nội dung người chơi gõ, mã phòng hay dữ liệu trả thưởng. Việc chơi và kiểm thử thông thường không tiêu tốn hạn mức Gemini.
