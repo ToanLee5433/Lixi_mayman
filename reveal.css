@@ -1,0 +1,340 @@
+/* ============================================
+   KHOẢNH KHẮC MỞ LÌ XÌ
+   Bao, tấm thiệp trong bao và màn kết quả
+   ============================================ */
+
+/* --- Bao lì xì --- */
+.bao {
+    /* Trang này đổi --gold-* sang màu chữ, nên bao giữ bảng màu riêng */
+    --gold-300: #fcd34d; --gold-400: #fbbf24; --gold-500: #f59e0b;
+    --red-600: #c92a2a; --red-700: #a61e1e; --red-800: #841919; --red-900: #5c0d0d;
+    --nap: var(--red-700);
+    --nhuy: var(--red-700);
+    position: relative;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+}
+
+.bao > *,
+.bao-flap-art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.bao > .bao-flap {
+    z-index: 4;
+    transform-origin: 50% 0;
+    filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35));
+}
+
+.bao > .bao-flap.is-back {
+    --nap: var(--red-800);
+    z-index: 1;
+    filter: none;
+}
+
+.bao > .bao-pocket {
+    z-index: 3;
+    filter: drop-shadow(0 -2px 5px rgba(0, 0, 0, 0.3));
+}
+
+.bao > .bao-seal {
+    z-index: 5;
+    inset: auto;
+    top: 48%;
+    left: 50%;
+    width: 34%;
+    height: auto;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.4));
+}
+
+/* --- Màu thiệp theo mệnh giá --- */
+.tint-10 { --giay-1: #f8e7b4; --giay-2: #dcae4e; --muc: #553605; }
+.tint-20 { --giay-1: #d3e8f8; --giay-2: #7cb0dc; --muc: #0c3153; }
+.tint-50 { --giay-1: #fbd8e1; --giay-2: #e68ba3; --muc: #67102d; }
+.tint-100 { --giay-1: #d8efcb; --giay-2: #86c07c; --muc: #143c1b; }
+.tint-200 { --giay-1: #f9d2c0; --giay-2: #df8767; --muc: #5a180a; }
+.tint-500 { --giay-1: #c8f0f1; --giay-2: #5fbccb; --muc: #05343c; }
+.tint-giay { --giay-1: #fff3cf; --giay-2: #f5cf74; --muc: #8a1212; }
+
+/* --- Màn kết quả --- */
+#screen-result {
+    animation: none;
+}
+
+.result-container {
+    --bao-w: min(62vw, 250px, 35vh);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    padding: var(--space-lg) 0 var(--space-xl);
+    text-align: center;
+    font-family: var(--sans);
+}
+
+.reveal-scene {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    width: 100%;
+    height: calc(var(--bao-w) * 1.42);
+    outline: none;
+}
+
+.reveal-scene .bao {
+    flex: none;
+    width: var(--bao-w);
+    will-change: transform;
+}
+
+.is-sealed .reveal-scene {
+    touch-action: none;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.is-held .reveal-scene {
+    cursor: grabbing;
+}
+
+.is-sealed .reveal-scene:focus-visible .bao-seal {
+    outline: 3px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: 50%;
+}
+
+/* Nắp bao mở cao hơn khung kết quả */
+.is-sealed .result-container {
+    overflow: visible;
+}
+
+body.reveal-lock {
+    overflow: hidden;
+}
+
+/* --- Tấm thiệp --- */
+.bao > .thiep {
+    z-index: 2;
+    inset: 6% 6% auto;
+    width: 88%;
+    height: 87%;
+    overflow: hidden;
+    border-radius: 10px;
+    background: linear-gradient(165deg, var(--giay-1) 20%, var(--giay-2));
+    color: var(--muc);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    will-change: transform;
+}
+
+.thiep > * {
+    position: absolute;
+}
+
+.thiep-hoa {
+    top: -6%;
+    left: 50%;
+    width: 112%;
+    transform: translateX(-50%);
+    fill: none;
+    stroke: var(--muc);
+    stroke-width: 0.7;
+    opacity: 0.2;
+}
+
+.thiep-de {
+    top: 5%;
+    left: 50%;
+    width: 27%;
+    transform: translateX(-50%);
+    fill: currentColor;
+}
+
+.thiep-chu {
+    top: 32%;
+    left: 6%;
+    right: 6%;
+}
+
+.thiep-gui {
+    font-size: calc(var(--bao-w) * 0.058);
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.thiep-so {
+    margin: 0.06em 0 0.18em;
+    font-family: var(--serif);
+    font-weight: 700;
+    line-height: 1.16;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+}
+
+/* Cỡ chữ được đo ngay khi đặt, nên không được chuyển dần (kể cả 0.01ms) */
+.thiep-so,
+.thiep-so span {
+    transition: none !important;
+}
+
+.thiep-xuan {
+    font-size: calc(var(--bao-w) * 0.052);
+    font-weight: 500;
+}
+
+.thiep-mai {
+    --nhuy: var(--giay-1);
+    right: 0;
+    bottom: 0;
+    width: 30%;
+    fill: currentColor;
+    opacity: 0.5;
+}
+
+/* Vệt sáng lướt qua thiệp một lần khi vừa rút xong */
+.is-open .thiep::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.65) 50%, transparent 62%);
+    transform: translateX(-100%);
+    animation: thiepSang 0.9s 0.1s ease-out;
+}
+
+@keyframes thiepSang {
+    to { transform: translateX(100%); }
+}
+
+/* --- Gợi ý vuốt --- */
+.reveal-hint {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: max(7vh, env(safe-area-inset-bottom));
+    z-index: 3;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--accent);
+    pointer-events: none;
+    opacity: 0;
+}
+
+.reveal-hint small {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--text-primary);
+    opacity: 0.8;
+}
+
+.is-sealed.is-waiting .reveal-hint {
+    animation: goiY 1.8s 0.3s ease-in-out infinite both;
+}
+
+.is-sealed.is-held .reveal-hint {
+    animation: none;
+}
+
+@keyframes goiY {
+    0%, 100% { opacity: 0.65; transform: translateY(6px); }
+    50% { opacity: 1; transform: translateY(-4px); }
+}
+
+/* --- Tia sáng, chỉ cho giải lớn --- */
+.reveal-rays {
+    position: absolute;
+    top: -20px;
+    left: 50%;
+    width: 100vw;
+    height: calc(var(--bao-w) * 0.62 + 470px);
+    margin-left: -50vw;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+}
+
+.reveal-rays::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 900px;
+    height: 900px;
+    margin-left: -450px;
+    border-radius: 50%;
+    background: repeating-conic-gradient(rgba(var(--glow-primary), 0.3) 0 9deg, transparent 9deg 20deg);
+    -webkit-mask-image: radial-gradient(circle, #000 15%, transparent 62%);
+    mask-image: radial-gradient(circle, #000 15%, transparent 62%);
+}
+
+.is-big .reveal-rays {
+    opacity: 1;
+}
+
+.is-big .reveal-rays::before {
+    animation: tiaXoay 40s linear infinite;
+}
+
+@keyframes tiaXoay {
+    to { transform: rotate(360deg); }
+}
+
+/* --- Lời nhắn và nút --- */
+.result-info {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+}
+
+.is-sealed .result-info,
+.is-sealed .result-info * {
+    visibility: hidden;
+    transition: none;
+}
+
+.is-open .result-info {
+    animation: ketQuaHien 0.45s ease-out both;
+}
+
+@keyframes ketQuaHien {
+    from { opacity: 0; transform: translateY(14px); }
+}
+
+.result-info .result-title {
+    outline: none;
+    text-wrap: balance;
+}
+
+/* --- Giảm chuyển động --- */
+@media (prefers-reduced-motion: reduce) {
+    .result-container *,
+    .result-container *::before,
+    .result-container *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .is-sealed.is-waiting .reveal-hint {
+        opacity: 1;
+    }
+}
+
+[data-performance="lite"] .result-container * {
+    animation: none !important;
+}
+
+[data-performance="lite"] .is-sealed.is-waiting .reveal-hint {
+    opacity: 1;
+}

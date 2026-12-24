@@ -415,6 +415,15 @@ const Sound = {
         document.addEventListener('click', resume, { once: false });
         document.addEventListener('touchstart', resume, { once: false });
     },
+    // Tiếng giấy, tiếng cào: nhiễu trắng lọc dải
+    noise(dur, freq, vol) {
+        const c = this.ctx, n = c.currentTime;
+        if (!this._noise) { this._noise = c.createBuffer(1, c.sampleRate * 0.5, c.sampleRate); const d = this._noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+        const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+        s.buffer = this._noise; f.type = 'bandpass'; f.frequency.value = freq * (0.85 + Math.random() * 0.3); f.Q.value = 0.8;
+        g.gain.setValueAtTime(vol, n); g.gain.exponentialRampToValueAtTime(0.001, n + dur);
+        s.connect(f).connect(g).connect(c.destination); s.start(n, Math.random() * 0.2); s.stop(n + dur);
+    },
     play(type) {
         if (!document.getElementById('game-sound').checked || !this.init()) return;
         const c = this.ctx, n = c.currentTime;
@@ -424,44 +433,11 @@ const Sound = {
         else if (type === 'flip') { const o = c.createOscillator(), g = c.createGain(); o.connect(g).connect(c.destination); o.frequency.setValueAtTime(400, n); o.frequency.exponentialRampToValueAtTime(1000, n + 0.15); g.gain.setValueAtTime(0.12, n); g.gain.exponentialRampToValueAtTime(0.001, n + 0.2); o.start(n); o.stop(n + 0.2); }
         else if (type === 'win') { [523, 659, 784, 1047].forEach((f, i) => { const o = c.createOscillator(), g = c.createGain(); o.connect(g).connect(c.destination); o.frequency.setValueAtTime(f, n + i * 0.15); g.gain.setValueAtTime(0.15, n + i * 0.15); g.gain.exponentialRampToValueAtTime(0.001, n + i * 0.15 + 0.3); o.start(n + i * 0.15); o.stop(n + i * 0.15 + 0.3); }); }
         else if (type === 'bigwin') { [523, 659, 784, 784, 1047, 1047, 1319].forEach((f, i) => { const o = c.createOscillator(), g = c.createGain(); o.type = i < 4 ? 'sine' : 'triangle'; o.connect(g).connect(c.destination); o.frequency.setValueAtTime(f, n + i * 0.12); g.gain.setValueAtTime(0.15, n + i * 0.12); g.gain.exponentialRampToValueAtTime(0.001, n + i * 0.12 + 0.35); o.start(n + i * 0.12); o.stop(n + i * 0.12 + 0.35); }); }
+        else if (type === 'tear') this.noise(0.16, 2600, 0.22);
+        else if (type === 'paper') this.noise(0.22, 1500, 0.1);
+        else if (type === 'foil') this.noise(0.07, 4200, 0.07);
+        else if (type === 'drum') { [0, 0.22, 0.44, 0.58, 0.72, 1.0].forEach(t => { const o = c.createOscillator(), g = c.createGain(); o.connect(g).connect(c.destination); o.frequency.setValueAtTime(150, n + t); o.frequency.exponentialRampToValueAtTime(55, n + t + 0.16); g.gain.setValueAtTime(0.35, n + t); g.gain.exponentialRampToValueAtTime(0.001, n + t + 0.24); o.start(n + t); o.stop(n + t + 0.25); }); }
         else if (type === 'error') { const o = c.createOscillator(), g = c.createGain(); o.type = 'square'; o.connect(g).connect(c.destination); o.frequency.setValueAtTime(200, n); o.frequency.setValueAtTime(150, n + 0.15); g.gain.setValueAtTime(0.1, n); g.gain.exponentialRampToValueAtTime(0.001, n + 0.3); o.start(n); o.stop(n + 0.3); }
-    }
-};
-
-const Confetti = {
-    canvas: null, ctx: null, particles: [], running: false,
-    init() {
-        this.canvas = document.getElementById('confetti-canvas');
-        this.ctx = this.canvas.getContext('2d');
-        document.addEventListener('visibilitychange', () => { if (document.hidden) this.stop(); });
-    },
-    stop() {
-        clearTimeout(this.timeout);
-        cancelAnimationFrame(this.frame);
-        this.running = false;
-        this.canvas.hidden = true;
-        this.canvas.width = 1; this.canvas.height = 1;
-    },
-    launch(dur = 3000) {
-        this.stop();
-        if (App.lite || document.hidden) return;
-        this.canvas.width = Math.min(window.innerWidth, 1600);
-        this.canvas.height = Math.min(window.innerHeight, 1200);
-        this.canvas.hidden = false;
-        this.particles = []; const cols = ['#fbbf24', '#f59e0b', '#e03131', '#ff6b6b', '#ff4757', '#ffd700', '#ff8c00', '#ff1493', '#00ff88', '#fff'];
-        const particleCount = 80;
-        for (let i = 0; i < particleCount; i++) this.particles.push({ x: Math.random() * this.canvas.width, y: -20 - Math.random() * 200, vx: (Math.random() - 0.5) * 8, vy: Math.random() * 4 + 2, w: Math.random() * 10 + 5, h: Math.random() * 6 + 3, color: cols[Math.floor(Math.random() * cols.length)], rot: Math.random() * 360, rs: (Math.random() - 0.5) * 10, g: 0.1 + Math.random() * 0.05, op: 1 });
-        this.running = true; this.animate(); this.timeout = setTimeout(() => this.stop(), Math.min(dur, 2800));
-    },
-    animate() {
-        if (!this.running && this.particles.every(p => p.op <= 0)) { this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height); return; }
-        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-        this.particles.forEach(p => {
-            if (p.op <= 0) return; p.x += p.vx; p.vy += p.g; p.y += p.vy; p.rot += p.rs; p.vx *= 0.99;
-            if (p.y > this.canvas.height + 20) { if (!this.running) { p.op = 0; return; } p.y = -20; p.x = Math.random() * this.canvas.width; p.vy = Math.random() * 4 + 2; }
-            this.ctx.save(); this.ctx.translate(p.x, p.y); this.ctx.rotate(p.rot * Math.PI / 180); this.ctx.globalAlpha = p.op; this.ctx.fillStyle = p.color; this.ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); this.ctx.restore();
-        });
-        this.frame = requestAnimationFrame(() => this.animate());
     }
 };
 
@@ -640,6 +616,7 @@ const ScratchCard = {
         this.ctx.fillText('Chà ngón tay lên đây nào!', W / 2, H / 2 + 16);
 
         this.ctx.globalCompositeOperation = 'destination-out';
+        this.ctx.strokeStyle = '#000'; // nét cào phải đục, nếu không mỗi lần chà chỉ xoá được 7%
         this.ctx.lineJoin = 'round';
         this.ctx.lineCap = 'round';
         this.ctx.lineWidth = 50;
@@ -700,7 +677,7 @@ const ScratchCard = {
             const fr = this.freshRoom;
             setTimeout(() => {
                 document.getElementById('scratch-overlay').classList.remove('active');
-                App.handlePrizeWon(this.prize, fr);
+                App.handlePrizeWon(this.prize, fr, false, { auto: true });
             }, 900);
         }
     },
@@ -730,7 +707,8 @@ const App = {
             (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
         root.dataset.motion = reduceMotion ? 'reduce' : 'full';
         root.dataset.performance = lowPowerDevice ? 'lite' : 'full';
-        Confetti.init();
+        Petals.init();
+        Reveal.init();
         Tet.init();
         Studio.init();
         Photo.init();
@@ -1142,7 +1120,7 @@ const App = {
         document.documentElement.dataset.performance = enabled ? 'lite' : 'full';
         document.getElementById('light-mode').checked = enabled;
         preferences.setItem('lixi-lite', enabled ? 'yes' : 'no');
-        if (enabled || reduce) Confetti.stop();
+        if (enabled || reduce) Petals.clear();
     },
     restorePreferences() {
         this.applyTheme(preferences.getItem('lixi-theme') || 'classic');
@@ -1200,7 +1178,7 @@ const App = {
             this._drawRetryTimer = null;
         }
         if (this._bankInfoListener && id !== 'screen-host-dashboard') { Storage.offBankInfoChange(this._bankInfoListener); this._bankInfoListener = null; this._bankInfos = []; }
-        if (id !== 'screen-result') this.clearBankFields();
+        if (id !== 'screen-result') { this.clearBankFields(); Reveal.cancel(); }
         if (id !== 'screen-auth') {
             document.getElementById('login-password').value = '';
             document.getElementById('register-password').value = '';
@@ -2119,7 +2097,7 @@ const App = {
         try {
             const outcome = await this.drawFromServer();
             Wheel.init(outcome.displayPrizes);
-            Wheel.spin(() => this.handlePrizeWon(outcome.prize, outcome.room), outcome.prizeIndex);
+            Wheel.spin(() => this.handlePrizeWon(outcome.prize, outcome.room, false, { auto: true }), outcome.prizeIndex);
         } catch (e) {
             this._drawInFlight = false;
             document.getElementById('spinBtn').disabled = false; document.getElementById('wheelCenterBtn').style.pointerEvents = 'auto';
@@ -2142,21 +2120,19 @@ const App = {
             e.setAttribute('aria-label', 'Mở bao số ' + (i + 1) + ' · ' + word);
             e.className = 'packet'; e.id = 'envelope-' + i;
             e.innerHTML = '<span class="packet-paper" aria-hidden="true"><span class="packet-num">0' + (i + 1) +
-                '</span><strong>' + word + '</strong></span><span class="packet-prize" id="env-prize-' + i + '"></span>';
+                '</span><strong>' + word + '</strong></span>';
             e.addEventListener('click', () => this.openEnvelope(i)); grid.appendChild(e);
         });
     },
     async openEnvelope(idx) {
-        const env = document.getElementById('envelope-' + idx); if (env.classList.contains('flipped') || env.classList.contains('disabled')) return;
+        const env = document.getElementById('envelope-' + idx); if (env.disabled) return;
         if (this._drawInFlight) return;
         this._drawInFlight = true;
         document.querySelectorAll('.packet').forEach(e => { e.disabled = true; });
         env.classList.add('chosen');
         try {
             const outcome = await this.drawFromServer();
-            document.getElementById('env-prize-' + idx).textContent = outcome.prize.name;
-            Sound.play('flip'); env.classList.add('flipped');
-            setTimeout(() => this.handlePrizeWon(outcome.prize, outcome.room), this.lite ? 100 : 950);
+            this.handlePrizeWon(outcome.prize, outcome.room, false, { from: env });
         } catch (e) {
             this._drawInFlight = false;
             env.classList.remove('chosen');
@@ -2174,22 +2150,23 @@ const App = {
         ScratchCard.renderGrid();
     },
 
-    async handlePrizeWon(prize, cachedRoom, restored = false) {
+    // view: from (bao vừa chọn, bay lên giữa màn hình), auto (tự mở)
+    async handlePrizeWon(prize, cachedRoom, restored = false, view = {}) {
         this._drawInFlight = false;
         const r = cachedRoom || this.currentRoom;
         if (!r) return;
         this.currentRoom = r;
         if (!r.preview && !restored && this.currentUser) void Storage.saveWin(this.currentUser.uid, r.code, r.name, this.currentPlayer, prize.name, prize.value === -1 ? 0 : (prize.value || 0));
         const $ = id => document.getElementById(id), big = (prize.value || 0) >= 100000, luck = prize.value === 0 && /may m[aắ]n/i.test(prize.name), extra = prize.value === -1 && prize.extraTurnGranted !== false;
-        if (luck) { $('result-emoji').textContent = '🍀'; $('result-title').textContent = 'Chúc may mắn!'; $('result-prize').textContent = prize.name; $('result-message').textContent = 'Lần sau sẽ may mắn hơn!'; }
-        else if (extra) { $('result-emoji').textContent = '🎁'; $('result-title').textContent = 'Tuyệt vời!'; $('result-prize').textContent = 'Thêm 1 lượt!'; $('result-message').textContent = 'Bạn được thưởng thêm 1 lượt chơi'; }
-        else if (prize.value === -1) { $('result-emoji').textContent = '🎁'; $('result-title').textContent = 'Quà đặc biệt'; $('result-prize').textContent = prize.name; $('result-message').textContent = 'Bạn đã đạt giới hạn 10 lượt thưởng trong phòng này.'; }
-        else if (big) { $('result-emoji').textContent = '🎆'; $('result-title').textContent = 'JACKPOT!'; $('result-prize').textContent = prize.name; $('result-message').textContent = 'Chúc mừng ' + this.currentPlayer + '! Trúng giải lớn!'; }
-        else { $('result-emoji').textContent = '🎉'; $('result-title').textContent = 'Chúc mừng!'; $('result-prize').textContent = prize.name; $('result-message').textContent = this.currentPlayer + ' đã nhận được lì xì!'; }
+        const title = text => { $('result-title').textContent = text; }, message = text => { $('result-message').textContent = text; };
+        if (luck) { title('Chúc may mắn!'); message('Lần sau sẽ may mắn hơn!'); }
+        else if (extra) { title('Tuyệt vời!'); message('Bạn được thưởng thêm 1 lượt chơi'); }
+        else if (prize.value === -1) { title('Quà đặc biệt'); message('Bạn đã đạt giới hạn 10 lượt thưởng trong phòng này.'); }
+        else if (big) { title('Trúng lớn rồi!'); message('Chúc mừng ' + this.currentPlayer + '! Trúng giải lớn!'); }
+        else { title('Chúc mừng!'); message(this.currentPlayer + ' đã nhận được lì xì!'); }
         const tl = this.getPlayerTurnStatus(r).remaining, btn = $('btn-play-again');
         const noPrizes = r.removePrizeOnWin && (!r.prizes || r.prizes.length === 0);
         if (tl > 0 && !noPrizes && r.isOpen && !this.isRoomExpired(r) && !(r.events?.length >= 400)) { btn.style.display = 'inline-flex'; btn.textContent = '🔄 Chơi tiếp (còn ' + tl + ' lượt)'; } else btn.style.display = 'none';
-        if (noPrizes) { this.showToast('🎯 Phòng đã hết giải thưởng!'); }
         $('result-code').textContent = r.preview ? 'Chơi thử · Không có giá trị nhận thưởng' : 'Mã người chơi #' + this.currentUser.uid.slice(-6);
         $('btn-share-result').hidden = !!r.preview;
         this.showReceipt(r);
@@ -2204,9 +2181,12 @@ const App = {
         if (r.greeting) { greetEl.textContent = r.greeting; greetEl.style.display = 'block'; } else { greetEl.style.display = 'none'; }
         // Show bank info section for monetary prizes
         this.showPayoutForm(r, prize);
+        const from = view.from ? view.from.getBoundingClientRect() : null;
         this.showScreen('screen-result');
-        if (restored) return;
-        if (big) { Sound.play('bigwin'); Confetti.launch(5000); } else if (!luck) { Sound.play('win'); Confetti.launch(3000); } else Sound.play('click');
+        Reveal.show(prize, {
+            player: this.currentPlayer, from, auto: view.auto, still: restored,
+            onOpen: () => { if (noPrizes && !restored) this.showToast('Phòng đã hết giải thưởng!'); }
+        });
     },
     async playAgain() {
         if (this.currentRoom?.preview) return this.previewGame(this.currentRoom.mode);
