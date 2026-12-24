@@ -90,7 +90,7 @@ async function session(browser, portrait, i) {
     page.on('pageerror', e => issues.push(e.message));
     page.context().on('request', req => {
         if (req.method() !== 'GET') issues.push(req.method() + ' ' + new URL(req.url()).hostname);
-        if (req.url().includes('selfie_segmenter.tflite')) models++;
+        if (req.url().includes('selfie_multiclass_256x256.tflite') || req.url().includes('face_landmarker.task')) models++;
     });
     await page.context().route('https://cdn.jsdelivr.net/npm/@mediapipe/**', route => {
         binaries++;
@@ -111,13 +111,18 @@ async function session(browser, portrait, i) {
         document.querySelector('#studio-dialog').clientWidth + 1), false);
     await page.click('#studio-photo');
     assert.equal(await page.inputValue('#photo-note'), message);
+    assert.equal(await page.locator('#photo-layers button').count(), 4);
     for (let j = 0; j < (i === 0 ? 3 : 1); j++) {
-        await page.setInputFiles('#photo-input', { name: 'portrait.jpg', mimeType: 'image/jpeg', buffer: portrait });
-        await page.waitForFunction(n => document.querySelectorAll('#photo-layers button').length === n &&
-            !document.querySelector('#photo-download').disabled, j + 1, { timeout: 40000 });
-        assert.ok(await page.isChecked('#photo-cut'), await page.textContent('#photo-status'));
+        await page.setInputFiles('#photo-input', { name: 'portrait.png', mimeType: 'image/png', buffer: portrait });
+        await page.waitForFunction(n => [...document.querySelectorAll('#photo-layers button')].filter(b => b.dataset.mat !== 'de').length === n &&
+            !document.querySelector('#photo-download').disabled, j + 1, { timeout: 60000 });
     }
-    await page.click('[data-frame=' + ['son', 'jade', 'peach'][i % 3] + ']');
+    await page.click('[data-photo-tab=canh]');
+    await page.locator('#photo-scenes button').nth(i % 7).click();
+    await page.click('[data-photo-tab=do]');
+    await page.click('[data-photo-group=' + ['nu', 'nam', 'be'][i % 3] + ']');
+    await page.locator('#photo-outfits button').nth(1).click();
+    assert.equal(await page.locator('#photo-outfits button').nth(1).getAttribute('aria-pressed'), 'true');
     assert.equal(await page.evaluate(() => document.querySelector('#photo-dialog').scrollWidth >
         document.querySelector('#photo-dialog').clientWidth + 1), false);
     const download = page.waitForEvent('download');
@@ -129,7 +134,7 @@ async function session(browser, portrait, i) {
     assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1080, 1350]);
     assert.equal(await page.evaluate(() => !!window.firebase), false);
     assert.deepEqual(issues, []);
-    assert.deepEqual([models, binaries], [1, 1]);
+    assert.deepEqual([models, binaries], [2, 1]);
     await page.close();
 }
 
@@ -147,7 +152,7 @@ async function session(browser, portrait, i) {
         await collectionFallback(browser, false);
         await collectionFallback(browser, true);
         const fixture = await browser.newPage();
-        const response = await fixture.request.get('https://storage.googleapis.com/mediapipe-assets/portrait.jpg');
+        const response = await fixture.request.get('https://storage.googleapis.com/mediapipe-assets/business-person.png');
         assert.ok(response.ok());
         const portrait = await response.body();
         await fixture.close();

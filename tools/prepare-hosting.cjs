@@ -10,29 +10,25 @@ const visionFiles = ['vision_bundle.js', 'wasm/vision_wasm_internal.js', 'LICENS
 const visionPrefix = 'vendor/vision-1.5.0/';
 const vision = path.join(root, 'node_modules', '@mediapipe', 'tasks-vision');
 if (require(path.join(vision, 'package.json')).version !== '1.5.0') throw new Error('Check MediaPipe version');
-const model = fs.readFileSync(path.join(root, 'art/models/selfie_segmenter.tflite'));
-const modelHash = crypto.createHash('sha256').update(model).digest('hex');
-if (modelHash !==
-    '191ac9529ae506ee0beefa6b2c945a172dab9d07d1e802a290a4e4038226658b') {
-    throw new Error('Unexpected Selfie Segmenter model');
-}
 const assets = [
     ...visionFiles.map(file => visionPrefix + file),
-    'photo.js', 'photo.css', 'art/tet-collection.js', 'art/portrait.js', 'cutout.worker.js', 'art/models/selfie_segmenter.tflite',
+    'photo.js', 'photo.css', 'art/tet-collection.js', 'art/portrait.js', 'cutout.worker.js',
+    ...['', 'nho/'].flatMap(folder => fs.readdirSync(path.join(root, 'art/anh', folder))
+        .filter(name => /^[a-z-]+\.webp$/.test(name)).map(name => 'art/anh/' + folder + name)),
     'index.html', 'theme.css', 'style.css', 'cho.js', 'app.js', 'tet.js', 'fair.js', 'ai.js', 'studio.js', 'studio.css', 'budget.js', 'budget.css', 'reveal.js', 'reveal.css', 'payout.js', 'payout.css', 'deloc-brain.js', 'deloc.js', 'deloc.css', 'hoi.js', 'hoi.css', 'hoi-data.js', 'hoi-art.js', 'firebase-client.js',
     'music1.mp3', 'music2.mp3', 'music3.mp3',
-    'art/mark.svg', 'art/de-dau.svg',
+    'art/mark.svg',
     ...fs.readdirSync(path.join(root, 'art', '3d')).filter(name => /^[a-z0-9-]+\.webp$/.test(name)).map(name => 'art/3d/' + name),
     ...fs.readdirSync(path.join(root, 'art', 'fonts'))
         .filter(name => /^(?:be-vietnam-pro|lora|dela-gothic-one|phudu|charm)-[a-z0-9-]+\.woff2$|^LICENSE-(?:be-vietnam-pro|lora|dela-gothic-one|phudu|charm)\.txt$/.test(name))
         .map(name => 'art/fonts/' + name)
 ];
-// Check the exact SRI and versioned URL used by the photo worker before shipping.
+// The photo worker verifies every download. Check its pinned hashes before shipping.
 const worker = fs.readFileSync(path.join(root, 'cutout.worker.js'), 'utf8');
 const wasm = fs.readFileSync(path.join(vision, 'wasm/vision_wasm_internal.wasm'));
 const sri = (name, bytes) => name + '-' + crypto.createHash(name).update(bytes).digest('base64');
-if (!worker.includes(sri('sha384', wasm)) || !worker.includes(sri('sha256', model)) ||
-    !worker.includes('selfie_segmenter.tflite?v=' + modelHash.slice(0, 8))) {
+if (!worker.includes(sri('sha384', wasm)) || (worker.match(/hash: 'sha256-[\w+/]{43}='/g) || []).length !== 2 ||
+    !worker.includes('/face_landmarker/float16/1/') || !worker.includes('/selfie_multiclass_256x256/float32/1/')) {
     throw new Error('Photo worker integrity check failed');
 }
 
@@ -53,8 +49,8 @@ for (const file of assets) {
 }
 fs.mkdirSync(output, { recursive: true });
 // Copies left by earlier builds. Anything else unexpected still stops the build.
-const oldArt = ['spring', 'photo', 'ink', 'packet', 'fortune', 'card', 'challenge', 'de', 'vong', 'cao', 'boc', 'dao', 'banh', 'phao', 'canh', 'hohang', 'chiso', 've'].map(name => 'art/' + name + '.svg');
-for (const file of ['play.css', 'tet.css', ...oldArt]) {
+const oldArt = ['spring', 'de-dau', 'photo', 'ink', 'packet', 'fortune', 'card', 'challenge', 'de', 'vong', 'cao', 'boc', 'dao', 'banh', 'phao', 'canh', 'hohang', 'chiso', 've'].map(name => 'art/' + name + '.svg');
+for (const file of ['play.css', 'tet.css', 'art/models/selfie_segmenter.tflite', ...oldArt]) {
     if (!assets.includes(file)) fs.rmSync(path.join(output, file), { force: true });
 }
 for (const file of fs.readdirSync(output, { recursive: true, withFileTypes: true })) {

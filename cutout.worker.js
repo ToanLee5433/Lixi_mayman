@@ -1,57 +1,109 @@
-// One worker per active editing session. Only the pinned library and model
-// are fetched. Never include user data in URLs, request bodies or storage.
+// Một worker cho mỗi phiên ghép ảnh. Worker chỉ TẢI VỀ thư viện và hai mô hình đã ghim mã băm.
+// Không bao giờ đưa dữ liệu của người dùng vào địa chỉ, nội dung yêu cầu hay bộ nhớ lâu dài.
 const vendor = ['localhost', '127.0.0.1'].includes(location.hostname)
     ? 'node_modules/@mediapipe/tasks-vision/' : 'vendor/vision-1.5.0/';
+const files = [
+    { name: 'wasm', size: 13793926, url: 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/wasm/vision_wasm_internal.wasm',
+        hash: 'sha384-91ZwdQ513oxh14wrzNxsT6Sdy7K+AL5uw4wabSZTqM/UaRipfuujVW7j2XBjq1yi' },
+    { name: 'face', size: 3758596, url: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
+        hash: 'sha256-ZBhOIpsmMQe8K4BMZiXbE0H/K7cxh0sLzC/mVE4Lyf8=' },
+    { name: 'hair', size: 16371837, url: 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/1/selfie_multiclass_256x256.tflite',
+        hash: 'sha256-xnSLElOpkGfvcffibKcQls1Em676jxAZAOojAWUH4OA=' }
+];
+const total = files.reduce((sum, file) => sum + file.size, 0);
+let loaded = 0, shown = -1;
 
-async function asset(url, integrity) {
-    const response = await fetch(url, {
-        integrity, credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'force-cache'
-    });
+function progress(bytes) {
+    loaded += bytes;
+    const percent = Math.min(99, Math.floor(loaded / total * 100));
+    if (percent > shown) { shown = percent; self.postMessage({ progress: percent }); }
+}
+
+async function asset({ url, hash, size }) {
+    const response = await fetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'force-cache' });
     if (!response.ok) throw new Error('asset');
-    return response;
+    const bytes = new Uint8Array(size), reader = response.body.getReader();
+    let at = 0;
+    for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (at + value.length > size) throw new Error('asset size');
+        bytes.set(value, at); at += value.length;
+        progress(value.length);
+    }
+    const [kind, expected] = [hash.slice(0, 6), hash.slice(7)];
+    const digest = new Uint8Array(await crypto.subtle.digest(kind === 'sha384' ? 'SHA-384' : 'SHA-256', bytes));
+    if (btoa(String.fromCharCode(...digest)) !== expected) throw new Error('asset integrity');
+    return bytes;
 }
 
 async function prepare() {
     importScripts(vendor + 'vision_bundle.js');
-    const [binary, weights] = await Promise.all([
-        asset('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/wasm/vision_wasm_internal.wasm',
-            'sha384-91ZwdQ513oxh14wrzNxsT6Sdy7K+AL5uw4wabSZTqM/UaRipfuujVW7j2XBjq1yi'),
-        asset('art/models/selfie_segmenter.tflite?v=191ac952', 'sha256-GRrJUprlBu4L7vprLJRaFy2rnQfR6AKikKTkA4ImZYs=')
-    ]);
-    const wasm = URL.createObjectURL(await binary.blob());
+    const [binary, face, hair] = await Promise.all(files.map(asset));
+    const wasm = URL.createObjectURL(new Blob([binary], { type: 'application/wasm' }));
+    const fileset = { wasmLoaderPath: vendor + 'wasm/vision_wasm_internal.js', wasmBinaryPath: wasm };
     try {
-        return await Vision.ImageSegmenter.createFromOptions({
-            wasmLoaderPath: vendor + 'wasm/vision_wasm_internal.js', wasmBinaryPath: wasm
-        }, {
-            baseOptions: { modelAssetBuffer: new Uint8Array(await weights.arrayBuffer()), delegate: 'CPU' },
+        const landmarker = await Vision.FaceLandmarker.createFromOptions(fileset, {
+            baseOptions: { modelAssetBuffer: face, delegate: 'CPU' }, runningMode: 'IMAGE', numFaces: 6,
+            minFaceDetectionConfidence: .45, minFacePresenceConfidence: .45
+        });
+        const segmenter = await Vision.ImageSegmenter.createFromOptions(fileset, {
+            baseOptions: { modelAssetBuffer: hair, delegate: 'CPU' },
             runningMode: 'IMAGE', outputConfidenceMasks: true, outputCategoryMask: false
         });
+        return { landmarker, segmenter };
     } finally { URL.revokeObjectURL(wasm); }
 }
 
-// The synchronous callback borrows the mask instead of copying a second
-// float buffer. Only the small, owned alpha channel leaves the worker.
-function sendMask(result) {
-    const mask = result.confidenceMasks.at(-1);
-    const values = mask.getAsFloat32Array();
-    const alpha = new Uint8ClampedArray(values.length);
-    let covered = 0;
-    for (let i = 0; i < values.length; i++) {
-        const a = Math.max(0, Math.min(1, (values[i] - .18) / .62));
-        alpha[i] = 255 * a * a * (3 - 2 * a);
-        if (a > .5) covered++;
+// Chỉ giữ các mốc cần để căn đầu: hai mắt, cằm, đỉnh trán, hai bên má.
+function faces(models, picture) {
+    const found = models.landmarker.detect(picture).faceLandmarks.map(points => {
+        const at = (...ids) => ids.reduce((sum, id) => [sum[0] + points[id].x * picture.width / ids.length,
+            sum[1] + points[id].y * picture.height / ids.length], [0, 0]);
+        return { eyeA: at(33, 133), eyeB: at(263, 362), chin: at(152), top: at(10), left: at(234), right: at(454) };
+    });
+    return found.sort((a, b) => a.chin[0] - b.chin[0]);
+}
+
+const step = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+// Ảnh vào đã được xoay thẳng, cằm nằm ở (chinX, chinY), một "đơn vị" dài unit điểm ảnh.
+// Giữ tóc, da mặt, kính và đoạn cổ. Bỏ áo, nền và người đứng cạnh.
+function head(models, picture, { chinX, chinY, unit }) {
+    const { width, height } = picture, n = width * height;
+    const alpha = new Uint8ClampedArray(n), skin = new Uint8ClampedArray(n);
+    models.segmenter.segment(picture, result => {
+        const [, hair, body, face, , other] = result.confidenceMasks.map(mask => mask.getAsFloat32Array());
+        for (let i = 0; i < n; i++) {
+            const x = Math.abs(i % width - chinX) / unit, y = (Math.floor(i / width) - chinY) / unit;
+            const neck = (1 - step(.6, .82, x)) * (1 - step(.9, 1.3, y));
+            const value = hair[i] * (1 - step(.7, 1.3, y)) + face[i] + body[i] * neck + other[i] * (1 - step(-.35, .05, y)) * (1 - step(1, 1.4, x));
+            alpha[i] = 255 * step(.5, .94, value);
+            skin[i] = 255 * step(.7, .95, face[i]);
+        }
+    });
+    // Chỉ giữ mảng liền với khuôn mặt chính.
+    const keep = new Uint8Array(n), queue = [];
+    const seed = Math.round(chinY - .7 * unit) * width + Math.round(chinX);
+    if (alpha[seed] < 60) return null;
+    keep[seed] = 1; queue.push(seed);
+    while (queue.length) {
+        const i = queue.pop(), x = i % width;
+        for (const j of [x ? i - 1 : -1, x < width - 1 ? i + 1 : -1, i - width, i + width]) {
+            if (j >= 0 && j < n && !keep[j] && alpha[j] > 24) { keep[j] = 1; queue.push(j); }
+        }
     }
-    if (covered < values.length * .012 || covered > values.length * .99) {
-        self.postMessage({ error: 'subject' });
-    } else {
-        self.postMessage({ alpha, width: mask.width, height: mask.height }, [alpha.buffer]);
-    }
+    for (let i = 0; i < n; i++) if (!keep[i]) alpha[i] = 0;
+    return { alpha, skin, width, height };
 }
 
 let ready;
-self.onmessage = async ({data}) => {
+self.onmessage = async ({ data }) => {
     try {
-        const model = await (ready ||= prepare());
-        model.segment(data, sendMask);
+        const models = await (ready ||= prepare());
+        if (data.kind === 'faces') return self.postMessage({ faces: faces(models, data.picture) });
+        const result = head(models, data.picture, data.place);
+        if (!result) return self.postMessage({ error: 'subject' });
+        self.postMessage(result, [result.alpha.buffer, result.skin.buffer]);
     } catch { self.postMessage({ error: 'unavailable' }); }
 };

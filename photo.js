@@ -1,237 +1,150 @@
-// Private editor. Bitmaps and generated masks exist only while the dialog is open.
+// Tiệm ảnh Tết: ghép khuôn mặt vào trang phục và phông cảnh 3D, hoàn toàn trên máy của khách.
+// Ảnh gốc, mặt đã tách và ảnh ghép chỉ tồn tại khi hộp thoại đang mở.
 const Photo = (() => {
     const $ = name => document.getElementById('photo-' + name);
     const limit = (n, min, max) => Math.max(min, Math.min(n, max));
     const board = (width, height) => Object.assign(document.createElement('canvas'), { width, height });
     const version = new URL(document.currentScript.src).search;
     const constrained = navigator.deviceMemory <= 4 || navigator.hardwareConcurrency <= 4;
-    const list = [];
-    let dialog, canvas, active, theme, raf, drag, worker, timeout, idle, loading, saving, revision = 0;
-    let cancelDecode, cancelExport, downloadUrl, downloadTimer;
-    let background, foreground;
+    const MAX = 6, CROP = 512, UNIT = CROP / 5.6, FINE = constrained ? 1 : 2;
+    const squads = [
+        ['vest-xanh'], ['vest-xanh', 'nu-do'], ['vest-xanh', 'gai-do', 'nu-hong'], ['nam-lam', 'nu-do', 'trai-xanh', 'gai-do'],
+        ['ong-gam', 'nu-hong', 'ba-tim', 'trai-vest', 'gai-do'], ['ong-gam', 'vest-xanh', 'ba-tim', 'nu-do', 'trai-xanh', 'gai-hong']
+    ];
+    const people = [], raw = {};
+    let dialog, canvas, active, look, layers, raf, drag, worker, timeout, idle, busy, saving, revision = 0, serial = 0, wanted, allowed;
+    let cancelDecode, cancelExport, cancelJob, downloadUrl, downloadTimer;
 
-    // Reset the backing store immediately. On mobile, waiting for GC between
-    // imports can exhaust the browser's canvas memory limit.
-    function release(surface) {
-        if (surface) surface.width = surface.height = 0;
-    }
-    function dispose(layer) {
-        release(layer.original);
-        release(layer.subject);
-        layer.original = layer.subject = null;
-    }
-    function updateArt() {
-        background ||= board(canvas.width, canvas.height);
-        foreground ||= board(canvas.width, canvas.height);
-        for (const [layer, paint] of [[background,PortraitArt.back],[foreground,PortraitArt.front]]) {
-            const c = layer.getContext('2d');
-            c.setTransform(canvas.width/1080, 0, 0, canvas.height/1350, 0, 0);
-            c.clearRect(0,0,1080,1350);
-            paint(c,theme);
-        }
-        dialog.querySelectorAll('[data-frame]').forEach(b => b.setAttribute('aria-pressed', String(theme === b.dataset.frame)));
-        schedule();
-    }
-    function caption(c) {
-        const dark = theme === 'peach';
-        c.textAlign = 'center';
-        c.textBaseline = 'middle';
-        const title = (text, y, size, max) => {
-            c.font = '400 ' + size + 'px "Dela Gothic One",sans-serif';
-            c.lineWidth = size * .24; c.lineJoin = 'round'; c.strokeStyle = '#2a1410'; c.strokeText(text, 540, y, max);
-            c.fillStyle = '#fffaf0'; c.fillText(text, 540, y, max);
-        };
-        title('Xuân đoàn viên',178,88,860);
-        c.fillStyle = dark ? '#2a1410' : '#fffaf0';
-        const note = $('note').value.trim() || 'Tết bình an, nhà đầy ắp tiếng cười!';
-        const signature = $('signature').value.trim();
-        const lines = [];
-        c.font = '600 42px "Be Vietnam Pro",sans-serif';
-        for (const paragraph of note.split(/\n+/)) {
-            let current = '';
-            for (const word of paragraph.split(/\s+/)) {
-                const next = (current + ' ' + word).trim();
-                if (current && lines.length < 3 && c.measureText(next).width > 810) {
-                    lines.push(current); current = word;
-                } else current = next;
-            }
-            if (lines.length >= 4) lines[3] += ' ' + current;
-            else lines.push(current);
-        }
-        const step = Math.min(57, (signature ? 122 : 157) / lines.length);
-        c.font = '600 ' + Math.floor(step*.79) + 'px "Be Vietnam Pro",sans-serif';
-        lines.forEach((line,i) => c.fillText(line,540,(signature ? 1181 : 1212) + (i - (lines.length-1)/2)*step,802));
-        if (signature) {
-            c.fillStyle = dark ? '#9c1016' : '#ffc629';
-            c.font = '400 35px "Dela Gothic One",sans-serif';
-            c.fillText(signature,540,1277,792);
-        }
-    }
-    function place(layer, i) {
-        const n = list.length;
-        const picture = layer.cut && layer.subject || layer.original;
-        const box = layer.cut && layer.subject ? layer.box : [0,0,picture.width,picture.height];
-        const [sx,sy,w,h] = box;
-        const zoom = layer.zoom / 100;
-        const scale = Math.min((n===1 ? 1000 : n===2 ? 605 : 430)/w, (n===1 ? 905 : n===2 ? 790 : 705)/h);
-        const width = w*scale*zoom, height = h*scale*zoom;
-        const x = 540 + (i-(n-1)/2)*(n===2 ? 428 : 300) + layer.dx;
-        const y = (n===1 ? 712 : 765) + layer.dy;
-        return { picture,sx,sy,w,h, dx:x-width/2,dy:y-height/2,width,height };
-    }
-    function render(target = canvas, final = false) {
-        const c = target.getContext('2d');
-        c.setTransform(1,0,0,1,0,0);
-        c.clearRect(0,0,target.width,target.height);
-        c.scale(target.width / 1080,target.height / 1350);
-        if (final) PortraitArt.back(c,theme);
-        else c.drawImage(background,0,0,1080,1350);
-        c.save(); c.beginPath(); c.rect(23,236,1034,952); c.clip();
-        list.forEach((layer,i) => {
-            const {picture,sx,sy,w,h,dx,dy,width,height} = place(layer,i);
-            c.save();
-            if (picture === layer.original) {
-                c.beginPath();
-                if (c.roundRect) c.roundRect(dx,dy,width,height,36);
-                else c.rect(dx,dy,width,height);
-                c.lineWidth = 15; c.strokeStyle = '#ffdc92'; c.stroke(); c.clip();
-            }
-            c.drawImage(picture,sx,sy,w,h,dx,dy,width,height);
-            c.restore();
-        });
-        c.restore();
-        if (final) PortraitArt.front(c,theme);
-        else c.drawImage(foreground,0,0,1080,1350);
-        caption(c);
-    }
+    // Trả bộ nhớ ngay. Trên điện thoại, chờ trình duyệt tự dọn có thể hết hạn mức canvas.
+    function release(surface) { if (surface) surface.width = surface.height = 0; }
+    function loose(head) { release(head?.sprite); release(head?.source); }
+    function drop(person) { release(person.sprite); loose(person.head); person.sprite = person.head = person.key = null; }
+    const newcomer = outfit => ({ outfit, head: null, hat: false, size: 100, tilt: 0, fx: 0, fy: 0, dx: 0, dy: 0, x: 540, y: 600, row: 0, scale: 100 });
+    function status(text, wait = false) { $('status').textContent = text; $('status').classList.toggle('dang-cho', wait); }
+    const words = () => ({ note: $('note').value.trim() || 'Xuân về đoàn viên, cả nhà bình an!', signature: $('signature').value.trim() });
     function schedule() {
         if (dialog.open && !raf) raf = requestAnimationFrame(() => {
             raf = 0;
-            if (dialog.open) render();
+            if (dialog.open && layers) PortraitArt.paint(canvas, layers, people, look, words(), drag && active);
         });
     }
-    function controls() {
-        const cutting = loading === 'cut';
-        $('cancel').hidden = !loading;
-        $('cancel').textContent = cutting ? 'Dùng ảnh gốc' : 'Dừng đọc ảnh';
-        $('pick').hidden = !!list.length || !!loading;
-        $('adjust').hidden = !active;
-        $('add').hidden = list.length === 3 || !list.length;
-        $('add').disabled = !!loading || !!saving;
-        $('download').disabled = $('share').disabled = !!loading || !!saving;
-        $('remove').disabled = loading === 'decode' || !!saving;
-        canvas.classList.toggle('movable', !!active);
-        const buttons = $('layers');
-        while (buttons.childElementCount > list.length) buttons.lastElementChild.remove();
-        list.forEach((_, i) => {
-            const btn = buttons.children[i] || document.createElement('button');
-            btn.textContent = 'Ảnh ' + (i+1);
-            btn.disabled = !!loading;
-            btn.setAttribute('aria-pressed', String(list[i] === active));
-            btn.onclick = () => {
-                active = list[i]; drag = null;
-                status(active.cut ? 'Đang dùng ảnh đã tách nền.' : 'Đang dùng ảnh gốc.');
-                controls();
-            };
-            if (!btn.parentNode) buttons.append(btn);
-        });
-        if (active) {
-            $('size').value = active.zoom;
-            $('scale').textContent = active.zoom + '%';
-            $('cut').checked = active.cut || cutting;
-            $('cut').disabled = loading === 'decode' || !!saving;
-        }
-        schedule();
-    }
-    function reset() {
-        if (!active) return;
-        Object.assign(active,{zoom:100,dx:0,dy:0});
+
+    // --- Nạp hình theo cảnh và trang phục đang chọn ---
+    async function refresh() {
+        const ticket = wanted = {};
+        PortraitArt.arrange(people);
         controls();
-    }
-    function stopWorker() {
-        clearTimeout(idle);
-        worker?.terminate();
-        worker = null;
-    }
-    function cancel() {
-        revision++;
-        clearTimeout(timeout);
-        cancelDecode?.();
-        stopWorker();
-        loading = null;
-    }
-    function status(msg) { $('status').textContent = msg; }
-    function maskLayer(layer, {alpha, width, height}) {
-        if (!width || !height || width > 640 || height > 640 || alpha.length !== width * height) throw new Error('mask');
-        const mask = board(width,height), ctx = mask.getContext('2d');
-        const img = ctx.createImageData(width,height);
-        let left=width,right=0,top=height,bottom=0;
-        for (let i=0; i<alpha.length; i++) {
-            img.data[i*4+3] = alpha[i];
-            if (alpha[i] < 35) continue;
-            const x = i%width, y = Math.floor(i/width);
-            left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);
-        }
-        if (right < left || bottom < top) throw new Error('empty mask');
-        ctx.putImageData(img,0,0);
-        const original = layer.original;
-        const output = board(original.width,original.height), c = output.getContext('2d');
         try {
-            c.drawImage(original,0,0);
-            c.globalCompositeOperation = 'destination-in';
-            c.drawImage(mask,0,0,output.width,output.height);
-        } catch (error) {
-            release(output);
-            throw error;
-        } finally { release(mask); }
-        const u = output.width/width, v = output.height/height;
-        layer.box = [left*u,top*v,(right-left+1)*u,(bottom-top+1)*v];
-        layer.subject = output; layer.cut = true;
-    }
-    function separate(layer) {
-        if (!worker && navigator.onLine === false) {
-            status('Đang ngoại tuyến. Bạn có thể lưu ảnh gốc hoặc bật lại Tách nền AI khi có mạng.');
-            controls();
-            return;
+            const [back, front, ...kits] = await Promise.all([PortraitArt.image('canh-' + look.id), PortraitArt.image('canh-truoc'),
+                ...people.map(PortraitArt.kit), document.fonts?.load('700 54px "Charm"', 'Tết đoàn viên').catch(() => null)]);
+            if (ticket !== wanted || !dialog.open) return;
+            layers = { back, front };
+            people.forEach((person, i) => { person.art = kits[i]; person.key = null; });
+            schedule();
+        } catch {
+            if (ticket === wanted && dialog.open) status('Chưa tải được hình trang trí. Kiểm tra mạng rồi chọn lại phông cảnh.');
         }
-        const epoch = ++revision;
+    }
+
+    // --- Bộ xử lý AI trên máy ---
+    function stopWorker() { clearTimeout(idle); worker?.terminate(); worker = null; }
+    function ask(message, transfer) {
         clearTimeout(idle);
-        loading = 'cut';
-        controls();
-        status(worker ? 'Đang tách nền trên máy…' : 'Đang tách nền trên máy… Lần đầu cần tải bộ xử lý AI khoảng 14 MB.');
-        const finish = data => {
-            if (epoch !== revision || loading !== 'cut') return;
-            clearTimeout(timeout);
-            loading = null;
-            if (data.alpha || data.error === 'subject') {
-                worker.onmessage = worker.onmessageerror = worker.onerror = null;
-                idle = setTimeout(stopWorker, constrained ? 25000 : 60000);
-            } else stopWorker();
-            if (data.alpha) {
-                try {
-                    maskLayer(layer,data);
-                    status(list.length === 3 ? 'Đã tách nền. Chọn từng ảnh để căn lại vị trí.' :
-                        'Đã tách nền. Kéo ảnh để căn vị trí hoặc thêm người thân.');
-                } catch { stopWorker(); status('Chưa đủ bộ nhớ để tách nền. Đã giữ ảnh gốc.'); }
-            } else if (data.error === 'subject') status('Chưa nhận ra người. Thử ảnh rõ mặt hơn hoặc giữ nguyên ảnh gốc.');
-            else if (data.error === 'timeout') status('Tách nền quá lâu. Đã giữ ảnh gốc. Bạn có thể bật lại Tách nền AI.');
-            else status('Chưa tách được nền. Bạn có thể dùng ảnh gốc hoặc bật lại Tách nền AI.');
-            controls();
-        };
-        let small;
-        try {
-            const original = layer.original, scale = Math.min(1,640/Math.max(original.width,original.height));
-            small = board(Math.round(original.width*scale),Math.round(original.height*scale));
-            const c = small.getContext('2d');
-            c.drawImage(original,0,0,small.width,small.height);
-            const picture = c.getImageData(0,0,small.width,small.height);
+        return new Promise((resolve, reject) => {
+            const end = (act, value) => { clearTimeout(timeout); if (cancelJob === stop) cancelJob = null; act(value); };
+            const stop = () => end(reject, new Error('stop'));
+            const fail = reason => { stopWorker(); end(reject, new Error(reason)); };
+            const arm = seconds => { clearTimeout(timeout); timeout = setTimeout(() => fail('timeout'), seconds * 1000); };
+            cancelJob = stop;
             worker ||= new Worker('cutout.worker.js' + version);
-            worker.onmessage = ({data}) => finish(data);
-            worker.onerror = worker.onmessageerror = () => finish({});
-            timeout = setTimeout(() => finish({error:'timeout'}),30000);
-            worker.postMessage(picture,[picture.data.buffer]);
-        } catch { finish({}); }
-        finally { release(small); }
+            worker.onmessage = ({ data }) => {
+                if ('progress' in data) {
+                    status(`Đang tải bộ xử lý AI về máy, ${data.progress}%. Chỉ tải một lần.`, true); arm(40); return;
+                }
+                if (data.error === 'unavailable') return fail('unavailable');
+                idle = setTimeout(stopWorker, constrained ? 25000 : 60000);
+                end(resolve, data);
+            };
+            worker.onerror = worker.onmessageerror = () => fail('unavailable');
+            arm(40);
+            worker.postMessage(message, transfer);
+        });
+    }
+    // Xoay cho hai mắt nằm ngang, đưa cằm về một điểm cố định, rồi nhờ worker tách tóc, mặt và cổ.
+    async function cut(source, face) {
+        const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+        const angle = Math.atan2(face.eyeB[1] - face.eyeA[1], face.eyeB[0] - face.eyeA[0]);
+        const unit = (far(face.top, face.chin) / 1.78 + far(face.left, face.right) / 1.44) / 2;
+        const turn = ([x, y]) => {
+            const a = x - face.chin[0], b = y - face.chin[1];
+            return [(a * Math.cos(angle) + b * Math.sin(angle)) / unit, (-a * Math.sin(angle) + b * Math.cos(angle)) / unit];
+        };
+        const top = turn(face.top), cheeks = mid(turn(face.left), turn(face.right));
+        // Tâm ngang nằm giữa cằm và hai má để đầu quay nhẹ vẫn đứng đúng trên cổ.
+        const shift = cheeks[0] * .85;
+        const place = { chinX: CROP / 2, chinY: CROP * .69, unit: UNIT };
+        const draw = scale => {
+            const target = board(CROP * scale, CROP * scale), c = target.getContext('2d', { willReadFrequently: true });
+            c.imageSmoothingQuality = 'high';
+            c.scale(scale, scale); c.translate(place.chinX, place.chinY); c.scale(UNIT / unit, UNIT / unit);
+            c.translate(-shift * unit, 0); c.rotate(-angle); c.translate(-face.chin[0], -face.chin[1]);
+            c.drawImage(source, 0, 0);
+            return target;
+        };
+        const small = draw(1), picture = small.getContext('2d').getImageData(0, 0, CROP, CROP);
+        const colors = new Uint8ClampedArray(picture.data);
+        release(small);
+        const data = await ask({ kind: 'head', picture, place }, [picture.data.buffer]);
+        if (!data.alpha) return null;
+        const sum = [0, 0, 0, 0], under = [0, 0, 0, 0];
+        for (let i = 0; i < data.skin.length; i++) {
+            const y = Math.floor(i / CROP), x = i % CROP;
+            const add = (into, w) => { into[0] += colors[i * 4] * w; into[1] += colors[i * 4 + 1] * w; into[2] += colors[i * 4 + 2] * w; into[3] += w; };
+            if (data.skin[i] > 128) add(sum, 1);
+            if (data.alpha[i] > 200 && y > place.chinY + 8 && y < place.chinY + UNIT * .7 && Math.abs(x - place.chinX) < UNIT * .4) add(under, 1);
+        }
+        if (sum[3] < 400) return null;
+        const mean = list => list.slice(0, 3).map(v => v / list[3]);
+        // Kéo ảnh quá tối hoặc quá sáng về gần ánh sáng của trang phục, giữ nguyên nước da tương đối.
+        const skin = mean(sum), bright = skin[0] * .3 + skin[1] * .59 + skin[2] * .11;
+        const gain = limit((174 / bright) ** .78, .86, 1.9), warm = [gain * 1.015, gain, gain * .965];
+        const head = draw(FINE), hc = head.getContext('2d', { willReadFrequently: true });
+        const pixels = hc.getImageData(0, 0, head.width, head.height), d = pixels.data;
+        for (let i = 0; i < d.length; i += 4) { d[i] *= warm[0]; d[i + 1] *= warm[1]; d[i + 2] *= warm[2]; }
+        hc.putImageData(pixels, 0, 0);
+        const mask = board(CROP, CROP), mc = mask.getContext('2d'), alpha = mc.createImageData(CROP, CROP);
+        for (let i = 0; i < data.alpha.length; i++) alpha.data[i * 4 + 3] = data.alpha[i];
+        mc.putImageData(alpha, 0, 0);
+        hc.setTransform(1, 0, 0, 1, 0, 0); hc.globalCompositeOperation = 'destination-in'; hc.imageSmoothingQuality = 'high';
+        hc.drawImage(mask, 0, 0, head.width, head.height);
+        release(mask);
+        // Bề ngang đầu đo trên dải trán để khăn đóng và mấn vừa vặn.
+        const line = Math.round(place.chinY + (top[1] + .12) * UNIT); let a = CROP, b = 0;
+        for (let x = 0; x < CROP; x++) if (data.alpha[line * CROP + x] > 128) { a = Math.min(a, x); b = Math.max(b, x); }
+        const wide = b > a ? (b - a) / UNIT : 1.7;
+        const lit = color => color.map((v, i) => Math.min(255, v * warm[i]));
+        return {
+            id: ++serial, sprite: head, unit: UNIT * FINE, chinX: place.chinX * FINE, chinY: place.chinY * FINE,
+            skin: lit(skin), neck: lit(under[3] > 200 ? mean(under) : skin.map(v => v * .92)),
+            span: limit(wide, 1.45, 2), midX: b > a ? ((a + b) / 2 - place.chinX) / UNIT : 0, brow: -top[1] - .1
+        };
+    }
+    // Khi máy không chạy được AI: khung bầu dục, các thanh chỉnh sẽ phóng và dời ảnh bên trong khung.
+    function oval(source) {
+        const head = { id: 0, source, sprite: board(CROP, CROP), unit: UNIT, chinX: CROP / 2, chinY: CROP * .69,
+            skin: [214, 164, 134], neck: [206, 156, 128], span: 1.6, midX: 0, brow: 1.6 };
+        frame({ head, size: 100, fx: 0, fy: 0, tilt: 0 });
+        return head;
+    }
+    function frame({ head, size, fx, fy }) {
+        const { source, sprite, chinX, chinY } = head, c = sprite.getContext('2d'), h = UNIT * 2.3, w = UNIT * 1.62;
+        const side = Math.min(source.width, source.height * .8), k = h / side * (size / 100) ** 5;
+        c.clearRect(0, 0, CROP, CROP);
+        c.save(); c.beginPath(); c.ellipse(chinX, chinY - h / 2, w / 2, h / 2, 0, 0, Math.PI * 2); c.clip();
+        c.translate(chinX + fx * 2.2 * size / 100 * UNIT, chinY - h / 2 + fy * 3.4 * size / 100 * UNIT); c.scale(k, k);
+        c.drawImage(source, -source.width / 2, -Math.min(source.height, side * 1.15) / 2);
+        c.restore();
+        head.id = ++serial;
     }
     function checkDimensions(w, h) {
         if (!w || !h || w*h > 50000000 || Math.max(w/h,h/w) > 8) throw new Error('size');
@@ -265,65 +178,114 @@ const Photo = (() => {
         }
         return null;
     }
-    async function add(file) {
-        if (!file || !dialog.open || loading || saving || list.length >= 3) return;
-        if (!/^image\/(png|jpeg|webp)$/.test(file.type) || !file.size || file.size > 16*1024*1024) {
-            status('Hãy dùng ảnh JPG, PNG hoặc WebP dưới 16 MB.'); return;
-        }
-        const epoch = ++revision;
-        loading = 'decode'; controls(); status('Đang đọc ảnh…');
-        let image, url, original;
+    async function decode(file) {
+        const epoch = revision;
+        let image, url;
         const clearSource = () => {
-            if (image?.close) image.close();
-            else image?.removeAttribute('src');
+            if (image?.close) image.close(); else image?.removeAttribute('src');
             if (url) URL.revokeObjectURL(url);
             image = url = null;
             if (cancelDecode === clearSource) cancelDecode = null;
         };
         cancelDecode = clearSource;
-        timeout = setTimeout(() => {
-            if (epoch !== revision) return;
-            cancel(); controls(); status('Đọc ảnh quá lâu. Hãy chọn ảnh nhỏ hơn.');
-        },15000);
+        timeout = setTimeout(() => { if (epoch === revision) { cancel(); controls(); status('Đọc ảnh quá lâu. Hãy chọn ảnh nhỏ hơn.'); } }, 15000);
         try {
-            const size = await dimensions(file);
-            if (epoch !== revision) return;
-            const edge = constrained ? 1080 : 1400;
+            const size = await dimensions(file), edge = constrained ? 1400 : 2000;
+            if (epoch !== revision) return null;
             if (size) {
                 checkDimensions(...size);
                 if (window.createImageBitmap && Math.max(...size) > edge) {
                     const side = size[0] > size[1] ? 'resizeWidth' : 'resizeHeight';
                     try { image = await createImageBitmap(file, { [side]: edge, resizeQuality: 'high' }); }
-                    catch { /* Older browsers can decode via HTMLImageElement below. */ }
+                    catch { /* Trình duyệt cũ đọc bằng thẻ ảnh ở dưới. */ }
                 }
             }
-            if (epoch !== revision) return;
+            if (epoch !== revision) return null;
             if (!image) {
-                image = new Image();
-                image.src = url = URL.createObjectURL(file);
+                image = new Image(); image.src = url = URL.createObjectURL(file);
                 await image.decode();
             }
-            if (epoch !== revision || !dialog.open) return;
+            if (epoch !== revision || !dialog.open) return null;
             const w = image.naturalWidth || image.width, h = image.naturalHeight || image.height;
-            checkDimensions(w,h);
-            const scale = Math.min(1,edge/Math.max(w,h));
-            original = board(Math.round(w*scale),Math.round(h*scale));
-            original.getContext('2d').drawImage(image,0,0,original.width,original.height);
-            clearTimeout(timeout); clearSource();
-            loading = drag = null;
-            active = { original, subject:null, cut:false, zoom:100, dx:0, dy:0 };
-            list.push(active);
-            original = null;
-            if (!worker && navigator.connection?.saveData) {
-                controls(); status('Tiết kiệm dữ liệu đang bật. Chọn Tách nền AI nếu muốn tải mô hình.');
-            } else separate(active);
+            checkDimensions(w, h);
+            const scale = Math.min(1, edge / Math.max(w, h)), source = board(Math.round(w * scale), Math.round(h * scale));
+            source.getContext('2d').drawImage(image, 0, 0, source.width, source.height);
+            return source;
+        } finally { if (epoch === revision) clearTimeout(timeout); clearSource(); }
+    }
+    // Mặt đầu tiên vào người đang chọn, các mặt còn lại vào chỗ trống kế tiếp.
+    function seat(head) {
+        let person = active && !active.head ? active : people.find(p => !p.head);
+        if (!person && people.length < MAX) { person = newcomer(squads[5].find(id => !people.some(p => p.outfit === id)) || 'nu-do'); people.push(person); }
+        if (!person) return false;
+        person.head = head; person.size = 100; person.tilt = person.fx = person.fy = 0;
+        active = person;
+        return true;
+    }
+    async function add(files, swap) {
+        files = [...files].slice(0, MAX);
+        if (!files.length || !dialog.open || busy || saving) return;
+        if (files.some(file => !/^image\/(png|jpeg|webp)$/.test(file.type) || !file.size || file.size > 16 * 1024 * 1024)) {
+            status('Hãy dùng ảnh JPG, PNG hoặc WebP dưới 16 MB.'); return;
+        }
+        if (navigator.connection?.saveData && !worker && !allowed) {
+            allowed = true; status('Máy đang bật tiết kiệm dữ liệu. Ghép mặt cần tải khoảng 22 MB một lần. Chọn ảnh lại nếu bạn đồng ý tải.'); return;
+        }
+        const epoch = ++revision;
+        let placed = 0, left = 0, missing = 0, source;
+        busy = true;
+        if (swap && active) { loose(active.head); active.head = null; }
+        controls();
+        try {
+            for (const file of files) {
+                status('Đang đọc ảnh…', true);
+                source = await decode(file);
+                if (epoch !== revision || !source) return;
+                let faces = null;
+                try {
+                    status('Đang tìm khuôn mặt…', true);
+                    const picture = source.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, source.width, source.height);
+                    faces = (await ask({ kind: 'faces', picture }, [picture.data.buffer])).faces;
+                } catch (error) { if (epoch !== revision || error.message === 'stop') return; }
+                if (epoch !== revision) return;
+                if (!faces) {
+                    const head = oval(source);
+                    if (seat(head)) { placed++; source = null; }
+                    raw.manual = true;
+                } else {
+                    if (!faces.length) missing++;
+                    for (const [i, face] of (swap ? faces.slice(0, 1) : faces).entries()) {
+                        if (people.every(p => p.head) && people.length >= MAX) { left++; continue; }
+                        status(faces.length > 1 ? `Đang mặc đồ Tết cho người ${i + 1}/${faces.length}…` : 'Đang mặc đồ Tết…', true);
+                        const head = await cut(source, face).catch(() => null);
+                        if (epoch !== revision) { release(head?.sprite); return; }
+                        if (head && seat(head)) placed++; else missing++;
+                        await refresh();
+                    }
+                }
+                release(source); source = null;
+            }
+            tab('mat');
+            status(raw.manual ? 'Máy chưa chạy được phần tìm mặt. Kéo các thanh bên dưới để đưa mặt vào khung bầu dục.' :
+                !placed ? 'Chưa thấy khuôn mặt nào đủ rõ. Thử ảnh nhìn thẳng, đủ sáng, không che mặt.' :
+                left ? `Đã đủ ${MAX} người. Còn ${left} khuôn mặt chưa có chỗ.` :
+                missing ? `Đã ghép ${placed} khuôn mặt. Có ảnh chưa thấy mặt rõ.` :
+                people.some(p => !p.head) ? `Đã ghép ${placed} khuôn mặt. Còn chỗ của Dê đóng thế, thêm ảnh để đổi vai.` : 'Cả nhà đã lên đồ! Kéo từng người trên ảnh để xếp chỗ.');
         } catch (error) {
             if (epoch !== revision) return;
-            clearTimeout(timeout); loading = null; controls();
-            status(error.message === 'size' ? 'Hãy dùng ảnh tối đa 50 megapixel, tỉ lệ không quá 8:1.' :
-                'Không đọc được ảnh. Hãy thử ảnh JPG hoặc PNG nhỏ hơn.');
-        } finally { release(original); clearSource(); }
+            status(error.message === 'size' ? 'Hãy dùng ảnh tối đa 50 megapixel, tỉ lệ không quá 8:1.' : 'Không đọc được ảnh. Hãy thử ảnh JPG hoặc PNG khác.');
+        } finally {
+            release(source);
+            if (epoch === revision) { busy = false; raw.manual = false; refresh(); }
+        }
     }
+    function cancel() {
+        revision++; clearTimeout(timeout);
+        cancelDecode?.(); cancelJob?.(); stopWorker();
+        busy = false;
+    }
+
+    // --- Lưu và chia sẻ ---
     function revokeDownload() {
         clearTimeout(downloadTimer);
         if (downloadUrl) URL.revokeObjectURL(downloadUrl);
@@ -331,137 +293,209 @@ const Photo = (() => {
     }
     function encode(target) {
         return new Promise(resolve => {
-            const finish = blob => {
-                clearTimeout(timer);
-                if (cancelExport === finish) cancelExport = null;
-                resolve(blob);
-            };
+            const finish = blob => { clearTimeout(timer); if (cancelExport === finish) cancelExport = null; resolve(blob); };
             cancelExport = finish;
             const timer = setTimeout(finish, 15000);
-            try { target.toBlob(finish, 'image/png'); }
-            catch { finish(); }
+            try { target.toBlob(finish, 'image/png'); } catch { finish(); }
         });
     }
     async function save(share) {
-        if (saving || loading || !dialog.open) return;
-        const epoch = revision;
+        if (saving || busy || !dialog.open || !layers) return;
+        const epoch = revision, copies = people.map(person => ({ ...person, sprite: null, key: null }));
         let target;
-        saving = true;
-        controls();
+        saving = true; controls();
         try {
-            if (document.fonts?.status === 'loading') {
-                await Promise.race([document.fonts.ready,new Promise(resolve => setTimeout(resolve,1500))]);
-            }
-            if (epoch !== revision || !dialog.open) return;
-            target = board(1080,1350);
-            render(target,true);
+            target = board(PortraitArt.WIDTH, PortraitArt.HEIGHT);
+            PortraitArt.paint(target, layers, copies, look, words());
             const blob = await encode(target);
-            release(target); target = null;
             if (epoch !== revision || !dialog.open) return;
             if (!blob) throw new Error('encode');
-            const file = new File([blob],'anh-tet-doan-vien.png',{type:'image/png'});
-            if (share && navigator.canShare?.({ files: [file] })) {
-                await navigator.share({ files:[file], title:'Xuân đoàn viên' });
-            } else {
+            const file = new File([blob], 'anh-tet-doan-vien.png', { type: 'image/png' });
+            if (share && navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: 'Ảnh Tết đoàn viên' });
+            else {
                 revokeDownload();
                 downloadUrl = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.download = file.name; a.href = downloadUrl; a.click();
+                Object.assign(document.createElement('a'), { download: file.name, href: downloadUrl }).click();
                 downloadTimer = setTimeout(revokeDownload, 30000);
-                status('Đã tạo ảnh PNG 1080 × 1350.');
+                status('Đã lưu ảnh 1080 × 1350. Gửi vào nhóm gia đình thôi!');
             }
-        } catch (e) {
-            if (epoch === revision && e.name !== 'AbortError') status('Chưa thể lưu ảnh. Thử lại bằng nút Tải ảnh PNG.');
+        } catch (error) {
+            if (epoch === revision && error.name !== 'AbortError') status('Chưa thể lưu ảnh. Thử lại bằng nút Tải ảnh.');
         } finally {
-            release(target);
-            if (epoch === revision) { saving = false; controls(); }
+            release(target); copies.forEach(person => release(person.sprite));
+            saving = false; if (dialog.open) controls();
         }
     }
-    function move(dx,dy) {
-        if (!active) return;
-        active.dx = limit(dx,-665,665);
-        active.dy = limit(dy,-425,425);
+
+    // --- Bảng điều khiển ---
+    function tab(name) {
+        dialog.querySelectorAll('[data-photo-tab]').forEach(b => {
+            const on = b.dataset.photoTab === name;
+            b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1;
+            $('tab-' + b.dataset.photoTab).hidden = !on;
+        });
+    }
+    function tile(box, items, current, src, choose) {
+        while (box.childElementCount > items.length) box.lastElementChild.remove();
+        items.forEach((item, i) => {
+            let b = box.children[i];
+            if (!b) {
+                b = document.createElement('button'); b.type = 'button';
+                const img = new Image(); img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
+                b.append(img, document.createElement('span')); box.append(b);
+            }
+            const path = src(item);
+            if (b.firstChild.getAttribute('src') !== path) b.firstChild.src = path;
+            b.lastChild.textContent = item.name; b.setAttribute('aria-pressed', String(item.id === current)); b.onclick = () => choose(item);
+        });
+    }
+    function chips() {
+        const box = $('layers');
+        while (box.childElementCount > people.length) box.lastElementChild.remove();
+        people.forEach((person, i) => {
+            const b = box.children[i] || document.createElement('button');
+            b.type = 'button'; b.setAttribute('aria-pressed', String(person === active));
+            b.setAttribute('aria-label', `Người ${i + 1}, ${PortraitArt.outfit(person.outfit).name}${person.head ? '' : ', chưa có ảnh mặt'}`);
+            const id = person.head ? 'm' + person.head.id : 'de';
+            if (b.dataset.mat !== id) {
+                b.dataset.mat = id;
+                const face = board(96, 96), c = face.getContext('2d');
+                if (person.head) {
+                    const { sprite, unit, chinX, chinY } = person.head, s = unit * 2.7;
+                    c.drawImage(sprite, chinX - s / 2, chinY - s * .93, s, s, 0, 0, 96, 96);
+                } else PortraitArt.image('de').then(img => c.drawImage(img, 4, 6, 88, 88 * img.height / img.width)).catch(() => {});
+                b.replaceChildren(face);
+            }
+            b.onclick = () => { active = person; controls(); };
+            if (!b.parentNode) box.append(b);
+        });
+        box.hidden = false;
+    }
+    function controls() {
+        chips();
+        $('cancel').hidden = !busy;
+        $('add').disabled = $('input').disabled = !!busy || !!saving;
+        $('download').disabled = $('share').disabled = !!busy || !!saving;
+        const item = active && PortraitArt.outfit(active.outfit);
+        tile($('scenes'), PortraitArt.scenes, look.id, s => PortraitArt.thumb('canh-' + s.id), s => { look = s; refresh(); });
+        const group = raw.group || item?.group || 'nu';
+        dialog.querySelectorAll('[data-photo-group]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.photoGroup === group)));
+        tile($('outfits'), PortraitArt.outfits.filter(o => o.group === group), active?.outfit, o => PortraitArt.thumb(o.id), o => {
+            if (!active) return;
+            active.outfit = o.id; if (!o.hat) active.hat = false; raw.group = null; refresh();
+        });
+        $('hat-row').hidden = !item?.hat || !active.head;
+        $('hat').checked = !!active?.hat;
+        $('hat-name').textContent = item?.hat?.startsWith('dong') ? 'Đội khăn đóng' : 'Đội mấn';
+        $('count').value = String(people.length);
+        $('more').disabled = people.length >= MAX || !!busy; $('less').disabled = people.length <= 1 || !!busy;
+        $('face-tools').hidden = !active?.head; $('face-empty').hidden = !!active?.head;
+        if (active?.head) for (const [key, name] of [['size', 'size'], ['tilt', 'tilt'], ['fx', 'side'], ['fy', 'lift']]) {
+            $(name).value = key[0] === 'f' ? Math.round(active[key] * 100) * (key === 'fy' ? -1 : 1) : active[key];
+        }
         schedule();
     }
+    function squad(n) {
+        cancel(); drag = null;
+        const heads = people.filter(p => p.head).map(p => p.head);
+        people.forEach(p => { release(p.sprite); p.head = null; });
+        people.length = 0;
+        squads[n - 1].forEach(id => people.push(newcomer(id)));
+        heads.forEach((head, i) => { if (people[i]) people[i].head = head; else loose(head); });
+        active = people.find(p => !p.head) || people[0]; raw.group = null;
+        refresh();
+    }
+    function shuffle() {
+        const pick = list => list[Math.floor(Math.random() * list.length)], used = new Set();
+        look = pick(PortraitArt.scenes.filter(s => s !== look));
+        for (const person of people) {
+            const { group } = PortraitArt.outfit(person.outfit);
+            let choices = PortraitArt.outfits.filter(o => o.group === group && !used.has(o.id));
+            if (!choices.length) choices = PortraitArt.outfits.filter(o => o.group === group);
+            const next = pick(choices); used.add(next.id);
+            person.outfit = next.id; person.hat = !!next.hat && !!person.head && Math.random() < .4;
+        }
+        raw.group = null; refresh();
+    }
     function clearEditor() {
-        cancel();
-        cancelExport?.();
-        revokeDownload();
-        cancelAnimationFrame(raf); raf = 0;
-        saving = false;
-        list.forEach(dispose); list.length = 0;
-        release(background); release(foreground);
-        active = drag = background = foreground = null;
+        cancel(); cancelExport?.(); revokeDownload();
+        cancelAnimationFrame(raf); raf = 0; saving = false; wanted = null;
+        people.forEach(drop); people.length = 0;
+        active = drag = layers = null; raw.group = null;
         $('layers').replaceChildren();
         $('note').value = $('signature').value = $('input').value = '';
-        // Reset the transform and discard any composited pixels.
         canvas.width = canvas.width;
     }
+    const point = e => {
+        const box = canvas.getBoundingClientRect(), k = PortraitArt.WIDTH / box.width;
+        return [(e.clientX - box.left) * k, (e.clientY - box.top) * k];
+    };
     function init() {
         dialog = $('dialog'); canvas = $('canvas');
-        if (constrained) { canvas.width = 480; canvas.height = 600; }
-        const cancelButton = document.createElement('button');
-        cancelButton.id = 'photo-cancel'; cancelButton.hidden = true;
-        cancelButton.type = 'button'; cancelButton.className = 'btn btn-sm btn-outline';
-        $('status').after(cancelButton);
-        cancelButton.onclick = () => {
-            const cutting = loading === 'cut';
-            cancel();
-            status(cutting ? 'Đang dùng ảnh gốc. Bật Tách nền AI để thử lại.' : 'Đã dừng đọc ảnh.');
-            controls();
-        };
+        canvas.width = constrained ? 648 : 864; canvas.height = canvas.width * 1.25;
         document.getElementById('open-photo').onclick = () => open();
-        $('pick').onclick = $('add').onclick = () => $('input').click();
-        $('input').onchange = e => { add(e.target.files[0]); e.target.value = ''; };
-        $('remove').onclick = () => {
-            if (!active) return;
-            cancel(); drag = null;
-            dispose(active);
-            list.splice(list.indexOf(active),1); active = list.at(-1);
-            status(active ? 'Đã bỏ ảnh. Chọn ảnh để căn chỉnh.' : 'Chọn tối đa 3 ảnh để ghép chung.');
-            controls();
+        let swap = false;
+        $('add').onclick = () => { swap = false; $('input').multiple = true; $('input').click(); };
+        $('swap').onclick = () => { swap = true; $('input').multiple = false; $('input').click(); };
+        $('input').onchange = e => { const files = [...e.target.files]; e.target.value = ''; add(files, swap); };
+        $('cancel').onclick = () => { cancel(); refresh(); status('Đã dừng. Bạn có thể thêm ảnh lại bất cứ lúc nào.'); };
+        $('remove').onclick = () => { if (!active) return; loose(active.head); active.head = null; active.hat = false; refresh(); status('Đã bỏ khuôn mặt này. Dê vào đóng thế.'); };
+        $('more').onclick = () => { people.push(newcomer(squads[5].find(id => !people.some(p => p.outfit === id)) || 'nu-ngoc')); active = people.at(-1); raw.group = null; refresh(); };
+        $('less').onclick = () => {
+            const gone = people.findLast ? people.findLast(p => !p.head) || people.at(-1) : people.at(-1);
+            drop(gone); people.splice(people.indexOf(gone), 1); if (!people.includes(active)) active = people[0]; refresh();
         };
-        $('reset').onclick = reset;
-        $('size').oninput = e => {
-            active.zoom = Number(e.target.value); $('scale').textContent = active.zoom + '%'; schedule();
-        };
-        $('cut').onchange = () => {
-            if (loading === 'cut') { cancelButton.click(); return; }
-            if ($('cut').checked && !active.subject) { separate(active); return; }
-            active.cut = $('cut').checked;
-            status(active.cut ? 'Đang dùng ảnh đã tách nền.' : 'Đang dùng ảnh gốc.');
-            schedule();
-        };
+        $('shuffle').onclick = shuffle;
+        $('hat').onchange = e => { active.hat = e.target.checked; refresh(); };
+        $('reset').onclick = () => { if (!active) return; Object.assign(active, { size: 100, tilt: 0, fx: 0, fy: 0, dx: 0, dy: 0 }); if (active.head?.source) frame(active); controls(); };
+        for (const [name, key, k] of [['size', 'size', 1], ['tilt', 'tilt', 1], ['side', 'fx', .01], ['lift', 'fy', -.01]]) {
+            $(name).oninput = e => { if (active) { active[key] = Number(e.target.value) * k; if (active.head?.source) frame(active); schedule(); } };
+        }
+        dialog.querySelectorAll('[data-photo-group]').forEach(b => { b.onclick = () => { raw.group = b.dataset.photoGroup; controls(); }; });
+        const tabs = [...dialog.querySelectorAll('[data-photo-tab]')];
+        tabs.forEach((b, i) => {
+            b.onclick = () => tab(b.dataset.photoTab);
+            b.onkeydown = e => {
+                const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? tabs.length - 1 : 0)) % tabs.length];
+                if (next !== b) { e.preventDefault(); tab(next.dataset.photoTab); next.focus(); }
+            };
+        });
         $('note').oninput = $('signature').oninput = schedule;
         $('close').onclick = () => dialog.close();
         dialog.onclose = () => { if (!dialog.open) clearEditor(); };
-        window.addEventListener('pagehide', () => {
-            if (dialog.open) dialog.close();
-            clearEditor();
+        window.addEventListener('pagehide', () => { if (dialog.open) dialog.close(); clearEditor(); });
+        for (const type of ['dragover', 'drop']) dialog.addEventListener(type, e => {
+            if (![...e.dataTransfer.types].includes('Files')) return;
+            e.preventDefault(); if (type === 'drop') add(e.dataTransfer.files);
         });
-        dialog.querySelectorAll('[data-frame]').forEach(btn => {
-            btn.onclick = () => {
-                if (theme === btn.dataset.frame) return;
-                theme = btn.dataset.frame; updateArt();
-            };
-        });
+        // Kéo để xếp chỗ. Vuốt dọc ở chỗ trống vẫn cuộn trang.
+        canvas.addEventListener('touchstart', e => {
+            const [x, y] = point(e.touches[0]);
+            if (e.touches.length === 1 && PortraitArt.hit(people, x, y) === active) e.preventDefault();
+        }, { passive: false });
         canvas.onpointerdown = e => {
-            if (!active || !e.isPrimary) return;
-            canvas.setPointerCapture(e.pointerId);
-            drag = { x:e.clientX, y:e.clientY, dx:active.dx, dy:active.dy };
+            if (!e.isPrimary) return;
+            const [x, y] = point(e), person = PortraitArt.hit(people, x, y);
+            if (!person) return;
+            const same = person === active;
+            active = person; raw.group = null;
+            if (same || e.pointerType === 'mouse') { canvas.setPointerCapture(e.pointerId); drag = { x, y, dx: person.dx, dy: person.dy }; }
+            controls();
         };
         canvas.onpointermove = e => {
-            if (!drag || !e.isPrimary) return;
-            const scale = 1080/canvas.getBoundingClientRect().width;
-            move(drag.dx + (e.clientX-drag.x)*scale,drag.dy + (e.clientY-drag.y)*scale);
+            const [x, y] = point(e);
+            if (!drag) { if (e.pointerType === 'mouse') canvas.style.cursor = PortraitArt.hit(people, x, y) ? 'grab' : ''; return; }
+            if (!e.isPrimary) return;
+            active.dx = limit(drag.dx + x - drag.x, -620, 620); active.dy = limit(drag.dy + y - drag.y, -260, 420); schedule();
         };
-        canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = () => { drag = null; };
+        canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = () => { if (drag) { drag = null; schedule(); } };
         canvas.onkeydown = e => {
             if (!active || !e.key.startsWith('Arrow')) return;
             e.preventDefault();
             const amount = e.shiftKey ? 45 : 12;
-            move(active.dx + (e.key === 'ArrowRight' ? amount : e.key === 'ArrowLeft' ? -amount : 0),
-                active.dy + (e.key === 'ArrowDown' ? amount : e.key === 'ArrowUp' ? -amount : 0));
+            active.dx = limit(active.dx + (e.key === 'ArrowRight' ? amount : e.key === 'ArrowLeft' ? -amount : 0), -620, 620);
+            active.dy = limit(active.dy + (e.key === 'ArrowDown' ? amount : e.key === 'ArrowUp' ? -amount : 0), -260, 420);
+            schedule();
         };
         $('download').onclick = () => save(false);
         $('share').onclick = () => save(true);
@@ -469,14 +503,15 @@ const Photo = (() => {
     }
     function open(note = '') {
         if (dialog.open) return;
-        // close events are queued; the editor can be reopened in the same task.
-        if (background || loading || list.length) clearEditor();
-        theme = 'son';
+        // Sự kiện đóng đến trễ, nên dọn lại nếu mở ngay trong cùng một nhịp.
+        if (layers || busy || people.length) clearEditor();
+        look = PortraitArt.scenes[0];
         dialog.showModal(); dialog.scrollTop = 0;
-        $('note').value = note || 'Dù gần hay xa, mình vẫn có nhau. Chúc cả nhà một năm an vui!';
-        status('Ghép tối đa 3 ảnh vào cùng một khung. AI tách nền ngay trên máy.');
-        updateArt(); controls();
-        document.fonts?.ready.then(schedule);
+        $('note').value = note || 'Xuân về đoàn viên, cả nhà bình an!';
+        $('signature').value = '';
+        tab('canh');
+        status('Dê đang đóng thế cả nhà. Thêm ảnh mặt để đổi vai, có thể chọn ảnh chụp chung.');
+        squad(4);
     }
     return { init, open };
 })();

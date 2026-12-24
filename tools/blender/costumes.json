@@ -1,0 +1,254 @@
+{
+ "nu-do": {
+  "sex": "f",
+  "kind": "aodai",
+  "pose": "front",
+  "col": "#b30d12",
+  "img": "bough2"
+ },
+ "nu-hong": {
+  "sex": "f",
+  "kind": "aodai",
+  "pose": "front",
+  "col": "#e8849c",
+  "img": "bough0",
+  "gold": "#fff3e4",
+  "metal": 0,
+  "trim": 1
+ },
+ "nu-nga": {
+  "sex": "f",
+  "kind": "aodai",
+  "pose": "front",
+  "col": "#f2e4cf",
+  "img": "bough1",
+  "gold": "#c4161c",
+  "metal": 0,
+  "quan": "#f7eee0"
+ },
+ "nu-ngoc": {
+  "sex": "f",
+  "kind": "aodai",
+  "pose": "front",
+  "col": "#0d6a55",
+  "img": "bough3"
+ },
+ "nu-vang": {
+  "sex": "f",
+  "kind": "aodai",
+  "pose": "front",
+  "col": "#eba81c",
+  "img": "bough2",
+  "gold": "#b3141a",
+  "metal": 0
+ },
+ "ba-tim": {
+  "sex": "f",
+  "kind": "aodai",
+  "pose": "front",
+  "col": "#5a1440",
+  "img": "gam_mai",
+  "box": true,
+  "is": [
+   0.62,
+   0.62
+  ],
+  "io": [
+   0,
+   0
+  ],
+  "rough": 0.62,
+  "sheen": 0.9,
+  "pearl": 1,
+  "body": [
+   1.1,
+   0.97
+  ],
+  "loose": 0.12,
+  "quan": "#2a1320"
+ },
+ "nam-lam": {
+  "sex": "m",
+  "kind": "nguthan",
+  "pose": "back",
+  "img": "gam_tho",
+  "box": true,
+  "is": [
+   0.62,
+   0.62
+  ],
+  "io": [
+   0,
+   0
+  ],
+  "loose": 0.2,
+  "flare": 0.09,
+  "wrist": 0.5,
+  "rough": 0.5,
+  "col": "#123a78"
+ },
+ "nam-do": {
+  "sex": "m",
+  "kind": "nguthan",
+  "pose": "back",
+  "img": "gam_tho",
+  "box": true,
+  "is": [
+   0.62,
+   0.62
+  ],
+  "io": [
+   0,
+   0
+  ],
+  "loose": 0.2,
+  "flare": 0.09,
+  "wrist": 0.5,
+  "rough": 0.5,
+  "col": "#94100f"
+ },
+ "ong-gam": {
+  "sex": "m",
+  "kind": "nguthan",
+  "pose": "back",
+  "img": "gam_tho",
+  "box": true,
+  "is": [
+   0.62,
+   0.62
+  ],
+  "io": [
+   0,
+   0
+  ],
+  "loose": 0.2,
+  "flare": 0.09,
+  "wrist": 0.5,
+  "rough": 0.5,
+  "col": "#5b3212"
+ },
+ "vest-xanh": {
+  "sex": "m",
+  "kind": "vest",
+  "pose": "back",
+  "col": "#16264d",
+  "tie": "#b3141a",
+  "timg": "gam_mai"
+ },
+ "vest-den": {
+  "sex": "m",
+  "kind": "vest",
+  "pose": "back",
+  "col": "#17161a",
+  "lapel": "#0c0b0d",
+  "lrough": 0.25,
+  "bow": 1,
+  "tie": "#8e0f18",
+  "khan": "#fffaf0"
+ },
+ "vest-be": {
+  "sex": "m",
+  "kind": "vest",
+  "pose": "back",
+  "col": "#b08b60",
+  "tie": "#0f5a45",
+  "khan": "#f3e6cf",
+  "btn": "#5b3a1c"
+ },
+ "vest-nu": {
+  "sex": "f",
+  "kind": "vest",
+  "pose": "back",
+  "col": "#a8182a",
+  "khan": "#f3b63c",
+  "btn": "#f3b63c"
+ },
+ "gai-do": {
+  "sex": "m",
+  "kind": "aodai",
+  "pose": "front",
+  "kid": 1,
+  "body": [
+   0.74,
+   0.74
+  ],
+  "loose": 0.12,
+  "flare": 0.12,
+  "h": 0.08,
+  "is": [
+   0.19,
+   0.127
+  ],
+  "col": "#c8130f",
+  "img": "bough3",
+  "io": [
+   0.5,
+   1.0
+  ]
+ },
+ "gai-hong": {
+  "sex": "m",
+  "kind": "aodai",
+  "pose": "front",
+  "kid": 1,
+  "body": [
+   0.74,
+   0.74
+  ],
+  "loose": 0.12,
+  "flare": 0.12,
+  "h": 0.08,
+  "is": [
+   0.19,
+   0.127
+  ],
+  "col": "#f08ba6",
+  "img": "bough2",
+  "gold": "#fff3e4",
+  "metal": 0,
+  "io": [
+   0.5,
+   1.0
+  ]
+ },
+ "trai-xanh": {
+  "sex": "m",
+  "kind": "nguthan",
+  "pose": "back",
+  "img": "gam_mai",
+  "box": true,
+  "is": [
+   0.62,
+   0.62
+  ],
+  "io": [
+   0,
+   0
+  ],
+  "loose": 0.2,
+  "flare": 0.09,
+  "wrist": 0.5,
+  "rough": 0.5,
+  "col": "#0f6b8a",
+  "kid": 1,
+  "body": [
+   0.74,
+   0.74
+  ],
+  "h": 0.08
+ },
+ "trai-vest": {
+  "sex": "m",
+  "kind": "vest",
+  "pose": "back",
+  "col": "#23407c",
+  "bow": 1,
+  "tie": "#d4201c",
+  "kid": 1,
+  "body": [
+   0.74,
+   0.74
+  ],
+  "h": 0.08
+ }
+}

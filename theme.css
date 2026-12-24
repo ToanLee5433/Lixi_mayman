@@ -91,6 +91,7 @@ input[type=range] {accent-color:var(--accent)}
 .sap {--s1:#d8202b;--s2:#7c0710;position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;min-width:0;padding:0 12px 20px;border:1.5px solid #f0c06a;border-radius:24px;background:radial-gradient(90% 60% at 50% 12%,#ffffff38,transparent),linear-gradient(170deg,var(--s1),var(--s2));color:#fff;text-align:center;text-decoration:none;box-shadow:0 16px 30px #1f010380,inset 0 0 0 4px #0000001f,inset 0 1px 0 #ffffff66;transition:transform .2s cubic-bezier(.3,1.4,.5,1),box-shadow .2s}
 .sap-dong {--s1:#16966a;--s2:#054331} .sap-dao {--s1:#ee5d88;--s2:#8c1a45} .sap-cham {--s1:#3a6fd8;--s2:#122a6e} .sap-mai {--s1:#f2952a;--s2:#a13c08}
 .sap-hinh {width:min(112%,158px);height:auto;aspect-ratio:1;margin-top:-34px;object-fit:contain;filter:drop-shadow(0 12px 12px #1a010373);transition:transform .28s cubic-bezier(.3,1.5,.5,1)}
+.sap strong,.sap > span:not(.sap-hinh) {position:relative}
 .sap strong {margin-top:4px;font:900 1.2rem/1.2 var(--serif);color:#fff3cf;text-shadow:0 2px 0 #0000003d}
 .sap > span {margin-top:5px;font-size:.88rem;line-height:1.45;color:#fff;text-wrap:balance}
 .sap > span.sap-hinh {margin-top:-34px}
