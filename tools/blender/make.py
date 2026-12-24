@@ -4,13 +4,15 @@ from mathutils.bvhtree import BVHTree
 which=sys.argv[1]; res=float(sys.argv[2]) if len(sys.argv)>2 else .6; samples=int(sys.argv[3]) if len(sys.argv)>3 else 24
 C=json.load(open('/tmp/bl/costumes.json'))[which]
 B=json.loads(json.dumps(KID if C.get('kid') else WOMAN if C['sex']=='f' else MAN))
+if C.get('kid') and C['kind']=='aodai':
+    B['prof']=[(z,a*(.93 if -4<z<-1.3 else .94 if -1.3<=z<-.9 else 1),b,y) for z,a,b,y in B['prof']]; B['rs']=.36
 if 'body' in C:   # chinh hinh: rong vai, rong eo, chieu cao than
     kw,kz=C['body']
     kn=max(kw,.7) if C.get('kid') else 1
     B['prof']=[(z*kz if z<0 else z,a*kw if z<-.29 else a*kn,b*kw if z<-.29 else b*kn,y) for z,a,b,y in B['prof']]
     B['sh']=(B['sh'][0]*kw,B['sh'][1],B['sh'][2]*kz); B['rs']*=kw
 KW,KZ=C.get('body',(1,1))
-POSE=C['pose']
+POSE=C['pose']; K0=C['kind']
 def arm(s):
     if POSE=='front': e,w=(1.95,.1,-3.75),(.78,-1.75,-4.75)
     elif POSE=='back': e,w=(1.86,.5,-3.7),(1.15,1.5,-5.0)
@@ -19,13 +21,16 @@ def arm(s):
     elif C['sex']=='m': e=(e[0]*1.17,e[1],e[2]*1.03); w=(w[0]*(1.0 if POSE=='front' else 1.2),w[1]*1.08,w[2]*1.03)
     f=lambda p:(s*p[0]*KW,p[1]*KW,p[2]*KZ)
     return [(s*B['sh'][0],B['sh'][1],B['sh'][2]),f(e),f(w)]
-re_,rw=((.35,.23) if C['sex']=='f' or C.get('kid') else (.44,.28)); re_*=KW; rw*=KW
+re_,rw=((.27,.22) if C.get('kid') and K0=='aodai' else (.35,.23) if C['sex']=='f' or C.get('kid') else (.44,.28)); re_*=KW; rw*=KW
 def arms(p,off,wr,k=.12,offe=None):
     d=None
     for s in(1,-1):
         a,b,c=arm(s); e=smin(cone(p,a,b,B['rs']+off,re_+(offe or off)),cone(p,b,c,re_+(offe or off),wr),k)
         d=e if d is None else np.minimum(d,e)
     return d
+def cuff(c):   # ghim cổ tay áo dài bé để ống tay không tuột lên khi mô phỏng vải
+    if not(C.get('kid') and K0=='aodai'): return 0
+    d=np.min([np.linalg.norm(c-np.array(arm(s)[2]),axis=1) for s in(1,-1)],0); return np.clip((.62-d)/.2,0,1)*(torso(c,B)>.12)
 H=C.get('h',.095)
 body=lambda p:smin(torso(p,B),arms(p,0,rw),.25)
 v,f=surf(body,(-3.6,-2.8,-12),(3.6,2.4,1),.08); bo=mesh('body',v,f)
@@ -101,7 +106,7 @@ if K in('aodai','nguthan'):
         k|=(c[:,2]<sl)&(np.abs(c[:,1]-.04)<.085)&(np.abs(c[:,0])>.7*KW)&(torso(c,B)<.75)&(arms(c,0,.3)>.3)
         return k
     cut(g,pr)
-    simulate(g,bo,lambda c:np.clip((c[:,2]+.55)/.2,0,1)*(np.abs(c[:,0])<1.0*KW),C.get('frames',18),C.get('shrink',-.035),C.get('bend',.05))
+    simulate(g,bo,lambda c:np.maximum(np.clip((c[:,2]+.55)/.2,0,1)*(np.abs(c[:,0])<1.0*KW),cuff(c)),C.get('frames',18),C.get('shrink',-.035),C.get('bend',.05))
     mt=cloth_mat('vai',C['col'],C.get('rough',.5),C.get('sheen',.3),f"/tmp/bl/{C['img']}.png" if 'img' in C else None,C.get('is',(.141,.094)),C.get('io',(.5,1.0)),C.get('gold','#f0b53a'),box=C.get('box',False),metal=C.get('metal',.75))
     g.data.materials.append(mt)
     r=max(a for z,a,b,y in B['prof'][:2])*1.12
