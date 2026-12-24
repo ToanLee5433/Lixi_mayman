@@ -51,6 +51,10 @@ for (const file of assets) {
     }
 }
 fs.mkdirSync(output, { recursive: true });
+// Copies left by earlier builds. Anything else unexpected still stops the build.
+for (const file of ['play.css', 'tet.css', 'art/spring.svg']) {
+    if (!assets.includes(file)) fs.rmSync(path.join(output, file), { force: true });
+}
 for (const file of fs.readdirSync(output, { recursive: true, withFileTypes: true })) {
     const relative = path.relative(output, path.join(file.parentPath, file.name)).split(path.sep).join('/');
     if (file.isSymbolicLink() || (!file.isDirectory() && !assets.includes(relative))) {
