@@ -4,28 +4,33 @@ from mathutils.bvhtree import BVHTree
 which=sys.argv[1]; res=float(sys.argv[2]) if len(sys.argv)>2 else .6; samples=int(sys.argv[3]) if len(sys.argv)>3 else 24
 C=json.load(open('/tmp/bl/costumes.json'))[which]
 B=json.loads(json.dumps(KID if C.get('kid') else WOMAN if C['sex']=='f' else MAN))
+if C.get('kid') and C['kind']=='aodai':
+    B['prof']=[(z,a*(.93 if -4<z<-1.3 else .94 if -1.3<=z<-.9 else 1),b,y) for z,a,b,y in B['prof']]; B['rs']=.36
 if 'body' in C:   # chinh hinh: rong vai, rong eo, chieu cao than
     kw,kz=C['body']
     kn=max(kw,.7) if C.get('kid') else 1
     B['prof']=[(z*kz if z<0 else z,a*kw if z<-.29 else a*kn,b*kw if z<-.29 else b*kn,y) for z,a,b,y in B['prof']]
     B['sh']=(B['sh'][0]*kw,B['sh'][1],B['sh'][2]*kz); B['rs']*=kw
 KW,KZ=C.get('body',(1,1))
-POSE=C['pose']
+POSE=C['pose']; K0=C['kind']
 def arm(s):
     if POSE=='front': e,w=(1.95,.1,-3.75),(.78,-1.75,-4.75)
     elif POSE=='back': e,w=(1.86,.5,-3.7),(1.15,1.5,-5.0)
     elif POSE=='side': e,w=(2.15,.2,-3.8),(2.05,-.25,-6.3)
-    if C.get('kid'): e=(e[0]*(1.06 if POSE=='front' else .9),e[1],e[2]*.98); w=(w[0]*(1 if POSE=='front' else .95),w[1],w[2]*(1 if POSE=='front' else .94))
+    if C.get('kid'): e=(e[0]*(1.0 if POSE=='front' else .9),e[1],e[2]*.98); w=(w[0]*(1 if POSE=='front' else .95),w[1],w[2]*(1 if POSE=='front' else .94))
     elif C['sex']=='m': e=(e[0]*1.17,e[1],e[2]*1.03); w=(w[0]*(1.0 if POSE=='front' else 1.2),w[1]*1.08,w[2]*1.03)
     f=lambda p:(s*p[0]*KW,p[1]*KW,p[2]*KZ)
     return [(s*B['sh'][0],B['sh'][1],B['sh'][2]),f(e),f(w)]
-re_,rw=((.35,.23) if C['sex']=='f' or C.get('kid') else (.44,.28)); re_*=KW; rw*=KW
+re_,rw=((.27,.22) if C.get('kid') and K0=='aodai' else (.35,.23) if C['sex']=='f' or C.get('kid') else (.44,.28)); re_*=KW; rw*=KW
 def arms(p,off,wr,k=.12,offe=None):
     d=None
     for s in(1,-1):
         a,b,c=arm(s); e=smin(cone(p,a,b,B['rs']+off,re_+(offe or off)),cone(p,b,c,re_+(offe or off),wr),k)
         d=e if d is None else np.minimum(d,e)
     return d
+def cuff(c):   # ghim cổ tay áo dài bé để ống tay không tuột lên khi mô phỏng vải
+    if not(C.get('kid') and K0=='aodai'): return 0
+    d=np.min([np.linalg.norm(c-np.array(arm(s)[2]),axis=1) for s in(1,-1)],0); return np.clip((.62-d)/.2,0,1)*(torso(c,B)>.12)
 H=C.get('h',.095)
 body=lambda p:smin(torso(p,B),arms(p,0,rw),.25)
 v,f=surf(body,(-3.6,-2.8,-12),(3.6,2.4,1),.08); bo=mesh('body',v,f)
@@ -93,7 +98,7 @@ if K in('aodai','nguthan'):
     man=K=='nguthan'
     def gar(p):
         z=p[...,2]/KZ; fl=np.clip(-4.0-z,0,99)*C.get('flare',.055)
-        return smin(torso(p,B,loose*KW+fl),arms(p,.1*KW if not man else .13*KW,C.get('wrist',.4)*KW),.09 if C.get('kid') else .2)
+        return smin(torso(p,B,loose*KW+fl),arms(p,.1*KW if not man else .13*KW,C.get('wrist',.4)*KW),.05 if C.get('kid') else .2)
     v,f=nets(gar,(-3.7,-3.0,-11.6*KZ),(3.7,2.6,.22),H); g=mesh('gar',v,f)
     sl=-4.75*KZ
     def pr(c):
@@ -101,7 +106,7 @@ if K in('aodai','nguthan'):
         k|=(c[:,2]<sl)&(np.abs(c[:,1]-.04)<.085)&(np.abs(c[:,0])>.7*KW)&(torso(c,B)<.75)&(arms(c,0,.3)>.3)
         return k
     cut(g,pr)
-    simulate(g,bo,lambda c:np.clip((c[:,2]+.55)/.2,0,1)*(np.abs(c[:,0])<1.0*KW),C.get('frames',18),C.get('shrink',-.035),C.get('bend',.05))
+    simulate(g,bo,lambda c:np.maximum(np.clip((c[:,2]+.55)/.2,0,1)*(np.abs(c[:,0])<1.0*KW),cuff(c)),C.get('frames',18),C.get('shrink',-.035),C.get('bend',.05))
     mt=cloth_mat('vai',C['col'],C.get('rough',.5),C.get('sheen',.3),f"/tmp/bl/{C['img']}.png" if 'img' in C else None,C.get('is',(.141,.094)),C.get('io',(.5,1.0)),C.get('gold','#f0b53a'),box=C.get('box',False),metal=C.get('metal',.75))
     g.data.materials.append(mt)
     r=max(a for z,a,b,y in B['prof'][:2])*1.12
@@ -147,9 +152,9 @@ if K=='vest':
         return k
     cut(g,pr)
     simulate(g,bo,lambda c:np.clip((c[:,2]+1.2)/.3,0,1)*(np.abs(c[:,0])<1.6*KW),12,-.012,3,.3,40)
-    mt=cloth_mat('vai',C['col'],.75,.35,weave=.03); g.data.materials.append(mt)
+    mt=cloth_mat('vai',C['col'],.92,.25,weave=.03,spec=.12); g.data.materials.append(mt)
     so=g.modifiers.new('t','SOLIDIFY'); so.thickness=.07; so.offset=1
-    bv=front_bvh(g); lap=cloth_mat('ve',C.get('lapel',C['col']),C.get('lrough',.7),.35)
+    bv=front_bvh(g); lap=cloth_mat('ve',C.get('lapel',C['col']),C.get('lrough',.85),C.get('lsheen',.2),spec=C.get('lspec',.12))
     bs=front_bvh(sh)
     for s in(1,-1):
         rows=[]; n=40
@@ -190,11 +195,12 @@ if K=='vest':
         c_=grid_mesh('canh',rows,shirt,thick=.05); sub(c_,2)
     tm=cloth_mat('cavat',C.get('tie') or '#c01818',.3,.3,C.get('timg') and f"/tmp/bl/{C['timg']}.png",(1.1,1.1),(0,0),box=True,metal=.7)
     yk=.1-r-.12
+    KN=.72 if C.get('kid') else 1
     if C.get('bow'):
         for s in(1,-1):
-            rows=[[(s*(.08+.62*u),yk-.12-.1*math.sin(math.pi*u),-.17+(w-.5)*(.2+.46*u)) for w in np.linspace(0,1,7)] for u in np.linspace(0,1,10)]
+            rows=[[(s*(.07+.5*u)*KN,yk-.12-.1*math.sin(math.pi*u),-.17+(w-.5)*(.17+.34*u)*KN) for w in np.linspace(0,1,7)] for u in np.linspace(0,1,10)]
             o=grid_mesh('no',rows,tm,thick=.12); rest(o); sub(o,2)
-        o=ball((0,yk-.22,-.17),.13,tm,(1,.7,1.15)); rest(o)
+        o=ball((0,yk-.22,-.17),.105*KN,tm,(1,.7,1.15)); rest(o)
     elif C.get('tie'):
         rows=[]
         for t in np.linspace(0,1,40):

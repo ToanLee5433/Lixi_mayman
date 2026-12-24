@@ -512,7 +512,7 @@ const Photo = (() => {
         $('note').value = note || 'Xuân về đoàn viên, cả nhà bình an!';
         $('signature').value = '';
         tab('canh');
-        status('Dê đang đóng thế cả nhà. Thêm ảnh mặt để đổi vai, có thể chọn ảnh chụp chung.');
+        status('Dê đang đóng thế cả nhà. Chọn ảnh riêng hay ảnh chụp chung đều được, miễn mặt rõ và không bị tay che.');
         squad(4);
     }
     return { init, open };
