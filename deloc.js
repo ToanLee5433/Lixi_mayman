@@ -18,7 +18,7 @@ const DeLoc = (() => {
 
     // ---------- Nét mặt ----------
     const heads = { ngau: 'cool', soc: 'soc', nghi: 'nghi', thuong: 'thuong' };
-    const headOf = mood => Object.assign(new Image(420, 373), { src: 'art/3d/dau-' + (heads[mood] || 'vui') + '.webp', alt: '' });
+    const headOf = mood => Object.assign(new Image(300, 267), { src: 'art/3d/dau-' + (heads[mood] || 'vui') + '.webp', alt: '' });
     function face(holder, mood = 'vui') {
         if (holder.dataset.mood === mood) return;
         holder.dataset.mood = mood;

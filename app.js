@@ -530,7 +530,7 @@ const ScratchCard = {
             card.className = 'scratch-card-item';
             card.setAttribute('aria-label', 'Cào vé ' + (i + 1) + ', ' + labels[i]);
             card.dataset.index = i;
-            card.innerHTML = '<span class="scratch-ticket" aria-hidden="true"><img src="art/3d/dau-cool.webp" width="420" height="373" alt="">' +
+            card.innerHTML = '<span class="scratch-ticket" aria-hidden="true"><img src="art/3d/dau-cool.webp" width="300" height="267" alt="">' +
                 '<span class="ticket-num">' + labels[i] + '</span><span class="ticket-bac">Cào</span></span>';
             card.addEventListener('click', () => this.selectCard(i));
             grid.appendChild(card);

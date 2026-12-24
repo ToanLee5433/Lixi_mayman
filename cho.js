@@ -30,14 +30,17 @@ const Cho = (() => {
             voice.start(t); wobble.start(t); voice.stop(t + length); wobble.stop(t + length);
         });
     }
-    function poke() {
+    async function poke() {
         const goat = el('de-loc'), box = goat.getBoundingClientRect();
         line = (line + 1) % lines.length;
         el('de-thoai').textContent = lines[line];
-        goat.classList.remove('cuoi'); void goat.offsetWidth; goat.classList.add('cuoi');
-        clearTimeout(timer); timer = setTimeout(() => goat.classList.remove('cuoi'), 1500);
         Petals.burst(box.left + box.width * .8, box.top + box.height * .45, 16, ['xu', 'canhDao', 'dao']);
         bleat();
+        // Hình dê cười chỉ tải khi có người chọc
+        const smile = goat.querySelector('[data-src]');
+        if (smile) { smile.src = smile.dataset.src; smile.removeAttribute('data-src'); await smile.decode().catch(() => {}); }
+        goat.classList.remove('cuoi'); void goat.offsetWidth; goat.classList.add('cuoi');
+        clearTimeout(timer); timer = setTimeout(() => goat.classList.remove('cuoi'), 1500);
     }
     // Mùng 1 Tết Đinh Mùi: 6/2/2027 theo giờ Việt Nam
     function calendar(now = Date.now()) {
