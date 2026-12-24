@@ -215,7 +215,7 @@ const Reveal = {
     cardHTML(prize, player) {
         const esc = t => { const d = document.createElement('div'); d.textContent = t; return d.innerHTML; };
         return '<svg class="thiep-hoa" viewBox="0 0 200 200" aria-hidden="true">' + this.guilloche() + '</svg>' +
-            '<img class="thiep-de" src="art/3d/dau-vui.webp" width="300" height="267" alt="">' +
+            '<img class="thiep-de" src="art/3d/dau-vui.webp?v=net1" width="300" height="267" alt="">' +
             '<div class="thiep-chu"><p class="thiep-gui">Gửi ' + esc(player || 'bạn') + '</p>' +
             '<p class="thiep-so" id="result-prize"><span>' + esc(PrizeLook.label(prize)) + '</span></p>' +
             '<p class="thiep-xuan">Xuân ' + this.lunarYear(new Date()) + '</p></div>' +

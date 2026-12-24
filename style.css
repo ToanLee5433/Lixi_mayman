@@ -364,6 +364,7 @@ body:has(dialog[open]) {overflow:hidden}
     body[data-screen^="screen-game-"] .site-header nav,body.reveal-lock .site-header nav {display:none}
     body[data-screen^="screen-game-"] {padding-bottom:0}
     .app-container {padding-top:22px}
+    .chan-cho {padding-inline:88px;font-size:1.05rem;text-wrap:balance} /* chừa chỗ cho nút Dê Lộc ở góc */
     .hoi-cho {display:flex;flex-direction:column;align-items:stretch;margin-top:-22px;padding-top:0}
     .hc-nen {background-image:url(art/3d/nen-doc.webp?v=net1)}
     .hc-chu {display:contents}

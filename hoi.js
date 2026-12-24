@@ -485,7 +485,7 @@ const Hoi = (() => {
             const fruit = ordered.map((key, i) => { const [x, y, size] = banana && !i ? [112, 40, 180] : slots[banana ? [0, 0, 1, 2, 3][i] : i]; return `<g transform="translate(${x} ${y}) scale(${size / 100})">${HoiArt.group(key)}</g>`; }).join('');
             return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" width="1200" height="960" role="img" aria-label="Mâm ngũ quả đang có ${tray.length} loại quả">
                 <defs><radialGradient id="hq-nen" cx=".5" cy=".4" r=".75"><stop stop-color="#f0402c"/><stop offset=".5" stop-color="#a90b15"/><stop offset="1" stop-color="#4a050b"/></radialGradient><linearGradient id="hq-ban" x2="0" y2="1"><stop stop-color="#ffdf8a"/><stop offset=".2" stop-color="#e39a24"/><stop offset="1" stop-color="#8f4a0c"/></linearGradient></defs>
-                <path d="M0 0h400v320H0Z" fill="url(#hq-nen)"/><image href="art/3d/trong.webp" x="82" y="10" width="236" height="236"/><path d="M0 222h400v98H0Z" fill="url(#hq-ban)"/><path d="M0 222h400v5H0Z" fill="#fff0bd"/>
+                <path d="M0 0h400v320H0Z" fill="url(#hq-nen)"/><image href="art/3d/trong.webp?v=net1" x="82" y="10" width="236" height="236"/><path d="M0 222h400v98H0Z" fill="url(#hq-ban)"/><path d="M0 222h400v5H0Z" fill="#fff0bd"/>
                 <image href="${HoiArt.src('nen')}" x="2" y="156" width="78" height="78"/><image href="${HoiArt.src('nen')}" x="320" y="156" width="78" height="78"/><ellipse cx="200" cy="268" rx="92" ry="9" fill="#5a2206" opacity=".5"/>
                 ${fruit}<image href="art/3d/h-mam.webp" x="60" y="180" width="280" height="95"/></svg>`;
         }
@@ -501,7 +501,7 @@ const Hoi = (() => {
         async function photo(title) {
             // Ảnh SVG không tự tải được tệp ngoài, nên nhúng sẵn từng hình vào trước khi vẽ
             let source = scene();
-            for (const url of new Set(source.match(/art\/3d\/[a-z-]+\.webp/g))) {
+            for (const url of new Set(source.match(/art\/3d\/[a-z-]+\.webp(?:\?v=\w+)?/g))) {
                 const blob = await (await fetch(url)).blob();
                 source = source.replaceAll(url, await new Promise(done => { const reader = new FileReader(); reader.onload = () => done(reader.result); reader.readAsDataURL(blob); }));
             }

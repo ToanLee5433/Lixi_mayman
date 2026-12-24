@@ -17,7 +17,7 @@
 .la .nhuy {fill:#ffe08a} .mau-1 .nhuy {fill:#b34a00} .la .net,.bai-san .net {fill:none;stroke:currentColor;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round} .canh,.xoan {fill:none;stroke:currentColor;stroke-width:1.200} .xoan {stroke:var(--m2,#15347e);stroke-width:1.300;stroke-linecap:round}
 .la-lc .tua {position:absolute;inset:auto 0 .35em;font:700 .72em/1.1 var(--sans);text-align:center;white-space:nowrap}
 .bonmua {display:grid;grid-template-columns:1fr 1fr;gap:.12em} .bonmua svg {width:1.300em;height:1.300em} .bonmua svg:nth-child(1) {color:#d8336b} .bonmua svg:nth-child(2) {color:#e89a12} .bonmua svg:nth-child(3) {color:#0d7a52} .bonmua svg:nth-child(4) {color:#2458b4}
-.la-lung {border:1.5px solid #ffe3a8;background:url(art/3d/trong.webp) center/135% no-repeat,linear-gradient(160deg,#c4121c,#5c0409);background-blend-mode:luminosity,normal}
+.la-lung {border:1.5px solid #ffe3a8;background:url(art/3d/trong.webp?v=net1) center/135% no-repeat,linear-gradient(160deg,#c4121c,#5c0409);background-blend-mode:luminosity,normal}
 
 /* --- Khung ván phủ kín màn hình --- */
 .bai-san {position:fixed;inset:0;z-index:80;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:radial-gradient(90vmax 70vmax at 50% 0,var(--nen-1),var(--nen-2) 50%,var(--nen-3));color:var(--tren-nen);overflow:hidden;user-select:none;-webkit-user-select:none;overscroll-behavior:none}

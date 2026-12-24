@@ -170,7 +170,7 @@ Hình trong `art/3d` dựng bằng mã, không lấy từ kho ảnh. Nguồn n�
 - `tach-lop.cjs`, `nan-dat-set.py`: đắp nổi nét vẽ trong `net-ve-hoi.js` và `net-ve-ho-hang.js` thành hình đất sét.
 - `conv.py`: cắt gọn và nén sang webp. Đường dẫn tạm trong các tệp này là `/tmp/w`, sửa lại trước khi chạy.
 
-Hình lớn có thêm bản `-vua`, `-lon`; trang chọn bằng `srcset`/`sizes` theo độ rộng và độ nét màn hình, nên máy nhỏ không phải tải bản to. Trình duyệt giữ ảnh 7 ngày, nên khi thay hình cùng tên phải tăng `?v=` ở `index.html`, `style.css`, `theme.css`, `app.js`.
+Hình lớn có thêm bản `-vua`, `-lon`; trang chọn bằng `srcset`/`sizes` theo độ rộng và độ nét màn hình, nên máy nhỏ không phải tải bản to. Trình duyệt giữ ảnh 7 ngày, nên khi thay hình cùng tên phải tăng `?v=` ở `index.html`, `style.css`, `theme.css` và các tệp `.js`, `.css` có gọi tới hình đó.
 
 ### Giữ trang mượt
 

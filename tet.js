@@ -49,7 +49,7 @@ const Tet = (() => {
         ruby: ['#6d040b', '#ee2f27', ['#ffc93d', '#f0930f']], teal: ['#03382a', '#18a375', ['#ff9dba', '#e63d74']], plum: ['#c96a0c', '#ffd869', ['#ff9dba', '#e63d74']]
     };
     const goat = new Image();
-    goat.src = 'art/3d/dau-vui.webp';
+    goat.src = 'art/3d/dau-vui.webp?v=net1';
     let timer, party = 'family', deck = [], wish = 0, frame;
     const dailyKey = 'lixi-fortune-v1';
     const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });

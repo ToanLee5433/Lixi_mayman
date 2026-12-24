@@ -28,7 +28,7 @@ const Bai = (() => {
     const pictures = { 8: 'n-chu-hoi', 9: 'n-co-hoi', 10: 'n-bac-hoi', 11: 'dau-cool', 12: 'h-lon' }; // J chú, Q cô, K bác, A dê, 2 là heo
     const funny = { ngu: 'dau-buon', hai: 'n-chu-gat', bon: 'n-ba-hoi' };
     const quayXe = svg('<path d="M4 9.500h11a4.500 4.500 0 0 1 0 9H8M8 5 3.500 9.500 8 14" class="net"/>');
-    const img = file => `<img src="art/3d/${file}.webp" alt="" draggable="false">`;
+    const img = file => `<img src="art/3d/${file}.webp${file.startsWith('dau-') ? '?v=net1' : ''}" alt="" draggable="false">`;
     function front(game, id) {
         if (game === 'tienlen') {
             const r = T.rank(id), s = T.suit(id), mark = `<b>${T.names[r]}</b>${suitSvg[s]}`;
