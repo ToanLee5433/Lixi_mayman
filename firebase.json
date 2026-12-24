@@ -10,7 +10,8 @@
       "test",
       "package.json",
       "package-lock.json",
-      ".gitignore"
+      ".gitignore",
+      "docs/**"
     ],
     "headers": [
       {
