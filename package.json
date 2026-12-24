@@ -1,7 +1,7 @@
 {
   "private": true,
   "scripts": {
-    "test": "node tests/local-tools.cjs && node tests/payout.cjs && node tests/gemini-draft.cjs && node tests/studio-collection.cjs && node tools/prepare-hosting.cjs",
+    "test": "node tests/local-tools.cjs && node tests/payout.cjs && node tests/deloc.cjs && node tests/hoi-logic.cjs && node tests/gemini-draft.cjs && node tests/studio-collection.cjs && node tools/prepare-hosting.cjs",
     "draft:tet": "node tools/gemini-free.cjs",
     "review:tet": "node tools/tet-collection.cjs",
     "test:hosting": "node tests/verify-hosting.cjs && node tests/ai-browser.cjs --released",

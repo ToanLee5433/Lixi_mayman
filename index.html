@@ -17,6 +17,8 @@
     <link rel="stylesheet" href="budget.css?v=cho1">
     <link rel="stylesheet" href="studio.css?v=cho1">
     <link rel="stylesheet" href="photo.css?v=cho1">
+    <link rel="stylesheet" href="hoi.css?v=cho1">
+    <link rel="stylesheet" href="deloc.css?v=cho1">
 </head>
 
 <body>
@@ -367,8 +369,8 @@
                     <button class="sap sap-dong" data-deloc="ve"><img class="sap-hinh" src="art/ve.svg" width="200" height="170" alt=""><strong>Vè theo tên</strong><span>Đưa tên đây, dê đọc vè cho nghe.</span></button>
                 </div>
             </section>
-            <section class="khu" aria-labelledby="hoi-title">
-                <h2 id="hoi-title">Hội xuân, chơi quên về</h2>
+            <section class="khu" aria-labelledby="khu-hoi">
+                <h2 id="khu-hoi">Hội xuân, chơi quên về</h2>
                 <div class="day-sap">
                     <button class="sap sap-son" data-hoi="baucua"><span class="sap-hinh" data-hinh="batlac"></span><strong>Bầu cua</strong><span>Điểm vui thôi, cấm đặt sổ đỏ.</span></button>
                     <button class="sap sap-dao" data-hoi="loto"><span class="sap-hinh" data-hinh="loto"></span><strong>Lô tô</strong><span>Cờ ra con mấy, con mấy gì đây?</span></button>
@@ -382,6 +384,12 @@
             </section>
             <footer class="chan-cho"><p>Cung chúc tân xuân, năm Mùi không ai bùi ngùi.</p></footer>
         </main>
+        <!-- ========== SCREEN: HỘI XUÂN (hoi.js dựng nội dung) ========== -->
+        <section class="screen wide" id="screen-hoi" aria-labelledby="hoi-title">
+            <button class="text-button hoi-back" id="hoi-back">← Trang chủ</button>
+            <h1 id="hoi-title">Hội xuân Đinh Mùi</h1>
+            <div id="hoi-stage"></div>
+        </section>
         <div class="screen" id="screen-stats">
             <button class="back-btn" id="back-stats">Quay lại</button>
             <div class="brand"><img src="art/de-dau.svg" width="112" height="106" alt=""><div class="brand-thoai"><h1 class="brand-title">Thành tích của bạn</h1><p class="brand-subtitle">Khoe được thì cứ khoe, Tết mà.</p></div></div>
@@ -928,7 +936,7 @@
 
     <script defer src="tet.js?v=cho1"></script>
     <script defer src="fair.js?v=tet27.8"></script>
-    <script defer src="ai.js?v=tet27.5"></script>
+    <script defer src="ai.js?v=tet27.10"></script>
     <script async src="art/tet-collection.js?v=tet27.6"></script>
     <script defer src="studio.js?v=tet27.6"></script>
     <script defer src="budget.js?v=tet27.5"></script>
@@ -938,6 +946,11 @@
     <script defer src="payout.js?v=tet27.9"></script>
     <script defer src="reveal.js?v=cho1"></script>
     <script defer src="app.js?v=cho1"></script>
+    <script defer src="deloc-brain.js?v=cho1"></script>
+    <script defer src="deloc.js?v=cho1"></script>
+    <script defer src="hoi-art.js?v=cho1"></script>
+    <script defer src="hoi-data.js?v=cho1"></script>
+    <script defer src="hoi.js?v=cho1"></script>
     <script defer src="cho.js?v=cho1"></script>
 </body>
 

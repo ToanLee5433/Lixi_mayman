@@ -6,6 +6,14 @@
 
 Mô hình nhẹ trong `ai.js` phân loại ý định, đối tượng, chủ đề và giọng văn bằng TF-IDF và láng giềng gần nhất có trọng số. Khi bấm **AI gợi ý**, trợ lý ưu tiên nội dung đã biên tập phù hợp trong **Bộ sưu tập Tết**. Nếu hết mẫu, không tải được bộ sưu tập hoặc cần xưng hô riêng như “mẹ” thay vì “bố mẹ”, trợ lý phối lời mới và hiện **Gợi ý trên máy**. Sau khi tải trang, trợ lý dùng được cả khi mất mạng. Mô hình có thể hiểu nhầm ý, hãy kiểm tra nội dung trước khi chia sẻ.
 
+## Hội xuân
+
+Chín sạp chơi ngay, không cần tài khoản: đọc theo nhịp, bầu cua, lô tô, ô ăn quan, đố vui, bày mâm ngũ quả, xin chữ, lịch Tết và pháo hoa. Mọi thứ chạy trên máy người chơi. Điểm hạt dưa chỉ để vui, không đổi ra tiền và không liên quan tới phòng lì xì.
+
+- `hoi-data.js` chứa luật chơi và nội dung, `hoi-art.js` chứa hình vẽ, `hoi.js` và `hoi.css` dựng giao diện. `node tests/hoi-logic.cjs` kiểm tra luật, tờ lô tô và ngày âm lịch.
+- Nút có `data-hoi="baucua"` (hoặc `hub`, `nhip`, `loto`, `oanquan`, `dovui`, `nguqua`, `xinchu`, `lich`, `phaohoa`) mở thẳng một sạp. Liên kết `?hoi=loto` cũng vậy, tiện gửi vào nhóm nhà.
+- Tháng Chạp năm Bính Ngọ có 29 ngày, giao thừa là đêm thứ Sáu 5/2/2027. Đừng ghi “30 Tết” cho năm nay.
+
 ## Ảnh Tết đoàn viên
 
 - Chọn **Ghép ảnh Tết AI** hoặc chuyển lời chúc từ trợ lý sang ảnh. Có thể kết hợp 1–3 ảnh JPG, PNG hoặc WebP. Giới hạn 16 MB và 50 triệu điểm ảnh mỗi tệp. Dùng ảnh chính diện, sáng và rõ vai. Tóc, vật cầm tay, nét mặt nhỏ hoặc ảnh đông người có thể bị tách thiếu. Bỏ chọn **Tách nền AI** để dùng ảnh gốc.
@@ -50,6 +58,12 @@ Dự án `lixi-may-man` dùng Spark, không liên kết Cloud Billing. Không c�
 Đây là kịch bản để dự trù, không phải số đo lưu lượng người dùng thật. Theo dõi cả [lưu lượng Hosting theo tháng](https://firebase.google.com/docs/hosting/usage-quotas-pricing). Với 20 người chơi cùng lúc, các giao dịch trên cùng một phòng có thể phải thử lại. Cần tính thêm lượt đọc của người theo dõi, giao dịch và quy tắc bảo mật. Kiểm thử trên Emulator không đại diện cho độ trễ mạng hay hạn mức thật.
 
 Khách mới mở sảnh, chơi thử hoặc dùng trợ lý không tải Firebase SDK và reCAPTCHA. Tài khoản có phiên trước hoặc thao tác cần dịch vụ phòng sẽ khởi tạo kết nối. Khi trình duyệt chặn lưu trữ, một số tùy chọn và mã lượt chỉ tồn tại trong tab. Không nên dùng phiên riêng tư để chơi có thưởng.
+
+### Dê Lộc
+
+`deloc-brain.js` nhận diện ý, đối đáp, chấm điểm, làm thẻ và làm vè bằng cùng mô hình nhỏ với `ai.js`. `deloc.js` và `deloc.css` lo phần hiển thị. Tất cả chạy trên thiết bị, không gọi mạng ngoài tệp hình `art/de-dau.svg` của chính trang. Lời người dùng gõ không được lưu, chỉ có điểm cao nhất nằm trong `localStorage`. Giọng đọc chỉ dùng giọng tiếng Việt cài sẵn trên máy.
+
+Mở từ bất kỳ nút nào có `data-deloc="chat"`, `"hohang"`, `"chiso"` hoặc `"ve"`. Lời có dấu hiệu tự hại hoặc bị bạo hành luôn được xét trước và nhận câu trả lời nghiêm túc kèm số hỗ trợ. Giữ phần này và các bài thử của nó trong `tests/deloc.cjs` khi sửa câu trả lời.
 
 ### Soạn bản nháp riêng bằng Gemini miễn phí
 

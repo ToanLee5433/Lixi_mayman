@@ -79,7 +79,7 @@
     justify-content: center;
     align-items: flex-start;
     width: 100%;
-    height: calc(var(--bao-w) * 1.42);
+    height: calc(var(--bao-w) * 1.52);
     outline: none;
 }
 

@@ -78,7 +78,7 @@ body {overflow-x:clip;min-height:100vh;min-height:100dvh;display:flex;flex-direc
 .day-tro {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,24px)}
 .tro {display:grid;grid-template-columns:minmax(0,1fr) 46%;grid-template-rows:1fr auto auto 1fr;align-items:center;column-gap:10px;min-height:206px;padding:18px 14px 18px 24px;border:var(--vien);border-radius:var(--bo);background:var(--mau);color:var(--chu,#fff);text-align:left;box-shadow:var(--bong);transition:transform .12s,box-shadow .12s}
 .tro img {grid-area:1/2/5/3;width:100%;height:auto;transition:transform .25s}
-.tro strong {grid-area:2/1;font:400 clamp(1.3rem,2.1vw,1.75rem)/1.15 var(--serif)}
+.tro strong {grid-area:2/1;white-space:nowrap;letter-spacing:-.02em;font:400 clamp(1.3rem,1.9vw,1.6rem)/1.15 var(--serif)}
 .tro span {grid-area:3/1;margin-top:8px;font-size:.95rem;font-weight:600;line-height:1.45}
 .tro-quay {--mau:#d4201c} .tro-boc {--mau:#12704a} .tro-cao {--mau:#ff86a8;--chu:var(--ink)}
 .tro:active {transform:translateY(5px);box-shadow:0 0 0 var(--ink)}

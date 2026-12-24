@@ -10,7 +10,7 @@
   <path d="M190 318C186 284 224 270 260 270 296 270 334 284 330 318 326 358 298 380 260 380 222 380 194 358 190 318Z" fill="#ffd3b0" stroke="none"/>
   <circle cx="184" cy="272" r="21" fill="#ff86a8" stroke="none"/><circle cx="336" cy="272" r="21" fill="#ff86a8" stroke="none"/>
   <path d="M238 300Q244 292 250 300M270 300Q276 292 282 300" stroke-width="8"/>
-  <g id="mieng"><path d="M218 326C238 338 282 338 302 326 300 356 284 368 260 368 236 368 220 356 218 326Z" fill="#8c0f14"/><path d="M234 354C246 342 274 342 286 354 278 366 242 366 234 354Z" fill="#ff86a8" stroke="none"/><path d="M246 334H274V345Q260 350 246 345Z" fill="#fff" stroke-width="4"/></g>
+  <g id="mieng" class="de-mieng"><path d="M218 326C238 338 282 338 302 326 300 356 284 368 260 368 236 368 220 356 218 326Z" fill="#8c0f14"/><path d="M234 354C246 342 274 342 286 354 278 366 242 366 234 354Z" fill="#ff86a8" stroke="none"/><path d="M246 334H274V345Q260 350 246 345Z" fill="#fff" stroke-width="4"/></g>
   <g id="mat" class="de-mat"><g fill="#fff"><ellipse cx="208" cy="226" rx="27" ry="25"/><ellipse cx="312" cy="226" rx="27" ry="25"/></g><g fill="#2a1410" stroke="none"><rect x="195" y="217" width="34" height="19" rx="9"/><rect x="291" y="217" width="34" height="19" rx="9"/></g></g>
   <path d="M142 176C150 92 370 92 378 176 330 146 190 146 142 176Z" fill="#1d4f91"/><path d="M150 152C190 116 330 116 370 152M164 130C200 104 320 104 356 130" stroke="#ffc629" stroke-width="6"/>
   <path d="M232 150C224 178 238 190 246 176 250 198 268 198 272 176 282 190 296 176 288 150 270 145 250 145 232 150Z" fill="#fffaf0"/>
