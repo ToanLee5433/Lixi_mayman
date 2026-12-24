@@ -9,11 +9,56 @@
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧧</text></svg>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap">
-    <link rel="stylesheet" href="style.css?v=20260221">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700;800;900&display=swap">
+    <link rel="stylesheet" href="style.css?v=20261224b">
+    <link rel="stylesheet" href="reveal.css?v=20261224b">
 </head>
 
 <body>
+
+    <!-- Hình vẽ dùng chung cho bao lì xì -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <symbol id="hoa-mai" viewBox="-50 -50 100 100">
+            <g>
+                <ellipse cy="-25" rx="17" ry="21" /><ellipse cy="-25" rx="17" ry="21" transform="rotate(72)" />
+                <ellipse cy="-25" rx="17" ry="21" transform="rotate(144)" /><ellipse cy="-25" rx="17" ry="21" transform="rotate(216)" />
+                <ellipse cy="-25" rx="17" ry="21" transform="rotate(288)" />
+            </g>
+            <circle r="8" fill="var(--nhuy)" />
+        </symbol>
+        <symbol id="canh-mai" viewBox="0 0 120 120">
+            <path d="M118 112C92 104 78 88 66 66S40 34 14 26M66 66C70 48 82 38 100 34M44 41C40 26 44 16 54 8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" />
+            <use href="#hoa-mai" x="50" y="50" width="34" height="34" /><use href="#hoa-mai" x="84" y="18" width="30" height="30" />
+            <use href="#hoa-mai" x="4" y="12" width="26" height="26" /><use href="#hoa-mai" x="42" y="0" width="22" height="22" />
+            <circle cx="92" cy="99" r="5" /><circle cx="30" cy="42" r="4" />
+        </symbol>
+        <symbol id="dau-de" viewBox="0 0 100 100">
+            <g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round">
+                <path d="M43 34C38 16 20 12 12 25S14 50 25 46 29 31 22 33" /><path d="M57 34C62 16 80 12 88 25S86 50 75 46 71 31 78 33" />
+            </g>
+            <path d="M37 40C28 42 20 50 17 59 27 61 34 57 38 51ZM63 40C72 42 80 50 83 59 73 61 66 57 62 51Z" />
+            <path fill-rule="evenodd" d="M50 31C40 31 35 39 37 50L42 70C44 77 56 77 58 70L63 50C65 39 60 31 50 31ZM43.500 47a2.800 3.600 0 1 0 .01 0ZM56.500 47a2.800 3.600 0 1 0 .01 0ZM46 66 50 70 54 66 50 68Z" />
+            <path d="M44 78C46 81 54 81 56 78L50 95Z" />
+        </symbol>
+        <symbol id="an-de" viewBox="0 0 100 100">
+            <path d="M50 2 60 8 72 6 77 17 89 21 89 33 98 42 93 53 97 64 87 71 84 83 72 84 63 93 51 89 39 95 30 86 18 85 15 73 4 66 8 54 2 43 11 34 11 22 23 17 28 6 40 8Z" fill="var(--gold-500)" />
+            <circle cx="50" cy="50" r="37" fill="var(--gold-300)" /><circle cx="50" cy="50" r="33" fill="none" stroke="var(--red-800)" stroke-width="1.500" />
+            <use href="#dau-de" x="22" y="21" width="56" height="56" fill="var(--red-800)" color="var(--red-800)" />
+        </symbol>
+        <symbol id="bao-lung" viewBox="0 0 300 400"><path d="M0 6Q0 0 6 0H294Q300 0 300 6V384Q300 400 284 400H16Q0 400 0 384Z" fill="var(--red-900)" /></symbol>
+        <symbol id="bao-nap" viewBox="0 0 300 400">
+            <path d="M0 6Q0 0 6 0H294Q300 0 300 6V52C262 122 204 184 168 209Q150 221 132 209C96 184 38 122 0 52Z" fill="var(--nap)" />
+            <path d="M8 50C46 118 101 175 136 200Q150 209 164 200C199 175 254 118 292 50" fill="none" stroke="var(--gold-400)" stroke-width="3" />
+        </symbol>
+        <symbol id="bao-tui" viewBox="0 0 300 400">
+            <path d="M0 48C60 92 105 112 150 112S240 92 300 48V384Q300 400 284 400H16Q0 400 0 384Z" fill="var(--red-600)" />
+            <path d="M0 48C60 92 105 112 150 112S240 92 300 48" fill="none" stroke="var(--gold-400)" stroke-width="3" />
+            <g fill="var(--gold-400)" color="var(--gold-400)">
+                <use href="#canh-mai" x="176" y="262" width="122" height="122" />
+                <g transform="translate(124 262) scale(-1 1)"><use href="#canh-mai" width="122" height="122" /></g>
+            </g>
+        </symbol>
+    </svg>
 
     <div class="bg-particles" id="bgParticles"></div>
 
@@ -626,7 +671,7 @@
                 <div class="wheel-outer-ring"></div>
                 <div class="wheel-sparkles" id="wheel-sparkles"></div>
                 <div class="wheel-container">
-                    <div class="wheel-pointer"></div>
+                    <div class="wheel-pointer" id="wheel-pointer"></div>
                     <canvas class="wheel-canvas" id="wheelCanvas" width="640" height="640"></canvas>
                     <div class="wheel-center" id="wheelCenterBtn">QUAY</div>
                 </div>
@@ -677,18 +722,28 @@
                     <span class="scratch-hint-icon">👆</span>
                     <span class="scratch-hint-text">Dùng ngón tay hoặc chuột để cào</span>
                 </div>
+                <button class="scratch-skip" id="btn-scratch-skip" type="button">Mở luôn, không cần cào</button>
             </div>
         </div>
 
         <!-- ========== SCREEN: RESULT ========== -->
         <div class="screen" id="screen-result">
             <div class="result-container">
-                <div class="result-spotlight"></div>
-                <div class="result-emoji animated-emoji" id="result-emoji">🎉</div>
-                <h2 class="result-title" id="result-title">Chúc mừng!</h2>
-                <div class="result-prize result-prize-glow" id="result-prize">50,000đ</div>
-                <p class="result-message" id="result-message">Bạn đã nhận được lì xì!</p>
-                <p class="result-greeting" id="result-greeting" style="display:none"></p>
+                <div class="reveal-rays" aria-hidden="true"></div>
+                <div class="reveal-scene" id="reveal-scene"></div>
+                <p class="reveal-hint" id="reveal-hint" aria-hidden="true">Vuốt lên để rút lì xì<small>hoặc chạm vào bao</small></p>
+
+                <div class="result-info">
+                    <h2 class="result-title" id="result-title" tabindex="-1"></h2>
+                    <p class="result-message" id="result-message"></p>
+                    <figure class="result-greeting" id="result-greeting" style="display:none">
+                        <blockquote id="result-greeting-text"></blockquote>
+                        <figcaption>Lời chúc từ chủ phòng</figcaption>
+                    </figure>
+                    <div class="result-actions">
+                        <button class="btn btn-gold" id="btn-play-again">Chơi tiếp</button>
+                        <button class="btn btn-outline" id="btn-leave-result">Trang chủ</button>
+                    </div>
 
                 <!-- Bank Info Section -->
                 <div class="bank-info-section" id="bank-info-section" style="display:none">
@@ -731,10 +786,6 @@
                     <button class="btn btn-gold btn-block" id="btn-send-bank-info" style="margin-top:15px">🚀 Gửi thông
                         tin ngay</button>
                 </div>
-
-                <div class="result-actions">
-                    <button class="btn btn-gold" id="btn-play-again">🔄 Chơi tiếp</button>
-                    <button class="btn btn-outline" id="btn-leave-result">🏠 Trang chủ</button>
                 </div>
             </div>
         </div>
@@ -764,7 +815,8 @@
         window.db = firebase.database();
         window.auth = firebase.auth();
     </script>
-    <script src="app.js?v=20260221" defer></script>
+    <script src="reveal.js?v=20261224b" defer></script>
+    <script src="app.js?v=20261224b" defer></script>
 </body>
 
 </html>
