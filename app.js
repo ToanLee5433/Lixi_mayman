@@ -4,6 +4,21 @@
    All events via addEventListener
    ============================================ */
 
+// A prize's kind comes from its name, the only thing the host types.
+const Prize = {
+    // Lowercase without accents: 'Chúc may mắn' -> 'chuc may man'
+    plain(name) { return String(name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/đ/g, 'd'); },
+    isExtraTurn(name) { return /^[^a-z0-9+]*(them|tang|\+)\s*(1|mot)?\s*luot/.test(this.plain(name)); },
+    // Money amount in the name, -1 for an extra turn, 0 for anything else
+    valueOf(name) {
+        if (this.isExtraTurn(name)) return -1;
+        const m = String(name).replace(/[,\.]/g, '').match(/(\d+)/);
+        return m ? parseInt(m[1]) : 0;
+    },
+    // 'Quà may mắn' is a real gift; only the 'chúc may mắn' / 'may mắn lần sau' wishes mean no win
+    isNoWin(name, value) { return !value && /chuc.*may man|may man lan sau/.test(this.plain(name)); }
+};
+
 const Storage = {
     ensureArray(val) { if (Array.isArray(val)) return val; if (val && typeof val === 'object') return Object.values(val); return []; },
     roomRef(code) { return db.ref('rooms/' + code); },
@@ -14,6 +29,8 @@ const Storage = {
             const d = s.val();
             if (!d) return null;
             d.players = d.players || []; d.history = d.history || [];
+            // Rooms created before the extra-turn fix stored that prize as 1đ
+            (d.prizes || []).forEach(p => { if (Prize.isExtraTurn(p.name)) p.value = -1; });
             return d;
         } catch (e) {
             console.error('getRoom error:', e.code, e.message);
@@ -230,6 +247,7 @@ const ScratchCard = {
         this.ctx.fillText('Chà ngón tay lên đây nào!', W / 2, H / 2 + 16);
 
         this.ctx.globalCompositeOperation = 'destination-out';
+        this.ctx.strokeStyle = '#000'; // opaque: erasing strength follows the stroke's alpha
         this.ctx.lineJoin = 'round';
         this.ctx.lineCap = 'round';
         this.ctx.lineWidth = 50;
@@ -283,7 +301,7 @@ const ScratchCard = {
         if (c / t > 0.35) {
             this.revealed = true;
             this.ctx.clearRect(0, 0, 320, 200); // auto-wipe remaining scratch layer
-            Sound.play('win');
+            Sound.play(Prize.isNoWin(this.prize.name, this.prize.value) ? 'click' : 'win');
             const fr = this.freshRoom;
             setTimeout(() => {
                 document.getElementById('scratch-overlay').classList.remove('active');
@@ -890,7 +908,7 @@ const App = {
         const name = document.getElementById('host-room-name').value.trim();
         if (!name) { this.showToast('Vui lòng nhập tên phòng', 'error'); Sound.play('error'); return; }
         const prizes = [];
-        document.querySelectorAll('#prize-list .prize-item').forEach(item => { const inp = item.querySelectorAll('.input-field'); const pn = inp[0].value.trim(), pw = parseInt(inp[1].value) || 10; if (pn) { const m = pn.replace(/[,\.]/g, '').match(/(\d+)/); prizes.push({ name: pn, weight: pw, value: m ? parseInt(m[1]) : 0 }); } });
+        document.querySelectorAll('#prize-list .prize-item').forEach(item => { const inp = item.querySelectorAll('.input-field'); const pn = inp[0].value.trim(), pw = parseInt(inp[1].value) || 10; if (pn) prizes.push({ name: pn, weight: pw, value: Prize.valueOf(pn) }); });
         if (prizes.length < 2) { this.showToast('Cần ít nhất 2 giải', 'error'); Sound.play('error'); return; }
         const mt = parseInt(document.getElementById('host-max-turns').value) || 1;
         const removePrizeOnWin = document.getElementById('host-remove-prize').checked;
@@ -1157,7 +1175,7 @@ const App = {
         const hist = await Storage.getUserHistory(this.currentUser.uid);
         const joined = Storage.ensureArray(hist.joined);
         let totalWins = 0, totalValue = 0, bestPrize = null, bestValue = 0;
-        joined.forEach(rj => { const w = rj.wins || []; totalWins += w.length; w.forEach(win => { const v = win.value || 0; totalValue += v; if (v > bestValue) { bestValue = v; bestPrize = win.prizeName; } }); });
+        joined.forEach(rj => { const w = (rj.wins || []).filter(x => !Prize.isNoWin(x.prizeName, x.value)); totalWins += w.length; w.forEach(win => { const v = win.value || 0; totalValue += v; if (v > bestValue) { bestValue = v; bestPrize = win.prizeName; } }); });
         document.getElementById('ps-rooms').textContent = joined.length;
         document.getElementById('ps-wins').textContent = totalWins;
         document.getElementById('ps-total').textContent = this.formatMoney(totalValue);
@@ -1202,7 +1220,7 @@ const App = {
         document.querySelectorAll('#settings-prize-list .prize-item').forEach(item => {
             const inp = item.querySelectorAll('.input-field');
             const pn = inp[0].value.trim(), pw = parseFloat(inp[1].value) || 10;
-            if (pn) { const m = pn.replace(/[,\.]/g, '').match(/(\d+)/); prizes.push({ name: pn, weight: pw, value: m ? parseInt(m[1]) : 0 }); }
+            if (pn) prizes.push({ name: pn, weight: pw, value: Prize.valueOf(pn) });
         });
         if (prizes.length < 2) { this.showToast('Cần ít nhất 2 giải', 'error'); Sound.play('error'); return; }
         const mt = parseInt(document.getElementById('settings-max-turns').value) || 1;
@@ -1300,6 +1318,7 @@ const App = {
         if (!r.prizes || r.prizes.length === 0) { this.showToast('Đã hết giải thưởng!', 'error'); Sound.play('error'); return; }
         const tu = r.history.filter(h => h.playerName === this.currentPlayer).length; if (tu >= r.maxTurns) { this.showToast('Hết lượt!', 'error'); Sound.play('error'); return; }
         const prize = r.prizes[this.getWeightedRandom(r.prizes)]; document.getElementById('env-prize-' + idx).textContent = prize.name;
+        if (Prize.isNoWin(prize.name, prize.value)) env.querySelector('.prize-label').textContent = 'Chưa trúng';
         document.querySelectorAll('.envelope').forEach(e => { if (e.id !== 'envelope-' + idx) e.classList.add('disabled'); });
         Sound.play('flip'); env.classList.add('flipped'); setTimeout(() => this.handlePrizeWon(prize, r), 1200);
     },
@@ -1334,8 +1353,8 @@ const App = {
         if (!saved) { this.showToast('Lỗi lưu kết quả. Kết quả không được ghi lại!', 'error'); return; }
         this.currentRoom = r;
         if (this.currentUser) await Storage.saveWin(this.currentUser.uid, r.code, r.name, this.currentPlayer, prize.name, prize.value === -1 ? 0 : (prize.value || 0));
-        const $ = id => document.getElementById(id), big = (prize.value || 0) >= 100000, luck = prize.value === 0 && prize.name.toLowerCase().includes('may man'), extra = prize.value === -1;
-        if (luck) { $('result-emoji').textContent = '🍀'; $('result-title').textContent = 'Chúc may mắn!'; $('result-prize').textContent = prize.name; $('result-message').textContent = 'Lần sau sẽ may mắn hơn!'; }
+        const $ = id => document.getElementById(id), big = (prize.value || 0) >= 100000, luck = Prize.isNoWin(prize.name, prize.value), extra = prize.value === -1;
+        if (luck) { $('result-emoji').textContent = '🍀'; $('result-title').textContent = 'Chưa trúng rồi!'; $('result-prize').textContent = prize.name; $('result-message').textContent = 'Lần sau sẽ may mắn hơn!'; }
         else if (extra) { $('result-emoji').textContent = '🎁'; $('result-title').textContent = 'Tuyệt vời!'; $('result-prize').textContent = 'Thêm 1 lượt!'; $('result-message').textContent = 'Bạn được thưởng thêm 1 lượt chơi'; }
         else if (big) { $('result-emoji').textContent = '🎆'; $('result-title').textContent = 'JACKPOT!'; $('result-prize').textContent = prize.name; $('result-message').textContent = 'Chúc mừng ' + this.currentPlayer + '! Trúng giải lớn!'; }
         else { $('result-emoji').textContent = '🎉'; $('result-title').textContent = 'Chúc mừng!'; $('result-prize').textContent = prize.name; $('result-message').textContent = this.currentPlayer + ' đã nhận được lì xì!'; }
