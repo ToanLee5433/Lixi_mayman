@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="tet.css?v=tet27.5">
     <link rel="stylesheet" href="play.css?v=tet27.7">
     <link rel="stylesheet" href="reveal.css?v=tet27.7">
+    <link rel="stylesheet" href="payout.css?v=tet27.9">
     <link rel="stylesheet" href="budget.css?v=tet27.5">
     <link rel="stylesheet" href="studio.css?v=tet27.5">
     <link rel="stylesheet" href="photo.css?v=tet27.5">
@@ -843,50 +844,62 @@
                     <summary>Kiểm tra lượt</summary>
                     <p aria-live="polite"></p>
                 </details>
-                <div id="payout-receipt" class="prize-odds" hidden>
-                    <p>Thông tin nhận thưởng đã gửi cho chủ phòng.</p>
+                <section id="payout-receipt" class="payout" aria-labelledby="receipt-title" hidden>
+                    <h3 id="receipt-title">Đã gửi cho chủ phòng</h3>
+                    <dl id="receipt-details"></dl>
+                    <p>Tiền thưởng do chủ phòng tự chuyển. Khi tiền đã về, bạn nên xoá thông tin này.</p>
                     <button class="btn btn-sm btn-outline" id="withdraw-details">Xoá thông tin đã gửi</button>
-                </div>
+                </section>
                 <!-- Bank Info Section -->
-                <div class="bank-info-section" id="bank-info-section" style="display:none">
-                    <div class="bank-info-header">Gửi thông tin nhận thưởng</div>
-                    <p class="text-muted" style="font-size:0.8rem;margin-bottom:10px">Chỉ gửi khi bạn biết rõ chủ phòng. Chủ phòng sẽ tự chuyển thưởng cho bạn.</p>
-
-                    <div class="bank-info-hint" id="bank-info-hint">
-                        <span class="bank-hint-option">Điền đủ 3 thông tin</span>
-                        <span class="bank-hint-or">hoặc</span>
-                        <span class="bank-hint-option">Chỉ cần ảnh QR</span>
+                <section class="payout" id="bank-info-section" aria-labelledby="payout-title" style="display:none">
+                    <h3 id="payout-title">Nhận tiền lì xì</h3>
+                    <div id="payout-gate">
+                        <p>Bạn có quen người tạo phòng không? Trang này không xác minh được họ là ai. Nếu chưa chắc, hãy gọi hỏi người đã mời bạn.</p>
+                        <button class="btn btn-gold btn-block" id="payout-trust">Tôi quen chủ phòng, gửi tài khoản</button>
+                        <button class="btn btn-outline btn-block" id="payout-offline">Tôi không muốn gửi ở đây</button>
                     </div>
-
-                    <div class="bank-form-grid">
-                        <div class="input-group">
-                            <input class="input-field" id="bank-name" maxlength="80" aria-label="Tên ngân hàng" type="text"
-                                placeholder="Tên ngân hàng (VD: Vietcombank)">
-                        </div>
-                        <div class="input-group">
-                            <input class="input-field" id="bank-account" maxlength="40" aria-label="Số tài khoản" type="text" placeholder="Số tài khoản">
-                        </div>
-                        <div class="input-group">
-                            <input class="input-field" id="bank-holder" maxlength="80" aria-label="Tên chủ tài khoản" type="text" placeholder="Tên chủ tài khoản">
-                        </div>
+                    <div id="payout-other" hidden>
+                        <p>Không sao, kết quả của bạn vẫn được lưu. Đưa mã này cho chủ phòng khi gặp mặt hoặc nhắn tin riêng, họ sẽ đối chiếu trong danh sách của phòng.</p>
+                        <p class="payout-code" id="payout-code"></p>
+                        <button class="btn btn-outline btn-block" id="payout-copy">Sao chép mã</button>
+                        <button class="payout-link" id="payout-back">Quay lại</button>
                     </div>
-
-                    <!-- Styled File Upload -->
-                    <div class="qr-upload-container">
-                        <label for="bank-qr-upload" class="qr-upload-label" id="qr-upload-label">
-                            <div class="qr-upload-icon">📸</div>
-                            <div class="qr-upload-text">Thêm ảnh QR ngân hàng</div>
-                        </label>
+                    <div id="payout-form" hidden>
+                        <p class="payout-warning"><b>Nhận tiền chỉ cần số tài khoản.</b> Ai hỏi mã OTP, mật khẩu, số thẻ hoặc bảo bạn chuyển phí trước đều là lừa đảo.</p>
+                        <div class="payout-field">
+                            <label for="bank-name">Ngân hàng</label>
+                            <input class="input-field" id="bank-name" maxlength="80" type="text" list="bank-list" autocomplete="off" placeholder="Ví dụ: Vietcombank">
+                            <datalist id="bank-list"><option value="Vietcombank"><option value="VietinBank"><option value="BIDV"><option value="Agribank"><option value="Techcombank"><option value="MB Bank"><option value="ACB"><option value="VPBank"><option value="TPBank"><option value="Sacombank"><option value="HDBank"><option value="VIB"><option value="SHB"><option value="OCB"><option value="MSB"><option value="SeABank"><option value="Eximbank"><option value="LPBank"><option value="Nam A Bank"><option value="Bac A Bank"><option value="PVcomBank"><option value="ABBANK"><option value="VietABank"><option value="BVBank"><option value="KienlongBank"><option value="Saigonbank"><option value="Cake by VPBank"><option value="Timo"><option value="MoMo"><option value="ZaloPay"></datalist>
+                        </div>
+                        <div class="payout-field">
+                            <label for="bank-account">Số tài khoản (không phải số thẻ)</label>
+                            <input class="input-field" id="bank-account" maxlength="40" type="text" autocomplete="off" spellcheck="false">
+                        </div>
+                        <div class="payout-field">
+                            <label for="bank-holder">Tên chủ tài khoản</label>
+                            <input class="input-field" id="bank-holder" maxlength="80" type="text" autocomplete="off" placeholder="Ví dụ: NGUYEN VAN AN">
+                        </div>
+                        <p class="payout-or">hoặc</p>
+                        <label for="bank-qr-upload" class="qr-upload-label" id="qr-upload-label">Thêm ảnh QR nhận tiền</label>
                         <input type="file" id="bank-qr-upload" accept="image/jpeg,image/png,image/webp" hidden>
                         <div class="qr-preview-wrapper" id="qr-preview-wrapper" style="display:none">
                             <img id="qr-preview-img" alt="Ảnh QR đã chọn">
-                            <button class="remove-qr-btn" id="btn-remove-qr">✕</button>
+                            <button class="remove-qr-btn" id="btn-remove-qr" aria-label="Bỏ ảnh QR">✕</button>
                         </div>
+                        <p class="payout-error" id="payout-error" role="alert" hidden></p>
+                        <button class="btn btn-gold btn-block" id="btn-send-bank-info">Gửi cho chủ phòng</button>
                     </div>
-
-                    <button class="btn btn-gold btn-block" id="btn-send-bank-info" style="margin-top:15px">Gửi thông
-                        tin ngay</button>
-                </div>
+                    <details class="payout-privacy">
+                        <summary>Ai xem được thông tin tôi gửi?</summary>
+                        <ul>
+                            <li>Chỉ chủ phòng và bạn xem được trên trang. Người chơi khác không đọc được.</li>
+                            <li>Thông tin gửi qua kết nối mã hoá và lưu trên Google Firebase. Người quản trị trang có thể truy cập kho lưu trữ này.</li>
+                            <li>Thông tin được giữ đến khi bạn bấm xoá. Xoá xong chủ phòng không xem lại được trên trang, nhưng có thể họ đã chép ra trước đó.</li>
+                            <li>Nếu chơi bằng tài khoản khách, bạn chỉ xoá được trên chính trình duyệt này.</li>
+                            <li>Trang không giữ tiền và không tự chuyển tiền.</li>
+                        </ul>
+                    </details>
+                </section>
 
                 <div class="result-actions">
                     <button class="btn btn-gold" id="btn-play-again">Chơi tiếp</button>
@@ -912,8 +925,9 @@
     <script defer src="art/portrait.js?v=tet27.5"></script>
     <script defer src="photo.js?v=tet27.5"></script>
     <script defer src="firebase-client.js?v=tet27.5"></script>
+    <script defer src="payout.js?v=tet27.9"></script>
     <script defer src="reveal.js?v=tet27.7"></script>
-    <script defer src="app.js?v=tet27.7"></script>
+    <script defer src="app.js?v=tet27.9"></script>
 </body>
 
 </html>

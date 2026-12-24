@@ -806,13 +806,16 @@ const App = {
             this._uploadGeneration = (this._uploadGeneration || 0) + 1;
             $('qr-preview-img').removeAttribute('src');
             this._uploadedQR = null;
-            this.updateBankHint();
         });
 
-        // Bank info live validation hint
-        ['bank-name', 'bank-account', 'bank-holder'].forEach(id => {
-            const el = $(id); if (el) el.addEventListener('input', () => this.updateBankHint());
-        });
+        // The previous error no longer applies once the player edits a field.
+        ['bank-name', 'bank-account', 'bank-holder'].forEach(id => $(id).addEventListener('input', () => { $('payout-error').hidden = true; }));
+        on('payout-trust', () => { this.showPayoutStep('form'); $('bank-name').focus(); });
+        on('payout-offline', () => this.showPayoutStep('other'));
+        on('payout-back', () => this.showPayoutStep('gate'));
+        on('payout-copy', () => navigator.clipboard.writeText($('payout-code').textContent)
+            .then(() => this.showToast('Đã sao chép mã nhận thưởng.'))
+            .catch(() => this.showToast('Chưa sao chép được. Hãy chụp lại màn hình này.')));
 
         // Password live check
         const pwInput = $('register-password');
@@ -2209,12 +2212,35 @@ const App = {
         receipt.hidden = true;
         if (room.preview || (!room.winnerClaims?.[uid] && !(prize.value > 0))) return;
         const sent = room.fair
-            ? await Fair.payout(room.code, uid).get({ source: 'server' }).then(s => s.exists).catch(() => null)
-            : await Storage.bankInfoRef(room.code).child(uid).once('value').then(s => s.exists()).catch(() => null);
+            ? await Fair.payout(room.code, uid).get({ source: 'server' }).then(s => s.data() || false).catch(() => null)
+            : await Storage.bankInfoRef(room.code).child(uid).once('value').then(s => s.val() || false).catch(() => null);
         if (this.currentRoom !== room || auth.currentUser?.uid !== uid) return;
         if (sent === null) return this.showToast('Không kiểm tra được thông tin nhận thưởng. Thử tải lại.', 'error');
-        receipt.hidden = !sent;
-        if (!sent) { section.style.display = 'block'; this.updateBankHint(); }
+        if (sent) this.showPayoutReceipt(sent);
+        else this.openPayout();
+    },
+    showPayoutStep(step) {
+        for (const name of ['gate', 'form', 'other']) document.getElementById('payout-' + name).hidden = name !== step;
+    },
+    openPayout() {
+        document.getElementById('payout-receipt').hidden = true;
+        document.getElementById('payout-code').textContent = 'Phòng ' + this.currentRoom.code + ' · ' + this.currentPlayer + ' · #' + this.currentUser.uid.slice(-6);
+        this.showPayoutStep('gate');
+        document.getElementById('bank-info-section').style.display = 'block';
+    },
+    // Show enough to recognise what was sent, without leaving the full number on screen.
+    showPayoutReceipt(info) {
+        const rows = [['Ngân hàng', info.bankName], ['Số tài khoản', Payout.mask(info.bankAccount)], ['Chủ tài khoản', info.bankHolder], ['Ảnh QR', info.qrImage && 'Đã gửi']];
+        const list = document.getElementById('receipt-details');
+        list.replaceChildren();
+        for (const [label, value] of rows) {
+            if (!value) continue;
+            const dt = document.createElement('dt'), dd = document.createElement('dd');
+            dt.textContent = label; dd.textContent = value;
+            list.append(dt, dd);
+        }
+        document.getElementById('bank-info-section').style.display = 'none';
+        document.getElementById('payout-receipt').hidden = false;
     },
     async withdrawDetails() {
         const code = this.currentRoom?.code;
@@ -2227,9 +2253,7 @@ const App = {
             else await Storage.bankInfoRef(code).child(uid).remove();
             if (this.currentRoom?.code !== code) return;
             this.clearBankFields();
-            document.getElementById('payout-receipt').hidden = true;
-            document.getElementById('bank-info-section').style.display = 'block';
-            this.updateBankHint();
+            this.openPayout();
             this.showToast('Đã xoá thông tin nhận thưởng khỏi phòng.', 'success');
         } catch { this.showToast('Chưa xoá được. Hãy kiểm tra mạng và thử lại.', 'error'); }
         finally { button.disabled = false; }
@@ -2241,45 +2265,22 @@ const App = {
         document.getElementById('qr-preview-img').removeAttribute('src');
         document.getElementById('qr-preview-wrapper').style.display = 'none';
         document.getElementById('qr-upload-label').style.display = 'flex';
+        document.getElementById('payout-error').hidden = true;
+        document.getElementById('receipt-details').replaceChildren();
         if (!this._bankInfoListener) {
             document.getElementById('bank-info-viewer').replaceChildren();
             document.querySelector('.qr-view-container').replaceChildren();
         }
     },
-    updateBankHint() {
-        const hint = document.getElementById('bank-info-hint');
-        if (!hint) return;
-        const bn = (document.getElementById('bank-name') || {}).value || '';
-        const ba = (document.getElementById('bank-account') || {}).value || '';
-        const bh = (document.getElementById('bank-holder') || {}).value || '';
-        const hasQR = !!this._uploadedQR;
-        const hasAllText = bn.trim() && ba.trim() && bh.trim();
-        const opts = hint.querySelectorAll('.bank-hint-option');
-        if (hasQR) {
-            opts[0].classList.remove('done'); opts[1].classList.add('done');
-        } else if (hasAllText) {
-            opts[0].classList.add('done'); opts[1].classList.remove('done');
-        } else {
-            opts[0].classList.remove('done'); opts[1].classList.remove('done');
-        }
-    },
     async sendBankInfo() {
         if (!this.currentPlayer) return;
-        const bn = document.getElementById('bank-name').value.trim();
-        const ba = document.getElementById('bank-account').value.trim();
-        const bh = document.getElementById('bank-holder').value.trim();
-        const hasQR = !!this._uploadedQR;
-        const hasAllText = bn && ba && bh;
-        if (!hasQR && !hasAllText) {
-            this.showToast('Vui lòng điền đủ 3 thông tin hoặc thêm ảnh QR', 'error'); Sound.play('error'); return;
-        }
-
-        const data = {
-            bankName: bn,
-            bankAccount: ba,
-            bankHolder: bh,
-            qrImage: this._uploadedQR || null
-        };
+        const field = id => document.getElementById(id).value;
+        const checked = Payout.check({ bankName: field('bank-name'), bankAccount: field('bank-account'), bankHolder: field('bank-holder'), hasQR: !!this._uploadedQR });
+        const problem = document.getElementById('payout-error');
+        problem.textContent = checked.error || '';
+        problem.hidden = !checked.error;
+        if (checked.error) { Sound.play('error'); return; }
+        const data = { ...checked, qrImage: this._uploadedQR || null };
 
         const code = this.currentRoom?.code;
         const send = document.getElementById('btn-send-bank-info');
@@ -2290,8 +2291,7 @@ const App = {
             if (this.currentRoom?.code !== code) return;
             this.showToast('Đã gửi thông tin nhận thưởng.', 'success');
             this.clearBankFields();
-            document.getElementById('bank-info-section').style.display = 'none';
-            document.getElementById('payout-receipt').hidden = false;
+            this.showPayoutReceipt(data);
             Sound.play('win');
         } catch { this.showToast('Chưa gửi được. Hãy kiểm tra thông tin và quyền xem phòng.', 'error'); }
         finally { send.disabled = false; }
@@ -2343,7 +2343,7 @@ const App = {
                 preview.src = compressed;
                 document.getElementById('qr-preview-wrapper').style.display = 'block';
                 document.getElementById('qr-upload-label').style.display = 'none';
-                this.updateBankHint();
+                document.getElementById('payout-error').hidden = true;
             } catch (error) {
                 this.showToast('Không xử lý được ảnh QR. Hãy thử ảnh khác.', 'error');
             }

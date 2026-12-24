@@ -1,0 +1,91 @@
+@font-face{font-family:"Be Vietnam Pro";font-weight:400;font-display:swap;src:url("art/fonts/be-vietnam-pro-vietnamese-400-normal.woff2") format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:"Be Vietnam Pro";font-weight:400;font-display:swap;src:url("art/fonts/be-vietnam-pro-latin-400-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Be Vietnam Pro";font-weight:600;font-display:swap;src:url("art/fonts/be-vietnam-pro-vietnamese-600-normal.woff2") format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:"Be Vietnam Pro";font-weight:600;font-display:swap;src:url("art/fonts/be-vietnam-pro-latin-600-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Be Vietnam Pro";font-weight:700;font-display:swap;src:url("art/fonts/be-vietnam-pro-vietnamese-700-normal.woff2") format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:"Be Vietnam Pro";font-weight:700;font-display:swap;src:url("art/fonts/be-vietnam-pro-latin-700-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Lora";font-weight:400 700;font-display:swap;src:url("art/fonts/lora-vietnamese-wght-normal.woff2") format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:"Lora";font-weight:400 700;font-display:swap;src:url("art/fonts/lora-latin-wght-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Dela Gothic One";font-weight:400;font-display:swap;src:url("art/fonts/dela-gothic-one-vietnamese-400-normal.woff2") format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:"Dela Gothic One";font-weight:400;font-display:swap;src:url("art/fonts/dela-gothic-one-latin-400-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+/* ============================================
+   CHỢ TẾT CỦA CHÚ DÊ
+   Phông, màu và thành phần dùng chung. Nét mực đậm, mảng màu phẳng như tranh Đông Hồ.
+   Chữ đặt trực tiếp trên --paper dùng --ink; --accent chỉ dùng trên --surface hoặc --soft.
+   ============================================ */
+:root {
+    --son:#d4201c; --mai:#ffc629; --dong:#12704a; --dao:#ff86a8; --cham:#1d4f91; --giay:#fffaf0;
+    --ink:#2a1410; --paper:#ffc629; --paper-2:#ffb800; --surface:#fffaf0; --soft:#ffe9c2;
+    --accent:#d4201c; --deep:#9c1016; --red-bright:#e8331f; --line:#2a1410; --hair:#2a141026; --text-muted:#6b4a3a;
+    --serif:"Dela Gothic One","Be Vietnam Pro",Arial,sans-serif; --sans:"Be Vietnam Pro",Arial,sans-serif;
+    --vien:2.5px solid var(--ink); --bong:0 5px 0 var(--ink); --bong-nho:0 3px 0 var(--ink);
+    --bo:20px; --page:1180px; --gutter:clamp(16px,4.5vw,64px);
+    --bat-son:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='54' viewBox='0 0 72 54' stroke='%232a1410' stroke-width='3'%3E%3Cpath d='M0-4h36v40a18 15 0 0 1-36 0z' fill='%23d4201c'/%3E%3Cpath d='M36-4h36v40a18 15 0 0 1-36 0z' fill='%23fffaf0'/%3E%3Cpath d='M72-4h36v40a18 15 0 0 1-36 0z' fill='%23d4201c'/%3E%3C/svg%3E");
+    --bat-dong:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='54' viewBox='0 0 72 54' stroke='%232a1410' stroke-width='3'%3E%3Cpath d='M0-4h36v40a18 15 0 0 1-36 0z' fill='%2312704a'/%3E%3Cpath d='M36-4h36v40a18 15 0 0 1-36 0z' fill='%23fffaf0'/%3E%3Cpath d='M72-4h36v40a18 15 0 0 1-36 0z' fill='%2312704a'/%3E%3C/svg%3E");
+    --bat-dao:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='54' viewBox='0 0 72 54' stroke='%232a1410' stroke-width='3'%3E%3Cpath d='M0-4h36v40a18 15 0 0 1-36 0z' fill='%23ff86a8'/%3E%3Cpath d='M36-4h36v40a18 15 0 0 1-36 0z' fill='%23fffaf0'/%3E%3Cpath d='M72-4h36v40a18 15 0 0 1-36 0z' fill='%23ff86a8'/%3E%3C/svg%3E");
+    --bat-cham:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='54' viewBox='0 0 72 54' stroke='%232a1410' stroke-width='3'%3E%3Cpath d='M0-4h36v40a18 15 0 0 1-36 0z' fill='%231d4f91'/%3E%3Cpath d='M36-4h36v40a18 15 0 0 1-36 0z' fill='%23fffaf0'/%3E%3Cpath d='M72-4h36v40a18 15 0 0 1-36 0z' fill='%231d4f91'/%3E%3C/svg%3E");
+    --bat-mai:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='54' viewBox='0 0 72 54' stroke='%232a1410' stroke-width='3'%3E%3Cpath d='M0-4h36v40a18 15 0 0 1-36 0z' fill='%23ffc629'/%3E%3Cpath d='M36-4h36v40a18 15 0 0 1-36 0z' fill='%23fffaf0'/%3E%3Cpath d='M72-4h36v40a18 15 0 0 1-36 0z' fill='%23ffc629'/%3E%3C/svg%3E");
+    /* Tên cũ, còn dùng trong vài tệp */
+    --text-primary:var(--ink); --text-secondary:var(--accent); --border-glow:var(--hair); --shadow-gold:none;
+    --gold-300:var(--ink); --gold-400:var(--ink); --gold-500:#b34a00; --red-300:var(--accent);
+    --glow-primary:255,250,240; --btn-gold-text:#fff; --gradient-button:var(--accent);
+}
+:root[data-theme=jade]{--paper:#8fcf9b;--paper-2:#7cc38a;--accent:#0f6644;--deep:#0a4a31;--red-bright:#178a5b;--soft:#dff2dc}
+:root[data-theme=sakura]{--paper:#ff9db8;--paper-2:#ff8bab;--accent:#c01c4e;--deep:#8e0f36;--red-bright:#dd3a68;--soft:#ffe1ea}
+:root[data-theme=royal]{--paper:#c3a2ea;--paper-2:#b690e4;--accent:#73309a;--deep:#521d72;--red-bright:#9147bd;--soft:#f0e3ff}
+:root[data-theme=midnight]{--paper:#7fb2ea;--paper-2:#6ea5e2;--accent:#1d4f91;--deep:#12366a;--red-bright:#2c68b8;--soft:#dfecfd}
+
+*,*::before,*::after {margin:0;padding:0;box-sizing:border-box}
+[hidden] {display:none!important}
+html {-webkit-text-size-adjust:100%;scroll-padding-top:90px}
+body {background:var(--paper);color:var(--ink);font:400 1rem/1.6 var(--sans);-webkit-tap-highlight-color:transparent}
+button,select,input,textarea {font-family:var(--sans);color:inherit}
+button {border:0;background:none;cursor:pointer;touch-action:manipulation;font-size:inherit}
+button:disabled {cursor:default}
+img,svg {display:block}
+:focus-visible {outline:3px solid var(--cham);outline-offset:3px}
+h1:focus,h2:focus,[tabindex="-1"]:focus {outline:none}
+h1,h2,h3 {font-family:var(--serif);font-weight:400;line-height:1.22;text-wrap:balance}
+input::placeholder,textarea::placeholder {color:#8a7062;opacity:1}
+
+/* --- Nút: khối gỗ in, bấm là lún --- */
+.btn {display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:50px;padding:10px 22px;border:var(--vien);border-radius:14px;background:var(--surface);color:var(--ink);font-size:1rem;font-weight:700;line-height:1.25;text-align:center;text-decoration:none;box-shadow:0 4px 0 var(--ink);transition:transform .09s,box-shadow .09s,background-color .15s}
+.btn:enabled:hover {background:var(--soft)}
+.btn:enabled:active {transform:translateY(4px);box-shadow:0 0 0 var(--ink)}
+.btn:disabled {opacity:.6}
+.btn-gold,.btn-red {background:var(--accent);color:#fff}
+.btn:enabled:is(.btn-gold,.btn-red):hover {background:var(--deep)}
+.btn-lg {min-height:58px;font-size:1.12rem}
+.btn-sm {min-height:42px;padding:6px 15px;font-size:.9rem;border-radius:11px;box-shadow:0 3px 0 var(--ink)}
+.btn-block {display:flex;width:100%}
+.btn-icon {min-height:46px;width:46px;padding:0;flex:none}
+.text-button {display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:4px 8px;color:var(--accent);font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+
+/* --- Ô nhập --- */
+.input-field {display:block;width:100%;min-height:50px;padding:11px 15px;border:var(--vien);border-radius:12px;background:#fff;color:var(--ink);font-size:1rem;line-height:1.5}
+textarea.input-field {resize:vertical}
+select.input-field {appearance:none;padding-right:42px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' fill='none' stroke='%232a1410' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M2 2l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 15px center}
+input[type=checkbox] {accent-color:var(--accent);width:22px;height:22px;flex:none}
+input[type=range] {accent-color:var(--accent)}
+
+/* --- Khung giấy --- */
+.khung,.glass-card {background:var(--surface);border:var(--vien);border-radius:var(--bo);box-shadow:var(--bong);padding:clamp(18px,3vw,30px)}
+
+/* --- Sạp chợ: <button class="sap sap-son"><img class="sap-hinh"><strong>Tên</strong><span>Mô tả</span></button>
+   Màu bạt: sap-son, sap-dong, sap-dao, sap-cham, sap-mai. Xếp trong .day-sap. --- */
+.day-sap {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,158px),1fr));gap:26px clamp(12px,1.8vw,22px)}
+.sap {--bat:var(--bat-son);position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;padding:56px 12px 16px;border:var(--vien);border-radius:6px 6px 16px 16px;background:var(--surface);color:var(--ink);text-align:center;text-decoration:none;box-shadow:var(--bong);transition:transform .16s,box-shadow .16s}
+.sap::before {content:"";position:absolute;left:-10px;right:-10px;top:-10px;height:50px;background:var(--bat) 0 0/72px 50px round;border:solid var(--ink);border-width:2.5px 2.5px 0;border-radius:9px 9px 0 0;transform-origin:50% 0;transition:transform .2s}
+.sap-dong {--bat:var(--bat-dong)} .sap-dao {--bat:var(--bat-dao)} .sap-cham {--bat:var(--bat-cham)} .sap-mai {--bat:var(--bat-mai)}
+.sap-hinh {width:min(100%,138px);height:auto;aspect-ratio:200/170;object-fit:contain;transition:transform .2s}
+.sap strong {margin-top:10px;font:400 1.06rem/1.25 var(--serif)}
+.sap > span {margin-top:5px;font-size:.86rem;line-height:1.45;color:var(--text-muted)}
+.sap:active {transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+@media(hover:hover) {
+    .sap:hover::before {transform:scaleY(1.16)}
+    .sap:hover .sap-hinh {transform:translateY(-3px) rotate(-3deg) scale(1.05)}
+}
+
+/* Chế độ nhẹ hoặc máy yêu cầu giảm chuyển động */
+[data-motion=reduce] *,[data-motion=reduce] *::before,[data-motion=reduce] *::after {animation:none!important;transition-duration:.01ms!important}

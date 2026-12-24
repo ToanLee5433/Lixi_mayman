@@ -1,22 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 160" fill="none">
-<defs>
- <linearGradient id="a" x2=".4" y2=".9"><stop stop-color="#fffdf6"/><stop offset="1" stop-color="#ffda93"/></linearGradient>
- <linearGradient id="b" x2="1" y2="1"><stop stop-color="#fe6c38"/><stop offset="1" stop-color="#ae1432"/></linearGradient>
- <linearGradient id="c" x2=".6" y2=".8"><stop stop-color="#ce8ae8"/><stop offset="1" stop-color="#673282"/></linearGradient>
- <path id="star" d="M0-12Q2-2 11 0Q2 2 0 12Q-2 2-11 0Q-2-2 0-12" fill="#ffac30" stroke="#fff9de" stroke-width="1.5"/>
-</defs>
-<ellipse cx="100" cy="139" rx="62" ry="7" fill="#723760" opacity=".13"/>
-<g transform="rotate(-12 90 83)">
- <rect x="39" y="28" width="82" height="105" rx="7" fill="url(#b)" stroke="#ffb562" stroke-width="2"/>
- <rect x="45" y="33" width="70" height="93" rx="3" fill="url(#a)"/>
- <path d="M54 46h20M54 54h34M54 62h29M54 70h14" stroke="#cc7543" stroke-width="3" stroke-linecap="round"/>
- <rect x="53" y="99" width="17" height="17" rx="4" fill="url(#b)"/>
- <use href="#star" transform="translate(61.5 107.5) scale(.54)"/>
- <path d="M37 35h84M36 126h87" stroke="#ffbf55" stroke-width="4" stroke-linecap="round"/>
-</g>
-<path d="M77 103C85 76 103 27 157 14C145 26 156 43 125 59L138 56C126 80 112 76 102 80L115 81Q101 92 82 95" fill="url(#c)" stroke="#fff6ff" stroke-width="2"/>
-<path d="M74 109Q101 62 138 34" stroke="#ffbc55" stroke-width="4" stroke-linecap="round"/>
-<path d="M75 106Q98 65 136 35" stroke="#fff5c6" stroke-width="2"/>
-<use href="#star" x="27" y="36"/><use href="#star" x="149" y="99"/><use href="#star" transform="translate(90 18) scale(.62)"/>
-<circle cx="23" cy="89" r="4" fill="#ff8d61"/><circle cx="157" cy="70" r="4" fill="#9b53a7"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 170" fill="none" stroke="#2a1410" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M36 20H128V138H36Z" fill="#e8331f"/><path d="M26 12H138V28H26ZM26 132H138V148H26Z" fill="#ffc629"/><path d="M82 48C66 46 58 62 70 68 84 74 104 60 100 84 97 104 66 104 62 90M96 42 104 34M58 116C72 108 92 122 106 112" stroke-width="8"/>
+<g transform="rotate(32 150 70)"><path d="M143 10H157V92H143Z" fill="#12704a"/><path d="M140 88H160V104H140Z" fill="#ffc629"/><path d="M140 104H160C164 124 154 132 150 146 146 132 136 124 140 104Z" fill="#fffaf0"/><path d="M144 126Q150 120 156 126L150 146Z" fill="#2a1410"/></g><path d="M142 150H192L186 164H148Z" fill="#1d4f91"/>
 </svg>
