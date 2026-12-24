@@ -23,7 +23,8 @@
 - Đổi máy/trình duyệt vẫn giữ lịch sử
 
 **🔒 Database Rules bảo mật**
-- Rooms: chỉ user đã đăng nhập mới read/write
+- Rooms: chỉ chủ phòng được sửa. Lượt chơi gắn với tài khoản và do database rules kiểm tra
+- Chạy `npm test` để kiểm tra rules và lượt chơi trên Firebase emulator (cần Java)
 - User history: chỉ chính chủ mới truy cập được
 
 ### Files đã cập nhật
@@ -38,9 +39,14 @@
 ### Cấu trúc Firebase DB
 
 ```
-rooms/
-  {roomCode}/
-    code, name, mode, prizes, history[], players[], ownerId
+rooms/{roomCode}/            chỉ chủ phòng ghi
+  code, name, mode, prizes, maxTurns, isOpen, expiresAt, ownerId
+  poolFrom, deckTo           danh sách giải áp dụng từ ô nào, đã bốc sẵn tới ô nào
+games/{roomCode}/
+  players/{uid}/             name, joinedAt (tên không đổi được sau khi vào phòng)
+  turns/{uid}/{lượt}         số thứ tự ô đã dùng
+  plays/{ô}/                 uid, playerName, time, prizeName, value (không sửa được)
+draws/{roomCode}/{ô}/        giải bốc sẵn, người chơi chỉ đọc được ô mình đã dùng
 users/
   {uid}/
     history/

@@ -8,25 +8,184 @@ const Storage = {
     ensureArray(val) { if (Array.isArray(val)) return val; if (val && typeof val === 'object') return Object.values(val); return []; },
     roomRef(code) { return db.ref('rooms/' + code); },
     userRef(uid) { return db.ref('users/' + uid); },
+    gameRef(code) { return db.ref('games/' + code); },
+    // rooms/{code}: cấu hình, chỉ chủ phòng ghi. games/{code}: người chơi và lượt chơi.
+    // draws/{code}: giải đã bốc sẵn cho từng lượt, người chơi chỉ đọc được sau khi đã dùng lượt.
+    composeRoom(d, g) {
+        if (!d) return null;
+        const r = Object.assign({}, d); g = g || {};
+        const plays = Object.values(g.plays || {}).filter(Boolean).sort((a, b) => a.slot - b.slot);
+        const joined = Object.entries(g.players || {}).map(([uid, p]) => ({ uid, name: p.name, joinedAt: p.joinedAt })).sort((a, b) => a.joinedAt - b.joinedAt);
+        const joinedUids = new Set(joined.map(p => p.uid));
+        // Phòng tạo trước bản cập nhật này còn giữ players/history ngay trong rooms
+        r.players = this.ensureArray(d.players).filter(p => p && !joinedUids.has(p.uid)).concat(joined);
+        r.joinedUids = joinedUids;
+        const done = plays.filter(p => p.prizeName !== undefined);
+        r.history = this.ensureArray(d.history).filter(Boolean).concat(done.map(p => ({
+            uid: p.uid, playerName: p.playerName, prizeName: p.prizeName, value: Math.max(0, p.value), extra: p.value === -1,
+            time: new Date(p.time).toISOString(), slot: p.slot
+        })));
+        r.pending = plays.filter(p => p.prizeName === undefined);
+        r.plays = plays;
+        r.nextSlot = plays.length;
+        r.deckTo = d.deckTo || 0;
+        r.poolFrom = d.poolFrom || 0;
+        r.prizes = this.ensureArray(d.prizes);
+        if (r.removePrizeOnWin) r.prizes = this.withoutPrizes(r.prizes, done.filter(p => p.slot >= r.poolFrom).map(p => p.prizeName));
+        return r;
+    },
+    withoutPrizes(prizes, names) {
+        const left = prizes.slice();
+        names.forEach(n => { const i = left.findIndex(p => p.name === n); if (i !== -1) left.splice(i, 1); });
+        return left;
+    },
     async getRoom(code) {
         try {
-            const s = await this.roomRef(code).once('value');
-            const d = s.val();
-            if (!d) return null;
-            d.players = d.players || []; d.history = d.history || [];
-            return d;
+            const [d, g] = await Promise.all([this.roomRef(code).once('value'), this.gameRef(code).once('value')]);
+            return this.composeRoom(d.val(), g.val());
         } catch (e) {
             console.error('getRoom error:', e.code, e.message);
             return null;
         }
     },
-    async saveRoom(code, room) {
-        try { await this.roomRef(code).set(room); return true; }
-        catch (e) { console.error('saveRoom error:', e.code, e.message); return false; }
+    async createRoom(code, room) {
+        try { await this.roomRef(code).set(room); }
+        catch (e) { console.error('createRoom error:', e.code, e.message); return false; }
+        await this.ensureDeck(code);
+        return true;
     },
-    async deleteRoom(code) { try { await this.roomRef(code).remove(); } catch (e) { console.error(e); } },
-    onRoomChange(code, cb) { this.roomRef(code).on('value', s => { const d = s.val(); if (d) { d.players = d.players || []; d.history = d.history || []; cb(d); } }); },
-    offRoomChange(code) { this.roomRef(code).off('value'); },
+    // Chỉ ghi đúng các trường thay đổi, không bao giờ ghi đè cả phòng
+    async updateRoom(code, fields) {
+        try { await this.roomRef(code).update(fields); return true; }
+        catch (e) { console.error('updateRoom error:', e.code, e.message); return false; }
+    },
+    async resetRoom(code) {
+        try {
+            const d = (await this.roomRef(code).once('value')).val();
+            if (!d) return false;
+            // Giải đã trúng quay lại phòng: giữ nguyên danh sách giải của lần cấu hình gần nhất
+            await db.ref().update({
+                ['games/' + code]: null, ['draws/' + code]: null,
+                ['rooms/' + code + '/players']: null, ['rooms/' + code + '/history']: null,
+                ['rooms/' + code + '/poolFrom']: 0, ['rooms/' + code + '/deckTo']: 0
+            });
+            return await this.ensureDeck(code);
+        } catch (e) { console.error('resetRoom error:', e.code, e.message); return false; }
+    },
+    async deleteRoom(code) { try { await db.ref().update({ ['rooms/' + code]: null, ['games/' + code]: null, ['draws/' + code]: null }); } catch (e) { console.error(e); } },
+    onRoomChange(code, cb) {
+        let d, g, gotD = false, gotG = false;
+        const emit = () => { if (gotD && gotG && d) cb(this.composeRoom(d, g)); };
+        this.roomRef(code).on('value', s => { d = s.val(); gotD = true; emit(); });
+        this.gameRef(code).on('value', s => { g = s.val(); gotG = true; emit(); });
+    },
+    offRoomChange(code) { this.roomRef(code).off('value'); this.gameRef(code).off('value'); },
+
+    // --- Bốc sẵn giải (chạy trên máy chủ phòng) ---
+    DECK_SIZE: 500, DECK_REFILL_BELOW: 100,
+    drawIndex(prizes) {
+        const total = prizes.reduce((s, p) => s + (p.weight || 1), 0);
+        let x = crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296 * total;
+        for (let i = 0; i < prizes.length; i++) { x -= (prizes[i].weight || 1); if (x < 0) return i; }
+        return prizes.length - 1;
+    },
+    buildDeck(prizes, removeOnWin) {
+        const pool = prizes.slice(), deck = [];
+        const size = removeOnWin ? pool.length : (pool.length ? this.DECK_SIZE : 0);
+        while (deck.length < size) {
+            const i = this.drawIndex(pool);
+            deck.push({ name: pool[i].name, value: pool[i].value || 0 });
+            if (removeOnWin) pool.splice(i, 1);
+        }
+        return deck;
+    },
+    // Bổ sung giải bốc sẵn khi sắp hết (hoặc phòng cũ chưa có)
+    async ensureDeck(code) {
+        for (let attempt = 0; attempt < 8; attempt++) {
+            const r = await this.getRoom(code); if (!r) return false;
+            const left = r.deckTo - r.nextSlot;
+            if (r.removePrizeOnWin ? (left > 0 || !r.prizes.length) : left >= this.DECK_REFILL_BELOW) return true;
+            const from = Math.max(r.deckTo, r.nextSlot), up = {};
+            const deck = this.buildDeck(r.prizes, r.removePrizeOnWin);
+            deck.forEach((p, i) => { up['draws/' + code + '/' + (from + i)] = p; });
+            up['rooms/' + code + '/deckTo'] = from + deck.length;
+            try { await db.ref().update(up); return true; }
+            catch (e) { console.warn('ensureDeck retry:', e.code); }
+        }
+        return false;
+    },
+    // Đổi giải: bốc lại mọi lượt chưa ai dùng. Quy tắc từ chối nếu có người vừa dùng một lượt trong số đó, khi ấy đọc lại và thử lại.
+    async savePrizes(code, fields, prizes, knownSlots) {
+        for (let attempt = 0; attempt < 15; attempt++) {
+            const r = await this.getRoom(code); if (!r) return false;
+            let pool = prizes;
+            if (fields.removePrizeOnWin && r.removePrizeOnWin) {
+                // Giải vừa có người trúng trong lúc chủ phòng đang sửa thì không được quay lại danh sách
+                const fresh = r.plays.filter(p => p.slot >= r.poolFrom && !knownSlots.has(p.slot));
+                const names = await Promise.all(fresh.map(async p => p.prizeName !== undefined ? p.prizeName : (await db.ref('draws/' + code + '/' + p.slot + '/name').once('value')).val()));
+                pool = this.withoutPrizes(prizes, names);
+            }
+            const deck = this.buildDeck(pool, fields.removePrizeOnWin), up = {}, from = r.nextSlot;
+            Object.entries(fields).forEach(([k, v]) => { up['rooms/' + code + '/' + k] = v; });
+            for (let i = from; i < Math.max(r.deckTo, from + deck.length); i++) up['draws/' + code + '/' + i] = deck[i - from] || null;
+            up['rooms/' + code + '/prizes'] = pool;
+            up['rooms/' + code + '/poolFrom'] = from;
+            up['rooms/' + code + '/deckTo'] = from + deck.length;
+            try { await db.ref().update(up); return true; }
+            catch (e) { console.warn('savePrizes retry:', e.code); await this.pause(attempt); }
+        }
+        return false;
+    },
+
+    // --- Lượt chơi ---
+    pause(attempt) { return new Promise(res => setTimeout(res, Math.random() * Math.min(800, 60 * (attempt + 1)))); },
+    playsOf(r, p) { return (r.history || []).filter(h => h.uid && p.uid ? h.uid === p.uid : h.playerName === p.name); },
+    turnsAllowed(r, p) { return (r.maxTurns || 1) + this.playsOf(r, p).filter(h => h.extra).length; },
+    turnsLeft(r, p) { return Math.max(0, this.turnsAllowed(r, p) - this.playsOf(r, p).length); },
+    async addPlayer(code, uid, name) {
+        try { await this.gameRef(code).child('players/' + uid).set({ name, joinedAt: firebase.database.ServerValue.TIMESTAMP }); return true; }
+        catch (e) { console.error('addPlayer error:', e.code, e.message); return false; }
+    },
+    async finishPlay(code, slot) {
+        const s = await db.ref('draws/' + code + '/' + slot).once('value'), draw = s.val();
+        if (!draw) return null;
+        await this.gameRef(code).child('plays/' + slot).update({ prizeName: draw.name, value: draw.value });
+        return draw;
+    },
+    // Dùng một lượt: giữ chỗ trước, rồi mới được đọc giải. Mỗi lượt một ô riêng nên hai người chơi cùng lúc không ghi đè nhau.
+    // Mất mạng giữa chừng thì lần gọi sau hoàn tất đúng lượt đó, không mất lượt và không bốc lại.
+    async playTurn(code, player) {
+        const { uid, name } = player; let mine = null;
+        for (let attempt = 0; attempt < 40; attempt++) {
+            if (attempt) await this.pause(attempt);
+            const r = await this.getRoom(code);
+            if (!r) return { error: 'Phòng không tồn tại' };
+            if (mine !== null) {
+                const p = r.plays[mine];
+                if (!p || p.uid !== uid) return { error: 'Phòng vừa được đặt lại, vui lòng vào lại' };
+                if (p.prizeName !== undefined) return { prize: { name: p.prizeName, value: p.value }, room: r };
+            }
+            const pending = r.pending.find(p => p.uid === uid);
+            if (pending) mine = pending.slot;
+            else {
+                if (!r.isOpen) return { error: 'Phòng đã khoá' };
+                if (App.isRoomExpired(r)) return { error: 'Phòng đã hết hạn!' };
+                if (this.turnsLeft(r, player) <= 0) return { error: 'Hết lượt!' };
+                if (r.nextSlot >= r.deckTo) return { error: r.removePrizeOnWin && !r.prizes.length ? 'Đã hết giải thưởng!' : 'Phòng chưa sẵn sàng, nhờ chủ phòng mở bảng điều khiển' };
+                if (!r.joinedUids.has(uid)) return { error: 'Phòng vừa được đặt lại, vui lòng vào lại' };
+                const own = r.plays.filter(p => p.uid === uid), slot = r.nextSlot;
+                const claim = { uid, playerName: name, slot, turn: own.length, bonus: own.filter(p => p.value === -1).length, time: firebase.database.ServerValue.TIMESTAMP };
+                try { await this.gameRef(code).update({ ['plays/' + slot]: claim, ['turns/' + uid + '/' + own.length]: slot }); }
+                catch (e) { continue; } // người khác vừa lấy ô này: đọc lại và lấy ô kế tiếp
+                mine = slot;
+            }
+            try {
+                const draw = await this.finishPlay(code, mine);
+                if (draw) return { prize: draw, room: (await this.getRoom(code)) || r };
+            } catch (e) { console.warn('finishPlay retry:', e.code); }
+        }
+        return { error: 'Phòng đang đông, vui lòng thử lại' };
+    },
     async getUserHistory(uid) { try { const s = await this.userRef(uid).child('history').once('value'); const d = s.val() || {}; return { created: this.ensureArray(d.created), joined: this.ensureArray(d.joined) }; } catch (e) { console.error('getUserHistory error for uid:', uid, e); return { created: [], joined: [] }; } },
     async saveCreatedRoom(uid, code, name) {
         try { const h = await this.getUserHistory(uid); if (!Array.isArray(h.created)) h.created = []; if (!h.created.find(r => r.code === code)) { h.created.unshift({ code, name, time: new Date().toISOString() }); if (h.created.length > 30) h.created = h.created.slice(0, 30); await this.userRef(uid).child('history').set(h); } } catch (e) { console.error('saveCreatedRoom error', e); }
@@ -137,15 +296,18 @@ const Wheel = {
         ctx.beginPath(); ctx.arc(cx, cy, 38, 0, Math.PI * 2); const cg = ctx.createRadialGradient(cx, cy - 5, 0, cx, cy, 38); cg.addColorStop(0, '#3d0c0c'); cg.addColorStop(1, '#1a0505'); ctx.fillStyle = cg; ctx.fill();
         const lc = n * 3; for (let i = 0; i < lc; i++) { const da = (i / lc) * Math.PI * 2 + performance.now() * 0.001; ctx.beginPath(); ctx.arc(cx + (r + 3) * Math.cos(da), cy + (r + 3) * Math.sin(da), 3.5, 0, Math.PI * 2); const br = Math.sin(da * 3 + performance.now() * 0.005) > 0; ctx.fillStyle = br ? '#fbbf24' : '#d97706'; ctx.shadowColor = br ? 'rgba(251,191,36,0.8)' : 'transparent'; ctx.shadowBlur = br ? 8 : 0; ctx.fill(); ctx.shadowBlur = 0; }
     },
-    spin(cb) {
+    // Giải đã được lưu trước khi quay, vòng quay chỉ dừng đúng ô của giải đó
+    spin(prize, cb) {
         if (this.spinning) return; this.spinning = true; Sound.play('spin');
-        const pi = App.getWeightedRandom(this.prizes), n = this.prizes.length, arc = 2 * Math.PI / n;
+        let pi = this.prizes.findIndex(p => p.name === prize.name);
+        if (pi === -1) { this.prizes = this.prizes.concat(prize); pi = this.prizes.length - 1; }
+        const n = this.prizes.length, arc = 2 * Math.PI / n;
         const ta = -Math.PI / 2 - pi * arc - arc / 2 + (5 + Math.floor(Math.random() * 3)) * 2 * Math.PI, sa = this.angle, tr = ta - sa;
         const dur = 4500 + Math.random() * 1000, st = performance.now(); let ls = -1;
         const anim = (now) => {
             const p = Math.min((now - st) / dur, 1), e = 1 - Math.pow(1 - p, 4); this.angle = sa + tr * e; this.draw();
             const cs = Math.floor((((-this.angle - Math.PI / 2) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) / arc) % n; if (cs !== ls) { ls = cs; if (p < 0.85) Sound.play('tick'); }
-            if (p < 1) requestAnimationFrame(anim); else { this.spinning = false; cb(this.prizes[pi]); }
+            if (p < 1) requestAnimationFrame(anim); else { this.spinning = false; cb(); }
         };
         requestAnimationFrame(anim);
     }
@@ -178,8 +340,13 @@ const ScratchCard = {
             grid.appendChild(card);
         }
     },
-    selectCard(idx) {
-        if (this.revealed) return;
+    async selectCard(idx) {
+        if (this.revealed || this.prize || this.picking) return;
+        this.picking = true;
+        const won = await App.claimPrize();
+        this.picking = false;
+        if (!won) return;
+        this.prize = won.prize; this.freshRoom = won.room;
         const cards = document.querySelectorAll('.scratch-card-item');
         cards.forEach((c, i) => { if (i !== idx) c.classList.add('disabled'); });
         cards[idx].classList.add('selected');
@@ -272,7 +439,7 @@ const ScratchCard = {
             drawing = false;
         };
     },
-    init(prize, freshRoom) { this.prize = prize; this.freshRoom = freshRoom || null; this.revealed = false; this.renderGrid(); },
+    init() { this.prize = null; this.freshRoom = null; this.revealed = false; this.picking = false; this.renderGrid(); },
     checkReveal() {
         if (this.revealed) return;
         // Sample only the center zone (x:60-260, y:20-140) where the prize text is displayed.
@@ -330,6 +497,7 @@ const App = {
             this._deepLinkRoom = rc;
         }
     },
+    expiryOf(createdAt, hours) { return hours ? new Date(createdAt).getTime() + hours * 3600000 : null; },
     isRoomExpired(r) {
         if (!r.timerHours || r.timerHours === 0) return false;
         const created = new Date(r.createdAt).getTime();
@@ -516,22 +684,9 @@ const App = {
         auth.onAuthStateChanged(async (user) => {
             if (user) {
                 if (user.isAnonymous) {
-                    if (this._isGuest) {
-                        this.currentUser = user;
-                        this.updateUserBar(null);
-                        const btn = document.getElementById('btn-guest-play');
-                        if (btn) { btn.disabled = false; btn.textContent = '\uD83D\uDC7B Chơi ẩn danh'; }
-                        if (this._deepLinkRoom) {
-                            this.showScreen('screen-home', true);
-                            this.showScreen('screen-player-join');
-                        } else {
-                            this.showScreen('screen-player-join');
-                        }
-                        Sound.play('click');
-                    } else {
-                        // Stale anonymous session - sign out silently
-                        await auth.signOut();
-                    }
+                    // Giữ tài khoản ẩn danh trên trình duyệt này: tạo tài khoản mới đồng nghĩa với có thêm lượt chơi
+                    if (this._isGuest) this.enterAsGuest(user);
+                    else { this.currentUser = null; State.clear(); this.showScreen('screen-auth', true); }
                     return;
                 }
                 this.currentUser = user; this._isGuest = false; this.updateUserBar(user);
@@ -548,6 +703,14 @@ const App = {
                 }
             }
         });
+    },
+
+    enterAsGuest(user) {
+        this.currentUser = user;
+        this.updateUserBar(null);
+        const btn = document.getElementById('btn-guest-play');
+        if (btn) { btn.disabled = false; btn.textContent = '👻 Chơi ẩn danh'; }
+        this.showScreen('screen-player-join');
     },
 
     updateUserBar(user) {
@@ -571,6 +734,7 @@ const App = {
 
     guestPlay() {
         this._isGuest = true;
+        if (auth.currentUser && auth.currentUser.isAnonymous) { this.enterAsGuest(auth.currentUser); return; }
         const btn = document.getElementById('btn-guest-play');
         if (btn) { btn.disabled = true; btn.textContent = '⏳ Đang kết nối...'; }
         auth.signInAnonymously()
@@ -673,8 +837,7 @@ const App = {
 
     async logout() {
         if (this._isGuest) {
-            this._isGuest = false; this.currentRoom = null; this.currentPlayer = null; State.clear();
-            if (auth.currentUser && auth.currentUser.isAnonymous) await auth.signOut();
+            this._isGuest = false; this.currentUser = null; this.currentRoom = null; this.currentPlayer = null; State.clear();
             this.showScreen('screen-auth', true); return;
         }
         if (!confirm('Bạn có chắc muốn đăng xuất?')) return;
@@ -843,8 +1006,7 @@ const App = {
         if (!skip) this.persistState(id);
         if (id === 'screen-home') {
             if (this._isGuest) {
-                this._isGuest = false; this.currentRoom = null; this.currentPlayer = null; State.clear();
-                if (auth.currentUser && auth.currentUser.isAnonymous) auth.signOut();
+                this._isGuest = false; this.currentUser = null; this.currentRoom = null; this.currentPlayer = null; State.clear();
                 this.showScreen('screen-auth', true); return;
             }
             this.currentRoom = null; this.currentPlayer = null; State.clear();
@@ -896,11 +1058,16 @@ const App = {
         const removePrizeOnWin = document.getElementById('host-remove-prize').checked;
         const greeting = (document.getElementById('host-greeting').value || '').trim();
         const timerHours = parseInt(document.getElementById('host-timer').value) || 0;
-        const code = Math.floor(100000 + Math.random() * 900000).toString();
-        const room = { code, name, mode: this.selectedMode, prizes, maxTurns: mt, removePrizeOnWin, greeting, timerHours, isOpen: true, players: [], history: [], createdAt: new Date().toISOString(), ownerId: this.currentUser.uid };
+        const now = Date.now(), newCode = () => Math.floor(100000 + Math.random() * 900000).toString();
+        let code = newCode();
+        const room = { code, name, mode: this.selectedMode, prizes, maxTurns: mt, removePrizeOnWin, greeting, timerHours, isOpen: true, createdAt: new Date(now).toISOString(), expiresAt: this.expiryOf(now, timerHours), ownerId: this.currentUser.uid };
         this.showToast('Đang tạo phòng...');
-        await Storage.saveRoom(code, room); await Storage.saveCreatedRoom(this.currentUser.uid, code, name);
-        this.currentRoom = room; Sound.play('win'); this.showToast('Tạo phòng thành công! 🎉', 'success'); this.showDashboard();
+        // Trùng mã với phòng đang có thì thử mã khác
+        let created = false;
+        for (let i = 0; i < 5 && !created; i++) { if (i) code = room.code = newCode(); created = !(await Storage.getRoom(code)) && await Storage.createRoom(code, room); }
+        if (!created) { this.showToast('Không tạo được phòng, vui lòng thử lại', 'error'); Sound.play('error'); return; }
+        await Storage.saveCreatedRoom(this.currentUser.uid, code, name);
+        this.currentRoom = (await Storage.getRoom(code)) || Storage.composeRoom(room, null); Sound.play('win'); this.showToast('Tạo phòng thành công! 🎉', 'success'); this.showDashboard();
     },
 
     // ==================== DASHBOARD ====================
@@ -914,7 +1081,18 @@ const App = {
         this._bankInfos = []; this._bankInfoListener = r.code;
         Storage.onBankInfoChange(r.code, infos => { this._bankInfos = infos; this.renderBankInfos(this.currentRoom); });
         this.refreshDashboard(r); this.showScreen('screen-host-dashboard');
-        this.dashboardListener = r.code; Storage.onRoomChange(r.code, d => { this.currentRoom = d; this.refreshDashboard(d); });
+        this.dashboardListener = r.code; Storage.onRoomChange(r.code, d => { this.currentRoom = d; this.refreshDashboard(d); this.tendRoom(d); });
+    },
+    // Việc nền của chủ phòng: bốc thêm giải khi sắp hết, và ghi nốt kết quả của người chơi bị rớt mạng giữa chừng
+    async tendRoom(r) {
+        if (!this.currentUser || r.ownerId !== this.currentUser.uid) return;
+        clearTimeout(this._tendTimer);
+        if (r.pending.length) this._tendTimer = setTimeout(async () => {
+            for (const p of r.pending) { try { await Storage.finishPlay(r.code, p.slot); } catch (e) { /* người chơi đã tự hoàn tất */ } }
+        }, 15000);
+        if (this._tending) return;
+        this._tending = true;
+        try { await Storage.ensureDeck(r.code); } finally { this._tending = false; }
     },
     refreshDashboard(r) {
         const pl = r.players || [], h = r.history || [];
@@ -936,7 +1114,7 @@ const App = {
         this._lastHistoryLen = h.length;
         // Check expiry
         if (this.isRoomExpired(r) && r.isOpen) {
-            r.isOpen = false; Storage.saveRoom(r.code, r);
+            r.isOpen = false; Storage.updateRoom(r.code, { isOpen: false });
             this.showToast('\u23f0 Phòng đã hết hạn và tự động khóa!');
         }
         document.getElementById('stat-players').textContent = pl.length;
@@ -944,7 +1122,7 @@ const App = {
         document.getElementById('stat-total').textContent = this.formatMoney(h.reduce((s, x) => s + (x.value > 0 ? x.value : 0), 0));
         const ptb = document.getElementById('players-tbody'), pe = document.getElementById('players-empty');
         if (!pl.length) { ptb.innerHTML = ''; pe.style.display = 'block'; }
-        else { pe.style.display = 'none'; ptb.innerHTML = pl.map((p, i) => { const tu = h.filter(x => x.playerName === p.name).length, tl = r.maxTurns - tu; return '<tr><td>' + (i + 1) + '</td><td>' + this.esc(p.name) + '</td><td>' + tl + '/' + r.maxTurns + '</td><td>' + (tl > 0 ? '<span class="badge badge-green">Chưa hết</span>' : '<span class="badge badge-red">Hết lượt</span>') + '</td></tr>'; }).join(''); }
+        else { pe.style.display = 'none'; ptb.innerHTML = pl.map((p, i) => { const ta = Storage.turnsAllowed(r, p), tl = Storage.turnsLeft(r, p); return '<tr><td>' + (i + 1) + '</td><td>' + this.esc(p.name) + '</td><td>' + tl + '/' + ta + '</td><td>' + (tl > 0 ? '<span class="badge badge-green">Chưa hết</span>' : '<span class="badge badge-red">Hết lượt</span>') + '</td></tr>'; }).join(''); }
         const htb = document.getElementById('history-tbody'), he = document.getElementById('history-empty');
         if (!h.length) { htb.innerHTML = ''; he.style.display = 'block'; }
         else {
@@ -984,8 +1162,8 @@ const App = {
         card.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
         btn.classList.add('active'); document.getElementById(tabId).classList.add('active'); Sound.play('click');
     },
-    async toggleRoom() { if (!this.currentRoom) return; this.currentRoom.isOpen = !this.currentRoom.isOpen; await Storage.saveRoom(this.currentRoom.code, this.currentRoom); this.showToast(this.currentRoom.isOpen ? 'Phòng đã mở' : 'Phòng đã khoá'); Sound.play('click'); },
-    async resetRoom() { if (!this.currentRoom || !confirm('Reset phòng?')) return; this.currentRoom.players = []; this.currentRoom.history = []; await Storage.saveRoom(this.currentRoom.code, this.currentRoom); this.showToast('Đã reset phòng'); Sound.play('click'); },
+    async toggleRoom() { if (!this.currentRoom) return; const isOpen = !this.currentRoom.isOpen; if (!await Storage.updateRoom(this.currentRoom.code, { isOpen })) { this.showToast('Không lưu được, vui lòng thử lại', 'error'); return; } this.currentRoom.isOpen = isOpen; this.updateRoomStatusUI(this.currentRoom); this.showToast(isOpen ? 'Phòng đã mở' : 'Phòng đã khoá'); Sound.play('click'); },
+    async resetRoom() { if (!this.currentRoom || !confirm('Reset phòng?')) return; const ok = await Storage.resetRoom(this.currentRoom.code); this.showToast(ok ? 'Đã reset phòng' : 'Không reset được, vui lòng thử lại', ok ? undefined : 'error'); Sound.play('click'); },
     async deleteRoom() { if (!this.currentRoom || !confirm('Xoá phòng vĩnh viễn?')) return; Storage.offRoomChange(this.currentRoom.code); this.dashboardListener = null; await Storage.deleteRoom(this.currentRoom.code); this.currentRoom = null; State.clear(); this.showScreen('screen-home'); this.showToast('Đã xoá phòng'); },
     copyRoomCode() { if (!this.currentRoom) return; navigator.clipboard.writeText(this.currentRoom.code).then(() => this.showToast('Đã sao chép: ' + this.currentRoom.code)).catch(() => this.showToast('Mã: ' + this.currentRoom.code)); Sound.play('click'); },
     getRoomURL() { const base = window.location.origin + window.location.pathname; return base + '?room=' + this.currentRoom.code; },
@@ -1009,10 +1187,10 @@ const App = {
         const h = r.history || [], ll = document.getElementById('leaderboard-list'), le = document.getElementById('leaderboard-empty');
         if (!h.length) { ll.innerHTML = ''; le.style.display = 'block'; return; }
         le.style.display = 'none';
-        const map = {}; h.forEach(x => { if (!map[x.playerName]) map[x.playerName] = { total: 0, count: 0 }; map[x.playerName].total += (x.value > 0 ? x.value : 0); map[x.playerName].count++; });
-        const sorted = Object.entries(map).sort((a, b) => b[1].total - a[1].total);
+        const map = {}; h.forEach(x => { const k = x.uid || x.playerName; if (!map[k]) map[k] = { name: x.playerName, total: 0, count: 0 }; map[k].total += (x.value > 0 ? x.value : 0); map[k].count++; });
+        const sorted = Object.values(map).sort((a, b) => b.total - a.total);
         const medals = ['\ud83e\udd47', '\ud83e\udd48', '\ud83e\udd49'];
-        ll.innerHTML = sorted.map(([name, d], i) => '<div class="leaderboard-item' + (i < 3 ? ' top-' + (i + 1) : '') + '"><span class="lb-rank">' + (medals[i] || (i + 1)) + '</span><span class="lb-name">' + this.esc(name) + '</span><span class="lb-value">' + this.formatMoney(d.total) + ' (' + d.count + ' lượt)</span></div>').join('');
+        ll.innerHTML = sorted.map((d, i) => '<div class="leaderboard-item' + (i < 3 ? ' top-' + (i + 1) : '') + '"><span class="lb-rank">' + (medals[i] || (i + 1)) + '</span><span class="lb-name">' + this.esc(d.name) + '</span><span class="lb-value">' + this.formatMoney(d.total) + ' (' + d.count + ' lượt)</span></div>').join('');
     },
     renderBankInfos(r) {
         const viewer = document.getElementById('bank-info-viewer');
@@ -1180,6 +1358,8 @@ const App = {
         document.querySelectorAll('#tab-settings .mode-card').forEach(c => c.classList.remove('selected'));
         const modeEl = document.getElementById('settings-mode-' + (r.mode || 'wheel'));
         if (modeEl) modeEl.classList.add('selected');
+        // Mốc để biết giải nào có người trúng trong lúc chủ phòng đang sửa
+        this._settingsBase = { prizes: r.prizes || [], removePrizeOnWin: !!r.removePrizeOnWin, slots: new Set((r.history || []).filter(h => h.slot !== undefined).map(h => h.slot)) };
         this.settingsPrizes = (r.prizes || []).map(p => ({ name: p.name, weight: p.weight, value: p.value || 0 }));
         this.renderPrizeList(this.settingsPrizes, 'settings-prize-list', 'settingsPrizes');
     },
@@ -1209,15 +1389,18 @@ const App = {
         // Determine selected mode
         const modeEl = document.querySelector('#tab-settings .mode-card.selected');
         const mode = modeEl && modeEl.id === 'settings-mode-envelope' ? 'envelope' : modeEl && modeEl.id === 'settings-mode-scratch' ? 'scratch' : 'wheel';
-        // Update room
-        this.currentRoom.name = name;
-        this.currentRoom.mode = mode;
-        this.currentRoom.prizes = prizes;
-        this.currentRoom.maxTurns = mt;
-        this.currentRoom.removePrizeOnWin = document.getElementById('settings-remove-prize').checked;
-        this.currentRoom.greeting = (document.getElementById('settings-greeting').value || '').trim();
-        this.currentRoom.timerHours = parseInt(document.getElementById('settings-timer').value) || 0;
-        await Storage.saveRoom(this.currentRoom.code, this.currentRoom);
+        const code = this.currentRoom.code, timerHours = parseInt(document.getElementById('settings-timer').value) || 0;
+        const fields = {
+            name, mode, maxTurns: mt, timerHours,
+            removePrizeOnWin: document.getElementById('settings-remove-prize').checked,
+            greeting: (document.getElementById('settings-greeting').value || '').trim(),
+            expiresAt: this.expiryOf(this.currentRoom.createdAt, timerHours)
+        };
+        const base = this._settingsBase || { prizes: [], removePrizeOnWin: null, slots: new Set() };
+        const key = list => JSON.stringify(list.map(p => [p.name, p.weight, p.value || 0]));
+        const samePrizes = key(prizes) === key(base.prizes) && fields.removePrizeOnWin === base.removePrizeOnWin;
+        const saved = samePrizes ? await Storage.updateRoom(code, fields) : await Storage.savePrizes(code, fields, prizes, base.slots);
+        if (!saved) { this.showToast('Không lưu được, vui lòng thử lại', 'error'); Sound.play('error'); return; }
         this._settingsDirty = false;
         document.getElementById('dashboard-room-name').textContent = name;
         this.showToast('Đã lưu thay đổi thành công! ✅');
@@ -1226,9 +1409,10 @@ const App = {
 
     // ==================== PLAYER ====================
     async joinRoom() {
-        const name = document.getElementById('player-name').value.trim();
+        let name = document.getElementById('player-name').value.trim().slice(0, 20);
         const code = document.getElementById('player-room-code').value.replace(/\D/g, '').trim();
         if (!name) { this.showToast('Vui lòng nhập tên', 'error'); Sound.play('error'); return; }
+        if (!this.currentUser) { this.showToast('Vui lòng đăng nhập hoặc chọn Chơi ẩn danh để chơi', 'error'); Sound.play('error'); return; }
         if (!code || code.length !== 6) { this.showToast('Mã phòng phải có 6 số', 'error'); Sound.play('error'); return; }
         const btn = document.getElementById('btn-join-room');
         if (btn) { btn.disabled = true; btn.textContent = '⏳ Đang tìm...'; }
@@ -1238,18 +1422,18 @@ const App = {
             if (!r) { this.showToast('Không tìm thấy phòng! Kiểm tra lại mã', 'error'); Sound.play('error'); return; }
             if (!r.isOpen) { this.showToast('Phòng đã khoá', 'error'); Sound.play('error'); return; }
             if (this.isRoomExpired(r)) { this.showToast('Phòng đã hết hạn!', 'error'); Sound.play('error'); return; }
-            const alreadyIn = r.players.find(p => p.name === name);
-            if (!alreadyIn) {
-                r.players.push({ name, joinedAt: new Date().toISOString(), uid: this.currentUser ? this.currentUser.uid : null });
-                const saved = await Storage.saveRoom(code, r);
-                if (!saved) {
-                    this.showToast('Lỗi quyền truy cập. Vui lòng đăng nhập để chơi', 'error');
-                    Sound.play('error');
-                    return;
-                }
+            // Lượt chơi gắn với tài khoản, không gắn với tên: đổi tên không có thêm lượt
+            const uid = this.currentUser.uid, me = r.players.find(p => p.uid === uid);
+            if (me && me.name !== name) { name = me.name; this.showToast('Bạn đã tham gia phòng này với tên ' + name); }
+            if (!me && r.players.some(p => p.name.toLowerCase() === name.toLowerCase())) { this.showToast('Tên này đã có người dùng trong phòng, hãy chọn tên khác', 'error'); Sound.play('error'); return; }
+            if (!r.joinedUids.has(uid) && !(await Storage.addPlayer(code, uid, name))) {
+                this.showToast('Không vào được phòng, vui lòng thử lại', 'error'); Sound.play('error'); return;
             }
-            const tu = r.history.filter(h => h.playerName === name).length;
-            if (tu >= r.maxTurns) { this.showToast('Bạn đã hết lượt!', 'error'); Sound.play('error'); return; }
+            r.joinedUids.add(uid); if (!me) r.players.push({ uid, name });
+            if (Storage.turnsLeft(r, { uid, name }) <= 0) {
+                const last = Storage.playsOf(r, { uid, name }).pop();
+                this.showToast('Bạn đã hết lượt!' + (last ? ' Kết quả gần nhất: ' + last.prizeName : ''), 'error'); Sound.play('error'); return;
+            }
             this.currentRoom = r; this.currentPlayer = name;
             localStorage.setItem('lixi-last-name', name);
             if (this.currentUser && !this.currentUser.isAnonymous) {
@@ -1264,25 +1448,41 @@ const App = {
     },
 
     // ==================== GAMES ====================
+    me() { return { uid: this.currentUser ? this.currentUser.uid : null, name: this.currentPlayer }; },
+    // Dùng một lượt và lưu kết quả trước khi chạy hiệu ứng. Trả về null (kèm thông báo) nếu không chơi được.
+    async claimPrize() {
+        if (this._claiming || !this.currentRoom || !this.currentUser) return null;
+        this._claiming = true;
+        try {
+            const me = this.me(), res = await Storage.playTurn(this.currentRoom.code, me);
+            if (res.error) { this.showToast(res.error, 'error'); Sound.play('error'); return null; }
+            Storage.saveWin(me.uid, res.room.code, res.room.name, me.name, res.prize.name, Math.max(0, res.prize.value));
+            if (!this.currentRoom || this.currentRoom.code !== res.room.code) return null; // đã rời phòng, kết quả vẫn được lưu
+            this.currentRoom = res.room;
+            return res;
+        } catch (e) {
+            console.error('claimPrize error:', e);
+            this.showToast('Lỗi kết nối, vui lòng thử lại. Lượt của bạn không bị mất', 'error'); Sound.play('error');
+            return null;
+        } finally { this._claiming = false; }
+    },
     startWheelGame() {
         document.getElementById('wheel-player-name').textContent = this.currentPlayer;
-        const tu = (this.currentRoom.history || []).filter(h => h.playerName === this.currentPlayer).length;
-        document.getElementById('wheel-turns-left').innerHTML = 'Bạn còn <strong>' + (this.currentRoom.maxTurns - tu) + '</strong> lượt';
+        document.getElementById('wheel-turns-left').innerHTML = 'Bạn còn <strong>' + Storage.turnsLeft(this.currentRoom, this.me()) + '</strong> lượt';
         document.getElementById('spinBtn').disabled = false; document.getElementById('wheelCenterBtn').style.pointerEvents = 'auto';
         Wheel.init(this.currentRoom.prizes); this.showScreen('screen-game-wheel');
     },
     async spinWheel() {
-        if (Wheel.spinning) return; const r = await Storage.getRoom(this.currentRoom.code); if (!r) { this.showToast('Phòng không tồn tại'); return; }
-        this.currentRoom = r;
-        if (!r.prizes || r.prizes.length === 0) { this.showToast('Đã hết giải thưởng!', 'error'); Sound.play('error'); return; }
-        const tu = r.history.filter(h => h.playerName === this.currentPlayer).length; if (tu >= r.maxTurns) { this.showToast('Hết lượt!', 'error'); Sound.play('error'); return; }
-        document.getElementById('spinBtn').disabled = true; document.getElementById('wheelCenterBtn').style.pointerEvents = 'none';
-        Wheel.spin(p => this.handlePrizeWon(p, r));
+        if (Wheel.spinning || this._claiming) return;
+        const setBusy = busy => { document.getElementById('spinBtn').disabled = busy; document.getElementById('wheelCenterBtn').style.pointerEvents = busy ? 'none' : 'auto'; };
+        setBusy(true);
+        const won = await this.claimPrize();
+        if (!won) { setBusy(false); return; }
+        Wheel.spin(won.prize, () => this.handlePrizeWon(won.prize, won.room));
     },
     startEnvelopeGame() {
         document.getElementById('envelope-player-name').textContent = this.currentPlayer;
-        const tu = (this.currentRoom.history || []).filter(h => h.playerName === this.currentPlayer).length;
-        document.getElementById('envelope-turns-left').innerHTML = 'Bạn còn <strong>' + (this.currentRoom.maxTurns - tu) + '</strong> lượt';
+        document.getElementById('envelope-turns-left').innerHTML = 'Bạn còn <strong>' + Storage.turnsLeft(this.currentRoom, this.me()) + '</strong> lượt';
         this.renderEnvelopes(); this.showScreen('screen-game-envelope');
     },
     renderEnvelopes() {
@@ -1295,53 +1495,29 @@ const App = {
     },
     async openEnvelope(idx) {
         const env = document.getElementById('envelope-' + idx); if (env.classList.contains('flipped') || env.classList.contains('disabled')) return;
-        const r = await Storage.getRoom(this.currentRoom.code); if (!r) { this.showToast('Phòng không tồn tại', 'error'); return; }
-        this.currentRoom = r;
-        if (!r.prizes || r.prizes.length === 0) { this.showToast('Đã hết giải thưởng!', 'error'); Sound.play('error'); return; }
-        const tu = r.history.filter(h => h.playerName === this.currentPlayer).length; if (tu >= r.maxTurns) { this.showToast('Hết lượt!', 'error'); Sound.play('error'); return; }
-        const prize = r.prizes[this.getWeightedRandom(r.prizes)]; document.getElementById('env-prize-' + idx).textContent = prize.name;
+        const won = await this.claimPrize(); if (!won) return;
+        const { prize, room: r } = won; document.getElementById('env-prize-' + idx).textContent = prize.name;
         document.querySelectorAll('.envelope').forEach(e => { if (e.id !== 'envelope-' + idx) e.classList.add('disabled'); });
         Sound.play('flip'); env.classList.add('flipped'); setTimeout(() => this.handlePrizeWon(prize, r), 1200);
     },
     startScratchGame() {
         ScratchCard.reset();
         document.getElementById('scratch-player-name').textContent = this.currentPlayer;
-        const tu = (this.currentRoom.history || []).filter(h => h.playerName === this.currentPlayer).length;
-        document.getElementById('scratch-turns-left').innerHTML = 'Bạn còn <strong>' + (this.currentRoom.maxTurns - tu) + '</strong> lượt';
+        document.getElementById('scratch-turns-left').innerHTML = 'Bạn còn <strong>' + Storage.turnsLeft(this.currentRoom, this.me()) + '</strong> lượt';
         this.showScreen('screen-game-scratch');
-        this.playScratch();
+        ScratchCard.init();
     },
-    async playScratch() {
-        const r = await Storage.getRoom(this.currentRoom.code); if (!r) { this.showToast('Phòng không tồn tại', 'error'); return; }
-        this.currentRoom = r;
-        if (!r.prizes || r.prizes.length === 0) { this.showToast('Đã hết giải thưởng!', 'error'); Sound.play('error'); return; }
-        const tu = r.history.filter(h => h.playerName === this.currentPlayer).length; if (tu >= r.maxTurns) { this.showToast('Hết lượt!', 'error'); Sound.play('error'); return; }
-        const prize = r.prizes[this.getWeightedRandom(r.prizes)];
-        ScratchCard.init(prize, r);
-    },
-
-    async handlePrizeWon(prize, cachedRoom) {
-        const r = cachedRoom || await Storage.getRoom(this.currentRoom.code); if (!r) return; r.history = r.history || [];
-        r.history.push({ playerName: this.currentPlayer, prizeName: prize.name, value: prize.value === -1 ? 0 : (prize.value || 0), time: new Date().toISOString(), uid: this.currentUser ? this.currentUser.uid : null });
-        // Extra turn prize: increment maxTurns so the player can actually play again
-        if (prize.value === -1) r.maxTurns = (r.maxTurns || 1) + 1;
-        // Remove prize from pool if enabled
-        if (r.removePrizeOnWin) {
-            const pi = r.prizes.findIndex(p => p.name === prize.name);
-            if (pi !== -1) r.prizes.splice(pi, 1);
-        }
-        const saved = await Storage.saveRoom(r.code, r);
-        if (!saved) { this.showToast('Lỗi lưu kết quả. Kết quả không được ghi lại!', 'error'); return; }
-        this.currentRoom = r;
-        if (this.currentUser) await Storage.saveWin(this.currentUser.uid, r.code, r.name, this.currentPlayer, prize.name, prize.value === -1 ? 0 : (prize.value || 0));
+    // Chỉ hiển thị: kết quả đã được lưu trong claimPrize
+    handlePrizeWon(prize, r) {
+        if (!this.currentRoom || !this.currentPlayer) return; // đã rời phòng trong lúc chạy hiệu ứng
         const $ = id => document.getElementById(id), big = (prize.value || 0) >= 100000, luck = prize.value === 0 && prize.name.toLowerCase().includes('may man'), extra = prize.value === -1;
         if (luck) { $('result-emoji').textContent = '🍀'; $('result-title').textContent = 'Chúc may mắn!'; $('result-prize').textContent = prize.name; $('result-message').textContent = 'Lần sau sẽ may mắn hơn!'; }
         else if (extra) { $('result-emoji').textContent = '🎁'; $('result-title').textContent = 'Tuyệt vời!'; $('result-prize').textContent = 'Thêm 1 lượt!'; $('result-message').textContent = 'Bạn được thưởng thêm 1 lượt chơi'; }
         else if (big) { $('result-emoji').textContent = '🎆'; $('result-title').textContent = 'JACKPOT!'; $('result-prize').textContent = prize.name; $('result-message').textContent = 'Chúc mừng ' + this.currentPlayer + '! Trúng giải lớn!'; }
         else { $('result-emoji').textContent = '🎉'; $('result-title').textContent = 'Chúc mừng!'; $('result-prize').textContent = prize.name; $('result-message').textContent = this.currentPlayer + ' đã nhận được lì xì!'; }
-        const tl = r.maxTurns - r.history.filter(h => h.playerName === this.currentPlayer).length, btn = $('btn-play-again');
+        const tl = Storage.turnsLeft(r, this.me()), btn = $('btn-play-again');
         const noPrizes = r.removePrizeOnWin && (!r.prizes || r.prizes.length === 0);
-        if ((tl > 0 || extra) && !noPrizes) { btn.style.display = 'inline-flex'; btn.textContent = '🔄 Chơi tiếp (còn ' + tl + ' lượt)'; } else btn.style.display = 'none';
+        if (tl > 0 && !noPrizes) { btn.style.display = 'inline-flex'; btn.textContent = '🔄 Chơi tiếp (còn ' + tl + ' lượt)'; } else btn.style.display = 'none';
         if (noPrizes) { this.showToast('🎯 Phòng đã hết giải thưởng!'); }
         const greetEl = $('result-greeting');
         if (r.greeting) { greetEl.textContent = r.greeting; greetEl.style.display = 'block'; } else { greetEl.style.display = 'none'; }
@@ -1493,7 +1669,6 @@ const App = {
     },
 
     // ==================== UTILS ====================
-    getWeightedRandom(p) { const t = p.reduce((s, x) => s + (x.weight || 1), 0); let r = Math.random() * t; for (let i = 0; i < p.length; i++) { r -= (p[i].weight || 1); if (r <= 0) return i; } return p.length - 1; },
     formatMoney(a) { if (a >= 1000000) return (a / 1000000).toFixed(1) + 'tr'; if (a >= 1000) return Math.floor(a / 1000) + 'k'; return a + 'd'; },
     esc(t) { const d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
 };
