@@ -36,12 +36,13 @@ const Photo = (() => {
         const dark = theme === 'peach';
         c.textAlign = 'center';
         c.textBaseline = 'middle';
-        c.fillStyle = dark ? '#821933' : '#fff1b5';
-        c.font = '700 31px "Be Vietnam Pro",sans-serif';
-        c.fillText('✦   TẾT ĐINH MÙI   ·   2027   ✦',540,89,625);
-        c.font = '700 80px Lora,Georgia,serif';
-        c.fillStyle = dark ? '#831c39' : '#fff9dd';
-        c.fillText('Xuân đoàn viên',540,172,683);
+        const title = (text, y, size, max) => {
+            c.font = '400 ' + size + 'px "Dela Gothic One",sans-serif';
+            c.lineWidth = size * .24; c.lineJoin = 'round'; c.strokeStyle = '#2a1410'; c.strokeText(text, 540, y, max);
+            c.fillStyle = '#fffaf0'; c.fillText(text, 540, y, max);
+        };
+        title('Xuân đoàn viên',178,88,860);
+        c.fillStyle = dark ? '#2a1410' : '#fffaf0';
         const note = $('note').value.trim() || 'Tết bình an, nhà đầy ắp tiếng cười!';
         const signature = $('signature').value.trim();
         const lines = [];
@@ -61,8 +62,8 @@ const Photo = (() => {
         c.font = '600 ' + Math.floor(step*.79) + 'px "Be Vietnam Pro",sans-serif';
         lines.forEach((line,i) => c.fillText(line,540,(signature ? 1181 : 1212) + (i - (lines.length-1)/2)*step,802));
         if (signature) {
-            c.fillStyle = dark ? '#a12d41' : '#ffe897';
-            c.font = '700 35px Lora,Georgia,serif';
+            c.fillStyle = dark ? '#9c1016' : '#ffc629';
+            c.font = '400 35px "Dela Gothic One",sans-serif';
             c.fillText(signature,540,1277,792);
         }
     }

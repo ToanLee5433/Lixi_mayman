@@ -19,9 +19,9 @@ if (modelHash !==
 const assets = [
     ...visionFiles.map(file => visionPrefix + file),
     'photo.js', 'photo.css', 'art/tet-collection.js', 'art/portrait.js', 'cutout.worker.js', 'art/models/selfie_segmenter.tflite',
-    'index.html', 'theme.css', 'style.css', 'tet.css', 'app.js', 'tet.js', 'fair.js', 'ai.js', 'studio.js', 'studio.css', 'budget.js', 'budget.css', 'play.css', 'reveal.js', 'reveal.css', 'payout.js', 'payout.css', 'firebase-client.js',
+    'index.html', 'theme.css', 'style.css', 'cho.js', 'app.js', 'tet.js', 'fair.js', 'ai.js', 'studio.js', 'studio.css', 'budget.js', 'budget.css', 'reveal.js', 'reveal.css', 'payout.js', 'payout.css', 'firebase-client.js',
     'music1.mp3', 'music2.mp3', 'music3.mp3',
-    ...['mark', 'spring', 'photo', 'ink', 'packet', 'fortune', 'card', 'challenge', 'de', 'de-dau', 'vong', 'cao', 'boc', 'dao', 'banh', 'phao'].map(name => 'art/' + name + '.svg'),
+    ...['mark', 'photo', 'ink', 'packet', 'fortune', 'card', 'challenge', 'de', 'de-dau', 'vong', 'cao', 'boc', 'dao', 'banh', 'phao', 'canh', 'hohang', 'chiso', 've'].map(name => 'art/' + name + '.svg'),
     ...fs.readdirSync(path.join(root, 'art', 'fonts'))
         .filter(name => /^(?:be-vietnam-pro|lora|dela-gothic-one)-[a-z0-9-]+\.woff2$|^LICENSE-(?:be-vietnam-pro|lora|dela-gothic-one)\.txt$/.test(name))
         .map(name => 'art/fonts/' + name)

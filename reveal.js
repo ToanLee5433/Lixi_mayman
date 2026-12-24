@@ -60,7 +60,7 @@ const Petals = {
         const flower = (petal, heart) => (x, r) => {
             for (let i = 0; i < 5; i++) {
                 x.save(); x.rotate(i * Math.PI * 2 / 5);
-                x.fillStyle = petal; x.beginPath(); x.ellipse(0, -r * 0.52, r * 0.36, r * 0.44, 0, 0, 7); x.fill();
+                x.fillStyle = petal; x.strokeStyle = '#2a1410'; x.lineWidth = 2.5; x.beginPath(); x.ellipse(0, -r * 0.5, r * 0.34, r * 0.42, 0, 0, 7); x.fill(); x.stroke();
                 x.restore();
             }
             x.fillStyle = heart; x.beginPath(); x.arc(0, 0, r * 0.2, 0, 7); x.fill();
@@ -71,14 +71,14 @@ const Petals = {
             x.bezierCurveTo(-r * 0.7, -r * 0.9, -r, r * 0.2, 0, r * 0.9); x.fill();
         };
         this.sprites = {
-            mai: make(56, flower('#ffcf33', '#c2410c')),
-            dao: make(56, flower('#ff9db5', '#b91c4b')),
-            canhMai: make(36, petal('#ffd84d')),
-            canhDao: make(36, petal('#ffb3c6')),
+            mai: make(56, flower('#fffaf0', '#d4201c')),
+            dao: make(56, flower('#ff86a8', '#ffc629')),
+            canhMai: make(36, petal('#d4201c')),
+            canhDao: make(36, petal('#ff86a8')),
             xu: make(44, (x, r) => {
-                x.fillStyle = '#b45309'; x.beginPath(); x.arc(0, 0, r * 0.95, 0, 7); x.fill();
-                x.fillStyle = '#fbbf24'; x.beginPath(); x.arc(0, 0, r * 0.82, 0, 7); x.fill();
-                x.strokeStyle = '#b45309'; x.lineWidth = 2; x.strokeRect(-r * 0.26, -r * 0.26, r * 0.52, r * 0.52);
+                x.fillStyle = '#2a1410'; x.beginPath(); x.arc(0, 0, r * 0.95, 0, 7); x.fill();
+                x.fillStyle = '#ffc629'; x.beginPath(); x.arc(0, 0, r * 0.82, 0, 7); x.fill();
+                x.strokeStyle = '#2a1410'; x.lineWidth = 3; x.strokeRect(-r * 0.26, -r * 0.26, r * 0.52, r * 0.52);
             }),
             nhu: make(10, (x, r) => { x.fillStyle = '#f7c948'; x.fillRect(-r * 0.8, -r * 0.5, r * 1.6, r); })
         };
@@ -188,7 +188,7 @@ const Reveal = {
         this.s = { flap: 0, rise: 0, settle: 0, enter: 0 };
         this.measure(opts.from);
         this.fitAmount();
-        if (document.fonts) document.fonts.load('700 40px Lora', PrizeLook.label(prize)).then(() => { if (run === this.run) this.fitAmount(); }, () => { });
+        if (document.fonts) document.fonts.load('400 40px "Dela Gothic One"', PrizeLook.label(prize)).then(() => { if (run === this.run) this.fitAmount(); }, () => { });
         if (opts.still) { this.finish(true); return; }
         this.render();
         const alive = fn => v => { if (run === this.run) fn(v); };
@@ -208,7 +208,7 @@ const Reveal = {
     cardHTML(prize, player) {
         const esc = t => { const d = document.createElement('div'); d.textContent = t; return d.innerHTML; };
         return '<svg class="thiep-hoa" viewBox="0 0 200 200" aria-hidden="true">' + this.guilloche() + '</svg>' +
-            '<svg class="thiep-de" viewBox="0 0 100 100" aria-hidden="true"><use href="#dau-de"></use></svg>' +
+            '<svg class="thiep-de" viewBox="0 0 100 100" aria-hidden="true"><image href="art/de-dau.svg" width="100" height="95"></image></svg>' +
             '<div class="thiep-chu"><p class="thiep-gui">Gửi ' + esc(player || 'bạn') + '</p>' +
             '<p class="thiep-so" id="result-prize"><span>' + esc(PrizeLook.label(prize)) + '</span></p>' +
             '<p class="thiep-xuan">Xuân ' + this.lunarYear(new Date()) + '</p></div>' +
@@ -239,7 +239,7 @@ const Reveal = {
     },
     fitAmount() {
         const box = this.el.card.querySelector('.thiep-so'), text = box.firstElementChild;
-        let size = this.w * 0.2;
+        let size = this.w * 0.175;
         box.style.fontSize = size + 'px';
         box.style.whiteSpace = /\s/.test(text.textContent) ? '' : 'nowrap';
         const min = this.w * 0.085, limit = this.w * 0.36;

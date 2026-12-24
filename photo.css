@@ -83,3 +83,12 @@
     #photo-add {padding-inline:6px}
     .photo-themes i {width:10px;height:10px}
 }
+
+/* --- Cùng nét mực với cả khu chợ --- */
+.photo-stage {border:var(--vien);border-radius:14px;box-shadow:none}
+#photo-pick {border:2.5px dashed var(--ink);background:var(--surface);color:var(--ink)}
+#photo-pick span {color:var(--text-muted)}
+.photo-themes button,#photo-layers button {border:var(--vien);font-weight:700}
+.photo-themes button[aria-pressed=true],#photo-layers button[aria-pressed=true] {background:var(--mai);color:var(--ink);border-color:var(--ink)}
+.photo-themes i {border:2px solid var(--ink);background:#e8331f} .photo-themes [data-frame=jade] i {background:#ffc629} .photo-themes [data-frame=peach] i {background:#ff86a8}
+#photo-dialog .photo-private {font-size:.84rem}

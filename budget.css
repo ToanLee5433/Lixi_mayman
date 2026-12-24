@@ -78,3 +78,7 @@
     .budget-fields {grid-template-columns: minmax(0,1fr) 63px}
     #budget-planner .budget-modes label {font-size: .75rem}
 }
+
+#budget-planner,#budget-planner summary {color:var(--ink)}
+#budget-planner {border:var(--vien);background:var(--soft)}
+#budget-planner summary {font-weight:700;font-size:.96rem}

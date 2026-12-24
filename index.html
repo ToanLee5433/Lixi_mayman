@@ -5,25 +5,25 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="Lì Xì May Mắn - Trò chơi bốc thăm và vòng quay may mắn dịp Tết Nguyên Đán">
-    <meta name="theme-color" content="#fff9ee">
+    <meta name="theme-color" content="#ffc629">
     <meta name="recaptcha-site-key" content="6LdC90suAAAAAIUzgMLsVHzhTG4tclIe6L_pKHRh">
     <title>Lì Xì May Mắn · Tết Đinh Mùi 2027</title>
     <link rel="icon" href="art/mark.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="style.css?v=tet27.5">
-    <link rel="stylesheet" href="tet.css?v=tet27.5">
-    <link rel="stylesheet" href="play.css?v=tet27.7">
-    <link rel="stylesheet" href="reveal.css?v=tet27.7">
-    <link rel="stylesheet" href="payout.css?v=tet27.9">
-    <link rel="stylesheet" href="budget.css?v=tet27.5">
-    <link rel="stylesheet" href="studio.css?v=tet27.5">
-    <link rel="stylesheet" href="photo.css?v=tet27.5">
+    <link rel="preload" href="art/fonts/dela-gothic-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="theme.css?v=cho1">
+    <link rel="stylesheet" href="style.css?v=cho1">
+    <link rel="stylesheet" href="reveal.css?v=cho1">
+    <link rel="stylesheet" href="payout.css?v=cho1">
+    <link rel="stylesheet" href="budget.css?v=cho1">
+    <link rel="stylesheet" href="studio.css?v=cho1">
+    <link rel="stylesheet" href="photo.css?v=cho1">
 </head>
 
 <body>
 
     <header class="site-header">
         <div class="site-inner">
-            <button class="wordmark" data-go="home" aria-label="Lì Xì May Mắn, về trang chủ"><img src="art/mark.svg" width="42" height="42" alt="">Lì Xì May Mắn</button>
+            <button class="wordmark" data-go="home" aria-label="Lì Xì May Mắn, về trang chủ"><img src="art/mark.svg" width="46" height="46" alt=""><span>Lì Xì May Mắn</span></button>
             <nav aria-label="Điều hướng chính">
                 <button data-go="home" aria-current="page"><svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="m3 10 9-7 9 7v10H14v-6h-4v6H3z"/></svg>Trang chủ</button>
                 <button id="btn-history"><svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6M12 7v5l4 2"/></svg>Lịch sử</button>
@@ -40,43 +40,31 @@
     <!-- Hình vẽ dùng chung cho bao lì xì -->
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
         <symbol id="hoa-mai" viewBox="-50 -50 100 100">
-            <g>
-                <ellipse cy="-25" rx="17" ry="21" /><ellipse cy="-25" rx="17" ry="21" transform="rotate(72)" />
-                <ellipse cy="-25" rx="17" ry="21" transform="rotate(144)" /><ellipse cy="-25" rx="17" ry="21" transform="rotate(216)" />
-                <ellipse cy="-25" rx="17" ry="21" transform="rotate(288)" />
+            <g stroke="var(--ink)" stroke-width="5">
+                <ellipse cy="-24" rx="18" ry="21" /><ellipse cy="-24" rx="18" ry="21" transform="rotate(72)" />
+                <ellipse cy="-24" rx="18" ry="21" transform="rotate(144)" /><ellipse cy="-24" rx="18" ry="21" transform="rotate(216)" />
+                <ellipse cy="-24" rx="18" ry="21" transform="rotate(288)" /><circle r="10" fill="var(--nhuy)" />
             </g>
-            <circle r="8" fill="var(--nhuy)" />
         </symbol>
         <symbol id="canh-mai" viewBox="0 0 120 120">
-            <path d="M118 112C92 104 78 88 66 66S40 34 14 26M66 66C70 48 82 38 100 34M44 41C40 26 44 16 54 8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" />
-            <use href="#hoa-mai" x="50" y="50" width="34" height="34" /><use href="#hoa-mai" x="84" y="18" width="30" height="30" />
-            <use href="#hoa-mai" x="4" y="12" width="26" height="26" /><use href="#hoa-mai" x="42" y="0" width="22" height="22" />
-            <circle cx="92" cy="99" r="5" /><circle cx="30" cy="42" r="4" />
-        </symbol>
-        <symbol id="dau-de" viewBox="0 0 100 100">
-            <g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round">
-                <path d="M43 34C38 16 20 12 12 25S14 50 25 46 29 31 22 33" /><path d="M57 34C62 16 80 12 88 25S86 50 75 46 71 31 78 33" />
-            </g>
-            <path d="M37 40C28 42 20 50 17 59 27 61 34 57 38 51ZM63 40C72 42 80 50 83 59 73 61 66 57 62 51Z" />
-            <path fill-rule="evenodd" d="M50 31C40 31 35 39 37 50L42 70C44 77 56 77 58 70L63 50C65 39 60 31 50 31ZM43.500 47a2.800 3.600 0 1 0 .01 0ZM56.500 47a2.800 3.600 0 1 0 .01 0ZM46 66 50 70 54 66 50 68Z" />
-            <path d="M44 78C46 81 54 81 56 78L50 95Z" />
+            <path d="M118 112C92 104 78 88 66 66S40 34 14 26M66 66C70 48 82 38 100 34M44 41C40 26 44 16 54 8" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linecap="round" />
+            <use href="#hoa-mai" x="50" y="50" width="36" height="36" /><use href="#hoa-mai" x="84" y="18" width="32" height="32" />
+            <use href="#hoa-mai" x="0" y="10" width="30" height="30" /><use href="#hoa-mai" x="42" y="-4" width="26" height="26" />
         </symbol>
         <symbol id="an-de" viewBox="0 0 100 100">
-            <path d="M50 2 60 8 72 6 77 17 89 21 89 33 98 42 93 53 97 64 87 71 84 83 72 84 63 93 51 89 39 95 30 86 18 85 15 73 4 66 8 54 2 43 11 34 11 22 23 17 28 6 40 8Z" fill="var(--gold-500)" />
-            <circle cx="50" cy="50" r="37" fill="var(--gold-300)" /><circle cx="50" cy="50" r="33" fill="none" stroke="var(--red-800)" stroke-width="1.500" />
-            <use href="#dau-de" x="22" y="21" width="56" height="56" fill="var(--red-800)" color="var(--red-800)" />
+            <circle cx="50" cy="50" r="47" fill="var(--mai)" stroke="var(--ink)" stroke-width="4" />
+            <image href="art/de-dau.svg" x="15" y="17" width="70" height="66" />
         </symbol>
-        <symbol id="bao-lung" viewBox="0 0 300 400"><path d="M0 6Q0 0 6 0H294Q300 0 300 6V384Q300 400 284 400H16Q0 400 0 384Z" fill="var(--red-900)" /></symbol>
+        <symbol id="bao-lung" viewBox="0 0 300 400"><path d="M2 8Q2 2 8 2H292Q298 2 298 8V384Q298 398 284 398H16Q2 398 2 384Z" fill="var(--son-toi)" stroke="var(--ink)" stroke-width="5" /></symbol>
         <symbol id="bao-nap" viewBox="0 0 300 400">
-            <path d="M0 6Q0 0 6 0H294Q300 0 300 6V52C262 122 204 184 168 209Q150 221 132 209C96 184 38 122 0 52Z" fill="var(--nap)" />
-            <path d="M8 50C46 118 101 175 136 200Q150 209 164 200C199 175 254 118 292 50" fill="none" stroke="var(--gold-400)" stroke-width="3" />
+            <path d="M3 8Q3 3 8 3H292Q297 3 297 8V52C260 122 204 184 168 209Q150 221 132 209C96 184 40 122 3 52Z" fill="var(--nap)" stroke="var(--ink)" stroke-width="5" />
+            <path d="M18 50C54 114 106 168 138 191Q150 199 162 191C194 168 246 114 282 50" fill="none" stroke="var(--mai)" stroke-width="5" stroke-dasharray="1 13" stroke-linecap="round" />
         </symbol>
         <symbol id="bao-tui" viewBox="0 0 300 400">
-            <path d="M0 48C60 92 105 112 150 112S240 92 300 48V384Q300 400 284 400H16Q0 400 0 384Z" fill="var(--red-600)" />
-            <path d="M0 48C60 92 105 112 150 112S240 92 300 48" fill="none" stroke="var(--gold-400)" stroke-width="3" />
-            <g fill="var(--gold-400)" color="var(--gold-400)">
-                <use href="#canh-mai" x="176" y="262" width="122" height="122" />
-                <g transform="translate(124 262) scale(-1 1)"><use href="#canh-mai" width="122" height="122" /></g>
+            <path d="M3 48C60 92 105 112 150 112S240 92 297 48V384Q297 397 284 397H16Q3 397 3 384Z" fill="var(--son-tuoi)" stroke="var(--ink)" stroke-width="5" />
+            <g fill="var(--mai)">
+                <use href="#canh-mai" x="172" y="264" width="118" height="118" />
+                <g transform="translate(128 264) scale(-1 1)"><use href="#canh-mai" width="118" height="118" /></g>
             </g>
         </symbol>
     </svg>
@@ -130,12 +118,6 @@
     </dialog>
     <dialog class="festival-dialog" id="festival-dialog" aria-labelledby="dialog-title">
         <div class="dialog-heading"><h2 id="dialog-title"></h2><button class="round-tool" id="close-dialog" aria-label="Đóng"><svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
-        <section id="panel-preview" data-heading="Chơi thử ngày Tết" hidden>
-            <p>Không cần tài khoản. Kết quả chơi thử không phát thưởng và không lưu vào lịch sử.</p>
-            <button class="btn btn-gold btn-block" data-demo="wheel">Vòng quay may mắn</button>
-            <button class="btn btn-outline btn-block" data-demo="envelope">Mở bao lì xì</button>
-            <button class="btn btn-outline btn-block" data-demo="scratch">Cào thẻ đầu năm</button>
-        </section>
         <section id="panel-guide" data-heading="Cách chơi lì xì" hidden>
             <ol class="guide-steps">
                 <li><strong>Chọn trò chơi</strong>Đăng nhập để tạo phòng rồi chọn vòng quay, bốc bao lì xì hoặc cào thẻ. Chọn mẫu giải và số lượt mỗi người.</li>
@@ -156,8 +138,8 @@
             <label class="preference-row">Âm thanh trò chơi <input type="checkbox" id="game-sound" checked></label>
             <label class="preference-row">Giao diện
                 <select id="theme-selector" class="input-field">
-                    <option value="classic">Đỏ son</option><option value="jade">Ngọc bích</option><option value="sakura">Hoa đào</option>
-                    <option value="royal">Tím hoàng gia</option><option value="midnight">Đêm trăng</option>
+                    <option value="classic">Vàng mai</option><option value="jade">Lá dong</option><option value="sakura">Hoa đào</option>
+                    <option value="royal">Tím mận</option><option value="midnight">Xanh lam</option>
                 </select>
             </label>
             <label for="music-picker">Nhạc nền</label>
@@ -194,7 +176,7 @@
             <label>Lời chúc<textarea class="input-field" rows="3" id="card-message" maxlength="136">Năm mới vạn sự như ý, sức khoẻ dồi dào, cả nhà mình luôn đầy ắp tiếng cười!</textarea></label>
             <button class="text-button" data-studio="wish">✦ Gợi ý lời chúc bằng AI</button>
             <div class="card-fields"><button id="another-wish" class="btn btn-outline">Đổi lời chúc</button>
-                <select id="card-theme" class="input-field" aria-label="Màu thiệp"><option value="ruby">Đỏ son</option><option value="teal">Ngọc bích</option><option value="plum">Tím mận</option></select>
+                <select id="card-theme" class="input-field" aria-label="Màu thiệp"><option value="ruby">Đỏ son</option><option value="teal">Lá dong</option><option value="plum">Vàng mai</option></select>
             </div>
             <div class="card-fields card-export"><button class="btn btn-gold" id="save-card">Tải ảnh PNG</button><button class="btn btn-outline" id="share-card">Chia sẻ</button></div>
         </section>
@@ -203,7 +185,7 @@
     <!-- QR View Modal -->
     <div class="modal" id="qr-view-modal" role="dialog" aria-label="Thông tin nhận thưởng" aria-modal="true">
         <div class="modal-content glass-card" style="max-width:400px;text-align:center">
-            <h3 class="section-title">Ảnh QR Ngân Hàng</h3>
+            <h3 class="section-title">Ảnh QR ngân hàng</h3>
             <div class="qr-view-container"></div>
             <button class="btn btn-outline btn-block" id="btn-qr-view-close" style="margin-top:12px">Đóng</button>
         </div>
@@ -212,7 +194,7 @@
     <!-- QR Code Modal -->
     <div class="modal-overlay" id="qr-modal" role="dialog" aria-label="Chia sẻ phòng" aria-modal="true">
         <div class="modal-content glass-card qr-modal-box">
-            <h3 class="section-title" style="justify-content:center;margin-bottom:4px">Chia Sẻ Phòng</h3>
+            <h3 class="section-title" style="justify-content:center;margin-bottom:4px">Chia sẻ phòng</h3>
             <p class="text-muted text-center" style="font-size:0.82rem;margin-bottom:16px">Quét mã QR để vào phòng ngay</p>
             <div class="qr-code-frame">
                 <div id="qr-code"></div>
@@ -229,12 +211,8 @@
 
         <!-- ========== SCREEN: AUTH (Login / Register) ========== -->
         <div class="screen" id="screen-auth">
-            <button class="back-btn" data-go="home">← Về trang chủ</button>
-            <div class="brand">
-                <img src="art/mark.svg" width="54" height="54" alt="">
-                <h1 class="brand-title">Chào bạn!</h1>
-                <p class="brand-subtitle" id="auth-message">Đăng nhập để quản lý phòng và lưu các lượt chơi.</p>
-            </div>
+            <button class="back-btn" data-go="home">Về trang chủ</button>
+            <div class="brand"><img src="art/de-dau.svg" width="112" height="106" alt=""><div class="brand-thoai"><h1 class="brand-title">Vào nhà đi bạn!</h1><p class="brand-subtitle" id="auth-message">Đăng nhập để quản lý phòng và lưu các lượt chơi.</p></div></div>
 
             <div class="glass-card">
                 <div class="tabs" id="auth-tabs">
@@ -314,54 +292,100 @@
 
         <!-- ========== SCREEN: HOME ========== -->
         <main class="screen active" id="screen-home">
-            <section class="festival-banner">
-                <div class="festival-copy">
-                    <p class="festival-year"><svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path fill="currentColor" stroke="none" d="M12 7C5-1 1 10 8 11c-10 0-6 12 1 5-3 9 10 9 6 0 7 7 11-5 1-5 7-1 3-12-4-4Z"/><circle cx="12" cy="12" r="2" fill="#ffe4a4" stroke="none"/></svg> Tết Đinh Mùi 2027</p>
-                    <h1>Khai xuân <span>đón lộc</span></h1>
-                    <p class="festival-intro">Tạo phòng lì xì, mời người thân và cùng nhau thử vận may đầu năm.</p>
-                    <div class="festival-actions">
-                        <button class="cta-create" id="btn-role-host"><svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M5 12h14M12 5v14"/></svg>Tạo phòng</button>
-                        <button class="cta-join" id="btn-role-player"><svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M13 3h6q2 0 2 2v14q0 2-2 2h-6M3 12h13m-5-5 5 5-5 5"/></svg>Vào phòng</button>
-                        <button class="preview-open" data-panel="preview"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="9.6"/><path d="M9 7l6 4-6 4Z" fill="currentColor" stroke-linejoin="round"/></svg>Chơi thử</button>
+            <section class="hoi-cho">
+                <img class="hc-dao" src="art/dao.svg" width="420" height="300" alt="">
+                <img class="hc-phao" src="art/phao.svg" width="90" height="300" alt="">
+                <div class="hc-chu">
+                    <button class="hc-lich" data-hoi="lich"><span class="lich-to"><b id="lich-so">–</b><small id="lich-chu">ngày nữa</small></span><span id="lich-loi">Mùng 1 Tết Đinh Mùi là thứ Bảy, 6/2/2027.</span></button>
+                    <h1>Lì xì đê!</h1>
+                    <p class="hc-loi">Tạo phòng, gửi mã, rồi cả nhà cùng quay, cùng bốc, cùng cào. Chủ phòng chỉ việc cười tươi và xót ví.</p>
+                    <div class="hc-nut">
+                        <button class="btn btn-gold btn-lg" id="btn-role-host">Tạo phòng</button>
+                        <button class="btn btn-lg" id="btn-role-player">Vào phòng</button>
                     </div>
                 </div>
-                <img class="festival-art" src="art/spring.svg?v=tet27.5" width="660" height="440" alt="" fetchpriority="high">
+                <div class="hc-de">
+                    <button class="de-loc" id="de-loc" aria-label="Chọc chú dê"><svg aria-hidden="true" viewBox="0 0 640 600" fill="none" stroke="#2a1410" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+<g class="de-tay-sau">
+  <path d="M352 470C430 482 486 440 500 372" stroke-width="82"/><path d="M352 470C430 482 486 440 500 372" stroke="#d4201c" stroke-width="68"/>
+  <g transform="translate(508 316) rotate(12) scale(1.12)">
+    <g transform="rotate(-34 0 60)"><rect x="-38" y="-92" width="76" height="116" rx="9" fill="#12704a"/><path d="M-38-60Q0-22 38-60" /><circle cy="-34" r="13" fill="#ffc629" stroke-width="5"/></g>
+    <g transform="rotate(30 0 60)"><rect x="-38" y="-92" width="76" height="116" rx="9" fill="#ff86a8"/><path d="M-38-60Q0-22 38-60"/><circle cy="-34" r="13" fill="#ffc629" stroke-width="5"/></g>
+    <g transform="rotate(-2 0 60)"><rect x="-41" y="-108" width="82" height="128" rx="9" fill="#e8331f"/><path d="M-41-74Q0-30 41-74"/><circle cy="-44" r="17" fill="#ffc629" stroke-width="5"/><path d="M0-54v20M-8-44H8" stroke-width="4.500"/></g>
+    <path d="M-42 34C-44-2 42-2 42 34L36 62H-36Z" fill="#fffaf0"/><path d="M-36 30C-38 4 38 4 36 30 20 40 8 38 0 26-8 38-22 40-36 30Z" fill="#4a2a22"/>
+  </g>
+</g>
+<path d="M120 612C104 500 130 424 214 404H306C390 424 416 500 400 612Z" fill="#d4201c"/>
+<g stroke="#ffc629" stroke-width="5"><circle cx="190" cy="520" r="25"/><circle cx="190" cy="520" r="11" fill="#ffc629"/><circle cx="330" cy="520" r="25"/><circle cx="330" cy="520" r="11" fill="#ffc629"/><circle cx="260" cy="590" r="25"/></g>
+<path d="M262 440C300 446 332 462 352 500" stroke-width="6"/>
+<path d="M206 404C214 436 306 436 314 404L306 384H214Z" fill="#ffc629"/>
+<g class="de-dau">
+  <g id="sung">
+    <path d="M196 116C188 34 96 16 74 74 60 116 106 138 122 108" stroke-width="50"/><path d="M196 116C188 34 96 16 74 74 60 116 106 138 122 108" stroke="#e09a35" stroke-width="36"/><path d="M196 116C188 34 96 16 74 74 60 116 106 138 122 108" stroke-width="36" stroke-dasharray="4 19" stroke-linecap="butt"/>
+  </g>
+  <use href="#sung" transform="matrix(-1 0 0 1 520 0)"/>
+  <g class="de-tai"><path d="M150 214C98 176 40 190 18 232 60 268 122 262 158 246Z" fill="#fffaf0"/><path d="M134 226C100 208 66 212 46 232 78 244 112 244 140 238Z" fill="#ff86a8" stroke="none"/></g>
+  <g class="de-tai de-tai-p"><path d="M370 214C422 176 480 190 502 232 460 268 398 262 362 246Z" fill="#fffaf0"/><path d="M386 226C420 208 454 212 474 232 442 244 408 244 380 238Z" fill="#ff86a8" stroke="none"/></g>
+  <path d="M216 372C214 430 240 466 266 478 262 462 270 456 284 462 300 440 306 410 304 372Z" fill="#fffaf0"/><path d="M246 410C246 430 252 442 258 450M276 408C278 424 276 434 272 442" stroke-width="5"/>
+  <path d="M260 100C334 100 374 150 370 214 367 262 342 282 336 318 330 362 300 388 260 388 220 388 190 362 184 318 178 282 153 262 150 214 146 150 186 100 260 100Z" fill="#fffaf0"/>
+  <path d="M190 318C186 284 224 270 260 270 296 270 334 284 330 318 326 358 298 380 260 380 222 380 194 358 190 318Z" fill="#ffd3b0" stroke="none"/>
+  <circle cx="184" cy="272" r="21" fill="#ff86a8" stroke="none"/><circle cx="336" cy="272" r="21" fill="#ff86a8" stroke="none"/>
+  <path d="M238 300Q244 292 250 300M270 300Q276 292 282 300" stroke-width="8"/>
+  <path d="M218 326C238 338 282 338 302 326 300 356 284 368 260 368 236 368 220 356 218 326Z" fill="#8c0f14"/><path d="M234 354C246 342 274 342 286 354 278 366 242 366 234 354Z" fill="#ff86a8" stroke="none"/><path d="M246 334H274V345Q260 350 246 345Z" fill="#fff" stroke-width="4"/>
+  <g class="de-mat"><g fill="#fff"><ellipse cx="208" cy="226" rx="27" ry="25"/><ellipse cx="312" cy="226" rx="27" ry="25"/></g><g fill="#2a1410" stroke="none"><rect x="195" y="217" width="34" height="19" rx="9"/><rect x="291" y="217" width="34" height="19" rx="9"/></g></g>
+  <path d="M142 176C150 92 370 92 378 176 330 146 190 146 142 176Z" fill="#1d4f91"/><path d="M150 152C190 116 330 116 370 152M164 130C200 104 320 104 356 130" stroke="#ffc629" stroke-width="6"/>
+  <path d="M232 150C224 178 238 190 246 176 250 198 268 198 272 176 282 190 296 176 288 150 270 145 250 145 232 150Z" fill="#fffaf0"/>
+  <g class="de-kinh"><path d="M150 206H370" stroke-width="13"/><path d="M158 200H252Q250 254 208 256 164 256 158 200Z" fill="#2a1410"/><path d="M268 200H362Q356 256 312 256 270 254 268 200Z" fill="#2a1410"/><path d="M178 214L198 240M196 212L210 230M288 214L308 240M306 212L320 230" stroke="#ff86a8" stroke-width="7"/></g>
+</g>
+<g class="de-tay"><path d="M164 470C108 468 78 436 84 384" stroke-width="82"/><path d="M164 470C108 468 78 436 84 384" stroke="#d4201c" stroke-width="68"/>
+ <g transform="translate(84 344) rotate(-6)"><path d="M-46 44H46" stroke="#2a1410" stroke-width="26"/><path d="M-46 44H46" stroke="#ffc629" stroke-width="13"/><path d="M-36 34C-40-6-28-34-14-36-4-36-2-22 0-10 2-22 4-36 14-36 28-34 40-6 36 34Z" fill="#fffaf0"/><path d="M-32 0C-32-24-24-36-14-36-4-36-2-22 0-6-8 4-22 6-32 0ZM32 0C32-24 24-36 14-36 4-36 2-22 0-6 8 4 22 6 32 0Z" fill="#4a2a22"/></g></g>
+</svg></button>
+                    <p class="hc-thoai" id="de-thoai" aria-live="polite">Đê, chứ không phải dê nha!</p>
+                    <button class="btn btn-sm hc-tam" data-deloc="chat">Tám với Dê Lộc</button>
+                </div>
+                <div class="hc-dat" aria-hidden="true"><img src="art/banh.svg" width="240" height="200" alt=""></div>
             </section>
-            <button id="last-room" hidden><span></span> <svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
-            <section class="festival-games" aria-labelledby="games-title">
-                <h2 id="games-title"><svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M10 2Q11 11 19 12Q11 13 10 22Q9 13 1 12Q9 11 10 2Z" fill="currentColor"/><path d="M19 1v6m-3-3h6"/></svg> Góc vui ngày Tết</h2>
-                <div class="fun-grid">
-                    <button class="fun-card fun-photo" id="open-photo">
-                        <strong>Ghép ảnh Tết AI</strong><span>Ghép những người ở xa vào cùng một khung.</span><b>Ghép ảnh <svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></b>
-                        <img src="art/photo.svg" width="180" height="160" alt="">
-                    </button>
-                    <button class="fun-card fun-studio" data-studio="wish">
-                        <strong>Trợ lý Tết AI</strong><span>Soạn câu đối, lời chúc và lời mời sum họp.</span><b>Sáng tác <svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></b>
-                        <img src="art/ink.svg" width="180" height="160" alt="">
-                    </button>
-                    <button class="fun-card fun-fortune" data-panel="fortune">
-                        <strong>Gieo quẻ đầu năm</strong><span>Rút một quẻ xem vận may hôm nay.</span><b>Gieo quẻ <svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></b>
-                        <img src="art/fortune.svg" width="180" height="160" alt="">
-                    </button>
-                    <button class="fun-card" data-panel="card">
-                        <strong>Thiệp chúc Tết</strong><span>Viết lời chúc dành riêng cho người thương.</span><b>Tạo thiệp <svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></b>
-                        <img src="art/card.svg" width="180" height="160" alt="">
-                    </button>
-                    <button class="fun-card fun-challenge" data-panel="challenge">
-                        <strong>Thử thách Tết</strong><span>Bốc một nhiệm vụ vui cho cả nhà.</span><b>Bốc thử thách <svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></b>
-                        <img src="art/challenge.svg" width="180" height="160" alt="">
-                    </button>
+            <button class="btn btn-sm" id="last-room" hidden><span></span></button>
+            <section class="khu" aria-labelledby="tro-title">
+                <h2 id="tro-title">Thử tay trước, khỏi đăng nhập</h2>
+                <div class="day-tro">
+                    <button class="tro tro-quay" data-demo="wheel"><img src="art/vong.svg" width="200" height="170" alt=""><strong>Vòng quay</strong><span>Quay một phát, hồi hộp ba giây.</span></button>
+                    <button class="tro tro-boc" data-demo="envelope"><img src="art/boc.svg" width="200" height="170" alt=""><strong>Bốc bao</strong><span>Chín bao như nhau, cấm nắn trước.</span></button>
+                    <button class="tro tro-cao" data-demo="scratch"><img src="art/cao.svg" width="200" height="170" alt=""><strong>Cào thẻ</strong><span>Cào từ từ, tiền không chạy mất.</span></button>
                 </div>
             </section>
-            <div class="festive-foot" aria-hidden="true"><svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path fill="currentColor" stroke="none" d="M12 7C5-1 1 10 8 11c-10 0-6 12 1 5-3 9 10 9 6 0 7 7 11-5 1-5 7-1 3-12-4-4Z"/><circle cx="12" cy="12" r="2" fill="#ffe4a4" stroke="none"/></svg></div>
+            <section class="khu" aria-labelledby="games-title">
+                <h2 id="games-title">Dạo chợ Tết</h2>
+                <div class="day-sap" id="cho-tet">
+                    <button class="sap sap-cham fun-photo" id="open-photo"><img class="sap-hinh" src="art/photo.svg" width="200" height="170" alt=""><strong>Tiệm ảnh Tết</strong><span>Ghép người ở xa vào chung một khung.</span></button>
+                    <button class="sap sap-son fun-studio" data-studio="wish"><img class="sap-hinh" src="art/ink.svg" width="200" height="170" alt=""><strong>Trợ lý viết chữ</strong><span>Lời chúc, câu đối, lời mời có ngay.</span></button>
+                    <button class="sap sap-dong fun-fortune" data-panel="fortune"><img class="sap-hinh" src="art/fortune.svg" width="200" height="170" alt=""><strong>Gieo quẻ</strong><span>Mỗi ngày một quẻ, xin nhiều dê dỗi.</span></button>
+                    <button class="sap sap-dao" data-panel="card"><img class="sap-hinh" src="art/card.svg" width="200" height="170" alt=""><strong>Quầy thiệp</strong><span>Viết cho người thương, tải về gửi luôn.</span></button>
+                    <button class="sap sap-mai fun-challenge" data-panel="challenge"><img class="sap-hinh" src="art/challenge.svg" width="200" height="170" alt=""><strong>Thử thách</strong><span>Bốc trúng gì làm nấy, không né.</span></button>
+                    <button class="sap sap-son" data-deloc="hohang"><img class="sap-hinh" src="art/hohang.svg" width="200" height="170" alt=""><strong>Đấu trí họ hàng</strong><span>Tập trả lời “bao giờ cưới” cho mượt.</span></button>
+                    <button class="sap sap-cham" data-deloc="chiso"><img class="sap-hinh" src="art/chiso.svg" width="200" height="170" alt=""><strong>Chỉ số Tết</strong><span>Đo độ giàu, độ ế, độ no năm nay.</span></button>
+                    <button class="sap sap-dong" data-deloc="ve"><img class="sap-hinh" src="art/ve.svg" width="200" height="170" alt=""><strong>Vè theo tên</strong><span>Đưa tên đây, dê đọc vè cho nghe.</span></button>
+                </div>
+            </section>
+            <section class="khu" aria-labelledby="hoi-title">
+                <h2 id="hoi-title">Hội xuân, chơi quên về</h2>
+                <div class="day-sap">
+                    <button class="sap sap-son" data-hoi="baucua"><span class="sap-hinh" data-hinh="batlac"></span><strong>Bầu cua</strong><span>Điểm vui thôi, cấm đặt sổ đỏ.</span></button>
+                    <button class="sap sap-dao" data-hoi="loto"><span class="sap-hinh" data-hinh="loto"></span><strong>Lô tô</strong><span>Cờ ra con mấy, con mấy gì đây?</span></button>
+                    <button class="sap sap-dong" data-hoi="oanquan"><span class="sap-hinh" data-hinh="banquan"></span><strong>Ô ăn quan</strong><span>Rải sỏi một phát, tuổi thơ ùa về.</span></button>
+                    <button class="sap sap-mai" data-hoi="nhip"><span class="sap-hinh" data-hinh="nhip"></span><strong>Đọc theo nhịp</strong><span>Trống nhanh dần, líu lưỡi tự chịu.</span></button>
+                    <button class="sap sap-cham" data-hoi="dovui"><span class="sap-hinh" data-hinh="dovui"></span><strong>Đố vui Tết</strong><span>Rành Tết cỡ nào, thử là biết.</span></button>
+                    <button class="sap sap-dong" data-hoi="nguqua"><span class="sap-hinh" data-hinh="nguqua"></span><strong>Mâm ngũ quả</strong><span>Bắc, Trung, Nam, bày sao cho chuẩn.</span></button>
+                    <button class="sap sap-son" data-hoi="xinchu"><span class="sap-hinh" data-hinh="but"></span><strong>Xin chữ ông đồ</strong><span>Muốn chữ gì, ông đồ phóng chữ đó.</span></button>
+                    <button class="sap sap-cham" data-hoi="phaohoa"><span class="sap-hinh" data-hinh="phao"></span><strong>Pháo hoa</strong><span>Bắn tẹt ga, không ai nhắc phường.</span></button>
+                </div>
+            </section>
+            <footer class="chan-cho"><p>Cung chúc tân xuân, năm Mùi không ai bùi ngùi.</p></footer>
         </main>
         <div class="screen" id="screen-stats">
-            <button class="back-btn" id="back-stats">← Quay lại</button>
-            <div class="brand">
-                <div class="brand-icon"><img src="art/mark.svg" width="46" height="46" alt=""></div>
-                <h1 class="brand-title" style="font-size:1.5rem">Thống Kê Cá Nhân</h1>
-            </div>
-            <div class="dashboard-stats" style="width:100%">
+            <button class="back-btn" id="back-stats">Quay lại</button>
+            <div class="brand"><img src="art/de-dau.svg" width="112" height="106" alt=""><div class="brand-thoai"><h1 class="brand-title">Thành tích của bạn</h1><p class="brand-subtitle">Khoe được thì cứ khoe, Tết mà.</p></div></div>
+            <div class="dashboard-stats">
                 <div class="stat-card">
                     <div class="stat-value" id="ps-rooms">0</div>
                     <div class="stat-label">Phòng đã chơi</div>
@@ -375,7 +399,7 @@
                     <div class="stat-label">Tổng nhận</div>
                 </div>
             </div>
-            <div class="glass-card" style="width:100%;margin-top:16px">
+            <div class="glass-card">
                 <h3 class="section-title">Giải lớn nhất</h3>
                 <div id="ps-best" class="text-muted">Chưa có dữ liệu</div>
             </div>
@@ -383,13 +407,9 @@
 
         <!-- ========== SCREEN: HISTORY ========== -->
         <div class="screen" id="screen-history">
-            <button class="back-btn" id="back-history">← Quay lại</button>
+            <button class="back-btn" id="back-history">Quay lại</button>
 
-            <div class="brand">
-                <div class="brand-icon"><img src="art/mark.svg" width="46" height="46" alt=""></div>
-                <h1 class="brand-title" style="font-size:1.5rem">Lịch Sử Phòng</h1>
-                <p class="brand-subtitle">Xem lại các phòng bạn đã tạo hoặc tham gia</p>
-            </div>
+            <div class="brand"><img src="art/de-dau.svg" width="112" height="106" alt=""><div class="brand-thoai"><h1 class="brand-title">Lịch sử phòng</h1><p class="brand-subtitle">Dê nhớ hết: phòng nào, ai vào, trúng bao nhiêu.</p></div></div>
 
             <div class="glass-card">
                 <div class="tabs">
@@ -400,7 +420,7 @@
                 <div class="tab-content active" id="htab-my-rooms">
                     <div class="scroll-area" id="my-rooms-list">
                         <div class="empty-state" id="my-rooms-empty">
-                            <div class="empty-icon">🎩</div>
+                            <img class="empty-icon" src="art/boc.svg" width="200" height="170" alt="">
                             <p>Bạn chưa tạo phòng nào</p>
                         </div>
                     </div>
@@ -409,7 +429,7 @@
                 <div class="tab-content" id="htab-joined">
                     <div class="scroll-area" id="joined-rooms-list">
                         <div class="empty-state" id="joined-rooms-empty">
-                            <div class="empty-icon">🎮</div>
+                            <img class="empty-icon" src="art/boc.svg" width="200" height="170" alt="">
                             <p>Bạn chưa tham gia phòng nào</p>
                         </div>
                     </div>
@@ -419,12 +439,9 @@
 
         <!-- ========== SCREEN: HOST CREATE ========== -->
         <div class="screen" id="screen-host-create">
-            <button class="back-btn" id="back-host-create">← Quay lại</button>
+            <button class="back-btn" id="back-host-create">Quay lại</button>
 
-            <div class="brand">
-                <div class="brand-icon"><img src="art/mark.svg" width="46" height="46" alt=""></div>
-                <h1 class="brand-title" style="font-size:1.5rem">Tạo phòng mới</h1>
-            </div>
+            <div class="brand"><img src="art/de-dau.svg" width="112" height="106" alt=""><div class="brand-thoai"><h1 class="brand-title">Tạo phòng mới</h1><p class="brand-subtitle">Rủ đông cho vui, nhớ rủ cả người hay thua.</p></div></div>
 
             <div class="glass-card">
                 <div class="input-group">
@@ -437,29 +454,28 @@
                     <label>Chế độ chơi</label>
                     <div class="mode-grid mode-grid-3">
                         <div class="mode-card selected" id="mode-wheel" role="button" tabindex="0">
-                            <div class="mode-icon">🎡</div>
+                            <img class="mode-icon" src="art/vong.svg" width="200" height="170" alt="">
                             <div class="mode-name">Vòng quay</div>
                         </div>
                         <div class="mode-card" id="mode-envelope" role="button" tabindex="0">
-                            <div class="mode-icon">🧧</div>
+                            <img class="mode-icon" src="art/boc.svg" width="200" height="170" alt="">
                             <div class="mode-name">Bốc thăm</div>
                         </div>
                         <div class="mode-card" id="mode-scratch" role="button" tabindex="0">
-                            <div class="mode-icon">🎫</div>
+                            <img class="mode-icon" src="art/cao.svg" width="200" height="170" alt="">
                             <div class="mode-name">Cào thẻ</div>
                         </div>
                     </div>
                 </div>
 
                 <div class="input-group">
-                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px">
-                        <label style="margin-bottom:0">Cấu hình giải thưởng</label>
-                        <button class="btn btn-sm btn-outline" id="btn-equal-prize"
-                            style="font-size:0.75rem;padding:4px 12px">Chia đều</button>
+                    <div class="hang-dau">
+                        <label>Cấu hình giải thưởng</label>
+                        <button class="btn btn-sm btn-outline" id="btn-equal-prize">Chia đều</button>
                     </div>
-                    <p class="text-muted" style="font-size:0.8rem; margin-bottom:8px">Nhập tên giải và xác suất (tổng 100%). Ví dụ 50.000đ, 20k hoặc Thêm 1 lượt.</p>
+                    <p class="text-muted">Nhập tên giải và xác suất (tổng 100%). Ví dụ 50.000đ, 20k hoặc Thêm 1 lượt.</p>
                     <div class="prize-presets" aria-label="Mẫu xác suất giải thưởng">
-                        <span class="preset-label">MẪU NHANH</span>
+                        <span class="preset-label">Mẫu có sẵn</span>
                         <button class="btn btn-sm btn-outline" type="button" id="preset-family">Gia đình</button>
                         <button class="btn btn-sm btn-outline" type="button" id="preset-friends">Bạn bè</button>
                         <button class="btn btn-sm btn-outline" type="button" id="preset-office">Công ty</button>
@@ -524,8 +540,8 @@
         <div class="screen wide" id="screen-host-dashboard">
             <div class="dashboard-header">
                 <div>
-                    <h2 class="section-title" style="margin-bottom:4px">Quản lý phòng</h2>
-                    <div id="dashboard-room-name" class="text-muted" style="font-size:0.85rem"></div>
+                    <h2 class="section-title">Quản lý phòng</h2>
+                    <div id="dashboard-room-name" class="text-muted"></div>
                 </div>
                 <div class="flex-row gap-sm">
                     <span class="room-status open" id="room-status">
@@ -536,15 +552,15 @@
             </div>
 
             <div class="glass-card text-center mb-lg dashboard-invite">
-                <div class="room-code-label">MÃ PHÒNG</div>
+                <div class="room-code-label">Mã phòng</div>
                 <div id="room-countdown" hidden></div>
                 <div class="room-code" id="dashboard-room-code"></div>
-                <p class="text-muted mt-sm" style="font-size:0.8rem">Chia sẻ mã này cho người chơi</p>
+                <p class="text-muted">Chia sẻ mã này cho người chơi</p>
                 <p id="room-guard"></p>
                 <p class="host-live-note">Giải và tỉ lệ đã khóa.</p>
-                <div style="display:flex;gap:8px;justify-content:center;margin-top:12px">
+                <div class="hang-nut">
                     <button class="btn btn-outline btn-sm" id="btn-copy-code">Sao chép</button>
-                    <button class="btn btn-outline btn-sm" id="btn-show-qr">QR Code</button>
+                    <button class="btn btn-outline btn-sm" id="btn-show-qr">Mã QR</button>
                     <button class="btn btn-outline btn-sm" id="btn-share-room">Chia sẻ</button>
                 </div>
                 <div>
@@ -590,7 +606,7 @@
                             <tbody id="players-tbody"></tbody>
                         </table>
                         <div class="empty-state" id="players-empty">
-                            <div class="empty-icon">👥</div>
+                            <img class="empty-icon" src="art/boc.svg" width="200" height="170" alt="">
                             <p>Chưa có ai tham gia</p>
                         </div>
                     </div>
@@ -600,7 +616,7 @@
                     <div class="scroll-area">
                         <div id="leaderboard-list"></div>
                         <div class="empty-state" id="leaderboard-empty">
-                            <div class="empty-icon">🏆</div>
+                            <img class="empty-icon" src="art/boc.svg" width="200" height="170" alt="">
                             <p>Chưa có dữ liệu xếp hạng</p>
                         </div>
                     </div>
@@ -620,11 +636,10 @@
                             <tbody id="history-tbody"></tbody>
                         </table>
                         <div class="empty-state" id="history-empty">
-                            <div class="empty-icon">📜</div>
+                            <img class="empty-icon" src="art/boc.svg" width="200" height="170" alt="">
                             <p>Chưa có lượt chơi nào</p>
                         </div>
-                        <button class="btn btn-outline btn-block btn-sm" id="btn-export-csv" style="margin-top:12px">📥
-                            Xuất CSV</button>
+                        <button class="btn btn-outline btn-block btn-sm" id="btn-export-csv" style="margin-top:12px">Xuất CSV</button>
                     </div>
                 </div>
 
@@ -649,15 +664,15 @@
                             <label>Chế độ chơi</label>
                             <div class="mode-grid mode-grid-3">
                                 <div class="mode-card" id="settings-mode-wheel" role="button" tabindex="0">
-                                    <div class="mode-icon">🎡</div>
+                                    <img class="mode-icon" src="art/vong.svg" width="200" height="170" alt="">
                                     <div class="mode-name">Vòng quay</div>
                                 </div>
                                 <div class="mode-card" id="settings-mode-envelope" role="button" tabindex="0">
-                                    <div class="mode-icon">🧧</div>
+                                    <img class="mode-icon" src="art/boc.svg" width="200" height="170" alt="">
                                     <div class="mode-name">Bốc thăm</div>
                                 </div>
                                 <div class="mode-card" id="settings-mode-scratch" role="button" tabindex="0">
-                                    <div class="mode-icon">🎫</div>
+                                    <img class="mode-icon" src="art/cao.svg" width="200" height="170" alt="">
                                     <div class="mode-name">Cào thẻ</div>
                                 </div>
                             </div>
@@ -665,13 +680,11 @@
 
                         <!-- Prize Configuration -->
                         <div class="input-group">
-                            <div
-                                style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px">
-                                <label style="margin-bottom:0">Cấu hình giải thưởng</label>
-                                <button class="btn btn-sm btn-outline" id="settings-btn-equal-prize"
-                                    style="font-size:0.75rem;padding:4px 12px">Chia đều</button>
+                            <div class="hang-dau">
+                                <label>Cấu hình giải thưởng</label>
+                                <button class="btn btn-sm btn-outline" id="settings-btn-equal-prize">Chia đều</button>
                             </div>
-                            <p class="text-muted" style="font-size:0.8rem; margin-bottom:8px">Nhập tên giải và xác suất
+                            <p class="text-muted">Nhập tên giải và xác suất
                                 (tổng = 100%)</p>
                             <div class="prize-list" id="settings-prize-list"></div>
                     <output id="settings-prize-list-total" class="prize-total" aria-live="polite"></output>
@@ -721,7 +734,7 @@
                         <button class="btn btn-gold btn-block btn-lg" id="btn-save-settings">Lưu thay đổi</button>
 
                         <!-- Divider -->
-                        <div style="border-top:1px solid rgba(251,191,36,0.15);margin:8px 0"></div>
+                        <hr>
 
                         <!-- Room Actions -->
                         <button class="btn btn-outline btn-block" id="btn-toggle-room">Khóa phòng</button>
@@ -736,12 +749,9 @@
 
         <!-- ========== SCREEN: PLAYER JOIN ========== -->
         <div class="screen" id="screen-player-join">
-            <button class="back-btn" id="back-player-join">← Quay lại</button>
+            <button class="back-btn" id="back-player-join">Quay lại</button>
 
-            <div class="brand">
-                <div class="brand-icon"><img src="art/mark.svg" width="46" height="46" alt=""></div>
-                <h1 class="brand-title" style="font-size:1.5rem">Tham gia phòng</h1>
-            </div>
+            <div class="brand"><img src="art/de-dau.svg" width="112" height="106" alt=""><div class="brand-thoai"><h1 class="brand-title">Vào phòng</h1><p class="brand-subtitle">Mã đâu, đọc dê nghe nào.</p></div></div>
 
             <div class="glass-card">
                 <div class="input-group">
@@ -751,7 +761,7 @@
                 <div class="input-group">
                     <label for="player-room-code">Mã phòng <small>· 7 số hoặc mã cũ 6 số</small></label>
                     <input class="input-field" id="player-room-code" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="•••••••"
-                        maxlength="7" style="text-align:center; font-size:1.5rem; letter-spacing:8px; font-weight:700">
+                        maxlength="7" >
                 </div>
                 <p class="join-help" id="join-help" role="status">Phòng mới có mã 7 số. Mã cũ 6 số cần chủ phòng trực tuyến.</p>
                 <button class="btn btn-gold btn-block btn-lg mt-md" id="btn-join-room">Vào phòng</button>
@@ -762,21 +772,21 @@
         <!-- ========== SCREEN: GAME WHEEL ========== -->
         <div class="screen play-screen" id="screen-game-wheel">
             <div class="play-bar">
-                <button class="back-btn" id="back-wheel">← Rời phòng</button>
+                <button class="back-btn" id="back-wheel">Rời phòng</button>
                 <span class="play-room"></span>
             </div>
             <div class="play-board">
                 <section class="play-side">
-                    <h2>Vòng quay may mắn</h2>
+                    <h2>Quay là có quà</h2>
                     <div class="play-welcome"><span id="wheel-player-name"></span><span id="wheel-turns-left"></span></div>
                     <div class="lucky-stage" id="wheel-stage">
                         <canvas id="wheelCanvas" width="920" height="920" aria-hidden="true"></canvas>
                         <span class="dial-pin" aria-hidden="true">
-                            <svg viewBox="0 0 50 60"><path fill="#ac1324" stroke="#ffe499" stroke-width="3" d="M25 56C20 45 5 31 5 20a20 18 0 0 1 40 0c0 11-15 25-20 36Z"/><circle cx="25" cy="20" r="10" fill="#ffa436"/><circle cx="25" cy="18" r="8" fill="#ffdf80"/></svg>
+                            <svg viewBox="0 0 60 66"><path fill="#fffaf0" stroke="#2a1410" stroke-width="5" stroke-linejoin="round" d="M30 62 6 22C2 10 12 3 22 3H38C48 3 58 10 54 22Z"/><circle cx="30" cy="20" r="8" fill="#d4201c" stroke="#2a1410" stroke-width="4"/></svg>
                         </span>
                         <button class="dial-start" id="wheelCenterBtn" aria-label="Quay vòng may mắn">QUAY</button>
                     </div>
-                    <button class="btn btn-gold btn-lg" id="spinBtn"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" aria-hidden="true"><path d="M20 9a8.6 8.6 0 1 0 .2 6M20 4v5h-5"/></svg>Quay ngay</button>
+                    <button class="btn btn-lg" id="spinBtn">Quay ngay</button>
                 </section>
                 <aside class="play-info"></aside>
             </div>
@@ -784,47 +794,47 @@
 
         <div class="screen play-screen" id="screen-game-envelope">
             <div class="play-bar">
-                <button class="back-btn" id="back-envelope">← Rời phòng</button>
+                <button class="back-btn" id="back-envelope">Rời phòng</button>
                 <span class="play-room"></span>
             </div>
             <div class="play-board">
                 <section class="play-side">
-                    <h2>Chọn bao lì xì</h2>
+                    <h2>Bốc một bao thôi nha</h2>
                     <div class="play-welcome"><span id="envelope-player-name"></span><span id="envelope-turns-left"></span></div>
-                    <div class="packet-grid" id="envelope-grid"></div>
-                    <p class="play-hint">Chạm một bao để mở lộc đầu năm</p>
+                    <div class="cay-lixi"><img src="art/canh.svg" width="560" height="104" alt=""><div class="packet-grid" id="envelope-grid"></div></div>
+                    <p class="play-hint">Tin vào linh cảm. Bốc rồi miễn đổi trả.</p>
                 </section>
                 <aside class="play-info"></aside>
             </div>
         </div>
 
         <!-- ========== SCREEN: GAME SCRATCH ========== -->
-        <div class="screen" id="screen-game-scratch">
-            <button class="back-btn" id="back-scratch">← Rời phòng</button>
-            <div class="player-greeting">
-                Xin chào, <span id="scratch-player-name"></span>! 🎉
+        <div class="screen play-screen" id="screen-game-scratch">
+            <div class="play-bar">
+                <button class="back-btn" id="back-scratch">Rời phòng</button>
+                <span class="play-room"></span>
             </div>
-            <h2 class="section-title" style="justify-content:center">Cào thẻ may mắn</h2>
-            <p class="text-muted text-center mb-md" id="scratch-turns-left">Bạn còn <strong>1</strong> lượt</p>
-            <p class="text-muted text-center mb-lg" style="font-size:0.85rem">Chọn một thẻ cào bất kỳ 👇</p>
-            <div class="scratch-grid" id="scratch-grid"></div>
+            <div class="play-board">
+                <section class="play-side">
+                    <h2>Chọn vé, xin vía</h2>
+                    <div class="play-welcome"><span id="scratch-player-name"></span><span id="scratch-turns-left"></span></div>
+                    <div class="scratch-grid" id="scratch-grid"></div>
+                </section>
+                <aside class="play-info"></aside>
+            </div>
         </div>
 
         <!-- Scratch Overlay (zoomed card) -->
         <div class="scratch-overlay" id="scratch-overlay">
             <div class="scratch-overlay-card">
-                <div class="scratch-overlay-header">Thẻ Cào May Mắn</div>
-                <p class="scratch-overlay-subtitle">Cào lớp phủ để lộ giải thưởng của bạn</p>
+                <h2 class="scratch-overlay-header">Vé số nhà Dê</h2>
+                <p class="scratch-overlay-subtitle">Chà ngón tay lên lớp bạc bên dưới.</p>
                 <div class="scratch-stage">
                     <canvas id="scratchCanvas" width="320" height="200"></canvas>
                     <div class="scratch-prize" id="scratch-prize-text"></div>
                 </div>
                 <button class="btn btn-outline btn-block" id="reveal-scratch">Mở thẻ ngay</button>
-                <div class="scratch-hint">
-                    <span class="scratch-hint-icon">👆</span>
-                    <span class="scratch-hint-text">Dùng ngón tay hoặc chuột để cào</span>
                 </div>
-            </div>
         </div>
 
         <!-- ========== SCREEN: RESULT ========== -->
@@ -916,7 +926,7 @@
         <source src="music1.mp3" type="audio/mpeg">
     </audio>
 
-    <script defer src="tet.js?v=tet27.5"></script>
+    <script defer src="tet.js?v=cho1"></script>
     <script defer src="fair.js?v=tet27.8"></script>
     <script defer src="ai.js?v=tet27.5"></script>
     <script async src="art/tet-collection.js?v=tet27.6"></script>
@@ -926,8 +936,9 @@
     <script defer src="photo.js?v=tet27.5"></script>
     <script defer src="firebase-client.js?v=tet27.5"></script>
     <script defer src="payout.js?v=tet27.9"></script>
-    <script defer src="reveal.js?v=tet27.7"></script>
-    <script defer src="app.js?v=tet27.9"></script>
+    <script defer src="reveal.js?v=cho1"></script>
+    <script defer src="app.js?v=cho1"></script>
+    <script defer src="cho.js?v=cho1"></script>
 </body>
 
 </html>

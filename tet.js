@@ -46,8 +46,10 @@ const Tet = (() => {
         'Chúc năm mới công việc thuận lợi, dự định thành công, tan làm đúng giờ và luôn vui khoẻ!'
     ];
     const themes = {
-        ruby: ['#ad1024', '#ed4222'], teal: ['#054e49', '#148879'], plum: ['#592044', '#ae3c63']
+        ruby: ['#d4201c', '#c01714', '#ffc629'], teal: ['#12704a', '#0e6341', '#ff86a8'], plum: ['#ffc629', '#ffb800', '#ff86a8']
     };
+    const goat = new Image();
+    goat.src = 'art/de-dau.svg';
     let timer, party = 'family', deck = [], wish = 0, frame;
     const dailyKey = 'lixi-fortune-v1';
     const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });
@@ -103,42 +105,45 @@ const Tet = (() => {
     function renderCard() {
         cancelAnimationFrame(frame);
         const canvas = el('card-preview'), ctx = canvas.getContext('2d');
-        const [a, b] = themes[el('card-theme').value];
-        const bg = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-        bg.addColorStop(0, a); bg.addColorStop(1, b);
-        ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, 1080, 810);
-        ctx.strokeStyle = '#ffda92'; ctx.lineWidth = 3;
-        ctx.strokeRect(29, 29, 1022, 752);
-        ctx.lineWidth = 1; ctx.strokeRect(40, 40, 1000, 730);
-        for (const [x, y] of [[53, 53], [1027, 53], [53, 757], [1027, 757]]) {
-            ctx.save(); ctx.translate(x, y);
+        const [ground, ray, bloom] = themes[el('card-theme').value];
+        const ink = '#2a1410', display = '"Dela Gothic One", sans-serif';
+        ctx.fillStyle = ground; ctx.fillRect(0, 0, 1080, 810);
+        ctx.fillStyle = ray;
+        for (let i = 0; i < 20; i++) {
+            ctx.beginPath(); ctx.moveTo(540, 405);
+            ctx.arc(540, 405, 800, i * Math.PI / 10, (i + .5) * Math.PI / 10); ctx.fill();
+        }
+        ctx.lineJoin = 'round'; ctx.strokeStyle = ink;
+        // Tờ giấy ở giữa, chú dê ngó qua mép trên
+        if (goat.complete && goat.naturalWidth) ctx.drawImage(goat, 420, 22, 240, 227);
+        ctx.beginPath(); ctx.roundRect(80, 206, 920, 540, 34);
+        ctx.fillStyle = '#fffaf0'; ctx.fill(); ctx.lineWidth = 8; ctx.stroke();
+        for (const [x, y, r] of [[84, 214, 52], [160, 178, 34], [996, 740, 56], [920, 772, 34], [1000, 640, 32], [82, 300, 28]]) {
+            ctx.save(); ctx.translate(x, y); ctx.scale(r / 50, r / 50); ctx.lineWidth = 280 / r;
             for (let i = 0; i < 5; i++) {
                 ctx.rotate(Math.PI * 2 / 5);
-                ctx.fillStyle = '#ffd98f'; ctx.beginPath(); ctx.ellipse(0, 26, 17, 26, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = bloom; ctx.beginPath(); ctx.ellipse(0, -27, 21, 26, 0, 0, 7); ctx.fill(); ctx.stroke();
             }
-            ctx.fillStyle = a; ctx.beginPath(); ctx.arc(0, 0, 11, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+            ctx.fillStyle = '#fffaf0'; ctx.beginPath(); ctx.arc(0, 0, 12, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore();
         }
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillStyle = '#ffdc96'; ctx.font = '600 28px "Be Vietnam Pro", sans-serif';
-        ctx.fillText('✦    TẾT ĐINH MÙI  2027    ✦', 540, 113);
-        ctx.font = '700 76px Lora, Georgia, serif'; ctx.fillText('Chúc Mừng Năm Mới', 540, 217, 920);
-        ctx.fillStyle = '#fffbeb'; ctx.font = '600 40px "Be Vietnam Pro", sans-serif';
-        ctx.fillText('Gửi ' + (el('card-recipient').value.trim() || 'người thương'), 540, 328, 886);
+        ctx.fillStyle = '#d4201c'; ctx.font = '400 64px ' + display; ctx.fillText('Chúc mừng năm mới', 540, 300, 780);
+        ctx.fillStyle = ink; ctx.font = '700 38px "Be Vietnam Pro", sans-serif';
+        ctx.fillText('Gửi ' + (el('card-recipient').value.trim() || 'người thương'), 540, 384, 800);
         const msg = el('card-message').value.trim() || wishes[0];
         ctx.font = '400 36px "Be Vietnam Pro", sans-serif';
         const lines = [''];
         for (const word of msg.split(/(\n)|[^\S\n]+/u).filter(Boolean)) {
             if (word === '\n') { if (lines.at(-1)) lines.push(''); continue; }
             const line = (lines.at(-1) + ' ' + word).trim();
-            if (ctx.measureText(line).width > 860 && lines.at(-1)) lines.push(word);
+            if (ctx.measureText(line).width > 780 && lines.at(-1)) lines.push(word);
             else lines[lines.length - 1] = line;
         }
-        const step = Math.min(54, 228 / lines.length);
+        const step = Math.min(54, 200 / lines.length);
         ctx.font = '400 ' + Math.min(36, Math.floor(step * 0.78)) + 'px "Be Vietnam Pro", sans-serif';
-        lines.forEach((line, i) => ctx.fillText(line, 540, 485 + (i - (lines.length - 1) / 2) * step, 880));
-        ctx.fillStyle = '#ffdc96'; ctx.font = '700 38px Lora, Georgia, serif';
-        ctx.fillText(el('card-from').value.trim() || 'Thân mến', 540, 681, 856);
+        lines.forEach((line, i) => ctx.fillText(line, 540, 512 + (i - (lines.length - 1) / 2) * step, 800));
+        ctx.fillStyle = '#d4201c'; ctx.font = '400 36px ' + display;
+        ctx.fillText(el('card-from').value.trim() || 'Thân mến', 540, 680, 760);
     }
     async function saveCard(share) {
         renderCard();
@@ -163,7 +168,8 @@ const Tet = (() => {
         if (panel === 'challenge' && !el('challenge-text').textContent) nextChallenge();
         if (panel === 'card') {
             renderCard();
-            document.fonts?.ready.then(renderCard);
+            document.fonts?.load('400 64px "Dela Gothic One"', 'Chúc mừng năm mới').then(renderCard, renderCard);
+            goat.decode().then(renderCard, () => {});
             el('share-card').hidden = !navigator.share || !navigator.canShare;
         }
         dialog.showModal();

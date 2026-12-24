@@ -444,17 +444,17 @@ const Sound = {
 const Wheel = {
     spinning: false,
     palette: [
-        ['#cb2335', '#fff9df'], ['#ffe5a6', '#602012'], ['#0e796e', '#fffbe4'],
-        ['#fff4d4', '#8e1625'], ['#e84826', '#fffbe6'], ['#ffcc59', '#5f1b19'],
-        ['#8e1831', '#fff8e0'], ['#ffedc7', '#5c1c15'], ['#226257', '#fff8df'],
-        ['#ffbc68', '#542014'], ['#bf2131', '#fffcdf'], ['#ffeac0', '#6f2320']
+        ['#d4201c', '#fffaf0'], ['#ffc629', '#2a1410'], ['#12704a', '#fffaf0'],
+        ['#ff86a8', '#2a1410'], ['#1d4f91', '#fffaf0'], ['#fffaf0', '#2a1410'],
+        ['#e8731f', '#2a1410'], ['#8fd0b8', '#2a1410'], ['#9c1016', '#fffaf0'],
+        ['#ffdf8a', '#2a1410'], ['#5b2a86', '#fffaf0'], ['#ffc9b0', '#2a1410']
     ],
     init(prizes) {
         this.canvas = document.getElementById('wheelCanvas');
         this.canvas.style.transform = '';
         this.prizes = prizes;
         this.draw();
-        document.fonts?.ready.then(() => { if (!this.spinning && this.prizes === prizes) this.draw(); });
+        document.fonts?.load('400 40px "Dela Gothic One"', 'Quà 10K').then(() => { if (!this.spinning && this.prizes === prizes) this.draw(); });
     },
     label(p, i) {
         if (p.value === -1) return '+1 lượt';
@@ -471,30 +471,20 @@ const Wheel = {
         c.save();
         c.clearRect(0, 0, 920, 920);
         c.translate(460, 460);
-        const gold = c.createLinearGradient(-60, -460, 40, 460);
-        ['#ffc877', '#fff5b9', '#d98520', '#ffa830', '#fff2ad', '#b75216'].forEach((color, i) => gold.addColorStop(i / 5, color));
-        circle(0, 0, 458, '#a63216');
-        circle(0, 0, 454, gold);
-        circle(0, 0, 440, '#9d1426');
-        circle(0, 0, 410, gold);
-        circle(0, 0, 402, '#bc5419');
-        for (let j = 0; j < 48; j++) {
-            const a = j * turn / 48;
-            const x = 425 * Math.sin(a), y = -425 * Math.cos(a);
-            circle(x, y + 1, 8.5, '#ed8d27');
-            circle(x, y - 1, 6.5, '#fff1a9');
+        // Vành gỗ sơn vàng, đinh đỏ, nét mực đậm
+        circle(0, 0, 457, '#2a1410');
+        circle(0, 0, 447, '#ffc629');
+        circle(0, 0, 404, '#2a1410');
+        for (let j = 0; j < 24; j++) {
+            const a = j * turn / 24, x = 425 * Math.sin(a), y = -425 * Math.cos(a);
+            circle(x, y, 13, '#2a1410');
+            circle(x, y, 8, j % 2 ? '#fffaf0' : '#d4201c');
         }
         for (let i = 0; i < n; i++) {
             const a = i * arc - Math.PI / 2;
-            const [bg, fg] = this.palette[i % this.palette.length];
-            c.beginPath(); c.moveTo(0,0); c.arc(0,0,398,a - arc/2,a + arc/2); c.closePath();
-            c.fillStyle = bg; c.fill();
-            c.lineWidth = 4; c.strokeStyle = '#ffda87'; c.stroke();
-            c.save(); c.rotate(a);
-            c.fillStyle = fg; c.globalAlpha = .75;
-            c.beginPath(); c.moveTo(347,0); c.lineTo(360,5); c.lineTo(365,17); c.lineTo(370,5);
-            c.lineTo(383,0); c.lineTo(370,-5); c.lineTo(365,-17); c.lineTo(360,-5);
-            c.closePath(); c.fill(); c.restore();
+            c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 394, a - arc / 2, a + arc / 2); c.closePath();
+            c.fillStyle = this.palette[i % this.palette.length][0]; c.fill();
+            c.lineWidth = 8; c.lineJoin = 'round'; c.strokeStyle = '#2a1410'; c.stroke();
         }
         // Keep labels upright while the wheel is idle. Only the canvas layer spins.
         this.prizes.forEach((p,i) => {
@@ -504,8 +494,8 @@ const Wheel = {
             c.fillStyle = this.palette[i % this.palette.length][1];
             c.textAlign = 'center'; c.textBaseline = 'middle';
             const max = n > 8 ? 110 : n > 6 ? 150 : 188;
-            let size = n > 8 ? 44 : n > 6 ? 51 : 58;
-            do { c.font = '700 ' + size + 'px "Be Vietnam Pro",sans-serif'; size -= 2; }
+            let size = n > 8 ? 42 : n > 6 ? 50 : 60;
+            do { c.font = '400 ' + size + 'px "Dela Gothic One",sans-serif'; size -= 2; }
             while (c.measureText(label).width > max && size > 29);
             c.fillText(label, radius * Math.cos(a), radius * Math.sin(a) + 2, max);
         });
@@ -534,24 +524,14 @@ const ScratchCard = {
     renderGrid() {
         const grid = document.getElementById('scratch-grid');
         grid.innerHTML = '';
-        const labels = ['MAY MẮN','PHÁT TÀI','VẠN SỰ','XUÂN VỀ','BÌNH AN','TÀI LỘC','AN KHANG','THỊNH VƯỢNG','HỶ SỰ'];
+        const labels = ['Hết nợ', 'Tăng lương', 'Có bồ', 'Ngủ đủ', 'Khoẻ re', 'Đẹp ra', 'Sếp hiền', 'Trúng lớn', 'Hết ế'];
         for (let i = 0; i < 9; i++) {
             const card = document.createElement('button');
             card.className = 'scratch-card-item';
+            card.setAttribute('aria-label', 'Cào vé ' + (i + 1) + ', ' + labels[i]);
             card.dataset.index = i;
-            card.innerHTML = `
-                <div class="scratch-ticket">
-                    <div class="ticket-top">
-                        <span class="ticket-brand">LÌ XÌ</span>
-                        <span class="ticket-stars">★ ★ ★</span>
-                    </div>
-                    <div class="ticket-main">
-                        <div class="ticket-seal">福</div>
-                    </div>
-                    <div class="ticket-bottom">
-                        <span class="ticket-num">${labels[i]}</span>
-                    </div>
-                </div>`;
+            card.innerHTML = '<span class="scratch-ticket" aria-hidden="true"><img src="art/de-dau.svg" width="112" height="106" alt="">' +
+                '<span class="ticket-num">' + labels[i] + '</span><span class="ticket-bac">Cào</span></span>';
             card.addEventListener('click', () => this.selectCard(i));
             grid.appendChild(card);
         }
@@ -583,37 +563,15 @@ const ScratchCard = {
 
         const W = 320, H = 200;
 
-        // Premium scratch layer — dark gradient with gold accents
-        this.ctx.globalCompositeOperation = 'source-over';
-        const g = this.ctx.createLinearGradient(0, 0, W, H);
-        g.addColorStop(0, '#2d0a0a'); g.addColorStop(0.5, '#8b0000'); g.addColorStop(1, '#1a0505');
-        this.ctx.fillStyle = g; this.ctx.fillRect(0, 0, W, H);
-
-        // Gold foil diagonal stripes
-        this.ctx.fillStyle = 'rgba(251,191,36,0.07)';
-        for (let x = -H; x < W + H; x += 32) {
-            this.ctx.beginPath();
-            this.ctx.moveTo(x, 0); this.ctx.lineTo(x + H, H);
-            this.ctx.lineWidth = 14; this.ctx.strokeStyle = 'rgba(251,191,36,0.07)';
-            this.ctx.stroke();
-        }
-
-        // Central gold seal on scratch layer
-        this.ctx.beginPath();
-        this.ctx.arc(W / 2, H / 2, 36, 0, Math.PI * 2);
-        const sg = this.ctx.createRadialGradient(W/2 - 8, H/2 - 8, 0, W/2, H/2, 36);
-        sg.addColorStop(0, 'rgba(255,215,0,0.35)');
-        sg.addColorStop(1, 'rgba(200,150,0,0.12)');
-        this.ctx.fillStyle = sg; this.ctx.fill();
-
-        // Text on top of scratch layer
-        this.ctx.fillStyle = '#fbbf24';
-        this.ctx.font = 'bold 20px Outfit,sans-serif';
-        this.ctx.textAlign = 'center';
-        this.ctx.fillText('✨ CÀO ĐỂ MỞ ✨', W / 2, H / 2 - 8);
-        this.ctx.font = '500 13px Outfit,sans-serif';
-        this.ctx.fillStyle = 'rgba(255,215,0,0.7)';
-        this.ctx.fillText('Chà ngón tay lên đây nào!', W / 2, H / 2 + 16);
+        // Lớp bạc: sọc chéo và dòng chữ mời cào
+        const ink = this.ctx;
+        ink.globalCompositeOperation = 'source-over';
+        ink.fillStyle = '#cfc4b4'; ink.fillRect(0, 0, W, H);
+        ink.strokeStyle = '#e4dccf'; ink.lineWidth = 15; ink.lineCap = 'butt';
+        for (let x = -H; x < W + H; x += 40) { ink.beginPath(); ink.moveTo(x, H + 10); ink.lineTo(x + H, -10); ink.stroke(); }
+        ink.textAlign = 'center'; ink.fillStyle = '#2a1410';
+        ink.font = '400 34px "Dela Gothic One",sans-serif'; ink.fillText('Cào đi, sợ gì!', W / 2, H / 2 + 4);
+        ink.font = '600 15px "Be Vietnam Pro",sans-serif'; ink.fillText('Chà mạnh tay vào nhé', W / 2, H / 2 + 34);
 
         this.ctx.globalCompositeOperation = 'destination-out';
         this.ctx.strokeStyle = '#000'; // nét cào phải đục, nếu không mỗi lần chà chỉ xoá được 7%
@@ -694,9 +652,9 @@ const App = {
     dashboardListener: null, _bankInfoListener: null, _bankInfos: [], _drawProcessing: new Set(), _drawQueue: Promise.resolve(), _drawRetryTimer: null,
     settingsPrizes: [], _lastPlayerCount: 0, _settingsDirty: false, _drawInFlight: false, _expiryCloseRequested: null,
     defaultPrizes: [
-        { name: '10,000d', weight: 30, value: 10000 }, { name: '20,000d', weight: 25, value: 20000 },
-        { name: '50,000d', weight: 15, value: 50000 }, { name: '100,000d', weight: 8, value: 100000 },
-        { name: '200,000d', weight: 5, value: 200000 }, { name: '500,000d', weight: 2, value: 500000 },
+        { name: '10.000đ', weight: 30, value: 10000 }, { name: '20.000đ', weight: 25, value: 20000 },
+        { name: '50.000đ', weight: 15, value: 50000 }, { name: '100.000đ', weight: 8, value: 100000 },
+        { name: '200.000đ', weight: 5, value: 200000 }, { name: '500.000đ', weight: 2, value: 500000 },
         { name: 'Chúc may mắn', weight: 10, value: 0 }, { name: 'Thêm 1 lượt', weight: 5, value: -1 }
     ],
 
@@ -1058,10 +1016,10 @@ const App = {
         const pw = document.getElementById('login-password').value;
         if (!email || !pw) { this.showToast('Vui lòng nhập email và mật khẩu', 'error'); Sound.play('error'); return; }
         const btn = document.getElementById('btn-login');
-        btn.disabled = true; btn.textContent = '⏳ Đang đăng nhập...';
+        btn.disabled = true; btn.textContent = 'Đang đăng nhập…';
         try { await auth.signInWithEmailAndPassword(email, pw); Sound.play('win'); }
         catch (e) { this.showToast(this.getAuthErrorMessage(e.code), 'error'); Sound.play('error'); }
-        finally { btn.disabled = false; btn.textContent = '🔑 Đăng nhập'; }
+        finally { btn.disabled = false; btn.textContent = 'Đăng nhập'; }
     },
 
     async registerEmail() {
@@ -1074,10 +1032,10 @@ const App = {
         const err = this.validatePassword(pw);
         if (err) { this.showToast(err, 'error'); Sound.play('error'); return; }
         const btn = document.getElementById('btn-register');
-        btn.disabled = true; btn.textContent = '⏳ Đang tạo tài khoản...';
+        btn.disabled = true; btn.textContent = 'Đang tạo tài khoản…';
         try { const c = await auth.createUserWithEmailAndPassword(email, pw); await c.user.updateProfile({ displayName: name }); this.updateUserBar(c.user); Sound.play('bigwin'); this.showToast('Chào mừng ' + name + '! 🎉', 'success'); }
         catch (e) { this.showToast(this.getAuthErrorMessage(e.code), 'error'); Sound.play('error'); }
-        finally { btn.disabled = false; btn.textContent = '📝 Tạo tài khoản'; }
+        finally { btn.disabled = false; btn.textContent = 'Tạo tài khoản'; }
     },
 
     async loginGoogle() {
@@ -1376,18 +1334,18 @@ const App = {
                 { name: 'Một buổi xem phim bạn chọn', weight: 15, value: 0 }
             ],
             family: [
-                { name: '10,000đ', weight: 40, value: 10000 }, { name: '20,000đ', weight: 25, value: 20000 },
-                { name: '50,000đ', weight: 15, value: 50000 }, { name: '100,000đ', weight: 5, value: 100000 },
+                { name: '10.000đ', weight: 40, value: 10000 }, { name: '20.000đ', weight: 25, value: 20000 },
+                { name: '50.000đ', weight: 15, value: 50000 }, { name: '100.000đ', weight: 5, value: 100000 },
                 { name: 'Chúc may mắn', weight: 10, value: 0 }, { name: 'Thêm 1 lượt', weight: 5, value: -1 }
             ],
             friends: [
-                { name: '10,000đ', weight: 25, value: 10000 }, { name: '20,000đ', weight: 25, value: 20000 },
-                { name: '50,000đ', weight: 20, value: 50000 }, { name: '100,000đ', weight: 15, value: 100000 },
+                { name: '10.000đ', weight: 25, value: 10000 }, { name: '20.000đ', weight: 25, value: 20000 },
+                { name: '50.000đ', weight: 20, value: 50000 }, { name: '100.000đ', weight: 15, value: 100000 },
                 { name: 'Chúc may mắn', weight: 10, value: 0 }, { name: 'Thêm 1 lượt', weight: 5, value: -1 }
             ],
             office: [
-                { name: '20,000đ', weight: 25, value: 20000 }, { name: '50,000đ', weight: 25, value: 50000 },
-                { name: '100,000đ', weight: 25, value: 100000 }, { name: '200,000đ', weight: 15, value: 200000 },
+                { name: '20.000đ', weight: 25, value: 20000 }, { name: '50.000đ', weight: 25, value: 50000 },
+                { name: '100.000đ', weight: 25, value: 100000 }, { name: '200.000đ', weight: 15, value: 200000 },
                 { name: 'Chúc may mắn', weight: 5, value: 0 }, { name: 'Thêm 1 lượt', weight: 5, value: -1 }
             ]
         };
@@ -1441,7 +1399,7 @@ const App = {
         this.switchTab('tab-players', document.getElementById('dtab-btn-players'));
         tabState.setItem('lixi-recent-' + r.ownerId, r.code);
         document.getElementById('dashboard-room-name').textContent = r.name;
-        document.getElementById('dashboard-room-code').textContent = r.code;
+        this.showRoomCode(r.code);
         document.querySelector('#screen-host-dashboard .host-live-note').textContent = r.fair
             ? (r.requireApproval ? 'Duyệt từng người một lần. Sau đó bạn có thể đóng web.' : 'Bạn có thể đóng web. Phòng vẫn tự ghi nhận lượt chơi.')
             : 'Phòng cũ cần mở màn hình quản lý để xác nhận từng lượt.';
@@ -1466,6 +1424,11 @@ const App = {
         this.refreshDashboard(r); this.showScreen('screen-host-dashboard');
         this.dashboardListener = r.code; Storage.onRoomChange(r.code, d => { this.currentRoom = d; this.refreshDashboard(d); });
     },
+    showRoomCode(code) {
+        const box = document.getElementById('dashboard-room-code');
+        box.setAttribute('role', 'img'); box.setAttribute('aria-label', [...code].join(' '));
+        box.replaceChildren(...[...code].map(digit => { const tile = document.createElement('span'); tile.textContent = digit; return tile; }));
+    },
     refreshDashboard(r) {
         if (!r.fair) this.processPendingDraws(r);
         const pl = r.players || [], h = r.history || [];
@@ -1489,7 +1452,7 @@ const App = {
         if (h.length > 0) {
             const last = h[h.length - 1];
             if (this._lastHistoryLen && h.length > this._lastHistoryLen && (last.value || 0) >= 100000) {
-                this.showToast('\ud83c\udf86 ' + this.esc(last.playerName) + ' trúng JACKPOT: ' + this.esc(last.prizeName) + '!');
+                this.showToast(last.playerName + ' trúng đậm ' + last.prizeName + '! Chủ phòng thở đều nhé.');
                 Sound.play('bigwin');
             }
         }
@@ -1552,7 +1515,7 @@ const App = {
                 const b = bankMap.get(x.uid);
                 let payInfo = '<span class="text-muted" style="font-size:0.7rem">N/A</span>';
                 if (b) {
-                    payInfo = `<button class="view-qr-btn" data-action="show-payment-detail" data-player="${this.escAttr(x.uid)}">💳 Xem</button>`;
+                    payInfo = `<button class="view-qr-btn" data-action="show-payment-detail" data-player="${this.escAttr(x.uid)}">Xem</button>`;
                 }
                 return `<tr>
                     <td>${this.playerLabel(x.playerName, x.uid)}</td>
@@ -1608,8 +1571,8 @@ const App = {
     },
     updateRoomStatusUI(r) {
         const s = document.getElementById('room-status'), t = document.getElementById('room-status-text'), b = document.getElementById('btn-toggle-room');
-        if (r.isOpen) { s.className = 'room-status open'; t.textContent = 'Đang mở'; b.textContent = '🔒 Khoá phòng'; }
-        else { s.className = 'room-status closed'; t.textContent = 'Đã khoá'; b.textContent = '🔓 Mở phòng'; }
+        if (r.isOpen) { s.className = 'room-status open'; t.textContent = 'Đang mở'; b.textContent = 'Khoá phòng'; }
+        else { s.className = 'room-status closed'; t.textContent = 'Đã khoá'; b.textContent = 'Mở phòng'; }
     },
     switchTab(tabId, btn) {
         const card = btn.closest('.glass-card');
@@ -1672,45 +1635,39 @@ const App = {
             canvas.width = 1080; canvas.height = 1350;
             const ctx = canvas.getContext('2d');
             if (!ctx) throw new Error('Thiết bị không hỗ trợ tạo ảnh thiệp.');
-            const background = ctx.createLinearGradient(0, 0, 1080, 1350);
-            background.addColorStop(0, '#7d101b');
-            background.addColorStop(0.55, '#3b1014');
-            background.addColorStop(1, '#16090b');
-            ctx.fillStyle = background; ctx.fillRect(0, 0, 1080, 1350);
-            const glow = ctx.createRadialGradient(900, 210, 10, 900, 210, 600);
-            glow.addColorStop(0, 'rgba(255, 204, 105, .24)'); glow.addColorStop(1, 'rgba(255, 204, 105, 0)');
-            ctx.fillStyle = glow; ctx.fillRect(0, 0, 1080, 800);
-            ctx.strokeStyle = 'rgba(255, 219, 144, .78)'; ctx.lineWidth = 3;
-            ctx.strokeRect(40, 40, 1000, 1270); ctx.strokeStyle = 'rgba(255, 219, 144, .34)'; ctx.lineWidth = 1;
-            ctx.strokeRect(58, 58, 964, 1234);
+            await document.fonts?.load('400 80px "Dela Gothic One"', 'Lì xì đê 100.000đ').catch(() => {});
+            const goat = new Image();
+            goat.src = 'art/de.svg';
+            await goat.decode().catch(() => {});
+            const playerName = String(this.currentPlayer || 'Bạn').slice(0, 32);
+            const prize = document.getElementById('result-prize')?.textContent?.trim() || 'Lộc đầu năm';
+            const ink = '#2a1410', display = '"Dela Gothic One", sans-serif', body = '"Be Vietnam Pro", Arial, sans-serif';
+            const line = (text, y, size, font, color, max = 900) => {
+                ctx.fillStyle = color;
+                do { ctx.font = font.replace('$', size); size -= 4; } while (ctx.measureText(text).width > max && size > 26);
+                ctx.fillText(text, 540, y, max);
+            };
+            ctx.fillStyle = '#ffc629'; ctx.fillRect(0, 0, 1080, 1350);
+            ctx.fillStyle = '#ffb800';
             for (let i = 0; i < 24; i++) {
-                const x = 90 + ((i * 173) % 900), y = 105 + ((i * 227) % 1120), size = i % 3 === 0 ? 5 : 2.5;
-                ctx.fillStyle = i % 2 ? 'rgba(255, 223, 151, .46)' : 'rgba(255, 255, 255, .25)';
-                ctx.beginPath(); ctx.arc(x, y, size, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.moveTo(540, 1000);
+                ctx.arc(540, 1000, 1500, i * Math.PI / 12, (i + .5) * Math.PI / 12); ctx.fill();
             }
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.font = '800 34px Outfit, Arial, sans-serif'; ctx.fillStyle = '#ffe6a5';
-            ctx.fillText('LÌ XÌ MAY MẮN  •  TẾT SUM VẦY', 540, 185);
-            ctx.font = '112px "Segoe UI Emoji", sans-serif'; ctx.fillText('🧧', 540, 365);
-            ctx.font = '600 42px Outfit, Arial, sans-serif'; ctx.fillStyle = 'rgba(255, 248, 237, .88)';
-            ctx.fillText('Chúc mừng', 540, 520);
-            const playerName = String(this.currentPlayer || 'Bạn').slice(0, 32);
-            ctx.font = '800 66px Outfit, Arial, sans-serif'; ctx.fillStyle = '#fff7e9';
-            ctx.fillText(playerName, 540, 610, 900);
-            const prize = document.getElementById('result-prize')?.textContent?.trim() || 'Lộc đầu năm';
-            ctx.font = '800 80px Outfit, Arial, sans-serif'; ctx.fillStyle = '#ffd56f'; ctx.shadowColor = 'rgba(255, 196, 71, .35)'; ctx.shadowBlur = 24;
-            ctx.fillText(prize, 540, 765, 900); ctx.shadowBlur = 0;
-            ctx.strokeStyle = 'rgba(255, 218, 135, .46)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(220, 875); ctx.lineTo(860, 875); ctx.stroke();
-            ctx.font = '500 34px Outfit, Arial, sans-serif'; ctx.fillStyle = 'rgba(255, 248, 237, .82)';
-            ctx.fillText(String(this.currentRoom.name || 'Phòng lì xì').slice(0, 42), 540, 955, 860);
-            ctx.font = '700 30px Outfit, Arial, sans-serif'; ctx.fillStyle = '#ffe6a5';
-            ctx.fillText('VẠN SỰ NHƯ Ý', 540, 1035);
-            ctx.font = '400 25px Outfit, Arial, sans-serif'; ctx.fillStyle = 'rgba(255, 248, 237, .58)';
-            ctx.fillText('Chúc bạn một năm mới an khang, phát tài!', 540, 1190, 900);
+            line('Khoe lộc đầu năm', 120, 74, '400 $px ' + display, ink);
+            ctx.fillStyle = '#12704a'; ctx.fillRect(0, 1190, 1080, 160);
+            ctx.fillStyle = ink; ctx.fillRect(0, 1186, 1080, 8);
+            if (goat.naturalWidth) ctx.drawImage(goat, 190, 500, 736, 690);
+            ctx.beginPath(); ctx.roundRect(70, 205, 940, 300, 36);
+            ctx.fillStyle = '#fffaf0'; ctx.fill(); ctx.lineWidth = 8; ctx.strokeStyle = ink; ctx.stroke();
+            line(playerName + ' vừa rinh về', 268, 40, '600 $px ' + body, ink, 860);
+            line(prize, 382, 132, '400 $px ' + display, '#d4201c', 860);
+            line(String(this.currentRoom.name || 'Phòng lì xì').slice(0, 42), 1246, 44, '400 $px ' + display, '#ffffff');
+            line('Tết Đinh Mùi 2027', 1302, 30, '600 $px ' + body, '#ffffff');
             const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
             if (!blob) throw new Error('Không thể xuất thiệp lúc này.');
             const fileName = 'li-xi-may-man.png';
-            const shareText = '🧧 ' + playerName + ' vừa nhận lộc ở ' + this.currentRoom.name + '!';
+            const shareText = playerName + ' vừa nhận lộc ở ' + this.currentRoom.name + '!';
             const file = typeof File === 'function' ? new File([blob], fileName, { type: 'image/png' }) : null;
             if (file && navigator.share && navigator.canShare?.({ files: [file] })) {
                 await navigator.share({ files: [file], title: 'Thiệp lì xì may mắn', text: shareText });
@@ -1739,8 +1696,7 @@ const App = {
             map.set(x.uid, row);
         });
         const sorted = [...map].sort((a, b) => b[1].total - a[1].total);
-        const medals = ['\ud83e\udd47', '\ud83e\udd48', '\ud83e\udd49'];
-        ll.innerHTML = sorted.map(([uid, d], i) => '<div class="leaderboard-item' + (i < 3 ? ' top-' + (i + 1) : '') + '"><span class="lb-rank">' + (medals[i] || (i + 1)) + '</span><span class="lb-name">' + this.playerLabel(d.name, uid) + '</span><span class="lb-value">' + this.formatMoney(d.total) + ' (' + d.count + ' lượt)</span></div>').join('');
+                ll.innerHTML = sorted.map(([uid, d], i) => '<div class="leaderboard-item' + (i < 3 ? ' top-' + (i + 1) : '') + '"><span class="lb-rank">' + (i + 1) + '</span><span class="lb-name">' + this.playerLabel(d.name, uid) + '</span><span class="lb-value">' + this.formatMoney(d.total) + ' (' + d.count + ' lượt)</span></div>').join('');
     },
     renderBankInfos(r) {
         const viewer = document.getElementById('bank-info-viewer');
@@ -1791,13 +1747,13 @@ const App = {
                 return `<div class="payment-card payment-card-pending">
                     <div class="payment-card-header">
                         <div class="payment-card-name">${this.playerLabel(playerName, uid)}</div>
-                        <span class="payment-status-badge badge-pending">⏳ Chưa gửi</span>
+                        <span class="payment-status-badge badge-pending">Chưa gửi</span>
                     </div>
                     <div class="payment-card-prizes">
-                        <span class="prize-tag">🏆 ${prizeNames}</span>
+                        <span class="prize-tag">${prizeNames}</span>
                         <span class="prize-value">${this.formatMoney(totalValue)}</span>
                     </div>
-                    <div class="payment-card-note">⚠️ Người chơi chưa gửi thông tin nhận thưởng</div>
+                    <div class="payment-card-note">Người chơi chưa gửi thông tin nhận thưởng</div>
                 </div>`;
             }
 
@@ -1809,33 +1765,33 @@ const App = {
                     <span class="payment-status-badge badge-done">✓ Đã gửi</span>
                 </div>
                 <div class="payment-card-prizes">
-                    <span class="prize-tag">🏆 ${prizeNames}</span>
+                    <span class="prize-tag">${prizeNames}</span>
                     <span class="prize-value">${this.formatMoney(totalValue)}</span>
                 </div>
                 <div class="payment-card-body">
                     <div class="payment-row">
-                        <span class="payment-label">🏦 Ngân hàng</span>
+                        <span class="payment-label">Ngân hàng</span>
                         <span class="payment-value">${this.esc(info.bankName || '—')}</span>
                     </div>
                     <div class="payment-row">
-                        <span class="payment-label">💳 Số TK</span>
+                        <span class="payment-label">Số TK</span>
                         <span class="payment-value">
                             <strong>${this.esc(info.bankAccount || '—')}</strong>
-                            ${info.bankAccount ? `<button class="copy-btn" data-action="copy-bank" data-value="${this.escAttr(info.bankAccount)}" title="Sao chép">📋</button>` : ''}
+                            ${info.bankAccount ? `<button class="copy-btn" data-action="copy-bank" data-value="${this.escAttr(info.bankAccount)}" >Chép</button>` : ''}
                         </span>
                     </div>
                     <div class="payment-row">
-                        <span class="payment-label">👤 Chủ TK</span>
+                        <span class="payment-label">Chủ TK</span>
                         <span class="payment-value">${this.esc(info.bankHolder || '—')}</span>
                     </div>
                     <div class="payment-row">
-                        <span class="payment-label">🕒 Gửi lúc</span>
+                        <span class="payment-label">Gửi lúc</span>
                         <span class="payment-value" style="font-size:0.78rem;opacity:0.7">${time}</span>
                     </div>
                     ${this.getPlayerQR(info.uid, playerName) ? `<div class="payment-qr-wrap">
                         <img src="${this.escAttr(this.getPlayerQR(info.uid, playerName))}" class="payment-qr-img" alt="QR" data-action="show-qr" data-qr-uid="${this.escAttr(info.uid || '')}" data-qr-player="${this.escAttr(playerName)}" title="Bấm để xem to">
-                        <div class="payment-qr-label">📃 Mã QR chuyển khoản (bấm để xem to)</div>
-                    </div>` : '<div class="payment-no-qr">📷 Chưa có ảnh QR</div>'}
+                        <div class="payment-qr-label">Mã QR chuyển khoản (bấm để xem to)</div>
+                    </div>` : '<div class="payment-no-qr">Chưa có ảnh QR</div>'}
                 </div>
             </div>`;
         }).join('');
@@ -1851,9 +1807,9 @@ const App = {
                         <span class="payment-status-badge badge-pending">Chưa đối chiếu</span>
                     </div>
                     <div class="payment-card-body">
-                        <div class="payment-row"><span class="payment-label">🏦 NH</span><span class="payment-value">${this.esc(b.bankName || '—')}</span></div>
-                        <div class="payment-row"><span class="payment-label">💳 STK</span><span class="payment-value"><strong>${this.esc(b.bankAccount || '—')}</strong>${b.bankAccount ? `<button class="copy-btn" data-action="copy-bank" data-value="${this.escAttr(b.bankAccount)}">📋</button>` : ''}</span></div>
-                        <div class="payment-row"><span class="payment-label">👤 Chủ TK</span><span class="payment-value">${this.esc(b.bankHolder || '—')}</span></div>
+                        <div class="payment-row"><span class="payment-label">NH</span><span class="payment-value">${this.esc(b.bankName || '—')}</span></div>
+                        <div class="payment-row"><span class="payment-label">STK</span><span class="payment-value"><strong>${this.esc(b.bankAccount || '—')}</strong>${b.bankAccount ? `<button class="copy-btn" data-action="copy-bank" data-value="${this.escAttr(b.bankAccount)}">Chép</button>` : ''}</span></div>
+                        <div class="payment-row"><span class="payment-label">Chủ TK</span><span class="payment-value">${this.esc(b.bankHolder || '—')}</span></div>
                         ${this.getPlayerQR(b.uid, b.playerName) ? `<div class="payment-qr-wrap"><img src="${this.escAttr(this.getPlayerQR(b.uid, b.playerName))}" class="payment-qr-img" alt="QR" data-action="show-qr" data-qr-uid="${this.escAttr(b.uid || '')}" data-qr-player="${this.escAttr(b.playerName)}"></div>` : ''}
                     </div>
                 </div>`;
@@ -2122,8 +2078,7 @@ const App = {
             const e = document.createElement('button');
             e.setAttribute('aria-label', 'Mở bao số ' + (i + 1) + ' · ' + word);
             e.className = 'packet'; e.id = 'envelope-' + i;
-            e.innerHTML = '<span class="packet-paper" aria-hidden="true"><span class="packet-num">0' + (i + 1) +
-                '</span><strong>' + word + '</strong></span>';
+            e.innerHTML = '<span class="packet-paper" aria-hidden="true"><strong>' + word + '</strong></span>';
             e.addEventListener('click', () => this.openEnvelope(i)); grid.appendChild(e);
         });
     },
@@ -2162,20 +2117,19 @@ const App = {
         if (!r.preview && !restored && this.currentUser) void Storage.saveWin(this.currentUser.uid, r.code, r.name, this.currentPlayer, prize.name, prize.value === -1 ? 0 : (prize.value || 0));
         const $ = id => document.getElementById(id), big = (prize.value || 0) >= 100000, luck = prize.value === 0 && /may m[aắ]n/i.test(prize.name), extra = prize.value === -1 && prize.extraTurnGranted !== false;
         const title = text => { $('result-title').textContent = text; }, message = text => { $('result-message').textContent = text; };
-        if (luck) { title('Chúc may mắn!'); message('Lần sau sẽ may mắn hơn!'); }
-        else if (extra) { title('Tuyệt vời!'); message('Bạn được thưởng thêm 1 lượt chơi'); }
+        if (luck) { title('Trúng gió xuân!'); message('Lộc năm nay để dành cho cú sau. Dê tin bạn.'); }
+        else if (extra) { title('Thêm một lượt!'); message('Bạn được chơi thêm 1 lượt. Nóng tay rồi, tới luôn!'); }
         else if (prize.value === -1) { title('Quà đặc biệt'); message('Bạn đã đạt giới hạn 10 lượt thưởng trong phòng này.'); }
-        else if (big) { title('Trúng lớn rồi!'); message('Chúc mừng ' + this.currentPlayer + '! Trúng giải lớn!'); }
-        else { title('Chúc mừng!'); message(this.currentPlayer + ' đã nhận được lì xì!'); }
+        else if (big) { title('Trúng đậm rồi!'); message(this.currentPlayer + ' ơi, cho dê xin vía với!'); }
+        else { title('Có lộc rồi nè!'); message('Bao mỏng hay dày, vui là được, ' + this.currentPlayer + ' nhỉ.'); }
         const tl = this.getPlayerTurnStatus(r).remaining, btn = $('btn-play-again');
         const noPrizes = r.removePrizeOnWin && (!r.prizes || r.prizes.length === 0);
-        if (tl > 0 && !noPrizes && r.isOpen && !this.isRoomExpired(r) && !(r.events?.length >= 400)) { btn.style.display = 'inline-flex'; btn.textContent = '🔄 Chơi tiếp (còn ' + tl + ' lượt)'; } else btn.style.display = 'none';
+        if (tl > 0 && !noPrizes && r.isOpen && !this.isRoomExpired(r) && !(r.events?.length >= 400)) { btn.style.display = 'inline-flex'; btn.textContent = 'Chơi tiếp (còn ' + tl + ' lượt)'; } else btn.style.display = 'none';
         $('result-code').textContent = r.preview ? 'Chơi thử · Không có giá trị nhận thưởng' : 'Mã người chơi #' + this.currentUser.uid.slice(-6);
         $('btn-share-result').hidden = !!r.preview;
         this.showReceipt(r);
         if (r.preview) {
-            $('result-title').textContent = 'Kết quả chơi thử';
-            $('result-message').textContent = 'Tạo phòng để mời người thân cùng chơi.';
+            $('result-message').textContent = 'Đây là chơi thử. Tạo phòng để mời người thân chơi thật nhé!';
             btn.textContent = 'Chơi thử lại';
         } else if (r.fair && prize.value === 0 && !luck) {
             $('result-message').textContent = 'Quà phi tiền mặt · Không có tiền thưởng.';
@@ -2356,10 +2310,10 @@ const App = {
         if (!info) { this.showToast('Không tìm thấy thông tin'); return; }
         const qrImage = this.getPlayerQR(info.uid, playerName);
         const details = `
-            <div style="text-align:left;padding:15px;background:rgba(0,0,0,0.2);border-radius:12px;border:1px solid var(--border-glow);margin-bottom:15px">
-                <div style="margin-bottom:8px">🏦 <strong>Ngân hàng:</strong> ${this.esc(info.bankName)}</div>
-                <div style="margin-bottom:8px">💳 <strong>STK:</strong> ${this.esc(info.bankAccount)}</div>
-                <div style="margin-bottom:8px">👤 <strong>Chủ TK:</strong> ${this.esc(info.bankHolder)}</div>
+            <div class="payment-card" style="text-align:left">
+                <div style="margin-bottom:8px"><strong>Ngân hàng:</strong> ${this.esc(info.bankName)}</div>
+                <div style="margin-bottom:8px"><strong>STK:</strong> ${this.esc(info.bankAccount)}</div>
+                <div style="margin-bottom:8px"><strong>Chủ TK:</strong> ${this.esc(info.bankHolder)}</div>
             </div>
             ${qrImage ? `<img src="${this.escAttr(qrImage)}" class="payment-detail-qr" data-qr-uid="${this.escAttr(info.uid || '')}" data-qr-player="${this.escAttr(playerName)}" style="width:100%;border-radius:12px;border:2px solid var(--gold-400);box-shadow:var(--shadow-gold)" alt="QR ngân hàng">` : '<p class="text-muted">Không có ảnh QR hợp lệ</p>'}
         `;
