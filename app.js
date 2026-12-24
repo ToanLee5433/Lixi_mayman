@@ -215,8 +215,9 @@ const ScratchCard = {
         panel.textContent = PrizeLook.label(this.prize);
         panel.className = 'scratch-prize tint-' + PrizeLook.tint(this.prize);
 
-        const box = this.canvas.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const W = this.W = box.width, H = this.H = box.height;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        // clientWidth không bị thu nhỏ theo hoạt cảnh mở lớp cào như getBoundingClientRect
+        const W = this.W = this.canvas.clientWidth, H = this.H = this.canvas.clientHeight;
         this.canvas.width = W * dpr; this.canvas.height = H * dpr;
         this.canvas.style.opacity = 1; this.canvas.style.transition = 'none';
         const ctx = this.ctx = this.canvas.getContext('2d');
@@ -226,10 +227,10 @@ const ScratchCard = {
         ctx.globalCompositeOperation = 'destination-out';
         ctx.lineJoin = ctx.lineCap = 'round';
         ctx.lineWidth = this.BRUSH; ctx.strokeStyle = '#000'; // phải đục hẳn thì mới xoá sạch lớp nhũ
-        this.cells = new Set();
+        this.cells = new Set(); this.covered = 0;
 
         let last = null, sound = 0;
-        const at = e => { const r = this.canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+        const at = e => { const r = this.canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; };
         const rub = e => {
             if (!this.scratching || this.revealed) return;
             const p = at(e), from = last || p;
