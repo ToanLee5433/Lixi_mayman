@@ -21,8 +21,8 @@
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="preload" href="art/fonts/phudu-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="theme.css?v=bien1">
-    <link rel="stylesheet" href="style.css?v=bien1">
+    <link rel="stylesheet" href="theme.css?v=ngan1">
+    <link rel="stylesheet" href="style.css?v=ngan1">
     <script src="mau.js?v=nhanh1"></script>
     <link rel="preload" as="image" type="image/webp" fetchpriority="high" href="art/3d/nen-doc.webp?v=net1" media="(max-width:700px)">
     <link rel="preload" as="image" type="image/webp" fetchpriority="high" href="art/3d/nen.webp?v=net1" media="(min-width:701px) and (max-width:1200px) and (max-resolution:1.19dppx)">
@@ -339,43 +339,44 @@
                     <img class="hc-dao" sizes="(max-width:700px) 200px,(max-width:1330px) 42vw,560px" srcset="art/3d/canh-dao.webp?v=net1 640w,art/3d/canh-dao-lon.webp?v=net1 960w" src="art/3d/canh-dao.webp?v=net1" width="640" height="442" alt="">
                 </div>
                 <div class="hc-chu">
-                    <button class="hc-lich" data-hoi="lich"><span class="lich-to"><b id="lich-so">–</b><small id="lich-chu">ngày nữa</small></span><span id="lich-loi">Mùng 1 Tết Đinh Mùi là thứ Bảy, 6/2/2027.</span></button>
                     <h1><img src="art/3d/chu.webp?v=net1" width="1200" height="336" alt="Lì xì đê!" fetchpriority="high"></h1>
                     <p class="hc-loi">Tạo phòng, gửi mã, rồi cả nhà cùng quay, cùng bốc, cùng cào. Chủ phòng chỉ việc cười tươi và xót ví.</p>
                     <div class="hc-nut">
-                        <button class="btn btn-gold btn-lg" id="btn-role-host">Tạo phòng</button>
+                        <button class="btn btn-gold btn-lg" id="btn-role-host">Tạo phòng lì xì</button>
                         <button class="btn btn-lg" id="btn-role-player">Vào phòng</button>
-                        <button class="btn btn-lg gui-hero" data-gui="bao">Gửi 1 bao lì xì riêng</button>
                     </div>
                 </div>
                 <div class="hc-de">
                     <button class="de-loc" id="de-loc" aria-label="Chọc chú dê"><img class="de-ngau" sizes="(max-width:700px) 84vw,(max-width:1180px) 58vw,690px" srcset="art/3d/de-cool.webp?v=net1 740w,art/3d/de-cool-vua.webp?v=net1 1000w,art/3d/de-cool-lon.webp?v=net1 1400w" src="art/3d/de-cool.webp?v=net1" width="740" height="777" alt="" fetchpriority="high"><img class="de-vui" data-srcset="art/3d/de-vui.webp?v=net1 740w,art/3d/de-vui-vua.webp?v=net1 1000w,art/3d/de-vui-lon.webp?v=net1 1400w" data-src="art/3d/de-vui.webp?v=net1" width="740" height="777" alt=""></button>
                     <p class="hc-thoai" id="de-thoai" aria-live="polite">Đê, chứ không phải dê nha!</p>
-                    <button class="btn btn-sm hc-tam" data-deloc="chat">Tám với Dê Lộc</button>
                 </div>
                 <span class="hc-may" aria-hidden="true"></span>
             </section>
             <button class="btn btn-sm" id="last-room" hidden><span></span></button>
-            <nav class="loi-tat" aria-label="Đi nhanh tới khu trò">
-                <button data-toi="gui-nha-title">Gửi lì xì</button>
-                <button data-toi="tro-title">Chơi thử</button>
-                <button data-toi="khu-gop">Gộp quả</button>
-                <button data-toi="khu-bai">Đánh bài</button>
-                <button data-toi="games-title">Chợ Tết</button>
-                <button data-toi="khu-hoi">Hội xuân</button>
-            </nav>
-            <section class="khu gui-nha" aria-labelledby="gui-nha-title">
-                <img src="art/3d/bao-0.webp?v=net1" width="380" height="560" alt="" loading="lazy">
-                <div><h2 id="gui-nha-title">Gửi bao lì xì qua Zalo</h2>
-                <p>Viết lời chúc, cài cửa ải cho vui, gửi một đường link. Người nhận bấm là bóc, khỏi đăng nhập.</p>
-                <div class="gui-nha-nut"><button class="btn btn-red btn-lg" data-gui="bao">Gửi bao</button><button class="btn btn-lg" data-gui="xin">Đòi lì xì</button></div></div>
+            <div class="hom-nay" aria-label="Hôm nay"><button class="hc-lich" data-hoi="lich"><span class="lich-to"><b id="lich-so">–</b><small id="lich-chu">ngày nữa</small></span><span id="lich-loi">Mùng 1 Tết Đinh Mùi là thứ Bảy, 6/2/2027.</span></button>
+                <button class="hn-viec" data-panel="fortune" id="hn-que" hidden><b>Quẻ hôm nay</b><span>chưa gieo</span></button>
+                <button class="hn-viec" data-hoi="nguphuc" id="hn-phuc" hidden><b>Ngũ Phúc</b><span>bao chưa mở</span></button>
+            </div>
+            <div class="ngan-chon" role="tablist" aria-label="Chọn ngăn">
+                <button role="tab" id="tab-lixi" aria-controls="ngan-lixi" aria-selected="true">Lì xì</button>
+                <button role="tab" id="tab-choi" aria-controls="ngan-choi" aria-selected="false" tabindex="-1">Chơi</button>
+                <button role="tab" id="tab-do" aria-controls="ngan-do" aria-selected="false" tabindex="-1">Đồ Tết</button>
+            </div>
+            <div class="ngan" id="ngan-lixi" role="tabpanel" aria-labelledby="tab-lixi">
+            <section class="khu" aria-labelledby="khu-lixi">
+                <h2 id="khu-lixi">Lì lộc cả nhà</h2>
+                <div class="day-sap">
+                    <button class="sap sap-son" data-vao="tao"><img class="sap-hinh" src="art/3d/i-wheel.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Tạo phòng</strong><span>Vòng quay, bốc bao hoặc cào thẻ.</span></button>
+                    <button class="sap sap-son" data-vao="hen" data-moi="hen"><img class="sap-hinh" src="art/3d/i-nhip.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Hẹn giờ mở bao</strong><span>Làm phòng trước, tới giờ cả nhà giật.</span></button>
+                    <button class="sap sap-son" data-vao="tv" data-moi="tv"><img class="sap-hinh" src="art/3d/i-ve.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Chiếu lên TV</strong><span>Ai trúng hiện to giữa nhà.</span></button>
+                    <button class="sap sap-son" data-gui="bao" data-moi="gui"><img class="sap-hinh" src="art/3d/i-boc.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Gửi một bao</strong><span>Gửi link qua Zalo, khỏi đăng nhập.</span></button>
+                    <button class="sap sap-son" data-gui="xin" data-moi="xin"><img class="sap-hinh" src="art/3d/i-thiep.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Đòi lì xì</strong><span>Xin khéo, gửi một đường link.</span></button>
+                    <button data-moi="so" class="sap sap-mai" data-mo-so><img class="sap-hinh" src="art/3d/i-chu.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Sổ lộc Tết</strong><span>Ai rinh bao nhiêu, gói một ảnh đi khoe.</span></button>
+                    <button class="sap sap-son" data-giao-thua data-moi="gt"><img class="sap-hinh" src="art/3d/i-phao.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Đón giao thừa</strong><span><i id="gt-con"></i>Cả nhà đếm ngược chung.</span></button>
+                </div>
             </section>
-            <section class="khu gt-nha" aria-labelledby="gt-nha-title">
-                <img src="art/3d/i-phao.webp?v=net1" width="360" height="360" alt="" loading="lazy">
-                <div><h2 id="gt-nha-title">Đón giao thừa cùng nhà</h2>
-                <p><span id="gt-con"></span>Gửi một link, mọi máy đếm ngược chung và nổ pháo đúng 0 giờ.</p></div>
-                <button class="btn btn-gold btn-lg" data-giao-thua>Vào đếm ngược</button>
-            </section>
+            </div>
+            <div class="ngan" id="ngan-choi" role="tabpanel" aria-labelledby="tab-choi" hidden>
             <section class="khu" aria-labelledby="tro-title">
                 <h2 id="tro-title">Thử tay trước, khỏi đăng nhập</h2>
                 <div class="day-tro">
@@ -394,20 +395,6 @@
                 <h2 id="khu-bai">Trải chiếu đánh bài, chơi online cả nhà</h2>
                 <div id="bai-nha"></div>
             </section>
-            <section class="khu" aria-labelledby="games-title">
-                <h2 id="games-title">Dạo chợ Tết</h2>
-                <div class="day-sap" id="cho-tet">
-                    <button class="sap sap-mai" data-mo-so><img class="sap-hinh" src="art/3d/i-boc.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Sổ lộc Tết</strong><span>Ai rinh bao nhiêu, gói một ảnh đi khoe.</span></button>
-                    <button class="sap sap-cham fun-photo" id="open-photo"><img class="sap-hinh" src="art/3d/i-anh.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Tiệm ảnh Tết</strong><span>Ghép mặt cả nhà vào áo dài, áo vest.</span></button>
-                    <button class="sap sap-son fun-studio" data-studio="wish"><img class="sap-hinh" src="art/3d/i-chu.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Trợ lý viết chữ</strong><span>Lời chúc, câu đối, lời mời có ngay.</span></button>
-                    <button class="sap sap-dong fun-fortune" data-panel="fortune"><img class="sap-hinh" src="art/3d/i-que.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Gieo quẻ</strong><span>Mỗi ngày một quẻ, xin nhiều dê dỗi.</span></button>
-                    <button class="sap sap-dao" data-panel="card"><img class="sap-hinh" src="art/3d/i-thiep.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Quầy thiệp</strong><span>Viết cho người thương, tải về gửi luôn.</span></button>
-                    <button class="sap sap-mai fun-challenge" data-panel="challenge"><img class="sap-hinh" src="art/3d/i-thach.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Thử thách</strong><span>Bốc trúng gì làm nấy, không né.</span></button>
-                    <button class="sap sap-son" data-deloc="hohang"><img class="sap-hinh" src="art/3d/i-hohang.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Đấu trí họ hàng</strong><span>Tập trả lời “bao giờ cưới” cho mượt.</span></button>
-                    <button class="sap sap-cham" data-deloc="chiso"><img class="sap-hinh" src="art/3d/i-chiso.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Chỉ số Tết</strong><span>Đo độ no, độ lười, độ lì trước họ hàng.</span></button>
-                    <button class="sap sap-dong" data-deloc="ve"><img class="sap-hinh" src="art/3d/i-ve.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Vè theo tên</strong><span>Đưa tên đây, dê đọc vè cho nghe.</span></button>
-                </div>
-            </section>
             <section class="khu" aria-labelledby="khu-hoi">
                 <h2 id="khu-hoi">Hội xuân, chơi quên về</h2>
                 <div class="day-sap">
@@ -417,10 +404,38 @@
                     <button class="sap sap-mai" data-hoi="nhip"><img class="sap-hinh" src="art/3d/i-nhip.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Đọc theo nhịp</strong><span>Trống nhanh dần, líu lưỡi tự chịu.</span></button>
                     <button class="sap sap-cham" data-hoi="dovui"><img class="sap-hinh" src="art/3d/i-dovui.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Đố vui Tết</strong><span>Rành Tết cỡ nào, thử là biết.</span></button>
                     <button class="sap sap-dong" data-hoi="nguqua"><img class="sap-hinh" src="art/3d/i-nguqua.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Mâm ngũ quả</strong><span>Bắc, Trung, Nam, bày sao cho chuẩn.</span></button>
-                    <button class="sap sap-son" data-hoi="xinchu"><img class="sap-hinh" src="art/3d/i-but.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Xin chữ ông đồ</strong><span>Muốn chữ gì, ông đồ phóng chữ đó.</span></button>
+                    
                     <button class="sap sap-cham" data-hoi="phaohoa"><img class="sap-hinh" src="art/3d/i-phao.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Pháo hoa</strong><span>Bắn tẹt ga, không ai nhắc phường.</span></button>
                 </div>
             </section>
+            <section class="khu" aria-labelledby="khu-ho">
+                <h2 id="khu-ho">Chơi với họ hàng</h2>
+                <div class="day-sap">
+                    <button class="sap sap-mai fun-challenge" data-panel="challenge"><img class="sap-hinh" src="art/3d/i-thach.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Thử thách</strong><span>Bốc trúng gì làm nấy, không né.</span></button>
+                    <button class="sap sap-son" data-deloc="hohang"><img class="sap-hinh" src="art/3d/i-hohang.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Đấu trí họ hàng</strong><span>Tập trả lời “bao giờ cưới” cho mượt.</span></button>
+                    <button class="sap sap-cham" data-deloc="chiso"><img class="sap-hinh" src="art/3d/i-chiso.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Chỉ số Tết</strong><span>Đo độ no, độ lười, độ lì trước họ hàng.</span></button>
+                </div>
+            </section>
+            </div>
+            <div class="ngan" id="ngan-do" role="tabpanel" aria-labelledby="tab-do" hidden>
+            <section class="khu" aria-labelledby="games-title">
+                <h2 id="games-title">Ảnh, quẻ và Dê Lộc</h2>
+                <div class="day-sap">
+                    <button class="sap sap-cham fun-photo" id="open-photo"><img class="sap-hinh" src="art/3d/i-anh.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Tiệm ảnh Tết</strong><span>Ghép mặt cả nhà vào áo dài, áo vest.</span></button>
+                    <button class="sap sap-dong fun-fortune" data-panel="fortune"><img class="sap-hinh" src="art/3d/i-que.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Gieo quẻ</strong><span>Mỗi ngày một quẻ, xin nhiều dê dỗi.</span></button>
+                    <button class="sap sap-son" data-deloc="chat"><img class="sap-hinh" src="art/3d/dau-cool.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Tám với Dê Lộc</strong><span>Hỏi xoáy đáp xoay, ngay trên máy bạn.</span></button>
+                </div>
+            </section>
+            <section class="khu" aria-labelledby="khu-chu">
+                <h2 id="khu-chu">Xưởng chữ</h2>
+                <div class="day-sap">
+                    <button class="sap sap-son fun-studio" data-studio="wish"><img class="sap-hinh" src="art/3d/i-chu.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Trợ lý viết chữ</strong><span>Lời chúc, câu đối, lời mời có ngay.</span></button>
+                    <button class="sap sap-dao" data-panel="card"><img class="sap-hinh" src="art/3d/i-thiep.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Quầy thiệp</strong><span>Viết cho người thương, tải về gửi luôn.</span></button>
+                    <button class="sap sap-dong" data-deloc="ve"><img class="sap-hinh" src="art/3d/i-ve.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Vè theo tên</strong><span>Đưa tên đây, dê đọc vè cho nghe.</span></button>
+                    <button class="sap sap-son" data-hoi="xinchu"><img class="sap-hinh" src="art/3d/i-but.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Xin chữ ông đồ</strong><span>Muốn chữ gì, ông đồ phóng chữ đó.</span></button>
+                </div>
+            </section>
+            </div>
             <footer class="chan-cho">
                 <p class="chan-cau">Cung chúc tân xuân, năm Mùi không ai bùi ngùi.</p>
                 <nav aria-label="Liên kết cuối trang">
@@ -1106,7 +1121,7 @@
     <script defer src="bai-core.js?v=bai2"></script>
     <script defer src="bai-ban.js?v=bai3"></script>
     <script defer src="bai.js?v=tro1"></script>
-    <script defer src="cho.js?v=hc1"></script>
+    <script defer src="cho.js?v=ngan1"></script>
     <script defer src="tv.js?v=hg1"></script>
 </body>
 

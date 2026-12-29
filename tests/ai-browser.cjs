@@ -22,6 +22,7 @@ async function restricted(browser) {
     });
     await page.goto(url);
     await page.context().setOffline(true);
+    await page.click('#tab-do');
     await page.click('.fun-studio');
     await page.fill('#studio-idea', 'Chúc bố mẹ bình an');
     await page.click('#studio-generate');
@@ -47,6 +48,7 @@ async function collectionFallback(browser, missing, site = url) {
     if (missing) await page.route('**/art/tet-collection.js*', route => route.abort());
     await page.goto(site);
     await page.context().setOffline(true);
+    await page.click('#tab-do');
     await page.click('.fun-studio');
     await page.fill('#studio-idea', 'chuc ong ba suc khoe');
     await page.click('#studio-generate');
@@ -97,6 +99,7 @@ async function session(browser, portrait, i) {
         return route.fulfill({ path: wasm, headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/wasm' } });
     });
     await page.goto(url);
+    await page.click('#tab-do');
     await page.click('.fun-studio');
     for (const [prompt, expected] of prompts) {
         await page.fill('#studio-idea', prompt);

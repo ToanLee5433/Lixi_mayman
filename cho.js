@@ -148,14 +148,63 @@ const Cho = (() => {
     return { calendar, bleat };
 })();
 
-// Lối tắt đầu trang và các nút ở chân trang
-document.addEventListener('click', event => {
-    const tat = event.target.closest('[data-toi]');
-    if (tat) {
-        const den = () => document.getElementById(tat.dataset.toi).closest('.khu').scrollIntoView({ block: 'start' });
-        den();
-        for (const tre of [200, 600]) setTimeout(den, tre); // các khu phía trên vừa dựng xong thì chiều cao đổi, căn lại
+// ---------- Trang chủ: ba ngăn, nhãn Mới, dải Hôm nay, nút chân trang ----------
+(() => {
+    const tabs = [...document.querySelectorAll('.ngan-chon [role=tab]')];
+    const read = key => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+    const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* Chỉ giữ trong tab này. */ } };
+    function show(tab, focus) {
+        for (const t of tabs) {
+            const on = t === tab;
+            t.setAttribute('aria-selected', String(on));
+            t.tabIndex = on ? 0 : -1;
+            document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+        }
+        if (focus) tab.focus();
+        try { sessionStorage.setItem('lixi-ngan', tab.id); } catch { /* Không nhớ cũng được. */ }
     }
-    const bam = event.target.closest('[data-bam]');
-    if (bam) document.getElementById(bam.dataset.bam).click();
-});
+    const seen = new Set(read('lixi-da-mo') || []);
+    function badges() {
+        for (const node of document.querySelectorAll('[data-moi]')) node.classList.toggle('chua-mo', !seen.has(node.dataset.moi));
+        for (const t of tabs) t.classList.toggle('co-moi', !!document.getElementById(t.getAttribute('aria-controls')).querySelector('.chua-mo'));
+    }
+    function today() {
+        const day = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });
+        const luck = read('lixi-fortune-v1'), phuc = read('lixi-gop-v1')?.phuc;
+        document.getElementById('hn-que').hidden = luck?.day === day;
+        document.getElementById('hn-phuc').hidden = phuc?.day === day && !phuc.tickets;
+    }
+    for (const [i, tab] of tabs.entries()) {
+        tab.addEventListener('click', () => show(tab));
+        tab.addEventListener('keydown', event => {
+            const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+            if (step) show(tabs[(i + step + tabs.length) % tabs.length], true);
+        });
+    }
+    let saved = null;
+    try { saved = sessionStorage.getItem('lixi-ngan'); } catch { /* Mở ngăn đầu. */ }
+    if (saved) show(tabs.find(t => t.id === saved) || tabs[0]);
+    badges();
+    today();
+    // Đóng hộp thoại hay quay về trang chủ thì xem lại việc hôm nay
+    document.addEventListener('click', event => {
+        const moi = event.target.closest('[data-moi]');
+        if (moi) { seen.add(moi.dataset.moi); write('lixi-da-mo', [...seen]); badges(); }
+        setTimeout(today, 400);
+        const bam = event.target.closest('[data-bam]');
+        if (bam) document.getElementById(bam.dataset.bam).click();
+        const vao = event.target.closest('[data-vao]')?.dataset.vao;
+        if (vao === 'tao' || vao === 'hen') {
+            document.getElementById('btn-role-host').click();
+            if (vao === 'hen') setTimeout(() => {
+                const field = document.getElementById('host-open-at');
+                if (field.closest('.screen.active')) { field.scrollIntoView({ block: 'center' }); field.focus({ preventScroll: true }); }
+                else App.showToast('Đăng nhập xong, chọn “Giờ mở bao” lúc tạo phòng nhé.');
+            }, 300);
+        }
+        if (vao === 'tv') {
+            if (App.currentRoom && !App.currentRoom.preview && App.currentUser?.uid === App.currentRoom.ownerId) { App.showDashboard(); document.getElementById('btn-tv').click(); }
+            else { document.getElementById('btn-history').click(); App.showToast('Mở một phòng bạn đã tạo rồi bấm “Chiếu lên TV”.'); }
+        }
+    });
+})();

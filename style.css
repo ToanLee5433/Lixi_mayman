@@ -456,3 +456,27 @@ body:has(dialog[open]) {overflow:hidden}
 .hoi-lai p {margin-bottom:20px;font-size:1.05rem;line-height:1.5;text-wrap:pretty}
 .hoi-lai form {display:flex;gap:10px} .hoi-lai .btn {flex:1;min-width:0}
 @media(max-width:700px) {.chan-cho nav {margin-inline:-72px} .loi-tat {gap:8px;margin-top:18px} .loi-tat button {padding:8px 14px;font-size:.92rem}}
+
+/* --- Trang chủ: dải Hôm nay, ba ngăn, nhãn Mới --- */
+.hom-nay {display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:10px;max-width:var(--page);margin:22px auto 0}
+.hom-nay .hc-lich {margin:0}
+.hn-viec {display:flex;flex-direction:column;justify-content:center;min-height:56px;padding:6px 18px;border:1px solid #f0b64a80;border-radius:10px;background:#0000003d;color:var(--tren-nen);text-align:left;line-height:1.35}
+.hn-viec b {color:var(--vang-nhat)} .hn-viec span {font-size:.86rem}
+.ngan-chon {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,520px);margin:30px auto 0;border-bottom:2px solid #f0b64a59}
+.ngan-chon button {position:relative;min-height:52px;font:900 1.35rem/1.2 var(--serif);color:var(--tren-nen);opacity:.7}
+.ngan-chon button[aria-selected=true] {color:var(--vang-nhat);opacity:1;box-shadow:inset 0 -4px 0 var(--vang)}
+.ngan > .khu:first-child {margin-top:30px}
+.ngan .khu .day-sap {justify-content:center}
+[data-moi] {position:relative}
+[data-moi].chua-mo::after,.ngan-chon button.co-moi::after {content:"Mới";position:absolute;top:4px;right:4px;padding:1px 8px;border-radius:4px;background:var(--mai);color:#57030a;font:700 .72rem/1.5 var(--sans);text-shadow:none}
+.ngan-chon button.co-moi::after {top:0;right:2px}
+#gt-con {display:block;font-style:normal;font-weight:700}
+@media(max-width:700px) {
+    .hc-loi,.hoi-cho .hc-tam {display:none}
+    .hom-nay {margin-top:14px} .hn-viec {flex:1 1 40%;min-width:0}
+    .hom-nay {flex-wrap:nowrap} .hom-nay .hc-lich {flex:0 0 auto} #lich-loi {display:none} .hom-nay .lich-to {width:62px} .hom-nay .lich-to b {font-size:1.4rem} .hn-viec {padding-inline:12px}
+    .hoi-cho .hc-de {width:min(100%,430px,max(240px,calc(100svh - 470px)))} .hc-chu ~ .hc-may {height:44px} .ngan-chon {margin-top:8px}
+    .ngan-chon {margin-top:18px}
+}
+@media(max-width:700px) and (min-height:761px) {.hoi-cho .hc-nut {margin-top:8px}}
+@media(max-width:370px) {.hoi-cho .hc-nut .btn {font-size:1.08rem;padding-inline:6px;white-space:nowrap}}
