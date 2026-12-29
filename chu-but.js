@@ -15,7 +15,7 @@ const ChuBut = (() => {
     // ---------- Xếp chữ ----------
     // Chữ sau chui vào đâu dưới chữ hoa đầu: [x, y, cỡ]
     const nep = {
-        A: [126, 10, .8], B: [128, 14, .76], C: [86, -18, .74], D: [122, 6, .76], Đ: [124, 8, .76], E: [98, -4, .76], G: [112, -6, .72], H: [118, 6, .8],
+        A: [126, 10, .8], B: [128, 14, .76], C: [86, -18, .74], D: [122, 6, .76], Đ: [124, 8, .76], E: [98, -4, .76], G: [122, -6, .72], H: [118, 6, .8],
         I: [56, 8, .8], K: [120, 6, .74], L: [76, -30, .8], M: [164, 6, .76], N: [138, 20, .74], O: [112, 4, .74], P: [58, 30, .86], Q: [124, 6, .72],
         R: [128, 14, .7], S: [92, 4, .76], T: [80, 34, .84], U: [134, 6, .76], V: [112, 30, .8], X: [116, 6, .76], Y: [112, 8, .78]
     };
@@ -33,10 +33,11 @@ const ChuBut = (() => {
     function xepTieng(tieng) {
         const [dau, ...duoi] = [...tieng.normalize('NFC')], cacNet = [];
         const lon = ChuNet.chu(dau.toLocaleUpperCase('vi'));
-        const them = (nets, dx, dy, k, ngoi) => nets.forEach(n => cacNet.push({ d: ChuNet.dich(n, dx, dy, k), pen: ngoi }));
+        // Chữ ghép: chỉ nét phóng mới xước đuôi, chỉ chữ hoa mới có phi bạch, không thì rối mắt
+        const them = (nets, dx, dy, k, ngoi, them = { bachKhong: true }) => nets.forEach(n => cacNet.push({ d: ChuNet.dich(n, dx, dy, k), pen: ngoi, kho: false, ...them }));
         if (!lon) return cacNet;
-        const but = lon.laHoa ? 33 : 27;
-        them(lon.nets, 0, 0, 1, but);
+        const but = lon.laHoa ? 40 : 31;
+        them(lon.nets, 0, 0, 1, but, {});
         if (!duoi.length) return cacNet;
         const goc = dau.normalize('NFD')[0].toLocaleUpperCase('vi'), khoa = tieng.toLocaleLowerCase('vi'), rg = rieng[khoa] || {};
         const [x0, y0, k] = rg.nep || nep[dau.toLocaleUpperCase('vi') === 'Đ' ? 'Đ' : goc] || [lon.rong * .7, 6, .8];
@@ -44,10 +45,10 @@ const ChuBut = (() => {
         for (const c of duoi) {
             const g = ChuNet.chu(c.toLocaleLowerCase('vi'));
             if (!g) continue;
-            them(g.nets, x, y0, k, 28 * Math.sqrt(k));
-            x += (g.rong - 7) * k;
+            them(g.nets, x + 12, y0, k, 31 * Math.sqrt(k));
+            x += (g.rong + 3) * k;
         }
-        (rg.phong || []).forEach(s => them(ChuNet.doc(s), 0, 0, 1, 24));
+        (rg.phong || []).forEach(s => them(ChuNet.doc(s), 0, 0, 1, 26, { kho: true }));
         return cacNet;
     }
 
@@ -59,22 +60,29 @@ const ChuBut = (() => {
 
     /** Xếp chữ lớn vào khung {x, y, w, h}: mỗi tiếng một hàng, nghiêng nhẹ theo tay viết. */
     function xep(chu, khung) {
+        const sanCo = typeof ChuMau !== 'undefined' && ChuMau.tim(chu);
+        if (sanCo) return vuaKhung(sanCo, khung);
         const hang = String(chu).trim().split(/\s+/).slice(0, 4).map(xepTieng).filter(n => n.length);
         const tat = [];
         let dayTren = 0;
         hang.forEach((nets, i) => {
-            const nghieng = nets.map(n => ({ pen: n.pen, d: n.d.map(([x, y, p]) => [x - y * .1, y, p]) }));
+            const nghieng = nets.map(n => ({ ...n, d: n.d.map(([x, y, p]) => [x - y * .1, y, p]) }));
             const h = hopCua(nghieng), dx = -(h.x0 + h.x1) / 2 + (hang.length > 1 ? (i % 2 ? 14 : -14) : 0), dy = i ? dayTren - h.y0 + 6 : 0;
-            nghieng.forEach(n => tat.push({ pen: n.pen, d: n.d.map(([x, y, p]) => [x + dx, y + dy, p]) }));
+            nghieng.forEach(n => tat.push({ ...n, d: n.d.map(([x, y, p]) => [x + dx, y + dy, p]) }));
             dayTren = h.y1 + dy;
         });
+        // Một tiếng chưa có nét phóng thì thầy đưa thêm một đường dài dưới chân
+        if (hang.length === 1 && tat.length && !rieng[String(chu).trim().toLocaleLowerCase('vi')]?.phong) {
+            const h = hopCua(tat), r = h.x1 - h.x0, y = h.y1 + 26;
+            if (r > 110) tat.push({ pen: 30, kho: true, d: [[h.x1 - r * .04, y - 8, 2], [h.x1 - r * .2, y + 6, 6], [h.x0 + r * .55, y + 14, 9], [h.x0 + r * .24, y + 12, 8], [h.x0 - r * .02, y + 28, 5]] });
+        }
         return vuaKhung(tat, khung);
     }
 
     function vuaKhung(nets, { x, y, w, h }, toiDa = 3.4) {
         const hop = hopCua(nets), le = 20, k = Math.min(toiDa, w / (hop.x1 - hop.x0 + le * 2), h / (hop.y1 - hop.y0 + le * 2));
         const dx = x + w / 2 - (hop.x0 + hop.x1) / 2 * k, dy = y + h / 2 - (hop.y0 + hop.y1) / 2 * k;
-        return nets.map(n => ({ pen: n.pen * k, d: n.d.map(([a, b, p]) => [a * k + dx, b * k + dy, p]) }));
+        return nets.map(n => ({ ...n, ds: null, pen: n.pen * k, d: n.d.map(([a, b, p]) => [a * k + dx, b * k + dy, p]) }));
     }
 
     /** Một dòng chữ nhỏ (thơ, lạc khoản), viết cùng bộ nét. co là chiều cao thân chữ thường. */
@@ -121,63 +129,80 @@ const ChuBut = (() => {
                 if (conLai >= tron(min * .24, .5, buoc)) { conLai = 0; ds.push({ x, y, p: luc, s }); }
             }
         }
-        const dai = s || 1, duoi = moc[cuoi][2] <= 3; // chỉ nét kết thúc bằng cú phất mới xước
+        const dai = s || 1;
+        // Chỉ nét kết bằng cú phất dài mới xước; chữ nhỏ thì không, nhìn như in lỗi
+        const kho = net.kho ?? (!net.mau && net.pen > 14 && moc[cuoi][2] <= 3 && dai > net.pen * 4.5);
         ds.forEach((m, i) => {
             const q = ds[Math.min(ds.length - 1, i + 2)], r = ds[Math.max(0, i - 2)], l = Math.hypot(q.x - r.x, q.y - r.y) || 1;
-            m.tx = (q.x - r.x) / l; m.ty = (q.y - r.y) / l; m.u = m.s / dai; m.dai = dai; m.hat = hat; m.duoi = duoi;
+            m.tx = (q.x - r.x) / l; m.ty = (q.y - r.y) / l; m.u = m.s / dai; m.hat = hat; m.kho = kho;
         });
+        const bach = !net.bachKhong && phiBach(ds, net.pen, dai, hat);
+        if (bach) ds.forEach(m => { m.bach = bach; });
         return ds;
     }
-    const beRong = (m, pen) => pen * (.075 + .925 * Math.pow(tron(m.p, 0, 10) / 10, 1.85)) * (.9 + .14 * Math.max(0, m.ty) - .05 * Math.max(0, -m.ty)) * (.97 + .06 * nhieu(m.s / (pen * .4) + m.hat));
+    /** Chọn một, hai vệt giấy lộ ra ở phía trong khúc cong của những nét to và dài. */
+    function phiBach(ds, pen, dai, hat) {
+        const to = Math.max(...ds.map(m => m.p));
+        if (pen <= 30 || dai < pen * 2.6 || to < 6.5) return null;
+        return [0, 1].filter(k => bam(hat * 3.1 + k * 17) < (k ? .45 : .85)).map(k => {
+            const a = (k ? .52 : .1) + bam(hat + k) * .16, b = Math.min(.96, a + .24 + bam(hat * 2 + k) * .2);
+            const dau = ds[Math.floor(a * (ds.length - 1))], cuoi = ds[Math.floor(b * (ds.length - 1))];
+            const phia = dau.tx * cuoi.ty - dau.ty * cuoi.tx >= 0 ? 1 : -1; // tâm khúc cong nằm bên nào
+            return [a, b, phia * (.2 + bam(hat * 7 + k) * .12), .045 + bam(hat * 9 + k) * .03];
+        });
+    }
+    const beRong = (m, pen) => pen * (.075 + .925 * Math.pow(tron(m.p, 0, 10) / 10, 1.85)) * (.92 + .12 * Math.max(0, m.ty) - .05 * Math.max(0, -m.ty)) * (.99 + .02 * nhieu(m.s / (pen * .4) + m.hat));
 
+    /** Một đoạn sợi lông: kéo dài theo hướng đi để các dấu liền nhau, không thành chấm. */
+    function doc(c, m, x, y, r) { c.beginPath(); c.ellipse(x, y, Math.max(r, 2.6), Math.max(.3, r), Math.atan2(m.ty, m.tx), 0, 7); c.fill(); }
     /** Đặt ngòi tại một chỗ. Mọi thứ tính từ vị trí nên vẽ dần từng khúc vẫn ra đúng một nét. */
     function cham(c, m, pen, dau) {
-        const w = beRong(m, pen), dai = pen > 14 && m.duoi && m.dai > pen * 4.5; // chữ nhỏ thì không xước, nhìn như in lỗi
-        const kho = dai ? tron((m.u - .55) / .45, 0, 1) * (pen > 34 ? .62 : .42) : 0;
+        const w = beRong(m, pen);
         const elip = (x, y, rx, ry) => { c.beginPath(); c.ellipse(x, y, Math.max(.35, rx), Math.max(.3, ry), -.72, 0, 7); c.fill(); };
-        if (kho < .08 || w < pen * .46) {
-            elip(m.x, m.y, w * .54, w * .4);
-            // Đầu bút: chỗ đặt ngòi xuống mực ứ thành giọt
-            if (dau && m.p >= 6 && m.dai > pen * 1.3) { elip(m.x - m.tx * w * .12 - w * .1, m.y - m.ty * w * .12 - w * .12, w * .58, w * .44); elip(m.x - w * .22, m.y - w * .24, w * .34, w * .27); }
+        const TU = .66, kho = m.kho ? tron((m.u - TU) / (1 - TU), 0, 1) : 0;
+        if (kho <= 0) {
+            elip(m.x, m.y, w * .53, w * .45);
+            // Đầu bút của chữ ghép: chỗ đặt ngòi xuống mực ứ thành giọt (chữ mẫu đã tự định bề ngang)
+            if (dau === 'giot' && m.p >= 6) { elip(m.x - w * .08, m.y - w * .1, w * .56, w * .45); elip(m.x - w * .18, m.y - w * .2, w * .3, w * .25); }
             return;
         }
-        // Đuôi xước: lõi mực gầy dần, ngoài là từng sợi lông bút
-        elip(m.x, m.y, w * .54 * (1 - kho * .8), w * .4 * (1 - kho * .8));
-        const soi = 8, nx = -m.ty, ny = m.tx;
-        // Nửa bề ngang thật của ngòi nghiêng theo hướng đang đi, để chỗ bắt đầu xước không bị phình
-        const goc = Math.atan2(ny, nx) + .72, nua = w * Math.hypot(.54 * Math.cos(goc), .4 * Math.sin(goc));
+        // Đuôi xước: lõi mực thu dần, lông bút tách thành từng sợi liền, sợi ngắn sợi dài
+        const loi = tron(1 - kho / .5, 0, 1);
+        if (loi) elip(m.x, m.y, w * .53 * loi, w * .45 * loi);
+        const soi = 9, nx = -m.ty, ny = m.tx, goc = Math.atan2(ny, nx) + .72, nua = w * Math.hypot(.53 * Math.cos(goc), .45 * Math.sin(goc));
         for (let k = 0; k < soi; k++) {
-            if (nhieu(m.s / (pen * (1.4 + bam(k + m.hat) * 2)) + k * 7.3 + m.hat) < kho * .95 - .08) continue;
-            const r = nua / soi * (1.25 + .5 * bam(k * 3 + m.hat)), lech = (k / (soi - 1) - .5) * 2 * (nua - nua / soi * 1.25);
-            elip(m.x + nx * lech, m.y + ny * lech, r, r);
+            const het = k === 3 ? 1 : .28 + .72 * bam(k * 3 + m.hat), con = tron((het - kho) / .16, 0, 1);
+            if (!con) continue;
+            const r = nua / soi * (.85 + .55 * bam(k * 5 + m.hat)) * (.35 + .65 * con), lech = (k / (soi - 1) - .5) * 2 * (nua - r);
+            doc(c, m, m.x + nx * lech, m.y + ny * lech, r);
         }
     }
-    /** Phi bạch: vệt giấy trắng lộ ra giữa nét đậm khi bút đi nhanh. Khoét phía sau ngòi nên không bị mực mới lấp lại. */
+    /** Khoét phi bạch phía sau ngòi nên không bị mực mới lấp lại. */
     function xuoc(c, ds, i, pen) {
         const m = ds[i];
-        if (!m || pen <= 14 || m.dai < pen * 4.5 || m.u < .42 || m.u > .94 || bam(m.hat * 5.7) < .3) return;
-        const w = beRong(m, pen);
-        if (w < pen * .62) return;
-        c.save(); c.globalCompositeOperation = 'destination-out';
-        const day = tron((m.u - .42) / .45, 0, 1); // càng về cuối nét bút càng khô
-        for (let k = 0; k < 7; k++) {
-            if (nhieu(m.s / (pen * (.35 + bam(k + m.hat) * .9)) + k * 5.1 + m.hat) < .86 - day * .4) continue;
-            const lech = (k / 6 - .5) * .72 + (bam(k * 7 + m.hat) - .5) * .09;
-            c.globalAlpha = .35 + .45 * bam(k * 11 + m.hat);
-            c.beginPath(); c.arc(m.x - m.ty * w * lech, m.y + m.tx * w * lech, Math.max(.55, w * (.008 + .016 * bam(k * 13 + m.hat))), 0, 7); c.fill();
+        if (!m?.bach) return;
+        for (const [a, b, lech, day] of m.bach) {
+            if (m.u < a || m.u > b) continue;
+            const w = beRong(m, pen), r = w * day * Math.sin(Math.PI * (m.u - a) / (b - a));
+            if (w < pen * .34 || r < .3) continue;
+            c.save(); c.globalCompositeOperation = 'destination-out'; c.globalAlpha = .85;
+            for (const [them, co] of [[0, 1], [.085, .55], [-.07, .4]]) {
+                const xa = w * (lech + them);
+                if (nhieu(m.s / (pen * .5) + them * 90 + m.hat) > .16) doc(c, m, m.x - m.ty * xa, m.y + m.tx * xa, r * co * .8);
+            }
+            c.restore();
         }
-        c.restore();
     }
     const tre = (ds, pen) => Math.ceil(pen * 1.6); // số dấu ngòi phải đi qua rồi mới khoét
     /** Vẽ các dấu ngòi từ tu đến den của một nét, khoét phi bạch theo sau. */
-    function veDoan(c, ds, pen, tu, den) {
+    function veDoan(c, ds, pen, tu, den, mau) {
         const lui = tre(ds, pen);
-        for (let i = tu; i < den; i++) { cham(c, ds[i], pen, i === 0); if (i >= lui) xuoc(c, ds, i - lui, pen); }
+        for (let i = tu; i < den; i++) { cham(c, ds[i], pen, i === 0 && !mau && 'giot'); if (i >= lui) xuoc(c, ds, i - lui, pen); }
         if (den >= ds.length) for (let i = Math.max(0, ds.length - lui); i < ds.length; i++) xuoc(c, ds, i, pen);
     }
     function veNet(c, net, hat) {
         const ds = net.ds || (net.ds = rai(net, hat));
-        veDoan(c, ds, net.pen, 0, ds.length);
+        veDoan(c, ds, net.pen, 0, ds.length, net.mau);
         return ds;
     }
     /** Vẽ trọn các nét bằng màu mực đang đặt. */
@@ -198,7 +223,6 @@ const ChuBut = (() => {
         if (!o) {
             o = to_(W, H); const x = o.getContext('2d');
             x.fillStyle = muc[loai][1](x, W, H); x.fillRect(0, 0, W, H);
-            x.fillStyle = x.createPattern(hatGiay(), 'repeat'); x.fillRect(0, 0, W, H);
             if (oMuc.size > 7) oMuc.clear();
             oMuc.set(khoa, o);
         }
@@ -208,15 +232,7 @@ const ChuBut = (() => {
     function nhuom(c, kieu) {
         c.save(); c.globalCompositeOperation = 'source-in'; c.fillStyle = mauMuc(c, kieu); c.fillRect(0, 0, c.canvas.width, c.canvas.height); c.restore();
     }
-    let oHat = null;
-    function hatGiay() { // vân giấy lấm tấm, đủ để mực không phẳng như nhựa
-        if (oHat) return oHat;
-        oHat = to_(160, 160); const c = oHat.getContext('2d'), r = xucXac(311);
-        for (let i = 0; i < 1500; i++) { c.fillStyle = r() < .6 ? '#ffffff' : '#000000'; c.globalAlpha = .03 + r() * .09; c.beginPath(); c.ellipse(r() * 160, r() * 160, .5 + r() * 2.4, .4 + r() * .9, r() * 3, 0, 7); c.fill(); }
-        return oHat;
-    }
-
-    const inMuc = (c, lop, x = 0, y = 0) => { c.save(); c.globalAlpha = .96; c.drawImage(lop, x, y); c.restore(); };
+    const inMuc = (c, lop, x = 0, y = 0) => { c.drawImage(lop, x, y); };
 
     // ---------- Giấy ----------
     const giay = {
@@ -379,7 +395,7 @@ const ChuBut = (() => {
                 if (tieng && daKeu !== n && !ngay) { daKeu = n; if (l.net.pen > 14) tiep('cao', { vol: .45, pitch: .5 + (n % 4) * .08 }); }
                 c.fillStyle = mucViet;
                 let den = daVe; while (den < l.ds.length && l.moc[den] <= t) den++;
-                if (den > daVe) { veDoan(c, l.ds, l.net.pen, daVe, den); daVe = den; }
+                if (den > daVe) { veDoan(c, l.ds, l.net.pen, daVe, den, l.net.mau); daVe = den; }
                 but = l.ds[Math.max(0, daVe - 1)];
                 if (daVe < l.ds.length) break;
                 n++; daVe = 0;
@@ -496,7 +512,7 @@ const ChuBut = (() => {
             cm.fillStyle = mucTay;
             for (let i = 1; i <= n; i++) {
                 const t = i / n; tay.s += doan / n;
-                cham(cm, { x: tay.x + (nx - tay.x) * t, y: tay.y + (ny - tay.y) * t, p: tay.p, tx, ty, s: tay.s, u: tron((v - .9) * .9, 0, 1), dai: 1e9, hat: tay.hat }, tay.pen = pen, false);
+                cham(cm, { x: tay.x + (nx - tay.x) * t, y: tay.y + (ny - tay.y) * t, p: tay.p, tx, ty, s: tay.s, u: 0, hat: tay.hat }, tay.pen = pen, false);
             }
             tay.cx = tay.x; tay.x = nx; tay.y = ny;
             tay.keu += doan; if (tay.keu > W * .11) { tay.keu = 0; tiep('cao', { vol: .22, pitch: .5 + Math.random() * .25 }); }
@@ -508,7 +524,7 @@ const ChuBut = (() => {
             const [x, y] = cho(e), pen = phu()?.pen || W * .045;
             tay = { id: e.pointerId, x, y, cx: x, gx: x, gy: y, p: 6, s: 0, j: 0, keu: 0, luc: e.timeStamp, hat: Math.random() * 90, pen, hien: e.pointerType === 'mouse' };
             const g = gan(x, y); if (g) { tay.p = Math.max(5, g.p); tay.j = tay.moiJ; if (do_) { tay.x = x + (g.x - x) * .55; tay.y = y + (g.y - y) * .55; } }
-            cm.fillStyle = mucTay; cham(cm, { x: tay.x, y: tay.y, p: tay.p, tx: 0, ty: 1, s: 0, u: 0, dai: 0, hat: tay.hat }, pen, true);
+            cm.fillStyle = mucTay; cham(cm, { x: tay.x, y: tay.y, p: tay.p, tx: 0, ty: 1, s: 0, u: 0, hat: tay.hat }, pen, false);
             chamMuc(x, y); tiep('paper', { vol: .3 }); lamMoi();
         };
         const keo = e => {
