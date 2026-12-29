@@ -35,7 +35,7 @@
             await Storage.userRef(user.uid).child('history').remove();
             App.currentRoom = null; App.currentPlayer = null; State.clear();
             tabState.removeItem('lixi-recent-' + user.uid);
-            preferences.removeItem('lixi-last-name');
+            preferences.removeItem('lixi-last-name'); preferences.removeItem('lixi-gui-ten');
             await user.delete();
             Tet.close();
             App.showScreen('screen-home');

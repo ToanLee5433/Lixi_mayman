@@ -44,6 +44,12 @@ const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', webp:
         assert.equal(await shown(), '3');
         assert.equal(await page.inputValue('#host-room-name'), 'Lì xì công ty');
         await shot('buoc-3');
+        // Bước chốt nói rõ tổng tiền: giải lặp lại thì không có trần, mỗi bao một lần thì ra đúng quỹ.
+        assert.match(await page.textContent('#pn-tom'), /giải tiền \+ 2 kết quả khác/);
+        assert.match(await page.textContent('#pn-quy'), /Chưa giới hạn tổng tiền/);
+        await page.click('#pn-tuy-chinh summary'); await page.locator('#host-remove-prize').evaluate(o => o.click());
+        assert.match(await page.textContent('#pn-quy'), /Quỹ [\d.]+ ₫ · 6 bao, mỗi bao chỉ trúng một lần/);
+        await page.locator('#host-remove-prize').evaluate(o => o.click()); await page.click('#pn-tuy-chinh summary');
         await page.click('#btn-create-room');
         const [quick] = await page.evaluate(() => window.made);
         assert.deepEqual([quick.mode, quick.maxTurns, quick.timerHours, quick.openAt, quick.requireApproval, quick.googleOnly, quick.prizes.length],
