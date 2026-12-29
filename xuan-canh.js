@@ -12,7 +12,7 @@ const hoaTiet = (w, h, ve) => { const c = document.createElement('canvas'); c.wi
 const chungGL = `uniform sampler2D uSang,uNhieu;uniform vec4 uMap,uDen[${DEN}];uniform vec3 uCam,uSuong;uniform float uT,uXuan;
 float nh(vec2 p){return texture2D(uNhieu,p).r;}
 vec3 lua(vec3 W,vec3 N,vec3 V,float bong,out float gan,out float loe){vec3 s=vec3(0.);gan=0.;loe=0.;for(int i=0;i<${DEN};i++){vec4 f=uDen[i];if(f.w<=.001)continue;vec3 d=f.xyz-W;float q=dot(d,d);float t=max(0.,1.-q/(f.w*f.w));t*=t;vec3 l=d/sqrt(q+.05);float a=t*(.35+.95/(1.+q*.09));gan=max(gan,t);s+=a*(max(dot(N,l),0.)*.75+.25)*vec3(1.,.64,.32);loe+=a*pow(max(dot(N,normalize(l+V)),0.),bong);}return s;}
-vec3 phu(vec3 c,vec3 W){float d=length(W-uCam);float f=1.-exp(-d*d*.00034);return mix(c,uSuong,f);}`;
+vec3 phu(vec3 c,vec3 W){float d=length(W-uCam);float f=1.-exp(-d*d*.00034*(1.-.86*uXuan));return mix(c,uSuong,f);}`;
 const dinhGL = `attribute vec4 aC;varying vec3 vC,vW,vN;varying float vK;uniform float uT;
 void main(){vK=aC.a;vC=pow(aC.rgb/255.,vec3(2.2));vec4 w=modelMatrix*vec4(position,1.);vN=normalize(mat3(modelMatrix)*normal);
 if(vK>6.5&&vK<7.5){w.xz+=vec2(sin(uT*1.3+w.x*.7+w.y),cos(uT*1.1+w.z*.8))*.035;}vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
@@ -221,7 +221,8 @@ export function dungCanh(canvas, kho, { nhe = false, giu = false } = {}) {
             if (s.laySang) toSang(p.x, p.z, s.laySang, .86, 0); if (suaSang && (api.lan = (api.lan || 0) + 1) % (nhe ? 6 : 3) === 0) { bangSang.needsUpdate = true; suaSang = false; }
             if (s.canhHoa && Math.random() < dt * 8) phun(p.x + (Math.random() - .5) * 14, 4.5, p.z + (Math.random() - .5) * 14, 1, { m: ['#a83a5a', '#b87a1a'], luc: .5, len: -.3, co: .13, song: 4, nang: .25 });
             if (s.gio > .3) for (let i = 0; i < 2; i++) if (Math.random() < dt * 30) { phun(p.x - 5 + Math.random() * 3, .5 + Math.random() * 2.4, p.z + (Math.random() - .5) * 9, 1, { m: ['#6a4a2a', '#59606e'], luc: .4, len: .1, co: .09, song: 1.1, nang: 0 }); H.v[H.i * 3] = 8; }
-            if (s.phao && (phaoCho -= dt) < 0) { phaoCho = .28 + Math.random() * .6; api.phaoHoa(); s.no?.(); }
+            if (s.xuan > 0 && !nhe) for (let i = 0; i < 3; i++) if (Math.random() < dt * 16) { const n = C.nha[Math.floor(Math.random() * C.nha.length)]; phun(n.x + (Math.random() - .5) * 7, 1 + Math.random() * 2, n.z + (Math.random() - .5) * 7, 1, { m: ['#ffb347', '#ff7a3a', '#ffd263'], luc: .3, len: 1.1, co: .34, song: 5, nang: -.15 }); }
+            if (s.phao && (phaoCho -= dt) < 0) { phaoCho = (s.may ? .1 : .28) + Math.random() * (s.may ? .28 : .6); api.phaoHoa(); s.no?.(); }
             hatChay(dt); gLua.setDrawRange(0, soLua); gLua.attributes.position.needsUpdate = gLua.attributes.co.needsUpdate = true;
             den.sort((a, b) => Math.hypot(a[0] - p.x, a[2] - p.z) - Math.hypot(b[0] - p.x, b[2] - p.z)); denU.phang.fill(0); den.slice(0, DEN).forEach((d, i) => denU.phang.set(d, i * 4));
             // Máy quay

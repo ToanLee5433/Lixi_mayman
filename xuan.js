@@ -21,7 +21,7 @@ const Xuan = (() => {
         nhang: ['Dâng một nén nhang', 'Tới lư hương giữa sân', 'Một nén ở lư ngoài trời là đủ lòng thành, trong điện đỡ khói.'],
         chuong: ['Thỉnh ba tiếng chuông', 'Tới lầu chuông bên phải', 'Ở chùa thật, bạn xin phép nhà chùa rồi hãy thỉnh. Tiếng trước ngân hết mới thỉnh tiếng sau.'],
         chu: ['Xin chữ đầu xuân', 'Sang chiếu của thầy đồ Cóc', 'Xin chữ là xin điều mình muốn sống theo cả năm, treo lên để tự nhắc.'],
-        loc: ['Đón lộc, không bẻ cành', 'Tới gốc cây đa cuối sân', 'Lộc là chồi non. Nhiều chùa treo túi lộc có lời hay để khách khỏi bẻ cành.'],
+        loc: ['Đón lộc đầu xuân', 'Tới gốc cây đa cuối sân', 'Lộc là chồi non. Nhiều chùa treo túi lộc có lời hay để khách khỏi bẻ cành.'],
         cuara: ['Ra cửa bên trái', 'Quay lại tam quan, đi cửa còn lại', 'Vào cửa phải, ra cửa trái, thuận một vòng.'],
         que: ['Xin quẻ đầu năm', 'Sang sân đình, tới bàn xin quẻ', 'Xin quẻ là tục dân gian ở đình, đền, miếu, không phải nghi thức nhà Phật. Khấn một việc cho rõ, xin một lần, coi như lời nhắc nhẹ.'],
         lua: ['Xin lửa đầu năm', 'Tới bồn lửa bên cụ Rùa', 'Nhiều làng ở Nam Định rước lửa từ đình, đền về nhà đêm giao thừa để lấy may và ấm bếp cả năm.'],
@@ -84,7 +84,7 @@ const Xuan = (() => {
             await bam($v('di')); het(); keu('dap', { vol: .6 }); dongViec();
         }
         async function chonHuong() {
-            can(0, 2.5, 83.6, 0, 1.75, 76.6, .4, 46); S.anToi = true;
+            can(0, 2.5, 83.6, 0, 1.75, 76.6, .4, 46); S.anToi = true; toaSang(0, 77, 7, 900);
             const n = C.huong, $v = moViec(`<h2>Xuất hành hướng nào?</h2><p>Mùng Một Đinh Mùi, người ta xem hướng đi cho bước đầu năm.</p><div class="xuan-hai"><button data-v="dong"><b>${n.dong.ten}</b><i>hướng ${n.dong.phuong}</i><span>${n.dong.cau}</span></button><button data-v="tay"><b>${n.tay.ten}</b><i>hướng ${n.tay.phuong}</i><span>${n.tay.cau}</span></button></div>`);
             nga = ['dong', 'tay'][await chon([$v('dong'), $v('tay')])]; het(); keu('chieng', { vol: .6 }); dongViec(); hien(`Xuất hành hướng ${n[nga].phuong}`);
         }
@@ -92,7 +92,7 @@ const Xuan = (() => {
         // ---------- Các việc trên đường ----------
         const lam = {
             async sucsac() {
-                const d = C.diem(nga, .46); quay(p.x + S.sucsac.nx, p.z + S.sucsac.nz); can(p.x - S.sucsac.nx * 2.2 + d.dx * 3.6, 2.3, p.z - S.sucsac.nz * 2.2 + d.dz * 3.6, p.x + S.sucsac.nx * 1.0, .62, p.z + S.sucsac.nz * 1.0, .6, 52); p.tay = 'ongtre';
+                const d = C.diem(nga, .46); quay(p.x + S.sucsac.nx, p.z + S.sucsac.nz); can(p.x - S.sucsac.nx * 2.2 + d.dx * 3.6, 2.3, p.z - S.sucsac.nz * 2.2 + d.dz * 3.6, p.x + S.sucsac.nx * 1.0, .62, p.z + S.sucsac.nz * 1.0, .6, 52); p.tay = 'ongtre'; toaSang(p.x + S.sucsac.nx, p.z + S.sucsac.nz, 6.5);
                 const cau = [['Súc sắc', 'súc sẻ', 'nhà nào', 'còn đèn'], ['còn lửa', 'mở cửa', 'cho anh em', 'chúng tôi vào'], ['bước lên', 'giường cao', 'thấy đôi', 'rồng ấp']], nhip = 620;
                 const $v = moViec(`<h2>Gõ ống tre theo nhịp trống</h2><p class="xuan-cau" data-v="cau">Bấm khi vòng khép vừa nút.</p><button class="xuan-go" data-v="go"><i></i>Gõ</button><ol class="xuan-nhip" aria-hidden="true">${'<li></li>'.repeat(12)}</ol>`), cham = [...viec.querySelectorAll('li')], nut = $v('go'); let trung = 0, dau = 0; const da = new Set();
                 await cho(900); het(); const go = () => { keu('xucxac', { vol: .9, pitch: 1.05 }); keu('dap', { vol: .35, pitch: 1.6 }); if (!dau) return; const k = Math.round((performance.now() - dau) / nhip), lech = Math.abs(performance.now() - dau - k * nhip); if (k >= 0 && k < 12 && !da.has(k)) { da.add(k); const dung = lech < 185; if (dung) { trung++; not(2 + k % 5, { vol: .6 }); } cham[k].className = dung ? 'trung' : 'lo'; nut.classList.remove('no'); void nut.offsetWidth; nut.classList.add(dung ? 'no' : 'hut'); setTimeout(() => nut.classList.remove('hut'), 160); } };
@@ -150,11 +150,11 @@ const Xuan = (() => {
             async xong() { keu('phao'); canh.phun(0, 2.2, 91, 60, { m: ['#ffd263', '#ff5a3a'], luc: 4 }); hien('Bạn xông đất đầu năm cho nhà mình!', 2600); toaSang(0, 90, 13); await cho(1300); het(); dongViec(); xongBuoc('xong'); },
             async tho() {
                 p.h = Math.PI * 2; can(-1.9, 2.05, 91.4, .1, 1.5, 96.6, .5, 50); p.dang = 'giu'; const $v = moViec('<h2>Thắp bàn thờ gia tiên</h2><p>Lửa từ đình về tới nhà rồi. Thắp lên mời ông bà ăn Tết.</p><button class="btn btn-gold btn-lg btn-block xuan-giu" data-v="g">Giữ để thắp</button>'); await giuDay($v('g'), 2.4, x => { p.dang = x ? 'vai' : 'giu'; if (x) keu('len', { vol: .5 }); }); het();
-                S.tho = true; keu('chuong', { pitch: .7 }); canh.phun(0, 2, 93.4, 40, { m: ['#ffd263', '#fff1c0'], luc: 2 }); viec.hidden = true; await cho(1200); het(); S.may = { e: [9, 7, 73], n: [0, 5, 92], xa: .3, f: 58 }; S.xuan = 1; toaSang(0, 40, 118, 5200); for (let i = 0; i < 12; i++) canh.thapNha(i); keu('bigwin'); nhacMuc(3); S.phao = true; hien('Giao thừa!', 4200); await cho(4800); het(); await tomTat('tho', 'Cả làng bừng lên trong lửa ấm');
+                S.tho = true; keu('chuong', { pitch: .7 }); canh.phun(0, 2, 93.4, 40, { m: ['#ffd263', '#fff1c0'], luc: 2 }); viec.hidden = true; await cho(1200); het(); S.may = { e: [3, 10.5, 66], n: [0, 5.6, 30], xa: 0, f: 58 }; S.xuan = 1; toaSang(0, 40, 118, 5200); for (let i = 0; i < 12; i++) canh.thapNha(i); keu('bigwin'); nhacMuc(3); S.phao = true; hien('Giao thừa!', 4200); await cho(4800); het(); await tomTat('tho', 'Cả làng bừng lên trong lửa ấm');
             },
             async chuc() {
-                quay(1.9, 90.2); S.ba = 'vui'; can(-1.7, 1.75, 85.6, 1.5, .85, 89.6, .6, 46); let $v = moViec(`<h2>Bạn chúc Bà câu nào?</h2><div class="xuan-chuc">${C.chuc.map(c => `<button data-chuc>${c[0]}</button>`).join('')}</div>`); kq.chuc = await chon([...viec.querySelectorAll('[data-chuc]')]); het(); p.dang = 'giu'; keu('dung'); S.ba = 'giu';
-                $v = moViec(`<h2>“${C.chuc[kq.chuc][1]}”</h2><button class="btn btn-gold btn-lg btn-block" data-v="g">Hai tay nhận bao lì xì</button>`); S.bao = { x: 1.35, y: 1.25, z: 88.7, ry: Math.PI + .5, ti: .9 }; await bam($v('g')); het(); keu('win'); S.bao.y = 1.5; canh.phun(1.35, 1.5, 88.7, 50, { m: ['#ffd263', '#ff5a3a'], luc: 3.4 }); kit.earn(40); const loi = C.mung[Math.floor(Math.random() * C.mung.length)]; p.dang = 'vui'; S.ba = 'vui';
+                quay(1.9, 90.2); S.ba = 'vui'; can(-2.6, 1.8, 87.4, 1.9, .8, 89.1, .75, 46); let $v = moViec(`<h2>Bạn chúc Bà câu nào?</h2><div class="xuan-chuc">${C.chuc.map(c => `<button data-chuc>${c[0]}</button>`).join('')}</div>`); kq.chuc = await chon([...viec.querySelectorAll('[data-chuc]')]); het(); p.dang = 'giu'; keu('dung'); S.ba = 'giu';
+                $v = moViec(`<h2>“${C.chuc[kq.chuc][1]}”</h2><button class="btn btn-gold btn-lg btn-block" data-v="g">Hai tay nhận bao lì xì</button>`); S.bao = { x: 1.75, y: .95, z: 89.35, ry: -Math.PI / 2 - .4, ti: .5 }; await bam($v('g')); het(); keu('win'); Object.assign(S.bao, { y: 1.05, z: 88.75, ti: .62 }); canh.phun(1.75, 1.2, 88.8, 26, { m: ['#ffd263', '#ff5a3a'], luc: 3.4 }); kit.earn(40); const loi = C.mung[Math.floor(Math.random() * C.mung.length)]; p.dang = 'vui'; S.ba = 'vui';
                 $v = moViec(`<h2>Trong bao có 40 hạt dưa</h2><p>và một mẩu giấy Bà viết: “${loi}”</p><button class="btn btn-gold btn-lg btn-block" data-v="g">Xem chuyến đi của mình</button>`); await bam($v('g')); het(); S.bao = null; dongViec(); xongBuoc('chuc');
             }
         };
@@ -201,7 +201,7 @@ const Xuan = (() => {
             if (xa > (buoc === 've' || buoc === 'xong' ? 1.9 : 1.15)) return; if (buoc === 've') { dan = null; lua.muc = 1; $('che').hidden = $('lua').hidden = true; che = false; hien('Lửa về tới sân nhà rồi!'); keu('win', { vol: .7 }); xongBuoc('ve'); return; }
             dan = null; cam = null; dangViec = true; p.v = 0; $('tay').hidden = true; const b = buoc; lam[b]().catch(e => { if (e.message !== 'dong') { console.warn(e); if (!dongRoi) { dongViec(); xongBuoc(b); } } });
         }
-        const nhaGan = () => lua && p.lua > 0 && buoc === 've' ? C.nha.find(n => !daThap.has(n.i) && Math.hypot(n.cx - p.x, n.cz - p.z) < 3.7) : null;
+        const nhaGan = () => lua && p.lua > 0 && buoc === 've' ? C.nha.find(n => !daThap.has(n.i) && Math.hypot(n.cx - p.x, n.cz - p.z) < 4.4) : null;
         const camOn = ['“Quý hóa quá, vào uống miếng nước!”', '“Nhà bác đang ngóng lửa, may có con.”', '“Cầm mấy cái mứt gừng mà ăn đường.”', '“Tối lửa tắt đèn có nhau là đây.”', '“Con cái nhà ai mà khéo thế!”', '“Năm mới nhà con phát tài nhé!”'];
         function chiaLua(n) { daThap.add(n.i); canh.thapNha(n.i); lua.muc = Math.min(1, lua.muc + .35); keu('xoe', { vol: .6 }); not(4 + daThap.size % 6, { vol: .7 }); rungMay(30); quay(n.x, n.z); hien(camOn[n.i % camOn.length]); }
 
@@ -214,7 +214,7 @@ const Xuan = (() => {
                 if (a || b) { dan = null; const l = Math.max(1, Math.hypot(a, b)), h = canh.huongMay; a /= l; b /= l; mx = Math.sin(h) * b - Math.cos(h) * a; mz = Math.cos(h) * b + Math.sin(h) * a; }
                 else if (dan) { const q = dan[0], dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz); if (d < (dan.length > 1 ? .9 : .12)) { dan.shift(); if (!dan.length) dan = null; } else { mx = dx / d; mz = dz / d; } }
             }
-            const nhanh = (che ? 2.5 : 4.6) * (thoi > 60 ? 1.15 : 1), muon = Math.hypot(mx, mz) * nhanh; p.v += (muon - p.v) * Math.min(1, dt * 9); if (muon > .05) { p.h = Math.atan2(mx, mz); const [x, z] = C.giu(p.x + mx * nhanh * dt, p.z + mz * nhanh * dt); if (dan && Math.hypot(x - p.x, z - p.z) < nhanh * dt * .15) dan = null; dai += Math.hypot(x - p.x, z - p.z); p.x = x; p.z = z; buocChan(dt); }
+            const nhanh = (che ? 2.5 : dan && nhaGan() ? 2.2 : 4.6) * (thoi > 60 ? 1.15 : 1), muon = Math.hypot(mx, mz) * nhanh; p.v += (muon - p.v) * Math.min(1, dt * 9); if (muon > .05) { p.h = Math.atan2(mx, mz); const [x, z] = C.giu(p.x + mx * nhanh * dt, p.z + mz * nhanh * dt); if (dan && Math.hypot(x - p.x, z - p.z) < nhanh * dt * .15) dan = null; dai += Math.hypot(x - p.x, z - p.z); p.x = x; p.z = z; buocChan(dt); }
             if (lua && buoc === 've' && !dangViec) { for (const s of lua.chay(dt, che)) { if (s === 'bao') { keu('rit', { vol: .4 }); } else if (s === 'gio') keu('vut', { vol: .8, pitch: .6 }); else if (s === 'bung') { bungLuc = 2; hien('Lửa bùng cao, điềm lành đầu năm!'); keu('dung'); canh.phun(p.x, 1.8, p.z, 40, { m: ['#ffd263', '#ff7a3a'], luc: 3, len: 3 }); toaSang(p.x, p.z, 11, 900); } else if (s === 'tat') { tatRoi = true; dan = null; keu('thua', { vol: .5 }); hien('Lửa tắt rồi. Tối lửa tắt đèn có nhau, xin lại nhà gần nhất nhé', 4200); } } p.lua = lua.muc; p.dang = che && p.lua > 0 ? 'che' : ''; if (p.dang === 'che' && !(muon > .05)) p.v = 0; tuNguoiKhac(); }
             bungLuc = Math.max(0, bungLuc - dt); p.bung = bungLuc; S.gio = lua && lua.pha === 'gio' ? 1 : lua && lua.pha === 'bao' ? .35 : 0;
             if (songSang) { const w = songSang; w.t += dt / w.d; const u = Math.min(1, w.t), e = 1 - (1 - u) ** 2; canh.toSang(w.x, w.z, w.r * e, 1, w.r > 20 ? .3 * e : .35 * e); if (u >= 1) songSang = null; }
@@ -223,7 +223,7 @@ const Xuan = (() => {
         }
         let chanLuc = 0; const buocChan = dt => { chanLuc += dt * (che ? .6 : 1); if (chanLuc > .34) { chanLuc = 0; keu('dap', { vol: .07, pitch: 1.5 + Math.random() * .3 }); } };
         let cuLam = '', cuGio = ''; function bang() {
-            const n = dangViec ? null : nhaGan(), nut = $('lam2'), chu = n ? 'Chia lửa cho nhà này' : ''; if (chu !== cuLam) { cuLam = chu; nut.hidden = !chu; nut.textContent = chu; } $('di').classList.toggle('dang', !!dan); $('di').textContent = dan ? 'Dừng lại' : 'Dẫn đường';
+            const n = dangViec ? null : nhaGan(), nut = $('lam2'), chu = n ? 'Chia lửa' : ''; if (chu !== cuLam) { cuLam = chu; nut.hidden = !chu; nut.textContent = chu; } $('di').classList.toggle('dang', !!dan); $('di').textContent = dan ? 'Dừng' : 'Dẫn đường';
             if (lua && buoc === 've') { $('muc').style.transform = `scaleX(${lua.muc.toFixed(3)})`; const g = tatRoi ? 'Lửa tắt, tới nhà gần nhất' : lua.pha === 'bao' ? 'Gió sắp tới, che đi!' : lua.pha === 'gio' ? (che ? 'Đang che kín' : 'Che lửa mau!') : che ? 'Thả ra cho lửa thở' : `Đã thắp ${daThap.size} nhà`; if (g !== cuGio) { cuGio = g; $('gio').textContent = g; $('lua').classList.toggle('gap', lua.pha !== 'yen' && !tatRoi); $('che').classList.toggle('gap', lua.pha !== 'yen' && !che && !tatRoi); } $('che').hidden = tatRoi; }
             const m = $('mui'), d = dangViec ? null : dich(); if (!d) { m.hidden = true; return; } const [x, y, truocMat] = canh.chieu(d.x, 1.6, d.z), W = ve.clientWidth, H = ve.clientHeight, trongKhung = truocMat && x > 24 && x < W - 24 && y > 90 && y < H - 150; m.hidden = trongKhung; if (!trongKhung) { let a = Math.atan2(d.x - p.x, d.z - p.z) - canh.huongMay; const r = Math.min(W * .4, H * .36); m.style.transform = `translate(${W / 2 - Math.sin(a) * r}px,${H * .52 - Math.cos(a) * r * .8}px) rotate(${-a}rad)`; }
         }

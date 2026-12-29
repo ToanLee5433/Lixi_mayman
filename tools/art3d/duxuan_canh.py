@@ -183,7 +183,7 @@ def bangcho(m):   # biển chỉ hướng xuất hành
     for s, z, a in ((-1, 1.95, 'TÀI THẦN'), (1, 1.45, 'HỶ THẦN')): flat([(0, -.2), (1.35 * s, -.2), (1.65 * s, 0), (1.35 * s, .2), (0, .2)][::s], .06, m['son'], loc=(-.15 * s, -.08, z), bev=0); sign(a, .22, (.6 * s, -.13, z), m['vang'], ext=.012)
 @art('banque', 1800, 1)
 def banque(m):   # bàn xin quẻ ở sân đình
-    khuc('a'); box((0, 0, .9), (1.9, .9, .1), m['sondam'], bev=0); box((0, -.42, .68), (1.8, .05, .36), m['son'], bev=0); [box((x, y, .45), (.1, .1, .9), m['sondam'], bev=0) for x in (-.85, .85) for y in (-.35, .35)]; [ball((x, -.46, .68), (.1, .02, .1), m['vang'], seg=8) for x in (-.6, 0, .6)]
+    khuc('a'); box((0, 0, .9), (1.9, .9, .1), m['sondam'], bev=0); box((0, -.42, .68), (1.8, .05, .36), m['son'], bev=0); [box((x, y, .45), (.1, .1, .9), m['sondam'], bev=0) for x in (-.85, .85) for y in (-.35, .35)]; [cyl((x, -.45, .68), .1, .03, m['vang'], rot=(90, 0, 0), bev=0, verts=16) for x in (-.6, 0, .6)]
     mamqua(m, -.6, .1, .95); lathe([(.02, 0), (.13, 0), (.18, .12), (.16, .2), (.02, .17)], m['ngoc'], loc=(.65, .15, .95), seg=12); box((0, .45, 1.9), (1.2, .05, .5), m['son'], bev=0); sign('XIN QUẺ', .26, (0, .41, 1.9), m['vang'], ext=.012); [tube([(x, .45, .95), (x, .45, 2.2)], .03, m['tre'], res=0) for x in (-.55, .55)]
 @art('ongque', 2600, .5)
 def ongque(m):   # ống quẻ cận cảnh
