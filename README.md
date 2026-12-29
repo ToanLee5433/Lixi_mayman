@@ -64,6 +64,10 @@ Chín sạp chơi ngay, không cần tài khoản: đọc theo nhịp, bầu cua
 - Chia bài kín không cần máy chủ riêng: mỗi người góp một lớp xáo ở `baiKin/{mã}`, gửi trước khi ai biết vị trí nào là lá gì. Lá bài là kết quả đi qua mọi lớp. Quy tắc dữ liệu chỉ cho mỗi người đọc đúng những ô dẫn tới bài của mình, và chỉ nhận nước đánh bằng lá thật sự nằm ở ghế đó.
 - Giới hạn cần biết: chủ bàn giữ bài của ghế máy và của người rớt mạng hoặc hết giờ quá lâu (để đánh hộ), nên một chủ bàn sửa trang có thể xem các bài đó. Quản trị viên Firebase xem được mọi dữ liệu. Hai người rủ nhau đọc bài qua điện thoại thì không trò nào chặn được. Điểm chỉ để vui.
 - Mỗi lượt 25 giây. Rớt mạng 7 giây thì chủ bàn đánh hộ, có mạng lại thì lấy lại ghế. Chủ bàn mất thì người khác tự lên thay. Người vào giữa ván ngồi thay ghế máy.
+- Hình lá bài, lưng bài và ba mặt bàn dựng bằng Blender: `pip install bpy`, `python3 tools/art3d/bai.py <thư mục>` rồi `python3 tools/art3d/bai-webp.py la|ban`. Kết quả là `art/3d/bai-*.webp` và `ban-*.webp`; mỗi trò chỉ tải một tấm chứa cả bộ (khoảng 310 đến 350 KB), và chỉ khi mở màn bài. Đổi hình thì tăng `?v=` trong `bai.css`, `bai.js`.
+- **Ván bài hôm nay** (`?hoi=tienlen&van=homnay`): bộ bài sinh từ ngày trên máy nên ai cũng nhận cùng bài, không cần máy chủ. Điểm lần đầu được so với Bà Nội cầm đúng bài đó. Sửa cách máy tính nước đi thì điểm của Bà Nội cũng đổi.
+- Ném dép, tặng hoa đi chung ô câu nói nhanh `ghe/{i}/e`: số cuối dưới 10 là câu nói, từ 10 trở lên là `10 + món × 6 + ghế bị ném`. Không thêm quy tắc dữ liệu.
+- Lịch sử thắng thua, danh hiệu, mặt bàn và cách xếp bài chỉ lưu trên máy người chơi.
 - `node tests/bai-core.cjs` kiểm tra luật và cho máy đấu máy. `node tests/bai-emulator.cjs` cho nhiều máy khách chơi qua quy tắc thật trên Emulator và thử nhìn trộm bài; nằm trong `npm run test:rooms`.
 
 ## Thông tin của bạn và xoá tài khoản

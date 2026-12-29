@@ -4,7 +4,7 @@ const Bai = (() => {
     const esc = text => String(text ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
     const cleanName = text => String(text ?? '').normalize('NFC').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 20);
     const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n);
-    let store = { name: '', chong: true, rivals: 3, wins: {} };
+    let store = { name: '', chong: true, rivals: 3, wins: {}, ban: 'coi', xep: 'so', so: {}, ngay: {} };
     try { store = { ...store, ...JSON.parse(localStorage.getItem(storeKey)) }; } catch { /* Trình duyệt chặn lưu trữ. */ }
     const save = () => { try { localStorage.setItem(storeKey, JSON.stringify(store)); } catch { /* Chỉ giữ trong tab này. */ } };
     const titles = { tienlen: 'Tiến lên miền Nam', lacuoi: 'Lá Cuối' };
@@ -25,52 +25,75 @@ const Bai = (() => {
         '<path d="M12.300 12C9 9 9.600 4 12.800.8 15.800 5 15.300 9.300 12.300 12zM11.500 13C7.500 14.200 3.400 12.200 1.300 8.300c4.700-.8 8.500 1 10.200 4.700zM13.200 12.700c1.200-4 5-6.500 9.500-6.200-1.400 4.400-5.200 6.800-9.500 6.200z"/><path d="M12 13.500c.3 3.500-.3 6.500-1.800 9.500" class="canh"/>',
         '<path d="M6.500 18.500a4.500 4.500 0 0 1-.6-9 6 6 0 0 1 11.300-1.700 5.400 5.400 0 0 1 .3 10.700z"/><path d="M5 14.500c2.500 1.600 5.500.2 5-2.200-.4-1.700-2.800-1.500-2.700.1M12.500 15.800c3 1 6-.8 5.300-3.300-.6-1.800-3.300-1.500-3 .3" class="xoan"/>'
     ].map(svg);
-    const pictures = { 8: 'n-chu-hoi', 9: 'n-co-hoi', 10: 'n-bac-hoi', 11: 'dau-cool', 12: 'h-lon' }; // J chú, Q cô, K bác, A dê, 2 là heo
-    const funny = { ngu: 'dau-buon', hai: 'n-chu-gat', bon: 'n-ba-hoi' };
     const quayXe = svg('<path d="M4 9.500h11a4.500 4.500 0 0 1 0 9H8M8 5 3.500 9.500 8 14" class="net"/>');
-    const img = file => `<img src="art/3d/${file}.webp?v=${file.startsWith('dau-') ? 'gam1' : 'tro1'}" alt="" draggable="false">`;
-    function front(game, id) {
-        if (game === 'tienlen') {
-            const r = T.rank(id), s = T.suit(id), mark = `<b>${T.names[r]}</b>${suitSvg[s]}`;
-            return `<span class="goc">${mark}</span><span class="hinh ${pictures[r] ? 'co-hinh' : ''}">${pictures[r] ? img(pictures[r]) : suitSvg[s]}</span>`;
-        }
-        const { c, v } = L.face(id), text = { ngu: 'Zzz', quay: '⟲', hai: '+2', bon: '+4', gio: '' }[v] ?? v;
-        const corner = `<span class="goc">${v === 'quay' ? quayXe : v === 'gio' ? flower[0] : `<b>${text}</b>`}${c >= 0 ? flower[c] : ''}</span>`;
-        const middle = v.length === 1 ? `<b>${v}</b>` : v === 'quay' ? quayXe : v === 'gio' ? `<i class="bonmua">${flower.join('')}</i>` : img(funny[v]);
-        return `${corner}<span class="phong"></span><span class="hinh ${funny[v] ? 'co-hinh' : ''}">${middle}</span>${v.length > 1 ? `<span class="tua">${L.titles[v]}</span>` : ''}`;
+    // Mặt lá là một ô trong tấm hình ghép (tools/art3d/bai-webp.py). Chữ nằm dưới hình, chỉ lộ ra khi hình chưa tải được.
+    function cell(game, id) {
+        if (game === 'tienlen') return [T.rank(id) / 12, T.suit(id) / 3];
+        const { c, v } = L.face(id); return c < 0 ? [1, v === 'gio' ? 0 : 1 / 3] : [({ ngu: 10, quay: 11, hai: 12 }[v] ?? Number(v)) / 13, c / 3];
     }
+    const placed = (game, id) => { const [x, y] = cell(game, id); return `--x:${+(x * 100).toFixed(3)}%;--y:${+(y * 100).toFixed(3)}%`; };
+    const front = (game, id) => game === 'tienlen' ? `<i class="chu-la">${T.names[T.rank(id)]}${suitSvg[T.suit(id)]}</i>` : `<i class="chu-la">${{ ngu: 'Zz', quay: '⟲', hai: '+2', bon: '+4', gio: '★' }[L.face(id).v] ?? L.face(id).v}</i>`;
     const classOf = (game, id) => game === 'tienlen' ? `la la-tl ${T.suit(id) > 1 ? 'do' : 'den'}` : `la la-lc mau-${L.face(id).c < 0 ? 'x' : L.face(id).c}`;
-    const card = (game, id, extra = '') => `<span class="${classOf(game, id)} ${extra}" role="img" aria-label="${B.games[game].nameOf(id)}">${front(game, id)}</span>`;
+    const card = (game, id, extra = '') => `<span class="${classOf(game, id)} ${extra}" style="${placed(game, id)}" role="img" aria-label="${B.games[game].nameOf(id)}">${front(game, id)}</span>`;
     const back = '<span class="la la-lung" aria-hidden="true"></span>';
+    // Tải trước hình lá và mặt bàn để lúc chia không bị lá trắng. Lấy đường dẫn từ CSS để dùng đúng bản đang hiện.
+    const warmed = new Map();
+    function warm(game, root) {
+        const urls = [root.querySelector('.bai-mau'), root.querySelector('.bai-chieu')].flatMap(el => el ? [getComputedStyle(el).getPropertyValue('--hinh'), getComputedStyle(el).backgroundImage, getComputedStyle(el).borderImageSource] : []).join(' ').match(/(?<=url\(["']?)[^"')]+/g) || [];
+        return Promise.race([kit.wait(2600), Promise.all(urls.map(url => { if (!warmed.has(url)) { const i = new Image(); i.src = url; warmed.set(url, i.decode().catch(() => {})); } return warmed.get(url); }))]);
+    }
 
     // ==================== TIẾNG ====================
-    const audible = () => { try { return document.getElementById('game-sound').checked && Sound.init(); } catch { return false; } };
-    function note(freq, length, type = 'sine', volume = .14, delay = 0) {
-        if (!audible()) return; const c = Sound.ctx, at = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
-        o.type = type; o.frequency.value = freq; o.connect(g).connect(c.destination); g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(volume, at + .01); g.gain.exponentialRampToValueAtTime(.0008, at + length); o.start(at); o.stop(at + length + .02);
+    const audible = () => { try { return Sound.on && Sound.init(); } catch { return false; } };
+    const play = (name, o) => { if (audible()) Sound.play(name, o); };
+    const note = (step, o) => { if (audible()) Sound.note(step, o); };
+    const fx = (name, ...rest) => { if (!kit.calm() && typeof Vfx !== 'undefined') Vfx[name](...rest); };
+    const swish = () => play('chia');
+    // Tiếng riêng của chiếu bài, vẫn đi qua nút âm lượng chung: heo kêu và nhát chém.
+    function sweep({ from, to, time, at = 0, vol = .2, type = 'sawtooth', band = 1300, q = 4, shake = 0 }) {
+        if (!audible()) return; const c = Sound.ctx, t = c.currentTime + .005 + at, o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
+        o.type = type; o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + time); f.type = 'bandpass'; f.frequency.value = band; f.Q.value = q;
+        if (shake) { const l = c.createOscillator(), a = c.createGain(); l.frequency.value = shake; a.gain.value = from * .12; l.connect(a).connect(o.frequency); l.start(t); l.stop(t + time); }
+        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .025); g.gain.exponentialRampToValueAtTime(.0008, t + time); o.connect(f).connect(g).connect(Sound.out); o.start(t); o.stop(t + time + .02);
     }
-    const slap = () => { if (audible()) { Sound.noise(.07, 1500, .5); note(130, .08, 'sine', .22); } };
-    const swish = () => { if (audible()) Sound.noise(.12, 3200, .16); };
+    const oink = () => [0, .15].forEach(at => { sweep({ from: 170, to: 105, time: .12, at, vol: .5, band: 520, q: 2, shake: 38 }); sweep({ from: 340, to: 220, time: .12, at, vol: .22, band: 1400, q: 5, shake: 38 }); });
+    const squeal = () => { sweep({ from: 620, to: 1650, time: .16, vol: .42, band: 1900, q: 3, shake: 31 }); sweep({ from: 1650, to: 520, time: .55, at: .15, vol: .5, band: 1700, q: 2.5, shake: 27 }); };
+    const blade = () => { sweep({ from: 5200, to: 900, time: .2, vol: .3, type: 'triangle', band: 3600, q: 1.2 }); play('vut', { pitch: 1.7 }); };
     const buzz = pattern => { if (!kit.calm()) try { navigator.vibrate?.(pattern); } catch { /* Máy không rung. */ } };
+
+    // Họ hàng máy biết phản ứng. Người thật thì không bị gán lời.
+    const talk = {
+        chat: ['Heo này làm nồi thịt kho!', 'Chém! Tết khỏi mua giò.', 'Đưa heo đây con.', 'Ai cho heo qua cửa này?'],
+        bichat: ['Trời ơi con heo của tui!', 'Nuôi cả năm trời đó!', 'Sao nỡ lòng nào…', 'Ủa ai để dành bài đó vậy?'],
+        heo: ['Heo ra chuồng nè', 'Đỡ được không nào?', 'Heo tới thăm nhà'], bo: ['Bỏ', 'Nhường đó', 'Mời qua', 'Thôi khỏi', 'Để dành sức'],
+        mot: ['Còn đúng một lá nha', 'Canh tui đi là vừa', 'Một lá thôi, sợ chưa?'], ve: ['Dọn chén đi mấy đứa', 'Bài này gọi là nghệ thuật', 'Xong sớm nghỉ sớm'],
+        dai: ['Xếp hàng ngay ngắn chưa?', 'Dài như giỗ họ', 'Một chuyến đủ cả nhà'], cong: ['Ủa hết rồi hả?', 'Chưa kịp đánh lá nào!'], trang: ['Trời thương tui rồi!'], nem: ['Ê, ném gì đó?', 'Ghi sổ rồi nha!', 'Đau à nha!', 'Trả nè!']
+    };
+    const throws = [['h-dep', 'Ném dép'], ['i-phao', 'Đốt pháo'], ['h-hoamai', 'Tặng hoa'], ['h-lixi', 'Lì xì'], ['h-banhchung', 'Mời bánh'], ['h-ga', 'Thả gà']];
+    const tables = { coi: 'Chiếu cói', gu: 'Sập gụ', gach: 'Gạch bông' }, ranks = [[0, 'Lính mới'], [3, 'Tay ngang'], [10, 'Chiếu giữa'], [25, 'Chiếu trên'], [60, 'Vua chiếu'], [120, 'Huyền thoại xóm']];
+    const rankOf = n => { const i = ranks.findLastIndex(([need]) => n >= need); return { i, name: ranks[i][1], next: ranks[i + 1] }; };
 
     // ==================== CHIẾU ĐANG CHƠI ====================
     let view = null, guarded = false;
     function open(table, onClose) {
         view?.close(true);
-        const root = document.createElement('div'); let id = table.id, G = B.games[id], shown = null, chosen = [], queue = [], running = false, closed = false, hint = 0, tray = [], notes = [], armed = false, asking = null, ghosts = [], said = {}, soonAt = 0, counted = null, paid = false;
+        const root = document.createElement('div'); let id = table.id, G = B.games[id], shown = null, chosen = [], queue = [], running = false, closed = false, hint = 0, tray = [], notes = [], armed = false, asking = null, ghosts = [], said = {}, soonAt = 0, counted = null, paid = false, dealing = false, dealt = Promise.resolve(), early = false, moods = {}, hands = new Map(), warned = {}, thrownAt = 0, playable = null, swiped = false;
         root.className = 'bai-san'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true');
-        root.innerHTML = `<header class="bai-tren"><button class="bai-nho" data-b="thoat" aria-label="Thoát ván">✕</button><p id="b-ten"></p><button class="bai-nho" data-b="noi" aria-label="Nói nhanh" aria-expanded="false">${svg('<path d="M4 4h16v12H11l-5 4.500V16H4z" class="net"/>')}</button><button class="bai-nho" data-b="tieng"></button></header>
+        root.dataset.ban = tables[store.ban] ? store.ban : 'coi';
+        root.innerHTML = `<header class="bai-tren"><button class="bai-nho" data-b="thoat" aria-label="Thoát ván">✕</button><p id="b-ten"></p><button class="bai-nho" data-b="ban" aria-label="Đổi mặt bàn">${svg('<path d="M3 7h18v10H3zM6.5 10h11v4h-11z" class="net"/>')}</button><button class="bai-nho" data-b="noi" aria-label="Nói nhanh" aria-expanded="false">${svg('<path d="M4 4h16v12H11l-5 4.500V16H4z" class="net"/>')}</button><button class="bai-nho" data-b="tieng"></button></header>
             <ol class="bai-khach" id="b-khach"></ol>
-            <div class="bai-chieu" id="b-chieu"><div class="bai-giua" id="b-giua"></div><p class="bai-bao" id="b-bao"></p></div>
+            <div class="bai-chieu" id="b-chieu"><span class="bai-hoa" aria-hidden="true"></span><div class="bai-giua" id="b-giua"></div><p class="bai-bao" id="b-bao"></p></div>
             <div class="bai-toi"><div class="bai-minh" id="b-minh"></div><div class="bai-tay" id="b-tay" role="group" aria-label="Bài của bạn"></div><div class="bai-nut" id="b-nut"></div></div>
-            <div class="bai-noi" id="b-noi" hidden>${phrases.map((p, i) => `<button data-noi="${i}">${p}</button>`).join('')}</div><p class="sr-only" aria-live="polite" id="b-doc"></p>`;
+            <div class="bai-noi" id="b-noi" hidden>${phrases.map((p, i) => `<button data-noi="${i}">${p}</button>`).join('')}</div><div class="bai-nem" id="b-nem" role="group" hidden></div><span class="bai-mau" hidden><i class="la"></i></span><p class="sr-only" aria-live="polite" id="b-doc"></p>`;
         document.body.append(root); document.body.classList.add('gop-dang-choi');
         const $ = s => root.querySelector(s), sound = document.getElementById('game-sound'), soundButton = $('[data-b=tieng]');
         const label = () => { soundButton.textContent = sound.checked ? '♪' : '✕♪'; soundButton.setAttribute('aria-label', sound.checked ? 'Tắt âm thanh' : 'Bật âm thanh'); }; label();
         const S = () => shown || table.S, me = () => table.me, seats = () => table.seats(), nameAt = g => g === me() ? 'Bạn' : seats()[g]?.n || 'Máy';
-        const hand = () => { const list = [...(table.hands[me()] || [])]; return list.sort(id === 'tienlen' ? (a, b) => a - b : (a, b) => order(a) - order(b)); };
+        const hand = () => { const list = [...(table.hands[me()] || [])]; if (id === 'tienlen' && store.xep === 'bo') return T.split(list).flat(); return list.sort(id === 'tienlen' ? (a, b) => a - b : (a, b) => order(a) - order(b)); };
         const order = c => { const f = L.face(c); return (f.c < 0 ? 4 : f.c) * 20 + (f.v.length > 1 ? 10 + ['ngu', 'quay', 'hai', 'gio', 'bon'].indexOf(f.v) : Number(f.v)); };
-        const live = () => table.stage !== 'xao' && table.S && !queue.length && !running, myTurn = () => live() && !table.auto && me() >= 0 && table.S.phase === 'choi' && table.S.turn === me();
+        const live = () => table.stage !== 'xao' && !dealing && table.S && !queue.length && !running, myTurn = () => live() && !table.auto && me() >= 0 && table.S.phase === 'choi' && table.S.turn === me();
+        const speak = (g, pool, chance = 1) => { if (seats()[g]?.bot && talk[pool] && Math.random() < chance) bubble(g, talk[pool][Math.floor(Math.random() * talk[pool].length)]); };
+        const panOf = g => { const b = spotOf(g).getBoundingClientRect(); return Math.max(-.8, Math.min(.8, (b.left + b.width / 2) / innerWidth * 2 - 1)); };
         const tell = text => { $('#b-doc').textContent = text; };
 
         // ---------- Vẽ ----------
@@ -79,20 +102,41 @@ const Bai = (() => {
             const s = S(), list = seats(); if (!s || !list.length) return;
             const others = Array.from({ length: list.length }, (_, i) => (Math.max(0, me()) + i) % list.length).filter(g => g !== me());
             const box = $('#b-khach'); box.dataset.n = others.length;
-            if (box.children.length !== others.length || box.dataset.r !== String(table.round)) { box.dataset.r = table.round; box.innerHTML = others.map(g => `<li data-ghe="${g}"><div class="mat"></div><b></b><span class="con"></span><i class="diem"></i><q hidden></q></li>`).join(''); }
+            if (box.children.length !== others.length || box.dataset.r !== String(table.round)) { box.dataset.r = table.round; box.innerHTML = others.map(g => `<li data-ghe="${g}"><button class="bai-cham" data-nem="${g}" aria-label="Chọc ${esc(list[g].n)}"></button><div class="mat"></div><b></b><span class="con"></span><i class="diem"></i><q hidden></q></li>`).join(''); }
             others.forEach(g => {
                 const item = box.querySelector(`[data-ghe="${g}"]`), seat = list[g]; if (!item) return;
-                const place = s.done?.indexOf?.(g) ?? -1, out = s.dead.includes(g), mood = s.phase === 'het' ? (s.rank[0] === g ? 'ung' : 'gat') : 'hoi', key = seat.n + seat.face + mood;
+                const place = s.done?.indexOf?.(g) ?? -1, out = s.dead.includes(g), mood = moods[g] || (s.phase === 'het' ? (s.rank[0] === g ? 'ung' : 'gat') : 'hoi'), key = seat.n + seat.face + mood;
                 const mat = item.querySelector('.mat'); if (mat.dataset.key !== key) { mat.dataset.key = key; mat.innerHTML = faceOf(seat, mood); }
-                item.className = `${s.turn === g && s.phase !== 'het' ? 'luot' : ''} ${seat.off ? 'vang' : ''} ${s.passed?.[g] ? 'bo' : ''} ${out ? 'ngoai' : ''}`;
+                item.className = `${s.turn === g && s.phase !== 'het' ? 'luot' : ''} ${seat.off ? 'vang' : ''} ${s.passed?.[g] ? 'bo' : ''} ${out ? 'ngoai' : ''} ${s.phase === 'choi' && s.counts[g] === 1 && !out ? 'mot' : ''}`;
                 item.querySelector('b').textContent = seat.n;
-                item.querySelector('.con').innerHTML = out ? 'bị mời ra' : place >= 0 ? ['Về nhất', 'Về nhì', 'Về ba', 'Bét'][place] : s.cong?.includes(g) ? 'Cóng' : s.counts[g] === 0 ? 'Hết bài' : `<i class="xap" style="--n:${Math.min(s.counts[g], 5)}"></i>${s.counts[g]} lá`;
+                item.querySelector('.con').innerHTML = out ? 'bị mời ra' : place >= 0 ? ['Về nhất', 'Về nhì', 'Về ba', 'Bét'][place] : s.cong?.includes(g) ? 'Cóng' : s.counts[g] === 0 ? 'Hết bài' : s.counts[g] === 1 && s.phase === 'choi' ? 'Còn 1 lá!' : `<i class="xap" style="--n:${Math.min(s.counts[g], 5)}"></i>${s.counts[g]} lá`;
                 item.querySelector('.diem').textContent = seat.off ? 'Rớt mạng' : seat.auto ? 'Máy đánh hộ' : `${signed(seat.total)} điểm`;
-                if (seat.e !== undefined && said[g] !== seat.e) { if (said[g] !== undefined) bubble(g, phrases[seat.e % 100]); said[g] = seat.e; } else if (!(g in said)) said[g] = seat.e ?? 0;
+                if (seat.e !== undefined && said[g] !== seat.e) { if (said[g] !== undefined) heard(g, seat.e % 100); said[g] = seat.e; } else if (!(g in said)) said[g] = seat.e ?? 0;
             });
-            const mine = list[me()]; $('#b-minh').innerHTML = mine ? `<b>${esc(mine.n)}</b><span>${signed(mine.total)} điểm</span>${s.done?.includes(me()) ? `<span class="xong">${['Bạn về nhất!', 'Bạn về nhì', 'Bạn về ba'][s.done.indexOf(me())]}</span>` : s.cong?.includes(me()) ? '<span class="xong">Bạn bị cóng rồi</span>' : s.passed?.[me()] ? '<span>Đã bỏ vòng này</span>' : ''}<i id="b-gio" hidden></i>` : '<span>Bạn đang ngồi xem. Ván sau vào chung nhé.</span>';
+            const mine = list[me()]; $('#b-minh').innerHTML = mine ? `<b>${esc(mine.n)}</b><span id="b-diem">${signed(mine.total)} điểm</span>${s.done?.includes(me()) ? `<span class="xong">${['Bạn về nhất!', 'Bạn về nhì', 'Bạn về ba'][s.done.indexOf(me())]}</span>` : s.cong?.includes(me()) ? '<span class="xong">Bạn bị cóng rồi</span>' : s.passed?.[me()] ? '<span>Đã bỏ vòng này</span>' : ''}${id === 'tienlen' && s.phase === 'choi' && s.counts[me()] > 2 ? `<button class="bai-xep" data-b="xep">${store.xep === 'bo' ? 'Xếp theo số' : 'Xếp theo bộ'}</button>` : ''}<i id="b-gio" hidden></i>` : '<span>Bạn đang ngồi xem. Ván sau vào chung nhé.</span>';
             $('.bai-toi').classList.toggle('luot', s.turn === me() && s.phase === 'choi' && me() >= 0);
-            $('#b-ten').textContent = `${titles[id]}, ván ${table.round}`;
+            $('#b-ten').textContent = `${id === 'tienlen' ? 'Tiến lên' : titles[id]}, ${table.ngay ? 'ván hôm nay' : 'ván ' + table.round}`;
+        }
+        const face = (g, mood, ms = 2600) => { if (g === me()) return; moods[g] = mood; clearTimeout(moods['t' + g]); moods['t' + g] = setTimeout(() => { delete moods[g]; if (!closed) drawPeople(); }, ms); drawPeople(); const mat = root.querySelector(`[data-ghe="${g}"] .mat`); if (mat && typeof Vfx !== 'undefined') Vfx.pop(mat, 1.22); };
+        // Số dưới 10 là câu nói nhanh, từ 10 trở đi là ném đồ: 10 + món * 6 + ghế trúng.
+        function heard(g, code) { if (code < 10) bubble(g, phrases[code]); else hurl(g, (code - 10) % 6, Math.floor((code - 10) / 6)); }
+        async function hurl(from, to, what) {
+            const item = throws[what], a = spotOf(from), b = spotOf(to); if (!item || !a || !b || closed || from === to) return;
+            const [x, y] = centre(a), [u, v] = centre(b), el = document.createElement('img'); el.className = 'bai-vatnem'; el.src = `art/3d/${item[0]}.webp?v=${item[0] === 'h-dep' ? 'la1' : 'tro1'}`; el.alt = ''; root.append(el); play('vut', { pan: panOf(from) });
+            if (!kit.calm()) { const top = Math.min(y, v) - 110, turn = what === 0 || what === 5 ? 900 : 380; await el.animate(Array.from({ length: 13 }, (_, i) => { const t = i / 12, k = 1 - t; return { transform: `translate(${x * k * k + (x + u) * k * t + u * t * t}px,${y * k * k + 2 * top * k * t + v * t * t}px) rotate(${turn * t}deg) scale(${.6 + Math.sin(t * Math.PI) * .7})` }; }), { duration: 620, easing: 'linear', fill: 'forwards' }).finished.catch(() => {}); }
+            el.remove(); if (closed) return; const pan = panOf(to);
+            if (what === 0) { play('dap', { pan, pitch: 1.25 }); fx('burst', u, v, 'bui', { n: 14, colour: '#fff6dc' }); fx('burst', u, v, 'sao', { n: 7, power: 200 }); fx('shake', b, 9, 380); face(to, 'gat'); buzz(to === me() ? [30, 30, 30] : 0); }
+            else if (what === 1) { play('phao', { pan, vol: .8 }); fx('burst', u, v, 'xac', { n: 26 }); fx('burst', u, v, 'lua', { n: 20 }); fx('shake', b, 7, 700); face(to, 'gat'); }
+            else if (what === 2) { play('chuong', { pan, note: 12 }); fx('burst', u, v, 'hoa', { n: 20 }); face(to, 'ung'); }
+            else if (what === 3) { play('xuroi', { pan, vol: .7 }); fx('burst', u, v, 'xu', { n: 14, power: 460 }); face(to, 'ung'); }
+            else if (what === 4) { play('dung', { pan }); fx('burst', u, v, 'tim', { n: 8 }); face(to, 'ung'); }
+            else { sweep({ from: 700, to: 1250, time: .12, vol: .3, band: 1500 }); sweep({ from: 1200, to: 620, time: .35, at: .14, vol: .34, band: 1700, shake: 22 }); fx('burst', u, v, 'giay', { n: 14, colour: '#ffb347', power: 380, spread: 6 }); face(to, 'gat'); }
+            if (table.local && seats()[to]?.bot && Math.random() < .7) setTimeout(() => { if (closed) return; if (what > 1 && what < 5) bubble(to, ['Dễ thương ghê', 'Quà này nhận nha', 'Mua chuộc hả? Được đó'][what - 2]); else { speak(to, 'nem'); if (from === me() && Math.random() < .5) hurl(to, from, Math.random() < .7 ? 0 : 5); } }, 500);
+        }
+        function offer(g) {
+            const box = $('#b-nem'), spot = root.querySelector(`[data-ghe="${g}"]`).getBoundingClientRect(); if (!box.hidden && Number(box.dataset.g) === g) { box.hidden = true; return; }
+            box.dataset.g = g; box.setAttribute('aria-label', 'Chọc ' + nameAt(g)); box.innerHTML = throws.map(([file, name], i) => `<button data-mon="${i}"><img src="art/3d/${file}.webp?v=${i ? 'tro1' : 'la1'}" alt=""><span>${name}</span></button>`).join(''); box.hidden = false;
+            const wide = box.offsetWidth; box.style.left = Math.max(8, Math.min(innerWidth - wide - 8, spot.left + spot.width / 2 - wide / 2)) + 'px'; box.style.top = Math.min(innerHeight - box.offsetHeight - 8, spot.bottom + 4) + 'px';
         }
         function bubble(g, text) {
             const spot = g === me() ? $('#b-minh') : root.querySelector(`[data-ghe="${g}"]`); if (!spot) return;
@@ -100,12 +144,12 @@ const Bai = (() => {
         }
         function drawTable() {
             const s = S(), box = $('#b-giua'); if (!s) return;
-            if (table.stage === 'xao') { box.innerHTML = `<div class="bai-xao">${back.repeat(5)}</div>`; $('#b-bao').textContent = 'Cả bàn đang cùng xáo bài…'; return; }
+            if (table.stage === 'xao') { if (!box.querySelector('.bai-xao')) { box.innerHTML = `<div class="bai-xao">${back.repeat(5)}</div>`; play('xoe'); } $('#b-bao').textContent = 'Cả bàn đang cùng xáo bài…'; return; }
             const pile = ghosts.slice(-3).map((p, i, all) => `<div class="bo ${i < all.length - 1 ? 'cu' : ''}" style="--x:${p.x};--r:${p.r}">${p.c.map(c => card(id, c)).join('')}</div>`).join('');
             if (id === 'lacuoi') box.innerHTML = `<button class="noc" data-b="rut" aria-label="Rút bài, nọc còn ${L.left(s)} lá" ${canDraw() ? '' : 'disabled'}>${back}<span>${L.left(s)} lá</span></button><div class="dong">${pile}</div><div class="mau mau-${s.colour < 0 ? 'x' : s.colour}">${s.colour >= 0 ? flower[s.colour] : ''}<span>${s.colour >= 0 ? 'Màu ' + L.colours[s.colour] : 'Màu nào cũng được'}</span><i class="${s.dir < 0 ? 'nguoc' : ''}">${quayXe}</i></div>`;
             else box.innerHTML = `<div class="dong">${pile}</div>`;
-            const last = s.last, text = s.phase === 'cho3' ? 'Ai cầm 3 bích đi trước…' : s.phase === 'lat' ? `${nameAt(s.turn)} lật bài còn lại` : s.phase === 'het' ? '' : s.pend ? `${nameAt(s.turn)} phải đỡ, không thì rút ${s.pend} lá` : id === 'tienlen' ? last ? `${nameAt(last.g)} đánh ${describe(last)}. ${s.turn === me() ? 'Tới bạn.' : `Chờ ${nameAt(s.turn)}.`}` : s.turn === me() ? s.must === 0 ? 'Bạn cầm 3 bích, đánh trước, nhớ kèm lá đó' : 'Bạn mở vòng mới, đánh gì cũng được' : `${nameAt(s.turn)} mở vòng mới` : s.turn === me() ? 'Tới lượt bạn' : `Chờ ${nameAt(s.turn)}`;
-            $('#b-bao').textContent = text;
+            const last = s.last, text = dealing ? '' : s.phase === 'cho3' ? 'Ai cầm 3 bích đi trước…' : s.phase === 'lat' ? `${nameAt(s.turn)} lật bài còn lại` : s.phase === 'het' ? '' : s.pend ? `${nameAt(s.turn)} phải đỡ, không thì rút ${s.pend} lá` : id === 'tienlen' ? last ? `${nameAt(last.g)} đánh ${describe(last)}. ${s.turn === me() ? 'Tới bạn.' : `Chờ ${nameAt(s.turn)}.`}` : s.turn === me() ? s.must === 0 ? 'Bạn cầm 3 bích, đánh trước, nhớ kèm lá đó' : 'Bạn mở vòng mới, đánh gì cũng được' : `${nameAt(s.turn)} mở vòng mới` : s.turn === me() ? 'Tới lượt bạn' : `Chờ ${nameAt(s.turn)}`;
+            $('#b-bao').textContent = text; $('#b-bao').hidden = !text;
         }
         const describe = k => k.type === 'sanh' ? `sảnh ${k.len} lá` : k.type === 'thong' ? `${k.len} đôi thông` : `${{ le: '', doi: 'đôi ', ba: 'ba lá ', tu: 'tứ quý ' }[k.type]}${k.type === 'le' ? T.nameOf(k.top) : T.names[T.rank(k.top)] === '2' ? 'heo' : T.names[T.rank(k.top)]}`;
         function drawHand() {
@@ -114,16 +158,24 @@ const Bai = (() => {
             const rows = Math.max(1, Math.ceil(n / row)), lift = w * (rows > 2 ? .62 : .95), tall = w * 1.45;
             box.style.setProperty('--w', w + 'px'); box.style.height = tall + lift * (rows - 1) + 20 + 'px';
             const alive = new Map([...box.children].map(el => [Number(el.dataset.la), el])); alive.forEach((el, c) => { if (!list.includes(c)) el.remove(); });
-            const turn = myTurn();
+            const turn = myTurn(), fresh = []; playable = id === 'tienlen' && turn && table.S.last ? new Set(T.legal(table.S, me(), table.hands[me()]).flat()) : null;
+            const deck = $('#b-chieu').getBoundingClientRect(), here = box.getBoundingClientRect(), mid = [deck.left + deck.width / 2 - here.left - w / 2, deck.top + deck.height / 2 - here.top - tall / 2];
             list.forEach((c, i) => {
-                let el = alive.get(c); const r = Math.floor(i / row), inRow = Math.min(row, n - r * row), step = inRow > 1 ? Math.min(w + 7, (width - w) / (inRow - 1)) : 0, x = (width - w - step * (inRow - 1)) / 2 + step * (i % row), y = 18 + r * lift;
-                if (!el) { el = document.createElement('button'); el.className = classOf(id, c); el.dataset.la = c; el.innerHTML = front(id, c); el.setAttribute('aria-label', G.nameOf(c)); el.style.transform = `translate(${width / 2 - w / 2}px,-90px)`; el.style.opacity = 0; el.style.transitionDelay = Math.min(i * 35, 420) + 'ms'; el.getBoundingClientRect(); setTimeout(() => { el.style.transitionDelay = ''; }, 900); }
+                let el = alive.get(c); const r = Math.floor(i / row), inRow = Math.min(row, n - r * row), step = inRow > 1 ? Math.min(w + 7, (width - w) / (inRow - 1)) : 0, x = (width - w - step * (inRow - 1)) / 2 + step * (i % row), y = 18 + r * lift, u = inRow > 1 ? (i % row) / (inRow - 1) * 2 - 1 : 0, arch = small && n > 8 ? 0 : u * u * Math.min(9, inRow);
+                if (!el) { el = document.createElement('button'); el.className = classOf(id, c); el.dataset.la = c; el.style.cssText = placed(id, c); el.innerHTML = front(id, c); el.setAttribute('aria-label', G.nameOf(c)); fresh.push([el, x, y + arch, i]); }
                 if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null);
-                if (alive.has(c) === false) el.getBoundingClientRect();
-                const on = chosen.includes(c); el.style.transform = `translate(${x}px,${y - (on ? 16 : 0)}px)`; el.style.opacity = 1; el.setAttribute('aria-pressed', String(on));
-                el.classList.toggle('mo', id === 'lacuoi' && turn && !L.fits(table.S, c));
+                const on = chosen.includes(c); el.style.translate = `${x.toFixed(1)}px ${(y + arch - (on ? 18 : 0)).toFixed(1)}px`; el.style.rotate = arch ? `${(u * 2.6).toFixed(2)}deg` : ''; el.setAttribute('aria-pressed', String(on));
+                el.classList.toggle('mo', id === 'lacuoi' ? turn && !L.fits(table.S, c) : !!playable && !playable.has(c));
+            });
+            // Lá mới bay từ giữa bàn về tay, úp lưng rồi lật mặt.
+            if (fresh.length && !kit.calm()) fresh.forEach(([el, x, y, i], k) => {
+                const gap = dealing ? 95 : 70, wait = k * gap; el.classList.add('up');
+                el.animate([{ transform: `translate(${mid[0] - x}px,${mid[1] - y}px) rotate(-140deg) scale(.8)`, opacity: 0 }, { opacity: 1, offset: .12 }, { transform: 'none' }], { duration: 380, delay: wait, easing: 'cubic-bezier(.22,.8,.3,1)', fill: 'backwards' });
+                setTimeout(() => { if (closed) return; if (dealing || fresh.length < 5) play('chia', { vol: .8, pitch: .94 + k * .012 }); }, wait + 60);
+                setTimeout(() => flip(el), dealing ? fresh.length * gap + 300 + i * 26 : wait + 330);
             });
         }
+        function flip(el) { if (!el.classList.contains('up')) return; const a = el.animate([{ transform: 'none' }, { transform: 'scaleX(.04) translateY(-6px)' }], { duration: 85, easing: 'ease-in' }); a.onfinish = () => { el.classList.remove('up'); el.animate([{ transform: 'scaleX(.04) translateY(-6px)' }, { transform: 'none' }], { duration: 130, easing: 'ease-out' }); }; }
         const canDraw = () => id === 'lacuoi' && myTurn() && !table.S.owe[me()] && L.left(table.S) > 0 && (table.S.pend || !table.S.drew);
         function drawButtons() {
             const box = $('#b-nut'), s = table.S; let html = '';
@@ -131,7 +183,8 @@ const Bai = (() => {
             if (table.auto) html = `<button class="btn btn-gold btn-lg" data-b="lai">Máy đang đánh hộ. Bấm để tự đánh</button>`;
             else if (id === 'tienlen') {
                 const free = s.phase === 'choi' && s.last && s.turn !== me() && T.check(s, me(), chosen).kind;
-                html = `<button class="btn" data-b="bo" ${myTurn() && s.last ? '' : 'disabled'}>Bỏ lượt</button><button class="btn" data-b="goi" ${myTurn() ? '' : 'disabled'}>Gợi ý</button><button class="btn btn-gold" data-b="danh" ${(myTurn() || free) && chosen.length ? '' : 'disabled'}>${free ? 'Chặt!' : 'Đánh'}</button>`;
+                const mine = myTurn(), stuck = mine && s.last && playable && !playable.size, kind = chosen.length ? T.classify(chosen) : null, ahead = s.phase === 'choi' && s.last && !mine && !dealing && s.turn !== me() && !s.passed[me()] && s.counts[me()] > 0; if (!ahead && !mine) early = false;
+                html = `<button class="btn ${stuck ? 'btn-gold nhac' : ''}" data-b="${ahead ? 'truoc' : 'bo'}" ${ahead ? `aria-pressed="${early}"` : mine && s.last ? '' : 'disabled'}>${ahead ? early ? 'Sẽ bỏ ✓' : 'Bỏ trước' : 'Bỏ lượt'}</button><button class="btn" data-b="goi" ${mine && !stuck ? '' : 'disabled'}>Gợi ý</button><button class="btn btn-gold" data-b="danh" ${(mine || free) && chosen.length ? '' : 'disabled'}>${free || (mine && s.last && kind && ['tu', 'thong'].includes(kind.type) && T.check(s, me(), chosen).kind) ? 'Chặt!' : kind && chosen.length > 1 ? 'Đánh ' + describe(kind) : 'Đánh'}</button>`;
             } else {
                 const left = s.counts[me()], call = s.vul === me() || (myTurn() && left === 2), prey = s.vul >= 0 && s.vul !== me() && live();
                 html = (prey ? `<button class="btn btn-red" data-b="bat">Bắt ${esc(nameAt(s.vul))} quên hô!</button>` : '') + (call ? `<button class="btn btn-red ${armed ? 'len' : ''}" data-b="ho" aria-pressed="${armed}">${armed ? 'Sẽ hô khi đánh' : 'Hô “Lá cuối!”'}</button>` : '')
@@ -155,47 +208,108 @@ const Bai = (() => {
             if (kit.calm()) return Promise.resolve(); const [x, y] = centre(from), [u, v] = centre(to);
             return Promise.all(Array.from({ length: count }, (_, i) => { const el = document.createElement('div'); el.className = 'bai-bay'; el.innerHTML = html; root.append(el); return el.animate([{ transform: `translate(${x}px,${y}px) scale(.7) rotate(-20deg)` }, { transform: `translate(${u}px,${v}px) scale(.85) rotate(6deg)`, opacity: .9 }], { duration: ms, delay: i * 80, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'both' }).finished.catch(() => {}).then(() => el.remove()); }));
         }
-        function shout(text, sub = '') { const el = document.createElement('div'); el.className = 'bai-ho'; el.innerHTML = `<b>${esc(text)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}`; $('#b-chieu').append(el); setTimeout(() => el.remove(), kit.calm() ? 1200 : 1700); tell(`${text}. ${sub}`); }
+        function shout(text, sub = '', kind = '') { root.querySelectorAll('.bai-ho').forEach(el => el.remove()); const el = document.createElement('div'); el.className = `bai-ho ${kind}`; el.innerHTML = `<b>${esc(text)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}`; $('#b-chieu').append(el); setTimeout(() => el.remove(), kit.calm() ? 1300 : 1750); tell(`${text}. ${sub}`); }
+        const pause = ms => new Promise(done => setTimeout(done, ms));
+        // Bài từ tay ra bàn: bài của mình bay đúng từ chỗ đang cầm, bài người khác úp rồi lật giữa đường. Trả về lúc lá cuối chạm chiếu.
+        function toss(pile, list, g) {
+            const from = centre(g === 'm' ? $('.noc') || $('#b-chieu') : spotOf(g)), els = [...pile.children], gap = els.length > 5 ? 42 : 30, own = g === me(), time = own ? 250 : 330;
+            els.forEach((el, i) => {
+                const box = el.getBoundingClientRect(), u = box.left + box.width / 2, v = box.top + box.height / 2, start = own && hands.get(list[i]), [x, y] = start || from, big = start ? start[2] / el.offsetWidth : .55, dx = x - u, dy = y - v;
+                el.style.zIndex = i; el.animate([{ transform: `translate(${dx}px,${dy}px) rotate(${own ? 0 : -50 + i * 6}deg) scale(${big})` }, { transform: `translate(${dx * .38}px,${dy * .38 - 34}px) rotate(${own ? 8 : -14}deg) scale(1.16)`, offset: .55, easing: 'cubic-bezier(.5,0,.9,.6)' }, { transform: 'none' }], { duration: time, delay: i * gap, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'backwards' });
+                if (!own && g !== 'm') { el.classList.add('up'); setTimeout(() => el.classList.remove('up'), i * gap + time * .5); }
+            });
+            hands.clear(); return time + (els.length - 1) * gap;
+        }
+        // Dọn vòng: cả xấp bài gom lại bay về người thắng vòng.
+        async function gather(g) {
+            const piles = [...root.querySelectorAll('.dong .bo')], to = spotOf(g); if (!piles.length || kit.calm()) return; const [x, y] = centre(to); play('vut', { pan: panOf(g), vol: .7 });
+            await Promise.all(piles.map((el, i) => { const [u, v] = centre(el); return el.animate([{}, { transform: `translate(${(x - u) * .1}px,${(y - v) * .1 - 12}px) rotate(${i * 14 - 14}deg) scale(.86)`, offset: .3 }, { transform: `translate(${x - u}px,${y - v}px) rotate(${60 - i * 40}deg) scale(.18)`, opacity: .2 }], { duration: 400, delay: i * 40, easing: 'cubic-bezier(.5,0,.7,.4)', fill: 'forwards' }).finished.catch(() => {}); }));
+        }
+        // Lá bị chặt đứt đôi, văng hai nửa.
+        function slice(old) {
+            if (!old || kit.calm()) return; [...old.children].slice(-2).forEach((la, k) => { const b = la.getBoundingClientRect(); ['polygon(0 0,100% 0,100% 32%,0 68%)', 'polygon(0 68%,100% 32%,100% 100%,0 100%)'].forEach((clip, i) => { const half = la.cloneNode(true); half.style.cssText += `;position:fixed;z-index:6;left:${b.left}px;top:${b.top}px;margin:0;--w:${la.offsetWidth}px;clip-path:${clip}`; root.append(half); half.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${(i ? -1 : 1) * (60 + k * 30)}px,${i ? 150 : -90}px) rotate(${(i ? -1 : 1) * 75}deg)`, opacity: 1, offset: .7 }, { transform: `translate(${(i ? -1 : 1) * (90 + k * 30)}px,${i ? 240 : 40}px) rotate(${(i ? -1 : 1) * 130}deg)`, opacity: 0 }], { duration: 820, easing: 'cubic-bezier(.2,.6,.6,1)' }).finished.catch(() => {}).then(() => half.remove()); }); }); old.style.visibility = 'hidden';
+        }
+        const purse = g => g === me() ? $('#b-diem') || $('#b-minh') : spotOf(g);
+        const coins = (from, to, n) => { if (kit.calm() || typeof Vfx === 'undefined') return; let k = 0; Vfx.fly(purse(from), purse(to), { n: Math.min(12, n * 2), each: () => { play('xu', { note: undefined, pitch: .95 + k++ * .035, pan: panOf(to), vol: .8 }); } }); };
         async function show({ m, events, S: s }) {
-            const hurry = queue.length > 3, played = events.find(e => e.t === 'danh' || e.t === 'mo');
+            const hurry = queue.length > 3, played = events.find(e => e.t === 'danh' || e.t === 'mo'), chop = events.find(e => e.t === 'chat'), lead = !ghosts.length; let kind = null;
+            if (chosen.length && m.g === me()) chosen = [];
             if (played) {
-                const list = [...m.c].sort((a, b) => a - b); shown = s; drawPeople();
+                const list = [...m.c].sort((a, b) => a - b); shown = s; drawPeople(); if (id === 'tienlen') kind = T.classify(list);
                 ghosts = [...ghosts.slice(-2), { c: list, x: (Math.random() - .5).toFixed(2), r: (Math.random() - .5).toFixed(2) }]; drawTable();
-                const newest = root.querySelector('.dong .bo:last-child'), from = m.g === 'm' ? $('.noc') || $('#b-chieu') : spotOf(m.g);
-                if (newest && !kit.calm() && !hurry) { const [x, y] = centre(from), [u, v] = centre(newest); newest.animate([{ transform: `translate(${x - u}px,${y - v}px) rotate(-14deg) scale(.6)` }, {}], { duration: 260, easing: 'cubic-bezier(.2,.8,.3,1.1)' }); }
-                drawHand(); slap(); if (m.g !== me()) tell(`${nameAt(m.g)} đánh ${list.map(G.nameOf).join(', ')}`);
+                const piles = root.querySelectorAll('.dong .bo'), newest = piles[piles.length - 1]; drawHand(); if (m.g !== me()) tell(`${nameAt(m.g)} đánh ${list.map(G.nameOf).join(', ')}`);
+                if (newest && !kit.calm() && !hurry) {
+                    if (chop) { play('len', { vol: .7, pitch: 1.6 }); }
+                    const time = toss(newest, list, m.g), pan = m.g === 'm' ? 0 : panOf(m.g) * .5; if (list.length > 2 && !chop) list.forEach((_, i) => setTimeout(() => { if (!closed) note(2 + i + (lead ? 0 : 2), { by: 'nguyet', vol: .55, pan }); }, i * 42 + 240));
+                    await pause(time - 40); if (closed) return;
+                    const strong = kind && (kind.type === 'tu' || kind.type === 'thong') ? 3 : T.rank(list.at(-1)) === 12 && id === 'tienlen' || list.length > 4 ? 2 : 1, [x, y] = centre(newest); play('dap', { pan, vol: .7 + strong * .18, pitch: 1.12 - strong * .08 });
+                    fx('burst', x, y + 20, 'bui', { n: 6 + strong * 6, scale: .7 + strong * .2 }); if (strong > 1) { fx('shake', $('#b-chieu'), strong * 2.2, 260); buzz(12 * strong); } newest.animate([{ scale: 1 }, { scale: 1.05, offset: .3 }, { scale: 1 }], { duration: 170 });
+                    if (kind && T.rank(kind.top) === 12 && kind.type !== 'thong') { oink(); fx('ring', newest, { size: 220, colour: T.suit(kind.top) > 1 ? '#ff8fa3' : '#b9c4ff' }); speak(m.g, 'heo', .6); }
+                    else if (!chop && kind?.type === 'sanh' && kind.len > 4) { [...newest.children].forEach((el, i) => el.animate([{ translate: '0 0' }, { translate: '0 -16px' }, { translate: '0 0' }], { duration: 300, delay: i * 45 })); fx('burst', newest, 'sao', { n: 8 + kind.len }); play('dung'); if (kind.len > 6) shout(`Sảnh ${kind.len} lá!`, '', 'nhe'); speak(m.g, 'dai', .5); }
+                    else if (!chop && strong === 3) { shout(kind.type === 'tu' ? 'Tứ quý!' : `${kind.len} đôi thông!`, '', 'nhe'); play('trong'); play('trong', { delay: .16 }); fx('burst', newest, 'tia', { n: 24 }); }
+                } else { play('dap', { vol: .6 }); await pause(hurry ? 20 : 120); }
             }
             for (const e of events) {
-                const who = nameAt(e.g);
-                if (e.t === 'co') bubble(e.g, '3 bích đây, tôi đi trước');
-                if (e.t === 'bo') { bubble(e.g, id === 'tienlen' ? 'Bỏ' : 'Qua lượt'); note(220, .1, 'triangle', .07); }
-                if (e.t === 'chat') { shout(e.heo ? 'Chặt heo!' : 'Chặt chồng!', `${who} chặt ${nameAt(e.v).replace('Bạn', 'bạn')}, đang treo ${e.pot} điểm`); $('#b-chieu').classList.add('rung'); setTimeout(() => $('#b-chieu')?.classList.remove('rung'), 520); [196, 147, 98].forEach((f, i) => note(f, .3, 'sawtooth', .12, i * .07)); buzz([40, 40, 90]); }
+                if (closed) return; const who = nameAt(e.g);
+                if (e.t === 'co') { bubble(e.g, '3 bích đây, đi trước nha'); play('dung', { vol: .7 }); }
+                if (e.t === 'bo') { if (id !== 'tienlen') bubble(e.g, 'Qua lượt'); else if (seats()[e.g]?.bot) speak(e.g, 'bo'); else bubble(e.g, 'Bỏ'); play('cac', { vol: .55, pitch: .8, pan: panOf(e.g) }); }
+                if (e.t === 'chat') {
+                    const piles = root.querySelectorAll('.dong .bo'), newest = piles[piles.length - 1]; blade(); slice(piles[piles.length - 2]); if (!kit.calm()) { const cut = document.createElement('i'); cut.className = 'bai-nhat'; $('#b-chieu').append(cut); setTimeout(() => cut.remove(), 520); await pause(110); }
+                    shout(e.heo ? 'Chặt heo!' : 'Chặt chồng!', `${who} chặt ${nameAt(e.v).replace('Bạn', 'bạn')}, đang treo ${e.pot} điểm`, 'chat'); play('chop'); if (e.heo) squeal(); fx('flash', '#ffe2a0', .4); fx('shake', root.querySelector('.bai-chieu'), 15, 620); fx('burst', newest, 'lua', { n: 46, power: 900 }); fx('burst', newest, 'manh', { n: 16, colour: '#ffcf6a' }); fx('ring', newest, { size: 460, colour: '#ffb23a' }); coins(e.v, e.g, e.pot);
+                    face(e.g, 'ung', 3600); face(e.v, 'gat', 3600); speak(e.g, 'chat'); setTimeout(() => { if (!closed) speak(e.v, 'bichat'); }, 900); buzz(e.v === me() ? [80, 40, 120] : [40, 40, 90]);
+                    if (table.local && seats()[e.v]?.bot && e.g === me() && Math.random() < .5) setTimeout(() => { if (!closed) hurl(e.v, me(), 0); }, 1500);
+                    if (me() >= 0 && e.g === me() && e.heo) tally('heo'); if (me() >= 0 && e.v === me() && e.heo) tally('matheo');
+                }
                 if (e.t === 'tra') notes.push(`${nameAt(e.g)} chặt ${nameAt(e.v)}, ăn ${e.pot} điểm`);
-                if (e.t === 'cong') { notes.push(`${nameAt(e.g)} cóng, chưa đánh được lá nào`); bubble(e.g, 'Ủa hết rồi hả?'); }
-                if (e.t === 've') { if (id === 'tienlen') shout(`${who} về ${['nhất', 'nhì', 'ba'][e.place - 1] || 'đích'}!`); else shout(`${who} hết bài!`); if (e.g === me()) { [523, 659, 784].forEach((f, i) => note(f, .22, 'triangle', .14, i * .09)); buzz(60); } }
-                if (e.t === 'trang') { shout('Tới trắng!', `${who} có ${e.name.toLowerCase()}`); notes.push(`${who} tới trắng: ${e.name.toLowerCase()}`); ghosts = [{ c: [...m.c].sort((a, b) => a - b), x: 0, r: 0 }]; tray.push({ g: e.g, c: ghosts[0].c }); }
-                if (e.t === 'lat') { tray.push({ g: e.g, c: e.c, fee: e.fee }); if (id === 'tienlen' && e.fee) notes.push(`${who} thối bài, mất ${e.fee} điểm`); swish(); }
-                if (e.t === 'rut') { if (!hurry) fly($('.noc') || $('#b-chieu'), spotOf(e.g), back, 300, Math.min(e.m, 4)); swish(); if (e.fine) bubble(e.g, 'Quên hô, phạt 2 lá'); else if (e.hit) { bubble(e.g, `Trời ơi ${e.m} lá!`); if (e.m > 5) shout(`Rút ${e.m} lá!`, who); } }
-                if (e.t === 'ho') { shout('Lá cuối!', `${who} còn đúng một lá`); note(880, .16, 'square', .05); }
-                if (e.t === 'bat') { shout('Bắt quả tang!', `${who} bắt ${nameAt(e.d).replace('Bạn', 'bạn')} quên hô`); buzz(50); }
+                if (e.t === 'cong') { notes.push(`${nameAt(e.g)} cóng, chưa đánh được lá nào`); face(e.g, 'gat', 4000); speak(e.g, 'cong'); }
+                if (e.t === 've') {
+                    if (id === 'tienlen') shout(`${who} về ${['nhất', 'nhì', 'ba'][e.place - 1] || 'đích'}!`, '', e.place === 1 ? 've' : 'nhe'); else shout(`${who} hết bài!`, '', 've'); face(e.g, 'ung', 4000); speak(e.g, 've');
+                    if (e.place === 1) fx('celebrate', e.g === me() ? 3 : 1, e.g === me() ? $('#b-chieu') : spotOf(e.g)); else play('dung'); if (kit.calm()) play(e.g === me() ? 'win' : 'dung'); if (e.g === me()) buzz(60);
+                }
+                if (e.t === 'trang') { shout('Tới trắng!', `${who} có ${e.name.toLowerCase()}`, 've'); notes.push(`${who} tới trắng: ${e.name.toLowerCase()}`); ghosts = [{ c: [...m.c].sort((a, b) => a - b), x: 0, r: 0 }]; tray.push({ g: e.g, c: ghosts[0].c }); fx('celebrate', 4, $('#b-chieu')); face(e.g, 'ung', 5000); speak(e.g, 'trang'); if (e.g === me()) tally('trang'); await pause(kit.calm() ? 300 : 1500); }
+                if (e.t === 'lat') { tray.push({ g: e.g, c: e.c, fee: e.fee }); if (id === 'tienlen' && e.fee) { notes.push(`${who} thối bài, mất ${e.fee} điểm`); if (!hurry) { bubble(e.g, 'Thối heo rồi…'); oink(); coins(e.g, s.rank[0], e.fee); face(e.g, 'gat', 4000); } } play('xoe', { vol: .8 }); }
+                if (e.t === 'rut') { if (!hurry) fly($('.noc') || $('#b-chieu'), spotOf(e.g), back, 300, Math.min(e.m, 4)); swish(); if (e.fine) bubble(e.g, 'Quên hô, phạt 2 lá'); else if (e.hit) { bubble(e.g, `Trời ơi ${e.m} lá!`); face(e.g, 'gat'); fx('shake', spotOf(e.g), 7); if (e.m > 5) { shout(`Rút ${e.m} lá!`, who, 'chat'); play('tut'); } } }
+                if (e.t === 'ho') { shout('Lá cuối!', `${who} còn đúng một lá`, 'nhe'); play('trongcon'); play('chuong', { delay: .1 }); }
+                if (e.t === 'bat') { shout('Bắt quả tang!', `${who} bắt ${nameAt(e.d).replace('Bạn', 'bạn')} quên hô`, 'chat'); play('chop', { vol: .7 }); face(e.d, 'gat'); buzz(50); }
                 if (e.t === 'duoi') { shout('Đi sai luật', `${who} bị mời khỏi ván`); notes.push(`${who} gửi nước đi sai luật nên bị mời ra`); }
-                if (e.t === 'danh' && id === 'lacuoi') { if (e.v === 'ngu') bubble(e.g, 'Ngủ nướng đi cưng'); if (e.v === 'quay') bubble(e.g, 'Quay xe!'); if (e.v === 'hai') bubble(e.g, 'Khách tới, thêm 2'); if (e.v === 'bon') bubble(e.g, 'Họ hàng tới, thêm 4!'); }
-                if (e.t === 'vong') { await kit.wait(hurry ? 30 : 420); if (closed) return; ghosts = []; }
+                if (e.t === 'danh' && id === 'lacuoi') { if (e.v === 'ngu') { bubble(e.g, 'Ngủ nướng đi cưng'); play('bau', { pitch: .7, vol: .7 }); } if (e.v === 'quay') { bubble(e.g, 'Quay xe!'); play('vut', { pitch: 1.3 }); play('vut', { pitch: .8, delay: .14 }); } if (e.v === 'hai') { bubble(e.g, 'Khách tới, thêm 2'); play('trongcon'); } if (e.v === 'bon') { bubble(e.g, 'Họ hàng tới, thêm 4!'); play('chop', { vol: .7 }); fx('shake', $('#b-chieu'), 9); } if (['gio', 'bon'].includes(e.v)) fx('burst', $('.mau') || $('#b-chieu'), 'hoa', { n: 18 }); }
+                if (e.t === 'vong') { if (!hurry) await pause(380); if (closed) return; if (!hurry) await gather(e.g); if (closed) return; ghosts = []; }
             }
-            shown = s; drawPeople(); drawTable(); drawButtons(); await new Promise(r => setTimeout(r, hurry ? 40 : events.some(e => e.t === 'chat' || e.t === 've') ? 700 : 300));
+            // Ai còn đúng một lá thì cả bàn phải biết.
+            if (id === 'tienlen' && played && s.phase === 'choi' && s.counts[m.g] === 1 && !warned[m.g]) { warned[m.g] = 1; play('tim', { vol: .9 }); play('tim', { delay: .62, vol: .7 }); speak(m.g, 'mot'); if (m.g !== me()) fx('ring', spotOf(m.g), { size: 190, colour: '#ff6a5a' }); }
+            if (id === 'tienlen' && typeof Nhac !== 'undefined' && s.phase === 'choi') { const low = Math.min(...s.counts.filter(n => n > 0)); Nhac.level(low < 3 ? 3 : low < 6 ? 2 : 1); }
+            shown = s; drawPeople(); drawTable(); drawButtons(); await pause(hurry ? 40 : events.some(e => e.t === 'chat' || e.t === 've') ? 850 : 200);
         }
         async function pump() {
-            if (running) return; running = true;
+            if (running) return; running = true; await dealt;
             while (queue.length && !closed) { try { await show(queue.shift()); } catch (error) { console.error(error); } }
             running = false; shown = null; if (closed) return;
             armed = armed && table.S.counts?.[me()] === 2; draw(); if (table.S.phase === 'het') result();
-            else if (myTurn() && soonAt !== 'keng' + table.S.turn + table.S.counts) { soonAt = id === 'lacuoi' ? soonAt : 'keng' + table.S.turn + table.S.counts; note(784, .12, 'triangle', .1); buzz(20); }
+            else if (myTurn() && soonAt !== 'keng' + table.S.turn + table.S.counts) { soonAt = id === 'lacuoi' ? soonAt : 'keng' + table.S.turn + table.S.counts; play('mo'); buzz(20); }
+            if (early && myTurn() && table.S.last) { early = false; const S0 = table.S; setTimeout(() => { if (!closed && table.S === S0 && myTurn()) push({ k: 'bo' }); }, 260); }
         }
-        function begin() { paid = false; seats().forEach(s => { if (s.face) for (const mood of ['ung', 'gat']) new Image().src = `art/3d/n-${s.face}-${mood}.webp?v=tro1`; }); root.querySelector('.bai-ket')?.remove(); queue = []; ghosts = []; tray = []; notes = []; chosen = []; armed = false; hint = 0; shown = null; said = {}; asking = null; root.querySelector('.bai-chon')?.remove(); $('#b-tay').innerHTML = ''; draw(); swish(); }
+        function begin() {
+            paid = false; $('#b-nem').hidden = true; seats().forEach(s => { if (s.face) for (const mood of ['ung', 'gat']) new Image().src = `art/3d/n-${s.face}-${mood}.webp?v=tro1`; }); root.querySelector('.bai-ket')?.remove(); queue = []; ghosts = []; tray = []; notes = []; chosen = []; armed = false; early = false; hint = 0; shown = null; said = {}; moods = {}; warned = {}; hands.clear(); asking = null; root.querySelector('.bai-chon')?.remove(); $('#b-tay').innerHTML = '';
+            const round = table.round, late = table.S && Object.keys(table.S.used).length > 1; dealing = !late; draw();
+            dealt = late ? Promise.resolve() : (async () => {
+                await warm(id, root); if (closed || table.round !== round) return; await deal(); if (closed || table.round !== round) return; dealing = false; draw();
+            })().catch(() => {}).then(() => { if (table.round === round) { dealing = false; if (!closed) draw(); } });
+            if (!running) dealt.then(() => { if (!closed && !queue.length && table.round === round) pump(); });
+        }
+        // Chia bài: từng vòng một, lưng bài bay tới từng người, bài của mình rơi về tay rồi lật cả loạt.
+        async function deal() {
+            const box = $('#b-giua'), g0 = Math.max(0, me()), n = seats().length, each = id === 'tienlen' ? 13 : 7; play('xoe'); if (kit.calm()) { drawHand(); return; }
+            box.innerHTML = `<div class="bai-xao">${back.repeat(5)}</div>`; await pause(520); if (closed) return; box.innerHTML = `<div class="bai-coc">${back.repeat(4)}</div>`;
+            for (let k = 0; !(table.hands[me()] || []).length && me() >= 0 && k < 30; k++) { await pause(100); if (closed) return; } // Bàn trực tiếp: bài mình còn đang tải
+            const [x, y] = centre(box.firstChild); drawHand();
+            const flights = []; for (let r = 0; r < each; r += 2) for (let i = 1; i < n; i++) { const g = (g0 + i) % n, spot = root.querySelector(`[data-ghe="${g}"] .mat`); if (!spot) continue; const [u, v] = centre(spot), el = document.createElement('div'); el.className = 'bai-bay'; el.innerHTML = back; root.append(el); flights.push(el.animate([{ transform: `translate(${x}px,${y}px) rotate(${i * 40}deg) scale(1)`, opacity: 1 }, { transform: `translate(${u}px,${v}px) rotate(${i * 40 + 260}deg) scale(.45)`, opacity: .9 }], { duration: 330, delay: r * 95 + i * 32, easing: 'cubic-bezier(.3,.6,.4,1)', fill: 'both' }).finished.catch(() => {}).then(() => el.remove())); }
+            await Promise.all([...flights, pause(me() >= 0 ? each * 95 + 330 + each * 26 + 220 : 0)]); if (closed) return; play('lat'); box.innerHTML = '';
+        }
 
         // ---------- Người chơi bấm ----------
-        const complain = text => { $('#b-bao').textContent = text; tell(text); const tay = $('#b-tay'); tay.classList.remove('lac'); void tay.offsetWidth; tay.classList.add('lac'); };
-        async function push(move) { chosen = []; hint = 0; const ok = await table.push(me(), move); if (!ok && !closed) draw(); }
+        const tally = key => { store.so[key] = (store.so[key] || 0) + 1; save(); };
+        const complain = text => { play('loi'); $('#b-bao').textContent = text; tell(text); const tay = $('#b-tay'); tay.classList.remove('lac'); void tay.offsetWidth; tay.classList.add('lac'); };
+        async function push(move) { hands.clear(); for (const c of move.c || []) { const el = root.querySelector(`#b-tay [data-la="${c}"]`); if (el) { const b = el.getBoundingClientRect(); hands.set(c, [b.left + b.width / 2, b.top + b.height / 2, el.offsetWidth]); } } early = false; chosen = []; hint = 0; const ok = await table.push(me(), move); if (!ok && !closed) draw(); }
         function playCards() {
             const got = G.check(table.S, me(), chosen); if (!got.kind) { complain(got.why); return; }
             if (id === 'tienlen') { push({ k: 'danh', c: [...chosen] }); return; }
@@ -204,18 +318,43 @@ const Bai = (() => {
             root.querySelector('.bai-chon')?.remove(); const box = document.createElement('div'); box.className = 'bai-chon'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Chọn màu');
             box.innerHTML = `<p>Đổi sang màu nào?</p>${L.colours.map((name, i) => `<button class="mau-${i}" data-mau="${i}">${flower[i]}<b>${name}</b></button>`).join('')}`; asking = move; root.append(box); box.querySelectorAll('button')[L.bestColour(table.hands[me()].filter(x => x !== c))].focus({ preventScroll: true });
         }
+        // Bàn đang có đôi, sảnh… thì chạm một lá là nhấc luôn cả bộ nhỏ nhất đỡ được có lá đó.
+        function pick(c) {
+            if (chosen.includes(c)) { chosen = chosen.filter(x => x !== c); play('nac', { pitch: .82 }); return; }
+            const last = table.S?.last; if (!chosen.length && myTurn() && last && last.type !== 'le') { const fit = T.legal(table.S, me(), table.hands[me()]).filter(ids => ids.includes(c)).sort((a, b) => (T.classify(a).type === last.type ? 0 : 1) - (T.classify(b).type === last.type ? 0 : 1) || Math.max(...a) - Math.max(...b))[0]; if (fit) { chosen = [...fit]; play('chia', { pitch: 1.2 }); return; } }
+            chosen = [...chosen, c]; note(1 + Math.min(9, chosen.length), { by: 'nguyet', vol: .4 }); buzz(6);
+        }
+        // Vuốt ngang để nhấc nhiều lá, hất lên để đánh.
+        const tay = $('#b-tay'); let drag = null;
+        tay.addEventListener('pointerdown', event => { const el = event.target.closest('[data-la]'); swiped = false; if (!el || event.button) return; const c = Number(el.dataset.la); drag = { c, x: event.clientX, y: event.clientY, on: !chosen.includes(c), seen: new Set(), had: chosen.includes(c) }; });
+        addEventListener('pointermove', slide); addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
+        function slide(event) {
+            if (!drag || id !== 'tienlen' || closed) return; const dx = event.clientX - drag.x, dy = event.clientY - drag.y; if (!drag.wide && (Math.abs(dx) < 14 || Math.abs(dy) > Math.abs(dx) * 1.3)) return;
+            drag.wide = swiped = true; const at = document.elementFromPoint(event.clientX, event.clientY)?.closest?.('#b-tay [data-la]'); let changed = false;
+            for (const c of [drag.c, at && Number(at.dataset.la)]) if (c !== null && c !== undefined && !drag.seen.has(c)) { drag.seen.add(c); if (drag.on !== chosen.includes(c)) { chosen = drag.on ? [...chosen, c] : chosen.filter(x => x !== c); changed = true; } }
+            if (changed) { note(1 + Math.min(10, chosen.length), { by: 'nguyet', vol: .4 }); drawHand(); drawButtons(); }
+        }
+        function drop(event) {
+            if (!drag) return; const d = drag, up = d.y - event.clientY; drag = null; if (event.type === 'pointercancel' || d.wide || up < 46 || Math.abs(event.clientX - d.x) > up * 1.2 || closed) { if (d.wide) setTimeout(() => { swiped = false; }, 60); return; }
+            swiped = true; setTimeout(() => { swiped = false; }, 60); if (!d.had) { if (id === 'lacuoi') chosen = [d.c]; else pick(d.c); } drawHand(); drawButtons(); const button = root.querySelector('[data-b=danh]'); if (button && !button.disabled) playCards();
+        }
         root.addEventListener('click', event => {
-            const button = event.target.closest('button'); if (!button) { if (asking && !event.target.closest('.bai-chon')) { asking = null; root.querySelector('.bai-chon')?.remove(); } return; }
-            const { b, la, noi, mau } = button.dataset;
+            const button = event.target.closest('button'); if (!button) { $('#b-nem').hidden = true; if (asking && !event.target.closest('.bai-chon')) { asking = null; root.querySelector('.bai-chon')?.remove(); } return; }
+            const { b, la, noi, mau, nem, mon } = button.dataset; if (!button.closest('.bai-nem') && nem === undefined) $('#b-nem').hidden = true;
             if (la !== undefined) {
-                const c = Number(la); swish(); hint = 0;
-                if (id === 'lacuoi') { if (chosen[0] === c && myTurn()) { playCards(); return; } chosen = chosen[0] === c ? [] : [c]; } else chosen = chosen.includes(c) ? chosen.filter(x => x !== c) : [...chosen, c];
+                if (swiped) { swiped = false; return; } const c = Number(la); hint = 0;
+                if (id === 'lacuoi') { if (chosen[0] === c && myTurn()) { playCards(); return; } chosen = chosen[0] === c ? [] : [c]; play('nac'); } else pick(c);
                 drawHand(); drawButtons(); return;
             }
             if (mau !== undefined && asking) { const move = { ...asking, x: Number(mau) }; asking = null; root.querySelector('.bai-chon').remove(); if (myTurn()) push(move); return; }
             if (noi !== undefined) { $('#b-noi').hidden = true; $('[data-b=noi]').setAttribute('aria-expanded', 'false'); if (table.say) table.say(Number(noi)); else { const others = seats().map((_, g) => g).filter(g => g !== me()), g = others[Math.floor(Math.random() * others.length)]; setTimeout(() => { if (!closed) bubble(g, phrases[(Number(noi) + 3) % phrases.length]); }, 700); } App.showToast(`Bạn nói: ${phrases[noi]}`); return; }
+            if (nem !== undefined) { if (me() >= 0) offer(Number(nem)); return; }
+            if (mon !== undefined) { const to = Number($('#b-nem').dataset.g); $('#b-nem').hidden = true; if (Date.now() - thrownAt < 1800) { App.showToast('Từ từ, tay chưa kịp nguội.'); return; } thrownAt = Date.now(); hurl(me(), to, Number(mon)); table.say?.(10 + Number(mon) * 6 + to); return; }
             if (b === 'thoat') close();
-            if (b === 'tieng') { sound.click(); label(); }
+            if (b === 'ban') { const keys = Object.keys(tables); store.ban = keys[(keys.indexOf(root.dataset.ban) + 1) % keys.length]; save(); root.dataset.ban = store.ban; play('lat'); App.showToast('Mặt bàn: ' + tables[store.ban]); }
+            if (b === 'xep') { store.xep = store.xep === 'bo' ? 'so' : 'bo'; save(); play('xoe'); drawPeople(); drawHand(); }
+            if (b === 'truoc') { early = !early; play('nac', { pitch: early ? 1 : .8 }); drawButtons(); }
+            if (b === 'tieng') { sound.click(); label(); if (sound.checked) App.gameMusic?.('hoi'); }
             if (b === 'noi') { const box = $('#b-noi'); box.hidden = !box.hidden; button.setAttribute('aria-expanded', String(!box.hidden)); }
             if (b === 'lai') { table.resume(); draw(); }
             if (b === 'danh') playCards();
@@ -223,7 +362,7 @@ const Bai = (() => {
             if (b === 'rut' && canDraw()) push(L.draw(table.S));
             if (b === 'bat' && table.S.vul >= 0) push({ k: 'bat', d: table.S.vul });
             if (b === 'ho') { if (table.S.vul === me()) push({ k: 'ho' }); else { armed = !armed; drawButtons(); } }
-            if (b === 'goi' && myTurn()) { const list = T.ranked(table.S, me(), table.hands[me()]); if (!list.length) complain('Không có bài chặn được. Bỏ lượt thôi.'); else { chosen = [...list[hint++ % Math.min(list.length, 5)].ids]; drawHand(); drawButtons(); } }
+            if (b === 'goi' && myTurn()) { const list = T.ranked(table.S, me(), table.hands[me()]); if (!list.length) complain('Không có bài chặn được. Bỏ lượt thôi.'); else { play('chia', { pitch: 1.2 }); chosen = [...list[hint++ % Math.min(list.length, 5)].ids]; drawHand(); drawButtons(); } }
         });
         root.addEventListener('keydown', event => {
             if (event.key === 'Escape') { event.preventDefault(); if (asking) { asking = null; root.querySelector('.bai-chon')?.remove(); } else close(); return; }
@@ -234,31 +373,41 @@ const Bai = (() => {
         // ---------- Kết quả ----------
         function result() {
             if (counted === table.S) return; const s = counted = table.S, list = seats(), won = s.rank[0] === me(), mine = me() >= 0 ? s.score[me()] : 0;
-            if (!paid && me() >= 0) { if (won) { store.wins[id] = (store.wins[id] || 0) + 1; save(); } kit.earn(won ? 15 : 3); }
+            let gain = '';
+            if (!paid && me() >= 0) {
+                const before = rankOf(store.wins[id] || 0).i, so = store.so; so['van-' + id] = (so['van-' + id] || 0) + 1; so['chuoi-' + id] = won ? (so['chuoi-' + id] || 0) + 1 : 0; so['dai-' + id] = Math.max(so['dai-' + id] || 0, so['chuoi-' + id]);
+                if (won) store.wins[id] = (store.wins[id] || 0) + 1; kit.earn(won ? 15 : 3); const now = rankOf(store.wins[id] || 0);
+                if (now.i > before) gain = `Lên hạng <b>${now.name}</b>`; else if (so['chuoi-' + id] > 1) gain = `Thắng liền <b>${so['chuoi-' + id]} ván</b>`; else if (now.next && won) gain = `Còn <b>${now.next[0] - store.wins[id]} ván thắng</b> nữa lên ${now.next[1]}`;
+                if (table.ngay && !store.ngay[table.ngay]) { store.ngay = { [table.ngay]: { d: mine, p: s.rank.indexOf(me()) } }; }
+                save();
+            }
+            const today = table.ngay ? BaiBan.dayPar(table.ngay) : null;
             const place = s.rank.indexOf(me()), line = id === 'tienlen' && s.win && !won ? 'Chưa kịp đánh lá nào đã xong ván. Trời kêu ai nấy dạ.' : me() < 0 ? `${nameAt(s.rank[0])} thắng ván này.` : won ? ['Hội đồng gia đình công nhận tay bài.', 'Đánh vậy mai mốt ai dám rủ nữa.', 'Bà nội gật đầu, chú Ba cúi đầu.'][table.round % 3] : place === s.rank.length - 1 ? ['Bét thì rửa chén, luật bất thành văn.', 'Thua keo này bày keo khác, chén dĩa để đó.', 'Bài xấu chứ người không xấu.'][table.round % 3] : 'Không nhất cũng không bét, vừa đủ để khiêm tốn.';
             const box = document.createElement('div'); box.className = 'bai-ket';
-            box.innerHTML = `<div class="khung" tabindex="-1"><h2>${me() < 0 ? `${esc(nameAt(s.rank[0]))} thắng` : won ? 'Bạn thắng!' : id === 'tienlen' && !s.win ? ['', 'Bạn về nhì', s.n === 3 ? 'Bạn về bét' : 'Bạn về ba', 'Bạn về bét'][place] : `${esc(nameAt(s.rank[0]))} ${id === 'tienlen' ? 'tới trắng' : 'thắng'}`}</h2><p>${esc(line)}</p>
-                <ol>${s.rank.map(g => { const t = tray.find(x => x.g === g); return `<li class="${g === me() ? 'toi' : ''}"><div class="mat">${faceOf(list[g], g === s.rank[0] ? 'ung' : 'gat')}</div><b>${esc(list[g].n)}${g === me() && list[g].n !== 'Bạn' ? ' (bạn)' : ''}</b><span class="${s.score[g] < 0 ? 'am' : ''}">${signed(s.score[g])}</span><i>tổng ${signed(list[g].total)}</i>${t ? `<div class="du">${t.c.map(c => card(id, c)).join('')}</div>` : ''}</li>`; }).join('')}</ol>
+            box.innerHTML = `<div class="khung" tabindex="-1"><h2>${me() < 0 ? `${esc(nameAt(s.rank[0]))} thắng` : won ? 'Bạn thắng!' : id === 'tienlen' && !s.win ? ['', 'Bạn về nhì', s.n === 3 ? 'Bạn về bét' : 'Bạn về ba', 'Bạn về bét'][place] : `${esc(nameAt(s.rank[0]))} ${id === 'tienlen' ? 'tới trắng' : 'thắng'}`}</h2><p>${esc(line)}</p>${gain ? `<p class="bai-hang">${gain}</p>` : ''}${today ? `<p class="bai-hang">Ván bài hôm nay: bạn <b>${signed(mine)}</b>, Bà Nội cầm bài này được <b>${signed(today.score)}</b>. ${mine > today.score ? 'Bà Nội nhìn bạn bằng con mắt khác.' : mine === today.score ? (mine > 0 ? 'Ngang tay cao thủ.' : 'Bộ bài này Bà còn chịu, không trách bạn được.') : 'Bà Nội cười mỉm.'}</p>` : ''}
+                <ol>${s.rank.map(g => { const t = tray.find(x => x.g === g); return `<li class="${g === me() ? 'toi' : ''}"><div class="mat">${faceOf(list[g], g === s.rank[0] ? 'ung' : 'gat')}</div><b>${esc(list[g].n)}${g === me() && list[g].n !== 'Bạn' ? ' (bạn)' : ''}</b><span class="so ${s.score[g] < 0 ? 'am' : ''}">${signed(s.score[g])}</span><i>tổng ${signed(list[g].total)}</i>${t ? `<div class="du">${t.c.map(c => card(id, c)).join('')}</div>` : ''}</li>`; }).join('')}</ol>
                 ${s.win && s.win.startsWith('Hết') ? `<p class="ghi">${esc(s.win)}.</p>` : ''}${notes.length ? `<ul class="ghi">${notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
-                <div class="bai-ketnut">${table.local || table.isDriver() ? '<button class="btn btn-gold btn-lg btn-block" id="b-nua">Ván nữa</button>' : `<p id="b-chohost">Chờ chủ bàn chia ván mới.</p>`}<button class="btn btn-block" id="b-ve">${table.local ? 'Nghỉ, về sạp' : 'Về bàn chờ'}</button></div></div>`;
-            setTimeout(() => { if (closed || table.S !== s) return; root.append(box); box.querySelector('.khung').focus({ preventScroll: true }); if (won) { kit.sound('bigwin'); buzz([50, 60, 120]); } else kit.sound('win'); }, 500);
+                <div class="bai-ketnut">${today ? '<button class="btn btn-gold btn-lg btn-block" id="b-khoe">Thách cả nhà ván này</button>' : ''}${table.local || table.isDriver() ? `<button class="btn ${today ? '' : 'btn-gold btn-lg'} btn-block" id="b-nua">Ván nữa</button>` : `<p id="b-chohost">Chờ chủ bàn chia ván mới.</p>`}<button class="btn btn-block" id="b-ve">${table.local ? 'Nghỉ, về sạp' : 'Về bàn chờ'}</button></div></div>`;
+            setTimeout(() => { if (closed || table.S !== s) return; root.append(box); box.querySelector('.khung').focus({ preventScroll: true }); const last = place === s.rank.length - 1; if (won) { if (!s.win) play('win'); fx('burst', box.querySelector('h2'), 'hoa', { n: 26 }); buzz([50, 60, 120]); } else if (last) play('thua'); else play('dung'); box.querySelectorAll('ol li').forEach((li, i) => { if (!kit.calm()) li.animate([{ opacity: 0, translate: '-18px 0' }, { opacity: 1, translate: '0 0' }], { duration: 260, delay: 160 + i * 110, easing: 'ease-out', fill: 'backwards' }); const d = li.querySelector('.so'); if (typeof Vfx !== 'undefined') setTimeout(() => Vfx.count(d, 0, s.score[s.rank[i]], { ms: 500, show: n => signed(Math.round(n)) }), 160 + i * 110); }); }, kit.calm() ? 400 : won || s.win ? 1500 : 700);
+            const boast = box.querySelector('#b-khoe'); if (boast) boast.onclick = event => send(`Ván bài hôm nay mình được ${signed(mine)} điểm, Bà Nội máy được ${signed(today.score)}. Cùng bộ bài đó, dám ngồi thử không?`, location.origin + location.pathname + '?hoi=tienlen&van=homnay', event.currentTarget);
             box.querySelector('#b-ve').onclick = () => close(false, true); const again = box.querySelector('#b-nua');
             if (again) again.onclick = async () => { again.disabled = true; try { await table.start(); } catch (error) { again.disabled = false; App.showToast(/[À-ỹ]/.test(error.message) ? error.message : 'Chưa chia được bài. Thử lại sau vài giây nhé.', 'error'); } };
             tell(won ? 'Bạn thắng' : `${nameAt(s.rank[0])} thắng`);
         }
 
         // ---------- Đồng hồ, cỡ màn hình, đóng ván ----------
+        App.gameMusic?.('hoi');
         const clock = setInterval(() => {
             const left = table.remaining(), s = table.S; if (!s) return; const part = left === null ? null : Math.max(0, Math.min(1, left / BaiBan.TURN));
             root.querySelectorAll('.bai-khach .luot .mat').forEach(el => el.style.setProperty('--gio', part ?? 1)); const own = $('#b-gio');
-            if (own) { own.hidden = part === null || s.turn !== me(); own.style.setProperty('--gio', part ?? 1); own.classList.toggle('gap', part !== null && part < .28); if (part !== null && s.turn === me() && !table.auto && left < 6000 && Math.floor(left / 1000) !== own.last) { own.last = Math.floor(left / 1000); note(980, .05, 'square', .04); } }
+            if (own) { own.hidden = part === null || s.turn !== me(); own.style.setProperty('--gio', part ?? 1); own.classList.toggle('gap', part !== null && part < .28); if (part !== null && s.turn === me() && !table.auto && left < 6000 && Math.floor(left / 1000) !== own.last) { own.last = Math.floor(left / 1000); play('cac', { vol: .8, pitch: left < 3000 ? 1.25 : 1 }); } }
             if (table.connected === false && !table.local) $('#b-bao').textContent = 'Mất mạng, đang nối lại. Máy giữ chỗ cho bạn.';
         }, 250);
         const watch = new ResizeObserver(() => drawHand()); watch.observe($('#b-tay'));
         const popped = () => { guarded = false; close(); };
         if (!guarded) { history.pushState({ bai: true }, ''); guarded = true; } addEventListener('popstate', popped);
         function close(silent) {
-            if (closed) return; closed = true; clearInterval(clock); watch.disconnect(); removeEventListener('popstate', popped); root.remove();
+            if (closed) return; closed = true; clearInterval(clock); watch.disconnect(); removeEventListener('popstate', popped); removeEventListener('pointermove', slide); removeEventListener('pointerup', drop); removeEventListener('pointercancel', drop); App.gameMusic?.(null); root.remove();
             table.onMove = table.onStart = null; if (table.local) table.leave(); else { table.onChange = null; if (table.S && table.S.phase !== 'het' && table.me >= 0) table.setAuto(true); }
             if (view === api) { view = null; document.body.classList.remove('gop-dang-choi'); if (silent) return; if (guarded) { guarded = false; history.back(); } onClose?.(); }
         }
@@ -272,11 +421,16 @@ const Bai = (() => {
     const query = new URLSearchParams(location.search), wanted = query.get('hoi'), asked = BaiBan.clean(query.get('ban'));
     let invite = titles[wanted] && BaiBan.valid(asked) ? asked : null, table = null;
     const active = () => document.getElementById('screen-hoi').classList.contains('active') && titles[document.getElementById('screen-hoi').dataset.view];
-    const fan = game => `<div class="bai-quat" aria-hidden="true">${(game === 'tienlen' ? [28, 34, 43, 45, 51] : [7, 30, 100, 104, 85]).map((c, i) => card(game, c, `q${i}`)).join('')}</div>`;
+    const fan = game => `<img class="bai-quat" src="art/3d/bai-quat-${game === 'tienlen' ? 'tl' : 'lc'}.webp?v=la1" alt="" width="480" height="326" loading="lazy" draggable="false">`;
     const rules = {
         tienlen: [['Bộ bài', 'Mỗi người 13 lá. Nhỏ nhất là 3, lớn nhất là 2, gọi là heo. Cùng số thì bích, chuồn, rô, cơ lớn dần.'], ['Đánh gì', 'Lá lẻ, đôi, ba lá, tứ quý, sảnh từ 3 lá, đôi thông từ 3 đôi. Người sau phải ra cùng kiểu, lớn hơn. Bỏ lượt là nghỉ hết vòng đó.'], ['Chặt heo', 'Một heo bị chặt bởi 3 đôi thông, tứ quý hoặc 4 đôi thông. Đôi heo bị chặt bởi tứ quý hoặc 4 đôi thông. 4 đôi thông chặt được dù bạn đã bỏ lượt. Bị chặt chồng thì người cuối trả hết.'], ['Đi trước', 'Ván đầu đủ bốn người thì ai cầm 3 bích đi trước và phải đánh lá đó. Ván sau người về nhất đi trước.'], ['Tới trắng', 'Tứ quý heo, sảnh từ 3 tới A, năm đôi thông hoặc sáu đôi là thắng ngay.'], ['Tính điểm', 'Bốn người: nhất +3, nhì +1, ba −1, bét −3. Heo đen 1 điểm, heo đỏ 2, tứ quý hoặc 3 đôi thông 3, 4 đôi thông 4. Cóng mất thêm 3, thối heo hay tứ quý cũng mất điểm.']],
         lacuoi: [['Bộ bài', 'Mỗi người 7 lá, bốn màu Đào, Mai, Trúc, Mây. Ai hết bài trước thì thắng.'], ['Đánh gì', 'Ra lá cùng màu hoặc cùng số với lá trên chiếu. Không có thì rút một lá, đánh được thì đánh luôn.'], ['Ngủ nướng', 'Người kế mất lượt.'], ['Quay xe', 'Đổi chiều vòng chơi. Còn hai người thì giống Ngủ nướng.'], ['Khách tới, Họ hàng', 'Người kế rút 2 hoặc 4 lá rồi mất lượt. Bật cộng dồn thì được đỡ bằng lá cộng khác, dồn hết cho người sau. Lá cộng 4 chỉ đỡ được bằng lá cộng 4.'], ['Đổi gió', 'Đánh lúc nào cũng được, bạn chọn màu mới. Họ hàng cũng vậy.'], ['Hô “Lá cuối!”', 'Còn đúng một lá thì phải hô. Quên mà bị bắt trước khi người kế đi thì rút 2 lá.'], ['Tính điểm', 'Số tính theo mặt, lá đặc biệt 20, lá đổi màu 50. Người thắng ăn điểm bài còn trên tay cả bàn.']]
     };
+    function ledger(game) { // Sổ tay: danh hiệu và vài con số đáng khoe
+        const wins = store.wins[game] || 0, so = store.so, rank = rankOf(wins); if (!so['van-' + game] && !wins) return '';
+        const cells = [[wins, 'ván thắng'], [so['dai-' + game] || 0, 'thắng liền dài nhất'], ...(game === 'tienlen' ? [[so.heo || 0, 'heo đã chặt'], [so.matheo || 0, 'heo bị chặt']] : [])];
+        return `<div class="bai-so"><p><b>${rank.name}</b>${rank.next ? `<span>còn ${rank.next[0] - wins} ván thắng nữa lên ${rank.next[1]}</span>` : ''}</p>${rank.next ? `<i style="--p:${(wins - ranks[rank.i][0]) / (rank.next[0] - ranks[rank.i][0])}"></i>` : ''}<dl>${cells.map(([n, t]) => `<div><dt>${n}</dt><dd>${t}</dd></div>`).join('')}</dl></div>`;
+    }
     async function send(text, url, button) {
         const before = button.textContent;
         try { if (navigator.share) { await navigator.share({ title: 'Chiếu bài ngày Tết', text, url }); return; } await navigator.clipboard.writeText(text + '\n' + url); button.textContent = 'Đã sao chép, dán gửi thôi'; setTimeout(() => { if (button.isConnected) button.textContent = before; }, 2600); }
@@ -289,13 +443,16 @@ const Bai = (() => {
     const segment = (key, label, options, chosen) => `<div class="hoi-seg" role="group" aria-label="${label}">${options.map(([v, t]) => `<button type="button" data-${key}="${v}" aria-pressed="${v === chosen}">${t}</button>`).join('')}</div>`;
     function lobby(game, stage) {
         if (table) { waiting(stage); return; }
-        const other = game === 'tienlen' ? 'lacuoi' : 'tienlen', top = B.games[game].max - 1;
-        stage.innerHTML = `<div class="bai-sanh"><section class="bai-chinh">${fan(game)}<div><h2>${game === 'tienlen' ? 'Trải chiếu, chia bài' : 'Còn một lá, nhớ hô!'}</h2><p>${game === 'tienlen' ? 'Tiến lên miền Nam đúng kiểu nhà mình: chặt heo, đôi thông, tới trắng, thối bài. Chơi ngay với họ hàng máy, hoặc mở bàn cho cả nhà.' : 'Ra lá cùng màu hoặc cùng số. Khách tới thì cộng hai, họ hàng kéo tới thì cộng bốn. Hai tới sáu người, ồn hơn cả đêm giao thừa.'}</p><button class="btn btn-gold btn-lg" id="b-may">Chơi với máy</button>${store.wins[game] ? `<p class="bai-kyluc">Bạn đã thắng ${store.wins[game]} ván.</p>` : ''}</div></section>
+        const day = BaiBan.dayKey(), done = store.ngay[day], other = game === 'tienlen' ? 'lacuoi' : 'tienlen', top = B.games[game].max - 1;
+        stage.innerHTML = `<div class="bai-sanh"><section class="bai-chinh">${fan(game)}<div><h2>${game === 'tienlen' ? 'Trải chiếu, chia bài' : 'Còn một lá, nhớ hô!'}</h2><p>${game === 'tienlen' ? 'Tiến lên miền Nam đúng kiểu nhà mình: chặt heo, đôi thông, tới trắng, thối bài. Chơi ngay với họ hàng máy, hoặc mở bàn cho cả nhà.' : 'Ra lá cùng màu hoặc cùng số. Khách tới thì cộng hai, họ hàng kéo tới thì cộng bốn. Hai tới sáu người, ồn hơn cả đêm giao thừa.'}</p><button class="btn btn-gold btn-lg" id="b-may">Chơi với máy</button>${ledger(game)}</div></section>
+            ${game === 'tienlen' ? `<section class="khung bai-ngay"><div><h2>Ván bài hôm nay</h2><p>${done ? `Bạn được <b>${signed(done.d)} điểm</b>, Bà Nội cầm bài này được ${signed(BaiBan.dayPar(day).score)}. Mai có bộ mới, giờ đánh lại chỉ để tập.` : 'Cả xóm cùng một bộ bài, đấu ba họ hàng đánh hết sức. Điểm lần đầu mới tính, coi ai cao tay hơn.'}</p></div><button class="btn ${done ? '' : 'btn-gold'}" id="b-ngay">${done ? 'Đánh lại' : 'Nhận bài'}</button></section>` : ''}
             <section class="khung bai-truc"><h2>Chơi với người thật</h2><p>${game === 'tienlen' ? 'Tối đa bốn người' : 'Tối đa sáu người'}, mỗi người một điện thoại. Thiếu người thì họ hàng máy ngồi vào.</p><label class="hoi-field">Tên bạn<input class="input-field" id="b-tenban" maxlength="20" autocomplete="nickname" value="${esc(store.name || (typeof Gop !== 'undefined' && Gop.store.name) || '')}" placeholder="Ví dụ: Tí nhà bà Tư"></label><button class="btn btn-gold btn-block" id="b-mo">Mở bàn mới</button><form class="gop-vao" id="b-vao"><input class="input-field" id="b-ma" maxlength="9" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Mã bàn 6 chữ" aria-label="Mã bàn" value="${invite || ''}"><button class="btn">Vào bàn</button></form><p class="hoi-note">Bài được cả bàn cùng xáo, không điện thoại nào thấy bài người khác, kể cả chủ bàn. Người cùng bàn thấy tên và điểm của bạn. Điểm chỉ để vui, không đổi thành tiền.</p></section>
-            <section class="khung bai-tuy"><h2>Bàn với máy</h2><p>Bao nhiêu họ hàng ngồi cùng?</p>${segment('doi', 'Số người máy', [1, 2, 3].map(n => [n, `${n} người`]), Math.min(store.rivals, 3, top))}${game === 'lacuoi' ? `<label class="hoi-check"><input type="checkbox" id="b-chong" ${store.chong ? 'checked' : ''}> Cho cộng dồn lá cộng 2, cộng 4</label>` : ''}<p>Bà Nội đánh cao tay nhất, Cô Út hay ra lá theo cảm xúc.</p><button class="btn btn-block" data-hoi="${other}">Qua chơi ${titles[other]}</button></section>
+            <section class="khung bai-tuy"><h2>Bàn với máy</h2><p>Bao nhiêu họ hàng ngồi cùng?</p>${segment('doi', 'Số người máy', [1, 2, 3].map(n => [n, `${n} người`]), Math.min(store.rivals, 3, top))}${game === 'lacuoi' ? `<label class="hoi-check"><input type="checkbox" id="b-chong" ${store.chong ? 'checked' : ''}> Cho cộng dồn lá cộng 2, cộng 4</label>` : ''}<p>Mặt bàn</p><div class="bai-mat" role="group" aria-label="Mặt bàn">${Object.entries(tables).map(([k, n]) => `<button type="button" data-ban="${k}" aria-pressed="${k === (tables[store.ban] ? store.ban : 'coi')}"><i></i>${n}</button>`).join('')}</div><p>Bà Nội đánh cao tay nhất, Cô Út hay ra lá theo cảm xúc.</p><button class="btn btn-block" data-hoi="${other}">Qua chơi ${titles[other]}</button></section>
             <details class="khung bai-luat"><summary>Luật chơi</summary><dl>${rules[game].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></details></div>`;
         const $ = s => stage.querySelector(s);
-        $('#b-may').onclick = () => { const t = BaiBan.solo(game, { name: cleanName($('#b-tenban').value) || 'Bạn', chong: store.chong, rivals: Math.min(store.rivals, 3) }); t.connected = true; t.stage = 'choi'; t.start(); open(t, () => Hoi.open(game)); };
+        stage.querySelectorAll('.bai-mat [data-ban]').forEach(b => { b.onclick = () => { store.ban = b.dataset.ban; save(); stage.querySelectorAll('.bai-mat [data-ban]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); }; });
+        const sit = ngay => { const t = BaiBan.solo(game, { name: cleanName($('#b-tenban').value) || 'Bạn', chong: store.chong, rivals: Math.min(store.rivals, 3), ngay }); t.connected = true; t.stage = 'choi'; t.start(); open(t, () => Hoi.open(game)); };
+        $('#b-may').onclick = () => sit(null); if ($('#b-ngay')) { $('#b-ngay').onclick = () => sit(day); if (query.get('van') === 'homnay' && !invite) { $('.bai-ngay').classList.add('gop-moi'); setTimeout(() => $('.bai-ngay')?.scrollIntoView({ block: 'center' }), 60); } }
         stage.querySelectorAll('[data-doi]').forEach(b => { b.onclick = () => { store.rivals = Number(b.dataset.doi); save(); stage.querySelectorAll('[data-doi]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); }; });
         if ($('#b-chong')) $('#b-chong').onchange = event => { store.chong = event.target.checked; save(); };
         const enter = async (button, action) => {
@@ -339,7 +496,7 @@ const Bai = (() => {
         $('#b-chia').onclick = async event => { const b = event.currentTarget, running = t.data?.van?.cho && !t.data.van.het && t.S?.phase !== 'het'; if (running) { t.resume(); enterGame(); return; } b.disabled = true; try { await t.start(); } catch (error) { App.showToast(/[À-ỹ]/.test(error.message) ? error.message : 'Chưa chia được bài. Đợi vài giây rồi thử lại.', 'error'); paint(); } };
         $('#b-roi').onclick = () => { const g = t.data?.luat?.g || t.id; leaveTable(); lobby(g, stage); }; kit.onLeave(leaveTable);
     }
-    const banner = () => `<div class="bai-bien"><button data-hoi="tienlen">${fan('tienlen')}<span><strong>Tiến lên miền Nam</strong><em>Chặt heo online cả nhà, hoặc đấu họ hàng máy.</em></span></button><button data-hoi="lacuoi">${fan('lacuoi')}<span><strong>Lá Cuối</strong><em>Quay xe, cộng bốn, quên hô là ăn phạt. Tới sáu người.</em></span></button></div>`;
+    const banner = () => `<div class="bai-bien"><button data-hoi="tienlen">${fan('tienlen')}<span><strong>Tiến lên miền Nam</strong><em>Chặt heo online cả nhà, hoặc nhận ván bài hôm nay.</em></span></button><button data-hoi="lacuoi">${fan('lacuoi')}<span><strong>Lá Cuối</strong><em>Quay xe, cộng bốn, quên hô là ăn phạt. Tới sáu người.</em></span></button></div>`;
     Hoi.add('tienlen', titles.tienlen, stage => lobby('tienlen', stage), banner);
     Hoi.add('lacuoi', titles.lacuoi, stage => lobby('lacuoi', stage));
     document.addEventListener('DOMContentLoaded', () => { const slot = document.getElementById('bai-nha'); if (slot) slot.innerHTML = banner(); });
