@@ -170,6 +170,7 @@ Dự án `lixi-may-man` dùng Spark, không liên kết Cloud Billing. Không c�
 
 Hình (`art/3d`, `art/anh`) và phông chữ được trang lấy từ GitHub Pages của kho mã này để nhẹ phần Firebase Hosting. Đo bằng Chromium với bộ nhớ đệm trống: khách mới trên điện thoại lấy khoảng 358 KB từ Firebase thay vì 933 KB, nên 10 GB mỗi tháng đủ khoảng 28.000 khách mới thay vì khoảng 10.700. GitHub Pages có [mức mềm 100 GB mỗi tháng](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits).
 
+- Kho dùng tên miền riêng `toanhang543303.me` của chủ kho (GitHub chuyển `toanlee5433.github.io` về đó), cần bật **Enforce HTTPS**. Tên miền hết hạn 23/11/2027: nhớ gia hạn, hoặc đổi `KHO` và CSP trước ngày đó để người khác mua lại không đưa được hình vào trang.
 - Bật một lần: Settings > Pages > Source: **GitHub Actions**. `.github/workflows/kho-anh.yml` tự đưa hình lên mỗi khi hình trên `main` đổi; chưa bật Pages thì việc này tự bỏ qua.
 - Mã nguồn vẫn viết `art/…`. `firebase deploy` chạy `tools/prepare-hosting.cjs --kho`: so từng tệp trên kho với mã nguồn, đủ và đúng hết mới viết lại đường dẫn (`tools/kho-anh.cjs`), không thì in `KHO HÌNH CHƯA SẴN SÀNG` và để hình ở Firebase như cũ. Đổi hình thì đẩy lên `main`, chờ việc **Kho hình** xong rồi mới deploy.
 - Hosting vẫn giữ đủ hình. Kho hỏng thì `mau.js` đổi cả trang về hình trên Firebase, `sw.js` cũng vậy. Hình nền đầu trang, phông tiêu đề và mọi mã trang luôn ở Firebase.
