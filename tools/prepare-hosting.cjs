@@ -51,7 +51,8 @@ for (const file of assets) {
 fs.mkdirSync(output, { recursive: true });
 // Copies left by earlier builds. Anything else unexpected still stops the build.
 const oldArt = ['spring', 'de-dau', 'photo', 'ink', 'packet', 'fortune', 'card', 'challenge', 'de', 'vong', 'cao', 'boc', 'dao', 'banh', 'phao', 'canh', 'hohang', 'chiso', 've'].map(name => 'art/' + name + '.svg');
-for (const file of ['play.css', 'tet.css', 'art/models/selfie_segmenter.tflite', ...oldArt]) {
+const oldFruit = ['xoai', 'mangcau', 'thanhlong', 'buoi', 'dua', 'duahau'].map(name => 'art/3d/g-' + name + '.webp');
+for (const file of ['play.css', 'tet.css', 'art/models/selfie_segmenter.tflite', ...oldArt, ...oldFruit]) {
     if (!assets.includes(file)) fs.rmSync(path.join(output, file), { force: true });
 }
 for (const file of fs.readdirSync(output, { recursive: true, withFileTypes: true })) {
