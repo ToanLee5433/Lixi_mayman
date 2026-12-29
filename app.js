@@ -1868,7 +1868,7 @@ const App = {
                         <div class="payment-qr-label">Mã QR chuyển khoản (bấm để xem to)</div>
                     </div>` : ''}
                     <div class="trao-nut">
-                        ${Payout.vietqr({ bankName: info.bankName, bankAccount: info.bankAccount, amount: totalValue }) ? `<button class="btn btn-sm btn-gold btn-block" data-ma-chuyen="${this.escAttr(uid)}" data-tong="${totalValue}">Mã chuyển khoản ${this.formatMoney(totalValue)}</button>`
+                        ${Payout.vietqr({ bankName: info.bankName, bankAccount: info.bankAccount, amount: totalValue }) ? `<button class="btn btn-sm btn-gold btn-block" data-ma-chuyen="${this.escAttr(uid)}">Mã chuyển khoản ${playerPrizes.length > 1 ? 'cho ' + playerPrizes.length + ' lượt trúng' : this.formatMoney(totalValue)}</button>`
                             : info.bankAccount ? '<p class="payment-no-qr">Chưa tạo được mã cho ngân hàng này. Bạn chép số tài khoản để chuyển.</p>' : ''}
                         ${mark}
                     </div>
@@ -1898,7 +1898,7 @@ const App = {
         viewer.innerHTML = summaryHtml + cardsHtml + extraHtml;
         viewer.querySelectorAll('[data-trao]').forEach(button => button.addEventListener('click', () => this.markPaid(button.dataset.trao, button)));
         viewer.querySelectorAll('[data-bo-trao]').forEach(button => button.addEventListener('click', () => this.unmarkPaid(button.dataset.boTrao, button)));
-        viewer.querySelectorAll('[data-ma-chuyen]').forEach(button => button.addEventListener('click', () => this.showTransferQR(button.dataset.maChuyen, Number(button.dataset.tong))));
+        viewer.querySelectorAll('[data-ma-chuyen]').forEach(button => button.addEventListener('click', () => this.showTransferQR(button.dataset.maChuyen)));
         viewer.querySelectorAll('[data-action="copy-bank"]').forEach(button => {
             button.addEventListener('click', () => this.copyText(button.dataset.value));
         });
@@ -1927,22 +1927,44 @@ const App = {
         catch { button.disabled = false; this.showToast('Chưa bỏ dấu được. Kiểm tra mạng rồi thử lại.', 'error'); }
     },
     // Mã VietQR vẽ ngay trên máy chủ phòng, số tài khoản không gửi cho dịch vụ nào.
-    async showTransferQR(uid, amount) {
-        const info = this._bankInfos.find(item => item.uid === uid && !item.paid);
-        const text = info && Payout.vietqr({ bankName: info.bankName, bankAccount: info.bankAccount, amount, note: 'Li xi Tet phong ' + this.currentRoom.code });
-        if (!text) return;
+    async showTransferQR(uid) {
+        const code = this.currentRoom?.code, info = this._bankInfos.find(item => item.uid === uid && !item.paid);
+        if (!code || !info) return;
         await this.loadQR();
+        if (typeof QRCode === 'undefined') { this.showToast('Chưa vẽ được mã QR. Kiểm tra mạng rồi thử lại.', 'error'); return; }
+        if (this.currentRoom?.code !== code) return;
+        const wins = this.currentRoom.history.filter(entry => entry.uid === uid && entry.value > 0);
         const modal = document.getElementById('qr-view-modal'), box = document.createElement('div'), frame = document.createElement('div');
         box.className = 'ma-chuyen'; frame.className = 'ma-chuyen-khung'; box.append(frame);
         const line = (tag, value, name) => { const node = document.createElement(tag); node.textContent = value; if (name) node.className = name; box.append(node); return node; };
-        if (typeof QRCode === 'undefined') { this.showToast('Chưa vẽ được mã QR. Kiểm tra mạng rồi thử lại.', 'error'); return; }
-        new QRCode(frame, { text, width: 512, height: 512, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
         frame.setAttribute('role', 'img'); frame.setAttribute('aria-label', 'Mã chuyển khoản cho ' + info.bankHolder);
-        line('strong', this.formatMoney(amount), 'ma-chuyen-tien');
+        const sum = line('strong', '', 'ma-chuyen-tien');
         line('b', info.bankHolder); line('span', info.bankName + ' · ' + info.bankAccount);
+        // Trúng nhiều lượt thì có thể một phần đã trao từ trước, nên để chủ phòng chọn lượt, không tự cộng hết rồi thôi.
+        const ticks = [];
+        if (wins.length > 1) {
+            const list = document.createElement('fieldset'), title = document.createElement('legend');
+            list.className = 'ma-chuyen-luot'; title.textContent = 'Bỏ tích lượt đã trao'; list.append(title);
+            for (const win of wins) {
+                const label = document.createElement('label'), tick = document.createElement('input');
+                tick.type = 'checkbox'; tick.checked = true; tick.onchange = () => draw(); ticks.push(tick);
+                const at = win.time ? new Date(win.time).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+                label.append(tick, this.formatMoney(win.value) + (at ? ' · ' + at : '')); list.append(label);
+            }
+            box.append(list);
+        }
         line('p', 'Quét bằng app ngân hàng. Tên người nhận hiện trong app phải trùng tên ở trên thì mới chuyển.');
         const save = line('button', 'Lưu ảnh mã, mở trong app ngân hàng', 'btn btn-gold btn-block');
-        save.onclick = () => this.saveTransferQR(frame.querySelector('canvas'), info, amount);
+        const draw = () => {
+            const amount = wins.reduce((total, win, i) => total + (ticks[i]?.checked === false ? 0 : win.value), 0);
+            const text = Payout.vietqr({ bankName: info.bankName, bankAccount: info.bankAccount, amount, note: 'Li xi Tet phong ' + code });
+            sum.textContent = amount ? this.formatMoney(amount) : 'Chưa chọn lượt nào';
+            frame.replaceChildren(); frame.hidden = save.disabled = !text;
+            if (!text) return;
+            new QRCode(frame, { text, width: 512, height: 512, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+            save.onclick = () => this.saveTransferQR(frame.querySelector('canvas'), info, amount);
+        };
+        draw();
         modal.querySelector('.section-title').textContent = 'Mã chuyển khoản';
         modal.querySelector('.qr-view-container').replaceChildren(box);
         modal.classList.add('active'); Sound.play('click');
