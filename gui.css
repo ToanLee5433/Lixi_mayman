@@ -68,4 +68,5 @@
 .nhan-thu p {font-size:1.12rem;line-height:1.6;text-wrap:pretty}
 .nhan-thu span {display:block;margin-top:8px;font-weight:700;color:var(--deep)}
 .nhan-xin {font:900 1.6rem/1.25 var(--serif);color:var(--vang-nhat);overflow-wrap:anywhere}
+.nhan-canh-bao {padding:10px 14px;border:2px dashed var(--vang-nhat);border-radius:14px;font-weight:700;text-wrap:balance}
 .nhan-nho {font-size:.85rem;opacity:.9}

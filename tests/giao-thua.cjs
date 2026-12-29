@@ -12,4 +12,5 @@ assert.strictEqual(G.fromHash('#bao=abc'), null);
 // Tên từ link lạ: bỏ ký hiệu, không quá 20 chữ.
 assert.strictEqual(G.name('<b>vào xau.vn/otp</b>'), 'bvào xauvnotpb');
 assert.strictEqual([...G.name('a'.repeat(80))].length, 20);
+assert.doesNotMatch(G.name('STK 0123 456 789'), /\d{4}/);
 console.log('giao-thua: ok');

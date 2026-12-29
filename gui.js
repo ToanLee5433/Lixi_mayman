@@ -29,12 +29,16 @@ const Gui = {
     ],
 
     // ---------- Link (không đụng tới trang, bài thử chạy được bằng node) ----------
-    // Lời người lạ viết hiện ngay trên trang mình, nên bỏ hết thứ giống đường link.
+    // Lời người lạ viết hiện ngay trên trang mình, nên bỏ hết thứ giống đường link hay số tài khoản.
     clean(value, max) {
         if (typeof value !== 'string') return '';
-        const text = value.normalize('NFC')
+        const text = value.normalize('NFKC')
             .replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, ' ')
             .replace(/(?:https?:\/\/|www\.)\S+|\b[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.(?:com|net|org|vn|info|xyz|top|me|io|co|link|click|shop|site|online|app|ly|gd|cc)\b\S*/giu, '(đã ẩn link)')
+            // Từ 8 chữ số trở lên, dù có cách hay chấm gạch, có thể là số tài khoản hay điện thoại.
+            // Chỉ chừa số tiền viết đúng kiểu, ví dụ 10.000.000đ.
+            .replace(/\p{Nd}(?:[^\p{L}\p{Nd}]{0,3}\p{Nd}){7,}/gu, (run, at, all) =>
+                /^\d{1,3}(?:\.\d{3})*\.000$/.test(run) && /^ ?(?:đ(?![\p{L}])|đồng|vnđ|vnd)/iu.test(all.slice(at + run.length)) ? run : '(đã ẩn số)')
             .replace(/\s+/g, ' ').trim();
         return [...text].slice(0, max).join('').trim();
     },
@@ -359,6 +363,10 @@ const Gui = {
                 dodge, excuse
             );
         }
+        const warn = document.createElement('p');
+        warn.className = 'nhan-canh-bao';
+        warn.textContent = 'Đừng chuyển tiền chỉ vì một đường link. Gọi hỏi lại đúng người đó trước đã.';
+        parts.splice(1, 0, warn);
         parts.push(this.note());
         this.el('nhan-duoi').replaceChildren(...parts);
     },

@@ -20,6 +20,13 @@ assert.strictEqual(Gui.tidy({ g: 'A', t: 'xin', c: 'choc' }).c, '');
 for (const spam of ['vào https://xau.example/nhap-otp ngay', 'xem www.abc.vn nhé', 'bấm nhanlixi.com/abc', 'ngân-hàng.vn']) assert.match(Gui.clean(spam, 160), /đã ẩn link/);
 for (const fine of ['Chúc mừng năm mới. Vui nha.', 'Lộc 50.000đ, tối nay 8.30 gặp', 'v.v... và mây mây']) assert.strictEqual(Gui.clean(fine, 160), fine);
 
+// Số tài khoản, số điện thoại bị ẩn ở mọi ô hiện ra; số tiền viết đúng kiểu thì giữ.
+for (const stk of ['chuyển vào STK 0123456789', 'stk 0123 4567 89', 'gọi 090-123-4567', '0123.456.789đ', '１２３４５６７８９', '1903 1234 (5678)']) assert.match(Gui.clean(stk, 160), /đã ẩn số/, stk);
+for (const fine of ['lộc 10.000.000đ nha', 'cho 1.000.000 đồng', 'sinh 6/2/2027', 'mã 1234567']) assert.strictEqual(Gui.clean(fine, 160), fine);
+const scam = Gui.tidy({ t: 'xin', g: 'STK 0123456789', n: '0987654321', m: 'ck 19031234567', q: '001100220033', s: 500000000 });
+assert.doesNotMatch([scam.g, scam.n, scam.m, scam.q].join(' '), /\d{8}/);
+assert.strictEqual(scam.s, 500000000);
+
 assert.strictEqual(Gui.plain('Bà Nội!'), Gui.plain('  ba noi '));
 assert.strictEqual(Gui.plain('Đào'), 'dao');
 console.log('gui: ok');
