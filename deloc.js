@@ -271,7 +271,7 @@ const DeLoc = (() => {
         const row = make('div', 'dl-hang'), send = button('Khoe với bạn bè', 'btn', () => share('Mình được ' + average + ' điểm Đấu trí họ hàng, danh hiệu “' + title + '”. Chan đê bạn đỡ được 5 câu hỏi xoáy của cô dì chú bác! ' + location.origin, send));
         row.append(button('Chơi ván nữa', 'btn btn-red', startScreen), send);
         const head = make('h3', 'dl-danh', title); head.tabIndex = -1;
-        box.replaceChildren(scores, line, head, make('p', 'dl-lon', average + ' điểm. ' + detail),
+        box.replaceChildren(scores, line, head, make('p', 'dl-lon', 'Điểm trung bình ' + average + '. ' + detail),
             make('p', 'dl-nho', record && old ? 'Phá kỷ lục cũ ' + old + ' điểm!' : 'Kỷ lục trên máy này: ' + Math.max(old, average) + ' điểm'), row);
         dialog.scrollTop = 0; head.focus({ preventScroll: true });
     }
@@ -307,7 +307,9 @@ const DeLoc = (() => {
         row.append(button('Tải ảnh', 'btn btn-red', () => save(canvas, false)));
         if (navigator.share && navigator.canShare) row.append(button('Chia sẻ', 'btn', () => save(canvas, true)));
         row.append(button('Nghe vè về mình', 'btn', () => { show('ve'); veScreen(); }), button('Đo người khác', 'btn', () => { me.name = ''; formScreen('chiso'); }));
-        box.replaceChildren(canvas, row);
+        const chu = make('ul', 'dl-chu'); // chữ trong ảnh nhỏ trên điện thoại, chép lại bằng chữ thường
+        [...data.stats, ['Tuyệt chiêu', data.skill], ['Điểm yếu', data.weak], ['Nhiệm vụ mùng Một', data.quest]].forEach(([k, v]) => { const li = make('li'); li.append(make('b', '', k + ': '), String(v)); chu.append(li); });
+        box.replaceChildren(canvas, row, chu, make('p', 'dl-nho', 'Chỉ để cười cho vui, không phải lời đoán.'));
         dialog.scrollTop = 0;
         face(el('mat'), 'ngau'); sound('drum');
         await paint(canvas, data); if (canvas.isConnected) { sound('chop'); Vfx.burst(canvas, 'sao', { n: 24, power: 420 }); canvas.animate?.(calm() ? [] : [{ scale: .92, rotate: '-2deg' }, { scale: 1.02, offset: .6 }, { scale: 1 }], { duration: 420, easing: 'ease-out' }); }
