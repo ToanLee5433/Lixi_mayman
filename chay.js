@@ -24,7 +24,7 @@ const Chay = (() => {
 
     // ---------- Màn chơi phủ kín ----------
     let van = null, canhMo = null;
-    const taiCanh = bao => canhMo ||= import('./chay-canh.js?v=chay1').then(async m => ({ m, kho: await m.tai(bao) })).catch(error => { canhMo = null; throw error; });
+    const taiCanh = bao => canhMo ||= import('./chay-canh.js?v=may2').then(async m => ({ m, kho: await m.tai(bao) })).catch(error => { canhMo = null; throw error; });
     function choi(o = {}) { // o: {kieu: 'dai'|'ngay'|'ho'|'ban', doi, ban, r, seed, moc, xong}
         van?.dong(true);
         const nen = document.createElement('div'); nen.className = 'chay-san'; nen.setAttribute('role', 'dialog'); nen.setAttribute('aria-modal', 'true'); nen.setAttribute('aria-label', 'Dê chạy Tết');
