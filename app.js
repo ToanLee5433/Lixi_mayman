@@ -1436,6 +1436,8 @@ const App = {
                 { name: 'Chúc may mắn', weight: 5, value: 0 }, { name: 'Thêm 1 lượt', weight: 5, value: -1 }
             ]
         };
+        const bo = document.getElementById('host-remove-prize');
+        if (bo?.dataset.tu === 'quy') { bo.checked = false; delete bo.dataset.tu; bo.dispatchEvent(new Event('input', { bubbles: true })); }
         this.defaultPrizes = presets[kind].map(prize => ({ ...prize }));
         this.renderPrizeList(this.defaultPrizes);
         const roomName = document.getElementById('host-room-name');
@@ -1823,6 +1825,17 @@ const App = {
             if (!(entry.value > 0) || !entry.uid) continue;
             if (!awards.has(entry.uid)) awards.set(entry.uid, []);
             awards.get(entry.uid).push(entry);
+        }
+        // Đã trúng chưa phải đã trao: chỉ tính đã trao phần chủ phòng đã đánh dấu (phòng cũ 6 số không có dấu nên không hiện).
+        const tien = document.getElementById('stat-tien');
+        if (tien && !(tien.hidden = !(r?.fair && awards.size))) {
+            let daTrao = 0, conLai = 0;
+            for (const [uid, list] of awards) {
+                const dau = byUid.get(uid);
+                for (const entry of list) if (dau?.paid && !(dau.time && entry.time > dau.time)) daTrao += entry.value; else conLai += entry.value;
+            }
+            document.getElementById('stat-given').textContent = this.formatMoney(daTrao);
+            document.getElementById('stat-owed').textContent = this.formatMoney(conLai);
         }
         const winners = [...awards.keys()];
         // Phòng 7 số có dấu "đã trao"; phòng cũ 6 số chỉ biết ai đã gửi thông tin.

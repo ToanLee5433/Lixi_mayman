@@ -204,7 +204,6 @@ const Gui = {
             unlock = Math.floor(new Date(value('gui-gio')).getTime() / 60000);
             if (!(unlock * 60000 > Date.now() && unlock < this.TO)) return fail('Chọn một ngày giờ còn ở phía trước nha.', 'gui-gio');
         }
-        try { preferences.setItem('lixi-gui-ten', value('gui-g')); } catch { }
         return this.tidy({
             t: this.tab, g: value('gui-g'), n: value('gui-n'), m: value('gui-m'),
             s: amount || 0, q: amount ? '' : what, c: gate, h: value('gui-h'), d: value('gui-d'), k: this.look, o: unlock, i: this.newId()
@@ -213,6 +212,8 @@ const Gui = {
     async send() {
         const data = this.read();
         if (!data) return;
+        // Chỉ nhớ tên khi gửi thật: xem thử trên máy dùng chung khỏi điền nhầm người cho lần sau.
+        try { preferences.setItem('lixi-gui-ten', data.g); } catch { }
         const url = this.link(data);
         this.el('gui-url').value = url;
         this.el('gui-link').hidden = false;

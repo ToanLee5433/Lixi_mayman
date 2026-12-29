@@ -25,4 +25,6 @@
 .pn-ruot #budget-planner {margin:0 0 16px}
 .pn-ruot > .input-group:last-child {margin-bottom:0}
 .pn-tom {margin:-4px 0 16px;padding:10px 12px;border-radius:12px;background:var(--soft);font-weight:700;text-align:center}
+.pn-quy {margin:-8px 0 16px;padding:8px 12px;border-left:4px solid var(--accent);font-size:.92rem;line-height:1.5;font-weight:600}
+.pn-quy[hidden] {display:none}
 .pn-mac-dinh {margin:0 0 6px;font-size:.92rem;line-height:1.55;font-weight:600}

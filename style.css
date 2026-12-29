@@ -189,6 +189,8 @@ body {overflow-x:clip;min-height:100vh;min-height:100dvh;display:flex;flex-direc
 .stat-card {padding:15px 6px 13px;border:1.5px solid #f0c06a;border-radius:20px;background:linear-gradient(170deg,var(--nen-1),var(--nen-2));color:#fff;box-shadow:0 12px 24px #1f010366,inset 0 1px 0 #ffffff4d;text-align:center}
 .stat-value {color:var(--vang-nhat);font:900 clamp(1.25rem,4.2vw,1.75rem)/1.25 var(--serif);white-space:nowrap}
 .stat-label {margin-top:3px;font-size:.86rem;font-weight:600}
+.stat-tien {grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 22px;margin:0;padding:9px 12px;border:1.5px solid #f0c06a;border-radius:14px;background:var(--nen-2);color:#fff;font-weight:600;font-size:.92rem}
+.stat-tien[hidden] {display:none} .stat-tien b {color:var(--vang-nhat);font:900 1.1rem var(--serif);margin-left:3px;white-space:nowrap}
 .scroll-area {max-width:100%;overflow-x:auto}
 .data-table {width:100%;border-collapse:collapse;font-size:.94rem}
 .data-table th {padding:9px 10px;background:var(--soft);font-size:.86rem;text-align:left;white-space:nowrap}
