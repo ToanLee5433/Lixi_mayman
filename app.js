@@ -1414,10 +1414,12 @@ const App = {
         if (btn) btn.disabled = true;
         try {
             const created = await Storage.createRoom(room);
+            window.Dem?.ghi('tao-phong');
             await Storage.saveCreatedRoom(this.currentUser.uid, created.code, name);
             this.currentRoom = created; window.HenGio.reset(); Sound.play('win'); this.showToast('Tạo phòng thành công! 🎉', 'success'); this.showDashboard();
         } catch (error) {
             console.error('createRoom error:', error);
+            window.Dem?.hong('tao-phong', error);
             this.showToast(error.message || 'Không tạo được phòng. Kiểm tra kết nối Firebase.', 'error');
         } finally {
             if (btn) btn.disabled = false;
@@ -2102,6 +2104,7 @@ const App = {
             this.currentUser = auth.currentUser;
             if (!document.getElementById('screen-player-join').classList.contains('active')) return;
             const r = await Storage.joinRoom(code, name);
+            window.Dem?.ghi('vao-phong');
             if (!document.getElementById('screen-player-join').classList.contains('active')) return;
             this.currentRoom = r; this.currentPlayer = name;
             preferences.setItem('lixi-last-name', name);
@@ -2110,6 +2113,7 @@ const App = {
             if (this.currentRoom?.code === code) this.enterGame(r);
         } catch (e) {
             if (e.name === 'AbortError') return;
+            window.Dem?.hong('vao-phong', e);
             const message = e.code?.startsWith('auth/') ? 'Chưa vào được bằng tài khoản khách. Hãy thử đăng nhập.' : e.message;
             this.showToast(message || 'Không tham gia được phòng. Hãy thử lại.', 'error');
         } finally {
@@ -2194,13 +2198,15 @@ const App = {
         try {
             const outcome = await Storage.drawPrize(this.currentRoom.code, request.id);
             this.clearDrawRequest(request.key);
-            if (room.code !== this.currentRoom?.code) throw new Error('Bạn đã rời phòng.');
+            window.Dem?.ghi('boc');
+            if (room.code !== this.currentRoom?.code) throw new DOMException('Bạn đã rời phòng.', 'AbortError');
             this.currentRoom = outcome.room;
             if (room.removePrizeOnWin && room.prizes.length !== outcome.displayPrizes.length) {
                 this.showOdds(document.getElementById('screen-game-' + room.mode), { ...room, prizes: outcome.displayPrizes });
             }
             return outcome;
         } catch (e) {
+            window.Dem?.hong('boc', e);
             if (!room.fair && !String(e.message || '').startsWith('Đang chờ chủ phòng')) this.clearDrawRequest(request.key);
             if (/permission.?denied/i.test(e.code || e.message)) throw new Error('Lượt chưa hợp lệ. Kiểm tra quyền chơi, thời hạn và số lượt còn lại.');
             throw e;
@@ -2436,7 +2442,7 @@ const App = {
             this.clearBankFields();
             this.showPayoutReceipt(data);
             Sound.play('win');
-        } catch { this.showToast('Chưa gửi được. Hãy kiểm tra thông tin và quyền xem phòng.', 'error'); }
+        } catch (error) { window.Dem?.hong('gui-tai-khoan', error); this.showToast('Chưa gửi được. Hãy kiểm tra thông tin và quyền xem phòng.', 'error'); }
         finally { send.disabled = false; }
     },
     handleQRUpload(e) {

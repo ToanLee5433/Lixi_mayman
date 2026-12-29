@@ -493,6 +493,25 @@
         }
       }
     },
+    "thongKe": {
+      ".read": true,
+      "ngay": {
+        "$ngay": {
+          "$muc": {
+            ".write": "$ngay === 'd' + ((now + 25200000 - (now + 25200000) % 86400000) / 86400000) && newData.exists()",
+            ".validate": "$muc.matches(/^[a-z][a-z0-9-]{1,29}$/) && newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1"
+          }
+        }
+      },
+      "loi": {
+        "$ngay": {
+          "$ma": {
+            ".write": "$ngay === 'd' + ((now + 25200000 - (now + 25200000) % 86400000) / 86400000) && newData.exists()",
+            ".validate": "$ma.matches(/^[a-z][a-z0-9-]{1,29}_[0-9]{1,5}_[A-Za-z][A-Za-z-]{1,39}$/) && newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1"
+          }
+        }
+      }
+    },
     "users": {
       "$uid": {
         ".read": "auth != null && auth.uid == $uid",

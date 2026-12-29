@@ -129,6 +129,18 @@ Hình (`art/3d`, `art/anh`) và phông chữ được trang lấy từ GitHub Pa
 
 Khách mới mở sảnh, chơi thử hoặc dùng trợ lý không tải Firebase SDK và reCAPTCHA. Tài khoản có phiên trước hoặc thao tác cần dịch vụ phòng sẽ khởi tạo kết nối. Khi trình duyệt chặn lưu trữ, một số tùy chọn và mã lượt chỉ tồn tại trong tab. Không nên dùng phiên riêng tư để chơi có thưởng.
 
+### Số liệu của trang
+
+Mở <https://lixi-may-man.web.app/#so-lieu>, hoặc Thông tin của bạn, Xem các con số này. Màn này cho biết mỗi ngày bao nhiêu máy vào, phần nào được dùng, khách gặp lỗi ở đâu và ước tính dung lượng tháng. Ai có link cũng xem được, vì trong đó không có thông tin của người nào.
+
+- `dem.js` chỉ gửi "cộng một" vào ô của hôm nay ở Realtime Database (`thongKe/ngay` và `thongKe/loi`). Mỗi máy cộng mỗi ô một lần một ngày. Lỗi chỉ ghi tên tệp, số dòng và loại lỗi, không ghi câu báo lỗi.
+- Không đếm bản chạy thử, máy tự động, và trình duyệt bật Do Not Track hoặc Global Privacy Control. Vì vậy số thật cao hơn số trên màn một chút.
+- Quy tắc máy chủ chỉ cho cộng đúng một vào ô của hôm nay, không cho sửa số cũ hay xoá. Kẻ cố ý vẫn có thể gửi nhiều lần để làm số hôm đó tăng, nên coi đây là số tham khảo.
+- Phải phát hành `database.rules.json` trước hoặc cùng lúc với Hosting. Thiếu quy tắc thì trang vẫn chạy bình thường, chỉ là không đếm.
+- `dem.js` gửi thẳng, không kèm mã App Check. Nếu sau này bật bắt buộc App Check cho Realtime Database thì phải thêm mã đó, nếu không trang ngừng đếm.
+- Mức mỗi khách lần đầu (0,36 MB khi có kho hình, 0,94 MB khi không) nằm trong `so-lieu.js`; đo lại khi trang nặng lên.
+- Thêm phần mới thì thêm tên tiếng Việt của ô vào `TEN` trong `so-lieu.js`, nếu không ô đó sẽ không hiện.
+
 ### Dê Lộc
 
 `deloc-brain.js` nhận diện ý, đối đáp, chấm điểm, làm thẻ và làm vè bằng cùng mô hình nhỏ với `ai.js`. `deloc.js` và `deloc.css` lo phần hiển thị. Tất cả chạy trên thiết bị, không gọi mạng ngoài các hình dê trong `art/3d` của chính trang. Lời người dùng gõ không được lưu, chỉ có điểm cao nhất nằm trong `localStorage`. Giọng đọc chỉ dùng giọng tiếng Việt cài sẵn trên máy.
