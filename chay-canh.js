@@ -3,10 +3,10 @@
 import * as T from './three.js?v=188';
 
 const LAN = 2.3, KHUC = 24, XA = 108;
-let khoMau = null;
-export async function tai(baoTien) { // tải và mở gói mô hình, chỉ một lần
-    if (khoMau) return khoMau;
-    const kho = document.documentElement.dataset.kho, tep = 'art/3d/chay.bin?v=chay1'; // kho hình trên GitHub, hỏng thì lấy ở Firebase
+const daMo = {};
+export async function tai(baoTien, tep = 'art/3d/chay.bin?v=chay1') { // tải và mở gói mô hình, mỗi gói một lần; Du xuân cũng dùng
+    if (daMo[tep]) return daMo[tep];
+    const kho = document.documentElement.dataset.kho; // kho hình trên GitHub, hỏng thì lấy ở Firebase
     let res = kho ? await fetch(kho + tep, { credentials: 'omit' }).catch(() => null) : null; if (!res?.ok) res = await fetch(tep); if (!res.ok) throw new Error('Không tải được hình');
     let buf = await res.arrayBuffer(); baoTien?.(.7);
     const dau = new Uint8Array(buf, 0, 2);
@@ -16,7 +16,7 @@ export async function tai(baoTien) { // tải và mở gói mô hình, chỉ m�
     for (let k = 0; k < 3; k++) { let s = 0; for (let i = 0; i < nv; i++) { s = s + (b[o + i] | b[o + nv + i] << 8) << 16 >> 16; pos[i * 3 + k] = s; } o += nv * 2; }
     for (let k = 0; k < 3; k++) { let s = 0; for (let i = 0; i < nv; i++) { s = s + b[o + i] << 24 >> 24; nor[i * 3 + k] = s; } o += nv; }
     for (let k = 0; k < 4; k++) { let s = 0; for (let i = 0; i < nv; i++) { s = s + b[o + i] & 255; col[i * 4 + k] = s; } o += nv; }
-    khoMau = {};
+    const khoMau = {};
     for (const [ten, [ti, khuc]] of Object.entries(head)) khoMau[ten] = khuc.map(([n, goc, v, vc, i, ic]) => {
         const g = new T.BufferGeometry(), p = new Float32Array(vc * 3); for (let k = 0; k < vc * 3; k++) p[k] = pos[v * 3 + k] * ti;
         const chi = idx.subarray(i, i + ic); let moi = 0; for (let k = 0; k < ic; k++) { const c = moi - (b[o + i + k] | b[o + ni + i + k] << 8); chi[k] = c; if (c === moi) moi++; }
@@ -24,7 +24,7 @@ export async function tai(baoTien) { // tải và mở gói mô hình, chỉ m�
         g.setAttribute('aC', new T.BufferAttribute(col.subarray(v * 4, (v + vc) * 4), 4, false)); g.setIndex(new T.BufferAttribute(chi, 1)); g.computeBoundingSphere(); g.boundingSphere.radius += 3;
         return { n, goc, g };
     });
-    baoTien?.(1); return khoMau;
+    baoTien?.(1); return daMo[tep] = khoMau;
 }
 
 // Đường cong nhẹ xuống phía xa cho giống đang chạy trên lưng đồi; mọi chất liệu dùng chung một phép uốn.
