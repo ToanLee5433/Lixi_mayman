@@ -67,5 +67,12 @@ const server = http.createServer((request, response) => {
         await zalo.locator('dialog.cai-hop[open]').waitFor(); assert.match(await zalo.locator('dialog.cai-hop').innerText(), /Mở bằng trình duyệt/); assert.equal(await zalo.evaluate(() => window.daGoi), undefined); await shot(zalo, 'zalo-google');
         await zalo.context().close();
     }
+    { // Phòng: ô vòng quay đọc được, mở link thì không hỏi lại mã, trang không cho chép thì vẫn có mã QR.
+        const page = await open();
+        assert.deepEqual(await page.evaluate(() => [['Chúc may mắn', 0], ['Trà sữa', 0], ['Một lá thư tay đầu năm', 0], ['Thêm 1 lượt', -1], ['50.000đ', 50000]].map(([name, value], i) => Wheel.label({ name, value }, i))), ['May mắn', 'Trà sữa', 'Quà 3', '+1 lượt', '50K']);
+        await page.evaluate(() => { Object.defineProperty(navigator, 'share', { value: undefined }); Object.defineProperty(navigator, 'clipboard', { value: undefined }); App.loadQR = async () => { }; App.currentRoom = { code: '1234567', name: 'Nhà mình' }; return App.shareRoom(); });
+        assert.match(await page.locator('#qr-modal.active').innerText(), /room=1234567/); await page.goto(url + '?room=7654321'); await page.locator('#screen-player-join.active').waitFor();
+        assert.equal(await page.locator('#player-room-code').inputValue(), '7654321'); assert.match(await page.locator('#screen-player-join .brand-subtitle').textContent(), /có sẵn/); await page.context().close();
+    }
     await browser.close(); server.close(); console.log('trai-nghiem: ok');
 })().catch(error => { console.error(error); process.exit(1); });

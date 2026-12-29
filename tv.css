@@ -60,4 +60,3 @@ html.dang-chieu {overflow:hidden}
 @media(max-height:500px) {
     #man-tv {padding:10px;gap:8px;font-size:13px;grid-template-columns:minmax(0,1fr) calc(var(--u)*36)} .tv-nut .btn {min-height:44px} .tv-duoi {display:none}
 }
-#btn-tv {margin:14px 0 12px}

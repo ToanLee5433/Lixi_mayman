@@ -23,7 +23,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <link rel="preload" href="art/fonts/phudu-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="theme.css?v=ngan1">
-    <link rel="stylesheet" href="style.css?v=khach1">
+    <link rel="stylesheet" href="style.css?v=khach2">
     <script src="mau.js?v=kho1"></script>
     <link rel="preload" as="image" type="image/webp" fetchpriority="high" href="art/3d/nen-doc.webp?v=net1" media="(max-width:700px)">
     <link rel="preload" as="image" type="image/webp" fetchpriority="high" href="art/3d/nen.webp?v=net1" media="(min-width:701px) and (max-width:1200px) and (max-resolution:1.19dppx)">
@@ -766,7 +766,7 @@
                 <div class="room-code-label">Mã phòng</div>
                 <div id="room-countdown" hidden></div>
                 <div class="room-code" id="dashboard-room-code"></div>
-                <p class="text-muted">Chia sẻ mã này cho người chơi</p>
+                <p class="text-muted">Gửi link hoặc đọc mã cho cả nhà</p>
                 <p id="room-guard"></p>
                 <div id="hen-phong" hidden>
                     <p>Mở bao lúc <strong></strong></p>
@@ -774,11 +774,11 @@
                     <button class="btn btn-outline btn-sm" type="button" id="btn-open-now">Mở ngay, khỏi chờ</button>
                 </div>
                 <p class="host-live-note">Giải và tỉ lệ đã khóa.</p>
-                <button class="btn btn-gold btn-block" id="btn-tv">Chiếu lên TV cho cả nhà</button>
+                <button class="btn btn-gold btn-block" id="btn-share-room">Gửi link cho cả nhà</button>
                 <div class="hang-nut">
-                    <button class="btn btn-outline btn-sm" id="btn-copy-code">Sao chép</button>
+                    <button class="btn btn-outline btn-sm" id="btn-copy-code">Chép mã</button>
                     <button class="btn btn-outline btn-sm" id="btn-show-qr">Mã QR</button>
-                    <button class="btn btn-outline btn-sm" id="btn-share-room">Chia sẻ</button>
+                    <button class="btn btn-outline btn-sm" id="btn-tv">Chiếu lên TV</button>
                 </div>
                 <div>
                     <button class="text-button" data-studio="invite">✦ Soạn lời mời với trợ lý Tết</button>
@@ -977,7 +977,7 @@
                     <input class="input-field" id="player-name" type="text" placeholder="Nhập tên..." maxlength="20">
                 </div>
                 <div class="input-group">
-                    <label for="player-room-code">Mã phòng <small>· 7 số hoặc mã cũ 6 số</small></label>
+                    <label for="player-room-code">Mã phòng <small>· 7 số</small></label>
                     <input class="input-field" id="player-room-code" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="•••••••"
                         maxlength="7" >
                 </div>
@@ -1080,10 +1080,6 @@
                 <p class="result-message" id="result-message">Bạn đã nhận được lì xì!</p>
                 <p class="result-greeting" id="result-greeting" style="display:none"></p>
 
-                <details id="fair-receipt" class="prize-odds" hidden>
-                    <summary>Kiểm tra lượt</summary>
-                    <p aria-live="polite"></p>
-                </details>
                 <section id="payout-receipt" class="payout" aria-labelledby="receipt-title" hidden>
                     <h3 id="receipt-title">Đã gửi cho chủ phòng</h3>
                     <dl id="receipt-details"></dl>
@@ -1146,6 +1142,10 @@
                     <button class="btn btn-outline" id="btn-share-result">Tạo thiệp khoe lộc</button>
                     <button class="btn btn-outline" id="btn-leave-result">Trang chủ</button>
                 </div>
+                <details id="fair-receipt" class="prize-odds" hidden>
+                    <summary>Kiểm tra lượt</summary>
+                    <p aria-live="polite"></p>
+                </details>
                 </div>
             </div>
         </div>
@@ -1166,7 +1166,7 @@
     <link rel="stylesheet" href="gop.css?v=dt2">
     <link rel="stylesheet" href="bai.css?v=net2">
     <link rel="stylesheet" href="deloc.css?v=son1">
-    <link rel="stylesheet" href="tv.css?v=tv1">
+    <link rel="stylesheet" href="tv.css?v=khach1">
     <link rel="stylesheet" href="so-loc.css?v=so1">
     <link rel="stylesheet" href="gui.css?v=khach1">
     <link rel="stylesheet" href="giat.css?v=giat1">
@@ -1190,7 +1190,7 @@
     <script defer src="payout.js?v=trao1"></script>
     <script defer src="quay.js?v=quay1"></script>
     <script defer src="reveal.js?v=quay1"></script>
-    <script defer src="app.js?v=khach1"></script>
+    <script defer src="app.js?v=khach2"></script>
     <script defer src="rieng-tu.js?v=rt1"></script>
     <script defer src="hen-gio.js?v=khach1"></script>
     <script defer src="phong-nhanh.js?v=khach1"></script>

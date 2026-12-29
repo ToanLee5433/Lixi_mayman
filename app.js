@@ -459,7 +459,10 @@ const Wheel = {
     },
     label(p, i) {
         if (p.value === -1) return '+1 lượt';
-        if (p.value === 0) return 'Quà ' + (i + 1);
+        if (p.value === 0) { // tên ngắn thì ghi thẳng, tên dài ghi số rồi giải nghĩa ở bảng giải
+            const name = String(p.name).normalize('NFC').trim();
+            return /^chúc may mắn/i.test(name) ? 'May mắn' : name && name.length <= 8 ? name : 'Quà ' + (i + 1);
+        }
         if (p.value >= 1e6 && p.value % 1e6 === 0) return (p.value / 1e6) + ' Tr';
         if (p.value >= 1000 && p.value % 1000 === 0) return (p.value / 1000).toLocaleString('vi-VN') + 'K';
         return p.value.toLocaleString('vi-VN');
@@ -1216,6 +1219,7 @@ const App = {
             // Restore last used guest name
             const ni = document.getElementById('player-name');
             if (ni && !ni.value) ni.value = preferences.getItem('lixi-last-name') || '';
+            target.querySelector('.brand-subtitle').textContent = this._deepLinkRoom ? 'Mã có sẵn rồi, cho dê xin cái tên là vào.' : 'Mã đâu, đọc dê nghe nào.';
             if (this._deepLinkRoom) { document.getElementById('player-room-code').value = this._deepLinkRoom; this._deepLinkRoom = null; }
         }
         Sound.play('click');
@@ -1236,7 +1240,7 @@ const App = {
             const value = document.createElement('strong');
             line.style.setProperty('--swatch', Wheel.palette[i % Wheel.palette.length][0]);
             text.textContent = item.value > 0 ? this.formatMoney(item.value) : item.name;
-            if (item.value === 0) text.textContent = 'Quà ' + (i + 1) + ' · ' + item.name + ' (phi tiền mặt)';
+            if (room.mode === 'wheel' && item.value === 0 && Wheel.label(item, i) === 'Quà ' + (i + 1)) text.textContent = 'Quà ' + (i + 1) + ' · ' + item.name;
             value.textContent = (100 * item.weight / total).toLocaleString('vi-VN', { maximumFractionDigits: 3 }) + '%';
             line.append(text, value);
             details.append(line);
@@ -1678,7 +1682,8 @@ const App = {
         const text = '\ud83e\udde7 Tham gia phòng Lì Xì "' + this.currentRoom.name + '"! Mã: ' + this.currentRoom.code
             + (window.HenGio.pending(this.currentRoom) ? '. Mở bao lúc ' + window.HenGio.when(this.currentRoom.openAtMs) : '');
         if (navigator.share) { try { await navigator.share({ title: 'Lì Xì May Mắn', text, url }); } catch (e) { } }
-        else { navigator.clipboard.writeText(text + '\n' + url).then(() => this.showToast('Đã sao chép link!')).catch(() => { }); }
+        else try { await navigator.clipboard.writeText(text + '\n' + url); this.showToast('Đã chép link. Dán vào nhóm Zalo cho cả nhà.'); }
+        catch { this.showQRCode(); } // trình duyệt không cho chép thì đưa mã QR
         Sound.play('click');
     },
     async shareResultCard() {

@@ -183,6 +183,7 @@ body {overflow-x:clip;min-height:100vh;min-height:100dvh;display:flex;flex-direc
 #room-countdown {font-weight:600;font-size:.92rem;color:var(--text-muted)}
 .hang-nut {display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:16px}
 .dashboard-invite .text-button {margin-top:12px}
+#btn-share-room {margin-top:14px} .dashboard-invite .hang-nut .btn {flex:1 1 auto;padding-inline:10px;white-space:nowrap}
 .dashboard-stats {display:grid;grid-template-columns:1fr 1fr minmax(0,1.7fr);gap:10px;margin-bottom:22px}
 .stat-card {padding:15px 6px 13px;border:1.5px solid #f0c06a;border-radius:20px;background:linear-gradient(170deg,var(--nen-1),var(--nen-2));color:#fff;box-shadow:0 12px 24px #1f010366,inset 0 1px 0 #ffffff4d;text-align:center}
 .stat-value {color:var(--vang-nhat);font:900 clamp(1.25rem,4.2vw,1.75rem)/1.25 var(--serif);white-space:nowrap}
