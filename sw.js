@@ -2,16 +2,28 @@
 // phòng, tài khoản và mọi thứ của Firebase luôn đi thẳng ra mạng, không lưu lại ở đây.
 const KHO = 'lixi-1';
 const TRANG = '/';
+const KHO_ANH = ''; // kho hình trên GitHub, tools/kho-anh.cjs điền lúc đóng gói
 const CHO_MANG = 4000; // sóng chập chờn quá lâu thì mở bản đã giữ
 
 const giuDuoc = url => url.origin === self.location.origin && url.pathname !== '/sw.js' &&
     !/^\/(__|vendor)\//.test(url.pathname) && !/\.mp3$/.test(url.pathname);
+const laHinh = url => /^\/art\/(?:3d|anh|fonts)\/.+\.(?:webp|woff2)$/.test(url.pathname);
+// Hình ở kho GitHub và hình ở đây là một, nên giữ chung dưới địa chỉ ở đây.
+const veNha = dia => new URL(KHO_ANH && dia.startsWith(KHO_ANH) ? dia.slice(KHO_ANH.length) : dia, self.location.href);
+async function lay(request, url) {
+    if (KHO_ANH && laHinh(url)) {
+        const response = await fetch(KHO_ANH + url.pathname.slice(1) + url.search, { credentials: 'omit' }).catch(() => null);
+        if (response?.ok) return response;
+        return fetch(url.href); // kho hỏng thì lấy bản trên Firebase
+    }
+    return fetch(request);
+}
 const laTrang = url => url.pathname === '/' || url.pathname === '/index.html';
 
 // Cất một tệp; bản ?v= cũ của chính tệp đó thì bỏ để kho khỏi phình.
-async function cat(kho, request, response) {
+async function cat(kho, dia, response) {
     if (response.status !== 200 || response.redirected) return;
-    const url = new URL(request.url || request, self.location.href);
+    const url = new URL(dia);
     if (url.search) {
         for (const cu of await kho.keys(url.href, { ignoreSearch: true })) {
             if (cu.url !== url.href) await kho.delete(cu);
@@ -24,9 +36,9 @@ async function cat(kho, request, response) {
 async function giu(danhSach) {
     const kho = await caches.open(KHO);
     await Promise.all(danhSach.map(async dia => {
-        const url = new URL(dia, self.location.href);
+        const url = veNha(new URL(dia, self.location.href).href);
         if (!giuDuoc(url) || laTrang(url) || await kho.match(url.href)) return;
-        try { await cat(kho, url.href, await fetch(url.href)); } catch { /* lần sau lấy */ }
+        try { await cat(kho, url.href, await lay(url.href, url)); } catch { /* lần sau lấy */ }
     }));
 }
 
@@ -70,18 +82,19 @@ async function moTrang(event) {
 }
 
 // Tệp: trả bản đã giữ ngay, rồi âm thầm hỏi lại mạng cho lần sau.
-async function moTep(event) {
+async function moTep(event, url) {
     const kho = await caches.open(KHO), { request } = event;
-    const cu = await kho.match(request.url);
-    const mang = fetch(request).then(async response => {
-        await cat(kho, request, response.clone());
+    const cu = await kho.match(url.href);
+    if (cu && url.search && laHinh(url)) return cu; // hình đổi thì ?v= đổi, khỏi hỏi lại mạng
+    const mang = lay(request, url).then(async response => {
+        await cat(kho, url.href, response.clone());
         return response;
     });
     event.waitUntil(mang.catch(() => {}));
     if (cu) return cu;
     // Mất mạng mà chỉ còn bản ?v= khác của tệp thì vẫn hơn là trang hỏng.
     return mang.catch(async error => {
-        const khac = await kho.match(request.url, { ignoreSearch: true });
+        const khac = await kho.match(url.href, { ignoreSearch: true });
         if (khac) return khac;
         // Hình chưa giữ thì để trống, đừng hiện biểu tượng ảnh hỏng.
         if (request.destination === 'image') return new Response('<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>', { headers: { 'Content-Type': 'image/svg+xml' } });
@@ -90,11 +103,11 @@ async function moTep(event) {
 }
 
 self.addEventListener('fetch', event => {
-    const { request } = event, url = new URL(request.url);
+    const { request } = event, url = veNha(request.url);
     if (request.method !== 'GET' || request.headers.has('range') || !giuDuoc(url)) return;
     if (request.mode === 'navigate') {
         if (laTrang(url)) event.respondWith(moTrang(event));
         return;
     }
-    event.respondWith(moTep(event));
+    event.respondWith(moTep(event, url));
 });

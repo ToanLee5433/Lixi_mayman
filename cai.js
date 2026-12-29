@@ -16,8 +16,9 @@
     async function giuTrang(caHinh) {
         if (!('serviceWorker' in navigator)) return;
         const sw = (await navigator.serviceWorker.ready).active;
+        const kho = document.documentElement.dataset.kho;
         const tep = performance.getEntriesByType('resource').map(e => e.name)
-            .filter(ten => ten.startsWith(location.origin + '/'));
+            .filter(ten => ten.startsWith(location.origin + '/') || (kho && ten.startsWith(kho)));
         sw?.postMessage({ viec: 'giu', tep: caHinh ? tep.concat(await hinhCaTrang()) : tep });
     }
 

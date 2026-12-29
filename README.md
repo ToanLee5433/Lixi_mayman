@@ -117,6 +117,16 @@ Dự án `lixi-may-man` dùng Spark, không liên kết Cloud Billing. Không c�
 
 Đây là kịch bản để dự trù, không phải số đo lưu lượng người dùng thật. Theo dõi cả [lưu lượng Hosting theo tháng](https://firebase.google.com/docs/hosting/usage-quotas-pricing). Với 20 người chơi cùng lúc, các giao dịch trên cùng một phòng có thể phải thử lại. Cần tính thêm lượt đọc của người theo dõi, giao dịch và quy tắc bảo mật. Kiểm thử trên Emulator không đại diện cho độ trễ mạng hay hạn mức thật.
 
+### Kho hình trên GitHub Pages
+
+Hình (`art/3d`, `art/anh`) và phông chữ được trang lấy từ GitHub Pages của kho mã này để nhẹ phần Firebase Hosting. Đo bằng Chromium với bộ nhớ đệm trống: khách mới trên điện thoại lấy khoảng 358 KB từ Firebase thay vì 933 KB, nên 10 GB mỗi tháng đủ khoảng 28.000 khách mới thay vì khoảng 10.700. GitHub Pages có [mức mềm 100 GB mỗi tháng](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits).
+
+- Bật một lần: Settings > Pages > Source: **GitHub Actions**. `.github/workflows/kho-anh.yml` tự đưa hình lên mỗi khi hình trên `main` đổi; chưa bật Pages thì việc này tự bỏ qua.
+- Mã nguồn vẫn viết `art/…`. `firebase deploy` chạy `tools/prepare-hosting.cjs --kho`: so từng tệp trên kho với mã nguồn, đủ và đúng hết mới viết lại đường dẫn (`tools/kho-anh.cjs`), không thì in `KHO HÌNH CHƯA SẴN SÀNG` và để hình ở Firebase như cũ. Đổi hình thì đẩy lên `main`, chờ việc **Kho hình** xong rồi mới deploy.
+- Hosting vẫn giữ đủ hình. Kho hỏng thì `mau.js` đổi cả trang về hình trên Firebase, `sw.js` cũng vậy. Hình nền đầu trang, phông tiêu đề và mọi mã trang luôn ở Firebase.
+- Hình vẽ lên canvas gọi cùng tên miền để còn xuất được ảnh; khi `sw.js` đã chạy thì chính nó lấy từ kho.
+- `node tests/kho-anh.cjs` (trong `npm run test:lui`) thử khách mới, kho hỏng và mất mạng.
+
 Khách mới mở sảnh, chơi thử hoặc dùng trợ lý không tải Firebase SDK và reCAPTCHA. Tài khoản có phiên trước hoặc thao tác cần dịch vụ phòng sẽ khởi tạo kết nối. Khi trình duyệt chặn lưu trữ, một số tùy chọn và mã lượt chỉ tồn tại trong tab. Không nên dùng phiên riêng tư để chơi có thưởng.
 
 ### Dê Lộc

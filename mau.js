@@ -8,3 +8,31 @@
     data.performance = light ? 'lite' : 'full';
     data.canh = navigator.deviceMemory <= 2 || navigator.hardwareConcurrency <= 2 ? 'it' : 'du';
 }
+// Bản trên mạng lấy hình từ kho GitHub (tools/kho-anh.cjs). Kho không trả lời thì đổi sang bản cùng tên trên Firebase.
+{
+    const kho = document.documentElement.dataset.kho, nha = text => text.replaceAll(kho, '');
+    const nen = rules => {
+        for (const rule of rules) {
+            if (rule.style?.backgroundImage.includes(kho)) rule.style.backgroundImage = rule.style.backgroundImage.replaceAll(kho, new URL('.', location.href).href);
+            else if (rule.cssRules) nen(rule.cssRules);
+        }
+    };
+    const doi = img => {
+        if (img instanceof SVGImageElement) return void (img.href.baseVal.startsWith(kho) && img.setAttribute('href', nha(img.href.baseVal)));
+        for (const name of ['srcset', 'src']) if (img.getAttribute(name)?.includes(kho)) img.setAttribute(name, nha(img.getAttribute(name)));
+    };
+    // Một hình hỏng là cả kho đang có chuyện: đổi luôn hình còn lại, khỏi chờ từng cái báo lỗi.
+    const veNha = () => {
+        for (const sheet of document.styleSheets) try { nen(sheet.cssRules); } catch { /* tệp kiểu chưa tải xong */ }
+        document.querySelectorAll('img,image').forEach(doi);
+    };
+    let hong = false;
+    if (kho) addEventListener('error', event => {
+        if (!/^(?:img|image)$/i.test(event.target.tagName || '')) return;
+        doi(event.target);
+        if (hong) return;
+        hong = true;
+        veNha();
+        addEventListener('load', veNha); // phần cuối trang có thể chưa tới
+    }, true);
+}

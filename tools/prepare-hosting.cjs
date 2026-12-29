@@ -5,6 +5,7 @@ const crypto = require('node:crypto');
 const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
 const output = path.join(root, '.firebase', 'spark-public');
+const { KHO, vietLai, sanSang } = require('./kho-anh.cjs');
 require('./tet-collection.cjs').verify();
 const visionFiles = ['vision_bundle.js', 'wasm/vision_wasm_internal.js', 'LICENSE', 'NOTICE'];
 const visionPrefix = 'vendor/vision-1.5.0/';
@@ -68,18 +69,28 @@ for (const file of fs.readdirSync(output, { recursive: true, withFileTypes: true
         throw new Error('Unexpected item in the generated Hosting folder: ' + relative);
     }
 }
+const total = files => files.reduce((n, file) => n + fs.statSync(path.join(output, file)).size, 0);
+(async () => {
+// firebase deploy chạy với --kho: hỏi kho hình trước, thiếu một tệp thì để hình ở Firebase như cũ.
+let kho = false;
+if (process.argv.includes('--kho')) {
+    const loi = await sanSang(root, assets);
+    kho = !loi.length;
+    console.log(kho ? 'Kho hình đủ và đúng, trang lấy hình từ ' + KHO : 'KHO HÌNH CHƯA SẴN SÀNG, trang vẫn lấy hình từ Firebase:\n  ' + loi.join('\n  '));
+}
 for (const file of assets) {
     const destination = path.join(output, file);
     fs.mkdirSync(path.dirname(destination), { recursive: true });
     const source = file.startsWith(visionPrefix) ? path.join(vision, file.slice(visionPrefix.length)) : path.join(root, file);
-    fs.copyFileSync(source, destination);
+    if (kho && !file.startsWith(visionPrefix) && /\.(?:js|css)$|^index\.html$/.test(file)) fs.writeFileSync(destination, vietLai(file, fs.readFileSync(source, 'utf8')));
+    else fs.copyFileSync(source, destination);
 }
 fs.writeFileSync(path.join(output, giuList), JSON.stringify(giu));
 console.log('Prepared', assets.length, 'public files for Firebase Hosting.');
-const total = files => files.reduce((n, file) => n + fs.statSync(path.join(output, file)).size, 0);
 const musicBytes = total(assets.filter(file => file.endsWith('.mp3')));
 const publicBytes = total(assets);
 console.log('20 full cold downloads without compression (MB):', {
     excludingMusic: (20 * (publicBytes - musicBytes) / 1e6).toFixed(2),
     includingAllSongs: (20 * publicBytes / 1e6).toFixed(2)
 });
+})().catch(error => { console.error(error); process.exit(1); });

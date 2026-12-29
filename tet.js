@@ -48,8 +48,7 @@ const Tet = (() => {
     const themes = {
         ruby: ['#6d040b', '#ee2f27', ['#ffc93d', '#f0930f']], teal: ['#03382a', '#18a375', ['#ff9dba', '#e63d74']], plum: ['#c96a0c', '#ffd869', ['#ff9dba', '#e63d74']]
     };
-    const goat = new Image();
-    goat.src = 'art/3d/dau-vui.webp?v=net1';
+    const goat = new Image(); // chỉ tải khi mở phần làm thiệp
     let timer, party = 'family', deck = [], wish = 0, frame;
     const dailyKey = 'lixi-fortune-v1';
     const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });
@@ -176,6 +175,7 @@ const Tet = (() => {
         if (panel === 'card') {
             renderCard();
             document.fonts?.load('900 64px "Phudu"', 'Chúc mừng năm mới').then(renderCard, renderCard);
+            goat.src ||= 'art/3d/dau-vui.webp?v=net1';
             goat.decode().then(renderCard, () => {});
             el('share-card').hidden = !navigator.share || !navigator.canShare;
         }

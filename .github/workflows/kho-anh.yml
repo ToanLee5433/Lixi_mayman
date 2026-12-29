@@ -1,0 +1,46 @@
+# Đưa hình và phông chữ lên GitHub Pages để trang lấy từ đó thay vì từ Firebase Hosting (tools/kho-anh.cjs).
+# Cần bật một lần: Settings > Pages > Source: GitHub Actions. Chỉ có hình và phông, không có mã trang.
+name: Kho hình
+on:
+  push:
+    branches: [main]
+    paths: ['art/3d/**', 'art/anh/**', 'art/fonts/**', '.github/workflows/kho-anh.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: kho-hinh
+jobs:
+  dua-len:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: bat
+        name: Pages đã bật chưa
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/pages" --silent; then echo "co=1" >> "$GITHUB_OUTPUT"
+          else echo "::notice::Chưa bật Pages nên bỏ qua. Bật ở Settings > Pages > Source: GitHub Actions, rồi chạy lại việc này."; fi
+      - uses: actions/checkout@v4
+        if: steps.bat.outputs.co
+      - name: Gom hình và phông
+        if: steps.bat.outputs.co
+        run: |
+          mkdir -p kho/art
+          cp -r art/3d art/anh art/fonts kho/art/
+          find kho -type f ! -name '*.webp' ! -name '*.woff2' ! -name 'LICENSE*' -delete
+          echo '<!DOCTYPE html><html lang="vi"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Kho hình Lì Xì May Mắn</title><p>Đây chỉ là kho hình. Trang chính ở <a href="https://lixi-may-man.web.app/">lixi-may-man.web.app</a>.</p></html>' > kho/index.html
+          du -sh kho
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.bat.outputs.co
+        with:
+          path: kho
+      - id: pages
+        if: steps.bat.outputs.co
+        uses: actions/deploy-pages@v4

@@ -5,8 +5,9 @@ const { readFileSync } = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
 const url = 'https://lixi-may-man.web.app/';
-const local = name => readFileSync(path.join(__dirname, '..', name));
-const csp = JSON.parse(local('firebase.json')).hosting.headers
+// So với bản đóng gói, vì tools/kho-anh.cjs viết lại đường dẫn hình lúc đưa lên.
+const local = name => readFileSync(path.join(__dirname, '../.firebase/spark-public', name));
+const csp = JSON.parse(readFileSync(path.join(__dirname, '../firebase.json'))).hosting.headers
     .flatMap(set => set.headers).find(header => header.key === 'Content-Security-Policy').value;
 const expected = local('index.html');
 
