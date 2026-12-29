@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const { initializeApp, deleteApp } = require('@firebase/app');
 const { getAuth, connectAuthEmulator, signInAnonymously } = require('@firebase/auth');
-const { getDatabase, connectDatabaseEmulator, ref, get, set, update, remove, serverTimestamp } = require('@firebase/database');
+const { getDatabase, connectDatabaseEmulator, ref, get, set, update, remove, serverTimestamp, query, orderByValue, endAt, limitToFirst } = require('@firebase/database');
 const projectId = process.env.GCLOUD_PROJECT || 'demo-lixi';
 assert.equal(projectId, 'demo-lixi');
 async function client(name, signIn = true) {
@@ -45,5 +45,17 @@ const doi = ms => new Promise(r => setTimeout(r, ms));
     await remove(binh.at(T + '/ghe/1')); await remove(an.at(T)); assert.equal((await get(an.at(T))).exists(), false);
     // Bàn bỏ quên quá sáu giờ thì người khác dùng lại được mã.
     await admin(T, { tao: Date.now() - 7 * 36e5, tro: 've', ghe: { 0: { u: 'cu', n: 'Cũ', at: Date.now() - 7 * 36e5 } } }); await set(binh.at(T), moi(binh, 'chay')); await admin(T, null);
+    // Bàn bỏ hoang: banMo chỉ cho xem mã bàn quá một ngày, và ai cũng dọn giúp được; bàn còn mới thì không.
+    const B = 'banMo/' + code, gio = 36e5, chu = tuoi => String(Date.now() - tuoi), cu = (who, tuoi, n = 5) => query(who.at('banMo'), orderByValue(), endAt(chu(tuoi)), limitToFirst(n));
+    await denied(set(an.at(B), chu(0)), 'list a table that does not exist');
+    await set(an.at(T), moi(an)); for (const bad of [Date.now(), chu(gio), chu(-gio), 'x', '9'.repeat(13)]) await denied(set(an.at(B), bad), 'bad opening time ' + bad);
+    await denied(set(khach.at(B), chu(0)), 'signed-out listing'); await set(an.at(B), chu(0));
+    await denied(get(an.at('banMo')), 'list open tables'); await denied(get(query(an.at('banMo'), orderByValue(), limitToFirst(5))), 'list without an age'); await denied(get(cu(an, gio)), 'list recent tables'); await denied(get(cu(an, 48 * gio, 50)), 'list too many'); await denied(get(cu(khach, 48 * gio)), 'signed-out list');
+    await denied(remove(binh.at(B)), 'hide a live table from cleaning'); await denied(update(binh.at('/'), { [T]: null, [B]: null }), 'clean a live table');
+    await admin(T, { tao: Date.now() - 23 * gio, tro: 've', ghe: { 3: { u: 'cu', n: 'Cũ', at: 5 } } }); await denied(remove(binh.at(T)), 'clean a table younger than a day');
+    await admin(T, { tao: Date.now() - 26 * gio, tro: 've', ghe: { 3: { u: 'cu', n: 'Cũ', at: 5 } }, net: { 100: { 0: 'abc' } } }); await admin(B, chu(26 * gio));
+    assert.equal((await get(cu(chi, 25 * gio))).hasChild(code), true); await update(chi.at('/'), { [T]: null, [B]: null });
+    assert.equal((await get(chi.at(T))).exists(), false); assert.equal((await get(cu(chi, 25 * gio))).hasChild(code), false);
+    await admin(B, chu(26 * gio)); await remove(chi.at(B)); // còn sót mã mà bàn đã mất thì cũng dọn được
     await Promise.all([an, binh, chi, khach].map(c => deleteApp(c.app))); console.log('Choi ban: ok'); process.exit(0);
 })().catch(error => { console.error(error); process.exit(1); });

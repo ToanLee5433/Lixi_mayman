@@ -70,12 +70,13 @@ Chín sạp chơi ngay, không cần tài khoản: đọc theo nhịp, bầu cua
 
 - `vedoan-nao.js`: đề, cách so câu đoán (bỏ dấu, chấp nhận tên gọi khác), các pha của bàn, nét vẽ gọn, và mạng nhận 100 loại hình chạy ngay trên máy người chơi. Trọng số ở `art/ve/nao.bin` (0,14 MB), chỉ tải khi vào vẽ. `tests/vedoan.cjs` chấm mạng trên 200 tranh mẫu.
 - Mạng học từ bộ [Quick, Draw!](https://github.com/googlecreativelab/quickdraw-dataset) của Google, giấy phép CC BY 4.0. Phải giữ dòng ghi nguồn ở cuối sạp.
-- Vẽ một mình thì tranh không rời máy. Ở bàn chung, nét vẽ chỉ gửi cho người trong bàn.
+- Vẽ một mình thì tranh không rời máy. Ở bàn chung, nét vẽ được lưu ở Realtime Database cho người có mã bàn xem, và xoá khi rời bàn hoặc khi bàn bỏ hoang được dọn.
 - Đề ở bàn chỉ gửi lên dạng mã băm, để không lộ khi nhìn lướt dữ liệu. Danh sách từ nằm trong mã nguồn nên người rành kỹ thuật vẫn dò ra được: điểm chỉ để vui.
 
 ### Bàn chung của hai trò (`choi-ban.js`)
 
 - Bàn ở Realtime Database `choiBan/{mã 6 chữ}`, tối đa tám ghế, mỗi người chỉ ghi được ghế của mình, chỉ người tới lượt mới vẽ được. `tests/choi-emulator.cjs` kiểm tra quy tắc.
+- Bàn bỏ hoang (mọi người đóng máy mà không bấm Rời bàn): `banMo/{mã}` ghi giờ mở từng bàn. Ai mở bàn mới thì máy đó xoá giúp tối đa năm bàn đã quá một ngày; quy tắc chỉ cho xem mã của bàn cũ, không xem được bàn đang mở. Giờ ghi dạng chữ vì giả lập không so được mốc truy vấn dạng số.
 - Khi triển khai, đưa `database.rules.json` lên trước Hosting.
 
 ### Chiếu bài: Tiến lên miền Nam và Lá Cuối
