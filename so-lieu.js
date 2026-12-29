@@ -1,7 +1,7 @@
 // Màn Số liệu (#so-lieu): đọc các ô đếm của dem.js. Chỉ tải tệp này khi có người mở màn.
 const SoLieu = (() => {
     const TEN = {
-        'man-host-create': 'Mở màn Tạo phòng', 'tao-phong': 'Tạo phòng thành công', 'man-player-join': 'Mở màn Vào phòng', 'vao-phong': 'Vào được phòng', boc: 'Bốc lì xì trong phòng thật',
+        'man-host-create': 'Mở màn Tạo phòng', 'tao-phong': 'Tạo phòng thành công', 'man-moi': 'Mở link mời (thẻ mời)', 'man-player-join': 'Mở màn Vào phòng', 'vao-phong': 'Vào được phòng', boc: 'Bốc lì xì trong phòng thật',
         'man-host-dashboard': 'Màn quản lý phòng', 'man-hinh-tv': 'Màn hình cả nhà trên TV', 'man-cho-mo': 'Chờ phòng hẹn giờ',
         'man-game-wheel': 'Vòng quay (cả chơi thử)', 'man-game-envelope': 'Bốc bao (cả chơi thử)', 'man-game-scratch': 'Cào thẻ (cả chơi thử)', 'man-result': 'Màn kết quả',
         'man-gui': 'Gửi bao qua link', 'man-nhan': 'Mở bao được gửi', 'man-giat': 'Bao giật', 'man-cay': 'Cây lời chúc', 'man-giao-thua': 'Đón giao thừa', 'man-so-loc': 'Sổ lộc Tết',

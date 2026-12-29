@@ -476,8 +476,8 @@ const Bai = (() => {
     }
 
     // ==================== SẠP, PHÒNG CHỜ ====================
-    const query = new URLSearchParams(location.search), wanted = query.get('hoi'), asked = BaiBan.clean(query.get('ban'));
-    let invite = titles[wanted] && BaiBan.valid(asked) ? asked : null, table = null;
+    const query = new URLSearchParams(location.search); // link vào bàn (?ban=) do thẻ mời lo, xem moi.js
+    let table = null;
     const active = () => document.getElementById('screen-hoi').classList.contains('active') && titles[document.getElementById('screen-hoi').dataset.view];
     const faceNames = ['Cu Tí', 'Bé Na', 'Anh Hai', 'Chị Tư'];
     const facePick = () => `<p class="bai-nhan">Bạn ngồi chiếu với dáng nào?</p><div class="bai-dang" role="group" aria-label="Nhân vật của bạn">${BaiBan.faces.map((f, i) => `<button type="button" data-dang="${i}" aria-pressed="${i === store.mat}"><img src="art/3d/n-${f}-hoi.webp?v=tro1" alt="" width="60" height="66" loading="lazy"><span>${faceNames[i]}</span></button>`).join('')}</div>`;
@@ -513,7 +513,7 @@ const Bai = (() => {
         const $ = s => stage.querySelector(s);
         stage.querySelectorAll('.bai-mat [data-ban]').forEach(b => { b.onclick = () => { store.ban = b.dataset.ban; save(); stage.querySelectorAll('.bai-mat [data-ban]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); }; });
         const sit = ngay => { const t = BaiBan.solo(game, { name: cleanName($('#b-tenban').value) || 'Bạn', mat: store.mat, chong: game === 'tienlen' ? store.dem : store.chong, rivals: Math.min(store.rivals, 3), ngay }); t.connected = true; t.stage = 'choi'; t.start(); open(t, () => Hoi.open(game)); };
-        $('#b-may').onclick = () => sit(null); if ($('#b-ngay')) { $('#b-ngay').onclick = () => sit(day); if (query.get('van') === 'homnay' && !invite) { $('.bai-ngay').classList.add('gop-moi'); setTimeout(() => $('.bai-ngay')?.scrollIntoView({ block: 'center' }), 60); } }
+        $('#b-may').onclick = () => sit(null); if ($('#b-ngay')) { $('#b-ngay').onclick = () => sit(day); if (query.get('van') === 'homnay') { $('.bai-ngay').classList.add('gop-moi'); setTimeout(() => $('.bai-ngay')?.scrollIntoView({ block: 'center' }), 60); } }
         stage.querySelectorAll('[data-doi]').forEach(b => { b.onclick = () => { store.rivals = Number(b.dataset.doi); save(); stage.querySelectorAll('[data-doi]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); }; });
         stage.querySelectorAll('[data-dang]').forEach(b => { b.onclick = () => { store.mat = Number(b.dataset.dang); save(); stage.querySelectorAll('[data-dang]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); }; });
         stage.querySelectorAll('[data-dem]').forEach(b => { b.onclick = () => { store.dem = b.dataset.dem === '1'; save(); const y = scrollY; lobby(game, stage); scrollTo(0, y); }; });
@@ -521,41 +521,44 @@ const Bai = (() => {
         const enter = async (button, action) => {
             const name = cleanName($('#b-tenban').value); if (!name) { App.showToast('Cho xin cái tên để cả bàn còn gọi.', 'error'); $('#b-tenban').focus(); return; }
             store.name = name; save(); const before = button.textContent; button.disabled = true; button.textContent = 'Đang trải chiếu…';
-            try { const got = await action(name); if (!stage.isConnected || !active() || !button.isConnected) { got.leave(); return; } invite = null; settle(got); }
+            try { const got = await action(name); if (!stage.isConnected || !active() || !button.isConnected) { got.leave(); return; } settle(got); }
             catch (error) { App.showToast(/[À-ỹ]/.test(error.message) ? error.message : 'Chưa vào được bàn. Kiểm tra mạng rồi thử lại nhé.', 'error'); button.disabled = false; button.textContent = before; }
         };
         $('#b-mo').onclick = event => enter(event.currentTarget, name => BaiBan.create(name, { g: game, m: true, c: game === 'tienlen' ? store.dem : store.chong }, store.mat));
         $('#b-vao').onsubmit = event => { event.preventDefault(); const code = BaiBan.clean($('#b-ma').value); if (!BaiBan.valid(code)) { App.showToast('Mã bàn gồm 6 chữ cái.', 'error'); return; } enter(event.target.querySelector('button'), name => BaiBan.join(code, name, store.mat)); };
-        if (invite) { $('.bai-truc').classList.add('gop-moi'); $('.bai-truc').scrollIntoView({ block: 'center' }); $('#b-vao button').classList.add('btn-gold'); $('#b-mo').classList.remove('btn-gold'); }
-        kit.onLeave(leaveTable); if (returning()) { $('#b-tenban').value = store.name; $('#b-vao button').click(); }
+        kit.onLeave(leaveTable);
     }
-    // Đang ngồi bàn mà lỡ tải lại trang thì tự vào lại đúng ghế cũ.
-    const seatKey = 'lixi-bai-ban', remember = code => { try { if (code) sessionStorage.setItem(seatKey, code); else sessionStorage.removeItem(seatKey); } catch { /* Vào lại bằng mã. */ } history.replaceState(history.state, '', location.pathname + (code ? '?' + new URLSearchParams({ hoi: table.data?.luat?.g || table.id, ban: code }) : '')); };
-    const returning = () => { try { return invite && sessionStorage.getItem(seatKey) === invite && store.name; } catch { return false; } };
-    function leaveTable() { if (table && !view) { const old = table; table = null; remember(null); old.leave(); } }
-    function settle(got) {
-        table = got; remember(got.code);
-        got.onLost = why => { if (table !== got) return; table = null; remember(null); view?.close(true); got.leave(); App.showToast(why || 'Bàn đã dọn hoặc ghế có người khác ngồi. Mở bàn khác nhé.', 'error'); if (active()) Hoi.open(got.id); };
-        waiting(document.getElementById('hoi-stage'));
+    // Địa chỉ trang luôn là link của bàn đang ngồi (Moi.ngoi), nên lỡ tải lại thì thẻ mời tự đưa về đúng ghế cũ.
+    function leaveTable() { if (table && !view) { const old = table; table = null; Moi.roi(old.code); old.leave(); } }
+    function adopt(got, game) {
+        table = got; Moi.ngoi(got.data?.luat?.g || game, got.code);
+        got.onLost = why => { if (table !== got) return; table = null; Moi.roi(got.code); view?.close(true); got.leave(); App.showToast(why || 'Bàn đã dọn hoặc ghế có người khác ngồi. Mở bàn khác nhé.', 'error'); if (active()) Hoi.open(got.id); };
     }
+    function settle(got) { adopt(got, document.getElementById('screen-hoi').dataset.view); waiting(document.getElementById('hoi-stage')); }
+    for (const game of ['tienlen', 'lacuoi']) Moi.them(game, { ten: () => store.name, async vao(ma, ten, con) { // khách tới từ thẻ mời
+        const got = await BaiBan.join(ma, ten, store.mat); if (!con()) { got.leave(); return; }
+        store.name = ten; save(); adopt(got, game); Hoi.open(game);
+    } });
     const enterGame = () => { const t = table; open(t, () => { if (table === t) waiting(document.getElementById('hoi-stage')); }); };
     function waiting(stage) {
-        const t = table, url = location.origin + location.pathname + '?' + new URLSearchParams({ hoi: t.data?.luat?.g || t.id, ban: t.code }), seen = t.round;
+        const t = table, seen = t.round, diaChi = () => location.origin + location.pathname + '?' + new URLSearchParams({ hoi: t.data?.luat?.g || t.id, ban: t.code });
+        let daVe = '';
         stage.innerHTML = `<div class="khung gop-cho bai-cho"><div class="gop-ma"><p>Mã bàn</p><b>${t.code}</b><div class="gop-qr" id="b-qr"></div><button class="btn btn-block" id="b-gui">Gửi link vào nhóm nhà</button></div><div><h2 id="b-tro"></h2><div id="b-luat"></div><ol class="gop-ghe" id="b-ghe"></ol><p id="b-tinh" role="status"></p><button class="btn btn-gold btn-lg btn-block" id="b-chia">Chia bài</button><button class="text-button" id="b-roi">Rời bàn</button></div></div>`;
         const $ = s => stage.querySelector(s); let before = '';
         const paint = () => {
             const data = t.data; if (table !== t || !data?.luat || !data.ghe || !$('#b-ghe')) return; const host = t.isDriver(), g = data.luat.g, running = data.van?.cho && !data.van.het && t.S?.phase !== 'het';
             if ((t.round > seen || t.fresh === undefined) && running && !view) { t.fresh = 1; enterGame(); return; } t.fresh = 1;
             $('#b-tro').textContent = titles[g];
-            const rule = host && !running ? `${segment('tro', 'Trò chơi', Object.entries(titles).map(([k, n]) => [k, k === 'tienlen' ? 'Tiến lên' : n]), g)}<label class="hoi-check"><input type="checkbox" id="b-m" ${data.luat.m ? 'checked' : ''}> Thiếu người thì họ hàng máy ngồi vào cho đủ bốn</label>${g === 'lacuoi' ? `<label class="hoi-check"><input type="checkbox" id="b-c" ${data.luat.c ? 'checked' : ''}> Cho cộng dồn lá cộng 2, cộng 4</label>` : ''}` : '';
-            if (rule !== before) { before = rule; $('#b-luat').innerHTML = rule; $('#b-luat').querySelectorAll('[data-tro]').forEach(b => { b.onclick = () => t.setRule({ g: b.dataset.tro }).catch(() => {}); }); if ($('#b-m')) $('#b-m').onchange = e => t.setRule({ m: e.target.checked }).catch(() => {}); if ($('#b-c')) $('#b-c').onchange = e => t.setRule({ c: e.target.checked }).catch(() => {}); }
+            if (daVe !== g) { daVe = g; Moi.ngoi(g, t.code); const o = $('#b-qr'); o.replaceChildren(); o.hidden = false; qr(o, diaChi()); }
+            const rule = host && !running ? `${segment('tro', 'Trò chơi', Object.entries(titles).map(([k, n]) => [k, k === 'tienlen' ? 'Tiến lên' : n]), g)}<label class="hoi-check"><input type="checkbox" id="b-m" ${data.luat.m ? 'checked' : ''}> Thiếu người thì họ hàng máy ngồi vào cho đủ bốn</label>${g === 'lacuoi' ? `<label class="hoi-check"><input type="checkbox" id="b-c" ${data.luat.c ? 'checked' : ''}> Cho cộng dồn lá cộng 2, cộng 4</label>` : scorePick(data.luat.c !== false)}` : g === 'tienlen' ? `<p class="hoi-note">Kiểu tính điểm: ${data.luat.c !== false ? 'đếm lá, ai hết bài trước ăn số lá còn lại của cả bàn' : 'nhất nhì ba bét'}.</p>` : '';
+            if (rule !== before) { before = rule; $('#b-luat').innerHTML = rule; $('#b-luat').querySelectorAll('[data-tro]').forEach(b => { b.onclick = () => t.setRule({ g: b.dataset.tro }).catch(() => {}); }); if ($('#b-m')) $('#b-m').onchange = e => t.setRule({ m: e.target.checked }).catch(() => {}); $('#b-luat').querySelectorAll('[data-dem]').forEach(b => { b.onclick = () => t.setRule({ c: b.dataset.dem === '1' }).catch(() => {}); }); if ($('#b-c')) $('#b-c').onchange = e => t.setRule({ c: e.target.checked }).catch(() => {}); }
             const { list, people } = t.lineup(), max = B.games[g].max;
             $('#b-ghe').innerHTML = [0, 1, 2, 3, 4, 5].map(i => { const s = data.ghe[i]; return s ? `<li class="co"><span class="chu-cai">${esc([...s.n][0].toUpperCase())}</span><b>${esc(s.n)}</b><span class="${s.on ? '' : 'mat-mang'}">${s.on === false ? 'Rớt mạng' : i === t.seat ? (String(i) === data.lai ? 'Bạn, chủ bàn' : 'Bạn') : String(i) === data.lai ? 'Chủ bàn' : list.includes(i) ? '' : 'Ngồi xem'}</span></li>` : list.includes(i) ? '<li class="may"><b>Họ hàng máy</b></li>' : i < max ? '<li class="trong"><span>Ghế trống</span></li>' : ''; }).join('');
             $('#b-chia').hidden = !host && !running; $('#b-chia').textContent = running ? 'Vào lại ván đang chơi' : 'Chia bài'; $('#b-chia').disabled = !running && list.length < 2;
             $('#b-tinh').textContent = running ? 'Ván đang chơi, máy đánh hộ bạn.' : list.length < 2 ? 'Cần ít nhất hai người. Gửi link rủ thêm đi.' : host ? (people.length < 2 ? 'Bạn chơi trước với họ hàng máy cũng được, ai vào sau sẽ ngồi thay máy.' : 'Đủ tụ rồi, chia bài thôi.') : 'Chờ chủ bàn chia bài.';
         };
-        t.onChange = t.onStart = paint; t.onMove = null; paint(); qr($('#b-qr'), url);
-        $('#b-gui').onclick = event => send(`Vào chiếu ${titles[t.data.luat.g]} ${t.code} với ${store.name || 'mình'}. Bét thì rửa chén.`, url, event.currentTarget);
+        t.onChange = t.onStart = paint; t.onMove = null; paint();
+        $('#b-gui').onclick = event => send(`Vào chiếu ${titles[t.data.luat.g]} ${t.code} với ${store.name || 'mình'}. Bét thì rửa chén.`, diaChi(), event.currentTarget);
         $('#b-chia').onclick = async event => { const b = event.currentTarget, running = t.data?.van?.cho && !t.data.van.het && t.S?.phase !== 'het'; if (running) { t.resume(); enterGame(); return; } b.disabled = true; try { await t.start(); } catch (error) { App.showToast(/[À-ỹ]/.test(error.message) ? error.message : 'Chưa chia được bài. Đợi vài giây rồi thử lại.', 'error'); paint(); } };
         $('#b-roi').onclick = () => { const g = t.data?.luat?.g || t.id; leaveTable(); lobby(g, stage); }; kit.onLeave(leaveTable);
     }

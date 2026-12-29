@@ -123,7 +123,7 @@ const Storage = {
         } catch (error) {
             const existing = (await playerRef.once('value').catch(() => null))?.val();
             if (!existing) throw new Error('Kiểm tra mã và trạng thái phòng. Nếu phòng chỉ nhận Google, hãy đăng nhập Google.');
-            if (existing.name !== name) throw new Error('Bạn đã vào phòng với tên “' + existing.name + '”.');
+            if (existing.name !== name) throw Object.assign(new Error('Bạn đã vào phòng với tên “' + existing.name + '”.'), { tenCu: existing.name });
         }
         let room = await this.getRoom(code);
         if (!room) {
@@ -685,10 +685,8 @@ const App = {
         document.querySelectorAll('[data-demo]').forEach(btn => {
             btn.onclick = () => { Tet.close(); this.previewGame(btn.dataset.demo); };
         });
-        this.handleDeepLink();
         this.restorePreferences();
-        if (this._deepLinkRoom) this.showScreen('screen-player-join');
-        else {
+        if (!Moi.link) { // có link mời thì thẻ mời tự nối phòng
             const known = preferences.getItem('lixi-auth-active');
             const connect = () => RoomService.connect().catch(() => this.showToast('Chưa kết nối lại được phòng. Các tiện ích Tết vẫn dùng được.'));
             if (known && known !== '1') document.getElementById('account-name').textContent = known;
@@ -710,16 +708,6 @@ const App = {
         events.forEach(name => addEventListener(name, start, { capture: true, passive: true }));
         const wait = () => { timer = setTimeout(start, 4000); };
         if (document.readyState === 'complete') wait(); else addEventListener('load', wait, { once: true });
-    },
-    handleDeepLink() {
-        const p = new URLSearchParams(window.location.search);
-        const rc = p.get('room');
-        if (/^\d{6,7}$/.test(rc)) {
-            window.history.replaceState(null, '', location.pathname);
-            const ci = document.getElementById('player-room-code');
-            if (ci) ci.value = rc;
-            this._deepLinkRoom = rc;
-        }
     },
     isRoomExpired(r) {
         if (!r.timerHours || r.timerHours === 0) return false;
@@ -871,7 +859,7 @@ const App = {
 
         // Player join
         on('back-player-join', () => this.showScreen('screen-home'));
-        on('btn-join-room', () => this.joinRoom());
+        on('btn-join-room', () => this.vaoTheoMa());
 
         // Games
         on('back-wheel', () => this.leaveGame());
@@ -889,11 +877,13 @@ const App = {
         const codeInput = $('player-room-code');
         if (codeInput) {
             codeInput.addEventListener('input', () => {
+                if (/https?:\/\//i.test(codeInput.value)) return this.vaoTheoMa(); // dán link mời: mở đúng chỗ luôn
+                if (/[a-z]/i.test(codeInput.value)) return; // mã bàn chữ: để nguyên, bấm nút sẽ tìm đúng bàn
                 const clean = codeInput.value.replace(/\D/g, '').slice(0, 7);
                 if (codeInput.value !== clean) codeInput.value = clean;
             });
             codeInput.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') this.joinRoom();
+                if (e.key === 'Enter') this.vaoTheoMa();
             });
         }
 
@@ -932,7 +922,6 @@ const App = {
             this._isGuest = !!user?.isAnonymous;
             this.updateUserBar(user);
             if (this._joining && this._isGuest) return;
-            if (this._deepLinkRoom) { this.showScreen('screen-player-join'); return; }
             if (!first && user && this._afterAuth) {
                 const next = this._afterAuth;
                 this._afterAuth = null;
@@ -941,8 +930,8 @@ const App = {
             }
             // Bàn đấu Gộp quả tự đăng nhập khách, người chơi phải ở lại Hội xuân.
             if (document.getElementById('screen-hoi').classList.contains('active')) return;
-            // Bao giật và Cây lời chúc cũng vậy: đăng nhập khách ngay trên màn đang chơi.
-            if (document.querySelector('#screen-giat.active, #screen-cay.active')) return;
+            // Thẻ mời, Bao giật và Cây lời chúc cũng vậy: đăng nhập khách ngay trên màn đang mở.
+            if (document.querySelector('#screen-moi.active, #screen-giat.active, #screen-cay.active')) return;
             if (first && !document.getElementById('screen-home').classList.contains('active')) return;
             const state = State.load();
             if (user && first && state?.uid === user.uid && state.roomCode) await this.restoreState(state);
@@ -982,6 +971,7 @@ const App = {
         document.getElementById('auth-message').textContent = loi || ({
             'screen-host-create': 'Có tài khoản thì tắt web phòng vẫn còn, kết quả không mất.',
             'screen-player-join': 'Đăng nhập để vào phòng bằng tài khoản của bạn.',
+            'screen-moi': 'Phòng này cần tài khoản Google. Đăng nhập xong bạn quay lại đúng thẻ mời.',
             'screen-history': 'Đăng nhập để xem lại các phòng đã tạo và đã chơi.'
         })[destination] || 'Đăng nhập để quản lý phòng và lưu các lượt chơi.';
         this.showScreen('screen-auth', true);
@@ -1192,7 +1182,7 @@ const App = {
         if (this._drawInFlight && id !== 'screen-result') {
             this.showToast('Đang xử lý lượt chơi, vui lòng đợi.'); return;
         }
-        if (id !== 'screen-player-join') this._cancelWaiting?.();
+        if (!/^screen-(?:player-join|moi)$/.test(id)) this._cancelWaiting?.();
         if (id !== 'screen-cho-mo') window.HenGio?.stopWaiting();
         if (id !== 'screen-auth') this._afterAuth = null;
         if (!/^screen-(?:auth|host-create)$/.test(id)) this._moHen = false;
@@ -1252,8 +1242,6 @@ const App = {
             // Restore last used guest name
             const ni = document.getElementById('player-name');
             if (ni && !ni.value) ni.value = preferences.getItem('lixi-last-name') || '';
-            target.querySelector('.brand-subtitle').textContent = this._deepLinkRoom ? 'Mã có sẵn rồi, cho dê xin cái tên là vào.' : 'Mã đâu, đọc dê nghe nào.';
-            if (this._deepLinkRoom) { document.getElementById('player-room-code').value = this._deepLinkRoom; this._deepLinkRoom = null; }
         }
         if (id !== 'screen-result') Sound.play(id === 'screen-home' ? 'dong' : 'chuyen');
     },
@@ -2130,25 +2118,40 @@ const App = {
     },
 
     // ==================== PLAYER ====================
-    async joinRoom() {
+    // Ô "Vào phòng" nhận cả link mời lẫn mã bàn chơi: không phải phòng lì xì thì chuyển sang đúng thẻ mời.
+    async vaoTheoMa() {
+        const o = document.getElementById('player-room-code'), h = Moi.hieu(o.value);
+        if (h?.k === 'phong') o.value = h.ma;
+        if (!h || h.k === 'phong') return this.joinRoom();
+        const loi = await Moi.moTheo(o.value);
+        if (loi) this.showToast(loi, 'error'); else o.value = '';
+    },
+    /** o: vào từ thẻ mời { ten, ma, con(): khách còn ở thẻ, nut, giup }, lỗi thì ném ra cho thẻ báo. Không có o thì lấy ở màn Vào phòng. */
+    async joinRoom(o) {
         if (this._joining) return;
-        const name = document.getElementById('player-name').value.normalize('NFC').trim();
-        const code = document.getElementById('player-room-code').value.trim();
-        if (!name || name.length > 20) return this.showToast('Nhập tên từ 1 đến 20 ký tự.', 'error');
-        if (!/^\d{6,7}$/.test(code)) return this.showToast('Mã phòng gồm 7 số, hoặc 6 số với phòng cũ.', 'error');
-        if (!navigator.onLine) return this.showToast('Hãy kiểm tra kết nối mạng và thử lại.', 'error');
-        const btn = document.getElementById('btn-join-room');
+        const el = id => document.getElementById(id);
+        const v = this._cua = o || { ten: el('player-name').value.normalize('NFC').trim(), ma: el('player-room-code').value.trim(), con: () => el('screen-player-join').classList.contains('active'), nut: el('btn-join-room'), giup: el('join-help') };
+        const bao = text => { if (o) throw new Error(text); this.showToast(text, 'error'); };
+        const { ma: code, con, nut: btn } = v; let name = v.ten;
+        if (!name || name.length > 20) return bao('Nhập tên từ 1 đến 20 ký tự.');
+        if (!/^\d{6,7}$/.test(code)) return bao('Mã phòng gồm 7 số, hoặc 6 số với phòng cũ.');
+        if (!navigator.onLine) return bao('Hãy kiểm tra kết nối mạng và thử lại.');
         this._joining = true;
         btn.disabled = true; btn.textContent = 'Đang vào phòng…';
         try {
             await RoomService.connect();
-            if (!document.getElementById('screen-player-join').classList.contains('active')) return;
+            if (!con()) return;
             if (!auth.currentUser) await auth.signInAnonymously();
             this.currentUser = auth.currentUser;
-            if (!document.getElementById('screen-player-join').classList.contains('active')) return;
-            const r = await Storage.joinRoom(code, name);
+            if (!con()) return;
+            const r = await Storage.joinRoom(code, name).catch(error => {
+                if (!error.tenCu) throw error;
+                // Mỗi người trong phòng chỉ có một tên: đã vào rồi thì vào tiếp bằng tên cũ, khỏi bắt gõ lại.
+                name = error.tenCu; this.showToast('Bạn vào phòng này rồi, nên giữ tên “' + name + '”.');
+                return Storage.joinRoom(code, name);
+            });
             window.Dem?.ghi('vao-phong');
-            if (!document.getElementById('screen-player-join').classList.contains('active')) return;
+            if (!con()) return;
             this.currentRoom = r; this.currentPlayer = name;
             preferences.setItem('lixi-last-name', name);
             tabState.setItem('lixi-recent-' + this.currentUser.uid, code);
@@ -2157,11 +2160,10 @@ const App = {
         } catch (e) {
             if (e.name === 'AbortError') return;
             window.Dem?.hong('vao-phong', e);
-            const message = e.code?.startsWith('auth/') ? 'Chưa vào được bằng tài khoản khách. Hãy thử đăng nhập.' : e.message;
-            this.showToast(message || 'Không tham gia được phòng. Hãy thử lại.', 'error');
+            bao((e.code?.startsWith('auth/') ? 'Chưa vào được bằng tài khoản khách. Hãy thử đăng nhập.' : e.message) || 'Không tham gia được phòng. Hãy thử lại.');
         } finally {
             this._joining = false;
-            btn.disabled = false; btn.textContent = 'Vào phòng';
+            btn.disabled = false; if (!o) btn.textContent = 'Vào phòng';
             this.updateUserBar(window.auth?.currentUser);
         }
     },
@@ -2177,10 +2179,10 @@ const App = {
                 if (snap.val() === true) finish();
                 else if (snap.val() === false) finish(new Error('Chủ phòng đang tạm chặn tài khoản này.'));
             };
-            if (!document.getElementById('screen-player-join').classList.contains('active')) { abort(); return; }
+            if (!this._cua.con()) { abort(); return; }
             this._cancelWaiting = abort;
-            document.getElementById('join-help').textContent = 'Đang chờ duyệt. Báo chủ phòng mã người chơi #' + uid.slice(-6) + ' của bạn.';
-            document.getElementById('btn-join-room').textContent = 'Đang chờ chủ phòng…';
+            this._cua.giup.textContent = 'Đang chờ duyệt. Báo chủ phòng mã người chơi #' + uid.slice(-6) + ' của bạn.';
+            this._cua.nut.textContent = 'Đang chờ chủ phòng…';
             ref.on('value', onDecision, () => finish(new Error('Phòng không còn khả dụng.')));
         });
     },
