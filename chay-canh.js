@@ -67,11 +67,14 @@ export function dungCanh(canvas, kho, { ao = '#c30811', non = false, nhe = false
     const chung = chatLieu(), cua = {}; const boDe = mau => cua[mau] ||= chatLieu(mau);
 
     // ---------- Trời ----------
+    // Số ngẫu nhiên cho mây và sao lấy từ bảng 64×64, không dùng sin() trong shader: mỗi card đồ hoạ làm tròn sin() một kiểu nên mây bị vệt cắt ở mép ô.
+    const hatTroi = new Uint8Array(64 * 64 * 4); { let x = 20270206; for (let i = 0; i < hatTroi.length; i++) { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; hatTroi[i] = x >>> 24; } }
+    const bangTroi = new T.DataTexture(hatTroi, 64, 64); bangTroi.needsUpdate = true;
     const troiMat = new T.ShaderMaterial({
-        side: T.BackSide, depthWrite: false, fog: false, uniforms: { a: { value: new T.Color() }, b: { value: new T.Color() }, sao: { value: 1 }, t: { value: 0 } },
+        side: T.BackSide, depthWrite: false, fog: false, uniforms: { a: { value: new T.Color() }, b: { value: new T.Color() }, sao: { value: 1 }, t: { value: 0 }, bang: { value: bangTroi } },
         vertexShader: 'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-        fragmentShader: `varying vec3 p;uniform vec3 a,b;uniform float sao,t;
-            float h(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}
+        fragmentShader: `varying vec3 p;uniform vec3 a,b;uniform float sao,t;uniform sampler2D bang;
+            float h(vec2 q){return texelFetch(bang,ivec2(floor(q+.5))&63,0).r;}
             float n(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
             void main(){float y=max(p.y,0.);vec3 c=mix(b,a,pow(smoothstep(-.02,.62,y),.72));vec2 u=p.xz/(y+.3)*vec2(1.6,3.2)+20.;
             float m=smoothstep(.52,.95,n(u*vec2(1.,1.3)+vec2(t*.01,0.))*.62+n(u*vec2(2.6,3.4))*.38);c=mix(c,mix(b,vec3(1.,.93,.82),.55),m*.5*smoothstep(.0,.12,y)*smoothstep(.75,.3,y));
