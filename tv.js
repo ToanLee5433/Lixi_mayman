@@ -31,7 +31,7 @@ window.Tv = (() => {
     const q = selector => root.querySelector(selector);
     const stage = q('.tv-san'), sky = q('.tv-phao'), pen = sky.getContext('2d');
     // Máy người chơi còn đang quay, đang cào: TV hồi hộp chừng đó rồi mới báo, khỏi lộ trước
-    const suspense = { wheel: 5000, envelope: 4500, scratch: 8000 };
+    const suspense = { wheel: 8500, envelope: 6000, scratch: 9000 };
     let room = null, shown = 0, timer = 0, busy = false, opener = null, awake = null, idle = 0, scene = '';
     let sparks = [], frame = 0, last = 0;
 

@@ -1,0 +1,75 @@
+/* Chuyển động dùng chung. Chỉ đổi transform, translate, scale, rotate và opacity để máy yếu cũng mượt. */
+#confetti-canvas {position:fixed;inset:0;z-index:95;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;overflow:hidden;pointer-events:none}
+.vfx-chop {position:fixed;inset:0;z-index:94;pointer-events:none;will-change:opacity}
+
+/* --- Chuyển màn --- */
+@keyframes man-vao {from {opacity:0;translate:0 22px}}
+.screen.active:not(#screen-home,#screen-result) {animation:man-vao .36s cubic-bezier(.2,.9,.3,1)}
+.festival-dialog[open] {animation:hop-bat .3s cubic-bezier(.25,1.35,.4,1)}
+.festival-dialog[open]::backdrop {animation:man-mo .25s ease-out}
+.modal.active .modal-content,.modal-overlay.active > * {animation:hop-bat .3s cubic-bezier(.25,1.35,.4,1)}
+@keyframes hop-bat {from {opacity:0;scale:.9;translate:0 26px}}
+@keyframes man-mo {from {opacity:0}}
+/* Đổi ngăn ở trang chủ: các ô nảy lên lần lượt */
+.day-sap.vao > .sap {animation:o-nay .42s cubic-bezier(.25,1.45,.45,1) backwards;animation-delay:calc(var(--thu,0)*34ms)}
+@keyframes o-nay {from {opacity:0;translate:0 30px;scale:.9}}
+/* Ô và nút: hình nhún theo tay, bấm thì lún xuống rồi bật lại */
+@media(hover:hover) {
+    .sap:hover .sap-hinh {animation:hinh-nhun .62s cubic-bezier(.3,.7,.4,1)}
+    .tro:hover img {animation:hinh-nhun .62s cubic-bezier(.3,.7,.4,1)}
+}
+@keyframes hinh-nhun {28% {translate:0 -11px;rotate:-5deg} 52% {translate:0 2px;rotate:3.5deg} 74% {translate:0 -4px;rotate:-1.5deg}}
+:is(.btn,.sap,.tro,.mode-card,.packet,.dial-start,.pn-muc) {-webkit-tap-highlight-color:transparent}
+.nay {animation:nut-nay .34s cubic-bezier(.3,1.5,.5,1)}
+@keyframes nut-nay {0% {scale:.94} 55% {scale:1.035}}
+
+/* --- Vòng quay --- */
+#screen-game-wheel.active .lucky-stage {animation:vong-vao .8s cubic-bezier(.2,1.25,.35,1) .05s backwards}
+@keyframes vong-vao {from {opacity:0;scale:.55;rotate:-50deg}}
+.lucky-stage::before {transition:opacity .5s,scale .5s}
+.lucky-stage.dang-quay::before {scale:1.12}
+.lucky-stage.hoi-hop::before {animation:quang-dap .75s ease-in-out infinite}
+@keyframes quang-dap {50% {scale:1.24;opacity:.72}}
+.lucky-stage.trung {animation:vong-trung .7s cubic-bezier(.3,1.5,.5,1)}
+@keyframes vong-trung {35% {scale:1.055}}
+.lucky-stage.trung::before {animation:quang-dap .35s ease-in-out 3}
+.dial-pin {will-change:rotate}
+.dial-den {position:absolute;inset:-3%;pointer-events:none}
+.dial-den svg {position:absolute;inset:0;width:100%;height:100%}
+.dial-den svg:first-child {animation:den-chay 1.5s steps(1) infinite} .dial-den svg:last-child {animation:den-chay 1.5s steps(1) -.75s infinite}
+.dang-quay .dial-den svg {animation-duration:.36s} .dang-quay .dial-den svg:last-child {animation-delay:-.18s} .trung .dial-den svg {animation-duration:.2s;animation-delay:0s}
+@keyframes den-chay {0% {opacity:1} 50% {opacity:0}}
+#spinBtn:enabled {animation:nut-moi 2.6s ease-in-out infinite}
+@keyframes nut-moi {0%,70%,100% {scale:1} 80% {scale:1.045} 90% {scale:.99}}
+
+/* --- Bốc bao: chín bao thả xuống cành rồi đung đưa --- */
+#screen-game-envelope.active .packet {animation:bao-tha .7s cubic-bezier(.3,1.35,.45,1) calc(var(--thu)*55ms) backwards}
+@keyframes bao-tha {from {opacity:0;translate:0 -130px;rotate:-24deg}}
+/* Chỉ hình bao và sợi dây đung đưa, vùng bấm đứng yên cho dễ chạm */
+#screen-game-envelope.active .packet::before,#screen-game-envelope.active .packet-paper {animation:bao-du 1.9s ease-in-out calc(var(--thu)*-.37s) infinite alternate}
+.packet {--day:32px} .packet:nth-child(-n+3) {--day:80px}
+.packet::before {transform-origin:50% 0} .packet-paper {transform-origin:50% calc(var(--day)*-1)}
+#screen-game-envelope .packet-paper {filter:none} /* bóng đổ kiểu filter trên lớp đang lắc làm máy yếu khựng, thay bằng vệt bóng vẽ sẵn */
+#screen-game-envelope .packet::after {content:"";position:absolute;z-index:-1;inset:16% -12% -16%;background:radial-gradient(closest-side,#02161099,#02161040 62%,transparent)}
+@keyframes bao-du {from {transform:rotate(-2.6deg)} to {transform:rotate(2.6deg)}}
+#screen-game-envelope .packet:disabled::before,#screen-game-envelope .packet:disabled .packet-paper {animation-play-state:paused}
+#screen-game-envelope .packet.chosen .packet-paper {animation:bao-chon .16s ease-in-out infinite alternate}
+@keyframes bao-chon {from {transform:rotate(-3deg)} to {transform:rotate(3deg)}}
+
+/* --- Vé cào: chia vé ra chiếu, vé vừa chọn thì lật lên --- */
+#screen-game-scratch.active .scratch-card-item {animation:ve-chia .5s cubic-bezier(.3,1.25,.45,1) calc(var(--thu)*45ms) backwards}
+@keyframes ve-chia {from {opacity:0;translate:0 60vh;rotate:26deg;scale:.7}}
+.scratch-overlay.active .scratch-overlay-card {animation:ve-lat .5s cubic-bezier(.3,1.3,.45,1)}
+@keyframes ve-lat {from {opacity:0;transform:perspective(900px) rotateY(80deg) scale(.7)}}
+.scratch-stage::after {content:"";position:absolute;z-index:2;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 40%,#ffffff85 50%,transparent 60%);transform:translateX(-110%);animation:ve-loe 2.8s ease-in-out .5s 3}
+@keyframes ve-loe {45%,100% {transform:translateX(110%)}}
+
+/* --- Kết quả --- */
+.is-open .result-actions .btn,.is-open .result-info > * {animation:man-vao .45s cubic-bezier(.2,.9,.3,1) backwards}
+.is-open .result-info > :nth-child(2) {animation-delay:.07s} .is-open .result-info > :nth-child(3) {animation-delay:.14s} .is-open .result-info > :nth-child(n+4) {animation-delay:.2s}
+.is-big .thiep-so {animation:so-sang 1.6s ease-in-out .9s infinite}
+@keyframes so-sang {50% {scale:1.05}}
+
+@media(prefers-reduced-motion:reduce) {
+    .screen.active,.festival-dialog[open],.modal.active .modal-content,.day-sap.vao > .sap,.sap .sap-hinh,.tro img,.nay,.lucky-stage,.lucky-stage::before,.dial-den svg,#spinBtn,.packet,.packet::before,.packet-paper,.scratch-card-item,.scratch-overlay-card,.scratch-stage::after,.is-big .thiep-so {animation:none!important}
+}
