@@ -6,8 +6,11 @@ const BaiBan = (() => {
     const B = BaiCore, TURN = 25000, seatsMax = 6;
     const relatives = [['co', 'Cô Út', .5], ['chu', 'Chú Ba', .7], ['bac', 'Bác Cả', .85], ['ba', 'Bà Nội', 1]];
     const relative = name => relatives.find(r => r[1] === name);
+    const faces = ['ti', 'na', 'hai', 'tu'], faceAt = m => faces[m] || null; // Nhân vật người chơi tự chọn
     const denied = error => /permission/i.test(error?.code || error?.message || '');
     const stamp = () => firebase.database.ServerValue.TIMESTAMP;
+    // Dãy số dài bị che để không ai lỡ gửi số tài khoản, số điện thoại vào bàn.
+    const tidy = text => String(text ?? '').normalize('NFC').replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g, ' ').replace(/\d[\d .-]{6,}\d/g, '•••').replace(/\s+/g, ' ').trim().slice(0, 100);
     const newCode = () => { const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; return Array.from({ length: 6 }, () => letters[B.below(24)]).join(''); };
     const pause = () => 650 + Math.random() * 850;
     const turnKey = s => s.turn < 0 ? 'x' : String(s.turn);
@@ -38,11 +41,11 @@ const BaiBan = (() => {
         return { score: S.score[0], place: S.rank.indexOf(0) };
     }
 
-    function solo(id, { name = 'Bạn', chong = true, rivals = 3, ngay = null } = {}) {
+    function solo(id, { name = 'Bạn', chong = true, rivals = 3, ngay = null, mat = 0 } = {}) {
         const G = B.games[id], table = { id, local: true, me: 0, seat: 0, auto: false, hands: {}, total: [], round: 0, S: null, onMove: null, onChange: null };
         let timers = [], closed = false, last = -1, crew = ngay ? dayCrew.map(i => relatives[i]) : [];
         const later = (fn, ms) => timers.push(setTimeout(fn, ms));
-        table.seats = () => [name, ...crew.map(r => r[1])].map((n, i) => ({ n, face: i ? crew[i - 1][0] : null, bot: i > 0, off: false, total: (table.total[i] || 0) + (table.S?.phase === 'het' ? table.S.score[i] : 0) }));
+        table.seats = () => [name, ...crew.map(r => r[1])].map((n, i) => ({ n, face: i ? crew[i - 1][0] : faceAt(mat), bot: i > 0, off: false, total: (table.total[i] || 0) + (table.S?.phase === 'het' ? table.S.score[i] : 0) }));
         table.remaining = () => null;
         table.start = () => {
             timers.forEach(clearTimeout); timers = [];
@@ -53,7 +56,7 @@ const BaiBan = (() => {
             table.ngay = ngay && !table.round ? ngay : null; if (table.ngay) order = dayOrder(ngay).order;
             table.order = order; table.hands = {}; table.round++;
             Object.entries(map).forEach(([pos, g]) => { (table.hands[g] ||= []).push(order[Number(pos)]); });
-            table.S = G.create({ n, dau: last >= 0 ? last : id === 'tienlen' && n === 4 ? -1 : B.below(n), chong });
+            table.S = G.create({ n, dau: last >= 0 ? last : id === 'tienlen' && n === 4 ? -1 : B.below(n), chong: chong && !table.ngay });
             table.onStart?.(); act(1700);
         };
         table.push = async (g, move) => {
@@ -83,7 +86,7 @@ const BaiBan = (() => {
         if (!auth.currentUser) await auth.signInAnonymously();
         return auth.currentUser.uid;
     }
-    function open(code, uid, name) {
+    function open(code, uid, name, mat = 0) {
         const ref = db.ref('baiBan/' + code), van = ref.child('van'), kin = db.ref('baiKin/' + code), online = db.ref('.info/connected'), drift = db.ref('.info/serverTimeOffset');
         const table = { code, uid, seat: -1, data: null, id: 'tienlen', S: null, me: -1, hands: {}, auto: false, stage: 'cho', round: 0, connected: false, onChange: null, onMove: null, onStart: null, onLost: null };
         let offset = 0, closed = false, writing = 0, begun = null, applied = 0, cache = new Map(), chain = Promise.resolve(), timers = new Map(), ticker, misses = 0, sitting = false, seated = false, reclaim = true, first = true, xongAt = 0, taking = false, layers = 0, failed = false;
@@ -94,7 +97,7 @@ const BaiBan = (() => {
         const mine = s => V()?.quyen?.[s] === uid;
 
         // ---------- Ghế ngồi và kết nối ----------
-        const person = () => ({ u: uid, n: name, on: true, t: stamp() });
+        const person = () => ({ u: uid, n: name, on: true, t: stamp(), m: mat });
         async function take(i) {
             const spot = ref.child('ghe/' + i);
             await spot.set(person());
@@ -281,27 +284,32 @@ const BaiBan = (() => {
             },
             setRule: rule => ref.child('luat').set({ ...table.data.luat, ...rule }),
             remaining: () => { const v = V(); return v?.xong && table.S && !['het', 'lat'].includes(table.S.phase) ? Math.max(0, v.moc.t + TURN - now()) : null; },
-            seats: () => { const v = V(); return !v ? [] : Array.from({ length: v.n }, (_, s) => { const i = v.cho[s], here = ghe(i), bot = !here && relative(v.ten[s]); return { n: here?.n || v.ten[s], face: bot ? bot[0] : null, bot: !here, off: !!here && here.on === false, auto: !!here && v.quyen[s] !== here.u, e: here?.e, total: (v.d?.[s] || 0) + (table.S?.phase === 'het' ? table.S.score[s] : 0) }; }); },
+            seats: () => { const v = V(); return !v ? [] : Array.from({ length: v.n }, (_, s) => { const i = v.cho[s], here = ghe(i), bot = !here && relative(v.ten[s]); return { n: here?.n || v.ten[s], face: bot ? bot[0] : faceAt(here?.m), bot: !here, off: !!here && here.on === false, auto: !!here && v.quyen[s] !== here.u, e: here?.e, total: (v.d?.[s] || 0) + (table.S?.phase === 'het' ? table.S.score[s] : 0) }; }); },
             setAuto(on) { table.auto = on; misses = 0; if (!on && table.me >= 0 && !mine(table.me)) { reclaim = true; sync(); } for (const [key, id] of timers) if (key !== 'gio') { clearTimeout(id); timers.delete(key); } act(); table.onChange?.(); },
             resume() { misses = 0; if (table.auto) table.setAuto(false); },
             say: index => { const e = ((Math.floor((ghe(table.seat)?.e || 0) / 100) + 1) % 90000) * 100 + index; return ref.child(`ghe/${table.seat}`).update({ e }).catch(() => {}); },
+            // Tin nhắn tự gõ: mỗi ghế giữ đúng một tin mới nhất, máy nào cũng tự ghép lại thành cuộc trò chuyện.
+            chat: text => ref.child('chat/' + table.seat).set({ t: stamp(), s: tidy(text) }),
+            // Gọi thoại: ghế bật micro ghi mã phiên vào ghe/{i}/v, lời hẹn kết nối đi qua baiThoai.
+            voice: v => ref.child('ghe/' + table.seat).update({ v }),
+            mail: () => db.ref('baiThoai/' + code),
             // Rời bàn thì ngắt kết nối, vì gói miễn phí giới hạn số kết nối cùng lúc.
             async leave() {
-                if (closed) return; closed = true; clearInterval(ticker); timers.forEach(clearTimeout); ref.off('value', listen); online.off('value', back); drift.off();
+                if (closed) return; table.onGone?.(); closed = true; clearInterval(ticker); timers.forEach(clearTimeout); ref.off('value', listen); online.off('value', back); drift.off();
                 const spot = ref.child('ghe/' + table.seat), others = Object.entries(table.data?.ghe || {}).some(([, s]) => s.u !== uid && s.on !== false);
-                try { await spot.onDisconnect().cancel(); if (others) await spot.remove(); else await db.ref().update({ ['baiBan/' + code]: null, ['baiKin/' + code]: null }).catch(() => spot.remove()); } catch { /* Máy chủ tự ghi nhận vắng mặt khi mất kết nối. */ }
+                try { await spot.onDisconnect().cancel(); if (others) await spot.remove(); else await db.ref().update({ ['baiBan/' + code]: null, ['baiKin/' + code]: null, ['baiThoai/' + code]: null }).catch(() => spot.remove()); } catch { /* Máy chủ tự ghi nhận vắng mặt khi mất kết nối. */ }
                 db.goOffline(); // RoomService.connect() nối lại khi có việc cần tới phòng.
             }
         });
     }
-    async function create(name, rule) {
+    async function create(name, rule, mat) {
         const uid = await signIn();
         for (let i = 0; ; i++) {
-            const table = open(newCode(), uid, name);
+            const table = open(newCode(), uid, name, mat);
             try { await table.create(rule); return table; } catch (error) { if (!denied(error) || i > 3) throw error; }
         }
     }
-    async function join(code, name) { const table = open(code, await signIn(), name); await table.join(); return table; }
-    return { solo, create, join, dayKey, dayPar, relatives, relative, TURN, clean: text => String(text ?? '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 6), valid: code => /^[A-HJ-NP-Z]{6}$/.test(code), open };
+    async function join(code, name, mat) { const table = open(code, await signIn(), name, mat); await table.join(); return table; }
+    return { solo, create, join, tidy, faces, dayKey, dayPar, relatives, relative, TURN, clean: text => String(text ?? '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 6), valid: code => /^[A-HJ-NP-Z]{6}$/.test(code), open };
 })();
 if (typeof module !== 'undefined') module.exports = BaiBan;

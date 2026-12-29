@@ -86,10 +86,10 @@ def lacuoi(c, v):
     else: i.alpha_composite(rays((w, h), '#ffd98a', w // 2, int(h * .57), 36, 26))
     flap = Image.new('L', (w, h)); ImageDraw.Draw(flap).ellipse((-w * .22, -h * .42, w * 1.22, h * .43), fill=255); lay = ramp((w, h), a, b, 100); light = Image.new('RGBA', (w, h), rgb(pale) + (46,)); lay.alpha_composite(light); s = Image.new('RGBA', (w, h)); s.putalpha(ImageChops.offset(flap, 0, 14).filter(ImageFilter.GaussianBlur(12)).point(lambda x: int(x * .5))); i.alpha_composite(s); i.paste(lay, (0, 0), flap)
     arc = [(w / 2 + w * .72 * math.cos(math.radians(t)), h * .005 + h * .425 * math.sin(math.radians(t))) for t in range(0, 181, 3)]; d = ImageDraw.Draw(i); d.line(arc, fill=(122, 66, 10, 255), width=13, joint='curve'); d.line(arc, fill=(245, 190, 92, 255), width=8, joint='curve'); d.line([(x, y - 2) for x, y in arc], fill=(255, 238, 188, 255), width=3, joint='curve')
-    cx, cy, r = w // 2, int(h * .575), int(w * .335); s = Image.new('RGBA', (w, h)); ImageDraw.Draw(s).ellipse((cx - r - 8, cy - r + 10, cx + r + 8, cy + r + 26), fill=(20, 0, 5, 150)); i.alpha_composite(s.filter(ImageFilter.GaussianBlur(12)))
+    cx, cy, r = int(w * .615), int(h * .555), int(w * .315) # chừa cột trái cho số và hoa: xếp chồng vẫn đọc được; s = Image.new('RGBA', (w, h)); ImageDraw.Draw(s).ellipse((cx - r - 8, cy - r + 10, cx + r + 8, cy + r + 26), fill=(20, 0, 5, 150)); i.alpha_composite(s.filter(ImageFilter.GaussianBlur(12)))
     ring = ramp((w, h), '#fff0bd', '#b8700f', 60); m = Image.new('L', (w, h)); ImageDraw.Draw(m).ellipse((cx - r - 12, cy - r - 12, cx + r + 12, cy + r + 12), fill=255); i.paste(ring, (0, 0), m); m = Image.new('L', (w, h)); ImageDraw.Draw(m).ellipse((cx - r, cy - r, cx + r, cy + r), fill=255); disc = ramp((w, h), '#ffffff', '#fbe3bd', 90); disc.alpha_composite(rays((w, h), b, cx, cy, 24, 16)); i.paste(disc, (0, 0), m)
     deep = '#%02x%02x%02x' % tuple(int(q * .6) for q in rgb(b)); pics = {'ngu': ['dau-buon'], 'hai': ['n-chu-gat'], 'bon': ['n-ba-gat', 'n-bac-gat', 'n-co-gat', 'n-chu-gat']}
-    if v.isdigit(): g = glyph(v, int(w * .62), b, deep, '#ffe3a0', depth=9); shade(i, g, (cx - g.width // 2, cy - g.height // 2), 7, 8, .35)
+    if v.isdigit(): g = glyph(v, int(w * .58), b, deep, '#ffe3a0', depth=9); shade(i, g, (cx - g.width // 2, cy - g.height // 2), 7, 8, .35)
     elif v == 'quay':
         m = Image.new('L', (w, h)); q = ImageDraw.Draw(m); R1 = r * .62
         for t0 in (200, 20):
@@ -103,12 +103,13 @@ def lacuoi(c, v):
             p = Image.open(f'{out}/{n}.webp').convert('RGBA'); p = p.crop(p.getbbox()); q = r * (1.12 if many else 1.62) / p.width; p = p.resize((int(p.width * q), int(p.height * q)), Image.LANCZOS); shade(lay, p, (int(cx - p.width / 2 + ((k % 2 - .5) * r * .86 if many else 0)), int(cy - p.height / 2 + ((k // 2) * r * .72 - r * .38 if many else r * .1))), 6, 4, .4)
         top = lay.copy(); keep = Image.new('L', (w, h)); ImageDraw.Draw(keep).ellipse((cx - r, cy - r, cx + r, cy + r), fill=255); ImageDraw.Draw(keep).rectangle((0, 0, w, cy), fill=255); top.putalpha(ImageChops.multiply(lay.getchannel('A'), keep)); i.alpha_composite(top)
     text = {'ngu': 'Zz', 'hai': '+2', 'bon': '+4', 'quay': '', 'gio': ''}.get(v, v)
-    if text: g = glyph(text, int(w * .33), '#ffffff', pale, deep, 0, 7); g = g if g.width < w * .5 else g.resize((int(w * .5), int(g.height * w * .5 / g.width))); i.alpha_composite(g, (int(w * .045), int(h * .025)))
+    lx = w * .172 # tâm cột trái
+    if text: g = glyph(text, int(w * (.38 if len(text) < 2 else .27)), '#ffffff', pale, deep, 0, 7); g = g if g.width < w * .3 else g.resize((int(w * .3), int(g.height * w * .3 / g.width))); i.alpha_composite(g, (int(lx - g.width / 2), int(h * .125 - g.height / 2)))
     elif v == 'quay':
-        m = Image.new('L', (w, h)); q = ImageDraw.Draw(m); X, Y, k = w * .19, h * .115, w * .1; q.arc((X - k, Y - k, X + k, Y + k), 150, 60 + 360, fill=255, width=22); t = math.radians(60); x, y = X + k * .9 * math.cos(t), Y + k * .9 * math.sin(t); q.polygon([(x + 26, y + 8), (x - 14, y - 28), (x - 26, y + 26)], fill=255); i.alpha_composite(emboss(m, '#ffffff', pale, 6, deep))
+        m = Image.new('L', (w, h)); q = ImageDraw.Draw(m); X, Y, k = lx, h * .12, w * .095; q.arc((X - k, Y - k, X + k, Y + k), 150, 60 + 360, fill=255, width=24); t = math.radians(60); x, y = X + k * .9 * math.cos(t), Y + k * .9 * math.sin(t); q.polygon([(x + 28, y + 8), (x - 14, y - 30), (x - 28, y + 28)], fill=255); i.alpha_composite(emboss(m, '#ffffff', pale, 6, deep))
+    if mark: k = art(f'hoa-{c}', (w * .25, w * .25)); shade(i, k, (int(lx - k.width / 2), int(h * .235)), 5, 6, .5)
     else:
-        for k in range(4): f = art(f'hoa-{k}', (w * .13, w * .13)); shade(i, f, (int(w * (.06 + .14 * (k % 2))), int(h * (.035 + .095 * (k // 2)))), 3, 4, .4)
-    if mark: k = art(f'hoa-{c}', (w * .27, w * .27)); shade(i, k, (w - k.width - int(w * .06), int(h * .04)), 5, 6, .45)
+        for n in range(4): f = art(f'hoa-{n}', (w * .19, w * .19)); shade(i, f, (int(lx - f.width / 2), int(h * ((.235 if text else .05) + .14 * n))), 3, 4, .4)
     title = {'ngu': 'NGỦ NƯỚNG', 'quay': 'QUAY XE', 'hai': 'KHÁCH TỚI', 'gio': 'ĐỔI GIÓ', 'bon': 'HỌ HÀNG'}.get(v)
     if title: vn = FONTS.setdefault('vn', font('phudu-vietnamese-900-normal', int(w * .118))); la = phudu(int(w * .118)); parts = [(ch, la if ch in 'ABCDEFGHIKLMNOPQRSTUVXYÀÁÂÊÌÍÒÓÔÙÚÝ ' else vn) for ch in title]; tot = sum(f.getlength(ch) for ch, f in parts); x = cx - tot / 2; d = ImageDraw.Draw(i); [d.text((cx - tot / 2 + sum(f2.getlength(c2) for c2, f2 in parts[:n]), h * .955), ch, fill=(255, 246, 220, 255), font=f, anchor='ls', stroke_width=5, stroke_fill=rgb(deep)) for n, (ch, f) in enumerate(parts)]
     return edge(i, '#ffdf9a')
@@ -135,29 +136,10 @@ if 'la' in want:
 
 # ---------- Mặt bàn: mỗi bàn một tấm lặp và một viền cắt chín ô ----------
 def tint(c, n): return np.array(rgb(c), float) + n
-def soi(W2, H2, colour, seed=3, reed=6, warp=26):
-    """chiếu cói: sợi cói ngang vồng sáng tối, chỉ dọc thắt lại so le. colour(x, y) trả mảng màu theo từng sợi"""
-    y, x = np.mgrid[0:H2, 0:W2].astype(float); row = (y // reed).astype(int); r = np.random.default_rng(seed); tone = r.normal(0, 7, H2 // reed + 2)[row]; long_ = np.asarray(Image.fromarray((r.random((H2 // reed + 1, W2 // 13 + 1)) * 255).astype('uint8')).resize((W2, H2), Image.NEAREST), float) / 255 - .5
-    t = (y % reed + .5) / reed; base = colour(x // 4 * 4, row * reed) + tone[..., None] + long_[..., None] * 9
-    round_ = np.sin(t * np.pi) ** .55; off = (row % 2) * warp / 2; u = np.abs(((x + off) % warp) - warp / 2); pinch = np.clip(1 - u / 3.2, 0, 1); swell = .5 + .5 * np.cos((((x + off) % warp) / warp - .5) * 2 * np.pi)
-    light = (.52 + .5 * round_) * (1 - .36 * pinch) * (1.04 - .13 * swell); high = np.clip(1 - np.abs(t - .36) * 5, 0, 1) * (1 - pinch) * 18
-    return Image.fromarray((base * light[..., None] + high[..., None]).clip(0, 255).astype('uint8'), 'RGB')
 def pick(*pairs): # chồng màu theo mặt nạ
     base = pairs[0]
     for m, c in pairs[1:]: base = np.where(m[..., None], np.array(rgb(c), float), base)
     return base
-def coi():
-    straw = lambda x, y: np.broadcast_to(np.array(rgb('#e6c17a'), float), x.shape + (3,))
-    save(soi(312, 312, straw), 'ban-coi', 74); N, B = 480, 84
-    def vien(x, y):
-        dx, dy = np.minimum(x, N - 4 - x), np.minimum(y, N - 6 - y); d = np.minimum(dx, dy); along = np.where(dx < dy, y, x); c = np.broadcast_to(np.array(rgb('#e6c17a'), float), x.shape + (3,)); a = np.abs((along % 48) - 24) ; e = np.abs(d - 40)
-        return pick(c, (d < 72, '#0f7a4e'), (d < 66, '#f3dba0'), (d < 60, '#c2121f'), ((d < 60) & (d >= 20) & (a / 1.0 + e < 20), '#f6cf62'), ((a + e < 13) & (d < 60) & (d >= 20), '#8d0a16'), ((a + e < 6) & (d < 60) & (d >= 20), '#fff0c4'), ((np.abs(a - 24) + e < 9) & (d < 60) & (d >= 20), '#1b8f5d'), (d < 20, '#f3dba0'), (d < 14, '#0f7a4e'), (d < 6, '#8d0a16'))
-    i = soi(N, N, vien, 5).convert('RGBA'); d = ImageDraw.Draw(i); hole = Image.new('L', (N, N), 255); ImageDraw.Draw(hole).rectangle((B, B, N - B - 1, N - B - 1), fill=0); i.putalpha(hole); save(i, 'ban-coi-vien', 80)
-    # hoa chiếu ở giữa, nhuộm đỏ xanh theo từng sợi
-    M = 432; yy, xx = np.mgrid[0:M, 0:M].astype(float); gx, gy = xx // 4 * 4 - M / 2, yy // 6 * 6 - M / 2; r = np.hypot(gx, gy); t = np.arctan2(gy, gx); petal = lambda n, R0, A, ph=0: r < R0 + A * np.cos(n * (t + ph)); red, green = '#c2121f', '#0f7a4e'; a = np.zeros((M, M), bool); c = np.zeros((M, M, 3))
-    for m, col in ((petal(12, 196, 14), green), (petal(12, 184, 14), None), (petal(8, 142, 40), red), (petal(8, 122, 34), None), (petal(8, 104, 26, np.pi / 8), green), (petal(8, 86, 22, np.pi / 8), None), (petal(5, 58, 22, np.pi / 2), red), (r < 26, '#f6cf62'), (r < 12, red)):
-        a = np.where(m, col is not None, a); c = np.where(m[..., None], np.array(rgb(col or '#000000'), float), c)
-    i = soi(M, M, lambda x, y: c, 9).convert('RGBA'); i.putalpha(Image.fromarray((a * 205).astype('uint8')).filter(ImageFilter.GaussianBlur(.6))); save(i, 'ban-coi-hoa', 72)
 def octave(W2, H2, cells, seed): # nhiễu lặp khít hai chiều
     z = np.zeros((H2, W2)); r = np.random.default_rng(seed)
     for (cx, cy), k in cells:
@@ -191,17 +173,4 @@ def gu():
     for k in range(12): a = 2 * math.pi * k / 12; x, y = c + 318 * math.cos(a), c + 318 * math.sin(a); flower_mask(d, x, y, 54 if k % 2 else 40, 5, a); [leaf_mask(d, x + 40 * math.cos(a + q), y + 40 * math.sin(a + q), 46, a + q * 1.1) for q in (1.5, -1.5)]
     flower_mask(d, c, c, 120, 8); [leaf_mask(d, c + 128 * math.cos(q), c + 128 * math.sin(q), 88, q) for q in (math.pi / 8 + k * math.pi / 4 for k in range(8))]
     i = nacre(m, 4); i.putalpha(i.getchannel('A').point(lambda v: int(v * .8))); save(i.resize((430, 430), Image.LANCZOS), 'ban-gu-hoa', 76)
-def gach():
-    T, X = 104, 4; n = T * X; cols = ['#f3e4c1', '#1f6d63', '#c9562c', '#e3a83a', '#12403c']
-    def tile(border):
-        i = Image.new('RGB', (n, n), rgb(cols[1] if border else cols[0])); d = ImageDraw.Draw(i); c = n / 2; q = lambda pts, col: d.polygon(pts, fill=rgb(cols[col])); star = lambda R0, k, m, ro=0: [(c + (R0 if j % 2 == 0 else R0 * k) * math.cos(ro + math.pi * j / m), c + (R0 if j % 2 == 0 else R0 * k) * math.sin(ro + math.pi * j / m)) for j in range(2 * m)]
-        for x in (0, n):
-            for y in (0, n): d.ellipse((x - n * .36, y - n * .36, x + n * .36, y + n * .36), fill=rgb(cols[3 if border else 1])); d.ellipse((x - n * .27, y - n * .27, x + n * .27, y + n * .27), fill=rgb(cols[0])); d.ellipse((x - n * .17, y - n * .17, x + n * .17, y + n * .17), fill=rgb(cols[2]))
-        q(star(n * .46, .40, 8), 4 if not border else 0); q(star(n * .38, .46, 8), 3 if not border else 2); d.ellipse((c - n * .17, c - n * .17, c + n * .17, c + n * .17), fill=rgb(cols[0])); q(star(n * .15, .45, 8, .2), 2 if not border else 1); d.ellipse((c - n * .04, c - n * .04, c + n * .04, c + n * .04), fill=rgb(cols[4])); return i.resize((T, T), Image.LANCZOS)
-    def lay(cx, cy, pickt, seed):
-        i = Image.new('RGB', (cx * T, cy * T)); r = np.random.default_rng(seed)
-        for y in range(cy):
-            for x in range(cx): t = np.asarray(tile(pickt(x, y)), float); t = t * (.93 + r.random() * .1); t[:2] *= .55; t[:, :2] *= .55; t[2:4] *= 1.08; t[:, 2:4] *= 1.08; t[-3:] *= .85; t[:, -3:] *= .85; i.paste(Image.fromarray(t.clip(0, 255).astype('uint8')), (x * T, y * T))
-        a = np.asarray(i, float) + octave(cx * T, cy * T, [((6, 6), 26), ((40, 40), 16), ((150, 150), 14)], seed)[..., None]; return Image.fromarray(a.clip(0, 255).astype('uint8'), 'RGB')
-    save(lay(3, 3, lambda x, y: False, 2), 'ban-gach', 72); i = lay(5, 5, lambda x, y: True, 6).convert('RGBA'); hole = Image.new('L', i.size, 255); ImageDraw.Draw(hole).rectangle((T, T, 4 * T - 1, 4 * T - 1), fill=0); i.putalpha(hole); save(i, 'ban-gach-vien', 76)
-if 'ban' in want: coi(); gu(); gach()
+if 'ban' in want: gu()

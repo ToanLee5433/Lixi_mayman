@@ -51,6 +51,24 @@ Chín sạp chơi ngay, không cần tài khoản: đọc theo nhịp, bầu cua
 - Nút có `data-hoi="baucua"` (hoặc `hub`, `nhip`, `loto`, `oanquan`, `dovui`, `nguqua`, `xinchu`, `lich`, `phaohoa`) mở thẳng một sạp. Liên kết `?hoi=loto` cũng vậy, tiện gửi vào nhóm nhà.
 - Tháng Chạp năm Bính Ngọ có 29 ngày, giao thừa là đêm thứ Sáu 5/2/2027. Đừng ghi “30 Tết” cho năm nay.
 
+### Xin chữ ông đồ
+
+Chữ không dùng phông có sẵn: `chu-net.js` là bộ chữ quốc ngữ viết bằng bút lông, vẽ riêng từng nét theo đúng thứ tự đưa bút; `chu-but.js` là ngòi bút (nét đậm, nét thanh, đuôi xước), giấy, liễn, triện, tranh và phần tự tay tô; `xin-chu.js`, `xin-chu.css` là sạp. Chữ lạ khách gõ vào cũng viết được. `node tests/chu.cjs` kiểm tra mọi ký tự trang cần đều có nét.
+
+Trò khác muốn dùng lại:
+
+```js
+const tay = ChuBut.to(canvas, 'PHÚC', { giay: 'dieu', tienDo: (da, tong) => {} }); // canvas đặt sẵn width, height
+tay.vietHo();                       // thầy viết nốt
+const { diem, ho } = await tay.xong; // điểm 40–100; ho = có nhờ thầy
+tay.ve(ctx, { x, y, w, h });        // chữ người chơi đã viết, vẽ sang canvas khác
+tay.huy();                          // bỏ khi rời màn
+
+ChuBut.ve(ctx, 'LỘC', { x, y, w, h }, { muc: 'vang' }); // chữ thầy viết, vẽ ngay
+```
+
+Giấy: `dieu`, `hong`, `do`, `xuyen`, `then`. Mực: `den`, `vang`, `son`, `trang`. Âm thanh tự gọi qua `Sound`.
+
 ### Gộp quả và Săn Ngũ Phúc
 
 - `gop-core.js`: luật, vật lý và bốn họ hàng do máy chơi, chạy được bằng node. `gop.js`, `gop.css`: màn chơi, Mâm hôm nay (60 quả, cùng thứ tự cho mọi người trong ngày, ba lượt), link thách bạn, Săn Ngũ Phúc. Tiến độ lưu trong trình duyệt.
@@ -99,8 +117,12 @@ Chuyến đi đêm giao thừa 3D (`?hoi=duxuan`): súc sắc súc sẻ, đong m
 - Chia bài kín không cần máy chủ riêng: mỗi người góp một lớp xáo ở `baiKin/{mã}`, gửi trước khi ai biết vị trí nào là lá gì. Lá bài là kết quả đi qua mọi lớp. Quy tắc dữ liệu chỉ cho mỗi người đọc đúng những ô dẫn tới bài của mình, và chỉ nhận nước đánh bằng lá thật sự nằm ở ghế đó.
 - Giới hạn cần biết: chủ bàn giữ bài của ghế máy và của người rớt mạng hoặc hết giờ quá lâu (để đánh hộ), nên một chủ bàn sửa trang có thể xem các bài đó. Quản trị viên Firebase xem được mọi dữ liệu. Hai người rủ nhau đọc bài qua điện thoại thì không trò nào chặn được. Điểm chỉ để vui.
 - Mỗi lượt 25 giây. Rớt mạng 7 giây thì chủ bàn đánh hộ, có mạng lại thì lấy lại ghế. Chủ bàn mất thì người khác tự lên thay. Người vào giữa ván ngồi thay ghế máy.
-- Hình lá bài, lưng bài và ba mặt bàn dựng bằng Blender: `pip install bpy`, `python3 tools/art3d/bai.py <thư mục>` rồi `python3 tools/art3d/bai-webp.py la|ban`. Kết quả là `art/3d/bai-*.webp` và `ban-*.webp`; mỗi trò chỉ tải một tấm chứa cả bộ (khoảng 310 đến 350 KB), và chỉ khi mở màn bài. Đổi hình thì tăng `?v=` trong `bai.css`, `bai.js`.
+- Hình lá bài, lưng bài và mặt sập gụ dựng bằng Blender: `pip install bpy`, `python3 tools/art3d/bai.py <thư mục>` rồi `python3 tools/art3d/bai-webp.py <thư mục> la|ban`. Chiếu hoa vẽ bằng `python3 tools/art3d/chieu.py`. Mỗi trò chỉ tải một tấm chứa cả bộ lá, và chỉ khi mở màn bài. Đổi hình thì tăng `?v=` trong `bai.css`, `bai.js`.
 - **Ván bài hôm nay** (`?hoi=tienlen&van=homnay`): bộ bài sinh từ ngày trên máy nên ai cũng nhận cùng bài, không cần máy chủ. Điểm lần đầu được so với Bà Nội cầm đúng bài đó. Sửa cách máy tính nước đi thì điểm của Bà Nội cũng đổi.
+- Tiến lên có hai kiểu tính điểm (`luat.c`): **Đếm lá** (mặc định, ai hết bài trước là xong ván, ăn số lá còn lại của cả bàn) và Nhất nhì ba bét. Ván hôm nay luôn dùng kiểu sau.
+- Nhắn tin tự gõ ở `baiBan/{mã}/chat/{ghế}` (tối đa 100 ký tự, chuỗi 8 số trở lên bị che). Nhân vật người chơi là `ghe/{i}/m`.
+- **Gọi thoại** (`bai-thoai.js`): WebRTC đi thẳng giữa các máy, micro chỉ bật khi người chơi bấm. Máy chủ chỉ chuyển lời hẹn ở `baiThoai/{mã}/{ghế nhận}/{ghế gửi}`. Không có máy chủ TURN nên một số cặp mạng di động sẽ không nối được.
+- **Lồng tiếng** (`bai-giong.js`): câu đọc sẵn trong `art/giong/`, sinh bằng `tools/giong/lam.py` từ giọng Piper `vi_VN-vais1000` (dữ liệu VAIS-1000, giấy phép CC BY 4.0). Sửa câu ở `tools/giong/loi.json` rồi chạy lại và tăng `?v=`.
 - Ném dép, tặng hoa đi chung ô câu nói nhanh `ghe/{i}/e`: số cuối dưới 10 là câu nói, từ 10 trở lên là `10 + món × 6 + ghế bị ném`. Không thêm quy tắc dữ liệu.
 - Lịch sử thắng thua, danh hiệu, mặt bàn và cách xếp bài chỉ lưu trên máy người chơi.
 - `node tests/bai-core.cjs` kiểm tra luật và cho máy đấu máy. `node tests/bai-emulator.cjs` cho nhiều máy khách chơi qua quy tắc thật trên Emulator và thử nhìn trộm bài; nằm trong `npm run test:rooms`.
