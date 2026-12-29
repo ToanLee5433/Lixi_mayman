@@ -1,7 +1,7 @@
 /* Màn hình cả nhà (tv.js). Cỡ chữ theo --u để vừa TV 720p lẫn 4K. */
 html.dang-chieu {overflow:hidden}
 #man-tv {--u:min(1vw,1.78vh);position:fixed;inset:0;z-index:80;display:grid;grid-template:"dau dau" auto "san bang" minmax(0,1fr) "duoi bang" auto / minmax(0,1fr) calc(var(--u)*30);gap:calc(var(--u)*1.6);padding:calc(var(--u)*2.4);overflow:hidden;color:var(--tren-nen);background:radial-gradient(120vmax 90vmax at 40% -10%,var(--nen-1),var(--nen-2) 48%,var(--nen-3));font-size:max(15px,calc(var(--u)*1.5));line-height:1.35;text-align:center}
-#man-tv::before {content:"";position:absolute;inset:0;background:url(art/3d/trong.webp?v=net1) 30% 55%/auto 120% no-repeat;opacity:.08;filter:grayscale(1) brightness(2);pointer-events:none}
+#man-tv::before {content:"";position:absolute;inset:0;background:url(art/3d/trong.webp?v=gam1) 30% 55%/auto 120% no-repeat;opacity:.08;filter:grayscale(1) brightness(2);pointer-events:none}
 .tv-phao {position:absolute;inset:0;z-index:3;width:100%;height:100%;pointer-events:none}
 .tv-dau {grid-area:dau;position:relative;display:flex;align-items:center;justify-content:space-between;gap:1em;text-align:left}
 .tv-ten span {font-weight:700;color:var(--vang-nhat)}

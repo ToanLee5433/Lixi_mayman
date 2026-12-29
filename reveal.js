@@ -48,13 +48,17 @@ const PrizeLook = {
 // Bao lì xì: dùng chung cho lưới bốc bao và màn kết quả (hình vẽ nằm trong <symbol> ở index.html)
 const Bao = {
     art(id, cls) { return '<svg class="' + cls + '" viewBox="0 0 300 400" aria-hidden="true"><use href="#' + id + '"></use></svg>'; },
-    html(card) {
+    // Hoa văn dát vàng của bao chỉ tải khi sắp mở bao, khách lướt trang chủ khỏi tốn.
+    hoa() { document.querySelectorAll('image[data-href]').forEach(i => { i.setAttribute('href', i.dataset.href); i.removeAttribute('data-href'); }); },
+    html(card, hoa = true) {
+        if (hoa) this.hoa();
         return '<div class="bao">' + this.art('bao-lung', 'bao-back') +
             '<div class="bao-flap">' + this.art('bao-nap', 'bao-flap-art') + '</div>' +
             (card || '') + this.art('bao-tui', 'bao-pocket') +
             '<svg class="bao-seal" viewBox="0 0 100 100" aria-hidden="true"><use href="#an-de"></use></svg></div>';
     }
 };
+document.addEventListener('pointerdown', event => { if (event.target.closest?.('[data-demo],#btn-join-room,.packet,#spinBtn')) Bao.hoa(); }, { passive: true });
 
 const Reveal = {
     // flap: nắp mở 0..1, rise: thiệp rút lên 0..1, settle: từ giữa màn hình về bố cục kết quả 0..1, enter: bay vào 0..1
@@ -65,7 +69,7 @@ const Reveal = {
     init() {
         this.scene = document.getElementById('reveal-scene');
         this.screen = document.getElementById('screen-result');
-        this.scene.innerHTML = Bao.html('<div class="thiep" id="thiep"></div>');
+        this.scene.innerHTML = Bao.html('<div class="thiep" id="thiep"></div>', false);
         const q = c => this.scene.querySelector(c);
         // Quầng sáng sau bao: vẽ tia một lần rồi chỉ xoay lớp ảnh
         const glow = document.createElement('div'); glow.className = 'hao-quang'; glow.setAttribute('aria-hidden', 'true'); this.scene.prepend(glow); this.glow = glow;
@@ -83,7 +87,7 @@ const Reveal = {
 
     /* opts: player, greeting, from (khung DOMRect của bao vừa chọn), auto (tự mở), still (không diễn lại), onOpen */
     show(prize, opts) {
-        const run = ++this.run;
+        Bao.hoa(); const run = ++this.run;
         this.opts = opts; this.prize = prize; this.kind = PrizeLook.kind(prize);
         this.p = 0; this.drag = null; this.busy = false; this.opened = false; this.ready = false;
         this.el.card.className = 'thiep tint-' + PrizeLook.tint(prize);
@@ -141,7 +145,7 @@ const Reveal = {
     cardHTML(prize, player) {
         const esc = t => { const d = document.createElement('div'); d.textContent = t; return d.innerHTML; };
         return '<svg class="thiep-hoa" viewBox="0 0 200 200" aria-hidden="true">' + this.guilloche() + '</svg>' +
-            '<img class="thiep-de" src="art/3d/dau-vui.webp?v=net1" width="300" height="267" alt="">' +
+            '<img class="thiep-de" src="art/3d/dau-vui.webp?v=gam1" width="300" height="267" alt="">' +
             '<div class="thiep-chu"><p class="thiep-gui">Gửi ' + esc(player || 'bạn') + '</p>' +
             '<p class="thiep-so" id="result-prize"><span>' + esc(PrizeLook.label(prize)) + '</span></p>' +
             '<p class="thiep-xuan">Xuân ' + this.lunarYear(new Date()) + '</p></div>' +

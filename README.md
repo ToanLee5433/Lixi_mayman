@@ -250,10 +250,11 @@ Phông Be Vietnam Pro và Lora được lưu tại `art/fonts` kèm giấy phép
 
 Hình trong `art/3d` dựng bằng mã, không lấy từ kho ảnh. Nguồn nằm ở `tools/art3d`, không đưa lên Hosting:
 
-- `lib.py`, `hero.py`, `icons.py`: dựng dê, trống đồng, hoa, đèn, bao và biểu tượng bằng Blender (gói Python `bpy`). `nen.py` vẽ nền sơn mài và mây.
+- `hoavan.py`: vẽ bộ hoa văn vàng (cành mai, đào, mây, sóng nước, xu cổ, gấm chữ thọ, men lam, mặt trống đồng) làm mặt nạ cho chất liệu; thêm tham số thứ hai là `art/3d` thì xuất luôn `bao-hoa.webp`, `nap-hoa.webp` cho bao ở màn mở quà.
+- `chitiet.py` (giấy dát vàng, gấm, gỗ, bao, xu, hoa) và `de.py` (Dê Lộc, đổi nét mặt bằng `mood`) dựng trên `lib.py`. `hero.py` ra de-*, dau-*; `icons.py` ra i-*; `canh.py` ra cành hoa, đèn, bao, vé, khung và kim vòng quay, trống đồng; `cay.py` ra cây lời chúc; `nen.py` vẽ nền núi và mây.
+- Cách dựng lại: `pip install bpy pillow numpy`, chép cả `tools/art3d` vào `/tmp/art3d`, để phông `phudu-900.ttf` (gộp hai tệp Phudu 900 trong `art/fonts`) vào đó, tạo thư mục `a`, chạy `python hoavan.py /tmp/art3d/t`, rồi ví dụ `python icons.py hen tv`. Thêm `Z=.5 Q=10` để thử nhanh. Xong thì `python conv.py /tmp/art3d/a <repo>/art/3d [tên hình]` để cắt và nén.
 - `tro.py`, `tro-webp.py`: dựng hình 3D cho các trò (q-* quả có mặt cười của Gộp quả, h-* đồ trong hội và con bầu cua, n-* họ hàng). `pip install bpy`, chạy `python3 tro.py <thư mục>` rồi `python3 tro-webp.py <thư mục>`, sau đó tăng `?v=`.
 - `tach-lop.cjs`, `nan-dat-set.py`, `net-ve-*.js`: cách đắp nổi nét vẽ cũ, đã thay bằng `tro.py`. Đừng chạy, sẽ ghi đè hình mới.
-- `conv.py`: cắt gọn và nén sang webp. Đường dẫn tạm trong các tệp này là `/tmp/w`, sửa lại trước khi chạy.
 
 Hình lớn có thêm bản `-vua`, `-lon`; trang chọn bằng `srcset`/`sizes` theo độ rộng và độ nét màn hình, nên máy nhỏ không phải tải bản to. Trình duyệt giữ ảnh 7 ngày, nên khi thay hình cùng tên phải tăng `?v=` ở `index.html`, `style.css`, `theme.css` và các tệp `.js`, `.css` có gọi tới hình đó.
 

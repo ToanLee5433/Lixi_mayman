@@ -18,6 +18,7 @@
         }
     };
     const doi = img => {
+        if (img.dataset.href) img.dataset.href = nha(img.dataset.href);
         if (img instanceof SVGImageElement) return void (img.href.baseVal.startsWith(kho) && img.setAttribute('href', nha(img.href.baseVal)));
         for (const name of ['srcset', 'src']) if (img.getAttribute(name)?.includes(kho)) img.setAttribute(name, nha(img.getAttribute(name)));
     };
