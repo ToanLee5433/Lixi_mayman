@@ -71,7 +71,7 @@ const Giat = {
         catch (error) {
             if (error.code !== 'permission-denied') throw error;
             // Bấm hai lần hay rớt mạng giữa chừng thì chỗ vẫn là của mình.
-            const now = (await Fair.online(bag.get({ source: 'server' }))).data();
+            const now = (await Fair.read(bag)).data();
             if (!now?.taken.includes(uid)) throw new Error(now && now.taken.length >= now.count
                 ? 'Chậm tay rồi, bao đã bị giật sạch!' : 'Chưa giật được. Bao chưa tới giờ hoặc đã cũ quá 30 ngày.');
         }
@@ -79,12 +79,12 @@ const Giat = {
     },
     async finish(id, name) {
         const uid = auth.currentUser.uid, bag = this.ref(id), mine = bag.collection('claims').doc(uid);
-        const slot = (await Fair.online(bag.get({ source: 'server' }))).data().taken.indexOf(uid);
-        const { amount } = (await Fair.online(bag.collection('parts').doc(String(slot)).get({ source: 'server' }))).data();
+        const slot = (await Fair.read(bag)).data().taken.indexOf(uid);
+        const { amount } = (await Fair.read(bag.collection('parts').doc(String(slot)))).data();
         try {
             await Fair.online(mine.set({ uid, name, slot, amount, paid: false, at: firebase.firestore.FieldValue.serverTimestamp() }));
         } catch (error) {
-            if (error.code !== 'permission-denied' || !(await mine.get({ source: 'server' })).exists) throw error;
+            if (error.code !== 'permission-denied' || !(await Fair.read(mine)).exists) throw error;
         }
         return amount;
     },

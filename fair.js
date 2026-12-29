@@ -32,7 +32,7 @@ const Fair = {
                 if (e.code !== 'permission-denied') throw e;
                 continue;
             }
-            return this.view((await this.room(code).get({ source: 'server' })).data());
+            return this.view((await this.read(this.room(code))).data());
         }
         throw new Error(data.openAt ? 'Chưa đặt được giờ hẹn. Kiểm tra lại giờ, hoặc chọn “Mở ngay khi tạo”.'
             : 'Chưa tạo được phòng. Kiểm tra tài khoản và danh sách giải.');
@@ -84,7 +84,7 @@ const Fair = {
                 return { ...current, ...changes };
             });
         } catch {
-            return (await ref.get({ source: 'server' })).data();
+            return (await this.read(ref)).data();
         }
     },
     async get(code) {
@@ -92,22 +92,22 @@ const Fair = {
             await window.loadFairDb();
             const uid = auth.currentUser.uid;
             const ref = this.room(code);
-            let data = (await ref.get({ source: 'server' })).data();
+            let data = (await this.read(ref)).data();
             if (!data) return null;
             if (data.openAt) await window.HenGio?.sync();
             if (data.pending) data = await this.finishPending(ref, data.pending);
             if (data.ownerId === uid) {
-                const all = await ref.collection('entrants').orderBy('joinedAt').get({ source: 'server' });
+                const all = await this.read(ref.collection('entrants').orderBy('joinedAt'));
                 return this.view(data, all.docs.map(d => d.data()));
             }
-            return this.view(data, [(await this.entry(code, uid).get({ source: 'server' })).data()]);
+            return this.view(data, [(await this.read(this.entry(code, uid))).data()]);
         } catch { return null; }
     },
     async join(code, name) {
         await window.loadFairDb();
         const uid = auth.currentUser.uid;
         const ref = this.entry(code, uid);
-        let p = (await ref.get({ source: 'server' })).data();
+        let p = (await this.read(ref)).data();
         if (!p) {
             // The room is private before admission. Try the automatic entry first,
             // then the pending-only one. Each is checked against the frozen policy.
@@ -204,7 +204,7 @@ const Fair = {
         let last, since = 0, denied = 0, lost = 0;
         const helpAfter = 3000 + Math.random() * 2000;
         while (Date.now() < deadline) {
-            const data = (await this.online(ref.get({ source: 'server' }))).data();
+            const data = (await this.read(ref)).data();
             const existing = data.events.findIndex(e => e.uid === uid && e.id === id);
             if (existing >= 0) return this.result(data, existing, players);
             if ((data.counts[uid]?.ids.length || 0) > seen) {
@@ -234,10 +234,27 @@ const Fair = {
         }
         throw new Error('Nhiều người đang chơi. Hãy bấm lại để xem kết quả lượt này.');
     },
+    LOST: 'Mất kết nối. Kiểm tra mạng rồi bấm lại, lượt của bạn vẫn được giữ.',
+    // One dropped stream (a crowd, weak signal) makes the SDK fail a server read at once with
+    // 'unavailable'. Read again until online() gives up, so a blip never costs a player their tap.
+    read(ref) {
+        let waiting = true;
+        const again = async () => {
+            while (true) {
+                try { return await ref.get({ source: 'server' }); }
+                catch (error) {
+                    if (error.code !== 'unavailable') throw error;
+                    if (!waiting || navigator.onLine === false) throw new Error(this.LOST);
+                }
+                await new Promise(resolve => setTimeout(resolve, 300 + Math.random() * 500));
+            }
+        };
+        return this.online(again()).finally(() => { waiting = false; });
+    },
     // Firestore queues requests while offline instead of failing them.
     online(request) {
         let timer;
-        const lost = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('Mất kết nối. Kiểm tra mạng rồi bấm lại, lượt của bạn vẫn được giữ.')), 12000); });
+        const lost = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(this.LOST)), 12000); });
         return Promise.race([request, lost]).finally(() => clearTimeout(timer));
     },
     watchers: new Map(),

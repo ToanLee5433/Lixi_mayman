@@ -207,7 +207,7 @@ const CayChuc = {
             if (run !== this.run) return;
             const tree = this.ref(id);
             const lost = () => fail('Mất kết nối với cây. Thử lại nha.');
-            const own = await Fair.online(tree.collection('wishes').doc(state.uid).get({ source: 'server' }));
+            const own = await Fair.read(tree.collection('wishes').doc(state.uid));
             if (run !== this.run) return;
             state.own = own.exists ? own.data().text : null;
             this.off = [

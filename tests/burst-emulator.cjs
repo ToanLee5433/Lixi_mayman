@@ -51,7 +51,10 @@ async function main() {
         const Fair = makeFair(App,auth,fairDb,webcrypto);
         Fair.now=serverTimestamp;
         // Only adapt the Firestore compat SDK method signatures.
-        Fair.room=()=>({get:()=>{reads++;return getDocFromServer(ref);},update:d=>{writes++;return updateDoc(ref,d);}});
+        // Every fourth guest loses the connection for a moment, the way the SDK reports it.
+        let glitches=users.indexOf(u)%4?0:2;
+        const get=()=>{reads++;return glitches-->0?Promise.reject(Object.assign(new Error('Failed to get document from server.'),{code:'unavailable'})):getDocFromServer(ref);};
+        Fair.room=()=>({get,update:d=>{writes++;return updateDoc(ref,d);}});
         u.draw=()=>Fair.draw(code,u.ticket);
         u.ticket=id();
     }));
