@@ -90,6 +90,8 @@ const server = http.createServer((request, response) => {
         const page = await open({ width, height }); await page.locator('#btn-role-player').click(); await page.locator('#screen-player-join.active').waitFor(); await page.waitForTimeout(600);
         const [day, nut] = await page.evaluate(() => [document.querySelector('.site-header nav').getBoundingClientRect().top, document.getElementById('btn-join-room').getBoundingClientRect().bottom]);
         assert.ok(nut <= day, `nút Vào phòng bị khuất ở ${width}x${height}: ${nut} > ${day}`); await shot(page, 'vao-' + width); await page.context().close();
+        const quay = await open({ width, height }); await quay.evaluate(() => document.querySelector('[data-demo=wheel]').click()); await quay.locator('#screen-game-wheel.active #spinBtn').waitFor(); await quay.waitForTimeout(900);
+        const o = await quay.locator('#spinBtn').boundingBox(); assert.ok(o.y + o.height <= height, `nút Quay ngay bị khuất ở ${width}x${height}: ${o.y + o.height}`); await quay.context().close();
     }
     { // Ô "Vào phòng" nhận cả link mời được dán vào; bấm Trang chủ trên thẻ thì địa chỉ sạch lại.
         const page = await open(); await page.locator('#btn-role-player').click(); await page.locator('#screen-player-join.active').waitFor();
