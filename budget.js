@@ -77,7 +77,7 @@ const Budget = {
                     <button type="button" class="btn btn-sm btn-gold" id="budget-apply">Áp dụng</button>
                 </div>
             </div>`;
-        presets.before(panel);
+        $('pn-ngan-sach').append(panel);
 
         const amount = $('budget-amount'), count = $('budget-count'), preview = $('budget-preview');
         const status = $('budget-status'), reroll = $('budget-reroll'), apply = $('budget-apply');

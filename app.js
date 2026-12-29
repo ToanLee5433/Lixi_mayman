@@ -815,7 +815,7 @@ const App = {
         on('htab-btn-joined', () => this.switchTab('htab-joined', $('htab-btn-joined')));
 
         // Host create
-        on('back-host-create', () => this.showScreen('screen-home'));
+        on('back-host-create', () => { if (!window.PhongNhanh?.back()) this.showScreen('screen-home'); });
         on('mode-wheel', () => this.selectMode('wheel'));
         on('mode-envelope', () => this.selectMode('envelope'));
         on('mode-scratch', () => this.selectMode('scratch'));
@@ -1170,6 +1170,7 @@ const App = {
         if (!target) return;
         // Bảng giải chỉ dựng khi mở màn Tạo phòng, khỏi tốn lúc vào trang
         if (id === 'screen-host-create' && !document.getElementById('prize-list').firstElementChild) this.renderPrizeList(this.defaultPrizes);
+        if (id === 'screen-host-create') window.PhongNhanh?.start();
         document.querySelectorAll('.screen.active').forEach(screen => screen.classList.remove('active'));
         target.classList.add('active');
         document.body.dataset.screen = id;
@@ -1376,7 +1377,9 @@ const App = {
         this.defaultPrizes = presets[kind].map(prize => ({ ...prize }));
         this.renderPrizeList(this.defaultPrizes);
         const roomName = document.getElementById('host-room-name');
-        if (roomName && !roomName.value.trim()) roomName.value = ({ family: 'Lì xì gia đình', friends: 'Lì xì hội bạn', office: 'Lì xì công ty', kindness: 'Tết trao yêu thương' })[kind];
+        const names = { family: 'Lì xì gia đình', friends: 'Lì xì hội bạn', office: 'Lì xì công ty', kindness: 'Tết trao yêu thương' };
+        // Tên tự điền thì đổi theo mức lộc; tên chủ phòng tự gõ thì giữ
+        if (roomName && (!roomName.value.trim() || Object.values(names).includes(roomName.value))) roomName.value = names[kind];
         document.querySelectorAll('.prize-presets button').forEach(b => b.setAttribute('aria-pressed', String(b.id === 'preset-' + kind)));
         Sound.play('click');
     },
