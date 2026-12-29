@@ -72,6 +72,10 @@ if '--goi' not in sys.argv:
         for o in objs:
             if o.type == 'EMPTY': continue
             if o.parent == g and o.data.materials and o.data.materials[0] == hoof: bpy.data.objects.remove(o); continue
+        for o in list(bpy.data.objects):
+            if o in before or o.type == 'EMPTY' or not o.data.materials: continue
+            if o.data.materials[0] == L['mouth']: o.scale = (.27, .1, .13)
+            if o.data.materials[0] == L['white'] and abs(o.location.z + .315) < .01: o.scale = (.17, .055, .05); o.location.y = -.875
         live = [o for o in bpy.data.objects if o not in before and o.type != 'EMPTY']
         K['list'].append(['than', (0, 0, .2), [o for o in live if not under(o, head)]])
         K['list'].append(['dau', (0, 0, 1.35), [o for o in live if under(o, head)]])
@@ -137,10 +141,10 @@ if '--goi' not in sys.argv:
     for who in ('ba', 'bac', 'chu', 'co'): nguoi(who)
 
     # ---------- Đồ nhặt ----------
-    @art('xu', 420, 1)
+    @art('xu', 900, 1)
     def xu(m):
-        khuc('a'); cyl((0, 0, 0), .34, .09, m['vang'], rot=(90, 0, 0), verts=22)
-        for y in (-.05, .05): ring((0, y, 0), .29, .035, m['vang'], rot=(90, 0, 0), n=22); box((0, y, 0), (.13, .03, .13), m['sondam'], bev=0)
+        khuc('a'); cyl((0, 0, 0), .34, .09, m['vang'], rot=(90, 0, 0), verts=30)
+        for y in (-.05, .05): ring((0, y, 0), .29, .035, m['vang'], rot=(90, 0, 0), n=15); box((0, y, 0), (.13, .03, .13), m['sondam'], bev=0)
         for a in range(4):
             for y in (-.055, .055): ball((.2 * math.cos(R(a * 90)), y, .2 * math.sin(R(a * 90))), (.035, .02, .035), m['cam'], seg=6)
     @art('bao', 1500, 1)
@@ -269,7 +273,7 @@ if '--goi' not in sys.argv:
         box((0, -.85, 1.25), (.3, .03, .5), m['son'], rot=(-8, 0, 8), bev=.01); sign('LỘC', .16, (0, -.88, 1.25), m['vang'], rot=(82, 0, 8), ext=.01)
         for a in (20, 140, 260): lantern_(m, (.75 * math.cos(R(a)), .75 * math.sin(R(a)), 1.3), .12)
     def lantern_(m, loc, r, parent=None, c='sangdo'):
-        q = empty(loc, (0, 0, 0), r, parent); ball((0, 0, 0), (1, 1, .82), m[c], q, seg=12)
+        q = empty(loc, (0, 0, 0), r, parent); ball((0, 0, 0), (1, 1, .82), m[c], q, seg=16)
         for a in range(0, 180, 45): ring((0, 0, 0), 1.01, .03, m['vang'], q, rot=(90, 0, a), n=12)
         for z in (.8, -.8): cyl((0, 0, z), .42, .2, m['vang'], q, verts=10)
         cyl((0, 0, -1.35), .1, .9, m['son'], q, r2=.2, verts=6); return q
@@ -314,6 +318,13 @@ if '--goi' not in sys.argv:
             for y in (-.95, 0, 1, 2.05): box((.88 * s, y, 1.02), (.06, .08, .55), C, bev=0)
         for y, z in ((2.08, .95), (2.08, 1.18)): box((0, y, z), (1.72, .05, .15), m['mai'], bev=.01)
         for i, (x, y) in enumerate(((-.42, -.5), (.42, -.2), (-.4, .55), (.4, .95), (-.38, 1.6))): chau(m, (x, y, .8), .26, 'dat'); caydao(m, (x, y, 1.05), 1.35, i + 3, 22, k='dao' if i % 2 else 'daonhat')
+    def hoa5(loc, r, m, huong, parent=None):
+        """một bông năm cánh hai mặt, hai mươi mặt tam giác"""
+        def dung_(bm):
+            for s in (1, -1):
+                g = bm.verts.new((0, 0, -.12 * s if s > 0 else .02)); v = [bm.verts.new(((1 if i % 2 == 0 else .52) * math.cos(R(36 * i)), (1 if i % 2 == 0 else .52) * math.sin(R(36 * i)), (.2 if i % 2 == 0 else .05) + (0 if s > 0 else -.03))) for i in range(10)]
+                for i in range(10): bm.faces.new((g, v[i], v[(i + 1) % 10]) if s > 0 else (g, v[(i + 1) % 10], v[i]))
+        q = Vector(huong).to_track_quat('Z', 'Y').to_euler(); o = lib._obj(('hoa5',), dung_, m, parent, loc, (0, 0, 0), r); o.rotation_euler = q; return o
     def caydao(m, loc, h=2, seed=1, n=40, parent=None, k='dao', r=.05, fs=.085):
         rnd = random.Random(seed); e = empty(loc, (0, 0, 0), 1, parent); tips = []
         def grow(p, d, l, rr, dep):
@@ -326,7 +337,7 @@ if '--goi' not in sys.argv:
         grow((0, 0, 0), (0, 0, 1), h * .62, r * h, 2)
         for i in range(n):
             t = rnd.choice(tips); o = Vector(t) + Vector([rnd.uniform(-.09, .09) * h * .7 for _ in range(3)]); s = fs * h * rnd.uniform(.8, 1.35)
-            ball(tuple(o), (s, s, s * .72), m[k if i % 3 else 'dao' if k == 'daonhat' else 'daonhat'] if k != 'mai' else m['mai'], e, seg=6)
+            huong = Vector((o.x, o.y, max(.1, o.z - h * .45))) + Vector([rnd.uniform(-.5, .5) * h for _ in range(3)]); hoa5(tuple(o), s * 1.25, m[k if i % 3 else 'dao' if k == 'daonhat' else 'daonhat'] if k != 'mai' else m['mai'], huong, e)
             if i % 4 == 0: ball(tuple(o + Vector((.06, 0, .08)) * h), (.02 * h, .05 * h, .02 * h), m['lanon'], e, seg=6)
         return e
     @art('quay', 4300, 1)
@@ -403,10 +414,10 @@ if '--goi' not in sys.argv:
     nha('nha3', 3.4, 4, '#d9705a', '#2b4d8a', 'cham', 'KARAOKE', 'cham', 4)
     nha('nha4', 3.8, 2, '#f0d9a8', '#8a3b1a', 'ngoc', 'CÀ PHÊ TRỨNG', 'ngoc', 6)
 
-    @art('caydao', 3400, 1)
-    def caydao_(m): khuc('a'); chau(m, (0, 0, 0), .6); caydao(m, (0, 0, .5), 3.4, 7, 130, fs=.05)
-    @art('caymai', 3400, 1)
-    def caymai_(m): khuc('a'); chau(m, (0, 0, 0), .6, 'son'); caydao(m, (0, 0, .5), 3.0, 12, 130, k='mai', fs=.05)
+    @art('caydao', 9000, 1)
+    def caydao_(m): khuc('a'); chau(m, (0, 0, 0), .6); caydao(m, (0, 0, .5), 3.4, 7, 190, fs=.05)
+    @art('caymai', 9000, 1)
+    def caymai_(m): khuc('a'); chau(m, (0, 0, 0), .6, 'son'); caydao(m, (0, 0, .5), 3.0, 12, 190, k='mai', fs=.05)
     @art('cotden', 1300, 1)
     def cotden(m):
         khuc('a'); cyl((0, 0, .15), .2, .3, m['ngoc'], r2=.13, verts=10); tube([(0, 0, .2), (0, 0, 3.4), (.35, 0, 4.0), (1.0, 0, 4.05)], .06, m['ngoc'], res=2)
@@ -414,7 +425,7 @@ if '--goi' not in sys.argv:
         lantern_(m, (1.0, 0, 3.55), .34); tube([(1.0, 0, 4.05), (1.0, 0, 3.8)], .02, m['den'], res=1)
         flat([(0, 2.7), (.95, 2.62), (.9, 2.1), (0, 2.12)], .02, m['son'], loc=(.05, 0, 0), bev=0);
         for y in (-.02, .02): flat([(.5 + (.17 if i % 2 == 0 else .07) * math.sin(R(36 * i)), 2.39 + (.17 if i % 2 == 0 else .07) * math.cos(R(36 * i))) for i in range(10)], .01, m['mai'], loc=(.05, y, 0), bev=0)
-    @art('daydem', 1900, 1)
+    @art('daydem', 5200, 1)
     def daydem(m):  # dây đèn lồng giăng ngang đường
         khuc('a'); W = 6.2
         f = lambda x: 5.4 - .9 * (1 - (x / W) ** 2)
@@ -490,7 +501,7 @@ if '--goi' not in sys.argv:
         cyl((0, 0, .12), .5, .24, m['kem'], r2=.4, verts=12); [flower_(m, (.5 * math.cos(R(a)), .5 * math.sin(R(a)), .3), .12, ('dao', 'mai')[a // 60 % 2], (30, 0, a)) for a in range(0, 360, 60)]
 
     # Bản thưa cho vật ở xa
-    for n, t in (('nha1', 1900), ('nha2', 1700), ('nha3', 2000), ('nha4', 1800), ('caydao', 900), ('caymai', 900), ('saphoa', 1000), ('tre', 800), ('cotden', 420), ('daydem', 800)):
+    for n, t in (('nha1', 1900), ('nha2', 1700), ('nha3', 2000), ('nha4', 1800), ('caydao', 1500), ('caymai', 1500), ('saphoa', 1000), ('tre', 800), ('cotden', 420), ('daydem', 800)):
         ART[n + '_x'] = (ART[n][0], t) + ART[n][2:]
 
     # ---------- Đo, bớt lưới, nướng bóng khuất, ghi ra ----------

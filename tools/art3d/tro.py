@@ -426,6 +426,19 @@ def mam(m):
     for i in range(22):
         a = R(i * 360 / 22); ball((1.19 * math.cos(a), 1.19 * math.sin(a), .2), (.045, .045, .045), porc)
 
+# ---------- Đồ nhặt của Dê chạy Tết ----------
+@art('h-xu', 320, 2.5, (0, 0, 0))
+def xu_(m):
+    q = empty((0, 0, 0), (0, 0, 24)); cyl((0, 0, 0), 1.0, .24, m['goldr'], q, rot=(90, 0, 0), bev=.06, verts=96)
+    torus((0, -.12, 0), .84, .07, m['gold'], q, rot=(90, 0, 0)); box((0, -.13, 0), (.4, .06, .4), m['deep'], q, bev=.03)
+    tube([(x, -.16, z) for x, z in ((-.22, -.22), (.22, -.22), (.22, .22), (-.22, .22))], .035, m['gold'], q, cyclic=True)
+    for a in range(4): ball((.55 * math.cos(R(a * 90)), -.13, .55 * math.sin(R(a * 90))), (.13, .05, .13), m['gold'], q)
+@art('h-namcham', 320, 2.7, (0, 0, -.1))
+def namcham_(m):
+    q = empty((0, 0, 0), (0, 0, 20)); n = 24; e = empty((0, 0, 0), (0, 22, 0), 1, q)
+    tube([(-.62, 0, -.8), (-.62, 0, -.3)] + [(-.62 * math.cos(math.pi * i / n), 0, .1 + .62 * math.sin(math.pi * i / n)) for i in range(1, n)] + [(.62, 0, -.3), (.62, 0, -.8)], .28, m['red'], e)
+    for x in (-.62, .62): cyl((x, 0, -.82), .295, .4, mat('nc_bac', '#dfe6ec', .18, 1), e, bev=.04)
+
 # ---------- Họ hàng: mỗi người ba nét mặt ----------
 def person(m, who, mood):
     skin = mat('da', '#ffc9a0', .42, sss=.35, coat=.15); shade = mat('mui_da', '#f5ab84', .42, sss=.3)

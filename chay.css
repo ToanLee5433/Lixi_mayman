@@ -24,5 +24,5 @@
 .chay-bien {margin-bottom:22px} .chay-bien button {position:relative;display:block;width:100%;overflow:hidden;border-radius:22px;text-align:left;color:#fff6e0} .chay-bien .chay-bia {aspect-ratio:21/9;object-fit:cover;object-position:50% 58%;box-shadow:none} .chay-bien span {position:absolute;inset:auto 0 0;padding:46px 22px 16px;background:linear-gradient(transparent,#2a0410e0)} .chay-bien strong {display:block;font:900 clamp(1.6rem,5vw,2.6rem)/1.1 var(--serif);color:#ffe08a} .chay-bien em {font-style:normal;font-weight:600}
 @media (max-width:700px) {.chay-bien .chay-bia {aspect-ratio:16/10}}
 @media (max-height:480px) {.chay-hien {top:22%} .chay-tu {inset:auto 4% 14px auto;margin:0;width:min(46%,380px)} .chay-day {bottom:8%} .chay-bua {top:64px;grid-auto-flow:column} .chay-dua {top:62px}}
-@media (min-width:900px) and (min-height:481px) {.chay-tu {inset:auto 9% 18% auto;margin:0}}
+@media (min-width:900px) and (min-height:481px) {.chay-tu {inset:auto 10% 26% auto;margin:0}}
 @media (prefers-reduced-motion:reduce) {.chay-hien.bat {animation-timing-function:step-end} .chay-cauhoi,.chay-dem {animation:none}}

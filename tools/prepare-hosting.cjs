@@ -16,7 +16,7 @@ const assets = [
     'photo.js', 'photo.css', 'art/tet-collection.js', 'art/portrait.js', 'cutout.worker.js',
     ...['', 'nho/'].flatMap(folder => fs.readdirSync(path.join(root, 'art/anh', folder))
         .filter(name => /^[a-z-]+\.webp$/.test(name)).map(name => 'art/anh/' + folder + name)),
-    'index.html', 'mau.js', 'theme.css', 'style.css', 'cho.js', 'app.js', 'tet.js', 'fair.js', 'ai.js', 'studio.js', 'studio.css', 'budget.js', 'budget.css', 'am.js', 'vfx.js', 'dong.css', 'reveal.js', 'reveal.css', 'payout.js', 'payout.css', 'deloc-brain.js', 'deloc.js', 'deloc.css', 'hoi.js', 'hoi.css', 'hoi-data.js', 'hoi-art.js', 'gop-core.js', 'gop-ban.js', 'gop.js', 'gop.css', 'bai-core.js', 'bai-ban.js', 'bai.js', 'bai.css', 'so-loc.js', 'so-loc.css', 'gui.js', 'gui.css', 'giat.js', 'giat.css', 'cay.js', 'cay.css', 'giao-thua.js', 'giao-thua.css', 'firebase-client.js', 'tv.js', 'tv.css', 'hen-gio.js', 'hen-gio.css', 'phong-nhanh.js', 'phong-nhanh.css', 'quay.js', 'quay.css', 'cai.js', 'cai.css', 'sw.js', 'lui.js', 'rieng-tu.js', 'dem.js', 'so-lieu.js', 'so-lieu.css',
+    'index.html', 'mau.js', 'theme.css', 'style.css', 'cho.js', 'app.js', 'tet.js', 'fair.js', 'ai.js', 'studio.js', 'studio.css', 'budget.js', 'budget.css', 'am.js', 'vfx.js', 'dong.css', 'reveal.js', 'reveal.css', 'payout.js', 'payout.css', 'deloc-brain.js', 'deloc.js', 'deloc.css', 'hoi.js', 'hoi.css', 'hoi-data.js', 'hoi-art.js', 'gop-core.js', 'gop-ban.js', 'gop.js', 'gop.css', 'choi-ban.js', 'chay-core.js', 'chay-canh.js', 'chay.js', 'chay.css', 'three.js', 'vedoan.js', 'vedoan-nao.js', 'vedoan.css', 'art/3d/chay.bin', 'art/ve/nao.bin', 'bai-core.js', 'bai-ban.js', 'bai.js', 'bai.css', 'so-loc.js', 'so-loc.css', 'gui.js', 'gui.css', 'giat.js', 'giat.css', 'cay.js', 'cay.css', 'giao-thua.js', 'giao-thua.css', 'firebase-client.js', 'tv.js', 'tv.css', 'hen-gio.js', 'hen-gio.css', 'phong-nhanh.js', 'phong-nhanh.css', 'quay.js', 'quay.css', 'cai.js', 'cai.css', 'sw.js', 'lui.js', 'rieng-tu.js', 'dem.js', 'so-lieu.js', 'so-lieu.css',
     'music1.mp3', 'music2.mp3', 'music3.mp3',
     'art/mark.svg',
     '404.html', 'manifest.webmanifest', 'art/og.jpg', 'art/icon-180.png', 'art/icon-192.png', 'art/icon-512.png',
@@ -30,7 +30,7 @@ const giuList = 'art/giu.json';
 const danChieu = assets.filter(file => /\.(?:js|html|css)$/.test(file) && !file.startsWith(visionPrefix))
     .map(file => fs.readFileSync(path.join(root, file), 'utf8')).join('\n');
 const version = name => (danChieu.match(new RegExp(name.replace(/\./g, '\\.') + '\\?v=[\\w.-]+')) || [name])[0];
-const giu = assets.filter(file => file.startsWith('art/3d/') && !/-(?:vua|lon)\.webp$/.test(file)).map(version);
+const giu = assets.filter(file => /^art\/3d\/.+\.webp$/.test(file) && !/-(?:vua|lon)\.webp$/.test(file)).map(version);
 
 // The photo worker verifies every download. Check its pinned hashes before shipping.
 const worker = fs.readFileSync(path.join(root, 'cutout.worker.js'), 'utf8');
