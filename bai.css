@@ -104,3 +104,6 @@
 /* Điện thoại nằm ngang */
 @media (max-height:480px) and (orientation:landscape) {.bai-san {grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) minmax(0,1.300fr);gap:4px 12px} .bai-tren {grid-column:1/-1} .bai-tren p {font-size:.8rem} .bai-nho {width:40px;height:40px} .bai-khach {grid-area:2/1;flex-wrap:wrap;min-height:0} .bai-khach .diem {display:none} .mat {width:40px;height:40px} .bai-chieu {grid-area:2/2;--ria:16px} .bai-toi {grid-column:1/-1} .bai-nut {min-height:44px;margin-top:4px} .bai-nut .btn {min-height:42px;padding-block:4px} .bai-minh {min-height:20px;padding-bottom:4px} .bai-giua {--w:44px} .bai-tay {min-height:70px}}
 [data-motion=reduce] .bai-xao .la {transform:rotate(calc(var(--g,4deg)))}
+/* Máy nhỏ: ba nút vẫn nằm một hàng để chừa chỗ cho chiếu */
+@media (max-width:359px) and (orientation:portrait) {.bai-tren {gap:5px} .bai-tren p {font-size:.8rem} .bai-nut {gap:6px} .bai-nut:not(:has(.btn-red)) {flex-wrap:nowrap} .bai-nut .btn {min-width:0;padding-inline:4px;font-size:.88rem;white-space:normal;line-height:1.15}}
+[data-ban=gu] :is(.noc span,.mau) {color:#ffeccb}

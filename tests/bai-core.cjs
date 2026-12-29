@@ -94,3 +94,9 @@ for (const [game, n] of [['tienlen', 2], ['tienlen', 3], ['tienlen', 4], ['lacuo
     if (game === 'tienlen') assert.ok(points[0] > 0, 'máy giỏi phải hơn máy kém'); // Lá Cuối may rủi nhiều, chỉ xem số cho biết
 }
 console.table(report); console.log('Bai core: ok');
+{ // Xếp theo bộ không làm mất lá; ván hôm nay cả xóm phải giống hệt nhau
+    globalThis.BaiCore = B; const T = B.TienLen, Ban = require('../bai-ban.js'), same = (a, b) => assert.deepEqual([...a].sort((x, y) => x - y), [...b].sort((x, y) => x - y));
+    for (let i = 0; i < 300; i++) { const all = Array.from({ length: 52 }, (_, c) => c); for (let k = 51; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [all[k], all[j]] = [all[j], all[k]]; } const hand = all.slice(0, 1 + i % 13); same(T.split(hand).flat(), hand); }
+    for (let d = 1; d <= 20; d++) { const key = `2027-1-${d}`, a = Ban.dayPar(key); assert.deepEqual(Ban.dayPar(key), a); }
+    console.log('Bai hom nay: ok');
+}

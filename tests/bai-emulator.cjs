@@ -31,12 +31,14 @@ async function gather(people, options) {
 }
 const ended = tables => until(() => tables.every(t => t.S?.phase === 'het' && t.data.van.het), 'hết ván', 150000);
 
-async function secrets() { // Bài kín: chỉ đọc được đúng ô của mình
-    const people = await Promise.all(['An', 'Bình', 'Chi'].map(n => client(n, { speed: 1 }))), outsider = await client('Lạ'), guest = await client('Khách', { signIn: false });
+async function secrets(lan = 0) { // Bài kín: chỉ đọc được đúng ô của mình
+    const people = await Promise.all(['An', 'Bình', 'Chi'].map(n => client(n + lan, { speed: 1 }))), outsider = await client('Lạ' + lan), guest = await client('Khách' + lan, { signIn: false });
     const tables = await gather(people, rule('tienlen')), code = tables[0].code, K = 'baiKin/' + code, T = 'baiBan/' + code + '/van', [an, binh, chi] = people;
     await denied(D.get(guest.at('baiBan/' + code)), 'chưa đăng nhập'); await denied(D.get(an.at('baiBan')), 'liệt kê bàn'); await denied(D.set(binh.at(T), { b: D.serverTimestamp() }), 'không phải chủ bàn mà mở ván');
     await denied(D.set(outsider.at('baiBan/' + code + '/lai'), '5'), 'người lạ giành chủ bàn'); await denied(D.set(binh.at('baiBan/' + code + '/lai'), '1'), 'giành chủ bàn đang ngồi đó'); await denied(D.set(binh.at('baiBan/' + code + '/ghe/0/n'), 'x'), 'đổi tên người khác');
     await tables[0].start(); await until(() => tables.every(t => t.hands[t.me]?.length === 13) && Object.keys(tables[0].hands).length === 2, 'có bài');
+    // Khoảng 3% ván bốn người có ghế tới trắng: ván xong ngay khi vừa chia, không còn lượt nào để thử cướp. Chia bàn khác.
+    if (tables.some(t => Object.values(t.hands).some(h => BaiCore.TienLen.instant(h)))) { for (const t of tables) await t.leave(); await deleteAll([...people, outsider, guest]); return secrets(lan + 1); }
     const van = tables[0].data.van, hands = tables.map(t => t.hands[t.me]); assert.equal(van.k, 3); assert.equal(new Set(hands.flat()).size, 39);
     assert.deepEqual(tables.map(t => Object.keys(t.hands).length), [2, 1, 1], 'chỉ chủ bàn giữ bài của máy');
     for (const p of [an, binh, chi, outsider]) { await denied(D.get(p.at(K)), 'đọc hết các lớp'); await denied(D.get(p.at(K + '/0')), 'đọc cả lớp'); await denied(D.get(p.at(K + '/2/v')), 'đọc chiều ngược'); }
