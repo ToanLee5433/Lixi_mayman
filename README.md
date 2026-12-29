@@ -36,6 +36,10 @@ Chín sạp chơi ngay, không cần tài khoản: đọc theo nhịp, bầu cua
 
 Cộng lộc của từng người thành một ảnh PNG 1080 × 1350 để khoe. Mở từ Chợ Tết, chân trang, màn Lịch sử hoặc khu quản lý phòng. **Cả nhà nhận** lấy kết quả từ các phòng mình tạo, **Mình nhận** lấy từ các phòng mình chơi. Cả hai ghi thêm được bao lì xì ngoài đời, chỉ lưu trên máy. Ảnh chỉ có tên và lộc, có thể giấu số tiền. Số trong sổ là số trúng, không phải xác nhận đã chuyển tiền. Mã ở `so-loc.js` và `so-loc.css`, kiểm tra bằng `node tests/so-loc.cjs`.
 
+## Gửi bao và đòi lì xì qua link
+
+Không cần đăng nhập. Toàn bộ nội dung nằm sau `#bao=` trong link nên không lên máy chủ, không tốn lượt Firebase và không cần đổi quy tắc dữ liệu. Người gửi chọn lộc, lời nhắn và cửa ải (bóc liền, chọc 7 cái, chúc một câu, giải đố). Người nhận bóc bao, gửi lại, báo cảm ơn hoặc ghi vào Sổ lộc. Ai cầm link cũng đọc được nội dung, và trang không chuyển tiền. Đường link người lạ gõ vào lời nhắn bị ẩn. Mã ở `gui.js`, `gui.css`, kiểm tra bằng `node tests/gui.cjs`.
+
 ## Tiệm ảnh Tết
 
 - Chọn **Tiệm ảnh Tết** hoặc chuyển lời chúc từ trợ lý sang ảnh. Ảnh có 1–6 người, 7 khung cảnh và 17 trang phục (áo dài, áo ngũ thân, áo vest, cỡ trẻ em), kèm khăn đóng hoặc mấn. Chỗ chưa có ảnh mặt do Dê Lộc đóng thế.

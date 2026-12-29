@@ -1,0 +1,398 @@
+// Gửi bao lì xì và đòi lì xì bằng một đường link.
+// Toàn bộ nội dung nằm sau dấu # của link: không lên máy chủ, không cần đăng nhập, không tốn lượt Firebase.
+// Trang không chuyển tiền; số lộc trong bao là lời hứa của người gửi.
+const Gui = {
+    LIMIT: 1e9,
+    gates: ['', 'choc', 'chuc', 'do'],
+    chips: ['10.000đ', '20.000đ', '50.000đ', '100.000đ', '200.000đ', 'Một cái ôm'],
+    wishes: {
+        bao: [
+            'Năm mới phát tài, ăn gì cũng ngon mà không lên cân!',
+            'Chúc năm Mùi không ai bùi ngùi, lương thưởng tới tới!',
+            'Sức khoẻ như trâu, tiền vô như nước, người yêu tự tới.',
+            'Lộc nhỏ lòng to, nhận rồi nhớ cười một cái nha.',
+            'Cả năm bình an, không ai hỏi chuyện cưới xin!'
+        ],
+        xin: [
+            'Năm hết Tết đến, ví em mỏng như lá lúa. Thương em với!',
+            'Con chúc trước cho nóng, lì xì tính sau cũng được, mà sớm thì hơn.',
+            'Em đã ngoan cả năm (gần cả năm). Xin một bao lấy hên.',
+            'Bạn bè là phải lì xì nhau, luật mới ra sáng nay.'
+        ]
+    },
+    excuses: [
+        'Lộc đang trên đường, kẹt xe ở ngã tư Tết. Đợi xíu nha!',
+        'Ví đang ăn kiêng, qua rằm tính tiếp.',
+        'Cho một câu chúc trước nè: năm mới giàu sang, khỏi phải đi xin!',
+        'Lì xì bằng tình thương, quy đổi không được đâu nha.',
+        'Đã nhận đơn. Thời gian xử lý: từ giờ tới Tết năm sau.'
+    ],
+
+    // ---------- Link (không đụng tới trang, bài thử chạy được bằng node) ----------
+    // Lời người lạ viết hiện ngay trên trang mình, nên bỏ hết thứ giống đường link.
+    clean(value, max) {
+        if (typeof value !== 'string') return '';
+        const text = value.normalize('NFC')
+            .replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, ' ')
+            .replace(/(?:https?:\/\/|www\.)\S+|\b[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.(?:com|net|org|vn|info|xyz|top|me|io|co|link|click|shop|site|online|app|ly|gd|cc)\b\S*/giu, '(đã ẩn link)')
+            .replace(/\s+/g, ' ').trim();
+        return [...text].slice(0, max).join('').trim();
+    },
+    // Chỉ giữ đúng các ô đã biết, đúng kiểu, đúng độ dài. Thiếu người gửi thì coi như link hỏng.
+    tidy(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        const data = {
+            t: raw.t === 'xin' ? 'xin' : 'bao',
+            g: this.clean(raw.g, 24),
+            n: this.clean(raw.n, 24),
+            m: this.clean(raw.m, 160),
+            s: Number.isInteger(raw.s) && raw.s > 0 && raw.s <= this.LIMIT ? raw.s : 0,
+            q: this.clean(raw.q, 40),
+            c: this.gates.includes(raw.c) ? raw.c : '',
+            h: this.clean(raw.h, 80),
+            d: this.clean(raw.d, 30),
+            i: typeof raw.i === 'string' && /^[a-z0-9]{4,12}$/.test(raw.i) ? raw.i : ''
+        };
+        if (!data.g) return null;
+        if (data.s) data.q = '';
+        if (data.t === 'xin') data.c = '';
+        if (data.c === 'do' && !(data.h && this.plain(data.d))) data.c = '';
+        if (data.c !== 'do') data.h = data.d = '';
+        return data;
+    },
+    encode(data) {
+        const short = Object.fromEntries(Object.entries(this.tidy(data) || {}).filter(([, v]) => v));
+        const bytes = new TextEncoder().encode(JSON.stringify(short));
+        return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    },
+    decode(code) {
+        try {
+            if (typeof code !== 'string' || code.length > 3000 || !/^[A-Za-z0-9_-]+$/.test(code)) return null;
+            const binary = atob(code.replace(/-/g, '+').replace(/_/g, '/'));
+            return this.tidy(JSON.parse(new TextDecoder().decode(Uint8Array.from(binary, c => c.charCodeAt(0)))));
+        } catch { return null; }
+    },
+    // Đáp án câu đố: không kén dấu, hoa thường, dấu câu.
+    plain(text) {
+        return String(text || '').normalize('NFD').replace(/\p{M}/gu, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/[^a-z0-9]+/g, '');
+    },
+
+    // ---------- Màn hình ----------
+    tab: 'bao',
+    gate: '',
+    idea: 0,
+    el(id) { return document.getElementById(id); },
+    money(data) { return data.s ? data.s.toLocaleString('vi-VN') + 'đ' : data.q || 'Một bao đầy lộc'; },
+    link(data) { return location.origin + location.pathname + '#bao=' + this.encode(data); },
+    newId() { return Math.random().toString(36).slice(2, 10).padEnd(8, '0'); },
+
+    buildForm() {
+        this.el('screen-gui').innerHTML = `
+            <button class="back-btn" type="button" id="gui-back">Quay lại</button>
+            <div class="brand"><img src="art/3d/dau-cool.webp?v=net1" width="380" height="338" alt=""><div class="brand-thoai"><h1 class="brand-title">Gửi lộc qua link</h1><p class="brand-subtitle">Khỏi đăng nhập, gửi Zalo là xong.</p></div></div>
+            <form class="khung gui-form" id="gui-form" novalidate>
+                <div class="tabs gui-tabs"><button type="button" class="tab" data-tab="bao">Gửi bao</button><button type="button" class="tab" data-tab="xin">Đòi lì xì</button></div>
+                <div class="gui-doi">
+                    <label><span id="gui-cho-nhan">Gửi cho</span><input class="input-field" id="gui-n" maxlength="24" placeholder="Bé Na"></label>
+                    <label>Tên bạn<input class="input-field" id="gui-g" maxlength="24" placeholder="Chú Ba" autocomplete="nickname"></label>
+                </div>
+                <label><span id="gui-loc-nhan">Lộc trong bao</span><input class="input-field" id="gui-loc" maxlength="40" placeholder="50k, hoặc một chầu trà sữa"></label>
+                <div class="gui-chips" role="group" aria-label="Chọn nhanh">${this.chips.map(c => `<button type="button" data-chip="${c}">${c}</button>`).join('')}</div>
+                <label>Lời nhắn<textarea class="input-field" id="gui-m" rows="3" maxlength="160"></textarea></label>
+                <button type="button" class="text-button" id="gui-idea">Đổi câu khác</button>
+                <fieldset id="gui-ai"><legend>Muốn bóc thì phải</legend>
+                    <div class="gui-chips">
+                        <button type="button" data-gate="">Bóc liền</button><button type="button" data-gate="choc">Chọc dê 7 cái</button><button type="button" data-gate="chuc">Chúc một câu trước</button><button type="button" data-gate="do">Giải câu đố</button>
+                    </div>
+                    <div class="gui-do" id="gui-do" hidden>
+                        <label>Câu đố<input class="input-field" id="gui-h" maxlength="80" placeholder="Nhà mình ai gói bánh chưng đẹp nhất?"></label>
+                        <label>Đáp án<input class="input-field" id="gui-d" maxlength="30" placeholder="Bà Nội"></label>
+                    </div>
+                </fieldset>
+                <p class="gui-loi" id="gui-loi" role="alert"></p>
+                <button type="submit" class="btn btn-red btn-lg btn-block" id="gui-gui">Gửi bao đi</button>
+                <button type="button" class="text-button" id="gui-thu">Xem thử người nhận thấy gì</button>
+                <div class="gui-link" id="gui-link" hidden>
+                    <label>Link của bạn, dán vào Zalo hay Messenger<input class="input-field" id="gui-url" readonly></label>
+                    <button type="button" class="btn btn-gold btn-block" id="gui-chep">Sao chép link</button>
+                </div>
+                <p class="gui-nho">Trang không chuyển tiền, bạn tự trao lộc. Lời nhắn nằm ngay trong link nên đừng ghi số tài khoản hay mật khẩu.</p>
+            </form>`;
+        const form = this.el('gui-form');
+        this.el('gui-back').onclick = () => App.showScreen('screen-home');
+        form.onclick = event => {
+            const button = event.target.closest('button');
+            if (!button) return;
+            if (button.dataset.tab) this.setTab(button.dataset.tab);
+            if (button.dataset.chip) { this.el('gui-loc').value = button.dataset.chip; this.changed(); }
+            if ('gate' in button.dataset) { this.gate = button.dataset.gate; this.changed(); this.marks(); }
+        };
+        form.oninput = () => this.changed();
+        form.onsubmit = event => { event.preventDefault(); this.send(); };
+        this.el('gui-idea').onclick = () => { this.idea++; this.suggest(); this.changed(); };
+        this.el('gui-thu').onclick = () => { const data = this.read(); if (data) this.show(data, true); };
+        this.el('gui-chep').onclick = () => this.copy(this.el('gui-url').value, 'Đã chép link. Dán vô Zalo là xong!');
+        this.built = true;
+    },
+    suggest() { const list = this.wishes[this.tab]; this.el('gui-m').value = list[this.idea % list.length]; },
+    marks() {
+        for (const b of this.el('gui-form').querySelectorAll('[data-tab]')) { const on = b.dataset.tab === this.tab; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); }
+        for (const b of this.el('gui-form').querySelectorAll('[data-gate]')) b.setAttribute('aria-pressed', String(b.dataset.gate === this.gate));
+        for (const b of this.el('gui-form').querySelectorAll('[data-chip]')) b.setAttribute('aria-pressed', String(b.dataset.chip === this.el('gui-loc').value));
+        this.el('gui-do').hidden = this.gate !== 'do';
+    },
+    setTab(tab) {
+        const fresh = tab !== this.tab || !this.el('gui-m').value;
+        this.tab = tab;
+        const xin = tab === 'xin';
+        this.el('gui-cho-nhan').textContent = xin ? 'Đòi ai' : 'Gửi cho';
+        this.el('gui-n').placeholder = xin ? 'Anh Hai' : 'Bé Na';
+        this.el('gui-g').placeholder = xin ? 'Út Mén' : 'Chú Ba';
+        this.el('gui-loc-nhan').textContent = xin ? 'Muốn xin' : 'Lộc trong bao';
+        this.el('gui-ai').hidden = xin;
+        this.el('gui-gui').textContent = xin ? 'Gửi đơn xin lộc' : 'Gửi bao đi';
+        if (fresh) this.suggest();
+        this.changed();
+    },
+    // Sửa gì thì link cũ hết đúng.
+    changed() { this.el('gui-link').hidden = true; this.el('gui-loi').textContent = ''; this.marks(); },
+    read() {
+        const fail = (message, field) => { this.el('gui-loi').textContent = message; this.el(field).focus(); return null; };
+        const value = id => this.el(id).value.trim();
+        if (!this.clean(value('gui-g'), 24)) return fail('Ghi tên bạn đã, không thì người ta không biết lộc của ai.', 'gui-g');
+        const what = value('gui-loc'), amount = SoLoc.parseMoney(what);
+        if (!amount && /^[\d\s.,]+[a-zđ₫]*$/i.test(what)) return fail('Số tiền này dê đọc không ra. Thử 50k, 200.000 hoặc 1tr.', 'gui-loc');
+        const gate = this.tab === 'bao' ? this.gate : '';
+        if (gate === 'do' && !(value('gui-h') && this.plain(value('gui-d')))) return fail('Câu đố cần cả câu hỏi lẫn đáp án.', value('gui-h') ? 'gui-d' : 'gui-h');
+        try { preferences.setItem('lixi-gui-ten', value('gui-g')); } catch { }
+        return this.tidy({
+            t: this.tab, g: value('gui-g'), n: value('gui-n'), m: value('gui-m'),
+            s: amount || 0, q: amount ? '' : what, c: gate, h: value('gui-h'), d: value('gui-d'), i: this.newId()
+        });
+    },
+    async send() {
+        const data = this.read();
+        if (!data) return;
+        const url = this.link(data);
+        this.el('gui-url').value = url;
+        this.el('gui-link').hidden = false;
+        Sound.play('flip');
+        const text = data.t === 'xin'
+            ? (data.n ? data.n + ' ơi, ' : '') + data.g + ' đang đòi lì xì nè 🧧'
+            : (data.n ? data.n + ' ơi, ' : '') + data.g + ' gửi bạn một bao lì xì 🧧';
+        if (!await this.share(text, url)) this.el('gui-link').scrollIntoView({ block: 'center' });
+    },
+    // true nếu bảng chia sẻ của máy đã lo xong (kể cả khi người dùng đóng lại).
+    async share(text, url) {
+        if (!navigator.share) return false;
+        try { await navigator.share({ text, url }); return true; }
+        catch (error) { return error.name === 'AbortError'; }
+    },
+    async copy(text, done) {
+        try { await navigator.clipboard.writeText(text); App.showToast(done, 'success'); }
+        catch {
+            const field = this.el('gui-url');
+            if (field && field.value === text) field.select();
+            App.showToast('Máy không cho chép tự động. Nhấn giữ vào ô để chép nha.', 'error');
+        }
+    },
+
+    open(tab, fill) {
+        if (!this.built) this.buildForm();
+        App.showScreen('screen-gui');
+        if (fill) {
+            this.el('gui-n').value = fill.n;
+            this.el('gui-g').value = fill.g;
+            this.el('gui-loc').value = fill.loc;
+            this.gate = '';
+        }
+        if (!this.el('gui-g').value) { try { this.el('gui-g').value = preferences.getItem('lixi-gui-ten') || ''; } catch { } }
+        this.setTab(tab === 'xin' ? 'xin' : 'bao');
+    },
+
+    // ---------- Người nhận ----------
+    show(data, preview) {
+        this.data = data; this.preview = Boolean(preview); this.opened = false; this.pokes = 0; this.wrong = 0; this.reply = '';
+        const root = this.el('screen-nhan'), run = this.run = (this.run || 0) + 1;
+        const xin = data.t === 'xin';
+        root.innerHTML = `
+            <button class="back-btn" type="button" id="nhan-back"></button>
+            <h1 class="nhan-tieu" tabindex="-1"></h1>
+            <p class="nhan-ai"></p>
+            ${xin ? '<img class="nhan-de" src="art/3d/dau-thuong.webp?v=net1" width="380" height="338" alt="">'
+                : `<div class="nhan-canh"><button type="button" class="nhan-bao" id="nhan-bao" aria-label="Bóc bao lì xì">${Bao.html('<div class="thiep"><div class="nhan-thiep"><small></small><b></b><span></span></div></div>')}</button></div>`}
+            <div class="nhan-duoi" id="nhan-duoi" aria-live="polite"></div>`;
+        root.querySelector('h1').textContent = xin ? (data.n ? data.n + ' ơi, có đơn xin lộc!' : 'Có đơn xin lộc!') : (data.n ? data.n + ' ơi, có lộc nè!' : 'Có lộc nè!');
+        root.querySelector('.nhan-ai').textContent = xin ? data.g + ' đang đòi lì xì bạn' : data.g + ' gửi bạn một bao';
+        const back = this.el('nhan-back');
+        back.textContent = this.preview ? 'Quay lại sửa' : 'Trang chủ';
+        back.onclick = () => this.preview ? App.showScreen('screen-gui') : App.showScreen('screen-home');
+        App.showScreen('screen-nhan');
+        if (xin) return this.plea();
+        root.querySelector('.nhan-thiep small').textContent = data.s ? 'Lộc hứa trao' : 'Lộc trong bao';
+        const amount = root.querySelector('.nhan-thiep b');
+        amount.textContent = this.money(data);
+        amount.classList.toggle('dai', this.money(data).length > 9);
+        root.querySelector('.nhan-thiep span').textContent = 'từ ' + data.g;
+        this.el('nhan-bao').onclick = () => { if (run === this.run) this.tap(); };
+        this.gateUp();
+    },
+    say(text, extra) {
+        const line = document.createElement('p');
+        line.className = 'nhan-moi';
+        line.textContent = text;
+        this.el('nhan-duoi').replaceChildren(line, ...(extra || []));
+        return line;
+    },
+    node(html) { const box = document.createElement('div'); box.innerHTML = html; return box.firstElementChild; },
+    gateUp() {
+        const { c, h } = this.data;
+        if (!c) return void this.say('Chạm vào bao để bóc');
+        if (c === 'choc') return void this.say('Niêm phong cứng đầu: chọc bao 7 cái mới chịu mở');
+        const form = this.node(`<form class="khung nhan-ai-mo" novalidate><label><span></span><input class="input-field" maxlength="120" autocomplete="off"></label><p class="gui-loi" role="alert"></p><button type="submit" class="btn btn-red btn-block">Mở bao</button></form>`);
+        const field = form.querySelector('input'), error = form.querySelector('.gui-loi');
+        form.querySelector('span').textContent = c === 'do' ? h : 'Chúc ' + this.data.g + ' một câu trước đã';
+        field.placeholder = c === 'do' ? 'Đáp án của bạn' : 'Năm mới phát tài phát lộc!';
+        form.onsubmit = event => {
+            event.preventDefault();
+            if (c === 'chuc') {
+                const wish = this.clean(field.value, 120);
+                if (wish.length < 8) { error.textContent = 'Chúc dài thêm chút nữa, lộc mới chịu ra.'; return; }
+                this.reply = wish;
+            } else if (this.plain(field.value) !== this.plain(this.data.d) && ++this.wrong < 3) {
+                error.textContent = this.wrong === 1 ? 'Sai rồi, nghĩ lại coi.' : 'Vẫn chưa. Sai lần nữa dê thương tình mở cho.';
+                Sound.play('error');
+                return;
+            }
+            this.unseal();
+        };
+        this.el('nhan-duoi').replaceChildren(form);
+    },
+    tap() {
+        if (this.opened) return;
+        const { c } = this.data;
+        if (c === 'do' || c === 'chuc') { this.el('nhan-duoi').querySelector('input')?.focus(); return; }
+        const bao = this.el('nhan-bao');
+        bao.classList.remove('rung'); void bao.offsetWidth; bao.classList.add('rung');
+        if (c === 'choc' && ++this.pokes < 7) {
+            Sound.play('tick'); Motion.buzz(20);
+            this.say(['Ui da!', 'Nhẹ tay thôi!', 'Gần được rồi…', 'Thêm xíu nữa', 'Niêm phong lung lay rồi', 'Một cái nữa thôi!'][this.pokes - 1] + ' · ' + this.pokes + '/7');
+            return;
+        }
+        this.unseal();
+    },
+    async unseal() {
+        if (this.opened) return;
+        this.opened = true;
+        const run = this.run, root = this.el('screen-nhan'), scene = root.querySelector('.nhan-canh');
+        const alive = () => run === this.run && root.classList.contains('active');
+        this.el('nhan-duoi').replaceChildren();
+        this.el('nhan-bao').disabled = true;
+        Sound.play('tear'); Motion.buzz([30, 40, 60]);
+        scene.classList.add('mo-nap');
+        await Motion.wait(420);
+        if (!alive()) return;
+        root.querySelector('.bao-flap').classList.add('is-back');
+        scene.classList.add('rut');
+        Sound.play('paper');
+        scene.scrollIntoView({ block: 'nearest' });
+        await Motion.wait(650);
+        if (!alive()) return;
+        const big = this.data.s >= 100000, rect = scene.getBoundingClientRect();
+        Sound.play(big ? 'bigwin' : 'win');
+        Petals.burst(rect.left + rect.width / 2, rect.top + rect.height * .55, big ? 70 : 42, ['xu', 'mai', 'dao', 'canhMai', 'canhDao', 'nhu']);
+        if (big) Petals.rain(60, ['xu', 'mai', 'canhDao']);
+        this.after();
+    },
+    button(label, style, action) {
+        const button = document.createElement('button');
+        button.type = 'button'; button.className = style; button.textContent = label; button.onclick = action;
+        return button;
+    },
+    note() {
+        const p = document.createElement('p');
+        p.className = 'nhan-nho';
+        p.textContent = 'Lời nhắn do người gửi viết. Trang không chuyển tiền và không bao giờ hỏi mật khẩu hay mã OTP.';
+        return p;
+    },
+    letter() {
+        const box = this.node('<div class="khung nhan-thu"><p></p><span></span></div>');
+        box.querySelector('p').textContent = this.data.m || 'Năm mới an khang thịnh vượng!';
+        box.querySelector('span').textContent = this.data.g;
+        return box;
+    },
+    after() {
+        const data = this.data, parts = [this.letter()];
+        if (this.preview) parts.push(this.button('Ổn rồi, quay lại gửi', 'btn btn-gold btn-lg btn-block', () => App.showScreen('screen-gui')));
+        else {
+            const thanks = 'Nhận được bao của ' + data.g + ' rồi nha, cảm ơn nhiều! 🧧' + (this.reply ? ' Chúc lại: ' + this.reply : '');
+            parts.push(
+                this.button('Gửi lại một bao', 'btn btn-gold btn-lg btn-block', () => this.open('bao', { n: data.g, g: data.n, loc: '' })),
+                this.button('Báo cảm ơn', 'btn btn-block', async () => { if (!await this.share(thanks)) this.copy(thanks, 'Đã chép lời cảm ơn, dán gửi lại nha.'); })
+            );
+            const logged = this.logged(data.i);
+            const log = this.button(logged ? 'Đã ghi vô Sổ lộc' : 'Ghi vô Sổ lộc', 'btn btn-block', () => this.record(log));
+            log.disabled = logged;
+            parts.push(log);
+        }
+        parts.push(this.note());
+        this.el('nhan-duoi').replaceChildren(...parts);
+    },
+    plea() {
+        const data = this.data, ask = document.createElement('p');
+        ask.className = 'nhan-xin';
+        ask.textContent = 'Xin: ' + (data.s || data.q ? this.money(data) : 'tuỳ lòng hảo tâm');
+        const parts = [ask, this.letter()];
+        if (this.preview) parts.push(this.button('Ổn rồi, quay lại gửi', 'btn btn-gold btn-lg btn-block', () => App.showScreen('screen-gui')));
+        else {
+            const excuse = document.createElement('p');
+            excuse.className = 'nhan-moi'; excuse.hidden = true;
+            let turn = Math.floor(Math.random() * this.excuses.length);
+            const dodge = this.button('Né khéo', 'btn btn-block', async () => {
+                const line = this.excuses[turn++ % this.excuses.length];
+                excuse.textContent = line; excuse.hidden = false; dodge.textContent = 'Né câu khác';
+                Sound.play('flip');
+                if (!await this.share(line)) this.copy(line, 'Đã chép câu né, dán gửi lại nha.');
+            });
+            parts.push(
+                this.button('Thôi cho nè', 'btn btn-gold btn-lg btn-block', () => this.open('bao', { n: data.g, g: data.n, loc: data.s ? data.s.toLocaleString('vi-VN') + 'đ' : data.q })),
+                dodge, excuse
+            );
+        }
+        parts.push(this.note());
+        this.el('nhan-duoi').replaceChildren(...parts);
+    },
+    seen() { try { const list = JSON.parse(preferences.getItem('lixi-gui-da-ghi')); return Array.isArray(list) ? list : []; } catch { return []; } },
+    logged(id) { return Boolean(id) && this.seen().includes(id); },
+    record(button) {
+        const data = this.data, book = SoLoc.saved();
+        if (book.minh.length >= 200) return App.showToast('Sổ đầy 200 dòng rồi.', 'error');
+        book.minh.push({ name: data.g, value: data.s, gift: data.s ? '' : this.money(data) });
+        SoLoc.save(book);
+        try { preferences.setItem('lixi-gui-da-ghi', JSON.stringify([...this.seen(), data.i].slice(-200))); } catch { }
+        button.textContent = 'Đã ghi vô Sổ lộc';
+        button.disabled = true;
+    },
+
+    // Mở trang bằng link có #bao=...
+    fromAddress() {
+        if (!location.hash.startsWith('#bao=')) return;
+        const data = this.decode(location.hash.slice(5));
+        if (!data) { this.forget(); App.showToast('Link lì xì bị cụt mất rồi. Nhờ người gửi chép lại nguyên link nha.', 'error'); return; }
+        document.querySelector('dialog[open]')?.close();
+        this.show(data);
+    },
+    forget() { if (location.hash.startsWith('#bao=')) history.replaceState(null, '', location.pathname + location.search); },
+    init() {
+        document.addEventListener('click', event => { const button = event.target.closest('[data-gui]'); if (button) this.open(button.dataset.gui); });
+        const root = this.el('screen-nhan');
+        // Rời màn nhận thì gỡ link khỏi thanh địa chỉ, tải lại trang không bật bao lên nữa.
+        new MutationObserver(() => { if (!root.classList.contains('active') && root.firstChild) { this.run++; root.replaceChildren(); this.forget(); Petals.clear(); } })
+            .observe(root, { attributes: true, attributeFilter: ['class'] });
+        addEventListener('hashchange', () => this.fromAddress());
+        this.fromAddress();
+    }
+};
+
+if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', () => Gui.init());
+if (typeof module !== 'undefined') module.exports = Gui;

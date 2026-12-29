@@ -349,12 +349,19 @@
             </section>
             <button class="btn btn-sm" id="last-room" hidden><span></span></button>
             <nav class="loi-tat" aria-label="Đi nhanh tới khu trò">
+                <button data-toi="gui-nha-title">Gửi lì xì</button>
                 <button data-toi="tro-title">Chơi thử</button>
                 <button data-toi="khu-gop">Gộp quả</button>
                 <button data-toi="khu-bai">Đánh bài</button>
                 <button data-toi="games-title">Chợ Tết</button>
                 <button data-toi="khu-hoi">Hội xuân</button>
             </nav>
+            <section class="khu gui-nha" aria-labelledby="gui-nha-title">
+                <img src="art/3d/bao-0.webp?v=net1" width="380" height="560" alt="" loading="lazy">
+                <div><h2 id="gui-nha-title">Gửi bao lì xì qua Zalo</h2>
+                <p>Viết lời chúc, cài cửa ải cho vui, gửi một đường link. Người nhận bấm là bóc, khỏi đăng nhập.</p>
+                <div class="gui-nha-nut"><button class="btn btn-red btn-lg" data-gui="bao">Gửi bao</button><button class="btn btn-lg" data-gui="xin">Đòi lì xì</button></div></div>
+            </section>
             <section class="khu" aria-labelledby="tro-title">
                 <h2 id="tro-title">Thử tay trước, khỏi đăng nhập</h2>
                 <div class="day-tro">
@@ -405,6 +412,7 @@
                 <nav aria-label="Liên kết cuối trang">
                     <button data-bam="btn-role-host">Tạo phòng</button>
                     <button data-bam="btn-role-player">Vào phòng</button>
+                    <button data-gui="bao">Gửi bao lì xì</button>
                     <button data-mo-so>Sổ lộc Tết</button>
                     <button data-panel="guide">Cách chơi</button>
                     <button data-hoi="lich">Lịch Tết</button>
@@ -473,6 +481,10 @@
                 </div>
             </div>
         </div>
+
+        <!-- ========== SCREEN: GỬI BAO QUA LINK (gui.js dựng nội dung) ========== -->
+        <section class="screen" id="screen-gui" aria-label="Gửi lộc qua link"></section>
+        <section class="screen" id="screen-nhan" aria-label="Bao lì xì gửi cho bạn"></section>
 
         <!-- ========== SCREEN: SỔ LỘC TẾT (so-loc.js) ========== -->
         <section class="screen" id="screen-so-loc" aria-labelledby="so-title">
@@ -1011,6 +1023,7 @@
     <link rel="stylesheet" href="deloc.css?v=son1">
     <link rel="stylesheet" href="tv.css?v=tv1">
     <link rel="stylesheet" href="so-loc.css?v=so1">
+    <link rel="stylesheet" href="gui.css?v=gui1">
 
     <script defer src="tet.js?v=net2"></script>
     <script defer src="fair.js?v=cho2"></script>
@@ -1025,6 +1038,7 @@
     <script defer src="reveal.js?v=net2"></script>
     <script defer src="app.js?v=tv1"></script>
     <script defer src="so-loc.js?v=so1"></script>
+    <script defer src="gui.js?v=gui1"></script>
     <script defer src="deloc-brain.js?v=cho3"></script>
     <script defer src="deloc.js?v=tro1"></script>
     <script defer src="hoi-art.js?v=tro1"></script>
