@@ -22,7 +22,7 @@ Chủ cây đặt tên nhà, chọn mai hoặc đào và giờ nở (đúng giao
 
 Ba tệp dùng chung cho mọi màn, không tải thêm hình hay tệp tiếng nào:
 
-- `am.js`: tiếng do mã dựng ra. `AmSac` tạo sóng âm (đàn tranh, đàn nguyệt, đàn bầu, sáo, trống, chiêng, chũm choẹ, xu, giấy, pháo, vỗ tay, dê kêu…), `Sound` phát, `Nhac` là một bài gốc 16 nhịp tự hoà tấu.
+- `am.js`: tiếng do mã dựng ra. `AmSac` tạo sóng âm (đàn tranh, đàn nguyệt, đàn bầu, sáo, trống, chiêng, chũm choẹ, xu, giấy, pháo, vỗ tay, dê kêu…), `Sound` phát, `Nhac` là một bài gốc 16 nhịp tự hoà tấu. Tiếng được dựng sẵn ở luồng phụ (chính tệp này chạy lại trong Worker) nên trang không khựng. Tiếng dài gồm nhiều hạt (vỗ tay, pháo) thì dựng vài hạt rồi rải bằng `drop`, đừng lọc lại từng hạt.
 - `vfx.js`: hạt vẽ bằng WebGL2. Mỗi hạt ghi xuống card đồ hoạ một lần, đường bay do card tính, nên cả nghìn hạt vẫn nhẹ. Máy không có WebGL2 thì vẽ tối đa 200 hạt bằng canvas thường.
 - `dong.css`: chuyển động của màn, ô, nút, vòng quay, bao và vé.
 
@@ -37,6 +37,9 @@ Cách gọi:
 | `Vfx.burst(x, y, kiểu, { n, power, angle, spread, colour, scale })` | Toạ độ theo cửa sổ, hoặc truyền phần tử: `Vfx.burst(el, 'xu')`. Kiểu nằm trong `Vfx.kinds` |
 | `Vfx.celebrate(1..4, chỗ nổ)` | Ăn mừng theo bậc, kèm tiếng |
 | `Vfx.ring`, `glow`, `rays`, `rain`, `fly(từ, tới)`, `fireworks(n)`, `shake`, `pop`, `count`, `flash` | Từng hiệu ứng riêng |
+| `new KhungHat(canvas, { max, dots })`, `.close()` | Khung trời riêng của một màn, `dots` là số điểm ảnh tối đa. Rời màn phải gọi `close()` |
+| `Vfx.volley(khung, n, { over, area, type, loud })` | Loạt pháo hoa trong khung trời đó. `type`: `cuc`, `doi`, `lieu`, `vong`, `no`, `tim`, bỏ trống thì ngẫu nhiên |
+| `Vfx.write(khung, '2027', { top, tall, stay })` | Pháo nổ xếp thành chữ, trả về lúc nở (giây) |
 
 Luật giữ cho mượt: chỉ đổi `transform`, `translate`, `rotate`, `scale`, `opacity`; không đặt `filter`, `mask`, `backdrop-filter` lên lớp đang chuyển động. Mọi hiệu ứng tự tắt khi khách bật Chế độ nhẹ hoặc máy đặt giảm chuyển động. Màn chớp sáng cách nhau ít nhất 1,2 giây. Vùng bấm phải đứng yên, chỉ hình bên trong được lắc.
 
