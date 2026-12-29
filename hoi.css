@@ -191,13 +191,6 @@
 .hoi-basket .hoi-art {width:62px}
 .hoi-basket [aria-pressed=true] {border-color:var(--ink);background:var(--mai)}
 
-/* Xin chữ */
-.hoi-ink {grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
-#hoi-scroll {display:block;width:min(100%,440px);height:auto;margin-inline:auto;border:var(--vien);box-shadow:var(--bong);scroll-margin-top:90px}
-.hoi-words {display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-bottom:16px}
-.hoi-words button {min-height:62px;padding:0 6px 6px;border:var(--vien);border-radius:6px;background:var(--son);color:var(--mai);font:700 1.6rem/1.4 Charm,cursive}
-.hoi-words [aria-pressed=true] {background:var(--kim);color:#7a0710}
-
 /* Lịch Tết */
 .hoi-count {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px 30px;margin-bottom:22px}
 .hoi-count > div:first-child {flex:1 1 280px}
