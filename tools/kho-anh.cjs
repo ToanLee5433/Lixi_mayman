@@ -35,8 +35,9 @@ async function sanSang(root, files, kho = KHO) {
     const lam = async () => {
         for (let file; (file = cho.pop());) {
             try {
-                const response = await fetch(kho + file, { signal: AbortSignal.timeout(20000) });
-                if (!response.ok) throw new Error('mã ' + response.status);
+                const response = await fetch(kho + file, { redirect: 'manual', signal: AbortSignal.timeout(20000) });
+                // Chuyển hướng thì CSP chặn địa chỉ mới, dù ở đây tải theo vẫn được.
+                if (!response.ok) throw new Error('mã ' + response.status + (response.headers.get('location') ? ', chuyển sang ' + response.headers.get('location') : ''));
                 if (response.headers.get('access-control-allow-origin') !== '*') throw new Error('thiếu CORS');
                 if (!Buffer.from(await response.arrayBuffer()).equals(fs.readFileSync(path.join(root, file)))) throw new Error('khác bản trong mã nguồn');
             } catch (error) { loi.push(file + ': ' + error.message); if (loi.length > 4) cho.length = 0; }

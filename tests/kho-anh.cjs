@@ -12,6 +12,7 @@ const sum = list => list.reduce((n, [, bytes]) => n + bytes, 0);
 (async () => {
     let gone = false, khoHits = [], nhaHits = [];
     const khoServer = http.createServer((req, res) => {
+        if (req.url.startsWith('/chuyen/')) { res.writeHead(301, { Location: req.url.replace('/chuyen/', '/kho/'), 'Access-Control-Allow-Origin': '*' }); return res.end(); }
         const file = decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/kho\//, '');
         if (gone || !trongKho(file) || !fs.existsSync(path.join(root, file))) { res.writeHead(gone ? 429 : 404, { 'Access-Control-Allow-Origin': '*' }); return res.end(); }
         const body = fs.readFileSync(path.join(root, file)); khoHits.push([file, body.length]);
@@ -32,6 +33,8 @@ const sum = list => list.reduce((n, [, bytes]) => n + bytes, 0);
 
     assert.deepEqual(await sanSang(root, ['art/3d/nen.webp', 'art/fonts/phudu-latin-700-normal.woff2', 'app.js'], kho), [], 'kho đủ hình');
     gone = true; assert.equal((await sanSang(root, ['art/3d/nen.webp'], kho)).length, 1, 'kho hỏng thì báo'); gone = false;
+    // Pages gắn tên miền riêng thì chuyển hướng ra ngoài CSP, trình duyệt chặn hình: phải coi là chưa sẵn sàng.
+    assert.equal((await sanSang(root, ['art/3d/nen.webp'], kho.replace('/kho/', '/chuyen/'))).length, 1, 'kho chuyển hướng thì báo');
     khoHits = [];
 
     const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
