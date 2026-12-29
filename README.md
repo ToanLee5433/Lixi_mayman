@@ -32,6 +32,10 @@ Chín sạp chơi ngay, không cần tài khoản: đọc theo nhịp, bầu cua
 - Mỗi lượt 25 giây. Rớt mạng 7 giây thì chủ bàn đánh hộ, có mạng lại thì lấy lại ghế. Chủ bàn mất thì người khác tự lên thay. Người vào giữa ván ngồi thay ghế máy.
 - `node tests/bai-core.cjs` kiểm tra luật và cho máy đấu máy. `node tests/bai-emulator.cjs` cho nhiều máy khách chơi qua quy tắc thật trên Emulator và thử nhìn trộm bài; nằm trong `npm run test:rooms`.
 
+## Sổ lộc Tết
+
+Cộng lộc của từng người thành một ảnh PNG 1080 × 1350 để khoe. Mở từ Chợ Tết, chân trang, màn Lịch sử hoặc khu quản lý phòng. **Cả nhà nhận** lấy kết quả từ các phòng mình tạo, **Mình nhận** lấy từ các phòng mình chơi. Cả hai ghi thêm được bao lì xì ngoài đời, chỉ lưu trên máy. Ảnh chỉ có tên và lộc, có thể giấu số tiền. Số trong sổ là số trúng, không phải xác nhận đã chuyển tiền. Mã ở `so-loc.js` và `so-loc.css`, kiểm tra bằng `node tests/so-loc.cjs`.
+
 ## Tiệm ảnh Tết
 
 - Chọn **Tiệm ảnh Tết** hoặc chuyển lời chúc từ trợ lý sang ảnh. Ảnh có 1–6 người, 7 khung cảnh và 17 trang phục (áo dài, áo ngũ thân, áo vest, cỡ trẻ em), kèm khăn đóng hoặc mấn. Chỗ chưa có ảnh mặt do Dê Lộc đóng thế.
