@@ -1,0 +1,15 @@
+/* Lời mời cài lên máy và bảng hướng dẫn (cai.js) */
+.cai-dai {display:flex;align-items:center;gap:10px;margin:14px 0 0;padding:10px 8px 10px 12px;border:1.5px solid #f0c06a80;border-radius:18px;background:#00000038;color:var(--tren-nen)}
+.cai-dai img {flex:none;width:44px;height:44px;border-radius:11px}
+.cai-dai p {flex:1;min-width:0;margin:0;line-height:1.35}
+.cai-dai b,.cai-dai span {display:block}
+.cai-dai span {font-size:.85rem}
+.cai-dai .btn {flex:none;min-height:44px}
+.cai-dong {flex:none;width:44px;height:44px;border:0;background:none;color:inherit;font-size:1.1rem;cursor:pointer}
+.cai-hop {width:min(420px,calc(100% - 24px));text-align:center}
+.cai-hop img {width:84px;height:84px;border-radius:20px;margin:0 auto 10px}
+.cai-hop h2 {margin:0 0 8px}
+.cai-hop ol {margin:12px 0 18px;padding-left:22px;text-align:left;line-height:1.6}
+.cai-hop li {margin-bottom:6px}
+.cai-hop form {margin-top:8px}
+@media(max-width:380px) {.cai-dai img {display:none}}
