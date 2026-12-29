@@ -32,3 +32,29 @@ assert.equal(Payout.mask('0123456789'), '•••• 6789');
 assert.equal(Payout.mask('123'), '•••');
 assert.equal(Payout.mask(''), '');
 console.log('Payout checks passed offline.');
+
+// VietQR: the text is checked against the published field layout, field by field, and its checksum.
+{
+    const read = text => {
+        const out = {};
+        for (let i = 0; i < text.length;) { const size = Number(text.slice(i + 2, i + 4)); out[text.slice(i, i + 2)] = text.slice(i + 4, i + 4 + size); i += 4 + size; }
+        return out;
+    };
+    assert.equal(Payout.crc16('123456789'), '29B1', 'CRC-16/CCITT-FALSE check value');
+    const text = Payout.vietqr({ bankName: 'Vietcombank', bankAccount: '0123456789', amount: 150000, note: 'Lì xì Tết phòng 7292435' });
+    const top = read(text), napas = read(top['38']), target = read(napas['01']);
+    assert.deepEqual([top['00'], top['01'], top['53'], top['54'], top['58']], ['01', '12', '704', '150000', 'VN']);
+    assert.deepEqual([napas['00'], napas['02'], target['00'], target['01']], ['A000000727', 'QRIBFTTA', '970436', '0123456789']);
+    assert.equal(read(top['62'])['08'], 'Li xi Tet phong 7292435');
+    assert.equal(top['63'], Payout.crc16(text.slice(0, -4)));
+    // Every bank offered in the form has a code, except the wallets, which bank apps cannot reach by account number.
+    const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+    const offered = [...html.match(/<datalist id="bank-list">(.*?)<\/datalist>/s)[1].matchAll(/value="([^"]+)"/g)].map(m => m[1]);
+    assert.deepEqual(offered.filter(name => !Payout.bin(name)), ['MoMo', 'ZaloPay']);
+    assert.equal(Payout.bin('Ngân hàng Á Châu ???'), null);
+    assert.equal(Payout.bin('constructor'), null);
+    for (const bad of [{ bankName: 'MoMo' }, { bankAccount: '12' }, { bankAccount: '1'.repeat(20) }, { amount: 0 }, { amount: 1.5 }]) {
+        assert.equal(Payout.vietqr({ bankName: 'ACB', bankAccount: '123456', amount: 1000, ...bad }), null);
+    }
+    console.log('OK: VietQR text, bank codes.');
+}

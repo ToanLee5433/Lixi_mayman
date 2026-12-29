@@ -267,7 +267,7 @@ const Hoi = (() => {
             <div class="khung hoi-caller">
                 <div class="hoi-ball" id="hoi-ball" aria-live="polite"></div>
                 <p class="hoi-mc" id="hoi-verse"></p>
-                <div class="hoi-recent" id="hoi-recent" aria-label="Các số vừa ra"></div>
+                <div class="hoi-recent" id="hoi-recent" role="group" aria-label="Các số vừa ra"></div>
                 <div class="hoi-actions"><button class="btn btn-gold" id="hoi-start"></button><button class="btn" id="hoi-next" hidden>Số tiếp</button></div>
             </div>
             <div class="khung hoi-paper"><div id="hoi-sheet"></div><div id="hoi-sheet-tools"></div>
@@ -449,7 +449,7 @@ const Hoi = (() => {
         const good = ['Chuẩn không cần chỉnh.', 'Ông bà gật đầu.', 'Đúng rồi, thưởng miếng mứt.', 'Kiến thức này ngồi mâm trên được.'], bad = ['Sai rồi, nhưng tự tin là tốt.', 'Bác cả vừa ho nhẹ một tiếng.', 'Chưa đúng. Giả vờ bấm nhầm đi.', 'Trượt, mà trượt rất nghệ.'];
         function ask() {
             const [question, answers] = questions[index], order = D.shuffle(answers);
-            stage.innerHTML = `<div class="khung hoi-quiz"><div class="hoi-dots" aria-label="Câu ${index + 1} trên ${questions.length}">${questions.map((q, i) => `<i class="${i < index ? (q.ok ? 'ok' : 'no') : i === index ? 'now' : ''}"></i>`).join('')}</div>
+            stage.innerHTML = `<div class="khung hoi-quiz"><div class="hoi-dots" role="img" aria-label="Câu ${index + 1} trên ${questions.length}">${questions.map((q, i) => `<i class="${i < index ? (q.ok ? 'ok' : 'no') : i === index ? 'now' : ''}"></i>`).join('')}</div>
                 <h2>${question}</h2><div class="hoi-answers">${order.map(a => `<button class="btn">${a}</button>`).join('')}</div><div id="hoi-why" role="status"></div></div>`;
             $$('.hoi-answers button').forEach((button, i) => {
                 button.onclick = () => {

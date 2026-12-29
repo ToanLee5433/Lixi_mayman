@@ -148,6 +148,31 @@ async function checkAdmissionsAndIntegrity(owner, player, peer) {
     await deny(deleteDoc(payout(peer, code, player)), "peer withdraws payout");
     await deleteDoc(payout(player, code));
     assert.equal(await read(payout(owner, code, player)), undefined);
+
+    // "Handed over": the host's mark replaces the bank details in one write.
+    const mark = (who, change = {}) => ({ uid: who.uid, playerName: who.name, paid: true, at: serverTimestamp(), ...change });
+    await setDoc(payout(player, code), details);
+    await deny(setDoc(payout(peer, code, player), mark(player)), "peer marks paid");
+    await deny(setDoc(payout(player, code), mark(player)), "player marks paid");
+    await deny(updateDoc(payout(owner, code, player), { paid: true, at: serverTimestamp() }), "mark keeps the account");
+    await deny(setDoc(payout(owner, code, player), mark(player, { bankAccount: "456" })), "account inside the mark");
+    await deny(setDoc(payout(owner, code, player), mark(player, { playerName: "Mai" })), "host renames winner");
+    await deny(setDoc(payout(owner, code, player), mark(player, { paid: false })), "false mark");
+    await deny(setDoc(payout(owner, code, peer), mark(peer)), "mark for a non-winner");
+    await setDoc(payout(owner, code, player), mark(player));
+    const done = await read(payout(player, code));
+    assert.deepEqual(Object.keys(done).sort(), ["at", "paid", "playerName", "uid"], "no bank detail is left");
+    await deny(read(payout(peer, code, player)), "peer reads the mark");
+    await deny(setDoc(payout(player, code), details), "player sends again after the mark");
+    await deny(deleteDoc(payout(player, code)), "player lifts the mark");
+    await deny(deleteDoc(payout(peer, code, player)), "peer lifts the mark");
+    await setDoc(payout(owner, code, player), mark(player)); // again, after paying for a later win
+    await deleteDoc(payout(owner, code, player));
+    await setDoc(payout(player, code), details);
+    await deny(deleteDoc(payout(owner, code, player)), "host withdraws payout after undo");
+    await deleteDoc(payout(player, code));
+    await setDoc(payout(owner, code, player), mark(player)); // someone paid in person never sent details
+    console.log("OK: the host's mark removes the bank details and nobody else can set or lift it.");
     console.log("OK: approval, frozen rules, non-cancellable tickets, immutable results, payouts.");
 }
 

@@ -96,7 +96,7 @@ body.gop-dang-choi {overflow:hidden}
 .gop-phuc {display:grid;gap:26px} .gop-phuc .hoi-lead {margin:-6px 0 0} .gop-qua {padding:14px 20px;border-radius:16px;background:var(--mai);color:var(--ink);font-weight:600}
 .gop-the {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(10px,2vw,22px)}
 .gop-chu {position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;min-height:250px;padding:20px 12px 16px;border:2px dashed #ffdf9a70;border-radius:20px;text-align:center;font-size:.9rem;line-height:1.45}
-.gop-chu > b {margin:auto 0;font:700 clamp(2.4rem,5vw,4rem)/1.3 "Charm",cursive;opacity:.35} .gop-chu.co {border:2px solid #ffdf9a;background:radial-gradient(90% 60% at 50% 30%,#ef3b3f,#9c0b15);box-shadow:0 14px 28px #1f010380,inset 0 0 0 6px #ffdf9a26} .gop-chu.co > b {color:#ffe3a0;opacity:1;text-shadow:0 3px 0 #5a0408}
+.gop-chu > b {margin:auto 0;font:700 clamp(2.4rem,5vw,4rem)/1.3 "Charm",cursive;opacity:.62} .gop-chu.co {border:2px solid #ffdf9a;background:radial-gradient(90% 60% at 50% 30%,#ef3b3f,#9c0b15);box-shadow:0 14px 28px #1f010380,inset 0 0 0 6px #ffdf9a26} .gop-chu.co > b {color:#ffe3a0;opacity:1;text-shadow:0 3px 0 #5a0408}
 .gop-chu > i {position:absolute;top:-10px;right:-8px;padding:3px 10px;border-radius:99px;background:var(--mai);color:var(--deep);font-style:normal;font-weight:700} .gop-chu .btn {padding:6px 10px;font-size:.82rem} .gop-chu.moi {animation:gop-lat .7s cubic-bezier(.3,1.3,.5,1)}
 @keyframes gop-lat {from {transform:perspective(600px) rotateY(180deg) scale(.6)}}
 .gop-hai {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px} .gop-bao {text-align:center} .gop-bao h2 + p {margin:6px 0 12px} .gop-bao #g-doi {margin-bottom:10px}

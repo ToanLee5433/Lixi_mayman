@@ -87,3 +87,15 @@
 .qr-preview-wrapper { position: relative; border: var(--vien)!important; border-radius: 12px; overflow: hidden; }
 .qr-preview-wrapper img { width: 100%; height: auto; }
 .remove-qr-btn { position: absolute; right: 6px; top: 6px; border: var(--vien); border-radius: 10px; background: #fff; font-weight: 700; }
+
+/* Chủ phòng trao lộc: mã chuyển khoản và dấu đã trao */
+.trao-nut { display: grid; gap: 10px; margin-top: 12px; }
+.trao-nut .payment-no-qr { margin: 0; }
+.payment-card > .btn { margin-top: 12px; }
+.payment-card.da-trao { background: var(--soft); }
+.ma-chuyen { display: grid; justify-items: center; gap: 4px; text-align: center; }
+.ma-chuyen-khung { width: min(100%, 264px); margin-bottom: 8px; padding: 12px; border: var(--vien); border-radius: 14px; background: #fff; }
+.ma-chuyen-khung canvas, .ma-chuyen-khung img { width: 100%; height: auto; }
+.ma-chuyen-tien { font: 900 1.7rem/1.2 var(--serif); color: var(--accent); }
+.ma-chuyen span { overflow-wrap: anywhere; }
+.ma-chuyen p { margin: 8px 0 12px; font-size: .94rem; color: var(--text-muted); }

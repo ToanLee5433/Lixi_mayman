@@ -1163,7 +1163,7 @@ const App = {
             this._drawRetryTimer = null;
         }
         if (this._bankInfoListener && id !== 'screen-host-dashboard') { Storage.offBankInfoChange(this._bankInfoListener); this._bankInfoListener = null; this._bankInfos = []; }
-        if (id !== 'screen-result') { this.clearBankFields(); Reveal.cancel(); }
+        if (id !== 'screen-result') { this._stopOwnPayout?.(); this.clearBankFields(); Reveal.cancel(); }
         if (id !== 'screen-auth') {
             document.getElementById('login-password').value = '';
             document.getElementById('register-password').value = '';
@@ -1547,7 +1547,8 @@ const App = {
                 const t = new Date(x.time).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
                 const b = bankMap.get(x.uid);
                 let payInfo = '<span class="text-muted" style="font-size:0.7rem">N/A</span>';
-                if (b) {
+                if (b?.paid) payInfo = '<span class="badge badge-green">Đã trao</span>';
+                else if (b) {
                     payInfo = `<button class="view-qr-btn" data-action="show-payment-detail" data-player="${this.escAttr(x.uid)}">Xem</button>`;
                 }
                 return `<tr>
@@ -1642,20 +1643,22 @@ const App = {
     },
     copyRoomCode() { if (!this.currentRoom) return; navigator.clipboard.writeText(this.currentRoom.code).then(() => this.showToast('Đã sao chép: ' + this.currentRoom.code)).catch(() => this.showToast('Mã: ' + this.currentRoom.code)); Sound.play('click'); },
     getRoomURL() { const base = window.location.origin + window.location.pathname; return base + '?room=' + this.currentRoom.code; },
+    async loadQR() {
+        if (typeof QRCode !== 'undefined') return;
+        await (this._qrPromise ||= new Promise(resolve => {
+            const script = document.createElement('script');
+            script.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+            script.crossOrigin = 'anonymous';
+            script.integrity = 'sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU';
+            script.onload = resolve;
+            script.onerror = () => { this._qrPromise = null; resolve(); }; // mất mạng thì lần sau tải lại
+            document.head.append(script);
+        }));
+    },
     async showQRCode() {
         if (!this.currentRoom) return;
         const container = document.getElementById('qr-code'); container.innerHTML = '';
-        if (typeof QRCode === 'undefined') {
-            this._qrPromise ||= new Promise(resolve => {
-                const script = document.createElement('script');
-                script.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
-                script.crossOrigin = 'anonymous';
-                script.integrity = 'sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU';
-                script.onload = script.onerror = resolve;
-                document.head.append(script);
-            });
-            await this._qrPromise;
-        }
+        await this.loadQR();
         if (!this.currentRoom) return;
         if (typeof QRCode !== 'undefined') {
             new QRCode(container, { text: this.getRoomURL(), width: 220, height: 220, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H });
@@ -1759,24 +1762,27 @@ const App = {
             awards.get(entry.uid).push(entry);
         }
         const winners = [...awards.keys()];
-        const pending = winners.filter(uid => !byUid.has(uid)).length;
+        // Phòng 7 số có dấu "đã trao"; phòng cũ 6 số chỉ biết ai đã gửi thông tin.
+        const fair = !!r?.fair;
+        // Trúng thêm sau khi đã trao (phòng nhiều lượt) thì phần đó vẫn còn phải trao.
+        const later = uid => awards.get(uid).filter(entry => !byUid.get(uid).time || entry.time > byUid.get(uid).time).reduce((sum, entry) => sum + entry.value, 0);
+        const waiting = winners.filter(uid => fair ? !byUid.get(uid)?.paid || (byUid.get(uid).time && later(uid)) : !byUid.has(uid)).length;
         const tabBtn = document.getElementById('dtab-btn-payment');
-        tabBtn.innerHTML = 'Nhận thưởng' + (pending ? ' <span class="payment-badge">' + pending + '</span>' : '');
+        tabBtn.innerHTML = 'Nhận thưởng' + (waiting ? ' <span class="payment-badge">' + waiting + '</span>' : '');
         if (!winners.length && !infos.length) {
             viewer.innerHTML = '<div class="payment-empty"><p>Chưa có người trúng giải tiền mặt</p></div>';
             return;
         }
 
-        const submitted = winners.length - pending;
         const summaryHtml = `
             <div class="payment-summary">
                 <div class="payment-stat ps-green">
-                    <span class="ps-num">${submitted}</span>
-                    <span class="ps-label">Đã gửi TT</span>
+                    <span class="ps-num">${winners.length - waiting}</span>
+                    <span class="ps-label">${fair ? 'Đã trao' : 'Đã gửi TT'}</span>
                 </div>
                 <div class="payment-stat ps-orange">
-                    <span class="ps-num">${pending}</span>
-                    <span class="ps-label">Chưa gửi</span>
+                    <span class="ps-num">${waiting}</span>
+                    <span class="ps-label">${fair ? 'Chờ trao' : 'Chưa gửi'}</span>
                 </div>
                 <div class="payment-stat ps-blue">
                     <span class="ps-num">${winners.length}</span>
@@ -1790,6 +1796,25 @@ const App = {
             const playerName = playerPrizes[0].playerName;
             const totalValue = playerPrizes.reduce((s, h) => s + (h.value || 0), 0);
             const prizeNames = playerPrizes.map(h => this.esc(h.prizeName)).join(', ');
+            const mark = fair ? `<button class="btn btn-sm btn-outline btn-block" data-trao="${this.escAttr(uid)}">${info ? 'Đã trao, xoá số tài khoản' : 'Đánh dấu đã trao'}</button>` : '';
+
+            if (info?.paid) {
+                const more = info.time ? later(uid) : 0;
+                const when = info.time ? new Date(info.time).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+                return `<div class="payment-card payment-card-done da-trao">
+                    <div class="payment-card-header">
+                        <div class="payment-card-name">${this.playerLabel(playerName, uid)}</div>
+                        <span class="payment-status-badge ${more ? 'badge-pending' : 'badge-done'}">${more ? 'Trúng thêm' : '✓ Đã trao'}</span>
+                    </div>
+                    <div class="payment-card-prizes">
+                        <span class="prize-tag">${prizeNames}</span>
+                        <span class="prize-value">${this.formatMoney(totalValue)}</span>
+                    </div>
+                    ${more ? `<p>Người này trúng thêm <b>${this.formatMoney(more)}</b> sau lúc bạn đánh dấu.</p><button class="btn btn-sm btn-outline btn-block" data-trao="${this.escAttr(uid)}">Đã trao thêm phần này</button>` : ''}
+                    <div class="payment-card-note">${when ? 'Bạn đánh dấu lúc ' + when + '. ' : ''}Phòng không còn giữ số tài khoản của người này.</div>
+                    <button class="text-button" data-bo-trao="${this.escAttr(uid)}">Bấm nhầm, bỏ dấu</button>
+                </div>`;
+            }
 
             if (!info) {
                 // Winner hasn't submitted payment info yet
@@ -1802,7 +1827,8 @@ const App = {
                         <span class="prize-tag">${prizeNames}</span>
                         <span class="prize-value">${this.formatMoney(totalValue)}</span>
                     </div>
-                    <div class="payment-card-note">Người chơi chưa gửi thông tin nhận thưởng</div>
+                    <div class="payment-card-note">Chưa gửi tài khoản. Có thể họ muốn nhận tận tay.</div>
+                    ${mark}
                 </div>`;
             }
 
@@ -1840,7 +1866,12 @@ const App = {
                     ${this.getPlayerQR(info.uid, playerName) ? `<div class="payment-qr-wrap">
                         <img src="${this.escAttr(this.getPlayerQR(info.uid, playerName))}" class="payment-qr-img" alt="QR" data-action="show-qr" data-qr-uid="${this.escAttr(info.uid || '')}" data-qr-player="${this.escAttr(playerName)}" title="Bấm để xem to">
                         <div class="payment-qr-label">Mã QR chuyển khoản (bấm để xem to)</div>
-                    </div>` : '<div class="payment-no-qr">Chưa có ảnh QR</div>'}
+                    </div>` : ''}
+                    <div class="trao-nut">
+                        ${Payout.vietqr({ bankName: info.bankName, bankAccount: info.bankAccount, amount: totalValue }) ? `<button class="btn btn-sm btn-gold btn-block" data-ma-chuyen="${this.escAttr(uid)}" data-tong="${totalValue}">Mã chuyển khoản ${this.formatMoney(totalValue)}</button>`
+                            : info.bankAccount ? '<p class="payment-no-qr">Chưa tạo được mã cho ngân hàng này. Bạn chép số tài khoản để chuyển.</p>' : ''}
+                        ${mark}
+                    </div>
                 </div>
             </div>`;
         }).join('');
@@ -1865,12 +1896,75 @@ const App = {
             }).join('') : '';
 
         viewer.innerHTML = summaryHtml + cardsHtml + extraHtml;
+        viewer.querySelectorAll('[data-trao]').forEach(button => button.addEventListener('click', () => this.markPaid(button.dataset.trao, button)));
+        viewer.querySelectorAll('[data-bo-trao]').forEach(button => button.addEventListener('click', () => this.unmarkPaid(button.dataset.boTrao, button)));
+        viewer.querySelectorAll('[data-ma-chuyen]').forEach(button => button.addEventListener('click', () => this.showTransferQR(button.dataset.maChuyen, Number(button.dataset.tong))));
         viewer.querySelectorAll('[data-action="copy-bank"]').forEach(button => {
             button.addEventListener('click', () => this.copyText(button.dataset.value));
         });
         viewer.querySelectorAll('[data-action="show-qr"]').forEach(image => {
             image.addEventListener('click', () => this.showFullQR(this.getPlayerQR(image.dataset.qrUid, image.dataset.qrPlayer)));
         });
+    },
+    // Ghi dấu đã trao thay cho cả bản ghi, nên số tài khoản và ảnh QR mất ngay trong cùng một lần ghi.
+    async markPaid(uid, button) {
+        const code = this.currentRoom?.code, name = this.currentRoom?.history.find(entry => entry.uid === uid)?.playerName;
+        const sent = this._bankInfos.some(info => info.uid === uid && !info.paid);
+        const left = this.currentRoom && !this.isRoomExpired(this.currentRoom) && this.currentRoom.isOpen && this.currentRoom.prizes.length
+            ? this.currentRoom.maxTurns + (this.currentRoom.members[uid]?.extraTurns || 0) - (this.currentRoom.members[uid]?.turnsUsed || 0) : 0;
+        if (!code || !name || !await this.ask('Bạn đã trao lộc cho ' + name + ' rồi chứ?' + (left > 0 ? ' Họ còn ' + left + ' lượt chơi, có thể trúng thêm.' : '') + (sent ? ' Số tài khoản và ảnh QR của họ sẽ bị xoá khỏi phòng.' : ''), 'Đã trao')) return;
+        button.disabled = true;
+        try {
+            await Fair.online(Fair.payout(code, uid).set({ uid, playerName: name, paid: true, at: Fair.now() }));
+            this.showToast('Đã đánh dấu trao lộc cho ' + name + '.', 'success'); Sound.play('win');
+        } catch { button.disabled = false; this.showToast('Chưa đánh dấu được. Kiểm tra mạng rồi thử lại.', 'error'); }
+    },
+    async unmarkPaid(uid, button) {
+        const code = this.currentRoom?.code;
+        if (!code) return;
+        button.disabled = true;
+        try { await Fair.online(Fair.payout(code, uid).delete()); this.showToast('Đã bỏ dấu. Người này gửi lại tài khoản được.'); }
+        catch { button.disabled = false; this.showToast('Chưa bỏ dấu được. Kiểm tra mạng rồi thử lại.', 'error'); }
+    },
+    // Mã VietQR vẽ ngay trên máy chủ phòng, số tài khoản không gửi cho dịch vụ nào.
+    async showTransferQR(uid, amount) {
+        const info = this._bankInfos.find(item => item.uid === uid && !item.paid);
+        const text = info && Payout.vietqr({ bankName: info.bankName, bankAccount: info.bankAccount, amount, note: 'Li xi Tet phong ' + this.currentRoom.code });
+        if (!text) return;
+        await this.loadQR();
+        const modal = document.getElementById('qr-view-modal'), box = document.createElement('div'), frame = document.createElement('div');
+        box.className = 'ma-chuyen'; frame.className = 'ma-chuyen-khung'; box.append(frame);
+        const line = (tag, value, name) => { const node = document.createElement(tag); node.textContent = value; if (name) node.className = name; box.append(node); return node; };
+        if (typeof QRCode === 'undefined') { this.showToast('Chưa vẽ được mã QR. Kiểm tra mạng rồi thử lại.', 'error'); return; }
+        new QRCode(frame, { text, width: 512, height: 512, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+        frame.setAttribute('role', 'img'); frame.setAttribute('aria-label', 'Mã chuyển khoản cho ' + info.bankHolder);
+        line('strong', this.formatMoney(amount), 'ma-chuyen-tien');
+        line('b', info.bankHolder); line('span', info.bankName + ' · ' + info.bankAccount);
+        line('p', 'Quét bằng app ngân hàng. Tên người nhận hiện trong app phải trùng tên ở trên thì mới chuyển.');
+        const save = line('button', 'Lưu ảnh mã, mở trong app ngân hàng', 'btn btn-gold btn-block');
+        save.onclick = () => this.saveTransferQR(frame.querySelector('canvas'), info, amount);
+        modal.querySelector('.section-title').textContent = 'Mã chuyển khoản';
+        modal.querySelector('.qr-view-container').replaceChildren(box);
+        modal.classList.add('active'); Sound.play('click');
+    },
+    async saveTransferQR(code, info, amount) {
+        if (!code) return;
+        const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
+        canvas.width = 720; canvas.height = 860;
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 720, 860);
+        ctx.imageSmoothingEnabled = false; ctx.drawImage(code, 80, 70, 560, 560);
+        ctx.fillStyle = '#3a0d0a'; ctx.textAlign = 'center';
+        for (const [text, y, font] of [[this.formatMoney(amount), 705, '700 46px'], [info.bankHolder, 758, '600 32px'], [info.bankName + ' · ' + info.bankAccount, 806, '400 28px']]) {
+            ctx.font = font + ' "Be Vietnam Pro", Arial, sans-serif'; ctx.fillText(text, 360, y, 660);
+        }
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+        if (!blob) return this.showToast('Chưa lưu được ảnh. Bạn chụp màn hình giúp nhé.', 'error');
+        const file = new File([blob], 'ma-chuyen-khoan.png', { type: 'image/png' });
+        if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [file] })) {
+            await navigator.share({ files: [file] }).catch(() => {}); return;
+        }
+        const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = file.name; link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 30000);
     },
     copyText(text) {
         navigator.clipboard.writeText(text)
@@ -2216,12 +2310,29 @@ const App = {
         receipt.hidden = true;
         if (room.preview || (!room.winnerClaims?.[uid] && !(prize.value > 0))) return;
         const sent = room.fair
-            ? await Fair.payout(room.code, uid).get({ source: 'server' }).then(s => s.data() || false).catch(() => null)
+            ? await this.watchOwnPayout(room, uid)
             : await Storage.bankInfoRef(room.code).child(uid).once('value').then(s => s.val() || false).catch(() => null);
         if (this.currentRoom !== room || auth.currentUser?.uid !== uid) return;
         if (sent === null) return this.showToast('Không kiểm tra được thông tin nhận thưởng. Thử tải lại.', 'error');
         if (sent) this.showPayoutReceipt(sent);
         else this.openPayout();
+    },
+    // Trả bản ghi hiện có, rồi nghe tiếp để người trúng thấy ngay khi chủ phòng đánh dấu đã trao hoặc bỏ dấu.
+    watchOwnPayout(room, uid) {
+        this._stopOwnPayout?.();
+        return new Promise(resolve => {
+            let paid;
+            const stop = Fair.payout(room.code, uid).onSnapshot({ includeMetadataChanges: true }, s => {
+                if (s.metadata.fromCache || s.metadata.hasPendingWrites) return;
+                const data = s.data() || false, before = paid;
+                paid = !!data.paid;
+                if (before === undefined) return resolve(data);
+                if (before === paid || this.currentRoom?.code !== room.code) return;
+                if (paid) { this.clearBankFields(); this.showPayoutReceipt(data); this.showToast('Chủ phòng vừa đánh dấu đã trao lộc cho bạn.', 'success'); }
+                else this.openPayout();
+            }, () => resolve(null));
+            this._stopOwnPayout = () => { stop(); this._stopOwnPayout = null; resolve(null); };
+        });
     },
     showPayoutStep(step) {
         for (const name of ['gate', 'form', 'other']) document.getElementById('payout-' + name).hidden = name !== step;
@@ -2234,7 +2345,13 @@ const App = {
     },
     // Show enough to recognise what was sent, without leaving the full number on screen.
     showPayoutReceipt(info) {
-        const rows = [['Ngân hàng', info.bankName], ['Số tài khoản', Payout.mask(info.bankAccount)], ['Chủ tài khoản', info.bankHolder], ['Ảnh QR', info.qrImage && 'Đã gửi']];
+        document.getElementById('receipt-title').textContent = info.paid ? 'Chủ phòng đánh dấu đã trao' : 'Đã gửi cho chủ phòng';
+        document.getElementById('receipt-note').textContent = info.paid
+            ? 'Phòng không giữ số tài khoản của bạn. Trang không kiểm tra được tiền đã về hay chưa, nếu chưa nhận thì nhắn thẳng chủ phòng nha.'
+            : this.currentRoom?.fair ? 'Tiền thưởng do chủ phòng tự chuyển. Khi họ đánh dấu đã trao, số tài khoản này tự bị xoá khỏi phòng. Bạn cũng xoá được bất cứ lúc nào.'
+                : 'Tiền thưởng do chủ phòng tự chuyển. Khi tiền đã về, bạn nên xoá thông tin này.';
+        document.getElementById('withdraw-details').hidden = !!info.paid;
+        const rows = info.paid ? [] : [['Ngân hàng', info.bankName], ['Số tài khoản', Payout.mask(info.bankAccount)], ['Chủ tài khoản', info.bankHolder], ['Ảnh QR', info.qrImage && 'Đã gửi']];
         const list = document.getElementById('receipt-details');
         list.replaceChildren();
         for (const [label, value] of rows) {
@@ -2368,6 +2485,7 @@ const App = {
             ${qrImage ? `<img src="${this.escAttr(qrImage)}" class="payment-detail-qr" data-qr-uid="${this.escAttr(info.uid || '')}" data-qr-player="${this.escAttr(playerName)}" style="width:100%;border-radius:12px;border:2px solid var(--gold-400);box-shadow:var(--shadow-gold)" alt="QR ngân hàng">` : '<p class="text-muted">Không có ảnh QR hợp lệ</p>'}
         `;
         const modal = document.getElementById('qr-view-modal');
+        modal.querySelector('.section-title').textContent = 'Thông tin nhận thưởng';
         const container = modal.querySelector('.qr-view-container');
         container.innerHTML = details;
         container.querySelector('.payment-detail-qr')?.addEventListener('click', event => {
@@ -2380,6 +2498,7 @@ const App = {
     showFullQR(src) {
         if (!this.isSafeQRImage(src)) { this.showToast('Ảnh QR không hợp lệ.', 'error'); return; }
         const modal = document.getElementById('qr-view-modal');
+        modal.querySelector('.section-title').textContent = 'Ảnh QR ngân hàng';
         modal.querySelector('.qr-view-container').innerHTML = `<img src="${this.escAttr(src)}" style="width:100%;border-radius:12px;border:2px solid var(--gold-400);box-shadow:var(--shadow-gold)" alt="Ảnh QR phóng to">`;
         modal.classList.add('active');
         Sound.play('click');

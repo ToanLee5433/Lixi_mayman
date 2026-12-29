@@ -158,10 +158,22 @@ service cloud.firestore {
               : p.qrImage is string && p.qrImage.size() <= 600000
                 && p.qrImage.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$'));
         }
+        // The host's "handed over" mark. It replaces the whole document, so the account number
+        // and QR image are gone in the same write, and it has no room for any bank detail.
+        function paidMark(p) {
+          return account(room(),uid).won == true && p.keys().hasOnly(['uid','playerName','paid','at'])
+            && p.uid == uid && p.playerName == entrant(uid).name && p.paid == true && p.at == request.time;
+        }
+        function marked() { return resource != null && 'paid' in resource.data; }
         allow get: if signed() && (request.auth.uid == uid || owner(room()));
         allow list: if signed() && owner(room());
-        allow create: if signed() && request.auth.uid == uid && payout(request.resource.data);
-        allow delete: if signed() && request.auth.uid == uid;
+        allow create: if signed() && ((request.auth.uid == uid && payout(request.resource.data))
+          || (owner(room()) && paidMark(request.resource.data)));
+        allow update: if signed() && owner(room()) && paidMark(request.resource.data);
+        // A player may always take back what they sent. Only the host can lift a mark,
+        // which lets the player send details again.
+        allow delete: if signed() && ((request.auth.uid == uid && !marked())
+          || (marked() && owner(room())));
       }
     }
     // Bao giật: the amounts are cut when the bag is made and kept in parts/{slot}.

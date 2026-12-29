@@ -9,7 +9,7 @@ const shots = process.argv[2];
 const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', webp: 'image/webp', woff2: 'font/woff2', svg: 'image/svg+xml' };
 
 (async () => {
-    const browser = await chromium.launch();
+    const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
     for (const [width, height] of [[1280, 800], [390, 844], [320, 568], [844, 390]]) {
         const page = await browser.newPage({ viewport: { width, height }, locale: 'vi-VN' });
         const errors = [];

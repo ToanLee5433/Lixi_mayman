@@ -179,7 +179,7 @@ const Tet = (() => {
             goat.decode().then(renderCard, () => {});
             el('share-card').hidden = !navigator.share || !navigator.canShare;
         }
-        dialog.showModal();
+        if (!dialog.open) dialog.showModal();
         dialog.scrollTop = 0;
     }
     function init() {

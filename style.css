@@ -345,8 +345,11 @@ body:has(dialog[open]) {overflow:hidden}
 #challenge-timer {font:900 2.1rem/1.2 var(--serif);color:var(--accent)}
 
 /* --- Màn hình nhỏ --- */
-@media(max-width:900px) {
+/* Máy tính bảng nằm ngang, laptop nhỏ: thu gọn thanh trên cùng kẻo nút Đăng nhập tràn ra ngoài */
+@media(max-width:1180px) {
     .site-header nav .icon {display:none} .site-header nav {gap:0} .site-header nav button {padding:6px 11px} .site-inner {gap:10px} .account-btn .icon {display:none}
+}
+@media(max-width:900px) {
     .hoi-cho {min-height:0} .hc-chu {padding:80px 0 60px} .hc-nut .btn {padding-inline:24px}
 }
 @media(max-width:789px) {
@@ -482,3 +485,6 @@ body:has(dialog[open]) {overflow:hidden}
 }
 @media(max-width:700px) and (min-height:761px) {.hoi-cho .hc-nut {margin-top:8px}}
 @media(max-width:370px) {.hoi-cho .hc-nut .btn {font-size:1.08rem;padding-inline:6px;white-space:nowrap}}
+
+/* --- Thông tin của bạn --- */
+.rieng-tu h3 {margin:18px 0 4px;font-size:1.12rem} .rieng-tu ul {margin:0 0 10px;padding-left:20px} .rieng-tu li {margin-bottom:7px} .rieng-tu .btn {margin-top:12px}

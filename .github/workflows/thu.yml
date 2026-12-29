@@ -1,0 +1,28 @@
+# Mỗi lần đẩy mã: chạy bài thử luật chơi, bảo mật phòng trên máy chủ giả lập, và nút lùi trên trình duyệt.
+# Không đụng tới Firebase thật, không cần khoá bí mật.
+name: Chạy bài thử
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  thu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm test
+      - run: npx --yes firebase-tools@14 emulators:exec --project demo-lixi --config firebase.emulator.json --only auth,firestore,database "npm run test:rooms"
+      - run: npx playwright install --with-deps chromium --only-shell
+      - run: npm run test:lui

@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="description" content="Lì Xì May Mắn - Trò chơi bốc thăm và vòng quay may mắn dịp Tết Nguyên Đán">
+    <meta name="description" content="Tạo phòng lì xì cho cả nhà: vòng quay, bốc bao, cào thẻ, bao giật cho nhóm Zalo, cây lời chúc, đánh bài online và tiệm ảnh Tết. Miễn phí, chơi ngay trên điện thoại.">
     <meta name="theme-color" content="#5a050c">
     <meta name="recaptcha-site-key" content="6LdC90suAAAAAIUzgMLsVHzhTG4tclIe6L_pKHRh">
     <title>Lì Xì May Mắn · Tết Đinh Mùi 2027</title>
@@ -23,7 +23,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <link rel="preload" href="art/fonts/phudu-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="theme.css?v=ngan1">
-    <link rel="stylesheet" href="style.css?v=go1">
+    <link rel="stylesheet" href="style.css?v=tren1">
     <script src="mau.js?v=nhanh1"></script>
     <link rel="preload" as="image" type="image/webp" fetchpriority="high" href="art/3d/nen-doc.webp?v=net1" media="(max-width:700px)">
     <link rel="preload" as="image" type="image/webp" fetchpriority="high" href="art/3d/nen.webp?v=net1" media="(min-width:701px) and (max-width:1200px) and (max-resolution:1.19dppx)">
@@ -154,17 +154,36 @@
         <div class="dialog-heading"><h2 id="dialog-title"></h2><button class="round-tool" id="close-dialog" aria-label="Đóng"><svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
         <section id="panel-guide" data-heading="Cách chơi lì xì" hidden>
             <ol class="guide-steps">
-                <li><strong>Chọn trò chơi</strong>Đăng nhập để tạo phòng rồi chọn vòng quay, bốc bao lì xì hoặc cào thẻ. Chọn mẫu giải và số lượt mỗi người.</li>
-                <li><strong>Mời người thân</strong>Chia sẻ mã 7 số hoặc mã QR. Phòng mới tự hoạt động khi bạn đóng web. Nếu bật duyệt thủ công, hãy duyệt từng người một lần.</li>
-                <li><strong>Vào phòng nhận lộc</strong>Nhập tên và mã phòng. Giữ nguyên tài khoản để xem lại kết quả. Trò chơi có thể yêu cầu đăng nhập Google.</li>
-                <li><strong>Đối chiếu giải</strong>Chủ phòng kiểm tra mã người chơi và tự trao lì xì. Chỉ gửi thông tin nhận thưởng khi bạn biết rõ chủ phòng.</li>
+                <li><strong>Tạo phòng, ba bước</strong>Đăng nhập, chọn mức lộc, chọn vòng quay, bốc bao hay cào thẻ rồi lấy mã. Muốn cả nhà mở cùng lúc thì hẹn giờ.</li>
+                <li><strong>Mời cả nhà</strong>Gửi mã 7 số hoặc mã QR. Bạn đóng web thì phòng vẫn chạy. Có TV thì chiếu phòng lên cho rôm rả.</li>
+                <li><strong>Vào phòng nhận lộc</strong>Khách nhập tên và mã là chơi, khỏi đăng ký. Chơi xong đừng xoá dữ liệu trình duyệt để còn xem lại kết quả.</li>
+                <li><strong>Trao lộc</strong>Chủ phòng mở tab Nhận thưởng, quét mã chuyển khoản rồi bấm đã trao. Lúc đó số tài khoản của người nhận tự bị xoá khỏi phòng.</li>
             </ol>
             <button class="btn btn-gold btn-block" id="guide-join">Nhập mã phòng <svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+            <button class="text-button" type="button" data-panel="riengtu">Web giữ thông tin gì của bạn?</button>
+        </section>
+        <section id="panel-riengtu" data-heading="Thông tin của bạn" class="rieng-tu" hidden>
+            <p>Web không có quảng cáo, không theo dõi, không bán dữ liệu và không giữ tiền của ai.</p>
+            <h3>Chỉ nằm trên máy bạn</h3>
+            <p>Ảnh trong Tiệm ảnh Tết, video quay mặt lúc bóc, điểm các trò Hội xuân, tin nhắn với Dê Lộc, Sổ lộc tự ghi. Bao gửi qua link nằm trọn trong đường link, ai cầm link thì đọc được.</p>
+            <h3>Lưu trên Google Firebase</h3>
+            <ul>
+                <li><b>Tài khoản:</b> tên và email, nếu bạn đăng ký.</li>
+                <li><b>Phòng lì xì:</b> tên bạn nhập và kết quả. Chủ phòng và người trong phòng xem được. Phần này không tự xoá.</li>
+                <li><b>Tài khoản ngân hàng:</b> chỉ khi bạn tự gửi. Chỉ chủ phòng và bạn xem được trên trang. Ở phòng mã 7 số, chủ phòng đánh dấu đã trao là nó tự bị xoá.</li>
+                <li><b>Bao giật, Cây lời chúc, bàn chơi online:</b> tên, phần giật được, lời chúc sau khi nở và điểm. Người có link hoặc mã xem được.</li>
+            </ul>
+            <p>Người quản trị trang có thể truy cập kho Firebase này. Khi bạn vào phòng, Google reCAPTCHA kiểm tra để chặn máy tự động.</p>
+            <h3>Muốn xoá</h3>
+            <p>Bấm nút dưới để xoá tài khoản, lịch sử và số tài khoản ngân hàng bạn từng gửi. Tên và kết quả đã ghi trong phòng thì ở lại, để chủ phòng còn đối chiếu.</p>
+            <button class="btn btn-red btn-block" type="button" id="xoa-tai-khoan">Xoá tài khoản của tôi</button>
+            <p class="text-muted" id="xoa-ghi-chu" role="status"></p>
         </section>
         <section id="panel-account" data-heading="Tài khoản" hidden>
             <div class="user-bar" id="user-bar"><div class="user-avatar" id="user-avatar"></div><div><strong id="user-display-name"></strong><p id="user-email-display"></p></div></div>
             <button class="btn btn-outline btn-block" id="btn-my-stats">Thống kê cá nhân</button>
             <button class="btn btn-outline btn-block" id="btn-logout">Đăng xuất</button>
+            <button class="text-button" type="button" data-panel="riengtu">Thông tin của tôi và xoá tài khoản</button>
         </section>
         <section id="panel-settings" data-heading="Tuỳ chỉnh" hidden>
             <label class="preference-row">Chế độ nhẹ <input type="checkbox" id="light-mode"></label>
@@ -451,6 +470,7 @@
                     <button data-panel="guide">Cách chơi</button>
                     <button data-hoi="lich">Lịch Tết</button>
                     <button data-cai>Cài lên máy</button>
+                    <button data-panel="riengtu">Thông tin của bạn</button>
                 </nav>
                 <p class="chan-nho">Web không bao giờ hỏi mật khẩu ngân hàng hay mã OTP. Ai hỏi thì đừng đưa.</p>
             </footer>
@@ -1055,7 +1075,7 @@
                 <section id="payout-receipt" class="payout" aria-labelledby="receipt-title" hidden>
                     <h3 id="receipt-title">Đã gửi cho chủ phòng</h3>
                     <dl id="receipt-details"></dl>
-                    <p>Tiền thưởng do chủ phòng tự chuyển. Khi tiền đã về, bạn nên xoá thông tin này.</p>
+                    <p id="receipt-note"></p>
                     <button class="btn btn-sm btn-outline" id="withdraw-details">Xoá thông tin đã gửi</button>
                 </section>
                 <!-- Bank Info Section -->
@@ -1102,7 +1122,7 @@
                         <ul>
                             <li>Chỉ chủ phòng và bạn xem được trên trang. Người chơi khác không đọc được.</li>
                             <li>Thông tin gửi qua kết nối mã hoá và lưu trên Google Firebase. Người quản trị trang có thể truy cập kho lưu trữ này.</li>
-                            <li>Thông tin được giữ đến khi bạn bấm xoá. Xoá xong chủ phòng không xem lại được trên trang, nhưng có thể họ đã chép ra trước đó.</li>
+                            <li>Ở phòng mã 7 số, chủ phòng đánh dấu đã trao là thông tin tự bị xoá khỏi phòng. Bạn cũng xoá được bất cứ lúc nào. Xoá xong chủ phòng không xem lại được trên trang, nhưng có thể họ đã chép ra trước đó.</li>
                             <li>Nếu chơi bằng tài khoản khách, bạn chỉ xoá được trên chính trình duyệt này.</li>
                             <li>Trang không giữ tiền và không tự chuyển tiền.</li>
                         </ul>
@@ -1126,12 +1146,12 @@
 
     <!-- Kiểu của các màn mở sau: đặt cuối trang để không chặn lần vẽ đầu, thứ tự tệp vẫn như cũ -->
     <link rel="stylesheet" href="reveal.css?v=son1">
-    <link rel="stylesheet" href="payout.css?v=son1">
+    <link rel="stylesheet" href="payout.css?v=trao1">
     <link rel="stylesheet" href="budget.css?v=son1">
     <link rel="stylesheet" href="studio.css?v=son1">
     <link rel="stylesheet" href="photo.css?v=anh4">
     <link rel="stylesheet" href="hoi.css?v=dt1">
-    <link rel="stylesheet" href="gop.css?v=dt1">
+    <link rel="stylesheet" href="gop.css?v=dt2">
     <link rel="stylesheet" href="bai.css?v=net2">
     <link rel="stylesheet" href="deloc.css?v=son1">
     <link rel="stylesheet" href="tv.css?v=tv1">
@@ -1145,7 +1165,7 @@
     <link rel="stylesheet" href="quay.css?v=quay1">
     <link rel="stylesheet" href="cai.css?v=cai1">
 
-    <script defer src="tet.js?v=net2"></script>
+    <script defer src="tet.js?v=rt1"></script>
     <script defer src="fair.js?v=hg1"></script>
     <script defer src="ai.js?v=tet27.10"></script>
     <script async src="art/tet-collection.js?v=tet27.6"></script>
@@ -1154,10 +1174,11 @@
     <script defer src="art/portrait.js?v=anh4"></script>
     <script defer src="photo.js?v=anh4"></script>
     <script defer src="firebase-client.js?v=gop1"></script>
-    <script defer src="payout.js?v=tet27.9"></script>
+    <script defer src="payout.js?v=trao1"></script>
     <script defer src="quay.js?v=quay1"></script>
     <script defer src="reveal.js?v=quay1"></script>
-    <script defer src="app.js?v=cay-pn1"></script>
+    <script defer src="app.js?v=trao2"></script>
+    <script defer src="rieng-tu.js?v=rt1"></script>
     <script defer src="hen-gio.js?v=hg1"></script>
     <script defer src="phong-nhanh.js?v=pn1"></script>
     <script defer src="cai.js?v=cai1"></script>
@@ -1170,7 +1191,7 @@
     <script defer src="deloc.js?v=tro1"></script>
     <script defer src="hoi-art.js?v=tro1"></script>
     <script defer src="hoi-data.js?v=cho1"></script>
-    <script defer src="hoi.js?v=tro1"></script>
+    <script defer src="hoi.js?v=tro2"></script>
     <script defer src="gop-core.js?v=gop1"></script>
     <script defer src="gop-ban.js?v=gop1"></script>
     <script defer src="gop.js?v=tro1"></script>
@@ -1179,6 +1200,7 @@
     <script defer src="bai.js?v=tro1"></script>
     <script defer src="cho.js?v=ngan1"></script>
     <script defer src="tv.js?v=hg1"></script>
+    <script defer src="lui.js?v=lui1"></script>
 </body>
 
 </html>
