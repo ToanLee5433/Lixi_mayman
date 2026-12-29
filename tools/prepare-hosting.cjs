@@ -18,6 +18,7 @@ const assets = [
         .filter(name => /^[a-z-]+\.webp$/.test(name)).map(name => 'art/anh/' + folder + name)),
     'index.html', 'mau.js', 'theme.css', 'style.css', 'cho.js', 'app.js', 'tet.js', 'fair.js', 'ai.js', 'studio.js', 'studio.css', 'budget.js', 'budget.css', 'am.js', 'vfx.js', 'dong.css', 'reveal.js', 'reveal.css', 'payout.js', 'payout.css', 'deloc-brain.js', 'deloc.js', 'deloc.css', 'hoi.js', 'hoi.css', 'hoi-data.js', 'hoi-art.js', 'gop-core.js', 'gop-ban.js', 'gop.js', 'gop.css', 'choi-ban.js', 'chay-core.js', 'chay-canh.js', 'chay.js', 'chay.css', 'three.js', 'xuan-core.js', 'xuan-xam.js', 'xuan-to.js', 'xuan-canh.js', 'xuan.js', 'xuan.css', 'art/3d/duxuan.bin', 'vedoan.js', 'vedoan-nao.js', 'vedoan.css', 'art/3d/chay.bin', 'art/ve/nao.bin', 'bai-core.js', 'bai-ban.js', 'bai.js', 'bai.css', 'so-loc.js', 'so-loc.css', 'gui.js', 'gui.css', 'giat.js', 'giat.css', 'cay.js', 'cay.css', 'giao-thua.js', 'giao-thua.css', 'firebase-client.js', 'tv.js', 'tv.css', 'hen-gio.js', 'hen-gio.css', 'phong-nhanh.js', 'phong-nhanh.css', 'quay.js', 'quay.css', 'cai.js', 'cai.css', 'sw.js', 'lui.js', 'rieng-tu.js', 'dem.js', 'so-lieu.js', 'so-lieu.css',
     'music1.mp3', 'music2.mp3', 'music3.mp3',
+    ...['cham', 'le', ...['hoi', 'dem', 'gay'].flatMap(ten => ['nhac-' + ten, 'nhac-' + ten + '-nhip'])].map(ten => 'art/am/' + ten + '.mp3'), 'art/am/NGUON.txt',
     'art/mark.svg',
     '404.html', 'manifest.webmanifest', 'art/og.jpg', 'art/icon-180.png', 'art/icon-192.png', 'art/icon-512.png',
     ...fs.readdirSync(path.join(root, 'art', '3d')).filter(name => /^[a-z0-9-]+\.webp$/.test(name)).map(name => 'art/3d/' + name),
@@ -87,7 +88,7 @@ for (const file of assets) {
 }
 fs.writeFileSync(path.join(output, giuList), JSON.stringify(giu));
 console.log('Prepared', assets.length, 'public files for Firebase Hosting.');
-const musicBytes = total(assets.filter(file => file.endsWith('.mp3')));
+const musicBytes = total(assets.filter(file => /(?:^music\d|\/nhac-[\w-]+)\.mp3$/.test(file)));
 const publicBytes = total(assets);
 console.log('20 full cold downloads without compression (MB):', {
     excludingMusic: (20 * (publicBytes - musicBytes) / 1e6).toFixed(2),

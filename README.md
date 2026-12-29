@@ -20,9 +20,11 @@ Chủ cây đặt tên nhà, chọn mai hoặc đào và giờ nở (đúng giao
 
 ## Chuyển động, hiệu ứng và âm thanh
 
-Ba tệp dùng chung cho mọi màn, không tải thêm hình hay tệp tiếng nào:
+Ba tệp dùng chung cho mọi màn:
 
-- `am.js`: tiếng do mã dựng ra. `AmSac` tạo sóng âm (đàn tranh, đàn nguyệt, đàn bầu, sáo, trống, chiêng, chũm choẹ, xu, giấy, pháo, vỗ tay, dê kêu…), `Sound` phát, `Nhac` là một bài gốc 16 nhịp tự hoà tấu. Tiếng được dựng sẵn ở luồng phụ (chính tệp này chạy lại trong Worker) nên trang không khựng. Tiếng dài gồm nhiều hạt (vỗ tay, pháo) thì dựng vài hạt rồi rải bằng `drop`, đừng lọc lại từng hạt.
+- `am.js`: `Sound` phát tiếng, `Nhac` phát nhạc nền. Tiếng là bản thu và nhạc cụ thật, ghép sẵn trong `art/am/`: `cham.mp3` (chạm, giấy, lá bài, xu, khoảng 100 KB, tải lúc máy rảnh), `le.mp3` (pháo, trống, chiêng, vỗ tay, nhạc cụ, heo, dê, khoảng 300 KB, tải khi khách chạm trang). Nhạc nền là ba bản viết riêng (`hoi` thong thả, `dem` đêm giao thừa, `gay` đua tài), mỗi bản kèm một lớp trống nổi lên khi trò căng, chỉ tải khi có người nghe (600 đến 800 KB một bản). Nguồn và giấy phép ở `art/am/NGUON.txt`. Trang lấy các tệp này từ kho hình như hình và phông chữ.
+- Muốn đổi tiếng thì sửa `tools/am/tieng.py` (chọn đoạn, lọc, độ to) rồi chạy lại: nó dựng hai gói và ghi bảng vị trí `BANG` vào `am.js`. Muốn đổi nhạc thì sửa nốt trong `tools/am/nhac.py`. Cách cài công cụ ghi ở đầu hai tệp. Đổi tệp thì tăng `?v=` trong `am.js`.
+- Giữ tiếng mềm: tránh tiếng đanh trong dải 2 đến 5 kHz, mỗi nước đi bình thường chỉ một tiếng, tiếng to dành cho thắng lớn. Loa điện thoại gần như không phát dưới 250 Hz nên trống cần có tiếng dùi ở tầm giữa.
 - `vfx.js`: hạt vẽ bằng WebGL2. Mỗi hạt ghi xuống card đồ hoạ một lần, đường bay do card tính, nên cả nghìn hạt vẫn nhẹ. Máy không có WebGL2 thì vẽ tối đa 200 hạt bằng canvas thường.
 - `dong.css`: chuyển động của màn, ô, nút, vòng quay, bao và vé.
 
@@ -34,6 +36,7 @@ Cách gọi:
 | `Sound.note(bậc, { by: 'tranh', vol })` | Nốt ngũ cung, bậc 2 là chủ âm, cộng 5 là một quãng tám. Combo dài thì gọi bậc cao dần |
 | `Sound.out` | Nút âm lượng chung. Tiếng riêng của một trò phải nối vào đây, đừng nối `ctx.destination` |
 | `App.gameMusic('hoi' \| 'dem' \| 'gay')`, `App.gameMusic(null)`, `Nhac.level(0..3)` | Nhạc khi vào trò, rời trò, và mức căng |
+| `App.nutAm(nútTiếng)` | Biến nút trên đầu trò thành nút tắt tiếng và thêm nút tắt nhạc đứng trước nó |
 | `Vfx.burst(x, y, kiểu, { n, power, angle, spread, colour, scale })` | Toạ độ theo cửa sổ, hoặc truyền phần tử: `Vfx.burst(el, 'xu')`. Kiểu nằm trong `Vfx.kinds` |
 | `Vfx.celebrate(1..4, chỗ nổ)` | Ăn mừng theo bậc, kèm tiếng |
 | `Vfx.ring`, `glow`, `rays`, `rain`, `fly(từ, tới)`, `fireworks(n)`, `shake`, `pop`, `count`, `flash` | Từng hiệu ứng riêng |
