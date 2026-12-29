@@ -117,6 +117,7 @@ const Chay = (() => {
             const khach = [];
             if (doi) khach.push({ id: 'may', ten: doi.name, mau: { co: '#ff5f95', chu: '#0c8a5c', bac: '#1f54c4', ba: '#7a2cb0' }[doi.id], d: doi.g.d, x: doi.g.x, y: doi.g.y, v: doi.g.v, kieu: doi.g.truot > 0 ? 'truot' : doi.g.y > .02 ? 'nhay' : '' });
             for (const [i, s] of o.ban ? banGhe() : []) { const n = noi[i]; if (!n) continue; const dich = n.that + n.v * Math.min(1, (now - n.luc) / 1000); if (s.o === 1) n.d += n.v * dt + (dich - n.d) * Math.min(1, dt * 3); else n.d = s.h; const kieu = Math.round(s.x / 3), l = s.x - kieu * 3; n.y = (n.y || 0) + ((kieu === 1 ? 1.3 : 0) - (n.y || 0)) * Math.min(1, dt * 12); khach.push({ id: 'g' + i, ten: s.n, mau: mauGhe[i], d: Math.min(dua, n.d), x: l * C.LAN, y: n.y, v: s.o === 1 ? n.v : 0, kieu: s.o === 2 ? 'vui' : kieu === 1 ? 'nhay' : kieu === -1 ? 'truot' : '' }); }
+            if (che === 'choi') for (let i = khach.length; i--;) if (khach[i].d < g.d - 1.6) khach.splice(i, 1); // người ở sau lưng sẽ che mất đường
             if (che === 'sanh') xoay += ((xoayTay || Math.sin(t * .7) * .55) - xoay) * Math.min(1, dt * 6);
             canh.ve(g, { t, che: che === 'sanh' ? 'sanh' : che === 'dem' && !dua ? 'choi' : 'choi', xoay, khach, dich: dua, duoi: che === 'nga' || (che === 'ket' && !dua) ? 2 : che === 'dem' && !dua ? 1 : duoi, kieu: che === 'sanh' || che === 'dem' ? 'dung' : che === 'nga' || (che === 'ket' && g.ly === 'va') ? 'nga' : che === 'ket' ? 'vui' : '' }, dt);
         }
@@ -129,7 +130,7 @@ const Chay = (() => {
             const b = []; if (g.khien) b.push(['h-non', 1]); if (g.nam > 0) b.push(['h-namcham', g.nam / 9]); if (g.doi > 0) b.push(['h-hoamai', g.doi / 10]); if (g.bay > 0) b.push(['i-phao', g.bay / 5.2]);
             $('bua').innerHTML = b.map(q => `<li style="--con:${q[1].toFixed(2)}"><img src="art/3d/${q[0]}.webp" alt=""></li>`).join('');
             if (dua) { const ds = [['Bạn', g.d, aoNay()[2], 1], ...(doi ? [[doi.name, doi.g.d, '#ff5f95']] : banGhe().map(([i, s]) => [s.n, noi[i]?.d ?? s.h, mauGhe[i]]))], hang = 1 + ds.filter(q => q[1] > g.d + .01).length; $('dua').innerHTML = `<b>Hạng ${hang}</b><div>${ds.reverse().map(q => `<i class="${q[3] ? 'toi' : ''}" style="left:${(q[1] / dua * 100).toFixed(1)}%;--m:${q[2]}">${esc([...q[0]][0])}</i>`).join('')}</div>`; }
-            if (o.ban && now - guiLuc > 340) { guiLuc = now; o.ban.trangThai({ r: o.r, h: Math.floor(g.d), x: g.l + (g.truot > 0 ? -3 : g.y > .3 ? 3 : 0), o: 1 }); }
+            if (o.ban && che === 'choi' && now - guiLuc > 340) { guiLuc = now; o.ban.trangThai({ r: o.r, h: Math.floor(g.d), x: g.l + (g.truot > 0 ? -3 : g.y > .3 ? 3 : 0), o: 1 }); }
         }
 
         // ---------- Hết lượt ----------

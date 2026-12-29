@@ -63,6 +63,7 @@ const ChoiBan = (() => {
     // ---------- Phần sảnh dùng chung cho hai trò ----------
     const esc = text => String(text ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
     const tenSach = text => String(text ?? '').normalize('NFC').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 20);
+    const tenSach2 = text => String(text ?? '').normalize('NFC').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 40);
     const link = params => location.origin + location.pathname + '?' + new URLSearchParams(params);
     async function gui(tieuDe, text, url, button) {
         const cu = button.textContent;
@@ -105,5 +106,5 @@ const ChoiBan = (() => {
         $('batdau').onclick = async e => { e.currentTarget.disabled = true; try { await o.batDau(); } catch { App.showToast('Chưa bắt đầu được. Đợi vài giây rồi thử lại.', 'error'); ve(); } };
         return ve;
     }
-    return { moBan, vaoBan, sach, dung, esc, tenSach, link, gui, khungBan, gan, phongCho, bayGio };
+    return { moBan, vaoBan, sach, dung, esc, tenSach, tenSach2, link, gui, khungBan, gan, phongCho, bayGio };
 })();

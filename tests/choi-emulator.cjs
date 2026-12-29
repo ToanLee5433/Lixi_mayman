@@ -1,0 +1,49 @@
+// Runs inside the Firebase emulator (npm run test:rooms). Checks choiBan rules: live races and draw-and-guess tables.
+const assert = require('node:assert/strict');
+const { initializeApp, deleteApp } = require('@firebase/app');
+const { getAuth, connectAuthEmulator, signInAnonymously } = require('@firebase/auth');
+const { getDatabase, connectDatabaseEmulator, ref, get, set, update, remove, serverTimestamp } = require('@firebase/database');
+const projectId = process.env.GCLOUD_PROJECT || 'demo-lixi';
+assert.equal(projectId, 'demo-lixi');
+async function client(name, signIn = true) {
+    const app = initializeApp({ apiKey: 'demo-key', authDomain: `${projectId}.firebaseapp.com`, databaseURL: `https://${projectId}.firebaseio.com`, projectId }, 'choi-' + name), auth = getAuth(app), db = getDatabase(app);
+    connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true }); connectDatabaseEmulator(db, '127.0.0.1', 9000);
+    if (signIn) await signInAnonymously(auth);
+    return { app, uid: auth.currentUser?.uid, at: path => ref(db, path) };
+}
+const denied = async (action, label) => { try { await action; } catch (error) { assert.match(String(error.code || error.message), /permission.?denied/i, label); return; } assert.fail(label + ': expected rejection'); };
+const admin = (path, data) => fetch(`http://127.0.0.1:9000/${path}.json?ns=demo-lixi`, { method: 'PUT', headers: { Authorization: 'Bearer owner' }, body: JSON.stringify(data) }).then(r => assert.equal(r.ok, true));
+const doi = ms => new Promise(r => setTimeout(r, ms));
+(async () => {
+    const [an, binh, chi, khach] = await Promise.all([client('an'), client('binh'), client('chi'), client('khach', false)]);
+    const seat = (who, extra) => ({ u: who.uid, n: 'Tí', at: serverTimestamp(), r: 0, s: 0, h: 0, x: 0, o: 0, ...extra });
+    const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ', code = Array.from({ length: 6 }, () => letters[Math.floor(Math.random() * 24)]).join(''), T = 'choiBan/' + code, moi = (who, tro = 've') => ({ tao: serverTimestamp(), tro, ghe: { 0: seat(who) } });
+    await denied(set(khach.at(T), moi(an)), 'signed-out create'); await denied(set(an.at('choiBan/abc123'), moi(an)), 'bad code');
+    await denied(set(an.at(T), { ...moi(an), tao: 5 }), 'fake creation time'); await denied(set(an.at(T), moi(binh)), 'create for another person');
+    await denied(set(an.at(T), moi(an, 'khac')), 'unknown game'); await denied(set(an.at(T), { ...moi(an), rac: 'x' }), 'unknown field');
+    await denied(set(an.at(T), { ...moi(an), luot: { k: 100, g: 0, h: 'a'.repeat(64), d: '3', b: serverTimestamp() } }), 'turn planted at creation');
+    await set(an.at(T), moi(an));
+    await denied(get(an.at('choiBan')), 'list every table'); await denied(get(khach.at(T)), 'signed-out read'); await denied(set(binh.at(T), moi(binh)), 'take over a fresh table'); await denied(set(an.at(T + '/tro'), 'chay'), 'switch game');
+    await denied(set(binh.at(T + '/ghe/0'), seat(binh)), 'taken seat'); await denied(set(binh.at(T + '/ghe/8'), seat(binh)), 'ninth seat'); await denied(set(binh.at(T + '/ghe/1'), seat(binh, { n: 'x'.repeat(21) })), 'long name'); await denied(set(binh.at(T + '/ghe/1'), seat(binh, { la: 1 })), 'unknown seat field');
+    await set(binh.at(T + '/ghe/1'), seat(binh)); await update(binh.at(T + '/ghe/1'), { r: 1, s: 120, h: 400, x: -3, o: 1 });
+    for (const bad of [{ s: 1e6 }, { s: -1 }, { h: 1.5 }, { x: 10 }, { o: 4 }, { o: true }]) await denied(update(binh.at(T + '/ghe/1'), bad), 'bad status ' + JSON.stringify(bad));
+    await denied(update(an.at(T + '/ghe/1'), { s: 1 }), 'change another score'); await denied(remove(an.at(T + '/ghe/1')), 'remove another player');
+    const H = 'ab'.repeat(32), luot = (g, k, extra) => ({ k, g, h: H, d: '3 4', b: serverTimestamp(), ...extra });
+    await denied(set(an.at(T + '/luot'), luot(0, 100)), 'turn before a round'); await denied(set(chi.at(T + '/van'), { r: 1, s: 1, b: serverTimestamp(), n: 4 }), 'start without a seat');
+    await set(an.at(T + '/van'), { r: 1, s: 7, b: serverTimestamp(), n: 4 }); await denied(set(binh.at(T + '/van'), { r: 2, s: 7, b: serverTimestamp(), n: 4 }), 'restart at once');
+    await denied(set(binh.at(T + '/luot'), luot(0, 100)), 'turn in another name'); await denied(set(an.at(T + '/luot'), luot(0, 100, { h: 'bánh chưng' })), 'word in the open'); await denied(set(an.at(T + '/luot'), luot(0, 100, { w: 'x' })), 'extra turn field');
+    await set(an.at(T + '/luot'), luot(0, 100)); await denied(set(binh.at(T + '/luot'), luot(1, 101)), 'grab the pen at once');
+    await set(an.at(T + '/net/100/0'), 'abc'); await denied(set(an.at(T + '/net/100/0'), 'abd'), 'rewrite a stroke'); await denied(set(an.at(T + '/net/100/1'), 'x'.repeat(901)), 'huge stroke'); await denied(set(an.at(T + '/net/99/1'), 'x'), 'stroke in an old turn');
+    await denied(set(binh.at(T + '/net/100/1'), 'x'), 'scribble on the drawing'); await denied(set(chi.at(T + '/net/100/1'), 'x'), 'outsider scribble');
+    await denied(set(an.at(T + '/trung/100/0'), serverTimestamp()), 'drawer guesses'); await denied(set(an.at(T + '/trung/100/1'), serverTimestamp()), 'guess for another'); await denied(set(binh.at(T + '/trung/100/1'), 5), 'fake guess time'); await denied(set(binh.at(T + '/trung/101/1'), serverTimestamp()), 'guess a later turn');
+    await set(binh.at(T + '/trung/100/1'), serverTimestamp()); await denied(set(binh.at(T + '/trung/100/1'), serverTimestamp()), 'guess twice');
+    await set(binh.at(T + '/doan/1'), { k: 100, t: 'con gà', n: 1 }); await denied(set(binh.at(T + '/doan/0'), { k: 100, t: 'con gà', n: 1 }), 'chat in another name'); await denied(set(binh.at(T + '/doan/1'), { k: 100, t: 'x'.repeat(41), n: 2 }), 'long guess'); await denied(set(chi.at(T + '/doan/2'), { k: 100, t: 'hi', n: 1 }), 'outsider guess');
+    await doi(3300); await denied(set(binh.at(T + '/luot'), luot(1, 100)), 'same turn again'); await set(binh.at(T + '/luot'), luot(1, 101)); await denied(set(an.at(T + '/net/100/2'), 'x'), 'draw after the turn');
+    await denied(remove(chi.at(T + '/net/100')), 'outsider clears'); await remove(an.at(T + '/net/100')); await denied(remove(an.at(T + '/luot')), 'remove the turn'); await denied(remove(an.at(T + '/van')), 'remove a round');
+    await set(an.at(T + '/nem/1/0'), { n: 2, q: 3, r: 1 }); await denied(set(an.at(T + '/nem/0/1'), { n: 2, q: 3, r: 1 }), 'throw in another name'); await denied(set(an.at(T + '/nem/0/0'), { n: 1, q: 1, r: 1 }), 'throw at yourself');
+    await denied(remove(an.at(T)), 'remove a table with others'); await denied(set(an.at(T + '/tao'), serverTimestamp()), 'reset table age');
+    await remove(binh.at(T + '/ghe/1')); await remove(an.at(T)); assert.equal((await get(an.at(T))).exists(), false);
+    // Bàn bỏ quên quá sáu giờ thì người khác dùng lại được mã.
+    await admin(T, { tao: Date.now() - 7 * 36e5, tro: 've', ghe: { 0: { u: 'cu', n: 'Cũ', at: Date.now() - 7 * 36e5 } } }); await set(binh.at(T), moi(binh, 'chay')); await admin(T, null);
+    await Promise.all([an, binh, chi, khach].map(c => deleteApp(c.app))); console.log('Choi ban: ok'); process.exit(0);
+})().catch(error => { console.error(error); process.exit(1); });
