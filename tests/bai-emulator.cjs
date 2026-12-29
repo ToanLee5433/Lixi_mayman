@@ -58,8 +58,8 @@ async function secrets() { // Bài kín: chỉ đọc được đúng ô của m
 async function deleteAll(people) { people.forEach(p => p.db.goOffline()); }
 async function full(game, names, m) { // Cả ván do máy khách tự đánh, hai ván liền
     const people = await Promise.all(names.map(n => client(n + game))), tables = await gather(people, rule(game, m));
-    for (let round = 1; round <= 2; round++) {
-        await tables[0].start(); await until(() => tables.every(t => t.round === round && t.stage === 'choi'), 'vào ván ' + round); tables.forEach(t => t.setAuto(true)); await ended(tables);
+    for (let round = 1; round <= 2; round++) { // Chờ qua lá mở đầu: gặp lá xấu thì bàn chia lại và tắt tự đánh
+        await tables[0].start(); await until(() => tables.every(t => t.round === round && t.stage === 'choi' && t.S.phase !== 'mo'), 'vào ván ' + round); tables.forEach(t => t.setAuto(true)); await ended(tables);
         for (const t of tables) { assert.deepEqual(t.S, tables[0].S, 'mọi máy tính ra cùng kết quả'); assert.deepEqual(t.S.dead, []); assert.equal(t.bad, 0); assert.deepEqual(t.lost, []); }
     }
     assert.equal(tables[0].seats().reduce((a, s) => a + s.total, 0), 0); const code = tables[0].code, moves = tables[0].data.van.moc.n;
@@ -67,7 +67,7 @@ async function full(game, names, m) { // Cả ván do máy khách tự đánh, h
 }
 async function dropout() { // Rớt mạng: máy đánh hộ, có mạng lại thì lấy lại ghế. Chủ bàn mất thì người khác lên thay.
     const people = await Promise.all(['Dê', 'Tí', 'Sửu'].map(n => client(n, { speed: 3 }))), tables = await gather(people, rule('lacuoi')); const [host, a, b] = tables;
-    await host.start(); await until(() => tables.every(t => t.hands[t.me]?.length === 7), 'có bài'); tables.forEach(t => t.setAuto(true)); const seat = a.me;
+    await host.start(); await until(() => tables.every(t => t.hands[t.me]?.length === 7 && t.S.phase !== 'mo'), 'có bài'); tables.forEach(t => t.setAuto(true)); const seat = a.me;
     people[1].db.goOffline(); await until(() => host.seats()[seat].off, 'thấy rớt mạng'); await until(() => host.data.van.quyen[seat] === people[0].uid || host.S.phase === 'het', 'chủ bàn đánh hộ', 60000);
     people[1].db.goOnline(); if (host.S.phase !== 'het') await until(() => host.data.van.quyen[seat] === people[1].uid || host.S.phase === 'het', 'lấy lại ghế');
     a.setAuto(true); people[0].db.goOffline(); await until(() => b.data.lai !== '0', 'có chủ bàn mới', 60000); await until(() => [a, b].every(t => t.S.phase === 'het'), 'ván vẫn xong khi mất chủ bàn', 150000);
