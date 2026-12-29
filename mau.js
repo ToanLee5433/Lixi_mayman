@@ -7,6 +7,11 @@
     data.motion = light || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduce' : 'full';
     data.performance = light ? 'lite' : 'full';
     data.canh = navigator.deviceMemory <= 2 || navigator.hardwareConcurrency <= 2 ? 'it' : 'du';
+    // Mở bằng link mời thì giấu trang chủ cho tới khi thẻ mời hiện (moi.js), khỏi loé một màn không liên quan.
+    if (/[?&](?:room=\d{6,7}|ban=[A-Za-z]{6})(?!\w)/.test(location.search)) {
+        const goc = document.documentElement.classList; goc.add('cho-link');
+        setTimeout(() => goc.remove('cho-link'), 6000); // lỡ tệp nào tải hỏng thì vẫn thấy trang
+    }
 }
 // Bản trên mạng lấy hình từ kho GitHub (tools/kho-anh.cjs). Kho không trả lời thì đổi sang bản cùng tên trên Firebase.
 {

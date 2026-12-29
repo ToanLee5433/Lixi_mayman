@@ -71,8 +71,28 @@ const server = http.createServer((request, response) => {
         const page = await open();
         assert.deepEqual(await page.evaluate(() => [['Chúc may mắn', 0], ['Trà sữa', 0], ['Một lá thư tay đầu năm', 0], ['Thêm 1 lượt', -1], ['50.000đ', 50000]].map(([name, value], i) => Wheel.label({ name, value }, i))), ['May mắn', 'Trà sữa', 'Quà 3', '+1 lượt', '50K']);
         await page.evaluate(() => { Object.defineProperty(navigator, 'share', { value: undefined }); Object.defineProperty(navigator, 'clipboard', { value: undefined }); App.loadQR = async () => { }; App.currentRoom = { code: '1234567', name: 'Nhà mình' }; return App.shareRoom(); });
-        assert.match(await page.locator('#qr-modal.active').innerText(), /room=1234567/); await page.goto(url + '?room=7654321'); await page.locator('#screen-player-join.active').waitFor();
-        assert.equal(await page.locator('#player-room-code').inputValue(), '7654321'); assert.match(await page.locator('#screen-player-join .brand-subtitle').textContent(), /có sẵn/); await page.context().close();
+        assert.match(await page.locator('#qr-modal.active').innerText(), /room=1234567/); await page.context().close();
+    }
+    // Mở link mời là thấy ngay thẻ mời: đúng chỗ được mời, ô tên và nút vào nằm trọn trên thanh dưới, không phải cuộn.
+    for (const [width, height] of [[320, 568], [360, 640], [390, 844], [1366, 768]]) {
+        for (const [link, moi] of [['?room=7654321', /Phòng lì xì[\s\S]*7654321/i], ['?hoi=tienlen&ban=ABCDEF', /Tiến lên[\s\S]*ABCDEF/i], ['?hoi=duxuan&ban=GHJKLM', /Du xuân[\s\S]*GHJKLM/i]]) {
+            const page = await open({ width, height }); await page.goto(url + link); await page.locator('#screen-moi.active #moi-vao').waitFor();
+            assert.match(await page.locator('#screen-moi').innerText(), moi);
+            assert.equal(await page.locator('#screen-home').isVisible(), false);
+            const day = await page.evaluate(() => { const nav = document.querySelector('.site-header nav').getBoundingClientRect(); return nav.top > innerHeight / 2 ? nav.top : innerHeight; });
+            for (const css of ['#moi-ten', '#moi-vao']) { const o = await page.locator(css).boundingBox(); assert.ok(o.y > 0 && o.y + o.height <= day, `${css} bị khuất ở ${width}x${height} với ${link}`); }
+            await shot(page, `moi-${width}-${link.slice(1, 8).replace(/\W/g, '')}`);
+            await page.reload(); await page.locator('#screen-moi.active #moi-vao').waitFor(); // lỡ tải lại không mất lời mời
+            assert.deepEqual(page.errors, []); await page.context().close();
+        }
+    }
+    { // Ô "Vào phòng" nhận cả link mời được dán vào; bấm Trang chủ trên thẻ thì địa chỉ sạch lại.
+        const page = await open(); await page.locator('#btn-role-player').click(); await page.locator('#screen-player-join.active').waitFor();
+        await page.locator('#player-room-code').fill('Vào chơi nè https://lixi-may-man.web.app/?hoi=vedoan&ban=NPQRST');
+        await page.locator('#screen-moi.active').waitFor(); assert.match(await page.locator('#screen-moi').innerText(), /Vẽ đoán[\s\S]*NPQRST/i);
+        await page.locator('#moi-ve').click(); await page.locator('#screen-home.active').waitFor(); assert.equal(await page.evaluate(() => location.search), '');
+        await page.locator('#btn-role-player').click(); await page.locator('#player-room-code').fill('123 4567'); assert.equal(await page.locator('#player-room-code').inputValue(), '1234567');
+        assert.deepEqual(page.errors, []); await page.context().close();
     }
     { // Người nhận bao: chỉ dẫn bóc và lời chúc đều hiện ra khỏi cần cuộn, bóc xong thì nút quay mặt nhường chỗ.
         const page = await open();

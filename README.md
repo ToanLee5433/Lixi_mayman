@@ -116,6 +116,10 @@ Hộp **Thông tin của bạn** (chân trang, Hướng dẫn, Tài khoản) ghi
 
 `lui.js` thêm một mục vào lịch sử trình duyệt khi rời trang chủ, nên nút lùi đóng hộp đang mở hoặc bấm nút quay lại của màn đó thay vì thoát web. Màn mới chỉ cần có `.back-btn`. Trò chơi tự `pushState` riêng thì vẫn được xử lý trước. Thử bằng `npm run test:lui`.
 
+## Link mời (`moi.js`)
+
+Mở `?room=7 số` hoặc `?hoi=trò&ban=6 chữ` là thấy ngay thẻ mời: chỉ điền tên rồi vào thẳng phòng hay bàn đó. Lỡ tải lại trang khi đang ngồi thì tự về đúng ghế cũ. Ô "Vào phòng" cũng nhận link hay mã được dán vào. Trò mới có bàn chung thì khai trong `TRO`, gọi `Moi.them(trò, { ten, vao })` để khách ngồi vào, `Moi.ngoi(trò, mã)` khi vừa vào bàn (địa chỉ trang thành link của bàn) và `Moi.roi(mã)` khi rời. `moi.js` phải tải trước `app.js`. Thử bằng `npm run test:lui`.
+
 ## Sổ lộc Tết
 
 Cộng lộc của từng người thành một ảnh PNG 1080 × 1350 để khoe. Mở từ Chợ Tết, chân trang, màn Lịch sử hoặc khu quản lý phòng. **Cả nhà nhận** lấy kết quả từ các phòng mình tạo, **Mình nhận** lấy từ các phòng mình chơi. Cả hai ghi thêm được bao lì xì ngoài đời, chỉ lưu trên máy. Ảnh chỉ có tên và lộc, có thể giấu số tiền. Số trong sổ là số trúng, không phải xác nhận đã chuyển tiền. Mã ở `so-loc.js` và `so-loc.css`, kiểm tra bằng `node tests/so-loc.cjs`.
