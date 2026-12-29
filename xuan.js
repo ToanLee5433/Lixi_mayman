@@ -189,7 +189,7 @@ const Xuan = (() => {
         // ---------- Chuyển chặng ----------
         function batDau(b) {
             buoc = b; const c = chang[b]; $('chang').hidden = !c; if (c) { $('ten').textContent = c[0]; $('lam').textContent = c[1]; } $('tay').hidden = false; $('lua').hidden = $('che').hidden = b !== 've'; tatRoi = false;
-            if (['cuara', 've'].includes(b)) dan = null; if (b === 'sucsac') { const d = C.diem(nga, .46); S.sucsac = { ...d, nx: -d.dz, nz: d.dx }; } nho.do = { d: kit.today(), b, nga, deo: [...p.deo], kq }; luu(); if (b === 've') { lua ||= C.taoLua(); p.tay = 'namhuong'; nhacMuc(2); hien('Về ngả bên kia. Giữ nút “Che lửa” khi gió nổi', 4600); }
+            if (['cuara', 've'].includes(b)) dan = null; if (b === 'sucsac') { const d = C.diem(nga, .46); S.sucsac = { ...d, nx: -d.dz, nz: d.dx }; } nho.do = { d: kit.today(), b, nga, deo: [...p.deo], kq }; luu(); if (b === 've') { lua ||= C.taoLua(); p.tay = 'namhuong'; p.h = 0; canh.catMay(); nhacMuc(2); hien('Về ngả bên kia. Giữ nút “Che lửa” khi gió nổi', 4600); }
             if (b === 'het') { nho.chuyen++; nho.do = null; luu(); ketThuc(); }
         }
         function xongBuoc(b) { if (dongRoi) return; if (b === 'sucsac') setTimeout(() => { if (!dongRoi) S.sucsac = null; }, 9000); batDau(C.buoc[C.buoc.indexOf(b) + 1]); }
@@ -224,7 +224,7 @@ const Xuan = (() => {
             // Tờ việc che mất cảnh thì đẩy cảnh sang phần còn trống
             if (dangViec && !viec.hidden && S.may) { if (demKhung % 10 === 0) { const r = viec.getBoundingClientRect(), W = nen.clientWidth, H = nen.clientHeight; S.lech = r.width < W * .7 ? [(W - r.left) / 2 / W, 0] : [0, Math.max(0, (H - r.top) / H - .4) * .62]; } } else S.lech = null;
             toiNoi(); bang(); const khach = khachVe(dt), d = dangViec ? null : dich();
-            canh.ve({ t, toi: p, khach, lech: S.lech, dich: d && buoc !== 'loc' ? d : buoc === 'loc' && !S.tui ? d : null, may: S.may, anToi: S.anToi, gio: S.gio, buoc, sucsac: S.sucsac, nhip: S.nhip, nhang: S.nhang, tho: S.tho, xuan: S.xuan, phao: S.phao && !kit.calm(), no: () => { if (Math.random() < .55) keu('phao', { vol: .22, pitch: .7 + Math.random() * .5, pan: Math.random() * 1.4 - .7 }); }, keo: S.keo, ong: S.ong, the: S.the, bao: S.bao, tui: S.tui, ba: S.ba, laySang: p.tay === 'namhuong' && p.lua > 0 ? 5.5 + 3 * p.lua : 4.6, canhHoa: S.xuan > 0 || p.z < -38 }, dt); guiLang(now);
+            canh.ve({ t, toi: p, dan: !!dan, khach, lech: S.lech, dich: d && buoc !== 'loc' ? d : buoc === 'loc' && !S.tui ? d : null, may: S.may, anToi: S.anToi, gio: S.gio, buoc, sucsac: S.sucsac, nhip: S.nhip, nhang: S.nhang, tho: S.tho, xuan: S.xuan, phao: S.phao && !kit.calm(), no: () => { if (Math.random() < .55) keu('phao', { vol: .22, pitch: .7 + Math.random() * .5, pan: Math.random() * 1.4 - .7 }); }, keo: S.keo, ong: S.ong, the: S.the, bao: S.bao, tui: S.tui, ba: S.ba, laySang: p.tay === 'namhuong' && p.lua > 0 ? 5.5 + 3 * p.lua : 4.6, canhHoa: S.xuan > 0 || p.z < -38 }, dt); guiLang(now);
         }
         let chanLuc = 0; const buocChan = dt => { chanLuc += dt * (che ? .6 : 1); if (chanLuc > .34) { chanLuc = 0; keu('dap', { vol: .07, pitch: 1.5 + Math.random() * .3 }); } };
         let cuLam = '', cuGio = ''; function bang() {
