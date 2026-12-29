@@ -51,6 +51,24 @@ Chín sạp chơi ngay, không cần tài khoản: đọc theo nhịp, bầu cua
 - Nút có `data-hoi="baucua"` (hoặc `hub`, `nhip`, `loto`, `oanquan`, `dovui`, `nguqua`, `xinchu`, `lich`, `phaohoa`) mở thẳng một sạp. Liên kết `?hoi=loto` cũng vậy, tiện gửi vào nhóm nhà.
 - Tháng Chạp năm Bính Ngọ có 29 ngày, giao thừa là đêm thứ Sáu 5/2/2027. Đừng ghi “30 Tết” cho năm nay.
 
+### Xin chữ ông đồ
+
+Chữ không dùng phông có sẵn: `chu-net.js` là bộ chữ quốc ngữ viết bằng bút lông, vẽ riêng từng nét theo đúng thứ tự đưa bút; `chu-but.js` là ngòi bút (nét đậm, nét thanh, đuôi xước), giấy, liễn, triện, tranh và phần tự tay tô; `xin-chu.js`, `xin-chu.css` là sạp. Chữ lạ khách gõ vào cũng viết được. `node tests/chu.cjs` kiểm tra mọi ký tự trang cần đều có nét.
+
+Trò khác muốn dùng lại:
+
+```js
+const tay = ChuBut.to(canvas, 'PHÚC', { giay: 'dieu', tienDo: (da, tong) => {} }); // canvas đặt sẵn width, height
+tay.vietHo();                       // thầy viết nốt
+const { diem, ho } = await tay.xong; // điểm 40–100; ho = có nhờ thầy
+tay.ve(ctx, { x, y, w, h });        // chữ người chơi đã viết, vẽ sang canvas khác
+tay.huy();                          // bỏ khi rời màn
+
+ChuBut.ve(ctx, 'LỘC', { x, y, w, h }, { muc: 'vang' }); // chữ thầy viết, vẽ ngay
+```
+
+Giấy: `dieu`, `hong`, `do`, `xuyen`, `then`. Mực: `den`, `vang`, `son`, `trang`. Âm thanh tự gọi qua `Sound`.
+
 ### Gộp quả và Săn Ngũ Phúc
 
 - `gop-core.js`: luật, vật lý và bốn họ hàng do máy chơi, chạy được bằng node. `gop.js`, `gop.css`: màn chơi, Mâm hôm nay (60 quả, cùng thứ tự cho mọi người trong ngày, ba lượt), link thách bạn, Săn Ngũ Phúc. Tiến độ lưu trong trình duyệt.
@@ -113,6 +131,10 @@ Hộp **Thông tin của bạn** (chân trang, Hướng dẫn, Tài khoản) ghi
 ## Nút lùi của điện thoại
 
 `lui.js` thêm một mục vào lịch sử trình duyệt khi rời trang chủ, nên nút lùi đóng hộp đang mở hoặc bấm nút quay lại của màn đó thay vì thoát web. Màn mới chỉ cần có `.back-btn`. Trò chơi tự `pushState` riêng thì vẫn được xử lý trước. Thử bằng `npm run test:lui`.
+
+## Link mời (`moi.js`)
+
+Mở `?room=7 số` hoặc `?hoi=trò&ban=6 chữ` là thấy ngay thẻ mời: chỉ điền tên rồi vào thẳng phòng hay bàn đó. Lỡ tải lại trang khi đang ngồi thì tự về đúng ghế cũ. Ô "Vào phòng" cũng nhận link hay mã được dán vào. Trò mới có bàn chung thì khai trong `TRO`, gọi `Moi.them(trò, { ten, vao })` để khách ngồi vào, `Moi.ngoi(trò, mã)` khi vừa vào bàn (địa chỉ trang thành link của bàn) và `Moi.roi(mã)` khi rời. `moi.js` phải tải trước `app.js`. Thử bằng `npm run test:lui`.
 
 ## Sổ lộc Tết
 

@@ -12,8 +12,6 @@ const VeDoan = (() => {
     const no = (el, kieu, o) => { try { Vfx.burst(el, kieu, o); } catch { /* không có hiệu ứng */ } }, mung = (bac, el) => { try { Vfx.celebrate(bac, el); } catch { /* như trên */ } };
     const nhac = (ten, muc) => { try { if (muc !== undefined) Nhac.level(muc); else App.gameMusic(ten); } catch { /* như trên */ } };
     const chon = ds => ds[Math.floor(Math.random() * ds.length)];
-    const hoi = new URLSearchParams(location.search); let moi = null;
-    if (hoi.get('hoi') === 'vedoan') { const ma = B.sach(hoi.get('ban') || ''); if (B.dung(ma)) moi = ma; }
 
     // ---------- Tờ giấy ----------
     function net(c, n, S, tu = 0) { // vẽ một nét, đường cong đi qua trung điểm nên không gãy khúc
@@ -237,6 +235,11 @@ const VeDoan = (() => {
         const vaoLuon = dangVe(); veGhe = B.phongCho(stage, ban, { hoi: 'vedoan', tieuDe: 'Vẽ đoán Tết', moi: ma => `Vào bàn vẽ ${ma} với ${nho.ten || 'mình'}. Vẽ xấu càng vui.`, anh: MAUGHE.map((_, i) => mat(['cool', 'vui', 'nghi', 'soc'][i % 4])), nut: 'Bắt đầu vẽ', dangBan: () => false, batDau, roi: () => { roiBan(); sanh(stage); } }); kit.onLeave(roiBan);
         if (vaoLuon) { const n = document.createElement('button'); n.className = 'btn btn-gold btn-lg btn-block'; n.textContent = 'Vào ván đang vẽ'; n.onclick = () => { if (dangVe()) { s2(); } else choBan(stage); }; const cu = stage.querySelector('[data-b=batdau]'); cu.after(n); cu.style.display = 'none'; }
     }
+    function vaoBan(b) { ban = b; b.r = b.data.van?.r || 0; b.khiDoi = doi; b.khiMat = matBan; }
+    Moi.them('vedoan', { ten: () => nho.ten, async vao(ma, ten, con) { // khách tới từ thẻ mời
+        const b = await B.vaoBan(ma, 've', ten); if (!con()) { b.roi(); return; }
+        nho.ten = ten; luu(); vaoBan(b); Hoi.open('vedoan');
+    } });
     const s2 = () => { ban.r = ban.data.van.r; vaoVan(); };
     function roiBan() { if (ban && !vanChoi) { const b = ban; ban = null; b.roi(); } }
     function matBan() { const b = ban; ban = null; vanChoi?.dong(); b?.roi(); App.showToast('Bàn đã dọn hoặc mạng rớt. Mở bàn khác nhé.', 'error'); if (document.getElementById('screen-hoi').classList.contains('active')) Hoi.open('vedoan'); }
@@ -251,14 +254,13 @@ const VeDoan = (() => {
         if (ban) { choBan(stage); return; } const n = nho.ngay.d === kit.today() ? nho.ngay : null, co = V.LOP.filter(x => nho.so[x]).length;
         stage.innerHTML = `<div class="gop-sanh"><section class="gop-chinh">${bia}<div><h2>Bạn vẽ, Dê đoán</h2><div class="ve-kieu" role="group" aria-label="Kiểu chơi">${Object.entries(KIEU).map(([k, v]) => `<button data-kieu="${k}" aria-pressed="${k === (KIEU[nho.kieu] ? nho.kieu : 'ky')}">${v.ten}</button>`).join('')}</div><p data-s="mo">${(KIEU[nho.kieu] || KIEU.ky).mo}</p><button class="btn btn-gold btn-lg" data-s="ve">Vẽ sáu tranh</button><p class="gop-kyluc">${nho.cao ? `Kỷ lục của bạn ${vn(nho.cao)} điểm` : 'Vẽ xấu cũng được, Dê không chê. Chê nhẹ thôi.'}</p></div></section>
             <section class="khung"><h2>Sáu tranh hôm nay</h2><p>Hôm nay cả nước vẽ chung sáu đề này. Mỗi ngày một lần, khoe điểm vào nhóm nhà.</p><p class="gop-kyluc">${n ? `Hôm nay bạn được ${vn(n.diem)} điểm, Dê đoán ra ${n.trung}/${SO}.` : 'Bạn chưa vẽ hôm nay.'}</p><button class="btn btn-gold btn-block" data-s="ngay" ${n ? 'disabled' : ''}>${n ? 'Mai có đề mới' : 'Vẽ đề hôm nay'}</button></section>
-            <section class="khung ve-truc"><h2>Vẽ cho cả nhà đoán</h2><p>Mỗi người một điện thoại, tối đa tám người thay nhau vẽ. Đề có cả “kẹt xe” với “bao giờ cưới”.</p>${B.khungBan({ ten: () => nho.ten }, moi || '')}</section>
+            <section class="khung ve-truc"><h2>Vẽ cho cả nhà đoán</h2><p>Mỗi người một điện thoại, tối đa tám người thay nhau vẽ. Đề có cả “kẹt xe” với “bao giờ cưới”.</p>${B.khungBan({ ten: () => nho.ten })}</section>
             <section class="khung ve-so"><h2>Sổ 100 hình</h2><p>Dê đoán ra hình nào thì tranh của bạn được dán vào sổ. Đã có <b>${co}/100</b>.</p><div class="ve-thanh"><i style="width:${co}%"></i></div><button class="btn btn-block" data-s="so">Mở sổ coi</button><div class="ve-dan" data-s="dan" hidden></div></section>
             <p class="ve-nguon">Dê Lộc học nhìn tranh từ bộ dữ liệu <a href="https://github.com/googlecreativelab/quickdraw-dataset" target="_blank" rel="noopener">Quick, Draw!</a> của Google (giấy phép CC BY 4.0). Tranh vẽ một mình không rời khỏi máy bạn. Tranh ở bàn chung chỉ gửi cho người trong bàn.</p></div>`;
         const $ = s => stage.querySelector(`[data-s=${s}]`); $('ve').onclick = () => motMinh(); $('ngay').onclick = () => motMinh(true);
         stage.querySelectorAll('[data-kieu]').forEach(b => { b.onclick = () => { nho.kieu = b.dataset.kieu; luu(); keu('nac'); stage.querySelectorAll('[data-kieu]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); $('mo').textContent = KIEU[nho.kieu].mo; }; });
         $('so').onclick = e => { const d = $('dan'); d.hidden = !d.hidden; e.currentTarget.textContent = d.hidden ? 'Mở sổ coi' : 'Gấp sổ lại'; keu('lat'); if (d.hidden || d.children.length) return; d.innerHTML = V.LOP.map((x, i) => `<figure class="${nho.so[x] ? 'co' : ''}">${nho.so[x] ? `<canvas width="120" height="120" data-j="${i}"></canvas>` : '<span>?</span>'}<figcaption>${esc(x)}</figcaption></figure>`).join(''); d.querySelectorAll('canvas').forEach(c => { const luu2 = nho.so[V.LOP[c.dataset.j]], t = { net: [], giay: 0 }; if (typeof luu2 === 'string') V.ap(t, luu2); veTranh(c.getContext('2d'), t, 120); }); };
-        B.gan(stage.querySelector('.ve-truc'), { tro: 've', ten: () => nho.ten, luuTen: ten => { nho.ten = ten; luu(); }, vao: b => { ban = b; moi = null; b.r = b.data.van?.r || 0; b.khiDoi = doi; b.khiMat = matBan; choBan(stage); } });
-        if (moi) { stage.querySelector('.ve-truc').scrollIntoView({ block: 'center' }); stage.querySelector('.ve-truc').classList.add('gop-moi'); }
+        B.gan(stage.querySelector('.ve-truc'), { tro: 've', ten: () => nho.ten, luuTen: ten => { nho.ten = ten; luu(); }, vao: b => { vaoBan(b); choBan(stage); } });
         kit.onLeave(roiBan);
     }
     Hoi.add('vedoan', 'Vẽ đoán Tết', sanh, () => `<div class="chay-bien"><button data-hoi="vedoan">${bia}<span><strong>Vẽ đoán Tết</strong><em>Trò mới. Bạn vẽ, Dê Lộc đoán bậy, cả nhà cười.</em></span></button></div>`);

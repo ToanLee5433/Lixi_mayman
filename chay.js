@@ -19,7 +19,7 @@ const Chay = (() => {
     const hoi = new URLSearchParams(location.search); let moi = null;
     if (hoi.get('hoi') === 'dechay') {
         const ma = B.sach(hoi.get('ban') || ''), moc = Number(hoi.get('moc'));
-        if (B.dung(ma)) moi = { k: 'ban', ma }; else if (Number.isInteger(moc) && moc > 0 && moc < 1e6) moi = { k: 'thach', moc, ten: B.tenSach(hoi.get('ten')) || 'Bạn của bạn', ngay: hoi.get('ngay') };
+        if (!B.dung(ma) && Number.isInteger(moc) && moc > 0 && moc < 1e6) moi = { k: 'thach', moc, ten: B.tenSach(hoi.get('ten')) || 'Bạn của bạn', ngay: hoi.get('ngay') };
     }
 
     // ---------- Màn chơi phủ kín ----------
@@ -217,13 +217,17 @@ const Chay = (() => {
         stage.innerHTML = `<div class="gop-sanh"><section class="gop-chinh">${bia}<div>${th ? `<h2>${esc(th.ten)} thách bạn</h2><p>Mốc phải vượt là <b>${vn(th.moc)} điểm</b>${th.ngay === kit.today() ? ' ở Đường hôm nay' : ''}. Im lặng là thua.</p><button class="btn btn-gold btn-lg" data-s="thach">Nhận kèo</button>` : `<h2>Chạy đi, họ hàng tới!</h2><p>Bà Nội cầm dép đuổi theo hỏi bao giờ cưới. Lách xe chở đào, nhảy qua bánh chưng, trượt dưới băng rôn, nhặt xu dọc phố Tết.</p><button class="btn btn-gold btn-lg" data-s="dai">${nho.ky ? 'Chọn áo rồi chạy' : 'Chạy ngay'}</button><p class="gop-kyluc">${nho.ky ? `Kỷ lục của bạn ${vn(nho.ky)} điểm` : 'Chưa có kỷ lục. Chạy thử một vòng đi.'}</p>`}</div></section>
             <section class="khung"><h2>Đường hôm nay</h2><p>Hôm nay ai vào cũng chạy đúng con đường này, cùng xe, cùng xu. So điểm mới công bằng.</p><p class="gop-kyluc">${n.cao ? `Cao nhất hôm nay ${vn(n.cao)}. ` : ''}Còn ${con} lượt.</p><button class="btn btn-gold btn-block" data-s="ngay" ${con ? '' : 'disabled'}>${con ? 'Vào đường hôm nay' : 'Mai có đường mới'}</button></section>
             <section class="khung"><h2>Đua với họ hàng</h2><p>Một nghìn mét. Vấp thì đứng dậy chạy tiếp, ai về trước thì thắng.</p><div class="gop-ho">${C.doiThu.map((d, i) => `<button data-ho="${d.id}" ${i > mo ? 'disabled' : ''}><img src="art/3d/n-${d.id}-${nho.thang.includes(d.id) ? 'ung' : 'hoi'}.webp?v=tro1" alt="" loading="lazy"><b>${d.name}</b><span>${i > mo ? `Thắng ${C.doiThu[i - 1].name} trước` : nho.thang.includes(d.id) ? 'Đã thắng' : ['Vừa chạy vừa livestream', 'Bụng to, chạy bền', 'Ngày nào cũng đi bộ', 'Trùm cuối'][i]}</span></button>`).join('')}</div></section>
-            <section class="khung chay-truc"><h2>Đua với người thật</h2><p>Mỗi người một điện thoại, tối đa tám dê trên một con đường. Nhặt được câu hỏi thì ném vô mặt đứa đang dẫn đầu.</p>${B.khungBan({ ten: () => nho.ten }, moi?.k === 'ban' ? moi.ma : '')}</section></div>`;
+            <section class="khung chay-truc"><h2>Đua với người thật</h2><p>Mỗi người một điện thoại, tối đa tám dê trên một con đường. Nhặt được câu hỏi thì ném vô mặt đứa đang dẫn đầu.</p>${B.khungBan({ ten: () => nho.ten })}</section></div>`;
         const $ = s => stage.querySelector(`[data-s=${s}]`); if (th) $('thach').onclick = () => { moi = null; choi({ kieu: th.ngay === kit.today() && con ? 'ngay' : 'dai', moc: { diem: th.moc, ten: th.ten } }); }; else $('dai').onclick = () => choi({ kieu: 'dai' });
         $('ngay').onclick = () => choi({ kieu: 'ngay' }); stage.querySelectorAll('[data-ho]').forEach(b => { b.onclick = () => choi({ kieu: 'ho', doi: C.doiThu.find(d => d.id === b.dataset.ho) }); });
-        B.gan(stage.querySelector('.chay-truc'), { tro: 'chay', ten: () => nho.ten, luuTen: ten => { nho.ten = ten; luu(); }, vao: b => { ban = b; moi = null; b.r = b.data.van?.r || 0; b.khiDoi = doi; b.khiMat = mat; choBan(stage); } });
-        if (moi?.k === 'ban') { stage.querySelector('.chay-truc').scrollIntoView({ block: 'center' }); stage.querySelector('.chay-truc').classList.add('gop-moi'); }
+        B.gan(stage.querySelector('.chay-truc'), { tro: 'chay', ten: () => nho.ten, luuTen: ten => { nho.ten = ten; luu(); }, vao: b => { moi = null; vaoBan(b); choBan(stage); } });
         kit.onLeave(roiBan);
     }
+    function vaoBan(b) { ban = b; b.r = b.data.van?.r || 0; b.khiDoi = doi; b.khiMat = mat; }
+    Moi.them('dechay', { ten: () => nho.ten, async vao(ma, ten, con) { // khách tới từ thẻ mời
+        const b = await B.vaoBan(ma, 'chay', ten); if (!con()) { b.roi(); return; }
+        nho.ten = ten; luu(); moi = null; vaoBan(b); Hoi.open('dechay');
+    } });
     const dangDua = () => { const v = ban?.data.van; return v && Object.entries(ban.data.ghe || {}).some(([i, s]) => Number(i) !== ban.ghe && s.r === v.r && s.o === 1); };
     function choBan(stage) {
         taiCanh().catch(() => {}); // tải sẵn cảnh trong lúc chờ để cả bàn cùng xuất phát
