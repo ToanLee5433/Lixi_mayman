@@ -68,8 +68,9 @@ const BaiBan = (() => {
     function open(code, uid, name) {
         const ref = db.ref('baiBan/' + code), van = ref.child('van'), kin = db.ref('baiKin/' + code), online = db.ref('.info/connected'), drift = db.ref('.info/serverTimeOffset');
         const table = { code, uid, seat: -1, data: null, id: 'tienlen', S: null, me: -1, hands: {}, auto: false, stage: 'cho', round: 0, connected: false, onChange: null, onMove: null, onStart: null, onLost: null };
-        let offset = 0, closed = false, writing = 0, begun = null, applied = 0, cache = new Map(), chain = Promise.resolve(), timers = new Map(), ticker, misses = 0, sitting = false, seated = false, reclaim = true, first = true, xongAt = 0, taking = false, layers = 0;
-        const now = () => Date.now() + offset, V = () => table.data?.van, ghe = i => table.data?.ghe?.[i], G = () => B.games[table.id];
+        let offset = 0, closed = false, writing = 0, begun = null, applied = 0, cache = new Map(), chain = Promise.resolve(), timers = new Map(), ticker, misses = 0, sitting = false, seated = false, reclaim = true, first = true, xongAt = 0, taking = false, layers = 0, failed = false;
+        const now = () => Date.now() + offset, V = () => (table.data?.van?.cho ? table.data.van : undefined), // Lệnh ghi bị từ chối có thể để lại một ván dở dang trong máy
+            ghe = i => table.data?.ghe?.[i], G = () => B.games[table.id];
         const offline = i => { const s = ghe(i); return !s || (s.on === false && s.t < now() - 7000); };
         const isDriver = () => table.data?.lai === String(table.seat);
         const mine = s => V()?.quyen?.[s] === uid;
@@ -176,12 +177,12 @@ const BaiBan = (() => {
         // Ghế nào máy này đang giữ (của mình, của máy, của người vắng) thì hẹn giờ đi hộ.
         function act() {
             const S = table.S, step = applied, v = V(); if (!S || !v?.xong || S.phase === 'het') return;
-            const plan = (key, fn, ms) => { key = step + ':' + key; if (!timers.has(key)) timers.set(key, setTimeout(() => { if (!closed && applied === step && begun === v.b) fn(); }, ms)); };
+            const plan = (key, fn, ms) => { key = step + ':' + key; if (!timers.has(key)) timers.set(key, setTimeout(async () => { if (!closed && applied === step && begun === v.b && await fn() === false) { timers.delete(key); failed = true; } }, ms)); }; // Gửi hỏng thì nhịp giây sau đi lại
             for (const [s, hand] of Object.entries(table.hands)) {
                 const g = s === 'm' ? s : Number(s), self = g === table.me && !table.auto; if (g !== 'm' && hand.length !== S.counts[g]) continue;
                 if (g === 'm' && S.phase === 'mo' && G().badStart(hand[0])) { plan('lai', redeal, 200); continue; }
                 const move = decide(table.id, S, g, hand, relative(v.ten[s])?.[2] ?? .9, self);
-                if (move) plan(s, () => { if (g !== table.me || table.auto || self) push(g, move); }, self || g === 'm' ? 300 : S.phase === 'lat' ? 450 : pause());
+                if (move) plan(s, () => (g !== table.me || table.auto || self ? push(g, move) : true), self || g === 'm' ? 300 : S.phase === 'lat' ? 450 : pause());
             }
             const catcher = Object.keys(table.hands).map(Number).find(g => g >= 0 && g !== table.me && g !== S.vul && !S.dead.includes(g));
             if (S.vul >= 0 && catcher !== undefined && Math.random() < .5) plan('bat', () => push(catcher, { k: 'bat', d: S.vul }), 1900 + Math.random() * 900);
@@ -204,11 +205,12 @@ const BaiBan = (() => {
                 return;
             }
             const S = table.S; if (!S) return;
+            if (failed) { failed = false; act(); }
             if (S.phase === 'mo' && v.het) { if (isDriver()) start().catch(() => {}); return; }
             if (S.phase === 'het') { if (isDriver() && !v.het) van.child('het').set(true).catch(() => {}); return; }
             if (table.me >= 0 && !table.auto && S.turn === table.me && mine(table.me) && table.remaining() <= 0 && table.hands[table.me]?.length === S.counts[table.me]) {
                 const move = G().timeout(S, table.me, table.hands[table.me]);
-                if (move && timers.get('gio') !== applied) { timers.set('gio', applied); if (move.k !== 'rut' || S.pend) misses++; if (misses > 1) table.auto = true; push(table.me, move); }
+                if (move && timers.get('gio') !== applied) { timers.set('gio', applied); if (move.k !== 'rut' || S.pend) misses++; if (misses > 1) table.auto = true; push(table.me, move).then(ok => { if (!ok) timers.delete('gio'); }); }
             }
             // Không ai nhận 3 bích: chia lại, chứ không cho chủ bàn mở bài cả bàn ra tìm.
             if (isDriver() && S.phase === 'cho3' && v.moc.t < now() - 61500) { start().catch(() => {}); return; }

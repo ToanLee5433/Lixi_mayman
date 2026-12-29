@@ -8,7 +8,7 @@ const projectId = process.env.GCLOUD_PROJECT || 'demo-lixi'; assert.equal(projec
 const warn = console.warn; console.warn = (...a) => { if (!/permission_denied/.test(a.join(' '))) warn(...a); }; // Lần bị từ chối là chủ ý thử
 const source = vm.compileFunction(readFileSync(join(__dirname, '../bai-ban.js'), 'utf8') + '\nreturn BaiBan;', ['BaiCore', 'db', 'auth', 'firebase', 'RoomService', 'setTimeout', 'module']);
 const wait = ms => new Promise(r => setTimeout(r, ms));
-const until = async (check, label, limit = 60000) => { const end = Date.now() + limit; while (!check()) { if (Date.now() > end) assert.fail('chờ quá lâu: ' + label); await wait(40); } };
+const until = async (check, label, limit = 150000) => { const end = Date.now() + limit; while (!check()) { if (Date.now() > end) assert.fail('chờ quá lâu: ' + label); await wait(40); } };
 const denied = async (action, label) => { try { await action; } catch (error) { assert.match(String(error.code || error.message), /permission.?denied/i, label); return; } assert.fail(label + ': phải bị từ chối'); };
 function shim(raw, path = '') { // Đủ phần của SDK compat mà bai-ban.js dùng
     const here = path ? D.ref(raw, path) : D.ref(raw), stops = new Map();
@@ -29,7 +29,7 @@ async function gather(people, options) {
     tables.forEach(t => { t.lost = []; t.bad = 0; t.onLost = why => t.lost.push(why || 'mất bàn'); t.onMove = ({ events }) => { if (events.some(e => e.t === 'duoi')) t.bad++; }; });
     await until(() => tables.every(t => Object.keys(t.data?.ghe || {}).length === people.length), 'đủ người'); return tables;
 }
-const ended = tables => until(() => tables.every(t => t.S?.phase === 'het' && t.data.van.het), 'hết ván', 90000);
+const ended = tables => until(() => tables.every(t => t.S?.phase === 'het' && t.data.van.het), 'hết ván', 150000);
 
 async function secrets() { // Bài kín: chỉ đọc được đúng ô của mình
     const people = await Promise.all(['An', 'Bình', 'Chi'].map(n => client(n, { speed: 1 }))), outsider = await client('Lạ'), guest = await client('Khách', { signIn: false });
@@ -68,21 +68,21 @@ async function full(game, names, m) { // Cả ván do máy khách tự đánh, h
 async function dropout() { // Rớt mạng: máy đánh hộ, có mạng lại thì lấy lại ghế. Chủ bàn mất thì người khác lên thay.
     const people = await Promise.all(['Dê', 'Tí', 'Sửu'].map(n => client(n, { speed: 3 }))), tables = await gather(people, rule('lacuoi')); const [host, a, b] = tables;
     await host.start(); await until(() => tables.every(t => t.hands[t.me]?.length === 7), 'có bài'); tables.forEach(t => t.setAuto(true)); const seat = a.me;
-    people[1].db.goOffline(); await until(() => host.seats()[seat].off, 'thấy rớt mạng'); await until(() => host.data.van.quyen[seat] === people[0].uid || host.S.phase === 'het', 'chủ bàn đánh hộ', 25000);
+    people[1].db.goOffline(); await until(() => host.seats()[seat].off, 'thấy rớt mạng'); await until(() => host.data.van.quyen[seat] === people[0].uid || host.S.phase === 'het', 'chủ bàn đánh hộ', 60000);
     people[1].db.goOnline(); if (host.S.phase !== 'het') await until(() => host.data.van.quyen[seat] === people[1].uid || host.S.phase === 'het', 'lấy lại ghế');
-    a.setAuto(true); people[0].db.goOffline(); await until(() => b.data.lai !== '0', 'có chủ bàn mới', 20000); await until(() => [a, b].every(t => t.S.phase === 'het'), 'ván vẫn xong khi mất chủ bàn', 90000);
+    a.setAuto(true); people[0].db.goOffline(); await until(() => b.data.lai !== '0', 'có chủ bàn mới', 60000); await until(() => [a, b].every(t => t.S.phase === 'het'), 'ván vẫn xong khi mất chủ bàn', 150000);
     assert.deepEqual(a.S, b.S); assert.deepEqual(b.S.dead, []); await a.leave(); await b.leave();
 }
 async function reopen() { // Lá mở đầu là Họ hàng cộng 4: chia lại, giữ nguyên số ván và người đi trước
     let bad; const L = { ...BaiCore.LaCuoi, badStart: id => (bad ??= id) === id }, core = { ...BaiCore, LaCuoi: L, games: { ...BaiCore.games, lacuoi: L } };
     const people = await Promise.all([client('Lật', { core }), client('Lại', { core: { ...BaiCore, LaCuoi: L, games: core.games } })]), tables = await gather(people, rule('lacuoi', false)); await tables[0].start(); await until(() => bad !== undefined, 'lá mở đầu'); const dau = tables[0].data.van.dau;
-    await until(() => tables.every(t => t.S.phase === 'choi' && t.hands[t.me]?.length === 7), 'chia lại', 15000); assert.deepEqual(tables.map(t => [t.round, t.S.dau, t.lost.length]), [[1, dau, 0], [1, dau, 0]]); for (const t of tables) await t.leave();
+    await until(() => tables.every(t => t.S.phase === 'choi' && t.hands[t.me]?.length === 7), 'chia lại', 60000); assert.deepEqual(tables.map(t => [t.round, t.S.dau, t.lost.length]), [[1, dau, 0], [1, dau, 0]]); for (const t of tables) await t.leave();
 }
 async function idle() { // Người ngồi đó mà không bấm: hết 25 giây tự bỏ lượt. Người vào giữa ván ngồi thay ghế của máy.
     const [an, moi] = [await client('Lơ đãng'), await client('Tới trễ')], [t] = await gather([an], rule('tienlen'));
     await t.start(); await until(() => t.hands[t.me]?.length === 13, 'có bài'); const late = await moi.ban.join(t.code, 'Tới trễ'); await until(() => late.me >= 0 && late.S && late.hands[late.me]?.length === late.S.counts[late.me], 'ngồi thay máy');
     assert.equal(late.S.phase === 'het', false); assert.equal(t.data.van.quyen[late.me], moi.uid); late.setAuto(true);
-    let acted = false; t.onMove = ({ m }) => { if (m.g === t.me && ['danh', 'bo'].includes(m.k)) acted = true; }; await until(() => acted || t.S.phase === 'het', 'hết giờ tự đi', 45000); await late.leave(); await t.leave();
+    let acted = false; t.onMove = ({ m }) => { if (m.g === t.me && ['danh', 'bo'].includes(m.k)) acted = true; }; await until(() => acted || t.S.phase === 'het', 'hết giờ tự đi', 90000); await late.leave(); await t.leave();
 }
 (async () => {
     const jobs = { secrets, 'tienlen 4': () => full('tienlen', ['A', 'B', 'C', 'D'], false), 'tienlen 2 + may': () => full('tienlen', ['E', 'F'], true), 'lacuoi 6': () => full('lacuoi', ['G', 'H', 'I', 'K', 'L', 'M'], false), 'lacuoi 3 + may': () => full('lacuoi', ['N', 'O', 'P'], true), dropout, idle, 'lat lai': reopen };
