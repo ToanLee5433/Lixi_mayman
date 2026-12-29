@@ -1,0 +1,24 @@
+/* Quay mặt lúc bóc bao */
+.quay-cho:empty { display: none; }
+.quay-cho { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 8px auto; text-align: center; }
+.quay-nut { min-height: 44px; padding: 8px 18px; border: 1.5px solid #e3ad4e; border-radius: 10px; background: #2a0104d9; color: #fff4d6; font-weight: 700; }
+.quay-nut:disabled { opacity: .6; }
+.quay-ghi { max-width: 30em; color: var(--tren-nen); font-size: .82rem; }
+/* Lúc bao còn niêm phong, nút nằm dưới đầu trang để không che bao và chữ gợi ý vuốt. */
+#screen-result .quay-cho { display: none; }
+#screen-result.is-sealed .quay-cho:not(:empty) { display: flex; position: fixed; z-index: 30; left: 16px; right: 16px; top: calc(68px + env(safe-area-inset-top)); margin: 0 auto; width: fit-content; max-width: calc(100% - 32px); }
+#screen-result.is-sealed.is-held .quay-cho:not(:empty) { visibility: hidden; }
+@media (max-height: 500px) { #screen-result.is-sealed .quay-cho:not(:empty) { right: auto; max-width: 190px; } }
+#screen-result.is-sealed .quay-ghi { padding: 2px 8px; border-radius: 6px; background: #2a0104d9; color: #fff4d6; }
+.quay-khung { position: fixed; z-index: 1200; top: calc(8px + env(safe-area-inset-top)); right: 8px; width: clamp(84px, 24vw, 160px); border: 2px solid #ffd263; border-radius: 12px; overflow: hidden; background: #2a0104; box-shadow: 0 8px 22px #1f010399; pointer-events: none; }
+.quay-khung canvas { display: block; width: 100%; height: auto; }
+.quay-mat { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.quay-den { position: absolute; left: 4px; top: 4px; padding: 1px 6px; border-radius: 6px; background: #000000a6; color: #fff; font-size: .68rem; font-weight: 700; }
+.quay-dang .quay-den { color: #ff8f8f; }
+.quay-xem { width: min(360px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 18px; border: 2px solid #e3ad4e; border-radius: 16px; background: var(--surface); color: var(--ink); text-align: center; overflow: auto; }
+.quay-xem::backdrop { background: #1f0103d9; }
+.quay-xem h2 { margin-bottom: 10px; font-size: 1.5rem; }
+.quay-xem video { display: block; max-width: 100%; max-height: 48dvh; margin: 0 auto 12px; border-radius: 12px; background: #000; }
+.quay-xem .btn { margin-top: 8px; }
+.quay-xem p { margin-top: 10px; font-size: .86rem; }
+.quay-bo { min-height: 44px; padding: 0 20px; color: inherit; font-weight: 700; text-decoration: underline; }

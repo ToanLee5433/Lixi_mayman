@@ -196,8 +196,10 @@ const Reveal = {
         this.measure(opts.from);
         this.fitAmount();
         if (document.fonts) document.fonts.load('900 40px "Phudu"', PrizeLook.label(prize)).then(() => { if (run === this.run) this.fitAmount(); }, () => { });
-        if (opts.still) { this.finish(true); return; }
+        if (opts.still) { Quay.clear(document.getElementById('quay-reveal')); this.finish(true); return; }
         this.render();
+        const slot = document.getElementById('quay-reveal');
+        if (opts.auto) Quay.clear(slot); else Quay.offer(slot);
         const alive = fn => v => { if (run === this.run) fn(v); };
         Motion.tween(opts.from ? 620 : 520, Motion.back, alive(v => { this.s.enter = v; this.render(); })).then(() => {
             if (run !== this.run) return;
@@ -297,6 +299,7 @@ const Reveal = {
     },
     grab(e) {
         if (!this.ready || this.busy || this.opened || this.opts.auto) return;
+        Quay.start();
         this.scene.setPointerCapture(e.pointerId);
         this.drag = { id: e.pointerId, y: e.clientY, base: this.p || 0, moved: false, cracked: false };
         this.screen.classList.add('is-held');
@@ -323,6 +326,7 @@ const Reveal = {
     async open() {
         if (!this.ready || this.busy || this.opened) return;
         this.busy = true; this.drag = null;
+        Quay.start();
         this.screen.classList.remove('is-waiting');
         const run = this.run, start = { ...this.s }, live = () => run === this.run;
         this.screen.classList.remove('is-held');
@@ -356,6 +360,7 @@ const Reveal = {
         document.body.classList.remove('reveal-lock');
         this.scene.removeAttribute('role'); this.scene.removeAttribute('tabindex'); this.scene.removeAttribute('aria-label');
         if (!still) {
+            Quay.reveal(PrizeLook.label(this.prize), this.opts.player ? this.opts.player + ' bóc được' : '');
             if (this.kind === 'big') Petals.rain(70, ['xu', 'canhMai', 'mai']);
             document.getElementById('result-title').focus({ preventScroll: true });
         }
