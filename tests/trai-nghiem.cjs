@@ -85,5 +85,18 @@ const server = http.createServer((request, response) => {
         await page.locator('.nhan-thu').waitFor(); await page.waitForTimeout(900);
         assert.ok(await seen('.nhan-thu p'), 'lời chúc bị khuất'); assert.equal(await page.locator('#screen-nhan .quay-nut').count(), 0); await page.context().close();
     }
+    { // Chạm lúc bao còn đang bay vào thì bao tới nơi là mở. Cú chạm dư của lần chọn bao (150 ms đầu) không được mở hộ.
+        for (const [tuoi, mo] of [[60, false], [300, true]]) {
+            const page = await open();
+            await page.evaluate(tuoi => {
+                App.showScreen('screen-result'); Reveal.show({ name: '50K', value: 50000 }, { player: 'Bé Na' });
+                Reveal.scene.setPointerCapture = () => { }; Reveal.born = performance.now() - tuoi;
+                for (const kind of ['pointerdown', 'pointerup']) Reveal.scene.dispatchEvent(new PointerEvent(kind, { pointerId: 1, clientX: 195, clientY: 480, bubbles: true }));
+            }, tuoi);
+            await page.waitForFunction(() => Reveal.ready); await page.waitForTimeout(100);
+            assert.equal(await page.evaluate(() => Reveal.busy || Reveal.opened), mo, `chạm sau ${tuoi} ms`); assert.deepEqual(page.errors, []);
+            await page.context().close();
+        }
+    }
     await browser.close(); server.close(); console.log('trai-nghiem: ok');
 })().catch(error => { console.error(error); process.exit(1); });

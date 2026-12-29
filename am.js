@@ -201,8 +201,9 @@ const Sound = (() => {
 
     const store = { get(key) { try { return localStorage.getItem(key); } catch { return null; } }, set(key, value) { try { localStorage.setItem(key, value); } catch { /* Chỉ giữ trong tab này. */ } } };
     const saved = Number.parseFloat(store.get('lixi-am-luong'));
-    const buffers = new Map(), last = new Map();
-    let volume = Number.isFinite(saved) ? Math.min(1, Math.max(0, saved)) : .8, voices = 0, heard = 0, warming = false;
+    const buffers = new Map(), last = new Map(), late = new Map(); // late: tiếng gọi lúc luồng phụ chưa dựng xong
+    const quick = new Set(['cham', 'nac', 'hat', 'cac', 'lat', 'cao', 'chia', 'loi', 'xu', 'dap', 'roi', 'bop']); // ngắn, dựng tại chỗ không đáng kể
+    let volume = Number.isFinite(saved) ? Math.min(1, Math.max(0, saved)) : .8, voices = 0, heard = 0, warming = false, worker = null;
 
     const S = {
         ctx: null, out: null, vang: null, mix, cues,
@@ -236,12 +237,19 @@ const Sound = (() => {
         // Dựng sẵn mọi tiếng ở luồng phụ, tiếng hay dùng trước. Máy không có luồng phụ thì dựng lúc rảnh, mỗi nhịp một tiếng.
         warm() {
             if (warming) return; warming = true;
-            const first = ['cham', 'tranh', 'nac', 'lat', 'xu', 'giay', 'xe', 'trong', 'trongcon', 'chuong', 'chieng', 'chach', 'cac', 'vut', 'xuroi', 'votay', 'bum'];
+            const first = ['cham', 'nac', 'lat', 'xu', 'tranh', 'giay', 'vut', 'trong', 'bum', 'tim', 'xe', 'cac', 'chieng', 'phao', 'xuroi', 'votay', 'len', 'chuong', 'chach', 'trongcon', 'roi'];
             const slow = () => { const list = first.slice(), idle = window.requestIdleCallback || (fn => setTimeout(fn, 60)), next = () => { const name = list.shift(); if (!name) return; this.buffer(name); idle(next); }; idle(next); };
-            let worker, left = AmSac.names.length;
+            let left = AmSac.names.length;
+            const quit = () => { worker?.terminate(); worker = null; late.clear(); };
             try { worker = new Worker(AM_SRC); } catch { return slow(); }
-            worker.onmessage = ({ data: { name, sides } }) => { if (!buffers.has(name)) this.keep(name, sides); if (!--left) worker.terminate(); };
-            worker.onerror = () => { worker.terminate(); slow(); };
+            worker.onmessage = ({ data: { name, sides } }) => {
+                if (!buffers.has(name)) this.keep(name, sides);
+                // Tiếng tới trễ một chút thì vẫn phát, nốt nhạc trễ thì bỏ kẻo dồn cục
+                const calls = late.get(name) || [], now = this.ctx.currentTime; late.delete(name);
+                for (const [when, opt] of calls) if (now - when < (opt.note === undefined ? .5 : .06)) this.voice(name, Math.max(now, when), opt);
+                if (!--left) quit();
+            };
+            worker.onerror = () => { quit(); slow(); };
             worker.postMessage([...first, ...AmSac.names.filter(name => !first.includes(name))]);
         },
         keep(name, sides) {
@@ -250,7 +258,10 @@ const Sound = (() => {
         },
         buffer(name) { return buffers.get(name) || this.keep(name, AmSac.render(name, 44100)); },
         // Phát một tiếng lẻ vào lúc `when` (giờ của ctx)
-        voice(name, when, { pitch = 1, note, vol = 1, pan = 0, bend, to } = {}) {
+        voice(name, when, opt = {}) {
+            // Đang có luồng phụ dựng thì chờ nó, dựng tại chỗ sẽ làm khựng đúng lúc ăn mừng
+            if (worker && !buffers.has(name) && !quick.has(name)) { if (!late.has(name)) late.set(name, []); late.get(name).push([when, opt]); return null; }
+            const { pitch = 1, note, vol = 1, pan = 0, bend, to } = opt;
             const c = this.ctx, [level, wet] = mix[name] || [.4, .1];
             if (voices > 56) return null;
             const node = c.createBufferSource(), gain = c.createGain();
