@@ -44,3 +44,5 @@
 @media (max-height:480px) {.xuan-viec {inset:auto 10px 10px auto;margin:0;width:min(46%,430px);max-height:calc(100% - 74px);padding:13px 15px} .xuan-hien {top:62px;right:auto;width:44%} .xuan-go {width:84px;height:84px;margin:8px auto 12px} .xuan-but {width:min(100%,300px);margin:6px auto} .xuan-lua {bottom:18px} .xuan-muoi svg {width:110px}}
 @media (min-width:900px) and (min-height:481px) {.xuan-viec {inset:auto 5% auto auto;top:50%;transform:translateY(-50%);width:400px;max-height:80vh} @keyframes xuan-len {from {opacity:0}}}
 @media (prefers-reduced-motion:reduce) {.xuan-viec,.xuan-giay,.xuan-che.gap {animation:none}}
+.chay-bien.xuan-bien {width:100%;margin-right:0} .xuan-bien .chay-bia {width:100%;aspect-ratio:21/9;object-fit:cover;object-position:50% 40%}
+@media (max-width:700px) {.xuan-bien .chay-bia {aspect-ratio:4/3}}

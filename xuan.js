@@ -307,6 +307,6 @@ const Xuan = (() => {
         const $ = s => stage.querySelector(`[data-s=${s}]`); $('di').onclick = () => { moi = null; choi({ lua: l }); }; if (d) $('tiep').onclick = () => choi({ tiep: d, lua: l });
         B.gan(stage.querySelector('.xuan-chung'), { tro: 'xuan', ten: () => nho.ten, luuTen: ten => { nho.ten = ten; luu(); }, vao: b => { moi = null; choi({ ban: b, tiep: d }); } }); if (moi?.k === 'ban') { const e = stage.querySelector('.xuan-chung'); e.querySelector('h2').textContent = 'Bạn được rủ đi du xuân chung'; e.classList.add('xuan-truoc'); }
     }
-    Hoi.add('duxuan', 'Du xuân rước lộc', sanh, () => `<div class="chay-bien"><button data-hoi="duxuan">${bia}<span><strong>Du xuân rước lộc</strong><em>Lễ chùa, xin quẻ, xin lửa giao thừa rồi rước về nhà.</em></span></button></div>`);
+    Hoi.add('duxuan', 'Du xuân rước lộc', sanh, () => `<div class="chay-bien xuan-bien"><button data-hoi="duxuan">${bia}<span><strong>Du xuân rước lộc</strong><em>Lễ chùa, xin quẻ, xin lửa giao thừa rồi rước về nhà.</em></span></button></div>`);
     return { choi, get van() { return van; } };
 })();
