@@ -28,7 +28,7 @@ const Bai = (() => {
     const pictures = { 8: 'n-chu-hoi', 9: 'n-co-hoi', 10: 'n-bac-hoi', 11: 'dau-cool', 12: 'h-lon' }; // J chú, Q cô, K bác, A dê, 2 là heo
     const funny = { ngu: 'dau-buon', hai: 'n-chu-gat', bon: 'n-ba-hoi' };
     const quayXe = svg('<path d="M4 9.500h11a4.500 4.500 0 0 1 0 9H8M8 5 3.500 9.500 8 14" class="net"/>');
-    const img = file => `<img src="art/3d/${file}.webp${file.startsWith('dau-') ? '?v=net1' : ''}" alt="" draggable="false">`;
+    const img = file => `<img src="art/3d/${file}.webp?v=${file.startsWith('dau-') ? 'net1' : 'tro1'}" alt="" draggable="false">`;
     function front(game, id) {
         if (game === 'tienlen') {
             const r = T.rank(id), s = T.suit(id), mark = `<b>${T.names[r]}</b>${suitSvg[s]}`;
@@ -74,7 +74,7 @@ const Bai = (() => {
         const tell = text => { $('#b-doc').textContent = text; };
 
         // ---------- Vẽ ----------
-        const faceOf = (seat, mood = 'hoi') => seat.face ? `<img src="art/3d/n-${seat.face}-${mood}.webp" alt="">` : `<span class="chu-cai">${esc([...seat.n][0]?.toUpperCase() || '?')}</span>`;
+        const faceOf = (seat, mood = 'hoi') => seat.face ? `<img src="art/3d/n-${seat.face}-${mood}.webp?v=tro1" alt="">` : `<span class="chu-cai">${esc([...seat.n][0]?.toUpperCase() || '?')}</span>`;
         function drawPeople() {
             const s = S(), list = seats(); if (!s || !list.length) return;
             const others = Array.from({ length: list.length }, (_, i) => (Math.max(0, me()) + i) % list.length).filter(g => g !== me());
@@ -191,7 +191,7 @@ const Bai = (() => {
             armed = armed && table.S.counts?.[me()] === 2; draw(); if (table.S.phase === 'het') result();
             else if (myTurn() && soonAt !== 'keng' + table.S.turn + table.S.counts) { soonAt = id === 'lacuoi' ? soonAt : 'keng' + table.S.turn + table.S.counts; note(784, .12, 'triangle', .1); buzz(20); }
         }
-        function begin() { paid = false; seats().forEach(s => { if (s.face) for (const mood of ['ung', 'gat']) new Image().src = `art/3d/n-${s.face}-${mood}.webp`; }); root.querySelector('.bai-ket')?.remove(); queue = []; ghosts = []; tray = []; notes = []; chosen = []; armed = false; hint = 0; shown = null; said = {}; asking = null; root.querySelector('.bai-chon')?.remove(); $('#b-tay').innerHTML = ''; draw(); swish(); }
+        function begin() { paid = false; seats().forEach(s => { if (s.face) for (const mood of ['ung', 'gat']) new Image().src = `art/3d/n-${s.face}-${mood}.webp?v=tro1`; }); root.querySelector('.bai-ket')?.remove(); queue = []; ghosts = []; tray = []; notes = []; chosen = []; armed = false; hint = 0; shown = null; said = {}; asking = null; root.querySelector('.bai-chon')?.remove(); $('#b-tay').innerHTML = ''; draw(); swish(); }
 
         // ---------- Người chơi bấm ----------
         const complain = text => { $('#b-bao').textContent = text; tell(text); const tay = $('#b-tay'); tay.classList.remove('lac'); void tay.offsetWidth; tay.classList.add('lac'); };

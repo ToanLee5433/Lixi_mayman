@@ -71,11 +71,12 @@ const Gop = (() => {
     }
 
     // ---------- Hình và tiếng ----------
-    // Tâm và bán kính phần thân quả trong khung 200 × 200, để hình khớp với chỗ va chạm.
+    // Tâm và bán kính phần thân quả trong khung 200 × 200, để hình khớp với chỗ va chạm. Số đo theo khung dựng ở tools/art3d/tro.py.
     const sprites = [
-        ['h-hatdua', 100, 113, 63], ['h-sung', 100, 108, 78], ['h-cam', 100, 118, 71], ['h-hong', 100, 113, 76], ['g-xoai', 105, 107, 80], ['g-mangcau', 100, 105, 80],
-        ['g-thanhlong', 100, 121, 71], ['g-buoi', 100, 117, 72], ['g-dua', 100, 107, 81], ['g-duahau', 100, 111, 84], ['dau-cool', 100, 98, 74]
-    ].map(([file, x, y, r]) => ({ file: `art/3d/${file}.webp${file.startsWith('dau-') ? '?v=net1' : ''}`, x, y, r }));
+        ...[['hatdua', .9], ['sung', .99], ['cam', 1], ['hong', 1.02], ['xoai', 1], ['mangcau', 1], ['thanhlong', 1.06], ['buoi', 1], ['dua', 1], ['duahau', 1]]
+            .map(([name, wide]) => ({ file: `art/3d/q-${name}.webp?v=tro1`, x: 100, y: 108.2, r: 69 * wide })),
+        { file: 'art/3d/dau-cool.webp?v=net1', x: 100, y: 98, r: 74 }
+    ];
     const picture = new Map();
     const image = src => { if (!picture.has(src)) { const img = new Image(); img.src = src; picture.set(src, img); } return picture.get(src); };
     const faceOf = mood => image(`art/3d/dau-${mood}.webp?v=net1`);
@@ -138,7 +139,7 @@ const Gop = (() => {
                 <div class="gop-sau"><span>Sau đó</span><img id="gop-next" alt=""></div>
                 <button class="gop-nho" data-gop="tieng" aria-label="Bật tắt âm thanh"></button>
             </div>
-            ${rival ? `<div class="gop-doithu"><img class="gop-mat" id="gop-face" src="art/3d/n-${rival.id}-hoi.webp" alt=""><p class="gop-loi" id="gop-say">${esc(rival.hello)}</p><div class="gop-minibox"><b>${esc(rival.name)} <i id="gop-rival">0</i></b><canvas id="gop-mini" width="216" height="252"></canvas></div></div>` : ''}
+            ${rival ? `<div class="gop-doithu"><img class="gop-mat" id="gop-face" src="art/3d/n-${rival.id}-hoi.webp?v=tro1" alt=""><p class="gop-loi" id="gop-say">${esc(rival.hello)}</p><div class="gop-minibox"><b>${esc(rival.name)} <i id="gop-rival">0</i></b><canvas id="gop-mini" width="216" height="252"></canvas></div></div>` : ''}
             ${options.table ? '<ol class="gop-ban-nguoi" id="gop-seats"></ol>' : ''}
             <div class="gop-giua"><canvas id="gop-canvas" tabindex="0" aria-label="Mâm quả. Mũi tên trái phải để ngắm, phím cách để thả."></canvas><p class="gop-canhbao" id="gop-warn" hidden></p><div class="gop-dem" id="gop-count" hidden></div></div>
             <div class="gop-duoi"><button class="gop-de" id="gop-goat" disabled><img src="art/3d/dau-vui.webp?v=net1" alt=""><span>Dê ăn bớt</span><i id="gop-meter"></i></button><ol class="gop-thang" aria-hidden="true">${sprites.map((s, i) => `<li data-t="${i}"><img src="${s.file}" alt=""></li>`).join('')}</ol></div>
@@ -149,7 +150,7 @@ const Gop = (() => {
         const calm = kit.calm();
         const elapsed = () => began ? (performance.now() - began) / 1000 : 0;
         const say = text => { const el = $('#gop-say'); if (el) el.textContent = text; };
-        const face = name => { if (rival) $('#gop-face').src = `art/3d/n-${rival.id}-${name}.webp`; };
+        const face = name => { if (rival) $('#gop-face').src = `art/3d/n-${rival.id}-${name}.webp?v=tro1`; };
         const feel = (name, seconds = 1.1) => { mood = name; moodTill = performance.now() + seconds * 1000; };
         const popup = (text, x, y, size, colour = '#fff3c4', key) => { if (key) popups = popups.filter(p => p.key !== key); popups.push({ key, text, x: Math.min(C.W - 40, Math.max(40, x)), y, size, colour, age: 0 }); if (popups.length > 14) popups.shift(); };
         const splash = (x, y, colour, count, power) => { if (calm) count = Math.ceil(count / 4); for (let i = 0; i < count && bits.length < 260; i++) { const a = Math.random() * 6.3, v = power * (.35 + Math.random()); bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - power * .4, r: 1.6 + Math.random() * 3.4, life: .45 + Math.random() * .5, colour }); } };
@@ -326,7 +327,7 @@ const Gop = (() => {
                 title = won ? `Thắng ${rival.name}!` : `${rival.name} thắng`; line = won ? rival.lose : rival.win; again = won ? 'Đấu lại' : 'Phục thù';
                 if (won) { mark('hohang'); if (!store.beaten.includes(rival.id)) { store.beaten.push(rival.id); save(); } if (!calm) splash(C.W / 2, C.H / 3, '#ffd263', 80, 420); }
                 const next = won && C.relatives[C.relatives.findIndex(r => r.id === rival.id) + 1];
-                panel(`<img class="gop-ketmat" src="art/3d/n-${rival.id}-${won ? 'ung' : 'gat'}.webp" alt=""><h2>${title}</h2><p class="gop-cau">“${esc(line)}”</p><p class="gop-tyso"><b>${vn(g.score)}</b> và <b>${vn(rival.g.score)}</b>${lost ? ', mâm bạn tràn trước' : rival.g.over ? ', mâm bên kia tràn trước' : ''}</p>${reward()}<div class="gop-nut">${next ? `<button class="btn btn-gold btn-lg" id="g-next">Gặp ${next.name}</button>` : ''}<button class="btn ${next ? '' : 'btn-gold btn-lg'}" id="g-again">${again}</button><button class="btn" id="g-brag">Rủ bạn vào thử</button><button class="text-button" id="g-out">Về sạp</button></div>`, q => {
+                panel(`<img class="gop-ketmat" src="art/3d/n-${rival.id}-${won ? 'ung' : 'gat'}.webp?v=tro1" alt=""><h2>${title}</h2><p class="gop-cau">“${esc(line)}”</p><p class="gop-tyso"><b>${vn(g.score)}</b> và <b>${vn(rival.g.score)}</b>${lost ? ', mâm bạn tràn trước' : rival.g.over ? ', mâm bên kia tràn trước' : ''}</p>${reward()}<div class="gop-nut">${next ? `<button class="btn btn-gold btn-lg" id="g-next">Gặp ${next.name}</button>` : ''}<button class="btn ${next ? '' : 'btn-gold btn-lg'}" id="g-again">${again}</button><button class="btn" id="g-brag">Rủ bạn vào thử</button><button class="text-button" id="g-out">Về sạp</button></div>`, q => {
                     if (next) q('#g-next').onclick = () => play({ mode: 'hohang', rival: next }); q('#g-again').onclick = () => play({ mode: 'hohang', rival: options.rival }); q('#g-out').onclick = () => close();
                     q('#g-brag').onclick = e => send(won ? `Tôi vừa thắng ${rival.name} ở trò Gộp quả. Bạn dám gặp Bà Nội không?` : `${rival.name} vừa đè bẹp tôi ở trò Gộp quả. Trả thù giúp với!`, link({ hoi: 'gopqua' }), e.currentTarget);
                 }); return;
@@ -423,7 +424,7 @@ const Gop = (() => {
                 ${challenge ? `<h2>${esc(challenge.name)} thách bạn</h2><p>Mốc phải vượt là <b>${vn(challenge.target)} điểm</b>${sameDay ? ' ở Mâm hôm nay' : ''}. Im lặng là thua.</p><button class="btn btn-gold btn-lg" id="g-thach">Nhận kèo</button>`
                 : `<h2>Thả quả, gộp lộc</h2><p>Hai quả giống nhau chạm nhau thì thành quả to hơn. Từ hạt dưa gộp lên tới Dê Lộc, đừng để tràn mâm.</p><button class="btn btn-gold btn-lg" id="g-dai">Chơi ngay</button><p class="gop-kyluc">${store.best ? `Kỷ lục của bạn ${vn(store.best)}, chức “${C.rankOf(store.best)}”` : 'Chưa có kỷ lục. Vỡ mâm đầu tiên đi.'}</p>`}</div></section>
             <section class="khung gop-ngay"><h2>Mâm hôm nay</h2><p><b>${today.twist.name}.</b> ${today.twist.text}</p><p>Ai vào hôm nay cũng nhận đúng 60 quả theo cùng thứ tự.</p><p class="gop-kyluc">${store.daily.best ? `Cao nhất hôm nay ${vn(store.daily.best)}. ` : ''}Còn ${left} lượt.</p><button class="btn btn-gold btn-block" id="g-ngay" ${left ? '' : 'disabled'}>${left ? 'Vào mâm hôm nay' : 'Mai có mâm mới'}</button></section>
-            <section class="khung gop-dau"><h2>Đấu với họ hàng</h2><p>Gộp chuỗi x3 là ném được câu hỏi sang mâm bên kia. Mâm ai tràn trước thì thua.</p><div class="gop-ho">${C.relatives.map((r, i) => `<button data-ho="${r.id}" ${i > open ? 'disabled' : ''}><img src="art/3d/n-${r.id}-${store.beaten.includes(r.id) ? 'ung' : 'hoi'}.webp" alt="" loading="lazy"><b>${r.name}</b><span>${i > open ? `Thắng ${C.relatives[i - 1].name} đã` : store.beaten.includes(r.id) ? 'Đã thắng' : r.title}</span></button>`).join('')}</div></section>
+            <section class="khung gop-dau"><h2>Đấu với họ hàng</h2><p>Gộp chuỗi x3 là ném được câu hỏi sang mâm bên kia. Mâm ai tràn trước thì thua.</p><div class="gop-ho">${C.relatives.map((r, i) => `<button data-ho="${r.id}" ${i > open ? 'disabled' : ''}><img src="art/3d/n-${r.id}-${store.beaten.includes(r.id) ? 'ung' : 'hoi'}.webp?v=tro1" alt="" loading="lazy"><b>${r.name}</b><span>${i > open ? `Thắng ${C.relatives[i - 1].name} đã` : store.beaten.includes(r.id) ? 'Đã thắng' : r.title}</span></button>`).join('')}</div></section>
             <section class="khung gop-tructiep"><h2>Đấu với người thật</h2><p>Mỗi người một điện thoại, vào chung bàn bằng mã, tối đa tám người. Ai tràn mâm thì thành họ hàng, được đi hỏi người còn lại.</p>
                 <label class="hoi-field">Tên bạn<input class="input-field" id="g-ten" maxlength="20" autocomplete="nickname" value="${esc(store.name)}" placeholder="Ví dụ: Tí nhà bà Tư"></label>
                 <button class="btn btn-gold btn-block" id="g-mo">Mở bàn mới</button><form class="gop-vao" id="g-vao"><input class="input-field" id="g-ma" maxlength="9" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Mã bàn 6 chữ" aria-label="Mã bàn" value="${invite?.type === 'ban' ? invite.code : ''}"><button class="btn">Vào bàn</button></form><p class="hoi-note">Người cùng bàn thấy tên và điểm của bạn. Điểm chỉ để vui, không đổi thành tiền.</p></section>

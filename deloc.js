@@ -31,7 +31,7 @@ const DeLoc = (() => {
         co: { ten: 'Cô Ba', goi: 'cô' }, chu: { ten: 'Chú Năm', goi: 'chú' },
         bac: { ten: 'Bác Cả', goi: 'bác' }, ba: { ten: 'Bà Tám', goi: 'bà' }
     };
-    const drawPerson = (key, mood) => '<img src="art/3d/n-' + key + '-' + mood + '.webp" width="240" height="264" alt="">';
+    const drawPerson = (key, mood) => '<img src="art/3d/n-' + key + '-' + mood + '.webp?v=tro1" width="240" height="264" alt="">';
 
     // ---------- Khung hộp thoại ----------
     const tabs = { chat: 'Hỏi Dê Lộc', hohang: 'Đấu trí họ hàng', chiso: 'Chỉ số Tết', ve: 'Vè Tết' };

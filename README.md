@@ -167,7 +167,8 @@ Phông Be Vietnam Pro và Lora được lưu tại `art/fonts` kèm giấy phép
 Hình trong `art/3d` dựng bằng mã, không lấy từ kho ảnh. Nguồn nằm ở `tools/art3d`, không đưa lên Hosting:
 
 - `lib.py`, `hero.py`, `icons.py`: dựng dê, trống đồng, hoa, đèn, bao và biểu tượng bằng Blender (gói Python `bpy`). `nen.py` vẽ nền sơn mài và mây.
-- `tach-lop.cjs`, `nan-dat-set.py`: đắp nổi nét vẽ trong `net-ve-hoi.js` và `net-ve-ho-hang.js` thành hình đất sét.
+- `tro.py`, `tro-webp.py`: dựng hình 3D cho các trò (q-* quả có mặt cười của Gộp quả, h-* đồ trong hội và con bầu cua, n-* họ hàng). `pip install bpy`, chạy `python3 tro.py <thư mục>` rồi `python3 tro-webp.py <thư mục>`, sau đó tăng `?v=`.
+- `tach-lop.cjs`, `nan-dat-set.py`, `net-ve-*.js`: cách đắp nổi nét vẽ cũ, đã thay bằng `tro.py`. Đừng chạy, sẽ ghi đè hình mới.
 - `conv.py`: cắt gọn và nén sang webp. Đường dẫn tạm trong các tệp này là `/tmp/w`, sửa lại trước khi chạy.
 
 Hình lớn có thêm bản `-vua`, `-lon`; trang chọn bằng `srcset`/`sizes` theo độ rộng và độ nét màn hình, nên máy nhỏ không phải tải bản to. Trình duyệt giữ ảnh 7 ngày, nên khi thay hình cùng tên phải tăng `?v=` ở `index.html`, `style.css`, `theme.css` và các tệp `.js`, `.css` có gọi tới hình đó.
