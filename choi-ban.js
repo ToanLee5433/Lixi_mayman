@@ -61,18 +61,19 @@ const ChoiBan = (() => {
             doan(k, t) { return ref.child('doan/' + ban.ghe).set({ k, t, n: (ban.data.doan?.[ban.ghe]?.n || 0) + 1 }).catch(() => {}); },
             chu: () => Number(Object.keys(ban.data.ghe || {}).sort((a, b) => a - b)[0]),
             async roi() {
-                if (dongLai) return; dongLai = true; muon = false; netNghe?.(); phan.forEach(p => ref.child(p).off('value', nghe[p])); ref.child('tao').off('value', mat); mang.off('value', noi); dong.off('value', giay);
+                if (dongLai) return; dongLai = true; muon = false; Moi.roi(ma); netNghe?.(); phan.forEach(p => ref.child(p).off('value', nghe[p])); ref.child('tao').off('value', mat); mang.off('value', noi); dong.off('value', giay);
                 const con = Object.values(ban.data.ghe || {}).filter(s => s.u !== uid).length;
                 try { await gheCua().onDisconnect().cancel(); if (con) await gheCua().remove(); else await xoaBan(ma).catch(() => gheCua().remove()); } catch { /* Máy chủ tự dọn ghế khi mất kết nối. */ }
                 db.goOffline(); // nhường chỗ kết nối; RoomService.connect() nối lại khi cần
             }
         });
     }
+    const HOI = { chay: 'dechay', ve: 'vedoan', xuan: 'duxuan' };
     async function moBan(tro, ten) {
         const uid = await dangNhap();
-        for (let i = 0; ; i++) { const ban = mo(maMoi(), tro, uid, ten); try { await ban.tao(); donBan(ban.ma); return ban; } catch (error) { if (!tuChoi(error) || i > 3) throw error; } }
+        for (let i = 0; ; i++) { const ban = mo(maMoi(), tro, uid, ten); try { await ban.tao(); donBan(ban.ma); Moi.ngoi(HOI[tro], ban.ma); return ban; } catch (error) { if (!tuChoi(error) || i > 3) throw error; } }
     }
-    async function vaoBan(ma, tro, ten) { const ban = mo(ma, tro, await dangNhap(), ten); await ban.vao(); return ban; }
+    async function vaoBan(ma, tro, ten) { const ban = mo(ma, tro, await dangNhap(), ten); await ban.vao(); Moi.ngoi(HOI[tro], ma); return ban; }
 
     // ---------- Phần sảnh dùng chung cho hai trò ----------
     const esc = text => String(text ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);

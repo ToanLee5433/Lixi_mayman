@@ -24,7 +24,7 @@
     <link rel="preload" href="art/fonts/phudu-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="theme.css?v=20261229-hinh">
     <link rel="stylesheet" href="style.css?v=xuan1">
-    <script src="mau.js?v=20261229-hinh"></script>
+    <script src="mau.js?v=moi1"></script>
     <link rel="preload" as="image" type="image/webp" fetchpriority="high" href="art/3d/nen-doc.webp?v=gam1" media="(max-width:700px)">
     <link rel="preload" as="image" type="image/webp" fetchpriority="high" href="art/3d/nen.webp?v=gam1" media="(min-width:701px) and (max-width:1200px) and (max-resolution:1.19dppx)">
     <link rel="preload" as="image" type="image/webp" fetchpriority="high" href="art/3d/nen-lon.webp?v=gam1" media="(min-width:1201px),(min-width:701px) and (min-resolution:1.2dppx)">
@@ -988,15 +988,18 @@
                     <input class="input-field" id="player-name" type="text" placeholder="Nhập tên..." maxlength="20">
                 </div>
                 <div class="input-group">
-                    <label for="player-room-code">Mã phòng <small>· 7 số</small></label>
+                    <label for="player-room-code">Mã phòng <small>· 7 số, hoặc dán link mời</small></label>
                     <input class="input-field" id="player-room-code" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="•••••••"
-                        maxlength="7" >
+                        autocomplete="off" >
                 </div>
                 <p class="join-help" id="join-help" role="status">Phòng mới có mã 7 số. Mã cũ 6 số cần chủ phòng trực tuyến.</p>
                 <button class="btn btn-gold btn-block btn-lg mt-md" id="btn-join-room">Vào phòng</button>
                 <button class="text-button" id="join-login">Đăng nhập tài khoản để chơi</button>
             </div>
         </div>
+
+        <!-- Thẻ mời: mở link rủ chơi là tới thẳng đây (moi.js) -->
+        <section class="screen" id="screen-moi" aria-labelledby="moi-tieu"></section>
 
         <!-- ========== SCREEN: GAME WHEEL ========== -->
         <section class="screen" id="screen-cho-mo" aria-labelledby="cho-ten">
@@ -1172,7 +1175,7 @@
     <link rel="stylesheet" href="budget.css?v=son1">
     <link rel="stylesheet" href="studio.css?v=khach1">
     <link rel="stylesheet" href="photo.css?v=khach1">
-    <link rel="stylesheet" href="hoi.css?v=chu1">
+    <link rel="stylesheet" href="hoi.css?v=chu2">
     <link rel="stylesheet" href="xin-chu.css?v=chu1">
     <link rel="stylesheet" href="gop.css?v=dt2">
     <link rel="stylesheet" href="chay.css?v=chay1">
@@ -1184,6 +1187,7 @@
     <link rel="stylesheet" href="so-loc.css?v=so1">
     <link rel="stylesheet" href="gui.css?v=dong3">
     <link rel="stylesheet" href="giat.css?v=dong3">
+    <link rel="stylesheet" href="moi.css?v=moi1">
     <link rel="stylesheet" href="cay.css?v=khach2">
     <link rel="stylesheet" href="giao-thua.css?v=dong3">
     <link rel="stylesheet" href="hen-gio.css?v=hg2">
@@ -1192,9 +1196,9 @@
     <link rel="stylesheet" href="cai.css?v=cai1">
     <link rel="stylesheet" href="dong.css?v=dong3">
 
-    <script defer src="dem.js?v=xuan2"></script>
+    <script defer src="dem.js?v=moi1"></script>
     <script defer src="tet.js?v=dong3"></script>
-    <script defer src="fair.js?v=mang1"></script>
+    <script defer src="fair.js?v=moi1"></script>
     <script defer src="ai.js?v=tet27.10"></script>
     <script async src="art/tet-collection.js?v=tet27.6"></script>
     <script defer src="studio.js?v=tet27.6"></script>
@@ -1207,7 +1211,8 @@
     <script defer src="am.js?v=dong5"></script>
     <script defer src="vfx.js?v=dong6"></script>
     <script defer src="reveal.js?v=dong6"></script>
-    <script defer src="app.js?v=dong6"></script>
+    <script defer src="moi.js?v=moi1"></script>
+    <script defer src="app.js?v=moi1"></script>
     <script defer src="rieng-tu.js?v=rt1"></script>
     <script defer src="hen-gio.js?v=dong3"></script>
     <script defer src="phong-nhanh.js?v=khach1"></script>
@@ -1221,25 +1226,25 @@
     <script defer src="deloc.js?v=dong3"></script>
     <script defer src="hoi-art.js?v=tro5"></script>
     <script defer src="hoi-data.js?v=cho1"></script>
-    <script defer src="hoi.js?v=chu1"></script>
+    <script defer src="hoi.js?v=chu2"></script>
     <script defer src="chu-net.js?v=chu1"></script>
     <script defer src="chu-but.js?v=chu1"></script>
     <script defer src="xin-chu.js?v=chu1"></script>
     <script defer src="gop-core.js?v=gop1"></script>
     <script defer src="gop-ban.js?v=gop1"></script>
-    <script defer src="gop.js?v=tro5"></script>
-    <script defer src="choi-ban.js?v=xuan1"></script>
+    <script defer src="gop.js?v=moi1"></script>
+    <script defer src="choi-ban.js?v=moi1"></script>
     <script defer src="xuan-core.js?v=xuan2"></script>
     <script defer src="xuan-xam.js?v=xuan2"></script>
     <script defer src="xuan-to.js?v=xuan2"></script>
-    <script defer src="xuan.js?v=xuan2"></script>
+    <script defer src="xuan.js?v=moi1"></script>
     <script defer src="chay-core.js?v=chay1"></script>
-    <script defer src="chay.js?v=xuan1"></script>
+    <script defer src="chay.js?v=moi1"></script>
     <script defer src="vedoan-nao.js?v=ve1"></script>
-    <script defer src="vedoan.js?v=ve1"></script>
+    <script defer src="vedoan.js?v=moi1"></script>
     <script defer src="bai-core.js?v=la1"></script>
     <script defer src="bai-ban.js?v=la1"></script>
-    <script defer src="bai.js?v=la1"></script>
+    <script defer src="bai.js?v=moi1"></script>
     <script defer src="cho.js?v=dong3"></script>
     <script defer src="tv.js?v=dong3"></script>
     <script defer src="lui.js?v=lui1"></script>
