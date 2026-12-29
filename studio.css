@@ -66,7 +66,7 @@
 }
 #studio-choice:focus-visible {outline:3px solid #de9e4b;outline-offset:2px}
 .studio-tones {background:var(--paper);padding:3px;gap:3px;border-radius:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
-#studio-dialog [data-studio-tone] {min-height:38px;font-size:.81rem;border-radius:9px;color:var(--text-muted)}
+#studio-dialog [data-studio-tone] {min-height:44px;font-size:.81rem;border-radius:9px;color:var(--text-muted)}
 #studio-dialog [data-studio-tone][aria-pressed=true] {
     background:var(--surface);
     box-shadow:0 1px 5px #642d1817,0 0 0 1px var(--line);
@@ -138,7 +138,7 @@
 }
 #studio-text.studio-pair {font-size:clamp(.86rem,4.2vw,1.21rem);line-height:1.72}
 .studio-tools {display:flex;gap:6px;margin:-6px 0 -10px}
-#studio-dialog .studio-tools button {min-height:38px;padding:4px 11px;color:#923d22;font-size:.8rem;text-decoration:underline;text-underline-offset:4px}
+#studio-dialog .studio-tools button {min-height:44px;padding:4px 11px;color:#923d22;font-size:.8rem;text-decoration:underline;text-underline-offset:4px}
 #studio-dialog .studio-tools button:hover {background:#f5d3ad80}
 #studio-revision {display:block;resize:vertical;width:100%;margin-top:10px;line-height:1.6}
 #studio-length {text-align:right;font-size:.8rem;color:var(--text-muted);margin:6px 0 18px}
@@ -172,7 +172,6 @@
     .studio-settings label {display:flex;gap:10px;align-items:center}
     .studio-settings #studio-subject {white-space:nowrap;margin:0}
     #studio-choice {height:42px}
-    #studio-dialog [data-studio-tone] {min-height:41px}
     .studio-paper {padding:22px 19px 20px;min-height:144px}
     #studio-dialog .studio-actions button {font-size:.78rem;gap:4px}
     #studio-dialog .studio-create button,#studio-dialog #studio-apply {font-size:.88rem;gap:6px}

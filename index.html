@@ -23,7 +23,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <link rel="preload" href="art/fonts/phudu-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="theme.css?v=ngan1">
-    <link rel="stylesheet" href="style.css?v=tren1">
+    <link rel="stylesheet" href="style.css?v=khach1">
     <script src="mau.js?v=kho1"></script>
     <link rel="preload" as="image" type="image/webp" fetchpriority="high" href="art/3d/nen-doc.webp?v=net1" media="(max-width:700px)">
     <link rel="preload" as="image" type="image/webp" fetchpriority="high" href="art/3d/nen.webp?v=net1" media="(min-width:701px) and (max-width:1200px) and (max-resolution:1.19dppx)">
@@ -272,6 +272,21 @@
             <div class="brand"><img src="art/3d/dau-cool.webp?v=net1" width="380" height="338" alt="" loading="lazy"><div class="brand-thoai"><h1 class="brand-title">Vào nhà đi bạn!</h1><p class="brand-subtitle" id="auth-message">Đăng nhập để quản lý phòng và lưu các lượt chơi.</p></div></div>
 
             <div class="glass-card">
+                <button class="btn btn-google btn-block" id="btn-google">
+                    <svg class="google-icon" viewBox="0 0 24 24" width="20" height="20">
+                        <path fill="#4285F4"
+                            d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" />
+                        <path fill="#34A853"
+                            d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                        <path fill="#FBBC05"
+                            d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
+                        <path fill="#EA4335"
+                            d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
+                    </svg>
+                    Tiếp tục với Google
+                </button>
+                <p class="auth-nho" id="auth-nho" hidden>Zalo và Facebook thường chặn cách này. Bấm vào để xem cách mở bằng trình duyệt, hoặc dùng email.</p>
+                <div class="auth-divider"><span>hoặc dùng email</span></div>
                 <div class="tabs" id="auth-tabs">
                     <button class="tab active" id="tab-btn-login">Đăng nhập</button>
                     <button class="tab" id="tab-btn-register">Đăng ký</button>
@@ -290,6 +305,7 @@
                     <button class="btn btn-gold btn-block btn-lg mt-md" id="btn-login">
                         Đăng nhập
                     </button>
+                    <button class="text-button" id="reset-password">Quên mật khẩu?</button>
                 </div>
 
                 <!-- Register Form -->
@@ -320,30 +336,15 @@
                     </button>
                 </div>
 
-                <button class="text-button" id="reset-password">Quên mật khẩu?</button>
-                <div class="auth-divider">
-                    <span>hoặc</span>
+
+                <div class="auth-khoi">
+                    <p>Chưa muốn lập tài khoản? Mấy lối này vào thẳng:</p>
+                    <div>
+                        <button class="btn btn-sm" type="button" data-gui="bao">Gửi một bao</button>
+                        <button class="btn btn-sm" type="button" data-giat>Bao giật</button>
+                        <button class="btn btn-sm" type="button" id="btn-guest-play">Vào phòng bằng mã</button>
+                    </div>
                 </div>
-
-                <button class="btn btn-google btn-block" id="btn-google">
-                    <svg class="google-icon" viewBox="0 0 24 24" width="20" height="20">
-                        <path fill="#4285F4"
-                            d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" />
-                        <path fill="#34A853"
-                            d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-                        <path fill="#FBBC05"
-                            d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
-                        <path fill="#EA4335"
-                            d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
-                    </svg>
-                    Đăng nhập bằng Google
-                </button>
-
-                <div class="auth-divider"><span>hoặc</span></div>
-
-                <button class="btn btn-outline btn-block" id="btn-guest-play">
-                    Vào phòng với tư cách khách
-                </button>
             </div>
         </div>
 
@@ -372,14 +373,14 @@
                 </div>
                 <div class="hc-de">
                     <button class="de-loc" id="de-loc" aria-label="Chọc chú dê"><img class="de-ngau" sizes="(max-width:700px) 84vw,(max-width:1180px) 58vw,690px" srcset="art/3d/de-cool.webp?v=net1 740w,art/3d/de-cool-vua.webp?v=net1 1000w,art/3d/de-cool-lon.webp?v=net1 1400w" src="art/3d/de-cool.webp?v=net1" width="740" height="777" alt="" fetchpriority="high"><img class="de-vui" data-srcset="art/3d/de-vui.webp?v=net1 740w,art/3d/de-vui-vua.webp?v=net1 1000w,art/3d/de-vui-lon.webp?v=net1 1400w" data-src="art/3d/de-vui.webp?v=net1" width="740" height="777" alt=""></button>
-                    <p class="hc-thoai" id="de-thoai" aria-live="polite">Đê, chứ không phải dê nha!</p>
+                    <p class="hc-thoai" id="de-thoai" aria-live="polite"><span class="tho-hep">Tạo phòng, gửi mã, cả nhà cùng bốc lì xì!</span><span class="tho-rong">Đê, chứ không phải dê nha!</span></p>
                 </div>
                 <span class="hc-may" aria-hidden="true"></span>
             </section>
             <button class="btn btn-sm" id="last-room" hidden><span></span></button>
             <div class="hom-nay" aria-label="Hôm nay"><button class="hc-lich" data-hoi="lich"><span class="lich-to"><b id="lich-so">–</b><small id="lich-chu">ngày nữa</small></span><span id="lich-loi">Mùng 1 Tết Đinh Mùi là thứ Bảy, 6/2/2027.</span></button>
-                <button class="hn-viec" data-panel="fortune" id="hn-que" hidden><b>Quẻ hôm nay</b><span>chưa gieo</span></button>
-                <button class="hn-viec" data-hoi="nguphuc" id="hn-phuc" hidden><b>Ngũ Phúc</b><span>bao chưa mở</span></button>
+                <button class="hn-viec" data-panel="fortune" id="hn-que"><b>Quẻ hôm nay</b><span>chưa gieo</span></button>
+                <button class="hn-viec" data-hoi="nguphuc" id="hn-phuc"><b>Ngũ Phúc</b><span>bao chưa mở</span></button>
             </div>
             <div class="ngan-chon" role="tablist" aria-label="Chọn ngăn">
                 <button role="tab" id="tab-lixi" aria-controls="ngan-lixi" aria-selected="true">Lì xì</button>
@@ -388,14 +389,19 @@
             </div>
             <div class="ngan" id="ngan-lixi" role="tabpanel" aria-labelledby="tab-lixi">
             <section class="khu" aria-labelledby="khu-lixi">
-                <h2 id="khu-lixi">Lì lộc cả nhà</h2>
+                <h2 id="khu-lixi">Bạn muốn lì xì ai?</h2>
                 <div class="day-sap">
-                    <button class="sap sap-son" data-vao="tao"><img class="sap-hinh" src="art/3d/i-wheel.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Tạo phòng</strong><span>Vòng quay, bốc bao hoặc cào thẻ.</span></button>
-                    <button class="sap sap-son" data-giat data-moi="giat"><img class="sap-hinh" src="art/3d/h-lixi.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Bao giật</strong><span>Một link vô nhóm, ai nhanh tay thì được.</span></button>
-                    <button class="sap sap-son" data-vao="hen" data-moi="hen"><img class="sap-hinh" src="art/3d/i-nhip.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Hẹn giờ mở bao</strong><span>Làm phòng trước, tới giờ cả nhà giật.</span></button>
+                    <button class="sap sap-son" data-vao="tao"><img class="sap-hinh" src="art/3d/i-wheel.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Tạo phòng</strong><span>Cho cả nhà cùng quay, bốc hoặc cào.</span></button>
+                    <button class="sap sap-son" data-giat data-moi="giat"><img class="sap-hinh" src="art/3d/h-lixi.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Bao giật</strong><span>Cho cả nhóm Zalo, ai nhanh tay thì được.</span></button>
+                    <button class="sap sap-son" data-gui="bao" data-moi="gui"><img class="sap-hinh" src="art/3d/bao-1.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Gửi một bao</strong><span>Cho một người, gửi link là xong.</span></button>
+                    <button class="sap sap-son" data-gui="xin" data-moi="xin"><img class="sap-hinh" src="art/3d/i-thiep.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Đòi lì xì</strong><span>Chưa ai cho thì xin khéo bằng một link.</span></button>
+                </div>
+            </section>
+            <section class="khu" aria-labelledby="khu-them">
+                <h2 id="khu-them">Cho buổi lì xì rôm rả hơn</h2>
+                <div class="day-sap">
+                    <button class="sap sap-son" data-vao="hen" data-moi="hen"><img class="sap-hinh" src="art/3d/i-nhip.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Hẹn giờ mở bao</strong><span>Làm phòng trước, tới giờ cả nhà cùng mở.</span></button>
                     <button class="sap sap-son" data-vao="tv" data-moi="tv"><img class="sap-hinh" src="art/3d/i-ve.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Chiếu lên TV</strong><span>Ai trúng hiện to giữa nhà.</span></button>
-                    <button class="sap sap-son" data-gui="bao" data-moi="gui"><img class="sap-hinh" src="art/3d/bao-1.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Gửi một bao</strong><span>Gửi link qua Zalo, khỏi đăng nhập.</span></button>
-                    <button class="sap sap-son" data-gui="xin" data-moi="xin"><img class="sap-hinh" src="art/3d/i-thiep.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Đòi lì xì</strong><span>Xin khéo, gửi một đường link.</span></button>
                     <button data-moi="so" class="sap sap-mai" data-mo-so><img class="sap-hinh" src="art/3d/i-boc.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Sổ lộc Tết</strong><span>Ai rinh bao nhiêu, gói một ảnh đi khoe.</span></button>
                     <button class="sap sap-son" data-giao-thua data-moi="gt"><img class="sap-hinh" src="art/3d/i-phao.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Đón giao thừa</strong><span><i id="gt-con"></i>Cả nhà đếm ngược chung.</span></button>
                 </div>
@@ -480,7 +486,7 @@
         </main>
         <!-- ========== SCREEN: HỘI XUÂN (hoi.js dựng nội dung) ========== -->
         <section class="screen wide" id="screen-hoi" aria-labelledby="hoi-title">
-            <button class="text-button hoi-back" id="hoi-back">← Trang chủ</button>
+            <button class="back-btn hoi-back" id="hoi-back">Trang chủ</button>
             <h1 id="hoi-title">Hội xuân Đinh Mùi</h1>
             <div id="hoi-stage"></div>
         </section>
@@ -525,6 +531,7 @@
                         <div class="empty-state" id="my-rooms-empty">
                             <img class="empty-icon" src="art/3d/i-boc.webp?v=net1" width="360" height="360" alt="" loading="lazy">
                             <p>Bạn chưa tạo phòng nào</p>
+                            <button class="btn btn-sm" type="button" data-bam="btn-role-host">Tạo phòng đầu tiên</button>
                         </div>
                     </div>
                 </div>
@@ -534,6 +541,7 @@
                         <div class="empty-state" id="joined-rooms-empty">
                             <img class="empty-icon" src="art/3d/i-boc.webp?v=net1" width="360" height="360" alt="" loading="lazy">
                             <p>Bạn chưa tham gia phòng nào</p>
+                            <button class="btn btn-sm" type="button" data-bam="btn-role-player">Nhập mã phòng</button>
                         </div>
                     </div>
                 </div>
@@ -597,6 +605,7 @@
                     <li><button type="button" data-buoc="2"><i>2</i>Trò chơi</button></li>
                     <li><button type="button" data-buoc="3"><i>3</i>Gửi mã</button></li>
                 </ol>
+                <p class="pn-tom" id="pn-hen" hidden>Phòng này mở theo giờ hẹn. Chọn mức lộc và trò chơi trước, chỉnh giờ ở bước 3.</p>
 
                 <section class="pn-man" data-man="1" aria-labelledby="pn-h1">
                     <h2 class="pn-hoi" id="pn-h1">Năm nay chơi cỡ nào?</h2>
@@ -1151,24 +1160,24 @@
     <link rel="stylesheet" href="reveal.css?v=son1">
     <link rel="stylesheet" href="payout.css?v=trao2">
     <link rel="stylesheet" href="budget.css?v=son1">
-    <link rel="stylesheet" href="studio.css?v=son1">
-    <link rel="stylesheet" href="photo.css?v=anh4">
-    <link rel="stylesheet" href="hoi.css?v=dt1">
+    <link rel="stylesheet" href="studio.css?v=khach1">
+    <link rel="stylesheet" href="photo.css?v=khach1">
+    <link rel="stylesheet" href="hoi.css?v=khach1">
     <link rel="stylesheet" href="gop.css?v=dt2">
     <link rel="stylesheet" href="bai.css?v=net2">
     <link rel="stylesheet" href="deloc.css?v=son1">
     <link rel="stylesheet" href="tv.css?v=tv1">
     <link rel="stylesheet" href="so-loc.css?v=so1">
-    <link rel="stylesheet" href="gui.css?v=gui4">
+    <link rel="stylesheet" href="gui.css?v=khach1">
     <link rel="stylesheet" href="giat.css?v=giat1">
     <link rel="stylesheet" href="cay.css?v=cay1">
     <link rel="stylesheet" href="giao-thua.css?v=gt1">
     <link rel="stylesheet" href="hen-gio.css?v=hg2">
-    <link rel="stylesheet" href="phong-nhanh.css?v=pn1">
+    <link rel="stylesheet" href="phong-nhanh.css?v=khach1">
     <link rel="stylesheet" href="quay.css?v=quay1">
     <link rel="stylesheet" href="cai.css?v=cai1">
 
-    <script defer src="dem.js?v=dem1"></script>
+    <script defer src="dem.js?v=khach1"></script>
     <script defer src="tet.js?v=kho1"></script>
     <script defer src="fair.js?v=mang1"></script>
     <script defer src="ai.js?v=tet27.10"></script>
@@ -1181,28 +1190,28 @@
     <script defer src="payout.js?v=trao1"></script>
     <script defer src="quay.js?v=quay1"></script>
     <script defer src="reveal.js?v=quay1"></script>
-    <script defer src="app.js?v=dem1"></script>
+    <script defer src="app.js?v=khach1"></script>
     <script defer src="rieng-tu.js?v=rt1"></script>
-    <script defer src="hen-gio.js?v=hg1"></script>
-    <script defer src="phong-nhanh.js?v=pn1"></script>
-    <script defer src="cai.js?v=kho1"></script>
+    <script defer src="hen-gio.js?v=khach1"></script>
+    <script defer src="phong-nhanh.js?v=khach1"></script>
+    <script defer src="cai.js?v=khach1"></script>
     <script defer src="so-loc.js?v=so1"></script>
     <script defer src="gui.js?v=cay2"></script>
     <script defer src="giat.js?v=mang1"></script>
     <script defer src="cay.js?v=mang1"></script>
-    <script defer src="giao-thua.js?v=gt2"></script>
+    <script defer src="giao-thua.js?v=khach1"></script>
     <script defer src="deloc-brain.js?v=cho3"></script>
     <script defer src="deloc.js?v=kho1"></script>
     <script defer src="hoi-art.js?v=tro1"></script>
     <script defer src="hoi-data.js?v=cho1"></script>
-    <script defer src="hoi.js?v=tro2"></script>
+    <script defer src="hoi.js?v=khach1"></script>
     <script defer src="gop-core.js?v=gop1"></script>
     <script defer src="gop-ban.js?v=gop1"></script>
     <script defer src="gop.js?v=tro1"></script>
     <script defer src="bai-core.js?v=bai2"></script>
     <script defer src="bai-ban.js?v=bai3"></script>
     <script defer src="bai.js?v=tro1"></script>
-    <script defer src="cho.js?v=ngan1"></script>
+    <script defer src="cho.js?v=khach1"></script>
     <script defer src="tv.js?v=hg1"></script>
     <script defer src="lui.js?v=lui1"></script>
 </body>

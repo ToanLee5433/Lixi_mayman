@@ -666,7 +666,7 @@ const Hoi = (() => {
         leave(); current = id;
         root.dataset.view = id;
         document.getElementById('hoi-title').textContent = id === 'hub' ? 'Hội xuân Đinh Mùi' : titleOf(id);
-        document.getElementById('hoi-back').textContent = id === 'hub' ? '← Trang chủ' : '← Các sạp khác';
+        document.getElementById('hoi-back').textContent = id === 'hub' ? 'Trang chủ' : 'Các sạp khác';
         views[id]();
         document.dispatchEvent(new CustomEvent('hoi:mo', { detail: id }));
     }

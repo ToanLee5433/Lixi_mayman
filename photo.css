@@ -45,7 +45,7 @@
 #photo-dialog .photo-panel .input-field {margin-top:6px;font-weight:400}
 .photo-actions .btn {flex:1}
 .photo-private {font-size:.84rem;line-height:1.5;color:var(--text-muted);text-wrap:pretty}
-#studio-dialog #studio-photo {font-size:.86rem;color:var(--accent);margin:7px auto 0;min-height:35px;display:block}
+#studio-dialog #studio-photo {font-size:.86rem;color:var(--accent);margin:4px auto 0;min-height:44px;display:block}
 @media(max-width:800px) {
     #photo-dialog {width:min(520px,calc(100% - 14px));padding:14px}
     .photo-layout {grid-template-columns:minmax(0,1fr);gap:13px}

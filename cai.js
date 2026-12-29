@@ -29,10 +29,10 @@
     const luc = () => (window.requestIdleCallback || setTimeout)(batDauGiu);
     if (document.readyState === 'complete') luc(); else addEventListener('load', luc, { once: true });
 
-    function cachLam() {
+    function cachLam(google) {
         if (trongUngDung) return {
-            mo: 'Bạn đang mở trong Zalo, Facebook hoặc một ứng dụng khác nên chưa cài được.',
-            buoc: ['Chạm nút ⋯ ở góc trên.', 'Chọn “Mở bằng trình duyệt” (Chrome hoặc Safari).', 'Ở đó, chạm “Cài lên máy” lần nữa.'],
+            mo: google ? 'Google không cho đăng nhập bên trong Zalo, Facebook. Mở trang bằng trình duyệt là được:' : 'Bạn đang mở trong Zalo, Facebook hoặc một ứng dụng khác nên chưa cài được.',
+            buoc: ['Chạm nút ⋯ ở góc trên.', 'Chọn “Mở bằng trình duyệt” (Chrome hoặc Safari).', google ? 'Ở đó, chạm “Tiếp tục với Google” lần nữa.' : 'Ở đó, chạm “Cài lên máy” lần nữa.'],
             chep: true
         };
         if (ios) return {
@@ -45,14 +45,15 @@
         };
     }
 
-    function huongDan() {
-        const { mo, buoc, chep } = cachLam();
+    function huongDan(google = false) {
+        const { mo, buoc, chep } = cachLam(google);
         const box = document.createElement('dialog');
         box.className = 'festival-dialog cai-hop';
         box.setAttribute('aria-labelledby', 'cai-ten');
-        box.innerHTML = '<img src="art/icon-192.png" width="192" height="192" alt=""><h2 id="cai-ten">Cài Lì Xì lên máy</h2><p></p><ol></ol>' +
+        box.innerHTML = '<img src="art/icon-192.png" width="192" height="192" alt=""><h2 id="cai-ten"></h2><p></p><ol></ol>' +
             (chep ? '<button type="button" class="btn btn-gold btn-block" data-chep>Sao chép địa chỉ trang</button>' : '') +
             '<form method="dialog"><button class="btn btn-outline btn-block">Đã hiểu</button></form>';
+        box.querySelector('h2').textContent = google ? 'Mở bằng trình duyệt' : 'Cài Lì Xì lên máy';
         box.querySelector('p').textContent = mo;
         box.querySelector('ol').append(...buoc.map(chu => Object.assign(document.createElement('li'), { textContent: chu })));
         const nutChep = box.querySelector('[data-chep]');
@@ -82,16 +83,18 @@
     }
 
     function hienDai() {
-        const truoc = document.querySelector('.hom-nay');
-        if (dai || daCai || kho.doc() || !truoc || !(loiMoi || ios || trongUngDung)) return;
+        const sau = document.querySelector('.chan-cho'); // cuối trang: chen vào giữa thì trang nhảy đúng lúc khách sắp bấm
+        if (dai || daCai || kho.doc() || !sau || !(loiMoi || ios || trongUngDung)) return;
         dai = document.createElement('aside');
         dai.className = 'cai-dai';
         dai.innerHTML = '<img src="art/icon-192.png" width="192" height="192" alt=""><p><b>Cài Lì Xì lên máy</b><span>Mở một chạm, mất sóng vẫn vào được.</span></p>' +
             '<button type="button" class="btn btn-sm btn-gold" data-cai>Cài</button><button type="button" class="cai-dong" aria-label="Ẩn lời mời cài">✕</button>';
         dai.querySelector('.cai-dong').onclick = () => { kho.ghi(); dai.remove(); dai = null; };
-        truoc.after(dai);
+        sau.before(dai);
     }
 
+    window.Cai = { trongUngDung, moNgoai: () => huongDan(true) };
+    if (trongUngDung) document.getElementById('auth-nho').hidden = false;
     document.addEventListener('click', event => { if (event.target.closest('[data-cai]')) caiDat(); });
     if (daCai) return boNut();
     addEventListener('beforeinstallprompt', event => { event.preventDefault(); loiMoi = event; hienDai(); });

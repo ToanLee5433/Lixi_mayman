@@ -226,8 +226,8 @@ const GiaoThua = {
     init() {
         const left = this.el('gt-con');
         if (left) {
-            const days = Math.ceil((this.MOC - Date.now()) / 86400000);
-            left.textContent = days > 1 ? 'Còn ' + days + ' ngày. ' : days === 1 ? 'Sắp tới giờ rồi! ' : '';
+            const con = this.MOC - Date.now(), days = Math.floor(con / 86400000); // số ngày tròn, khớp đồng hồ bên trong màn
+            left.textContent = days > 0 ? 'Còn ' + days + ' ngày. ' : con > 0 ? 'Sắp tới giờ rồi! ' : '';
         }
         document.addEventListener('click', event => { if (event.target.closest('[data-giao-thua]')) this.open(); });
         const root = this.el('screen-giao-thua');

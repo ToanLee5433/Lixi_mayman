@@ -13,7 +13,7 @@ const Cho = (() => {
         'Đừng bóp bao trước mặt chủ nhà nha!',
         'Chọc nữa là dê thu phí lì xì đó.'
     ];
-    let line = 0, timer;
+    let line = matchMedia('(max-width:700px)').matches ? -1 : 0, timer; // điện thoại mở đầu bằng câu giới thiệu trong index.html
     // Tiếng "be be": răng cưa rung nhanh qua lọc dải
     function bleat() {
         if (!el('game-sound').checked || !Sound.init()) return;
@@ -164,6 +164,8 @@ const Cho = (() => {
         try { sessionStorage.setItem('lixi-ngan', tab.id); } catch { /* Không nhớ cũng được. */ }
     }
     const seen = new Set(read('lixi-da-mo') || []);
+    // Khách lần đầu thì phần nào cũng mới, dán nhãn khắp nơi chỉ rối. Nhãn dành cho khách quen.
+    if (window.Dem?.lanDau) { document.querySelectorAll('[data-moi]').forEach(node => seen.add(node.dataset.moi)); write('lixi-da-mo', [...seen]); }
     function badges() {
         for (const node of document.querySelectorAll('[data-moi]')) node.classList.toggle('chua-mo', !seen.has(node.dataset.moi));
         for (const t of tabs) t.classList.toggle('co-moi', !!document.getElementById(t.getAttribute('aria-controls')).querySelector('.chua-mo'));
@@ -194,17 +196,12 @@ const Cho = (() => {
         const bam = event.target.closest('[data-bam]');
         if (bam) document.getElementById(bam.dataset.bam).click();
         const vao = event.target.closest('[data-vao]')?.dataset.vao;
-        if (vao === 'tao' || vao === 'hen') {
-            document.getElementById('btn-role-host').click();
-            if (vao === 'hen') setTimeout(() => {
-                const field = document.getElementById('host-open-at');
-                if (field.closest('.screen.active')) { field.scrollIntoView({ block: 'center' }); field.focus({ preventScroll: true }); }
-                else App.showToast('Đăng nhập xong, chọn “Giờ mở bao” lúc tạo phòng nhé.');
-            }, 300);
-        }
+        if (vao === 'tao') document.getElementById('btn-role-host').click();
+        if (vao === 'hen') App.requireAccount('screen-host-create', { hen: true, loi: 'Đăng nhập rồi chọn giờ mở bao, tới giờ cả nhà cùng mở.' });
         if (vao === 'tv') {
             if (App.currentRoom && !App.currentRoom.preview && App.currentUser?.uid === App.currentRoom.ownerId) { App.showDashboard(); document.getElementById('btn-tv').click(); }
-            else { document.getElementById('btn-history').click(); App.showToast('Mở một phòng bạn đã tạo rồi bấm “Chiếu lên TV”.'); }
+            else if (App.currentUser && !App.currentUser.isAnonymous) { App.showScreen('screen-history'); App.showToast('Mở một phòng bạn đã tạo rồi bấm “Chiếu lên TV”.'); }
+            else App.requireAccount('screen-history', { loi: 'Đăng nhập, mở phòng bạn đã tạo rồi bấm “Chiếu lên TV”.' });
         }
     });
 })();

@@ -499,15 +499,24 @@
         "$ngay": {
           "$muc": {
             ".write": "$ngay === 'd' + ((now + 25200000 - (now + 25200000) % 86400000) / 86400000) && newData.exists()",
-            ".validate": "$muc.matches(/^[a-z][a-z0-9-]{1,29}$/) && newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1"
+            ".validate": "$muc.matches(/^(nguoi|moi|da-cai|boc|anh-tet|man-hinh-tv|tao-phong|vao-phong|man-(host-create|player-join|host-dashboard|cho-mo|game-wheel|game-envelope|game-scratch|result|gui|nhan|giat|cay|giao-thua|so-loc|history|stats)|tro-(hub|gopqua|nguphuc|tienlen|lacuoi|baucua|loto|oanquan|nhip|dovui|nguqua|xinchu|lich|phaohoa))$/) && newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1"
           }
         }
       },
       "loi": {
         "$ngay": {
-          "$ma": {
+          "$o": {
             ".write": "$ngay === 'd' + ((now + 25200000 - (now + 25200000) % 86400000) / 86400000) && newData.exists()",
-            ".validate": "$ma.matches(/^[a-z][a-z0-9-]{1,29}_[0-9]{1,5}_[A-Za-z][A-Za-z-]{1,39}$/) && newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1"
+            ".validate": "$o.matches(/^o[0-9]{1,2}$/) && newData.hasChildren(['ma', 'n'])",
+            "ma": {
+              ".validate": "newData.isString() && newData.val().matches(/^[a-z][a-z0-9-]{1,29}_[0-9]{1,5}_[A-Za-z][A-Za-z-]{1,39}$/) && (!data.exists() || newData.val() === data.val())"
+            },
+            "n": {
+              ".validate": "newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1"
+            },
+            "$khac": {
+              ".validate": false
+            }
           }
         }
       }

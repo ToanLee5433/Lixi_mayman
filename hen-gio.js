@@ -62,6 +62,11 @@ window.HenGio = (() => {
         picker.value = local(at);
         preview();
     }
+    // Khách bấm ô Hẹn giờ ở trang chủ: bật sẵn, gợi ý giao thừa nếu còn kịp
+    function bat() {
+        document.querySelector('input[name="gio-mo"][value="hen"]').checked = true;
+        preset(MUNG1 > Date.now() + 60000 && MUNG1 < Date.now() + MAX ? 'giaothua' : 'toi');
+    }
     // Trả về 0 (mở ngay), mốc giờ, hoặc null khi giờ nhập chưa dùng được
     function read() {
         if (!scheduled()) return 0;
@@ -159,5 +164,5 @@ window.HenGio = (() => {
     $('btn-open-now').addEventListener('click', openNow);
     $('back-cho-mo').addEventListener('click', () => App.showScreen('screen-home'));
 
-    return { sync, now, pending, when, countdown, read, reset, dashboard, wait, stopWaiting };
+    return { sync, now, pending, when, countdown, scheduled, bat, read, reset, dashboard, wait, stopWaiting };
 })();

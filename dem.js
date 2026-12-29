@@ -8,6 +8,9 @@ const Dem = (() => {
     const dem = /^lixi-may-man\.(?:web\.app|firebaseapp\.com)$/.test(location.hostname) && !navigator.webdriver &&
         navigator.doNotTrack !== '1' && !navigator.globalPrivacyControl && !/bot|crawl|spider|headless|lighthouse/i.test(navigator.userAgent);
     const KEY = 'lixi-dem';
+    // Danh sách ô, chép y trong database.rules.json: máy chủ từ chối tên lạ để không ai nhồi được dữ liệu rác. Thêm phần mới thì sửa cả hai nơi.
+    const MUC = /^(nguoi|moi|da-cai|boc|anh-tet|man-hinh-tv|tao-phong|vao-phong|man-(host-create|player-join|host-dashboard|cho-mo|game-wheel|game-envelope|game-scratch|result|gui|nhan|giat|cay|giao-thua|so-loc|history|stats)|tro-(hub|gopqua|nguphuc|tienlen|lacuoi|baucua|loto|oanquan|nhip|dovui|nguqua|xinchu|lich|phaohoa))$/;
+    const MOT = { '.sv': { increment: 1 } };
     let so = { ngay: 0, da: [] }, cho = {}, hen = 0, lanDau = false;
     try {
         lanDau = !Object.keys(localStorage).some(key => key.startsWith('lixi'));
@@ -18,8 +21,16 @@ const Dem = (() => {
         clearTimeout(hen); hen = 0;
         const viec = cho; cho = {};
         for (const [o, muc] of Object.entries(viec)) {
-            fetch(NOI + o + '.json?print=silent&x-http-method-override=PATCH', { method: 'POST', keepalive: true, credentials: 'omit', body: JSON.stringify(muc) }).catch(() => {});
+            if (o.startsWith('ngay/')) them(o, muc).catch(() => {});
+            else for (const ma of Object.keys(muc)) ghiLoi(o, ma);
         }
+    }
+    const them = (o, body) => fetch(NOI + o + '.json?print=silent&x-http-method-override=PATCH', { method: 'POST', keepalive: true, credentials: 'omit', body: JSON.stringify(body) });
+    // Mỗi ngày chỉ có 100 ngăn lỗi (o0 đến o99). Ngăn đã có lỗi khác thì thử ngăn kế, tối đa bốn lần.
+    async function ghiLoi(o, ma) {
+        let ngan = 7;
+        for (const chu of ma) ngan = (ngan * 31 + chu.charCodeAt(0)) % 100003;
+        try { for (let i = 0; i < 4; i++) if ((await them(o, { ['o' + (ngan + i) % 100]: { ma, n: MOT } })).ok) return; } catch { /* mất mạng thì thôi */ }
     }
     function cong(loai, muc) {
         if (!dem) return;
@@ -28,10 +39,10 @@ const Dem = (() => {
         if (so.da.includes(khoa) || so.da.length > 150) return;
         so.da.push(khoa);
         try { localStorage.setItem(KEY, JSON.stringify(so)); } catch { /* như trên */ }
-        (cho[o] ||= {})[muc] = { '.sv': { increment: 1 } };
+        (cho[o] ||= {})[muc] = MOT;
         hen ||= setTimeout(gui, 2500);
     }
-    const ghi = muc => cong('ngay', muc);
+    const ghi = muc => { if (MUC.test(muc)) cong('ngay', muc); };
     const gon = (text, tru) => String(text || '').replace(/[^A-Za-z-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || tru;
     // Lỗi chỉ ghi tên tệp, số dòng và loại lỗi. Câu báo lỗi có thể dính tên người nên không gửi.
     function loi(tep, dong, loai) {
@@ -68,8 +79,7 @@ const Dem = (() => {
         const id = document.body.dataset.screen || '', view = document.getElementById('screen-hoi')?.dataset.view || '';
         if (id === 'screen-hoi' ? id === man && view === tro : id === man) return;
         man = id; tro = view;
-        if (id === 'screen-hoi') { if (/^[a-z]+$/.test(view)) ghi('tro-' + view); }
-        else if (/^screen-[a-z-]+$/.test(id) && !/home|auth|so-lieu/.test(id)) ghi('man-' + id.slice(7));
+        ghi(id === 'screen-hoi' ? 'tro-' + view : 'man-' + id.slice(7));
     }
     function bat() {
         ghi('nguoi');
@@ -91,13 +101,13 @@ const Dem = (() => {
     let tai;
     const moSoLieu = () => (tai ||= Promise.all(['link', 'script'].map(ten => new Promise((xong, hongTai) => {
         const the = document.createElement(ten);
-        if (ten === 'link') { the.rel = 'stylesheet'; the.href = 'so-lieu.css?v=dem1'; } else the.src = 'so-lieu.js?v=dem1';
+        if (ten === 'link') { the.rel = 'stylesheet'; the.href = 'so-lieu.css?v=khach1'; } else the.src = 'so-lieu.js?v=khach1';
         the.onload = xong; the.onerror = hongTai; document.head.append(the);
     })))).then(() => window.SoLieu.open(), () => { tai = null; App.showToast('Chưa mở được số liệu. Kiểm tra mạng rồi thử lại.', 'error'); });
     const tuDiaChi = () => { if (location.hash === '#so-lieu') moSoLieu(); };
     document.addEventListener('click', event => { if (event.target.closest('[data-so-lieu]')) { document.querySelector('dialog[open]')?.close(); moSoLieu(); } });
     addEventListener('hashchange', tuDiaChi);
     addEventListener('DOMContentLoaded', tuDiaChi);
-    return { ghi, loi, hong, homNay, NOI };
+    return { ghi, loi, hong, homNay, NOI, MUC, lanDau };
 })();
 window.Dem = Dem;

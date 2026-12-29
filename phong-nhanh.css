@@ -9,7 +9,7 @@
 .pn-hoi {margin:0 0 14px;font-size:1.35rem;line-height:1.3;text-align:center}
 .pn-hoi:focus {outline:none}
 #screen-host-create .prize-presets {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px}
-.pn-muc {display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 8px 12px;border:1.5px solid #dcb27a;border-radius:18px;background:#fff;color:var(--ink);text-align:center;line-height:1.3;transition:transform .1s}
+.pn-muc {display:flex;height:100%;flex-direction:column;align-items:center;gap:2px;padding:10px 8px 12px;border:1.5px solid #dcb27a;border-radius:18px;background:#fff;color:var(--ink);text-align:center;line-height:1.3;transition:transform .1s}
 .pn-muc:active, #screen-host-create .mode-card:active {transform:scale(.97)}
 .pn-muc img {width:auto;height:72px;margin-bottom:4px}
 .pn-muc span {font-size:.84rem;color:var(--text-muted)}

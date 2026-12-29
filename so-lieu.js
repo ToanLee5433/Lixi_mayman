@@ -39,13 +39,13 @@ const SoLieu = (() => {
         if (data) than.classList.add('sl-dang-tai'); else than.replaceChildren(el('p', '', 'Đang đọc số liệu…'));
         try {
             const tu = Math.min(Dem.homNay() - ky + 1, Dem.homNay() - ngayCua(Dem.homNay()).getUTCDate() + 1); // luôn đủ từ đầu tháng để ước tính dung lượng
-            const [ngay, loi] = await Promise.all(['ngay', 'loi'].map(async phan => {
-                const response = await fetch(`${Dem.NOI}${phan}.json?orderBy=%22%24key%22&startAt=%22d${tu}%22`, { credentials: 'omit', signal: AbortSignal.timeout?.(12000) });
+            const [ngay, loi] = await Promise.all([['ngay', tu], ['loi', Dem.homNay() - Math.min(ky, 30) + 1]].map(async ([phan, dau]) => {
+                const response = await fetch(`${Dem.NOI}${phan}.json?orderBy=%22%24key%22&startAt=%22d${dau}%22`, { credentials: 'omit', signal: AbortSignal.timeout?.(12000) });
                 if (!response.ok) throw new Error(response.status);
                 return await response.json() || {};
             }));
             if (lan !== luot) return;
-            data = { ngay, loi }; than.replaceChildren(...ve(data));
+            data = { ngay, loi: locLoi(loi) }; than.replaceChildren(...ve(data));
         } catch {
             if (lan !== luot) return;
             const lai = el('button', 'btn btn-gold', 'Thử lại'); lai.type = 'button'; lai.onclick = load;
@@ -53,6 +53,15 @@ const SoLieu = (() => {
         } finally { if (lan === luot) than.classList.remove('sl-dang-tai'); }
     }
 
+    // Ngăn lỗi { ma, n } thành { mã: số }. Chỉ nhận tên tệp có thật trên trang, để không ai mượn bảng này mà viết bậy.
+    function locLoi(loi) {
+        const tep = new Set(['index', 'so-lieu', ...[...document.querySelectorAll('script[src],link[href]')].map(the => (the.src || the.href).split('?')[0].split('/').pop().replace(/\.\w+$/, ''))]);
+        return Object.fromEntries(Object.entries(loi).map(([d, cac]) => {
+            const ra = {};
+            for (const { ma, n } of Object.values(cac)) { const ten = String(ma).split('_')[0]; if (ten.startsWith('hong-') ? HONG[ten.slice(5)] : tep.has(ten.replace(/^tai-/, '')) || /^(?:tai-)?firebase-[a-z-]+-compat$/.test(ten)) ra[ma] = (ra[ma] || 0) + n; }
+            return [d, ra];
+        }));
+    }
     // Cộng một ô qua các ngày trong kỳ.
     const gop = (nhom, tu) => {
         const tong = new Map();
@@ -119,7 +128,7 @@ const SoLieu = (() => {
         return bao;
     }
     function veLoi(cac) {
-        if (!cac.length) return [el('p', '', `Chưa ghi nhận lỗi nào trong ${ky} ngày.`)];
+        if (!cac.length) return [el('p', '', `Chưa ghi nhận lỗi nào trong ${Math.min(ky, 30)} ngày.`)];
         const dich = ma => {
             const [tep, dong, loai] = ma.split('_');
             if (tep.startsWith('hong-')) return [HONG[tep.slice(5)] || tep, loai === 'Loi' ? 'sai mã, sai tên hoặc mất mạng' : loai];
@@ -128,7 +137,7 @@ const SoLieu = (() => {
         };
         const chep = el('button', 'btn btn-sm', 'Chép danh sách lỗi'); chep.type = 'button';
         chep.onclick = () => navigator.clipboard.writeText(cac.map(([ma, x]) => `${ma}: ${x.n}, lần cuối ${nhan(x.cuoi)}`).join('\n')).then(() => App.showToast('Đã chép. Dán cho Claude để sửa.'), () => App.showToast('Chưa chép được.', 'error'));
-        return [bang('', ['Chỗ hỏng', 'Số máy', 'Lần cuối'], cac.slice(0, 40).map(([ma, x]) => [dich(ma), so(x.n), nhan(x.cuoi)])), chep];
+        return [...(ky > 30 ? [el('p', '', 'Lỗi chỉ xem 30 ngày gần nhất.')] : []), bang('', ['Chỗ hỏng', 'Số máy', 'Lần cuối'], cac.slice(0, 40).map(([ma, x]) => [dich(ma), so(x.n), nhan(x.cuoi)])), chep];
     }
     function bang(tomTat, dau, dong) {
         const bao = el('div', 'sl-bang'), node = el('table'), hang = el('tr');

@@ -47,6 +47,7 @@ window.PhongNhanh = (() => {
             if (!name.value.trim()) name.value = 'Lì xì Tết nhà mình';
             summary();
         }
+        $('pn-hen').hidden = step === 3 || !window.HenGio?.scheduled();
         if (!focus) return;
         window.scrollTo({ top: 0, behavior: 'instant' });
         const heading = screen.querySelector('[data-man="' + step + '"] .pn-hoi');
@@ -54,7 +55,7 @@ window.PhongNhanh = (() => {
         heading.focus({ preventScroll: true });
     }
     // Mỗi lần mở màn đều bắt đầu từ bước 1, lựa chọn cũ vẫn còn đó
-    const start = () => go(1, false);
+    const start = hen => { if (hen) window.HenGio?.bat(); go(1, false); };
     function back() {
         if (step === 1) return false;
         go(step - 1);

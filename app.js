@@ -945,7 +945,9 @@ const App = {
             }
         });
     },
-    async requireAccount(destination) {
+    // hen: tới màn Tạo phòng với giờ hẹn bật sẵn. loi: lời nhắn riêng ở màn đăng nhập.
+    async requireAccount(destination, { hen = false, loi = '' } = {}) {
+        this._moHen = hen;
         const intent = this._roomIntent = Symbol();
         const screen = document.querySelector('.screen.active');
         const active = () => this._roomIntent === intent && screen?.classList.contains('active') && !document.querySelector('dialog[open]');
@@ -967,8 +969,8 @@ const App = {
             return;
         }
         this._afterAuth = destination;
-        document.getElementById('auth-message').textContent = ({
-            'screen-host-create': 'Đăng nhập để tạo phòng và quản lý trao thưởng.',
+        document.getElementById('auth-message').textContent = loi || ({
+            'screen-host-create': 'Có tài khoản thì tắt web phòng vẫn còn, kết quả không mất.',
             'screen-player-join': 'Đăng nhập để vào phòng bằng tài khoản của bạn.',
             'screen-history': 'Đăng nhập để xem lại các phòng đã tạo và đã chơi.'
         })[destination] || 'Đăng nhập để quản lý phòng và lưu các lượt chơi.';
@@ -1029,6 +1031,7 @@ const App = {
             'auth/invalid-credential': 'Email hoặc mật khẩu không đúng',
             'auth/too-many-requests': 'Quá nhiều lần thử. Vui lòng đợi',
             'auth/popup-closed-by-user': 'Đã huỷ đăng nhập Google',
+            'auth/popup-blocked': 'Trình duyệt chặn cửa sổ Google. Cho phép cửa sổ bật lên rồi thử lại, hoặc dùng email',
             'auth/network-request-failed': 'Lỗi mạng. Kiểm tra kết nối'
         };
         return m[code] || 'Đã có lỗi xảy ra. Vui lòng thử lại';
@@ -1062,6 +1065,7 @@ const App = {
     },
 
     async loginGoogle() {
+        if (window.Cai?.trongUngDung) return window.Cai.moNgoai(); // Google không cho đăng nhập trong trình duyệt của ứng dụng khác
         const provider = new firebase.auth.GoogleAuthProvider();
         const btn = document.getElementById('btn-google');
         btn.disabled = true;
@@ -1155,6 +1159,7 @@ const App = {
         if (id !== 'screen-player-join') this._cancelWaiting?.();
         if (id !== 'screen-cho-mo') window.HenGio?.stopWaiting();
         if (id !== 'screen-auth') this._afterAuth = null;
+        if (!/^screen-(?:auth|host-create)$/.test(id)) this._moHen = false;
         if (id !== 'screen-host-dashboard') {
             if (this.dashboardListener) Storage.offRoomChange(this.dashboardListener);
             this.dashboardListener = null;
@@ -1172,7 +1177,7 @@ const App = {
         if (!target) return;
         // Bảng giải chỉ dựng khi mở màn Tạo phòng, khỏi tốn lúc vào trang
         if (id === 'screen-host-create' && !document.getElementById('prize-list').firstElementChild) this.renderPrizeList(this.defaultPrizes);
-        if (id === 'screen-host-create') window.PhongNhanh?.start();
+        if (id === 'screen-host-create') { window.PhongNhanh?.start(this._moHen); this._moHen = false; }
         document.querySelectorAll('.screen.active').forEach(screen => screen.classList.remove('active'));
         target.classList.add('active');
         document.body.dataset.screen = id;

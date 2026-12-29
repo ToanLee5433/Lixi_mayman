@@ -135,11 +135,11 @@ Mở <https://lixi-may-man.web.app/#so-lieu>, hoặc Thông tin của bạn, Xem
 
 - `dem.js` chỉ gửi "cộng một" vào ô của hôm nay ở Realtime Database (`thongKe/ngay` và `thongKe/loi`). Mỗi máy cộng mỗi ô một lần một ngày. Lỗi chỉ ghi tên tệp, số dòng và loại lỗi, không ghi câu báo lỗi.
 - Không đếm bản chạy thử, máy tự động, và trình duyệt bật Do Not Track hoặc Global Privacy Control. Vì vậy số thật cao hơn số trên màn một chút.
-- Quy tắc máy chủ chỉ cho cộng đúng một vào ô của hôm nay, không cho sửa số cũ hay xoá. Kẻ cố ý vẫn có thể gửi nhiều lần để làm số hôm đó tăng, nên coi đây là số tham khảo.
+- Quy tắc máy chủ chỉ cho cộng đúng một vào ô của hôm nay, không cho sửa số cũ hay xoá. Tên ô phải nằm trong danh sách, và mỗi ngày chỉ có 100 ngăn lỗi, nên không ai nhồi được dữ liệu rác. Kẻ cố ý vẫn có thể gửi nhiều lần để làm số hôm đó tăng, nên coi đây là số tham khảo.
 - Phải phát hành `database.rules.json` trước hoặc cùng lúc với Hosting. Thiếu quy tắc thì trang vẫn chạy bình thường, chỉ là không đếm.
 - `dem.js` gửi thẳng, không kèm mã App Check. Nếu sau này bật bắt buộc App Check cho Realtime Database thì phải thêm mã đó, nếu không trang ngừng đếm.
 - Mức mỗi khách lần đầu (0,36 MB khi có kho hình, 0,94 MB khi không) nằm trong `so-lieu.js`; đo lại khi trang nặng lên.
-- Thêm phần mới thì thêm tên tiếng Việt của ô vào `TEN` trong `so-lieu.js`, nếu không ô đó sẽ không hiện.
+- Thêm phần mới thì thêm tên ô vào `MUC` trong `dem.js`, vào quy tắc `thongKe` trong `database.rules.json` và tên tiếng Việt vào `TEN` trong `so-lieu.js`. `tests/dem.cjs` báo hỏng nếu ba nơi lệch nhau.
 
 ### Dê Lộc
 
