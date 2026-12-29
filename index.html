@@ -605,8 +605,24 @@
                         placeholder="VD: Chúc mừng năm mới từ ABC!" maxlength="60">
                 </div>
 
+                <fieldset class="access-options hen-gio">
+                    <legend>Giờ mở bao</legend>
+                    <label><input type="radio" name="gio-mo" value="ngay" checked> Mở ngay khi tạo</label>
+                    <label><input type="radio" name="gio-mo" value="hen"> Hẹn giờ, đúng giờ mới được chơi</label>
+                    <div id="hen-chon" hidden>
+                        <input class="input-field" type="datetime-local" id="host-open-at" aria-label="Ngày giờ mở bao">
+                        <div class="hen-nhanh">
+                            <button class="btn btn-sm btn-outline" type="button" data-hen="toi">20:00 tối</button>
+                            <button class="btn btn-sm btn-outline" type="button" data-hen="giaothua">Giao thừa</button>
+                            <button class="btn btn-sm btn-outline" type="button" data-hen="mung1">Sáng mùng 1</button>
+                        </div>
+                        <output id="hen-xem" aria-live="polite"></output>
+                        <p>Cả nhà vẫn vào phòng trước được và cùng đếm ngược. Máy chủ chặn mở sớm.</p>
+                    </div>
+                </fieldset>
+
                 <div class="input-group">
-                    <label>Thời hạn phòng</label>
+                    <label>Thời hạn phòng (tính từ giờ mở)</label>
                     <select class="input-field" id="host-timer">
                         <option value="0">Không giới hạn</option>
                         <option value="1">1 giờ</option>
@@ -651,6 +667,11 @@
                 <div class="room-code" id="dashboard-room-code"></div>
                 <p class="text-muted">Chia sẻ mã này cho người chơi</p>
                 <p id="room-guard"></p>
+                <div id="hen-phong" hidden>
+                    <p>Mở bao lúc <strong></strong></p>
+                    <div class="hen-dem"></div>
+                    <button class="btn btn-outline btn-sm" type="button" id="btn-open-now">Mở ngay, khỏi chờ</button>
+                </div>
                 <p class="host-live-note">Giải và tỉ lệ đã khóa.</p>
                 <button class="btn btn-gold btn-block" id="btn-tv">Chiếu lên TV cho cả nhà</button>
                 <div class="hang-nut">
@@ -866,6 +887,18 @@
         </div>
 
         <!-- ========== SCREEN: GAME WHEEL ========== -->
+        <section class="screen" id="screen-cho-mo" aria-labelledby="cho-ten">
+            <button class="back-btn" id="back-cho-mo" type="button">Rời phòng</button>
+            <div class="glass-card cho-mo">
+                <img src="art/3d/i-boc.webp?v=net1" width="360" height="360" alt="" loading="lazy">
+                <h2 id="cho-ten"></h2>
+                <p id="cho-loi"></p>
+                <p>Mở bao lúc <strong id="cho-gio"></strong></p>
+                <div class="hen-dem" id="cho-dem" role="timer"></div>
+                <p id="cho-ghi"></p>
+            </div>
+        </section>
+
         <div class="screen play-screen" id="screen-game-wheel">
             <div class="play-bar">
                 <button class="back-btn" id="back-wheel">Rời phòng</button>
@@ -1035,9 +1068,10 @@
     <link rel="stylesheet" href="so-loc.css?v=so1">
     <link rel="stylesheet" href="gui.css?v=gui1">
     <link rel="stylesheet" href="giao-thua.css?v=gt1">
+    <link rel="stylesheet" href="hen-gio.css?v=hg1">
 
     <script defer src="tet.js?v=net2"></script>
-    <script defer src="fair.js?v=cho2"></script>
+    <script defer src="fair.js?v=hg1"></script>
     <script defer src="ai.js?v=tet27.10"></script>
     <script async src="art/tet-collection.js?v=tet27.6"></script>
     <script defer src="studio.js?v=tet27.6"></script>
@@ -1047,7 +1081,8 @@
     <script defer src="firebase-client.js?v=gop1"></script>
     <script defer src="payout.js?v=tet27.9"></script>
     <script defer src="reveal.js?v=net2"></script>
-    <script defer src="app.js?v=tv1"></script>
+    <script defer src="app.js?v=hg1"></script>
+    <script defer src="hen-gio.js?v=hg1"></script>
     <script defer src="so-loc.js?v=so1"></script>
     <script defer src="gui.js?v=gui1"></script>
     <script defer src="giao-thua.js?v=gt1"></script>
@@ -1063,7 +1098,7 @@
     <script defer src="bai-ban.js?v=bai2"></script>
     <script defer src="bai.js?v=tro1"></script>
     <script defer src="cho.js?v=hc1"></script>
-    <script defer src="tv.js?v=tv1"></script>
+    <script defer src="tv.js?v=hg1"></script>
 </body>
 
 </html>

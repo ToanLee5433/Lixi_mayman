@@ -6,6 +6,10 @@
 
 Mô hình nhẹ trong `ai.js` phân loại ý định, đối tượng, chủ đề và giọng văn bằng TF-IDF và láng giềng gần nhất có trọng số. Khi bấm **AI gợi ý**, trợ lý ưu tiên nội dung đã biên tập phù hợp trong **Bộ sưu tập Tết**. Nếu hết mẫu, không tải được bộ sưu tập hoặc cần xưng hô riêng như “mẹ” thay vì “bố mẹ”, trợ lý phối lời mới và hiện **Gợi ý trên máy**. Sau khi tải trang, trợ lý dùng được cả khi mất mạng. Mô hình có thể hiểu nhầm ý, hãy kiểm tra nội dung trước khi chia sẻ.
 
+## Hẹn giờ mở phòng
+
+Lúc tạo phòng, chọn **Hẹn giờ** để làm phòng trước (tối đa 59 ngày). Người chơi vào phòng sớm được và thấy đồng hồ đếm ngược, đúng giờ màn chơi tự mở. `firestore.rules` chặn mọi lượt rút trước `openAt`; chủ phòng chỉ mở sớm được, không lùi giờ. Thời hạn phòng tính từ giờ mở. Mã ở `hen-gio.js`, thử bằng `tests/hen-gio-emulator.cjs`. Khi đưa lên trang thật phải deploy cả Hosting lẫn rules Firestore.
+
 ## Hội xuân
 
 Chín sạp chơi ngay, không cần tài khoản: đọc theo nhịp, bầu cua, lô tô, ô ăn quan, đố vui, bày mâm ngũ quả, xin chữ, lịch Tết và pháo hoa. Mọi thứ chạy trên máy người chơi. Điểm hạt dưa chỉ để vui, không đổi ra tiền và không liên quan tới phòng lì xì.

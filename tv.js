@@ -86,7 +86,8 @@ window.Tv = (() => {
     function rest() {
         busy = false;
         const top = ranking(), done = finished();
-        const next = done ? 'xong:' + top.slice(0, 3).map(r => r.uid + r.total).join() : 'moi';
+        const waiting = !done && HenGio.pending(room);
+        const next = done ? 'xong:' + top.slice(0, 3).map(r => r.uid + r.total).join() : waiting ? 'hen:' + room.openAtMs : 'moi';
         root.classList.toggle('dang-moi', !done);
         if (next === scene) return;
         scene = next;
@@ -97,6 +98,14 @@ window.Tv = (() => {
             const code = make('div', 'tv-qr-to');
             box.append(code, words);
             stage.replaceChildren(box);
+            if (waiting) {
+                const clock = make('div', 'hen-dem');
+                words.append(make('p', 'tv-hen', 'Mở bao lúc ' + HenGio.when(room.openAtMs)), clock);
+                HenGio.countdown(clock, room.openAtMs, () => {
+                    if (root.hidden) return;
+                    Sound.play('bigwin'); celebrate(7); scene = ''; rest();
+                });
+            }
             drawQr(code, 360);
             return;
         }

@@ -22,6 +22,9 @@ const Fair = {
             ...room, ownerId, prizes, remaining: prizes.map((_, i) => i), events: [],
             counts: {}, pending: null, isOpen: true, createdAt: this.now()
         };
+        // Phòng mở ngay thì không ghi openAt, giống hệt phòng kiểu cũ.
+        if (room.openAt) data.openAt = firebase.firestore.Timestamp.fromMillis(room.openAt);
+        else delete data.openAt;
         for (let attempt = 0; attempt < 3; attempt++) {
             const code = String(1000000 + crypto.getRandomValues(new Uint32Array(1))[0] % 9000000);
             try { await this.room(code).set({ ...data, code }); }
@@ -31,7 +34,8 @@ const Fair = {
             }
             return this.view((await this.room(code).get({ source: 'server' })).data());
         }
-        throw new Error('Chưa tạo được phòng. Kiểm tra tài khoản và danh sách giải.');
+        throw new Error(data.openAt ? 'Chưa đặt được giờ hẹn. Kiểm tra lại giờ, hoặc chọn “Mở ngay khi tạo”.'
+            : 'Chưa tạo được phòng. Kiểm tra tài khoản và danh sách giải.');
     },
     // Money and bonus labels come from the verified numeric field. A host cannot
     // pass off a free-text greeting as an actual cash prize in the published UI.
@@ -64,9 +68,11 @@ const Fair = {
         });
         return {
             ...data, fair: true, initialPrizes, prizes: data.remaining.map(i => initialPrizes[i]),
-            members, admissions, winnerClaims, players, history, createdAtMs: data.createdAt.toMillis()
+            members, admissions, winnerClaims, players, history, createdAtMs: data.createdAt.toMillis(),
+            openAtMs: data.openAt?.toMillis() || 0
         };
     },
+    openNow(code) { return this.online(this.room(code).update({ openAt: this.now() })); },
     async finishPending(ref, ticket) {
         // Finish an interrupted draw even if the room expired after reservation.
         try {
@@ -88,6 +94,7 @@ const Fair = {
             const ref = this.room(code);
             let data = (await ref.get({ source: 'server' })).data();
             if (!data) return null;
+            if (data.openAt) await window.HenGio?.sync();
             if (data.pending) data = await this.finishPending(ref, data.pending);
             if (data.ownerId === uid) {
                 const all = await ref.collection('entrants').orderBy('joinedAt').get({ source: 'server' });

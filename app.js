@@ -714,7 +714,7 @@ const App = {
     isRoomExpired(r) {
         if (!r.timerHours || r.timerHours === 0) return false;
         const serverCreated = Number(r.createdAtMs);
-        const created = Number.isFinite(serverCreated) && serverCreated > 0 ? serverCreated : Date.parse(r.createdAt || '');
+        const created = r.openAtMs || (Number.isFinite(serverCreated) && serverCreated > 0 ? serverCreated : Date.parse(r.createdAt || ''));
         return Number.isFinite(created) && Date.now() > created + r.timerHours * 3600000;
     },
 
@@ -1151,6 +1151,7 @@ const App = {
             this.showToast('Đang xử lý lượt chơi, vui lòng đợi.'); return;
         }
         if (id !== 'screen-player-join') this._cancelWaiting?.();
+        if (id !== 'screen-cho-mo') window.HenGio?.stopWaiting();
         if (id !== 'screen-auth') this._afterAuth = null;
         if (id !== 'screen-host-dashboard') {
             if (this.dashboardListener) Storage.offRoomChange(this.dashboardListener);
@@ -1395,8 +1396,10 @@ const App = {
         const removePrizeOnWin = document.getElementById('host-remove-prize').checked;
         const greeting = (document.getElementById('host-greeting').value || '').trim();
         const timerHours = parseInt(document.getElementById('host-timer').value) || 0;
+        const openAt = window.HenGio.read();
+        if (openAt === null) return;
         const room = {
-            name, mode: this.selectedMode, prizes, maxTurns: mt, removePrizeOnWin, greeting, timerHours,
+            name, mode: this.selectedMode, prizes, maxTurns: mt, removePrizeOnWin, greeting, timerHours, openAt,
             requireApproval: document.getElementById('host-approval').checked,
             googleOnly: document.getElementById('host-google').checked
         };
@@ -1407,7 +1410,7 @@ const App = {
         try {
             const created = await Storage.createRoom(room);
             await Storage.saveCreatedRoom(this.currentUser.uid, created.code, name);
-            this.currentRoom = created; Sound.play('win'); this.showToast('Tạo phòng thành công! 🎉', 'success'); this.showDashboard();
+            this.currentRoom = created; window.HenGio.reset(); Sound.play('win'); this.showToast('Tạo phòng thành công! 🎉', 'success'); this.showDashboard();
         } catch (error) {
             console.error('createRoom error:', error);
             this.showToast(error.message || 'Không tạo được phòng. Kiểm tra kết nối Firebase.', 'error');
@@ -1455,7 +1458,7 @@ const App = {
     refreshDashboard(r) {
         if (!r.fair) this.processPendingDraws(r);
         const pl = r.players || [], h = r.history || [];
-        const version = [r.name, r.isOpen, r.createdAtMs, pl.length, h.length, JSON.stringify(r.admissions), r.maxTurns, r.mode, r.greeting, r.timerHours, r.removePrizeOnWin, JSON.stringify(r.prizes)].join('|');
+        const version = [r.name, r.isOpen, r.createdAtMs, r.openAtMs, pl.length, h.length, JSON.stringify(r.admissions), r.maxTurns, r.mode, r.greeting, r.timerHours, r.removePrizeOnWin, JSON.stringify(r.prizes)].join('|');
         if (version === this._dashboardVersion) return;
         this._dashboardVersion = version;
         document.getElementById('dashboard-room-name').textContent = r.name;
@@ -1520,6 +1523,7 @@ const App = {
         this.renderRoomHistory(r);
         this.updateCountdown();
         this.updateRoomStatusUI(r);
+        window.HenGio.dashboard(r);
         this.populateSettings(r);
         this.renderLeaderboard(r);
         this.renderBankInfos(r);
@@ -1584,9 +1588,9 @@ const App = {
     updateCountdown() {
         const room = this.currentRoom;
         const label = document.getElementById('room-countdown');
-        label.hidden = !room?.timerHours;
+        label.hidden = !room?.timerHours || !!window.HenGio?.pending(room);
         if (label.hidden) return;
-        const minutes = Math.ceil((room.createdAtMs + room.timerHours * 3600000 - Date.now()) / 60000);
+        const minutes = Math.ceil(((room.openAtMs || room.createdAtMs) + room.timerHours * 3600000 - Date.now()) / 60000);
         label.textContent = minutes <= 0 ? 'Đã hết hạn' : 'Còn ' + (minutes >= 60 ? Math.floor(minutes / 60) + ' giờ ' : '') + minutes % 60 + ' phút';
         if (minutes <= 0 && room.isOpen && this._expiryCloseRequested !== room.code) {
             this._expiryCloseRequested = room.code;
@@ -1595,7 +1599,7 @@ const App = {
     },
     updateRoomStatusUI(r) {
         const s = document.getElementById('room-status'), t = document.getElementById('room-status-text'), b = document.getElementById('btn-toggle-room');
-        if (r.isOpen) { s.className = 'room-status open'; t.textContent = 'Đang mở'; b.textContent = 'Khoá phòng'; }
+        if (r.isOpen) { s.className = 'room-status open'; t.textContent = window.HenGio?.pending(r) ? 'Chờ giờ mở' : 'Đang mở'; b.textContent = 'Khoá phòng'; }
         else { s.className = 'room-status closed'; t.textContent = 'Đã khoá'; b.textContent = 'Mở phòng'; }
     },
     switchTab(tabId, btn) {
@@ -1656,7 +1660,8 @@ const App = {
     async shareRoom() {
         if (!this.currentRoom) return;
         const url = this.getRoomURL();
-        const text = '\ud83e\udde7 Tham gia phòng Lì Xì "' + this.currentRoom.name + '"! Mã: ' + this.currentRoom.code;
+        const text = '\ud83e\udde7 Tham gia phòng Lì Xì "' + this.currentRoom.name + '"! Mã: ' + this.currentRoom.code
+            + (window.HenGio.pending(this.currentRoom) ? '. Mở bao lúc ' + window.HenGio.when(this.currentRoom.openAtMs) : '');
         if (navigator.share) { try { await navigator.share({ title: 'Lì Xì May Mắn', text, url }); } catch (e) { } }
         else { navigator.clipboard.writeText(text + '\n' + url).then(() => this.showToast('Đã sao chép link!')).catch(() => { }); }
         Sound.play('click');
@@ -2027,6 +2032,7 @@ const App = {
             return;
         }
         if (spent) { this.showScreen('screen-home'); this.showToast(room.events?.length >= 400 ? 'Phòng đã đạt giới hạn 400 lượt.' : 'Phòng đã đóng hoặc hết giải thưởng.'); return; }
+        if (!room.preview && window.HenGio.pending(room)) { window.HenGio.wait(room); return; }
         if (room.mode === 'wheel') this.startWheelGame();
         else if (room.mode === 'scratch') this.startScratchGame();
         else this.startEnvelopeGame();

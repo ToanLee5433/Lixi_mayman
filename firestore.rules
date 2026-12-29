@@ -14,9 +14,17 @@ service cloud.firestore {
       function owner(r) { return r.ownerId == request.auth.uid; }
       function provider() { return request.auth.token.firebase.sign_in_provider; }
       function eligible(r) { return !r.googleOnly || provider() == 'google.com'; }
+      // A scheduled room (openAt) takes entrants early but draws only from openAt,
+      // and its lifetime is counted from that moment.
       function open(r) {
         return r.isOpen && r.remaining.size() > 0 && r.events.size() < 400
-          && (r.timerHours == 0 || request.time < r.createdAt + duration.value(r.timerHours, 'h'));
+          && (r.timerHours == 0 || request.time < r.get('openAt', r.createdAt) + duration.value(r.timerHours, 'h'));
+      }
+      function started(r) { return !('openAt' in r) || request.time >= r.openAt; }
+      function validOpenAt(r) {
+        return !('openAt' in r) || (r.openAt is timestamp
+          && r.openAt > request.time - duration.value(1, 'h')
+          && r.openAt < request.time + duration.value(1440, 'h'));
       }
       function label(s, max) { return s is string && s.size() > 0 && s.size() <= max; }
       function validWeight(p) {
@@ -56,7 +64,8 @@ service cloud.firestore {
       function validRoom(r) {
         return r.keys().hasOnly(['code','ownerId','name','mode','googleOnly','requireApproval',
           'maxTurns','timerHours','greeting','removePrizeOnWin','isOpen','createdAt',
-          'prizes','remaining','events','pending','counts'])
+          'prizes','remaining','events','pending','counts','openAt'])
+          && validOpenAt(r)
           && code.matches('^[1-9][0-9]{6}$') && r.code == code && owner(r)
           && provider() in ['password','google.com']
           && label(r.name,60) && r.mode in ['wheel','envelope','scratch']
@@ -82,7 +91,7 @@ service cloud.firestore {
           && t.playerName == entrant(uid).name
           && t.at == request.time && t.id is string && t.id.matches('^[0-9a-f]{32}$')
           && !(t.id in a.ids) && a.ids.size() < r.maxTurns + a.bonus
-          && !owner(r) && open(r) && eligible(r) && entrant(uid).approved == true;
+          && !owner(r) && open(r) && started(r) && eligible(r) && entrant(uid).approved == true;
       }
       // Matches Fair.pick. The prior committed timestamp is never supplied at settlement.
       function sample(t) {
@@ -115,6 +124,8 @@ service cloud.firestore {
       }
       function update(r,next) {
         return (owner(r) && next.diff(r).affectedKeys().hasOnly(['isOpen']) && next.isOpen is bool)
+          // The host may open a scheduled room early, never push it back.
+          || (owner(r) && next.diff(r).affectedKeys().hasOnly(['openAt']) && !started(r) && next.openAt == request.time)
           || (r.pending == null ? reserve(r,next) : settle(r,next));
       }
       allow get: if signed() && (owner(resource.data) || entrant(request.auth.uid).approved == true);
