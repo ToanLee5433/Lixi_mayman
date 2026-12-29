@@ -93,7 +93,13 @@ for (const [game, n] of [['tienlen', 2], ['tienlen', 3], ['tienlen', 4], ['lacuo
     report[`${game} ${n}`] = { nuoc: Math.round(total / rounds), diemMayGioi: (points[0] / rounds).toFixed(2), hetNoc: empty };
     if (game === 'tienlen') assert.ok(points[0] > 0, 'máy giỏi phải hơn máy kém'); // Lá Cuối may rủi nhiều, chỉ xem số cho biết
 }
-console.table(report); console.log('Bai core: ok');
+console.table(report); // --- Đếm lá: hết bài trước là xong ván, mỗi người trả đúng số lá còn lại ---
+for (let lan = 0; lan < 200; lan++) {
+    const n = 2 + lan % 3, x = T.create({ n, dau: 0, chong: true }); assert.equal(x.dem, true); x.phase = 'choi'; x.counts = x.counts.map((_, g) => g ? g + 2 : 1);
+    run(T, x, [{ g: 0, k: 'danh', c: C('3b') }]); assert.equal(x.phase === 'het' || x.phase === 'lat', true, 'hết bài là chốt ván');
+    const paid = x.counts.slice(1).reduce((a, b) => a + b, 0); assert.equal(x.score[0], paid); assert.deepEqual(x.score.slice(1), x.counts.slice(1).map(c => -c));
+}
+console.log('Bai core: ok');
 { // Xếp theo bộ không làm mất lá; ván hôm nay cả xóm phải giống hệt nhau
     globalThis.BaiCore = B; const T = B.TienLen, Ban = require('../bai-ban.js'), same = (a, b) => assert.deepEqual([...a].sort((x, y) => x - y), [...b].sort((x, y) => x - y));
     for (let i = 0; i < 300; i++) { const all = Array.from({ length: 52 }, (_, c) => c); for (let k = 51; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [all[k], all[j]] = [all[j], all[k]]; } const hand = all.slice(0, 1 + i % 13); same(T.split(hand).flat(), hand); }

@@ -485,8 +485,29 @@
             "t": {
               ".validate": "newData.val() == data.val() || newData.val() == now"
             },
+            "m": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9 && newData.val() % 1 == 0"
+            },
+            "v": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999999999"
+            },
             "e": {
               ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99999999"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "chat": {
+          "$i": {
+            ".write": "auth != null && newData.exists() && root.child('baiBan').child($ban).child('ghe').child($i).child('u').val() == auth.uid && (!data.exists() || now - data.child('t').val() > 500)",
+            ".validate": "$i.matches(/^[0-5]$/) && newData.hasChildren(['t', 's'])",
+            "t": {
+              ".validate": "newData.val() == now"
+            },
+            "s": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
             },
             "$other": {
               ".validate": false
@@ -620,6 +641,33 @@
         },
         "$other": {
           ".validate": false
+        }
+      }
+    },
+    "baiThoai": {
+      "$ban": {
+        ".write": "auth != null && !newData.exists() && !root.child('baiBan').child($ban).exists()",
+        "$to": {
+          ".read": "auth != null && root.child('baiBan').child($ban).child('ghe').child($to).child('u').val() == auth.uid",
+          "$from": {
+            ".write": "auth != null && (root.child('baiBan').child($ban).child('ghe').child($from).child('u').val() == auth.uid || (!newData.exists() && root.child('baiBan').child($ban).child('ghe').child($to).child('u').val() == auth.uid))",
+            ".validate": "$to.matches(/^[0-5]$/) && $from.matches(/^[0-5]$/) && $to != $from && newData.hasChildren(['k', 'a', 'b', 's'])",
+            "k": {
+              ".validate": "newData.val() == 'offer' || newData.val() == 'answer'"
+            },
+            "a": {
+              ".validate": "newData.isNumber()"
+            },
+            "b": {
+              ".validate": "newData.isNumber()"
+            },
+            "s": {
+              ".validate": "newData.isString() && newData.val().length <= 12000"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
         }
       }
     },

@@ -74,6 +74,7 @@ const Sound = (() => {
         get volume() { return volume; },
         set volume(value) { volume = Math.min(1, Math.max(0, Number(value) || 0)); store.set('lixi-am-luong', volume); if (this.out) this.out.gain.setTargetAtTime(volume, this.ctx.currentTime, .02); },
         get heardAt() { return heard; }, // lần cuối có tiếng, để nút bấm khỏi kêu chồng
+        has: name => !!(cues[name] || mix[name]),
         init() {
             if (!this.ctx && navigator.userActivation?.hasBeenActive === false) return false;
             if (!this.ctx) { try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch { return false; } this.wire(); }
