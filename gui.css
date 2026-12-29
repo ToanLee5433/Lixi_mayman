@@ -40,8 +40,10 @@
 .nhan-ai {font-size:1.1rem;font-weight:700;overflow-wrap:anywhere}
 .nhan-de {width:min(56%,220px);height:auto;margin:12px auto 0;filter:drop-shadow(0 14px 14px #1f010380)}
 
-.nhan-canh {--rong:min(58vw,230px,30vh);position:relative;display:flex;justify-content:center;align-items:flex-end;height:calc(var(--rong) * 1.5);margin-top:8px;transition:height .55s cubic-bezier(.3,.8,.3,1)}
-.nhan-canh.rut {height:calc(var(--rong) * 2.04)}
+.nhan-canh {--rong:min(58vw,230px,30vh);position:relative;display:flex;justify-content:center;align-items:flex-end;height:calc(var(--rong) * 1.42);margin-top:8px;transition:height .55s cubic-bezier(.3,.8,.3,1),margin .55s cubic-bezier(.3,.8,.3,1)}
+/* Bóc xong thì lá thư đè lên nửa dưới của bao, khỏi phải cuộn mới thấy lời chúc. */
+@media(max-height:640px) {.nhan-canh {--rong:min(58vw,230px,27vh)}}
+.nhan-canh.rut {height:calc(var(--rong) * 2.04);margin-bottom:calc(var(--rong) * -.62)}
 .nhan-bao {width:var(--rong);border-radius:14px;filter:drop-shadow(0 18px 22px #1f010380)}
 .nhan-bao:disabled {color:inherit}
 .nhan-bao .bao-flap {transition:transform .42s ease-in}
@@ -59,7 +61,7 @@
 @keyframes gui-rung {25% {rotate:-5deg;scale:1.03} 60% {rotate:4deg} 80% {rotate:-2deg}}
 @media(prefers-reduced-motion:reduce) {.nhan-canh,.nhan-bao *,.nhan-bao {transition:none!important;animation:none!important}}
 
-.nhan-duoi {display:grid;gap:14px;margin-top:18px}
+.nhan-duoi {position:relative;display:grid;gap:14px;margin-top:18px}
 .nhan-moi {font-weight:700;font-size:1.08rem;text-wrap:balance}
 .nhan-ai-mo {display:grid;gap:12px;text-align:left}
 .nhan-ai-mo label {font-weight:700;overflow-wrap:anywhere}

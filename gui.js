@@ -311,10 +311,10 @@ const Gui = {
             <button class="back-btn" type="button" id="nhan-back"></button>
             <h1 class="nhan-tieu" tabindex="-1"></h1>
             <p class="nhan-ai"></p>
-            <div class="quay-cho"></div>
             ${xin ? '<img class="nhan-de" src="art/3d/dau-thuong.webp?v=net1" width="380" height="338" alt="">'
                 : `<div class="nhan-canh"><button type="button" class="nhan-bao" data-mau="${data.k}" id="nhan-bao" aria-label="Bóc bao lì xì">${Bao.html('<div class="thiep"><div class="nhan-thiep"><small></small><b></b><span></span></div></div>')}</button></div>`}
-            <div class="nhan-duoi" id="nhan-duoi" aria-live="polite"></div>`;
+            <div class="nhan-duoi" id="nhan-duoi" aria-live="polite"></div>
+            <div class="quay-cho"></div>`;
         root.querySelector('h1').textContent = xin ? (data.n ? data.n + ' ơi, có đơn xin lộc!' : 'Có đơn xin lộc!') : (data.n ? data.n + ' ơi, có lộc nè!' : 'Có lộc nè!');
         root.querySelector('.nhan-ai').textContent = xin ? data.g + ' đang đòi lì xì bạn' : data.g + ' gửi bạn một bao';
         const back = this.el('nhan-back');
@@ -406,6 +406,8 @@ const Gui = {
     async unseal() {
         if (this.opened) return;
         this.opened = true;
+        // Không quay thì dẹp nút đi, nhường chỗ cho lá thư.
+        if (!Quay.cam) Quay.clear(this.el('screen-nhan').querySelector('.quay-cho'));
         Quay.start();
         const run = this.run, root = this.el('screen-nhan'), scene = root.querySelector('.nhan-canh');
         const alive = () => run === this.run && root.classList.contains('active');

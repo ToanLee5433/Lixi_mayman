@@ -287,7 +287,7 @@ const CayChuc = {
         this.list(owner, open);
         this.action({ owner, open });
         this.tools();
-        this.invite(house, owner);
+        this.invite(house, owner, open);
         if (!state.seen) { state.seen = true; this.tick(); }
     },
     // Mỗi người một phong bao (chưa nở) hoặc một bông to (đã nở). Chỉ thêm, bớt cái đổi.
@@ -347,14 +347,21 @@ const CayChuc = {
     tools() {
         const state = this.state, box = this.q('nut');
         if (!box || !state.tree || !state.tags) return;
-        const open = !!(state.tree.bloomed && state.ready), full = !!document.fullscreenEnabled;
-        const owner = state.tree.ownerId === state.uid;
-        const kind = [open && state.tags.length > 0, !!this.reader, full, owner && !state.tree.bloomed && this.left() > 0].join();
+        const open = !!(state.tree.bloomed && state.ready), owner = state.tree.ownerId === state.uid;
+        // Khách mở link trên điện thoại cần chỗ treo lời chúc, chưa cần chiếu TV.
+        const hang = !open && this.q('lam').dataset.kind === 'moi', full = !!document.fullscreenEnabled && (owner || open || innerWidth >= 700);
+        this.q('xem').classList.toggle('chua-treo', hang);
+        const kind = [open && state.tags.length > 0, !!this.reader, hang, full, owner && !state.tree.bloomed && this.left() > 0].join();
         if (box.dataset.kind === kind) return;
         box.dataset.kind = kind;
         const buttons = [];
         if (open && state.tags.length) buttons.push(Gui.button(this.reader ? 'Ngừng đọc' : 'Đọc lần lượt', 'btn btn-gold', () => {
             if (this.reader) { this.pause(); this.q('the').hidden = true; this.tools(); } else this.readAll();
+        }));
+        if (hang) buttons.push(Gui.button('Treo lời chúc', owner ? 'btn' : 'btn btn-gold', () => {
+            const form = this.q('lam').querySelector('form'), field = [...form.querySelectorAll('input, textarea')].find(f => !f.value) || form.querySelector('textarea');
+            field.focus({ preventScroll: true });
+            form.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
         }));
         if (full) buttons.push(Gui.button('Chiếu lên TV', 'btn', () => this.full()));
         if (owner && !state.tree.bloomed && this.left() > 0) buttons.push(Gui.button('Cho nở ngay', 'btn', async () => {
@@ -450,8 +457,10 @@ const CayChuc = {
             return row;
         }));
     },
-    invite(house, owner) {
-        const box = this.q('moi');
+    invite(house, owner, open) {
+        const box = this.q('moi'), before = owner && !open ? this.q('san') : this.q('ds');
+        // Vừa trồng xong thì việc đầu tiên của chủ cây là gửi link, nên nằm ngay dưới cây.
+        if (before.nextElementSibling !== box) before.after(box);
         if (box.firstChild) return;
         const url = this.link(this.state.id);
         const text = 'Vô treo một lời chúc lên cây của ' + house + ' nè, giao thừa nở ra đọc chung 🌼';

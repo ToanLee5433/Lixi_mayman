@@ -297,7 +297,7 @@ const Giat = {
                 form.onsubmit = event => { event.preventDefault(); this.tap(form); };
                 this.steady(form);
                 const film = this.node('<div class="quay-cho"></div>');
-                box.replaceChildren(film, form);
+                box.replaceChildren(form, film);
                 Quay.offer(film);
             }
         }

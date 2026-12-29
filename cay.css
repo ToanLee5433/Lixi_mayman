@@ -11,6 +11,8 @@
 .cay-gio {font-weight:700;font-variant-numeric:tabular-nums}
 .cay-khung {position:relative;width:min(100%,480px);aspect-ratio:1;container-type:inline-size}
 .cay-anh {width:100%;height:100%}
+/* Chưa treo thì cây nhỏ lại chút, nút Treo lời chúc hiện ra ngay khỏi cuộn. Treo xong cây lớn ra. */
+@media(max-width:699px) {.chua-treo .cay-san:not(:fullscreen) .cay-khung {width:min(100%,max(170px,62vh - 200px))}}
 .cay-bao {position:absolute;inset:0}
 .cay-treo {position:absolute;width:11cqw;min-width:30px;aspect-ratio:1;translate:-50% -20%;padding:0}
 .cay-treo::before {content:"";position:absolute;left:50%;bottom:92%;width:1.5px;height:30%;background:#ffd263}

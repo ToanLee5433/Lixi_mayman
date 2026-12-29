@@ -74,5 +74,16 @@ const server = http.createServer((request, response) => {
         assert.match(await page.locator('#qr-modal.active').innerText(), /room=1234567/); await page.goto(url + '?room=7654321'); await page.locator('#screen-player-join.active').waitFor();
         assert.equal(await page.locator('#player-room-code').inputValue(), '7654321'); assert.match(await page.locator('#screen-player-join .brand-subtitle').textContent(), /có sẵn/); await page.context().close();
     }
+    { // Người nhận bao: chỉ dẫn bóc và lời chúc đều hiện ra khỏi cần cuộn, bóc xong thì nút quay mặt nhường chỗ.
+        const page = await open();
+        await page.setViewportSize({ width: 390, height: 740 });
+        await page.evaluate(() => Gui.show(Gui.tidy({ t: 'bao', g: 'Chú Ba', n: 'Bé Na', s: 50000, m: 'Chúc con học giỏi!', c: 'choc' })));
+        const seen = async css => { const box = await page.locator(css).boundingBox(), bar = await page.evaluate(() => innerHeight - 64); return box.y > 0 && box.y + box.height <= bar; };
+        await page.locator('#screen-nhan.active .nhan-moi').waitFor(); await page.waitForTimeout(500);
+        assert.ok(await seen('#nhan-duoi .nhan-moi'), 'chỉ dẫn bóc bao bị khuất');
+        for (let i = 0; i < 7; i++) await page.evaluate(() => document.getElementById('nhan-bao').click());
+        await page.locator('.nhan-thu').waitFor(); await page.waitForTimeout(900);
+        assert.ok(await seen('.nhan-thu p'), 'lời chúc bị khuất'); assert.equal(await page.locator('#screen-nhan .quay-nut').count(), 0); await page.context().close();
+    }
     await browser.close(); server.close(); console.log('trai-nghiem: ok');
 })().catch(error => { console.error(error); process.exit(1); });
