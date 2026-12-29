@@ -296,7 +296,9 @@ const Giat = {
                 form.querySelector('input').value = this.recall('lixi-gui-ten');
                 form.onsubmit = event => { event.preventDefault(); this.tap(form); };
                 this.steady(form);
-                box.replaceChildren(form);
+                const film = this.node('<div class="quay-cho"></div>');
+                box.replaceChildren(film, form);
+                Quay.offer(film);
             }
         }
         if (kind === 'cho') box.firstChild.textContent = 'Bao còn niêm phong: ' + Gui.left(wait) + ' nữa';
@@ -313,9 +315,11 @@ const Giat = {
         if (!name) { error.textContent = 'Ghi tên đã, không thì bảng không biết ai giật.'; form.querySelector('input').focus(); return; }
         this.remember('lixi-gui-ten', name);
         button.disabled = true; button.textContent = 'Đang giật…'; error.textContent = '';
+        Quay.start();
         try {
             const amount = await this.grab(this.state.id, name);
             if (run !== this.run) return;
+            Quay.reveal(this.money(amount), name + ' giật được');
             Sound.play('win'); Motion.buzz([30, 40, 60]);
             const rect = this.el('screen-giat').querySelector('.giat-lam').getBoundingClientRect();
             Petals.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, amount >= 100000 ? 70 : 40, ['xu', 'mai', 'dao', 'canhMai', 'canhDao']);

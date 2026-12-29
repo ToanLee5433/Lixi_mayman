@@ -11,6 +11,7 @@
     <link rel="icon" href="art/mark.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="art/icon-180.png">
     <link rel="manifest" href="manifest.webmanifest">
+    <meta name="apple-mobile-web-app-title" content="Lì Xì Đê">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="vi_VN">
     <meta property="og:title" content="Lì xì Đê! Sảnh Tết Đinh Mùi 2027">
@@ -182,6 +183,7 @@
                 <option value="music3.mp3">Ngày xuân long phụng sum vầy</option>
             </select>
             <button class="btn btn-outline btn-block" id="play-music">Bật nhạc nền</button>
+            <button class="btn btn-outline btn-block" type="button" data-cai>Cài web lên máy</button>
         </section>
         <section id="panel-fortune" data-heading="Gieo quẻ đầu năm" class="activity" hidden>
             <img src="art/3d/i-que.webp?v=net1" width="360" height="360" alt="" loading="lazy">
@@ -448,6 +450,7 @@
                     <button data-mo-so>Sổ lộc Tết</button>
                     <button data-panel="guide">Cách chơi</button>
                     <button data-hoi="lich">Lịch Tết</button>
+                    <button data-cai>Cài lên máy</button>
                 </nav>
                 <p class="chan-nho">Web không bao giờ hỏi mật khẩu ngân hàng hay mã OTP. Ai hỏi thì đừng đưa.</p>
             </footer>
@@ -1036,6 +1039,7 @@
             <div class="result-container">
                 <div class="reveal-rays" aria-hidden="true"></div>
                 <div class="reveal-scene" id="reveal-scene"></div>
+                <div class="quay-cho" id="quay-reveal"></div>
                 <p class="reveal-hint" aria-hidden="true">Vuốt lên để rút lì xì<small>hoặc chạm vào bao</small></p>
 
                 <div class="result-info">
@@ -1138,6 +1142,8 @@
     <link rel="stylesheet" href="giao-thua.css?v=gt1">
     <link rel="stylesheet" href="hen-gio.css?v=hg2">
     <link rel="stylesheet" href="phong-nhanh.css?v=pn1">
+    <link rel="stylesheet" href="quay.css?v=quay1">
+    <link rel="stylesheet" href="cai.css?v=cai1">
 
     <script defer src="tet.js?v=net2"></script>
     <script defer src="fair.js?v=hg1"></script>
@@ -1149,13 +1155,15 @@
     <script defer src="photo.js?v=anh4"></script>
     <script defer src="firebase-client.js?v=gop1"></script>
     <script defer src="payout.js?v=tet27.9"></script>
-    <script defer src="reveal.js?v=net2"></script>
+    <script defer src="quay.js?v=quay1"></script>
+    <script defer src="reveal.js?v=quay1"></script>
     <script defer src="app.js?v=cay-pn1"></script>
     <script defer src="hen-gio.js?v=hg1"></script>
     <script defer src="phong-nhanh.js?v=pn1"></script>
+    <script defer src="cai.js?v=cai1"></script>
     <script defer src="so-loc.js?v=so1"></script>
-    <script defer src="gui.js?v=cay1"></script>
-    <script defer src="giat.js?v=giat2"></script>
+    <script defer src="gui.js?v=cay2"></script>
+    <script defer src="giat.js?v=cay2"></script>
     <script defer src="cay.js?v=cay1"></script>
     <script defer src="giao-thua.js?v=gt2"></script>
     <script defer src="deloc-brain.js?v=cho3"></script>

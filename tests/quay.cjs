@@ -1,0 +1,128 @@
+// Quay mặt lúc bóc bao, với camera giả của Chromium và đúng các header của trang thật.
+// Chạy: node tests/quay.cjs [thư mục lưu ảnh chụp]
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { chromium } = require('playwright');
+const Gui = require('../gui.js');
+const root = path.resolve(__dirname, '..');
+const shots = process.argv[2];
+const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', webp: 'image/webp', woff2: 'font/woff2', svg: 'image/svg+xml' };
+const config = require('../firebase.json').hosting.headers.find(h => h.source === '**').headers;
+const headers = Object.fromEntries(config.map(h => [h.key.toLowerCase(), h.value]));
+
+(async () => {
+    const browser = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required'] });
+    const open = async (width, height, hash) => {
+        const context = await browser.newContext({ viewport: { width, height }, locale: 'vi-VN', permissions: ['camera', 'microphone'] });
+        const page = await context.newPage();
+        const errors = [];
+        page.on('pageerror', error => errors.push(error.message));
+        page.on('console', m => { if (/Content Security|Permissions policy/i.test(m.text()) && /media|blob|camera|microphone/i.test(m.text())) errors.push(m.text()); });
+        await page.route('**/*', route => {
+            const url = new URL(route.request().url());
+            const file = path.join(root, url.pathname === '/' ? 'index.html' : url.pathname);
+            if (url.host !== 'lixi.test' || !fs.existsSync(file)) return route.abort();
+            route.fulfill({ body: fs.readFileSync(file), headers: { ...headers, 'content-type': types[path.extname(file).slice(1)] || 'application/octet-stream' } });
+        });
+        await page.goto('https://lixi.test/' + hash);
+        await page.waitForFunction(() => typeof App !== 'undefined' && typeof Quay !== 'undefined' && document.fonts.status === 'loaded');
+        const shot = async name => { if (shots) await page.screenshot({ path: path.join(shots, `quay-${name}-${width}.png`) }); };
+        return { page, context, errors, shot };
+    };
+    const video = async (page, shot) => {
+        await page.waitForSelector('dialog.quay-xem[open]', { timeout: 20000 });
+        const info = await page.evaluate(async () => {
+            const v = document.querySelector('.quay-xem video');
+            await new Promise(r => v.readyState >= 2 ? r() : (v.onloadeddata = r));
+            const size = (await (await fetch(v.src)).blob()).size;
+            return { w: v.videoWidth, h: v.videoHeight, size };
+        });
+        assert.deepEqual([info.w, info.h], [540, 960]);
+        assert.ok(info.size > 50000, 'video quá nhỏ: ' + info.size);
+        // Xong thì camera phải tắt hẳn.
+        assert.equal(await page.evaluate(() => Quay.cam), null);
+        assert.equal(await page.locator('.quay-khung').count(), 0);
+        await shot('xem');
+        await page.click('.quay-bo');
+        await page.waitForSelector('dialog.quay-xem', { state: 'detached' });
+    };
+
+    for (const [width, height] of [[390, 844], [320, 568], [1280, 800], [844, 390]]) {
+        // Bao gửi qua link
+        const gift = await open(width, height, '#bao=' + Gui.encode({ g: 'Chú Ba', n: 'Bé Na', s: 100000 }));
+        await gift.page.waitForSelector('#screen-nhan.active .quay-nut');
+        await gift.shot('moi');
+        await gift.page.click('#screen-nhan .quay-nut');
+        await gift.page.waitForSelector('.quay-khung');
+        await gift.page.click('#nhan-bao');
+        await gift.page.waitForFunction(() => Quay.prize);
+        await gift.page.waitForTimeout(900);
+        await gift.shot('dang');
+        await video(gift.page, gift.shot);
+        assert.deepEqual(gift.errors, []);
+        await gift.context.close();
+
+        // Bốc bao chơi thử: màn lật bao dùng chung với phòng thật
+        const play = await open(width, height, '');
+        await play.page.evaluate(() => { App.previewGame('envelope'); });
+        await play.page.locator('.packet').first().click();
+        await play.page.waitForSelector('#screen-result.is-waiting .quay-nut');
+        await play.shot('niem-phong');
+        const [button, envelope] = await Promise.all(['#screen-result .quay-cho', '#reveal-scene .bao'].map(s => play.page.locator(s).boundingBox()));
+        const clear = button.y + button.height <= envelope.y || button.x + button.width <= envelope.x;
+        assert.ok(clear, 'nút che bao ở ' + width + ' ' + JSON.stringify({ button, envelope }));
+        await play.page.click('#screen-result .quay-nut');
+        await play.page.waitForSelector('.quay-khung');
+        await play.page.waitForFunction(() => Quay.eye.videoWidth > 0);
+        await play.page.focus('#reveal-scene');
+        await play.page.keyboard.press('Enter');
+        await video(play.page, play.shot);
+        assert.deepEqual(play.errors, []);
+        await play.context.close();
+    }
+
+    // Bao giật (giả lập dữ liệu, không cần máy chủ)
+    const grab = await open(390, 844, '');
+    await grab.page.evaluate(() => {
+        const bag = { total: 100000, count: 3, taken: [], ownerId: 'chu', ownerName: 'Chú Ba', message: 'Giật lẹ' };
+        const claims = [];
+        let onBag, onClaims;
+        Giat.signIn = async () => 'khach';
+        Giat.ref = () => ({
+            onSnapshot: next => { onBag = () => next({ exists: true, metadata: {}, data: () => bag }); onBag(); return () => { }; },
+            collection: () => ({ orderBy: () => ({ onSnapshot: next => { onClaims = () => next({ docs: claims.map(c => ({ data: () => c })) }); onClaims(); return () => { }; } }) })
+        });
+        Giat.grab = async (id, name) => { bag.taken.push('khach'); claims.push({ uid: 'khach', name, amount: 45000 }); onBag(); onClaims(); return 45000; };
+        Giat.show('abc');
+    });
+    await grab.page.click('#screen-giat .quay-nut');
+    await grab.page.waitForFunction(() => Quay.eye?.videoWidth > 0);
+    await grab.page.fill('#giat-nguoi', 'Bé Na');
+    await grab.page.click('#screen-giat .gui-form button[type=submit]');
+    await grab.page.waitForFunction(() => Quay.prize?.amount.includes('45'));
+    await video(grab.page, grab.shot);
+    assert.deepEqual(grab.errors, []);
+    await grab.context.close();
+
+    // Bật camera rồi bỏ đi: camera phải tắt
+    const leave = await open(390, 844, '#bao=' + Gui.encode({ g: 'Chú Ba', s: 20000 }));
+    await leave.page.click('#screen-nhan .quay-nut');
+    await leave.page.waitForSelector('.quay-khung');
+    await leave.page.evaluate(() => { window.tracks = Quay.cam.getTracks(); App.showScreen('screen-home'); });
+    await leave.page.waitForFunction(() => window.tracks.every(t => t.readyState === 'ended') && !document.querySelector('.quay-khung'));
+
+    // Không cho quyền thì vẫn bóc được bình thường
+    await leave.page.evaluate(() => {
+        navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('no', 'NotAllowedError'));
+        Gui.show(Gui.tidy({ g: 'Chú Ba', s: 20000 }));
+    });
+    await leave.page.click('#screen-nhan .quay-nut');
+    await leave.page.waitForFunction(() => /Chưa mở được camera/.test(document.querySelector('#screen-nhan .quay-ghi').textContent));
+    await leave.page.click('#nhan-bao');
+    await leave.page.waitForSelector('.nhan-thu');
+    assert.equal(await leave.page.locator('dialog.quay-xem').count(), 0);
+    assert.deepEqual(leave.errors, []);
+    await browser.close();
+    console.log('quay: ok');
+})().catch(error => { console.error(error); process.exit(1); });

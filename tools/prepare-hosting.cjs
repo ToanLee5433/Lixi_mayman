@@ -15,7 +15,7 @@ const assets = [
     'photo.js', 'photo.css', 'art/tet-collection.js', 'art/portrait.js', 'cutout.worker.js',
     ...['', 'nho/'].flatMap(folder => fs.readdirSync(path.join(root, 'art/anh', folder))
         .filter(name => /^[a-z-]+\.webp$/.test(name)).map(name => 'art/anh/' + folder + name)),
-    'index.html', 'mau.js', 'theme.css', 'style.css', 'cho.js', 'app.js', 'tet.js', 'fair.js', 'ai.js', 'studio.js', 'studio.css', 'budget.js', 'budget.css', 'reveal.js', 'reveal.css', 'payout.js', 'payout.css', 'deloc-brain.js', 'deloc.js', 'deloc.css', 'hoi.js', 'hoi.css', 'hoi-data.js', 'hoi-art.js', 'gop-core.js', 'gop-ban.js', 'gop.js', 'gop.css', 'bai-core.js', 'bai-ban.js', 'bai.js', 'bai.css', 'so-loc.js', 'so-loc.css', 'gui.js', 'gui.css', 'giat.js', 'giat.css', 'cay.js', 'cay.css', 'giao-thua.js', 'giao-thua.css', 'firebase-client.js', 'tv.js', 'tv.css', 'hen-gio.js', 'hen-gio.css', 'phong-nhanh.js', 'phong-nhanh.css',
+    'index.html', 'mau.js', 'theme.css', 'style.css', 'cho.js', 'app.js', 'tet.js', 'fair.js', 'ai.js', 'studio.js', 'studio.css', 'budget.js', 'budget.css', 'reveal.js', 'reveal.css', 'payout.js', 'payout.css', 'deloc-brain.js', 'deloc.js', 'deloc.css', 'hoi.js', 'hoi.css', 'hoi-data.js', 'hoi-art.js', 'gop-core.js', 'gop-ban.js', 'gop.js', 'gop.css', 'bai-core.js', 'bai-ban.js', 'bai.js', 'bai.css', 'so-loc.js', 'so-loc.css', 'gui.js', 'gui.css', 'giat.js', 'giat.css', 'cay.js', 'cay.css', 'giao-thua.js', 'giao-thua.css', 'firebase-client.js', 'tv.js', 'tv.css', 'hen-gio.js', 'hen-gio.css', 'phong-nhanh.js', 'phong-nhanh.css', 'quay.js', 'quay.css', 'cai.js', 'cai.css', 'sw.js',
     'music1.mp3', 'music2.mp3', 'music3.mp3',
     'art/mark.svg',
     '404.html', 'manifest.webmanifest', 'art/og.jpg', 'art/icon-180.png', 'art/icon-192.png', 'art/icon-512.png',
@@ -24,6 +24,13 @@ const assets = [
         .filter(name => /^(?:be-vietnam-pro|lora|dela-gothic-one|phudu|charm)-[a-z0-9-]+\.woff2$|^LICENSE-(?:be-vietnam-pro|lora|dela-gothic-one|phudu|charm)\.txt$/.test(name))
         .map(name => 'art/fonts/' + name)
 ];
+// Hình mà người đã cài web được giữ sẵn trong máy (cai.js). Kèm đúng ?v= như trang đang gọi để khỏi tải hai lần.
+const giuList = 'art/giu.json';
+const danChieu = assets.filter(file => /\.(?:js|html|css)$/.test(file) && !file.startsWith(visionPrefix))
+    .map(file => fs.readFileSync(path.join(root, file), 'utf8')).join('\n');
+const version = name => (danChieu.match(new RegExp(name.replace(/\./g, '\\.') + '\\?v=[\\w.-]+')) || [name])[0];
+const giu = assets.filter(file => file.startsWith('art/3d/') && !/-(?:vua|lon)\.webp$/.test(file)).map(version);
+
 // The photo worker verifies every download. Check its pinned hashes before shipping.
 const worker = fs.readFileSync(path.join(root, 'cutout.worker.js'), 'utf8');
 const wasm = fs.readFileSync(path.join(vision, 'wasm/vision_wasm_internal.wasm'));
@@ -57,7 +64,7 @@ for (const file of ['play.css', 'tet.css', 'art/models/selfie_segmenter.tflite',
 }
 for (const file of fs.readdirSync(output, { recursive: true, withFileTypes: true })) {
     const relative = path.relative(output, path.join(file.parentPath, file.name)).split(path.sep).join('/');
-    if (file.isSymbolicLink() || (!file.isDirectory() && !assets.includes(relative))) {
+    if (file.isSymbolicLink() || (!file.isDirectory() && ![...assets, giuList].includes(relative))) {
         throw new Error('Unexpected item in the generated Hosting folder: ' + relative);
     }
 }
@@ -67,6 +74,7 @@ for (const file of assets) {
     const source = file.startsWith(visionPrefix) ? path.join(vision, file.slice(visionPrefix.length)) : path.join(root, file);
     fs.copyFileSync(source, destination);
 }
+fs.writeFileSync(path.join(output, giuList), JSON.stringify(giu));
 console.log('Prepared', assets.length, 'public files for Firebase Hosting.');
 const total = files => files.reduce((n, file) => n + fs.statSync(path.join(output, file)).size, 0);
 const musicBytes = total(assets.filter(file => file.endsWith('.mp3')));

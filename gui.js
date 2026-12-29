@@ -311,6 +311,7 @@ const Gui = {
             <button class="back-btn" type="button" id="nhan-back"></button>
             <h1 class="nhan-tieu" tabindex="-1"></h1>
             <p class="nhan-ai"></p>
+            <div class="quay-cho"></div>
             ${xin ? '<img class="nhan-de" src="art/3d/dau-thuong.webp?v=net1" width="380" height="338" alt="">'
                 : `<div class="nhan-canh"><button type="button" class="nhan-bao" data-mau="${data.k}" id="nhan-bao" aria-label="Bóc bao lì xì">${Bao.html('<div class="thiep"><div class="nhan-thiep"><small></small><b></b><span></span></div></div>')}</button></div>`}
             <div class="nhan-duoi" id="nhan-duoi" aria-live="polite"></div>`;
@@ -327,6 +328,8 @@ const Gui = {
         amount.classList.toggle('dai', this.money(data).length > 9);
         root.querySelector('.nhan-thiep span').textContent = 'từ ' + data.g;
         this.el('nhan-bao').onclick = () => { if (run === this.run) this.tap(); };
+        // Xem thử bao của mình thì khỏi quay.
+        if (!preview) Quay.offer(root.querySelector('.quay-cho'));
         if (this.locked) return this.wait();
         this.gateUp();
     },
@@ -403,6 +406,7 @@ const Gui = {
     async unseal() {
         if (this.opened) return;
         this.opened = true;
+        Quay.start();
         const run = this.run, root = this.el('screen-nhan'), scene = root.querySelector('.nhan-canh');
         const alive = () => run === this.run && root.classList.contains('active');
         this.el('nhan-duoi').replaceChildren();
@@ -421,6 +425,7 @@ const Gui = {
         Sound.play(big ? 'bigwin' : 'win');
         Petals.burst(rect.left + rect.width / 2, rect.top + rect.height * .55, big ? 70 : 42, ['xu', 'mai', 'dao', 'canhMai', 'canhDao', 'nhu']);
         if (big) Petals.rain(60, ['xu', 'mai', 'canhDao']);
+        Quay.reveal(this.money(this.data), 'Bao từ ' + this.data.g);
         this.after();
     },
     button(label, style, action) {

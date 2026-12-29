@@ -52,6 +52,10 @@ Cộng lộc của từng người thành một ảnh PNG 1080 × 1350 để kho
 
 Không cần đăng nhập. Toàn bộ nội dung nằm sau `#bao=` trong link nên không lên máy chủ, không tốn lượt Firebase và không cần đổi quy tắc dữ liệu. Người gửi chọn lộc, lời nhắn, mẫu bao (4 màu), giờ được bóc (khoá trên máy người nhận, chỉ để vui), lấy mã QR, xem lại bao đã gửi trên máy mình, và cửa ải (bóc liền, chọc 7 cái, chúc một câu, giải đố). Người nhận bóc bao, gửi lại, báo cảm ơn hoặc ghi vào Sổ lộc. Ai cầm link cũng đọc được nội dung, và trang không chuyển tiền. Đường link người lạ gõ vào lời nhắn bị ẩn. Mã ở `gui.js`, `gui.css`, kiểm tra bằng `node tests/gui.cjs`.
 
+## Quay mặt lúc bóc bao
+
+Trước khi bóc bao (bốc bao trong phòng, bao gửi qua link, bao giật) người chơi bật camera, trang vẽ hình camera và số lộc lên một canvas rồi ghi thành video dọc ngay trên máy, sau đó cho gửi hoặc lưu. Video không tải lên đâu cả. `firebase.json` mở `camera`, `microphone` cho chính trang này và cho phát video `blob:`. Vòng quay và cào thẻ chưa có vì kết quả lộ trước màn bóc. Trình duyệt trong Zalo, Facebook có thể chặn camera; chưa thử trên điện thoại thật. Mã ở `quay.js`, `quay.css`, kiểm tra bằng `node tests/quay.cjs`.
+
 ## Đón giao thừa cùng nhà
 
 Màn đếm ngược về 0 giờ 6/2/2027 giờ Việt Nam. Link `#giaothua=Tên nhà` chỉ mang tên, không cần máy chủ: các máy cùng đếm về một thời khắc, có so với giờ máy chủ của trang nếu đồng hồ máy lệch quá 2 giây. Mười giây cuối có trống, 0 giờ bắn pháo hoa. Nút tập dượt cho chạy thử bất cứ lúc nào. Tiếng chỉ phát sau khi người dùng chạm vào một nút. Mã ở `giao-thua.js`, `giao-thua.css`, kiểm tra bằng `node tests/giao-thua.cjs`.
