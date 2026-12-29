@@ -26,8 +26,9 @@
             if (!user.isAnonymous && !google && !fresh) {
                 return say('Để chắc đúng là bạn: đăng xuất, đăng nhập lại, rồi quay lại đây bấm xoá trong vài phút.');
             }
-            if (!await App.ask(user.isAnonymous ? 'Xoá tài khoản khách trên máy này? Bạn sẽ không xem lại được các phòng đã chơi.'
-                : 'Xoá hẳn tài khoản ' + (user.email || '') + '? Bạn sẽ không quản lý được các phòng đã tạo, và không lấy lại được.', 'Xoá hẳn')) return;
+            const conLai = ' Tên và kết quả bạn đã chơi vẫn còn trong các phòng đó.'; // nhắc trước khi bấm, không chỉ ghi ở đầu trang
+            if (!await App.ask((user.isAnonymous ? 'Xoá tài khoản khách trên máy này? Bạn sẽ không xem lại được các phòng đã chơi.'
+                : 'Xoá hẳn tài khoản ' + (user.email || '') + '? Bạn sẽ không quản lý được các phòng đã tạo, và không lấy lại được.') + conLai, 'Xoá hẳn')) return;
             if (google && !fresh) await user.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider());
             say('Đang xoá…');
             const history = await Storage.userRef(user.uid).child('history').once('value').then(s => s.val() || {});
