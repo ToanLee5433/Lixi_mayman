@@ -22,14 +22,14 @@ const AmSac = (() => {
     // Nhiễu qua lọc dải có tần số trượt: giấy, gió, tiếng nổ, tiếng vỗ tay.
     function hiss(out, rate, { at = 0, time, from, to = from, q = 1, amp = 1, rise = .004, low = false, bumpy = 0, seed = 7, fall = 3 }) {
         const random = dice(seed), start = Math.floor(at * rate), n = Math.floor(time * rate);
-        let s1 = 0, s2 = 0, a1 = 0, a2 = 0, a3 = 0, grain = 1, aim = 1;
+        let s1 = 0, s2 = 0, a1 = 0, a2 = 0, a3 = 0, grain = 1, aim = 1, fade = 1, step = 0;
         for (let i = 0; i < n && start + i < out.length; i++) {
             const u = i / n;
-            if (i % 16 === 0) { const g = Math.tan(Math.PI * Math.min(.45, from * Math.pow(to / from, u) / rate)); a1 = 1 / (1 + g * (g + 1 / q)); a2 = g * a1; a3 = g * a2; }
+            if (i % 16 === 0) { const g = Math.tan(Math.PI * Math.min(.45, from * Math.pow(to / from, u) / rate)); a1 = 1 / (1 + g * (g + 1 / q)); a2 = g * a1; a3 = g * a2; fade = Math.pow(1 - u, fall); step = (Math.pow(Math.max(0, 1 - (i + 16) / n), fall) - fade) / 16; }
             if (bumpy) { if (i % 90 === 0) aim = 1 - bumpy + bumpy * 2.2 * Math.pow(random(), 3); grain += (aim - grain) * .05; }
             const x = random() * 2 - 1, v3 = x - s2, v1 = a1 * s1 + a2 * v3, v2 = s2 + a2 * s1 + a3 * v3;
             s1 = 2 * v1 - s1; s2 = 2 * v2 - s2;
-            out[start + i] += (low ? v2 : v1) * amp * grain * Math.min(1, i / (rise * rate)) * Math.pow(1 - u, fall);
+            out[start + i] += (low ? v2 : v1) * amp * grain * Math.min(1, i / (rise * rate)) * fade; fade += step;
         }
     }
     // Âm có cao độ trượt, kèm hoạ âm: mặt trống, đàn bầu, sáo, tiếng rít của pháo.
@@ -62,7 +62,9 @@ const AmSac = (() => {
         return out;
     }
     const stereo = (rate, seconds) => [blank(rate, seconds), blank(rate, seconds)];
-    const wide = (pair, x, paint) => { const mono = blank(1, 1); paint(pair[0], 1 - Math.max(0, x)); paint(pair[1], 1 + Math.min(0, x)); return mono; };
+    const wide = (pair, x, paint) => { paint(pair[0], 1 - Math.max(0, x)); paint(pair[1], 1 + Math.min(0, x)); };
+    // Rải một hạt tiếng ngắn đã dựng sẵn vào hai kênh: hàng trăm tiếng vỗ, tiếng lép bép chỉ tốn phép cộng
+    const drop = (pair, start, grain, x, level) => wide(pair, x, (out, side) => { const k = level * side, n = Math.min(grain.length, out.length - start); for (let i = 0; i < n; i++) out[start + i] += grain[i] * k; });
 
     const metal = [[1, 1, .5], [1.404, .8, .42], [1.66, .7, .36], [2.33, .6, .3], [2.9, .45, .22]];
     const wood = [[1, 1, .13], [2.56, .55, .06], [4.2, .3, .035]];
@@ -115,12 +117,13 @@ const AmSac = (() => {
         xuroi: r => { const pair = stereo(r, 1.7), random = dice(41); for (let i = 0; i < 34; i++) { const at = 1.35 * Math.pow(random(), 1.25), f = 2300 + random() * 1900, x = random() * 2 - 1, level = .16 + random() * .22; wide(pair, x, (out, side) => rings(out, r, at, f, metal, level * side, .5)); } return pair; },
         votay: r => {
             const pair = stereo(r, 2.3), random = dice(57);
-            for (let i = 0; i < 330; i++) { const at = 2.1 * random(), loud = Math.min(1, at * 4) * Math.min(1, (2.3 - at) * 1.1), x = random() * 2 - 1, f = random(); wide(pair, x, (out, side) => clap(out, r, at, f, .5 * loud * side, 60 + i)); } return pair;
+            const hands = Array.from({ length: 28 }, (_, i) => { const one = blank(r, .031); clap(one, r, 0, i / 27, 1, 60 + i * 37); return one; }); // 28 đôi tay, mỗi đôi vỗ nhiều cái
+            for (let i = 0; i < 330; i++) { const at = 2.1 * random(), loud = Math.min(1, at * 4) * Math.min(1, (2.3 - at) * 1.1), x = random() * 2 - 1; drop(pair, Math.floor(at * r), hands[Math.floor(random() * 28)], x, .5 * loud * (.7 + random() * .5)); } return pair;
         },
         // ----- Pháo -----
         phao: r => {
             const pair = stereo(r, 1.9), random = dice(71);
-            for (let i = 0, at = .02; at < 1.65; i++, at += .018 + random() * .075) { const x = random() * 2 - 1, big = .35 + random() * .65, f = 700 + random() * 2300; wide(pair, x, (out, side) => { hiss(out, r, { at, time: .035 + big * .05, from: f, to: f * .4, q: .5, amp: big * side, rise: .0005, seed: 80 + i }); tone(out, r, { at, time: .06, amp: .2 * big * side, pitch: t => 150 * Math.exp(-t * 12) + 60 }); }); }
+            for (let i = 0, at = .02; at < 1.65; i++, at += .018 + random() * .075) { const x = random() * 2 - 1, big = .35 + random() * .65, f = 700 + random() * 2300; const one = blank(r, .09); hiss(one, r, { time: .035 + big * .05, from: f, to: f * .4, q: .5, amp: big, rise: .0005, seed: 80 + i }); tone(one, r, { time: .06, amp: .2 * big, pitch: t => 150 * Math.exp(-t * 12) + 60 }); drop(pair, Math.floor(at * r), one, x, 1); }
             return pair;
         },
         rit: r => { const out = blank(r, .9); tone(out, r, { time: .85, amp: .18, rise: .12, parts: [1, .2], pitch: (t, u) => 620 + 1500 * Math.pow(u, .7) + 26 * Math.sin(TAU * 21 * t), env: (t, u) => Math.sin(Math.PI * Math.min(1, u * 1.04)) }); hiss(out, r, { time: .88, from: 900, to: 3600, q: 1.4, rise: .3, fall: .7, amp: .35 }); return out; },
@@ -128,7 +131,7 @@ const AmSac = (() => {
             const pair = stereo(r, 1.9), random = dice(93), low = blank(r, 1.9);
             tone(low, r, { time: .8, amp: .8, pitch: t => 46 + 95 * Math.exp(-t * 20), fall: 2.6 }); hiss(low, r, { time: 1.15, from: 720, to: 110, q: .55, low: true, amp: 1.5, rise: .002, fall: 3 });
             pair.forEach(out => { for (let i = 0; i < out.length; i++) out[i] += low[i]; });
-            for (let i = 0; i < 60; i++) { const at = .28 + 1.4 * Math.pow(random(), 1.3), x = random() * 2 - 1, f = 2600 + random() * 4200; wide(pair, x, (out, side) => hiss(out, r, { at, time: .012, from: f, q: .9, amp: .42 * side * (1 - at / 2), rise: .0004, seed: 140 + i })); }
+            for (let i = 0; i < 60; i++) { const at = .28 + 1.4 * Math.pow(random(), 1.3), x = random() * 2 - 1, f = 2600 + random() * 4200; const one = blank(r, .013); hiss(one, r, { time: .012, from: f, q: .9, amp: .42 * (1 - at / 2), rise: .0004, seed: 140 + i }); drop(pair, Math.floor(at * r), one, x, 1); }
             return pair;
         },
         bum: r => { const out = blank(r, .7); tone(out, r, { time: .65, pitch: t => 42 + 120 * Math.exp(-t * 24), fall: 2.4 }); hiss(out, r, { time: .3, from: 500, to: 90, q: .6, low: true, amp: .9 }); return out; },
@@ -162,6 +165,9 @@ const AmSac = (() => {
     }
     return { names: Object.keys(make), render };
 })();
+// Chính tệp này cũng chạy trong luồng phụ (xem Sound.warm): nhận tên tiếng, dựng xong gửi sóng âm về, trang không khựng
+if (typeof document === 'undefined' && typeof postMessage === 'function') onmessage = ({ data }) => { for (const name of data) { const sides = AmSac.render(name, 44100); postMessage({ name, sides }, sides.map(side => side.buffer)); } };
+const AM_SRC = typeof document === 'undefined' ? '' : document.currentScript?.src;
 
 const Sound = (() => {
     const F = 349.23, steps = [-5, -3, 0, 2, 4]; // ngũ cung pha: đô rê fa sol la, bậc 2 là chủ âm
@@ -170,9 +176,9 @@ const Sound = (() => {
     // Mức to nhỏ, độ vang và khoảng nghỉ tối thiểu giữa hai lần kêu (ms) của từng tiếng
     const mix = {
         tranh: [.42, .3], nguyet: [.5, .15], sao: [.26, .4], bau: [.4, .35], trong: [.8, .2], trongcon: [.5, .18], cac: [.3, .14], chieng: [.5, .4, 200], chach: [.2, .25], chuong: [.22, .4],
-        cham: [.24, .06, 30], nac: [.26, .04, 14], loi: [.36, .1, 120], giay: [.3, .08, 60], xe: [.42, .1, 90], cao: [.2, .03, 55], vut: [.3, .15, 60], lat: [.34, .1, 40],
+        cham: [.38, .06, 30], nac: [.34, .04, 14], loi: [.36, .1, 120], giay: [.3, .08, 60], xe: [.42, .1, 90], cao: [.2, .03, 55], vut: [.3, .15, 60], lat: [.34, .1, 40],
         xu: [.24, .18, 24], xuroi: [.34, .22, 300], votay: [.34, .25, 700], phao: [.48, .28, 700], rit: [.3, .25, 60], no: [.62, .4, 70], bum: [.8, .2, 80],
-        bop: [.36, .1], roi: [.4, .06, 30], hat: [.28, .08, 20], xucxac: [.34, .12, 60], bat: [.3, .22, 100], chia: [.32, .05, 20], dap: [.62, .1, 40], xoe: [.34, .06, 100], tim: [.75, 0, 300], len: [.26, .25, 400], be: [.4, .15, 160], tut: [.46, .3, 500]
+        bop: [.36, .1], roi: [.4, .06, 30], hat: [.38, .08, 20], xucxac: [.34, .12, 60], bat: [.3, .22, 100], chia: [.32, .05, 20], dap: [.62, .1, 40], xoe: [.34, .06, 100], tim: [.75, 0, 300], len: [.26, .25, 400], be: [.4, .15, 160], tut: [.46, .3, 500]
     };
     // Câu nhạc ghép từ nhiều tiếng: [tên, lúc nào, { pitch, note, vol, pan }]
     const sweep = (from, to, gap, at = 0, vol = .8) => Array.from({ length: Math.abs(to - from) + 1 }, (_, i) => ['tranh', at + i * gap, { note: from + i * Math.sign(to - from), vol: vol * (.6 + .4 * i / Math.abs(to - from)), pan: -.5 + i / Math.abs(to - from) }]);
@@ -215,7 +221,8 @@ const Sound = (() => {
         wire() {
             const c = this.ctx, press = c.createDynamicsCompressor();
             press.threshold.value = -15; press.knee.value = 14; press.ratio.value = 5; press.attack.value = .003; press.release.value = .2;
-            this.out = c.createGain(); this.out.gain.value = volume; this.out.connect(press).connect(c.destination);
+            this.out = c.createGain(); this.out.gain.value = volume; const last = c.createGain(); last.gain.value = .62; // chừa chỗ cho nhạc nền, tiếng thắng lớn khỏi chói tai
+            this.out.connect(press).connect(last).connect(c.destination);
             this.vang = c.createGain(); this.vang.gain.value = .55;
             // Tiếng vang của sân đình: nhiễu tắt dần, càng về sau càng trầm
             const length = Math.floor(c.sampleRate * 1.15), room = c.createBuffer(2, length, c.sampleRate), echo = c.createConvolver();
@@ -226,19 +233,22 @@ const Sound = (() => {
             const resume = () => { if (this.ctx && this.ctx.state !== 'running') this.ctx.resume().catch(() => {}); };
             for (const name of ['pointerup', 'touchend', 'keydown']) document.addEventListener(name, resume, { passive: true });
         },
-        // Dựng sẵn các tiếng hay dùng trong lúc máy rảnh, mỗi nhịp một tiếng
+        // Dựng sẵn mọi tiếng ở luồng phụ, tiếng hay dùng trước. Máy không có luồng phụ thì dựng lúc rảnh, mỗi nhịp một tiếng.
         warm() {
             if (warming) return; warming = true;
-            const list = ['cham', 'tranh', 'nac', 'lat', 'xu', 'giay', 'xe', 'trong', 'trongcon', 'chuong', 'chieng', 'chach', 'cac', 'vut', 'xuroi', 'votay', 'bum'];
-            const idle = window.requestIdleCallback || (fn => setTimeout(fn, 60));
-            const next = () => { const name = list.shift(); if (!name) return; this.buffer(name); idle(next); };
-            idle(next);
+            const first = ['cham', 'tranh', 'nac', 'lat', 'xu', 'giay', 'xe', 'trong', 'trongcon', 'chuong', 'chieng', 'chach', 'cac', 'vut', 'xuroi', 'votay', 'bum'];
+            const slow = () => { const list = first.slice(), idle = window.requestIdleCallback || (fn => setTimeout(fn, 60)), next = () => { const name = list.shift(); if (!name) return; this.buffer(name); idle(next); }; idle(next); };
+            let worker, left = AmSac.names.length;
+            try { worker = new Worker(AM_SRC); } catch { return slow(); }
+            worker.onmessage = ({ data: { name, sides } }) => { if (!buffers.has(name)) this.keep(name, sides); if (!--left) worker.terminate(); };
+            worker.onerror = () => { worker.terminate(); slow(); };
+            worker.postMessage([...first, ...AmSac.names.filter(name => !first.includes(name))]);
         },
-        buffer(name) {
-            let made = buffers.get(name); if (made) return made;
-            const rate = 44100, sides = AmSac.render(name, rate); made = this.ctx.createBuffer(sides.length, sides[0].length, rate);
+        keep(name, sides) {
+            const made = this.ctx.createBuffer(sides.length, sides[0].length, 44100);
             sides.forEach((data, i) => made.copyToChannel(data, i)); buffers.set(name, made); return made;
         },
+        buffer(name) { return buffers.get(name) || this.keep(name, AmSac.render(name, 44100)); },
         // Phát một tiếng lẻ vào lúc `when` (giờ của ctx)
         voice(name, when, { pitch = 1, note, vol = 1, pan = 0, bend, to } = {}) {
             const c = this.ctx, [level, wet] = mix[name] || [.4, .1];

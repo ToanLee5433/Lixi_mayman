@@ -81,24 +81,14 @@ const Gop = (() => {
     const image = src => { if (!picture.has(src)) { const img = new Image(); img.src = src; picture.set(src, img); } return picture.get(src); };
     const faceOf = mood => image(`art/3d/dau-${mood}.webp?v=gam1`);
     const preload = () => Promise.all([...sprites.map(s => image(s.file)), ...['vui', 'soc', 'buon', 'nghi'].map(faceOf)].map(img => img.decode().catch(() => {})));
-    const scaleNotes = [0, 2, 4, 7, 9];
-    function note(freq, length, type = 'sine', volume = .16, slide = 1, delay = 0) {
-        try {
-            if (!document.getElementById('game-sound').checked || !Sound.init()) return;
-            const c = Sound.ctx, at = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
-            o.type = type; o.connect(g).connect(c.destination); o.frequency.setValueAtTime(freq, at); o.frequency.exponentialRampToValueAtTime(freq * slide, at + length);
-            g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(volume, at + .008); g.gain.exponentialRampToValueAtTime(.0008, at + length);
-            o.start(at); o.stop(at + length + .02);
-        } catch { /* Không có âm thanh vẫn chơi được. */ }
-    }
-    const pitch = step => 262 * 2 ** ((scaleNotes[step % 5] + 12 * Math.floor(step / 5)) / 12);
+    const ring = (name, opt) => { try { Sound.play(name, opt); } catch { /* Không có âm thanh vẫn chơi được. */ } };
     const buzz = pattern => { if (!kit.calm()) try { navigator.vibrate?.(pattern); } catch { /* Máy không rung. */ } };
 
     // ---------- Vẽ mâm ----------
     const skinColours = { son: ['#5c0a12', '#260307', '#ffcf6a'], ngoc: ['#0c5a43', '#03241b', '#b9f0cf'], cham: ['#1d4691', '#07163b', '#cfe0ff'], kim: ['#8a5a12', '#3a1f04', '#fff0b8'] };
     function drawBody(ctx, body, scale = 1) {
-        ctx.save(); ctx.translate(body.x, body.y); ctx.rotate(body.a);
-        const r = body.r * scale;
+        const r = body.r * scale, sq = body.sq || 0; // sq: độ bẹp khi chạm đất hay vừa gộp, âm là vươn dài
+        ctx.save(); ctx.translate(body.x, body.y + r * sq * .8); if (sq) ctx.scale(1 + sq * .55, 1 - sq); ctx.rotate(body.a);
         if (body.tier === C.JUNK) {
             const paint = ctx.createRadialGradient(-r * .35, -r * .45, r * .1, 0, 0, r);
             paint.addColorStop(0, '#fffdf4'); paint.addColorStop(.75, '#f2dcb4'); paint.addColorStop(1, '#c79a55');
@@ -146,20 +136,24 @@ const Gop = (() => {
             <div class="gop-ket" id="gop-end" hidden></div><p class="sr-only" role="status" id="gop-live"></p>`;
         document.body.append(root); document.body.classList.add('gop-dang-choi');
         const $ = s => root.querySelector(s), canvas = $('#gop-canvas'), ctx = canvas.getContext('2d');
-        let frame, last = 0, extra = 0, slow = 0, shake = 0, aim = C.W / 2, state = 'dem', popups = [], bits = [], mood = 'cool', moodTill = 0, hint = !store.taught, rescued = false, began = 0, incoming = [], statusAt = 0, ghostAt = 0, closed = false, dpr = 1, k = 1, shownScore = -1;
+        let frame, last = 0, extra = 0, slow = 0, shake = 0, aim = C.W / 2, state = 'dem', popups = [], eaten = [], tilt = 0, aimBefore = C.W / 2, nod = 0, beatAt = 0, tuneAt = 0, view = { left: 0, top: 0, k: 1 }, mood = 'cool', moodTill = 0, hint = !store.taught, rescued = false, began = 0, incoming = [], statusAt = 0, ghostAt = 0, closed = false, dpr = 1, k = 1, shownScore = -1;
         const calm = kit.calm();
         const elapsed = () => began ? (performance.now() - began) / 1000 : 0;
         const say = text => { const el = $('#gop-say'); if (el) el.textContent = text; };
         const face = name => { if (rival) $('#gop-face').src = `art/3d/n-${rival.id}-${name}.webp?v=tro1`; };
         const feel = (name, seconds = 1.1) => { mood = name; moodTill = performance.now() + seconds * 1000; };
         const popup = (text, x, y, size, colour = '#fff3c4', key) => { if (key) popups = popups.filter(p => p.key !== key); popups.push({ key, text, x: Math.min(C.W - 40, Math.max(40, x)), y, size, colour, age: 0 }); if (popups.length > 14) popups.shift(); };
-        const splash = (x, y, colour, count, power) => { if (calm) count = Math.ceil(count / 4); for (let i = 0; i < count && bits.length < 260; i++) { const a = Math.random() * 6.3, v = power * (.35 + Math.random()); bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - power * .4, r: 1.6 + Math.random() * 3.4, life: .45 + Math.random() * .5, colour }); } };
+        // Hạt bay vẽ bằng lớp chung của trang, nên đổi toạ độ mâm sang toạ độ màn hình
+        const at = (x, y) => ({ x: view.left + x * view.k, y: view.top + y * view.k });
+        const splash = (x, y, kind, o) => { const p = at(x, y); Vfx.burst(p.x, p.y, kind, { scale: Math.max(.7, view.k * .9), ...o }); };
+        const bump = () => { const el = $('#gop-score'), now = performance.now(); if (now - (bump.last || 0) > 120) { bump.last = now; Vfx.pop(el, 1.22, 260); } };
         const colours = ['#e5202a', '#9cc54a', '#ff9a2e', '#ff5a48', '#ffc93c', '#7cc267', '#ff5f9e', '#d6dd5c', '#5fbf6a', '#3f9d58', '#fff0c0'];
 
         function size() {
             const box = $('.gop-giua').getBoundingClientRect(), fit = Math.min(box.width / C.W, box.height / C.H);
             dpr = Math.min(2.5, devicePixelRatio || 1); canvas.style.width = C.W * fit + 'px'; canvas.style.height = C.H * fit + 'px';
             canvas.width = Math.round(C.W * fit * dpr); canvas.height = Math.round(C.H * fit * dpr); k = canvas.width / C.W;
+            const seen = canvas.getBoundingClientRect(); view = { left: seen.left, top: seen.top, k: seen.width / C.W };
         }
         const watch = new ResizeObserver(size); watch.observe($('.gop-giua'));
 
@@ -176,12 +170,12 @@ const Gop = (() => {
         const waiting = () => incoming.reduce((sum, i) => sum + i.count, 0);
         function warn() { const n = waiting(), el = $('#gop-warn'); el.hidden = !n; if (n) el.textContent = `${incoming[0].from}: “${C.questions[incoming[0].question][1]}”${n > 1 ? ` (${n} câu)` : ''}`; }
         const tell = text => { $('#gop-warn').hidden = false; $('#gop-warn').textContent = text; };
-        function receive(from, count, question) { if (state !== 'choi' || g.over) return; incoming.push({ from, count: Math.min(5, count), question, at: g.time + 2.6 }); warn(); note(220, .18, 'square', .05, .7); feel('soc'); }
+        function receive(from, count, question) { if (state !== 'choi' || g.over) return; incoming.push({ from, count: Math.min(5, count), question, at: g.time + 2.6 }); warn(); ring('loi'); ring('be', { pitch: .8, vol: .5 }); feel('soc'); }
         function attack(count) {
             while (count && incoming.length) { const cut = Math.min(count, incoming[0].count); incoming[0].count -= cut; count -= cut; if (!incoming[0].count) incoming.shift(); }
             warn(); if (!count) return;
             const question = Math.floor(Math.random() * C.questions.length);
-            if (rival) { rival.hits = [...(rival.hits || []), { count, at: rival.g.time + 2 }]; popup(`Hỏi lại ${rival.name}!`, C.W / 2, C.LINE + 30, 19, '#ffd263', 'hoi'); say(C.questions[question][1] + ' Trời, con hỏi lại hả?'); face('gat'); }
+            if (rival) { rival.hits = [...(rival.hits || []), { count, at: rival.g.time + 2 }]; Vfx.fly(at(C.W / 2, C.LINE + 60), $('#gop-mini'), { n: Math.min(6, count + 1), kind: 'giay', size: 24, time: .5 }).then(() => { if (!closed) { ring('dap', { vol: .7 }); Vfx.shake($('.gop-minibox'), 7); } }); popup(`Hỏi lại ${rival.name}!`, C.W / 2, C.LINE + 30, 19, '#ffd263', 'hoi'); say(C.questions[question][1] + ' Trời, con hỏi lại hả?'); face('gat'); }
             else if (options.table) { const to = choose(); if (to) { options.table.hit(to[0], count, question, options.round); popup(`Bạn hỏi ${to[1].n}: ${C.questions[question][0]}`, C.W / 2, C.LINE + 30, 17, '#ffd263', 'hoi'); } }
         }
         const alive = () => Object.entries(options.table?.data?.ghe || {}).filter(([i, s]) => Number(i) !== options.table.seat && s.r === options.round && !s.o);
@@ -189,25 +183,32 @@ const Gop = (() => {
 
         function happen(events) {
             for (const e of events) {
-                if (e.type === 'drop') note(180 - e.tier * 14, .09, 'triangle', .12, .6);
+                if (e.type === 'drop') { ring('bop', { pitch: 1.25 - e.tier * .06, vol: .5 }); nod = 1; }
                 else if (e.type === 'merge') {
-                    const step = Math.min(14, e.chain - 1 + Math.floor(e.tier / 2));
-                    note(pitch(step), .22, 'triangle', .2, 1.02); note(pitch(step) * 2, .12, 'sine', .07, 1.3, .02);
-                    if (e.tier >= 6) { note(pitch(step + 2), .3, 'triangle', .12, 1, .08); note(pitch(step + 4), .4, 'triangle', .12, 1, .16); }
-                    splash(e.x, e.y, colours[e.tier], 6 + e.tier * 3, 90 + e.tier * 22);
-                    if (e.tier >= 6) splash(e.x, e.y, '#ffd263', 14, 240);
+                    // Quả càng to tiếng càng trầm, chuỗi càng dài nốt đàn càng cao
+                    const up = 2 + Math.min(13, e.chain - 1 + Math.floor(e.tier / 2)), heart = at(e.x, e.y);
+                    ring('bop', { pitch: 1.35 - e.tier * .075, vol: .9 }); Sound.note(up); if (e.chain > 1 || e.tier > 3) Sound.note(up + 2, { delay: .06, vol: .7 });
+                    if (e.chain > 2) Sound.note(up + 5, { by: 'chuong', delay: .1, vol: .6 });
+                    if (e.tier >= 6) { ring('trong', { vol: .5 + e.tier * .05 }); ring('chach', { vol: .7 }); }
+                    const born = g.bodies.find(b => b.x === e.x && b.y === e.y) || g.bodies.find(b => b.tier === e.tier && b.age < .32); if (born) { born.sq = -.3; born.sv = 0; }
+                    splash(e.x, e.y, 'nuoc', { n: 7 + e.tier * 2, power: 170 + e.tier * 36, colour: colours[e.tier] });
+                    Vfx.ring(heart, { size: (e.r * 3.4 + e.chain * 14) * view.k, colour: e.chain > 2 ? '#ffd263' : colours[e.tier], life: .42, mo: .75 });
+                    if (e.chain >= 2) splash(e.x, e.y, 'sao', { n: 6 + e.chain * 3, power: 220 + e.chain * 30 });
+                    if (e.tier >= 6) { splash(e.x, e.y, 'tia', { n: 18 + e.tier * 2, power: 760 }); Vfx.glow(heart, { size: e.r * 5 * view.k, colour: colours[e.tier] }); }
+                    if (e.chain >= 2 || e.tier >= 6) Vfx.fly(heart, $('#gop-score'), { n: Math.min(7, e.chain + (e.tier >= 6 ? 2 : 0)), size: 20, time: .55, gap: .045, each: i => { if (!closed) { bump(); ring('xu', { pitch: 1 + i * .06, vol: .5 }); } } }); else bump();
                     popup('+' + vn(e.gain), e.x, e.y - e.r * .4, 15 + Math.min(16, e.tier * 1.6));
                     if (e.chain >= 2) { popup(`Lộc x${e.chain}`, C.W / 2, C.LINE + 64, Math.min(46, 22 + e.chain * 3), e.chain >= 5 ? '#ff9ec0' : '#ffd263', 'loc'); buzz(12 + e.chain * 5); }
-                    if (e.chain >= 3 || e.tier >= 6) { feel('vui'); shake = Math.min(9, 2 + e.chain + e.tier * .4); }
-                    if (e.top) { slow = .9; popup('Đại cát!', C.W / 2, C.H / 2, 58); kit.sound('bigwin'); }
-                    else if (e.tier >= 8) { slow = .45; popup(e.tier === 10 ? 'Ra Dê Lộc!' : `Ra ${C.names[e.tier]}!`, C.W / 2, C.H / 2 - 30, 38); kit.sound('win'); buzz([30, 40, 60]); }
+                    if (e.chain >= 3 || e.tier >= 6) { feel('vui'); shake = Math.min(11, 2 + e.chain * 1.2 + e.tier * .5); }
+                    if (e.chain >= 4) Vfx.rays(at(C.W / 2, C.LINE + 64), { size: C.W * 1.5 * view.k, life: 1.1, mo: .3 }); if (e.chain === 5) ring('lenbac');
+                    if (e.top) { slow = .9; popup('Đại cát!', C.W / 2, C.H / 2, 58); Vfx.celebrate(4, heart); }
+                    else if (e.tier >= 8) { slow = .45; popup(e.tier === 10 ? 'Ra Dê Lộc!' : `Ra ${C.names[e.tier]}!`, C.W / 2, C.H / 2 - 30, 38); if (e.tier === 10) Vfx.celebrate(3, heart); else { ring('lenbac'); splash(e.x, e.y, 'hoa', { n: 26 }); splash(e.x, e.y, 'xu', { n: 12 }); } if (e.tier === 10) ring('be', { delay: .3 }); buzz([30, 40, 60]); }
                     if (e.tier === 4) mark('xoai'); if (e.tier === 7) mark('buoi'); if (e.chain === 5) mark('loc');
                     if (versus) { const n = C.attack(e); if (n) attack(n); }
                     $(`[data-t="${e.tier}"]`)?.classList.add('co');
                 }
-                else if (e.type === 'pop') { splash(e.x, e.y, '#fff3d0', 12, 170); popup('Khỏi hỏi!', e.x, e.y, 15); note(620, .1, 'square', .05, .4); mark('hoi'); }
-                else if (e.type === 'eat') { splash(e.x, e.y, colours[Math.max(0, e.tier)], 6, 120); }
-                else if (e.type === 'junk') { note(120, .25, 'sawtooth', .07, .6); buzz(40); }
+                else if (e.type === 'pop') { splash(e.x, e.y, 'manh', { n: 9, colour: '#fff3d0' }); splash(e.x, e.y, 'khoi', { n: 4 }); popup('Khỏi hỏi!', e.x, e.y, 15); ring('xe', { pitch: 1.3, vol: .7 }); mark('hoi'); }
+                else if (e.type === 'eat') { splash(e.x, e.y, 'nuoc', { n: 5, colour: colours[Math.max(0, e.tier)] }); if (!calm && e.tier >= 0 && eaten.length < 24) eaten.push({ tier: e.tier, x: e.x, y: e.y, fx: e.x, fy: e.y, r: g.radius(e.tier), a: 0, t: -eaten.length * .05 }); }
+                else if (e.type === 'junk') { ring('dap', { vol: .8 }); shake = Math.max(shake, 6); buzz(40); }
             }
         }
         function dropNow() {
@@ -216,7 +217,7 @@ const Gop = (() => {
         }
         function eat() {
             if (state !== 'choi' || g.meter < 100 || g.over) return;
-            g.meter = 0; const n = g.goat(); incoming = []; warn(); feel('vui', 2); shake = 8; popup(n ? `Dê ăn ${n} món, no quá!` : 'Mâm sạch, dê ăn không khí', C.W / 2, C.H / 2, 22); kit.sound('win'); try { Cho.bleat?.(); } catch { /* Dê im cũng được. */ }
+            g.meter = 0; const n = g.goat(); incoming = []; warn(); feel('vui', 2); shake = 8; popup(n ? `Dê ăn ${n} món, no quá!` : 'Mâm sạch, dê ăn không khí', C.W / 2, C.H / 2, 22); ring('be'); ring('vut', { delay: .1 }); for (let i = 0; i < Math.min(8, n); i++) ring('cac', { delay: .35 + i * .07, pitch: .9 + (i % 2) * .2 });
         }
 
         function rivalStep() {
@@ -226,7 +227,9 @@ const Gop = (() => {
             while (rival.hits?.length && rival.hits[0].at < r.time) r.throwIn(rival.hits.shift().count);
         }
         function step(dt) {
+            for (const b of g.bodies) b.before = b.vy;
             g.step(); happen(g.take());
+            for (const b of g.bodies) { const hit = b.before - b.vy; if (hit > 150 && b.before > 140) { b.sv = (b.sv || 0) + Math.min(5.5, hit / 95); if (hit > 260) ring('roi', { pitch: 1.5 - b.r / 90, vol: Math.min(.9, hit / 700) }); if (hit > 420 && b.r > 30) splash(b.x, b.y + b.r * .9, 'bui', { n: 6, scale: .7 }); } }
             while (incoming.length && incoming[0].at < g.time) { const hit = incoming.shift(); g.throwIn(hit.count, hit.question); happen(g.take()); warn(); }
             if (rival) rivalStep();
             if (g.danger > .25 && performance.now() > moodTill) feel('soc', .3);
@@ -243,14 +246,18 @@ const Gop = (() => {
             ctx.setLineDash([7, 7]); ctx.lineWidth = 2; ctx.strokeStyle = g.danger > .1 ? `rgba(255,90,72,${.6 + .4 * Math.sin(performance.now() / 70)})` : '#ffffff38'; ctx.beginPath(); ctx.moveTo(8, C.LINE); ctx.lineTo(C.W - 8, C.LINE); ctx.stroke(); ctx.setLineDash([]);
             const x = g.held === null ? aim : g.clampX(aim), ready = g.held !== null && !g.over && state === 'choi';
             if (ready) { ctx.strokeStyle = '#ffffff30'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, g.dropY(g.held) + g.radius(g.held)); ctx.lineTo(x, C.FLOOR); ctx.stroke(); }
+            for (const b of g.bodies) if (b.sq || b.sv) { b.sv = (b.sv || 0) - ((b.sq || 0) * 420 + (b.sv || 0) * 15) * Math.min(dt, .033); b.sq = Math.max(-.32, Math.min(.3, (b.sq || 0) + b.sv * Math.min(dt, .033))); if (calm || Math.abs(b.sq) + Math.abs(b.sv) < .012) b.sq = b.sv = 0; }
+            // Vệt gió sau quả đang rơi nhanh
+            if (!calm) for (const b of g.bodies) if (b.vy > 420) { const long = Math.min(90, b.vy * .09), wind = ctx.createLinearGradient(0, b.y - long - b.r * .4, 0, b.y); wind.addColorStop(0, '#ffffff00'); wind.addColorStop(1, '#ffffff3d'); ctx.fillStyle = wind; ctx.beginPath(); ctx.roundRect(b.x - b.r * .72, b.y - long - b.r * .4, b.r * 1.44, long + b.r * .4, b.r * .7); ctx.fill(); }
             for (const b of g.bodies) drawBody(ctx, b, b.age < .55 && b.tier !== C.JUNK && b.age > .3 ? 1 + .14 * Math.sin((b.age - .3) / .25 * Math.PI) : 1);
             if (g.danger > .1) { ctx.fillStyle = `rgba(229,32,42,${Math.min(.32, g.danger * .32)})`; ctx.fillRect(2, C.LINE - 32, C.W - 4, C.H - C.LINE + 30); }
+            // Dê ăn bớt: quả bay thẳng vào miệng dê
+            eaten = eaten.filter(f => { f.t += dt * 2.6; if (f.t >= 1) { nod = 1; return false; } const u = Math.max(0, f.t) ** 2; f.x = f.fx + (x - f.fx) * u; f.y = f.fy + (48 - f.fy) * u; f.a += dt * 9; drawBody(ctx, f, 1 - u * .72); return true; });
             // Dê Lộc cầm quả ở miệng mâm.
-            const name = performance.now() < moodTill ? mood : g.over ? 'buon' : 'cool', head = faceOf(name); ctx.save(); ctx.translate(x, 34 + (calm ? 0 : Math.sin(performance.now() / 420) * 1.5));
+            const name = performance.now() < moodTill ? mood : g.over ? 'buon' : 'cool', head = faceOf(name); nod = Math.max(0, nod - dt * 5); tilt += ((aim - aimBefore) * .035 - tilt) * Math.min(1, dt * 12); aimBefore = aim; const lean = calm ? 0 : Math.max(-.32, Math.min(.32, tilt)); ctx.save(); ctx.translate(x, 34 + (calm ? 0 : Math.sin(performance.now() / 420) * 1.5 + nod * 7)); ctx.rotate(lean); ctx.scale(1 + nod * .07, 1 - nod * .1);
             if (head.complete && head.naturalWidth) ctx.drawImage(head, -38, -34, 76, 76 * head.naturalHeight / head.naturalWidth); ctx.restore();
-            if (g.held !== null && !g.over) { ctx.globalAlpha = g.wait > 0 ? .35 : 1; drawBody(ctx, { tier: g.held, x, y: g.dropY(g.held) + 4, r: g.radius(g.held), a: 0 }); ctx.globalAlpha = 1; }
+            if (g.held !== null && !g.over) { ctx.globalAlpha = g.wait > 0 ? .35 : 1; drawBody(ctx, { tier: g.held, x, y: g.dropY(g.held) + 4, r: g.radius(g.held), a: lean * -2.2 }, g.wait > 0 ? .8 : 1); ctx.globalAlpha = 1; }
             if (hint && state === 'choi') { ctx.fillStyle = '#fff3c4'; ctx.font = '700 17px "Be Vietnam Pro",sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Kéo để ngắm, thả tay để rơi.', C.W / 2, 250); ctx.fillText('Hai quả giống nhau sẽ gộp làm một.', C.W / 2, 275); }
-            bits = bits.filter(p => { p.life -= dt; if (p.life <= 0) return false; p.vy += 520 * dt; p.x += p.vx * dt; p.y += p.vy * dt; ctx.globalAlpha = Math.min(1, p.life * 3); ctx.fillStyle = p.colour; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); return true; });
             popups = popups.filter(p => {
                 p.age += dt; const full = p.size > 30 ? 1.25 : .85; if (p.age > full) return false;
                 const grow = Math.min(1, p.age * 9), bump = 1 + Math.max(0, .35 - p.age * 1.6); ctx.globalAlpha = Math.min(1, (full - p.age) * 4); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -295,13 +302,17 @@ const Gop = (() => {
                 const timeUp = limit && elapsed() >= limit;
                 if (g.over || rival?.g.over || timeUp || (options.table && elapsed() > 7 && !alive().length)) finish(timeUp);
             } else if (watching()) { if (elapsed() >= limit || alive().length <= 1) finalTable(); }
+            if (state === 'choi') {
+                if (g.danger > .1 && now - beatAt > 760 - g.danger * 260) { beatAt = now; ring('tim', { vol: .7 + g.danger * .5 }); }
+                if (now - tuneAt > 900) { tuneAt = now; const full = (C.FLOOR - g.height()) / (C.FLOOR - C.LINE), left = limit ? limit - elapsed() : 99; Nhac.level(g.danger > .1 || left < 20 ? 3 : full > .62 ? 2 : full > .34 || versus ? 2 : 1); }
+            }
             hud(); paint(dt);
         }
         function finish(timeUp) {
             if (state !== 'choi') return; state = 'ket'; incoming = []; warn(); mark('van');
             const lost = g.over && g.reason === 'tran';
             if (g.score >= 900) mark('diem');
-            kit.earn(Math.min(120, g.score / 20)); buzz(lost ? [80, 60, 120] : 40); kit.sound(lost && mode !== 'dai' ? 'error' : 'win');
+            kit.earn(Math.min(120, g.score / 20)); buzz(lost ? [80, 60, 120] : 40); ring(lost ? 'thua' : 'dung'); if (lost) { shake = 14; Vfx.shake(canvas, 9, 520); } Nhac.level(0);
             if (options.table) {
                 status(true);
                 if (lost && elapsed() < limit && alive().length > 1) { state = 'xem'; popup('Tràn mâm!', C.W / 2, C.H / 2, 46, '#ff9ec0'); $('#gop-live').textContent = 'Bạn bị loại, giờ bạn thành họ hàng và được quyền đi hỏi người khác.'; $('#gop-goal').textContent = ''; people(); tell('Bạn thành họ hàng rồi. Bấm “Hỏi 1 câu” để ném câu hỏi.'); return; }
@@ -311,7 +322,7 @@ const Gop = (() => {
         }
         const reward = () => { const list = finishedNow.splice(0); return list.length ? `<p class="gop-viec">Xong việc hôm nay: ${list.map(esc).join(', ')}. Bạn được ${list.length} bao Ngũ Phúc.</p>` : ''; };
         function panel(html, onButtons) {
-            const box = $('#gop-end'); box.innerHTML = `<div class="khung">${html}</div>`; box.hidden = false; onButtons?.(s => box.querySelector(s)); box.querySelector('.btn')?.focus({ preventScroll: true });
+            const box = $('#gop-end'); box.innerHTML = `<div class="khung">${html}</div>`; box.hidden = false; onButtons?.(s => box.querySelector(s)); const total = box.querySelector('.gop-to'); if (total) Vfx.count(total, 0, g.score, { ms: 1100, show: vn, tick: i => ring('nac', { pitch: 1 + i * .06, vol: .6 }) }).then(() => { if (total.isConnected) Vfx.pop(total); }); box.querySelector('.btn')?.focus({ preventScroll: true });
         }
         function picturePng(title) { // Ảnh mâm quả để gửi nhóm nhà
             const out = document.createElement('canvas'), c = out.getContext('2d'); out.width = 1080; out.height = 1500;
@@ -325,7 +336,7 @@ const Gop = (() => {
             if (mode === 'hohang') {
                 const won = g.over && lost ? false : rival.g.over ? true : g.score > rival.g.score;
                 title = won ? `Thắng ${rival.name}!` : `${rival.name} thắng`; line = won ? rival.lose : rival.win; again = won ? 'Đấu lại' : 'Phục thù';
-                if (won) { mark('hohang'); if (!store.beaten.includes(rival.id)) { store.beaten.push(rival.id); save(); } if (!calm) splash(C.W / 2, C.H / 3, '#ffd263', 80, 420); }
+                if (won) { mark('hohang'); if (!store.beaten.includes(rival.id)) { store.beaten.push(rival.id); save(); } Vfx.celebrate(3, $('.gop-giua')); }
                 const next = won && C.relatives[C.relatives.findIndex(r => r.id === rival.id) + 1];
                 panel(`<img class="gop-ketmat" src="art/3d/n-${rival.id}-${won ? 'ung' : 'gat'}.webp?v=tro1" alt=""><h2>${title}</h2><p class="gop-cau">“${esc(line)}”</p><p class="gop-tyso"><b>${vn(g.score)}</b> và <b>${vn(rival.g.score)}</b>${lost ? ', mâm bạn tràn trước' : rival.g.over ? ', mâm bên kia tràn trước' : ''}</p>${reward()}<div class="gop-nut">${next ? `<button class="btn btn-gold btn-lg" id="g-next">Gặp ${next.name}</button>` : ''}<button class="btn ${next ? '' : 'btn-gold btn-lg'}" id="g-again">${again}</button><button class="btn" id="g-brag">Rủ bạn vào thử</button><button class="text-button" id="g-out">Về sạp</button></div>`, q => {
                     if (next) q('#g-next').onclick = () => play({ mode: 'hohang', rival: next }); q('#g-again').onclick = () => play({ mode: 'hohang', rival: options.rival }); q('#g-out').onclick = () => close();
@@ -336,6 +347,7 @@ const Gop = (() => {
             if (mode === 'dai') { store.best = Math.max(store.best, g.score); save(); }
             if (daily) { phuc(); store.daily.tries++; store.daily.best = Math.max(store.daily.best, g.score); save(); mark('homnay'); }
             const near = [target && !beat && [target.score, target.name], !record && before && mode === 'dai' && [before, 'kỷ lục của bạn'], ...C.ranks.filter(r => r[0] > g.score).slice(-1).map(r => [r[0], `chức “${r[1]}”`])].filter(Boolean).sort((a, b) => a[0] - b[0])[0];
+            if (beat || (record && before)) setTimeout(() => { if (!closed) Vfx.celebrate(3, $('.gop-ket .khung')); }, 900);
             line = beat ? `Bạn đã vượt ${esc(target.name)} (${vn(target.score)}). Gửi lại cho họ đỡ buồn.` : record && before ? `Kỷ lục mới, hơn mốc cũ ${vn(g.score - before)} điểm.` : near ? `Thiếu ${vn(near[0] - g.score + (near[1].startsWith('chức') ? 0 : 1))} điểm là chạm ${esc(near[1])}. Tức không?` : 'Không còn chức nào cao hơn để phong.';
             const canSave = mode === 'dai' && lost && !rescued, left = daily ? Math.max(0, 3 - store.daily.tries) : 1;
             brag = daily ? `Mâm hôm nay (${daily.twist.name}): tôi được ${vn(g.score)} điểm với 60 quả. Cả nước cùng một mâm, bạn thử đi.` : `Tôi gộp được ${vn(g.score)} điểm, chức “${rank}”. Vượt nổi không?`;
@@ -366,7 +378,7 @@ const Gop = (() => {
                 const rows = Object.entries(table.data?.ghe || {}).filter(([, s]) => s.r === options.round).map(([i, s]) => Number(i) === table.seat ? [i, { ...s, s: g.score, o: g.over ? 1 : 2 }] : [i, s]);
                 const out = ([, s]) => s.o === 1;
                 rows.sort((a, b) => out(a) - out(b) || b[1].s - a[1].s);
-                const mine = rows.findIndex(r => Number(r[0]) === table.seat), host = table.host() === table.seat;
+                const mine = rows.findIndex(r => Number(r[0]) === table.seat); if (!show.done) { show.done = true; if (!mine) Vfx.celebrate(3, $('.gop-giua')); else ring(mine === rows.length - 1 ? 'thua' : 'dung'); } const host = table.host() === table.seat;
                 panel(`<h2>${mine === 0 ? 'Bạn vô địch!' : `Bạn hạng ${mine + 1}`}</h2><ol class="gop-hang">${rows.map((r, i) => `<li class="${i === mine ? 'toi' : ''}"><img src="${sprites[r[1].b]?.file}" alt=""><b>${esc(r[1].n)}</b><i>${vn(r[1].s)}${out(r) ? ', tràn mâm' : ''}</i></li>`).join('')}</ol>${reward()}<div class="gop-nut">${host ? '<button class="btn btn-gold btn-lg" id="g-again">Ván nữa</button>' : `<p>Chờ ${esc(table.data?.ghe?.[table.host()]?.n || 'chủ bàn')} mở ván nữa. Đừng thoát nha.</p>`}<button class="text-button" id="g-out">Về bàn chờ</button></div>`, q => {
                     if (host) q('#g-again').onclick = e => { e.currentTarget.disabled = true; table.start().catch(() => { App.showToast('Chờ vài giây rồi bấm lại nhé.', 'error'); show(); }); }; q('#g-out').onclick = () => close();
                 });
@@ -376,8 +388,8 @@ const Gop = (() => {
 
         async function countdown() {
             const box = $('#gop-count'); await Promise.race([preload(), new Promise(r => setTimeout(r, 2500))]);
-            size(); for (const text of versus ? ['3', '2', '1', 'Gộp!'] : ['Gộp!']) { if (closed) return; box.hidden = false; box.textContent = text; box.style.animation = 'none'; void box.offsetWidth; box.style.animation = ''; note(text === 'Gộp!' ? 784 : 440, .16, 'triangle', .16); await new Promise(r => setTimeout(r, versus ? 720 : 480)); }
-            if (closed) return; box.hidden = true; state = 'choi'; began = performance.now(); last = began; canvas.focus({ preventScroll: true });
+            size(); for (const text of versus ? ['3', '2', '1', 'Gộp!'] : ['Gộp!']) { if (closed) return; box.hidden = false; box.textContent = text; box.style.animation = 'none'; void box.offsetWidth; box.style.animation = ''; if (text === 'Gộp!') { ring('chieng', { pitch: 1.4, vol: .7 }); ring('dung'); Vfx.burst(box, 'sao', { n: 20, power: 420 }); } else ring('dem'); await new Promise(r => setTimeout(r, versus ? 720 : 480)); }
+            if (closed) return; box.hidden = true; state = 'choi'; began = performance.now(); last = began; App.gameMusic(versus ? 'gay' : 'hoi'); canvas.focus({ preventScroll: true });
         }
         const place = event => { const box = canvas.getBoundingClientRect(); aim = Math.min(C.W, Math.max(0, (event.clientX - box.left) / box.width * C.W)); };
         const area = $('.gop-giua'); let holding = false;
@@ -405,7 +417,7 @@ const Gop = (() => {
         function close(silent) {
             if (closed) return; closed = true; cancelAnimationFrame(frame); watch.disconnect(); removeEventListener('popstate', popped);
             if (options.table && state !== 'bang') { g.over = true; status(true); }
-            root.remove(); if (match === api) { match = null; document.body.classList.remove('gop-dang-choi'); if (silent) return; if (guarded) { guarded = false; history.back(); } options.onClose ? options.onClose() : Hoi.open('gopqua'); }
+            root.remove(); if (match === api) { match = null; document.body.classList.remove('gop-dang-choi'); if (silent) return; App.gameMusic(null); if (guarded) { guarded = false; history.back(); } options.onClose ? options.onClose() : Hoi.open('gopqua'); }
         }
         const api = { close, onTable, round: options.round, mode, g, get state() { return state; }, rival, receive, get rows() { return options.table?.data?.ghe; } };
         match = api; size(); frame = requestAnimationFrame(loop); countdown(); if (options.table) people();
@@ -451,7 +463,7 @@ const Gop = (() => {
     }
     const live = () => document.getElementById('hoi-stage');
     function leaveTable() { if (table && !match) { const old = table; table = null; old.leave(); } }
-    function lost() { const had = table; table = null; match?.close(true); had?.leave(); App.showToast('Bàn đã dọn hoặc mạng rớt. Mở bàn khác nhé.', 'error'); if (document.getElementById('screen-hoi').classList.contains('active')) Hoi.open('gopqua'); }
+    function lost() { const had = table; table = null; match?.close(true); App.gameMusic(null); had?.leave(); App.showToast('Bàn đã dọn hoặc mạng rớt. Mở bàn khác nhé.', 'error'); if (document.getElementById('screen-hoi').classList.contains('active')) Hoi.open('gopqua'); }
     function changed(data) {
         if (!table) return;
         const round = data.van?.r || 0;
@@ -475,7 +487,7 @@ const Gop = (() => {
         people = () => {
             if (!table?.data || !$('#g-ghe')) return;
             const seats = table.data.ghe || {}, host = table.host(), names = Object.entries(seats);
-            if (names.length > count && count) note(660, .15, 'triangle', .14, 1.3); count = names.length;
+            if (names.length > count && count) ring('dung'); count = names.length;
             $('#g-ghe').innerHTML = Array.from({ length: 8 }, (_, i) => seats[i] ? `<li class="co"><img src="${sprites[i + 1].file}" alt=""><b>${esc(seats[i].n)}</b><span>${i === table.seat ? 'Bạn' : ''}${i === host ? (i === table.seat ? ', chủ bàn' : 'Chủ bàn') : ''}</span></li>` : '<li><span>Ghế trống</span></li>').join('');
             const busy = table.data.van && names.some(([i, s]) => Number(i) !== table.seat && s.r === table.data.van.r && !s.o);
             $('#g-batdau').hidden = host !== table.seat; $('#g-batdau').disabled = names.length < 2 || !!busy;
@@ -509,10 +521,10 @@ const Gop = (() => {
         const $ = s => stage.querySelector(s);
         $('#g-xe').onclick = async () => {
             if ($('#g-xe').classList.contains('xe')) return; const got = draw(); if (!got) return;
-            $('#g-xe').classList.add('xe'); kit.sound('tear'); await kit.wait(kit.calm() ? 50 : 620); kit.sound(got.fresh ? 'bigwin' : 'win'); buzz(30);
-            nguphuc(stage); $(`[data-chu=${got.card[0]}]`).classList.add('moi'); $('#g-ra').innerHTML = `<b>${got.fresh ? `Chữ ${got.card[1]} mới tinh!` : `Lại chữ ${got.card[1]}. Đem tặng bạn được đó.`}</b> ${p.tickets ? `Còn ${p.tickets} bao.` : 'Hết bao rồi.'}`; $('#g-xe').focus({ preventScroll: true });
+            $('#g-xe').classList.add('xe'); kit.sound('tear'); Vfx.burst($('#g-xe'), 'manh', { n: 14, colour: '#e5202a' }); ring('len', { pitch: 2.2, vol: .5 }); await kit.wait(kit.calm() ? 50 : 620); buzz(30);
+            nguphuc(stage); const chu = $(`[data-chu=${got.card[0]}]`); chu.classList.add('moi'); Vfx.celebrate(got.fresh ? 3 : 1, chu); $('#g-ra').innerHTML = `<b>${got.fresh ? `Chữ ${got.card[1]} mới tinh!` : `Lại chữ ${got.card[1]}. Đem tặng bạn được đó.`}</b> ${p.tickets ? `Còn ${p.tickets} bao.` : 'Hết bao rồi.'}`; $('#g-xe').focus({ preventScroll: true });
         };
-        if (full) $('#g-doi').onclick = () => { cards.forEach(c => { p.have[c[0]]--; }); p.sets++; p.dry = 0; const skin = skins[p.sets]; if (skin) store.skin = skin[0]; else kit.earn(200); save(); kit.sound('bigwin'); nguphuc(stage); App.showToast(skin ? `Đã đổi được ${skin[1]}. Vào Gộp quả ngắm thử.` : 'Cộng 200 hạt dưa.', 'success'); };
+        if (full) $('#g-doi').onclick = () => { cards.forEach(c => { p.have[c[0]]--; }); p.sets++; p.dry = 0; const skin = skins[p.sets]; if (skin) store.skin = skin[0]; else kit.earn(200); save(); nguphuc(stage); Vfx.celebrate(4); App.showToast(skin ? `Đã đổi được ${skin[1]}. Vào Gộp quả ngắm thử.` : 'Cộng 200 hạt dưa.', 'success'); };
         stage.querySelectorAll('[data-mam]').forEach(b => { b.onclick = () => { store.skin = b.dataset.mam; save(); nguphuc(stage); stage.querySelector(`[data-mam=${store.skin}]`).focus({ preventScroll: true }); }; });
         stage.querySelectorAll('[data-tang]').forEach(b => { b.onclick = async () => {
             const id = b.dataset.tang, card = cards.find(c => c[0] === id), number = [...crypto.getRandomValues(new Uint8Array(8))].map(n => (n % 36).toString(36)).join('');

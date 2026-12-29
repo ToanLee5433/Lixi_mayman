@@ -82,7 +82,7 @@ const Tet = (() => {
             }
             if (deck.at(-1) === el('challenge-text').textContent) deck.reverse();
         }
-        el('challenge-text').textContent = deck.pop();
+        el('challenge-text').textContent = deck.pop(); if (dialog.open) { Sound.play('lat'); Vfx.pop(el('challenge-text'), 1.06, 300); }
     }
     function startTimer() {
         const timerEl = el('challenge-timer');
@@ -93,11 +93,12 @@ const Tet = (() => {
         el('challenge-start').textContent = 'Dừng đồng hồ';
         timer = setInterval(() => {
             const seconds = Math.ceil((end - Date.now()) / 1000);
+            if (seconds > 0 && seconds <= 5 && timerEl.textContent !== seconds + ' giây') { Sound.play('dem'); Vfx.pop(timerEl, 1.3, 320); }
             timerEl.textContent = seconds > 0 ? seconds + ' giây' : 'Hết giờ!';
             if (seconds <= 0) {
                 clearInterval(timer);
                 el('challenge-start').textContent = 'Đặt lại đồng hồ';
-                Sound.play('win');
+                Sound.play('chop'); Vfx.burst(timerEl, 'giay', { n: 30 });
             }
         }, 250);
     }
@@ -197,7 +198,14 @@ const Tet = (() => {
             if (App.currentUser && !App.currentUser.isAnonymous) open('account');
             else App.requireAccount('screen-home');
         };
-        el('fortune-next').onclick = () => { fortune(true); Sound.play('win'); };
+        el('fortune-next').onclick = async () => {
+            // Lắc ống xăm một hồi rồi quẻ mới rơi ra
+            const button = el('fortune-next'), tube = document.querySelector('#panel-fortune img'); if (button.disabled) return;
+            button.disabled = true; button.textContent = 'Đang lắc ống xăm…';
+            if (!Vfx.quiet()) for (let i = 0; i < 6; i++) { Sound.play('xucxac', { pitch: .8 + i * .05, pan: i % 2 ? .3 : -.3 }); Vfx.shake(tube, 9 + i * 2, 210); await new Promise(done => setTimeout(done, 190)); }
+            button.disabled = false; button.textContent = 'Gieo quẻ hôm nay'; fortune(true);
+            Sound.play('bat'); Vfx.celebrate(2, tube); Vfx.pop(el('fortune-title'), 1.3, 520);
+        };
         el('fortune-copy').onclick = async () => {
             try {
                 await navigator.clipboard.writeText(el('fortune-title').textContent + ' — ' + el('fortune-body').textContent);

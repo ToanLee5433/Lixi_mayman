@@ -18,7 +18,7 @@ const GiaoThua = {
     now() { return Date.now() + this.offset; },
 
     // ---------- Màn hình ----------
-    house: '', target: 0, rehearsal: false, stage: '', ready: false, frame: 0, timer: 0, waits: [], sparks: [], lock: null,
+    house: '', target: 0, rehearsal: false, stage: '', ready: false, timer: 0, waits: [], sky: null, lock: null,
     el(id) { return document.getElementById(id); },
     calm() { return App.lite || document.documentElement.dataset.motion === 'reduce' || matchMedia('(prefers-reduced-motion: reduce)').matches; },
     active() { return this.el('screen-giao-thua').classList.contains('active'); },
@@ -55,7 +55,7 @@ const GiaoThua = {
         this.el('gt-back').onclick = () => App.showScreen('screen-home');
         this.el('gt-tap').onclick = () => { this.arm(); this.rehearsal ? this.go() : this.go(this.now() + 10500, true); };
         this.el('gt-san-sang').onclick = () => {
-            this.arm(); Sound.play('drum');
+            this.arm(); Sound.play('drum'); Vfx.burst(this.el('gt-san-sang'), 'sao', { n: 14 }); App.gameMusic('dem');
             this.el('gt-ghi').textContent = 'Đã bật tiếng. Cứ để màn này mở, tới giờ pháo tự nổ.' + (this.el('game-sound').checked ? '' : ' (Âm thanh trò chơi đang tắt trong Tuỳ chỉnh.)');
         };
         this.el('gt-rong').onclick = () => {
@@ -66,7 +66,8 @@ const GiaoThua = {
         this.el('gt-que').onclick = () => Tet.open('fortune');
         this.el('gt-ten').oninput = () => { this.house = this.name(this.el('gt-ten').value); this.el('gt-url').hidden = true; this.title(); };
         this.el('gt-moi').onsubmit = event => { event.preventDefault(); this.invite(); };
-        this.el('gt-canvas').onpointerdown = event => { this.arm(); const box = event.target.getBoundingClientRect(); this.burst(event.clientX - box.left, event.clientY - box.top); this.run(); };
+        this.sky = new KhungHat(this.el('gt-canvas'), { max: 9000 });
+        this.el('gt-canvas').onpointerdown = event => { this.arm(); const box = event.target.getBoundingClientRect(), x = (event.clientX - box.left) / box.width, y = (event.clientY - box.top) / box.height; Vfx.volley(this.sky, 1, { area: [x, x, y, y], loud: .8, rise: !this.calm() }); };
         this.built = true;
     },
     // Chỉ được bật tiếng và giữ màn sáng sau khi người dùng chạm.
@@ -106,15 +107,14 @@ const GiaoThua = {
         } catch { /* Mất mạng thì dùng giờ trên máy. */ }
     },
     stop() {
-        clearInterval(this.timer); cancelAnimationFrame(this.frame); this.waits.forEach(clearTimeout);
-        this.frame = 0; this.waits = []; this.sparks = []; this.stage = '';
+        clearInterval(this.timer); this.waits.forEach(clearTimeout); this.sky?.clear();
+        this.waits = []; this.stage = '';
     },
     go(target = this.MOC, rehearsal = false) {
         this.stop();
         this.target = target; this.rehearsal = rehearsal;
         this.el('gt-tap').textContent = rehearsal ? 'Thôi tập, xem giờ thật' : 'Tập dượt 10 giây';
         this.el('gt-sau').hidden = true;
-        this.size();
         this.tick();
         this.timer = setInterval(() => this.tick(), 200);
     },
@@ -127,7 +127,8 @@ const GiaoThua = {
         // Vào mười giây cuối thì kéo bầu trời vào giữa màn hình, máy nằm ngang khỏi mất số.
         const enter = last && !this.stage.startsWith('cuoi');
         this.stage = stage;
-        if (enter) this.el('gt-troi').scrollIntoView({ block: 'center' });
+        // Mười giây cuối nhạc lặng đi, chỉ còn trống và nhịp tim
+        if (enter) { this.el('gt-troi').scrollIntoView({ block: 'center' }); App.gameMusic(null); }
         this.el('gt-troi').classList.toggle('dem-cuoi', last);
         this.el('gt-troi').classList.remove('no');
         this.el('gt-loi').textContent = last ? (this.rehearsal ? 'Tập dượt' : 'Chuẩn bị!') : 'Còn tới giao thừa Đinh Mùi';
@@ -136,7 +137,9 @@ const GiaoThua = {
             const big = document.createElement('strong');
             big.textContent = seconds;
             clock.replaceChildren(big);
-            if (this.ready) Sound.play(seconds <= 3 ? 'drum' : 'click');
+            const three = seconds <= 3;
+            if (this.ready) { Sound.play('dem', { vol: .8 + (10 - seconds) * .05, pitch: 1 + (10 - seconds) * .035 }); Sound.play('tim', { delay: .5, vol: .7 }); Sound.note(2 + 10 - seconds, { vol: .6 }); if (three) { Sound.play('chieng', { pitch: 1 + (3 - seconds) * .12 }); Sound.play('trong', { delay: .5 }); Sound.play('trong', { delay: .75, vol: .7 }); } }
+            Vfx.ring(big, { size: three ? 520 : 340, life: .8, mo: three ? .8 : .5, colour: three ? '#ff8a5a' : '#ffe2a0' }); if (three) { Vfx.shake(this.el('gt-troi'), 6 + (3 - seconds) * 3, 300); Vfx.burst(big, 'tia', { n: 26, power: 900 }); }
         } else {
             clock.replaceChildren(...this.parts(left).map(([n, unit]) => {
                 const box = document.createElement('span'), value = document.createElement('b');
@@ -156,65 +159,19 @@ const GiaoThua = {
         this.el('gt-loi').textContent = this.rehearsal ? 'Tập dượt thôi nha' : this.house || 'Cả nhà ơi';
         this.el('gt-phu').textContent = this.rehearsal ? 'Tối 29 tháng Chạp mới là thật.' : 'Đinh Mùi 2027: vạn sự như ý, tiền vô như nước.';
         this.el('gt-sau').hidden = this.rehearsal;
-        if (this.ready) { Sound.play('bigwin'); Sound.play('drum'); }
-        const { width, height } = troi.getBoundingClientRect();
-        if (this.calm()) return this.still(width, height);
-        // Một tràng dồn dập lúc đầu, sau đó lai rai để màn hình vẫn có không khí.
-        const later = (ms, work) => this.waits.push(setTimeout(work, ms));
-        for (let i = 0; i < 36; i++) later(i * 330, () => this.shoot(width, height, i % 4 === 0));
-        const idle = () => later(1500 + Math.random() * 1500, () => { if (this.active() && this.stage === 'no') { this.shoot(width, height); idle(); } });
-        later(12500, idle);
-    },
-    shoot(w, h, loud) {
-        if (document.hidden) return;
-        this.burst(w * (.1 + Math.random() * .8), h * (.1 + Math.random() * .6));
-        if (loud && this.ready && this.el('game-sound').checked && Sound.ctx) Sound.noise(.5, 170, .22);
-        this.run();
-    },
-    colors: ['#ffd263', '#ff6a5a', '#ff9fbd', '#8ff0cf', '#8fc0ff', '#fff6dc'],
-    burst(x, y) {
-        if (this.sparks.length > 900) return;
-        const color = this.colors[Math.floor(Math.random() * this.colors.length)], power = 90 + Math.random() * 110, n = this.width < 600 ? 44 : 72;
-        for (let i = 0; i < n; i++) {
-            const a = i / n * Math.PI * 2, v = power * (i % 2 ? 1 : .58) * (.9 + Math.random() * .2);
-            this.sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, life: 1.4 + Math.random() * .7, color: i % 6 ? color : '#fff6dc' });
-        }
-    },
-    size() {
-        const canvas = this.el('gt-canvas'), box = canvas.getBoundingClientRect(), ratio = Math.min(1.5, devicePixelRatio || 1);
-        if (!box.width) return;
-        this.width = box.width; this.height = box.height;
-        canvas.width = box.width * ratio; canvas.height = box.height * ratio;
-        canvas.getContext('2d').setTransform(ratio, 0, 0, ratio, 0, 0);
-    },
-    paint(pen, dt) {
-        pen.clearRect(0, 0, this.width, this.height);
-        pen.lineCap = 'round'; pen.lineWidth = 2.4;
-        this.sparks = this.sparks.filter(s => (s.t += dt) < s.life);
-        for (const s of this.sparks) {
-            const drag = Math.pow(.22, dt); s.vx *= drag; s.vy = s.vy * drag + 40 * dt; s.x += s.vx * dt; s.y += s.vy * dt;
-            pen.globalAlpha = 1 - s.t / s.life; pen.strokeStyle = s.color;
-            pen.beginPath(); pen.moveTo(s.x, s.y); pen.lineTo(s.x - s.vx * .1, s.y - s.vy * .1); pen.stroke();
-        }
-        pen.globalAlpha = 1;
-    },
-    run() {
-        if (this.frame) return;
-        const pen = this.el('gt-canvas').getContext('2d');
-        let last = performance.now();
-        const step = now => {
-            this.paint(pen, Math.min(.05, (now - last) / 1000)); last = now;
-            this.frame = this.sparks.length && this.active() ? requestAnimationFrame(step) : 0;
-        };
-        this.frame = requestAnimationFrame(step);
-    },
-    // Máy giảm chuyển động: vài chùm pháo đứng yên.
-    still(w, h) {
-        const pen = this.el('gt-canvas').getContext('2d');
-        this.sparks = [];
-        for (const [x, y] of [[.18, .22], [.82, .18], [.7, .8], [.22, .76]]) this.burst(w * x, h * y);
-        for (const s of this.sparks) { s.x += s.vx * .35; s.y += s.vy * .35; }
-        this.paint(pen, 0);
+        if (this.ready) { Sound.play('nohu'); this.waits.push(setTimeout(() => { if (this.active()) { App.gameMusic('hoi'); Nhac.level(3); } }, 3600)); }
+        const sky = this.sky, loud = this.ready ? 1 : 0;
+        // Máy giảm chuyển động: vài chùm pháo nở tại chỗ, không chớp không rung.
+        if (this.calm()) return Vfx.volley(sky, 4, { over: 2, area: [.12, .88, .12, .8], rich: .4, rise: false, loud: loud * .5 });
+        Vfx.celebrate(4, line, { sound: false }); Vfx.shake(troi, 12, 520);
+        // Màn mở đầu dồn dập, rồi chữ 2027 hiện trên trời, rồi lai rai để màn hình vẫn có không khí.
+        const later = (ms, work) => this.waits.push(setTimeout(() => { if (this.active() && !document.hidden) work(); }, ms));
+        Vfx.volley(sky, 5, { over: .5, area: [.1, .9, .12, .4], size: 1.15, loud });
+        for (let i = 0; i < 9; i++) later(1300 + i * 620, () => Vfx.volley(sky, 2, { over: .5, area: [.08, .92, .1, .6], loud: loud * .7 }));
+        later(7200, () => Vfx.volley(sky, 3, { over: .7, area: [.15, .85, .14, .3], type: 'lieu', size: 1.35, loud: loud * .9 }));
+        later(9300, () => { document.fonts.load('900 80px "Phudu"', '2027').catch(() => {}).then(() => { if (this.stage === 'no') { const pop = Vfx.write(sky, '2027', { top: 0, tall: troi.clientHeight > 460 ? .34 : .3, stay: 4.2 }); if (loud) Sound.play('no', { delay: pop + .001 }); } }); });
+        let round = 0; const idle = () => later(1600 + Math.random() * 1800, () => { if (this.stage !== 'no') return; Vfx.volley(sky, 1, { area: [.08, .92, .1, .62], loud: loud * (round++ > 25 ? .25 : .5) }); if (round === 6 && loud) Nhac.level(2); if (round === 20 && loud) Nhac.level(1); idle(); });
+        later(14000, idle);
     },
 
     fromAddress() {
@@ -233,10 +190,9 @@ const GiaoThua = {
         const root = this.el('screen-giao-thua');
         new MutationObserver(() => {
             if (root.classList.contains('active') || !this.stage) return;
-            this.stop(); this.lock?.release(); this.ready = false;
+            this.stop(); App.gameMusic(null); this.lock?.release(); this.ready = false;
             if (this.fromHash(location.hash) !== null) history.replaceState(null, '', location.pathname + location.search);
         }).observe(root, { attributes: true, attributeFilter: ['class'] });
-        addEventListener('resize', () => { if (this.stage && this.active()) this.size(); });
         document.addEventListener('visibilitychange', () => { if (!document.hidden) this.awake(); });
         addEventListener('hashchange', () => this.fromAddress());
         this.fromAddress();

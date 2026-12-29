@@ -1053,7 +1053,7 @@ const App = {
         if (!email || !pw) { this.showToast('Vui lòng nhập email và mật khẩu', 'error'); Sound.play('error'); return; }
         const btn = document.getElementById('btn-login');
         btn.disabled = true; btn.textContent = 'Đang đăng nhập…';
-        try { await auth.signInWithEmailAndPassword(email, pw); Sound.play('win'); }
+        try { await auth.signInWithEmailAndPassword(email, pw); Sound.play('dung'); }
         catch (e) { this.showToast(this.getAuthErrorMessage(e.code), 'error'); Sound.play('error'); }
         finally { btn.disabled = false; btn.textContent = 'Đăng nhập'; }
     },
@@ -1079,7 +1079,7 @@ const App = {
         const provider = new firebase.auth.GoogleAuthProvider();
         const btn = document.getElementById('btn-google');
         btn.disabled = true;
-        try { await auth.signInWithPopup(provider); Sound.play('win'); }
+        try { await auth.signInWithPopup(provider); Sound.play('dung'); }
         catch (e) { if (e.code !== 'auth/popup-closed-by-user') { this.showToast(this.getAuthErrorMessage(e.code), 'error'); Sound.play('error'); } }
         finally { btn.disabled = false; }
     },
@@ -1458,7 +1458,7 @@ const App = {
             const created = await Storage.createRoom(room);
             window.Dem?.ghi('tao-phong');
             await Storage.saveCreatedRoom(this.currentUser.uid, created.code, name);
-            this.currentRoom = created; window.HenGio.reset(); Sound.play('win'); this.showToast('Tạo phòng thành công! 🎉', 'success'); this.showDashboard();
+            this.currentRoom = created; window.HenGio.reset(); setTimeout(() => Vfx.celebrate(2, { x: innerWidth / 2, y: innerHeight * .4 }), 260); this.showToast('Tạo phòng thành công! 🎉', 'success'); this.showDashboard();
         } catch (error) {
             console.error('createRoom error:', error);
             window.Dem?.hong('tao-phong', error);
@@ -1520,7 +1520,7 @@ const App = {
         if (this._lastPlayerCount > 0 && pl.length > this._lastPlayerCount) {
             const newest = pl[pl.length - 1];
             this.showToast('\ud83d\udc64 ' + (newest.name || 'Ai đó') + ' vừa tham gia!');
-            Sound.play('click');
+            Sound.play('mo');
         }
         this._lastPlayerCount = pl.length;
         // Host notification: big win
@@ -1529,7 +1529,7 @@ const App = {
             // Đang chiếu TV thì để TV báo, khỏi lộ giải trước
             if (this._lastHistoryLen && h.length > this._lastHistoryLen && (last.value || 0) >= 100000 && !window.Tv?.open) {
                 this.showToast(last.playerName + ' trúng đậm ' + last.prizeName + '! Chủ phòng thở đều nhé.');
-                Sound.play('bigwin');
+                Sound.play('bigwin'); Vfx.rain('xu', 30, 1.6);
             }
         }
         this._lastHistoryLen = h.length;
@@ -1961,7 +1961,7 @@ const App = {
         button.disabled = true;
         try {
             await Fair.online(Fair.payout(code, uid).set({ uid, playerName: name, paid: true, at: Fair.now() }));
-            this.showToast('Đã đánh dấu trao lộc cho ' + name + '.', 'success'); Sound.play('win');
+            this.showToast('Đã đánh dấu trao lộc cho ' + name + '.', 'success'); Sound.play('xu'); Sound.play('dung');
         } catch { button.disabled = false; this.showToast('Chưa đánh dấu được. Kiểm tra mạng rồi thử lại.', 'error'); }
     },
     async unmarkPaid(uid, button) {
@@ -2125,7 +2125,7 @@ const App = {
             this._settingsDirty = false;
             document.getElementById('dashboard-room-name').textContent = name;
             this.showToast('Đã lưu thay đổi thành công! ✅');
-            Sound.play('win');
+            Sound.play('dung');
         } catch (e) { this.showToast(e.message || 'Không lưu được cấu hình phòng.', 'error'); }
     },
 
@@ -2484,7 +2484,7 @@ const App = {
             this.showToast('Đã gửi thông tin nhận thưởng.', 'success');
             this.clearBankFields();
             this.showPayoutReceipt(data);
-            Sound.play('win');
+            Sound.play('dung');
         } catch (error) { window.Dem?.hong('gui-tai-khoan', error); this.showToast('Chưa gửi được. Hãy kiểm tra thông tin và quyền xem phòng.', 'error'); }
         finally { send.disabled = false; }
     },

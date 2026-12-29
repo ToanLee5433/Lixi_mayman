@@ -8,7 +8,7 @@
 // Bảng hình hạt 8 × 4 ô, vẽ một lần bằng mã. Hình trắng thì tô được màu bất kỳ.
 const HatHinh = (() => {
     const CELL = 128, COLS = 8, ROWS = 4;
-    const names = ['xu', 'mai', 'dao', 'canhMai', 'canhDao', 'nhu', 'sao', 'dom', 'tia', 'khoi', 'lixi', 'giay', 'ruy', 'la', 'giot', 'xac', 'xu2', 'nen', 'manh', 'tim', 'not', 'lua', 'bui', 'tron'];
+    const names = ['xu', 'mai', 'dao', 'canhMai', 'canhDao', 'nhu', 'sao', 'dom', 'tia', 'khoi', 'lixi', 'giay', 'ruy', 'la', 'giot', 'xac', 'xu2', 'nen', 'manh', 'tim', 'not', 'lua', 'bui', 'tron', 'hat', 'soi'];
     let sheet = null;
     const flower = (petal, heart, dots) => x => {
         for (let i = 0; i < 5; i++) {
@@ -54,6 +54,8 @@ const HatHinh = (() => {
         giot: x => { const g = x.createRadialGradient(-10, 0, 4, 0, 14, 44); g.addColorStop(0, '#fff'); g.addColorStop(.35, 'rgba(235,235,235,.97)'); g.addColorStop(1, 'rgba(205,205,205,.97)'); x.fillStyle = g; x.beginPath(); x.moveTo(0, -56); x.bezierCurveTo(12, -20, 40, -2, 40, 20); x.arc(0, 20, 40, 0, Math.PI); x.bezierCurveTo(-40, -2, -12, -20, 0, -56); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.ellipse(-15, 12, 7, 13, .5, 0, 7); x.fill(); },
         xac: x => { x.fillStyle = '#d8121c'; x.beginPath(); x.moveTo(-40, -20); x.lineTo(-8, -30); x.lineTo(6, -18); x.lineTo(38, -28); x.lineTo(30, 24); x.lineTo(4, 16); x.lineTo(-12, 30); x.lineTo(-34, 18); x.fill(); x.fillStyle = '#ff6a50'; x.fillRect(-26, -12, 40, 7); },
         nen: soft([[0, .75], [.3, .34], [.6, .12], [1, 0]]),
+        hat: x => { const g = x.createRadialGradient(-14, 6, 4, 0, 14, 60); g.addColorStop(0, '#ff6a5a'); g.addColorStop(.45, '#d3121b'); g.addColorStop(1, '#6d040b'); x.fillStyle = g; x.beginPath(); x.moveTo(0, -58); x.bezierCurveTo(22, -28, 44, 0, 40, 24); x.bezierCurveTo(34, 66, -34, 66, -40, 24); x.bezierCurveTo(-44, 0, -22, -28, 0, -58); x.fill(); x.fillStyle = '#ffffffb0'; x.beginPath(); x.ellipse(-16, 2, 6, 17, .35, 0, 7); x.fill(); },
+        soi: x => { const g = x.createRadialGradient(-16, -20, 4, 0, 0, 56); g.addColorStop(0, '#fffdf4'); g.addColorStop(.5, '#f3dcae'); g.addColorStop(1, '#a56c2c'); x.fillStyle = g; x.beginPath(); x.ellipse(0, 0, 54, 48, .2, 0, 7); x.fill(); x.fillStyle = '#ffffffc0'; x.beginPath(); x.ellipse(-18, -20, 12, 7, -.6, 0, 7); x.fill(); },
         manh: x => { x.fillStyle = '#fff'; x.beginPath(); x.moveTo(-34, 26); x.lineTo(2, -42); x.lineTo(36, 18); x.fill(); x.fillStyle = 'rgba(0,0,0,.16)'; x.beginPath(); x.moveTo(-34, 26); x.lineTo(2, 0); x.lineTo(36, 18); x.fill(); },
         tim: x => { x.fillStyle = '#fff'; x.beginPath(); x.moveTo(0, 46); x.bezierCurveTo(-70, -2, -44, -54, 0, -22); x.bezierCurveTo(44, -54, 70, -2, 0, 46); x.fill(); },
         not: x => { x.fillStyle = x.strokeStyle = '#fff'; x.lineWidth = 8; x.beginPath(); x.ellipse(-20, 34, 17, 12, -.4, 0, 7); x.ellipse(28, 24, 17, 12, -.4, 0, 7); x.fill(); x.beginPath(); x.moveTo(-6, 32); x.lineTo(-6, -40); x.lineTo(42, -50); x.lineTo(42, 22); x.stroke(); },
@@ -75,8 +77,8 @@ const HatHinh = (() => {
 
 // Một khung vẽ hạt. Vfx.san là khung phủ cả trang; bầu trời trang chủ, TV, giao thừa có khung riêng.
 class KhungHat {
-    constructor(canvas, { max = 5000, sharp = 2, cover = false } = {}) {
-        Object.assign(this, { canvas, max, sharp, cover, head: 0, used: 0, ends: 0, frame: 0, epoch: performance.now(), slow: 0, late: 0, list: [] });
+    constructor(canvas, { max = 5000, sharp = 2, cover = false, dots = 2.2e6 } = {}) { // dots: trần số điểm ảnh của khung vẽ
+        Object.assign(this, { canvas, max, sharp, cover, dots, head: 0, used: 0, ends: 0, frame: 0, epoch: performance.now(), slow: 0, late: 0, list: [] });
         this.data = new Float32Array(max * 24);
         this.loop = now => this.draw(now);
         this.resize = () => { if (this.frame) this.size(); };
@@ -119,7 +121,7 @@ class KhungHat {
         void main() {
             vec4 x;
             if (kind.x < 90.) x = texture(sheet, uv);
-            else { float d = length(uv) * 2., k = kind.x < 100.5 ? smoothstep(.8, .965, d) * smoothstep(1., .975, d) + .1 * smoothstep(.4, .96, d) * smoothstep(1., .95, d) : smoothstep(1., .1, d) * (.45 + .55 * smoothstep(-.25, .55, sin(atan(uv.y, uv.x) * 14.) + .5 * sin(atan(uv.y, uv.x) * 6. + 1.))); x = vec4(k); }
+            else { float d = length(uv) * 2., k = kind.x < 100.5 ? smoothstep(.8, .965, d) * smoothstep(1., .975, d) + .045 * smoothstep(.4, .96, d) * smoothstep(1., .95, d) : smoothstep(1., .1, d) * (.45 + .55 * smoothstep(-.25, .55, sin(atan(uv.y, uv.x) * 14.) + .5 * sin(atan(uv.y, uv.x) * 6. + 1.))); x = vec4(k); }
             o = vec4(x.rgb * c.rgb * c.a, x.a * c.a * (1. - min(1., kind.y)));
         }`];
     setup() {
@@ -143,7 +145,7 @@ class KhungHat {
     size() {
         const w = this.cover ? innerWidth : this.canvas.clientWidth, h = this.cover ? innerHeight : this.canvas.clientHeight; if (!w || !h) return;
         // Chừng 2,2 triệu điểm ảnh là đủ nét cho hạt đang bay; máy đuối thì hạ tiếp
-        const k = Math.min(devicePixelRatio || 1, this.sharp, Math.sqrt(2.2e6 / (w * h))) * (this.slow ? .62 : 1);
+        const k = Math.min(devicePixelRatio || 1, this.sharp, Math.sqrt(this.dots / (w * h))) * (this.slow ? .62 : 1);
         this.w = w; this.h = h; this.k = k; this.canvas.width = Math.round(w * k); this.canvas.height = Math.round(h * k);
         if (this.gl) { this.gl.viewport(0, 0, this.canvas.width, this.canvas.height); this.gl.uniform2f(this.view, w, h); }
     }
@@ -178,6 +180,8 @@ class KhungHat {
         if (this.cover) { try { this.canvas.hidePopover?.(); } catch { /* Chưa từng mở. */ } this.canvas.hidden = true; }
         this.onRest?.();
     }
+    // Trả lại card đồ hoạ khi bỏ khung vẽ riêng, vì trình duyệt chỉ cho mở chừng chục khung cùng lúc
+    close() { this.clear(); removeEventListener('resize', this.resize); const gl = this.gl; this.gl = null; gl?.getExtension('WEBGL_lose_context')?.loseContext(); }
     draw(stamp) {
         const now = (stamp - this.epoch) / 1000;
         if (now > this.ends + .05 || document.hidden) return this.clear();
@@ -247,10 +251,10 @@ const Vfx = (() => {
             out.push({ hinh: 'dom', x: start.x, y: start.y, toi: { x, y }, cong: { x: (x - start.x) * .5, y: (y - start.y) * .82 }, life: rise + .04, size: 13 * size, to: 7 * size, mau: cream, sang: 1, wait });
             for (let i = 0; i < 9 * rich; i++) { const u = i / 9 / rich, w = u * u * (3 - 2 * u), b = { x: start.x + (x - start.x) * .5, y: start.y + (y - start.y) * .82 }, at = k => (1 - w) * (1 - w) * start[k] + 2 * (1 - w) * w * b[k] + w * w * (k === 'x' ? x : y); out.push({ hinh: 'dom', x: at('x'), y: at('y'), vx: (R() - .5) * 26, vy: 20 + R() * 50, drag: 1, size: (5 + R() * 4) * size, to: 1, life: .35 + R() * .4, mau: gold, sang: 1, wait: wait + u * rise, flip: 12 }); }
         }
-        const pop = wait + rise, power = 300 * size * (.85 + R() * .3), n = Math.round(({ lieu: 90, vong: 70, tim: 76, doi: 110 }[type] || 124) * rich);
+        const pop = wait + rise, power = 300 * size * (.85 + R() * .3), n = Math.round(({ lieu: 90, vong: 70, tim: 104, doi: 110 }[type] || 124) * rich);
         out.push({ hinh: 'dom', x, y, size: 210 * size, to: 60 * size, life: .24, mau: cream, sang: 1, wait: pop, mo: .9 }, { hinh: 'nen', x, y, size: 380 * size, to: 520 * size, life: .7, mau: main, sang: 1, wait: pop, mo: .35 });
         for (let i = 0; i < n; i++) {
-            const a = i / n * TAU * (type === 'cuc' || type === 'no' || type === 'lieu' ? 7 : 1) + R() * .05, depth = .22 + .78 * Math.sqrt(R()); // tia dài ngắn khác nhau cho giống quả cầu đặc
+            const a = (type === 'cuc' || type === 'no' || type === 'lieu' ? i * 2.39996 : i / n * TAU) + R() * .05, /* góc vàng nên tia toả đều khắp hướng */ depth = .22 + .78 * Math.sqrt(R()); // tia dài ngắn khác nhau cho giống quả cầu đặc
             let v = power * (type === 'vong' ? 1 : type === 'doi' ? (i % 2 ? 1 : .55) : depth * (.9 + R() * .15)), vx = Math.cos(a) * v, vy = Math.sin(a) * v * (type === 'vong' ? .42 : 1);
             if (type === 'tim') { const s = 16 * Math.pow(Math.sin(a), 3), c = 13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a); vx = s / 17 * power; vy = -c / 17 * power; v = power; }
             const willow = type === 'lieu', tint = willow ? gold : type === 'doi' ? (i % 2 ? main : second) : i % 6 ? main : cream, drag = willow ? 1.5 : 2.1, g = willow ? 150 : 90, life = (willow ? 2.3 : 1.45) + R() * .55;
@@ -286,6 +290,35 @@ const Vfx = (() => {
             if (quiet()) return;
             for (let i = 0; i < n; i++) { const x = area[0] + R() * (area[1] - area[0]), wait = i / Math.max(1, n) * over, { parts, pop } = shell(x * innerWidth, (area[2] + R() * (area[3] - area[2])) * innerHeight, { wait, size: size * (small.matches ? .74 : 1), rich: small.matches ? .7 : 1 }); this.add(parts); if (sound && i < 7) Sound.play('no', { delay: pop, pan: x * 1.6 - .8, vol: .5 + R() * .4, pitch: .85 + R() * .35 }); }
         },
+        // Pháo hoa trong một khung trời riêng của màn: Vfx.volley(khung, 5, { over: 2, loud: .6 }). Tiếng nổ canh đúng lúc quả nở.
+        volley(sky, n = 1, { over = n * .3, wait = 0, area = [.1, .9, .12, .46], size = 1, type, colours, loud = 0, rich, rise = true } = {}) {
+            const w = sky.canvas.clientWidth, h = sky.canvas.clientHeight; if (!w || document.hidden) return;
+            const fit = size * Math.max(.5, Math.min(1.9, Math.min(w * 1.25, h) / 560));
+            for (let i = 0; i < n; i++) {
+                const x = area[0] + R() * (area[1] - area[0]), { parts, pop } = shell(x * w, (area[2] + R() * (area[3] - area[2])) * h, { wait: wait + i / n * over, floor: h, from: rise ? null : false, type, colour: colours && pick(colours), size: fit * (.82 + R() * .36), rich: rich ?? (small.matches ? .7 : 1) });
+                sky.add(parts); if (!loud) continue; const pan = x * 1.5 - .75;
+                if (rise && i % 2 === 0) Sound.play('rit', { delay: wait + i / n * over + .001, pan, vol: loud * .5, pitch: .9 + R() * .25 });
+                Sound.play('no', { delay: pop + .001, pan, vol: loud * (.6 + R() * .4), pitch: .82 + R() * .32 });
+            }
+        },
+        // Viết chữ bằng pháo hoa: quả nổ tung ra, từng đốm chạy về đúng chỗ của mình thành nét chữ, đứng lấp lánh rồi rơi dần
+        write(sky, text, { top = .12, tall = .5, stay = 3.1, colours = ['#ffc629', '#ff5a4d', '#ff86a8', '#5fd39a', '#7fb2ff', '#fffaf0'], still = quiet() } = {}) {
+            const w = sky.canvas.clientWidth, h = sky.canvas.clientHeight; if (!w) return 0; if (!sky.made) sky.setup();
+            const mask = document.createElement('canvas'), k = mask.getContext('2d', { willReadFrequently: true }), width = Math.floor(w * .9);
+            mask.width = width; mask.height = Math.floor(h * tall); let size = Math.min(mask.height * .62, 190);
+            k.font = `900 ${size}px "Phudu", sans-serif`; size = Math.min(size, size * width * .96 / k.measureText(text).width);
+            k.font = `900 ${size}px "Phudu", sans-serif`; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText(text, width / 2, mask.height / 2);
+            const pixels = k.getImageData(0, 0, width, mask.height).data, points = [], gap = Math.max(3, size / 17), limit = sky.gl ? 1500 : 180;
+            for (let y = 0; y < mask.height; y += gap) for (let x = 0; x < width; x += gap) if (pixels[(Math.floor(y) * width + Math.floor(x)) * 4 + 3] > 130) points.push([x + w * .05, y + h * top]);
+            const keep = Math.min(1, limit / points.length), first = pick(colours), pair = [first, pick(colours.filter(c => c !== first))].map(hex), cx = w / 2, cy = h * (top + tall / 2);
+            const { parts: out, pop } = shell(cx, cy, { type: 'vong', floor: h, from: still ? false : null, size: .7, rich: still ? .3 : .6 });
+            for (const [x, y] of points) {
+                if (R() > keep) continue; const mau = x < cx ? pair[0] : pair[1], late = R() * .12;
+                if (!still) out.push({ hinh: 'dom', x: cx, y: cy, toi: { x, y }, cong: { x: (x - cx) * 1.1 + (R() - .5) * 60, y: (y - cy) * .4 - 40 * R() }, life: .85, size: gap * 1.5, to: gap * 2.6, mau, sang: 1, wait: pop + late });
+                out.push({ hinh: 'dom', x, y, vx: (R() - .5) * 3, vy: 0, g: 9 + R() * 7, drag: .5, life: stay + R() * .7, size: gap * 2.7, to: gap * 1.7, mau, sang: 1, flip: 3 + R() * 5, wait: pop + (still ? 0 : .58) + late });
+            }
+            sky.add(out); return pop;
+        },
         flash(colour = '#fff3cf', strength = .55, ms = 420) { // Một lần chớp, cách nhau ít nhất 1,2 giây cho đỡ mỏi mắt
             if (quiet() || performance.now() - flashed < 1200) return; flashed = performance.now();
             const p = document.createElement('div'); p.className = 'vfx-chop'; p.style.background = colour; document.body.append(p); p.animate([{ opacity: strength }, { opacity: 0 }], { duration: ms, easing: 'ease-out' }).onfinish = () => p.remove();
@@ -304,7 +337,7 @@ const Vfx = (() => {
         celebrate(level = 2, at, { sound = true } = {}) {
             const p = point(at); if (sound) Sound.play(['ankhach', 'dung', 'win', 'bigwin', 'nohu'][level] || 'win');
             if (quiet()) return; const wide = Math.min(innerWidth, 900);
-            this.glow(p, { size: 180 + level * 60, mo: .55 }); if (level >= 2) this.ring(p, { size: wide * (.4 + level * .12), mo: .7 });
+            this.glow(p, { size: 180 + level * 60, mo: .42 }); if (level >= 2) this.ring(p, { size: wide * (.4 + level * .12), mo: .7 });
             this.burst(p.x, p.y, 'hoa', { n: 12 + level * 14 }); this.burst(p.x, p.y, 'sao', { n: 8 + level * 7, power: 220 + level * 90 });
             if (level >= 2) this.burst(p.x, p.y, 'xu', { n: 8 + level * 9, power: 560 + level * 110 });
             if (level >= 3) { this.flash('#ffe9ae', .32); this.rays(p, { size: wide * 1.25, mo: .34 }); this.burst(p.x, p.y, 'tia', { n: 40, power: 1100 }); this.rain('xu', 34, 1.4); for (const side of [0, 1]) this.burst(side * innerWidth, innerHeight * .92, 'giay', { angle: side ? -2.1 : -1.04, spread: .7, power: 1500, n: 34 }); this.fireworks(level === 4 ? 9 : 4, { over: level === 4 ? 4 : 1.8, area: [.1, .9, .1, .42] }); }

@@ -237,7 +237,7 @@ const CayChuc = {
         big.hidden = !(left > 0 && left <= 10000);
         if (!big.hidden) {
             const n = String(Math.ceil(left / 1000));
-            if (big.textContent !== n) { big.textContent = n; Sound.play('drum'); }
+            if (big.textContent !== n) { big.textContent = n; Sound.play('dem', { pitch: 1 + (10 - n) * .035 }); if (n <= 3) Sound.play('chieng', { pitch: 1 + (3 - n) * .12 }); Vfx.pop(big, 1.35, 420); Vfx.ring(this.q('khung'), { size: 420, life: .8, mo: .5 }); }
         }
         if (left > 0) { state.waited = true; clock.textContent = 'Còn ' + Gui.left(left) + ' nữa là nở'; }
         else if (!state.tree.bloomed && !(Date.now() < state.again)) {
@@ -265,8 +265,10 @@ const CayChuc = {
     },
     celebrate() {
         const rect = this.q('khung').getBoundingClientRect();
-        Sound.play('win'); Motion.buzz([40, 60, 40, 60, 90]);
-        Petals.burst(rect.left + rect.width / 2, rect.top + rect.height / 3, 90, ['mai', 'dao', 'canhMai', 'canhDao', 'xu']);
+        // Từng bông nở là một nốt đàn, nở hết thì cánh hoa bay kín trời
+        Motion.buzz([40, 60, 40, 60, 90]); Sound.play('chieng'); Vfx.glow(this.q('khung'), { size: rect.width * 1.4, life: 1.4 });
+        [...this.q('bao').children].slice(0, 12).forEach((node, i) => { Sound.note(2 + i, { delay: i * .12 }); this.off.push((id => () => clearTimeout(id))(setTimeout(() => Vfx.burst(node, 'hoa', { n: 7, power: 300 }), i * 120 + 160))); });
+        Vfx.celebrate(3, { x: rect.left + rect.width / 2, y: rect.top + rect.height / 3 }); Vfx.rain('hoa', 90, 4);
         this.retry = setTimeout(() => this.readAll(), 2600);
     },
     people() { return this.merge(this.state.tags, this.state.wishes); },
@@ -327,6 +329,7 @@ const CayChuc = {
         card.querySelector('.cay-the-ai').textContent = Gui.clean(person.name, 24) + (mine ? ' (bạn)' : '');
         card.hidden = false;
         card.classList.remove('hien'); void card.offsetWidth; card.classList.add('hien');
+        const flower = [...this.q('bao').children].find(n => n.dataset.uid === uid); if (open) { Sound.note(4 + this.state.tags.findIndex(t => t.uid === uid) % 6); Sound.play('giay', { vol: .7 }); if (flower) Vfx.burst(flower, 'hoa', { n: 6, power: 260 }); }
         for (const node of this.q('bao').children) node.classList.toggle('dang', node.dataset.uid === uid);
     },
     // Đọc lần lượt từng lời, hợp lúc chiếu lên TV.
@@ -428,8 +431,8 @@ const CayChuc = {
                 await this.hang(state.id, who, wish, again);
                 if (run !== this.run) return;
                 this.remember('lixi-gui-ten', who);
-                Sound.play('flip'); Motion.buzz(30);
-                this.draw();
+                Sound.play('dung'); Motion.buzz(30);
+                this.draw(); setTimeout(() => { const node = this.q('bao')?.querySelector('.minh'); if (node) { Vfx.burst(node, 'hoa', { n: 14 }); Vfx.burst(node, 'sao', { n: 10 }); Vfx.pop(node, 1.4); } }, 450);
                 this.q('san').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
             } catch (e) {
                 if (run !== this.run) return;

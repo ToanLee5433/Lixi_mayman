@@ -29,11 +29,12 @@ window.Tv = (() => {
     document.body.append(root);
 
     const q = selector => root.querySelector(selector);
-    const stage = q('.tv-san'), sky = q('.tv-phao'), pen = sky.getContext('2d');
+    const stage = q('.tv-san'), sky = new KhungHat(q('.tv-phao'), { max: 7000, sharp: 1.5 });
     // Máy người chơi còn đang quay, đang cào: TV hồi hộp chừng đó rồi mới báo, khỏi lộ trước
     const suspense = { wheel: 8500, envelope: 6000, scratch: 9000 };
-    let room = null, shown = 0, timer = 0, busy = false, opener = null, awake = null, idle = 0, scene = '';
-    let sparks = [], frame = 0, last = 0;
+    let room = null, shown = 0, timer = 0, pulse = 0, busy = false, opener = null, awake = null, idle = 0, scene = '';
+    let tuned = false; // TV tự bật nhạc nền, trừ khi chủ phòng đang mở bài riêng
+    const music = level => { if (!tuned) { if (!document.getElementById('bgMusic').paused) return; tuned = true; App.gameMusic('hoi'); } Nhac.level(level); };
 
     const make = (tag, cls, text) => {
         const node = document.createElement(tag);
@@ -84,7 +85,7 @@ window.Tv = (() => {
 
     // Lúc không có ai đang mở bao: mời vào phòng, hoặc vinh danh khi phòng đã xong
     function rest() {
-        busy = false;
+        busy = false; if (!root.hidden) music(1);
         const top = ranking(), done = finished();
         const waiting = !done && HenGio.pending(room);
         const next = done ? 'xong:' + top.slice(0, 3).map(r => r.uid + r.total).join() : waiting ? 'hen:' + room.openAtMs : 'moi';
@@ -103,7 +104,7 @@ window.Tv = (() => {
                 words.append(make('p', 'tv-hen', 'Mở bao lúc ' + HenGio.when(room.openAtMs)), clock);
                 HenGio.countdown(clock, room.openAtMs, () => {
                     if (root.hidden) return;
-                    Sound.play('bigwin'); celebrate(7); scene = ''; rest();
+                    Sound.play('nohu'); celebrate(9); scene = ''; rest();
                 });
             }
             drawQr(code, 360);
@@ -119,7 +120,10 @@ window.Tv = (() => {
         });
         box.append(podium);
         stage.replaceChildren(box);
-        if (top.length) { Sound.play('bigwin'); celebrate(5); }
+        if (!top.length) return;
+        // Mỗi bậc bước lên một tiếng trống, hạng nhất thì pháo nổ
+        const steps = [.35, .95, 1.65].slice(3 - Math.min(3, top.length)); steps.forEach((at, i) => Sound.play(i === steps.length - 1 ? 'chop' : 'trong', { delay: at }));
+        clearTimeout(timer); timer = setTimeout(() => { if (root.hidden || busy) return; Sound.play('bigwin'); celebrate(8); Vfx.rain('xu', 50, 2.4); Vfx.burst(box.querySelector('.hang-1') || box, 'hoa', { n: 40 }); }, 1700);
     }
 
     // Lần lượt công bố từng lượt mới, đông quá thì đi nhanh hơn
@@ -133,12 +137,15 @@ window.Tv = (() => {
         const card = make('div', 'tv-hoi');
         card.append(picture('i-boc-lon', 'tv-bao'), make('p', 'tv-nguoi-choi', nameOf(event.uid, event.playerName)), make('p', '', 'đang mở bao…'));
         stage.replaceChildren(card);
-        Sound.play('drum');
-        timer = setTimeout(() => reveal(event, rush), rush ? 1500 : suspense[room.mode] || 4500);
+        Sound.play('drum'); music(3);
+        const wait = rush ? 1500 : suspense[room.mode] || 4500, bag = card.firstElementChild;
+        // Bao rung mạnh dần theo nhịp tim cho tới lúc mở
+        clearInterval(pulse); let n = 0; const total = wait / 760; if (!rush) pulse = setInterval(() => { n++; Sound.play('tim', { vol: .6 + n / total * .6 }); Vfx.shake(bag, 4 + n / total * 12, 380); if (n / total > .5) Vfx.burst(bag, 'sao', { n: 5, power: 300 }); }, 760);
+        timer = setTimeout(() => reveal(event, rush), wait);
     }
 
     function reveal(event, rush) {
-        shown++;
+        shown++; clearInterval(pulse);
         const money = Number(event.value) || 0, extra = event.prizeValue === -1;
         const card = make('div', 'tv-trung' + (money >= 100000 ? ' dam' : ''));
         card.append(
@@ -150,41 +157,16 @@ window.Tv = (() => {
         );
         stage.replaceChildren(card);
         board();
-        Sound.play(money >= 100000 ? 'bigwin' : 'win');
-        celebrate(money >= 100000 ? 7 : money > 0 || extra ? 3 : 1);
+        // Tiền càng to thì mừng càng lớn: xu bay từ tấm thiệp, số chạy từ 0, pháo nở phía sau
+        const level = money >= 500000 ? 4 : money >= 100000 ? 3 : money > 0 || extra ? 2 : 1;
+        music(1); Vfx.celebrate(level, card.querySelector('.tv-qua')); celebrate([0, 1, 3, 6, 9][level]);
         timer = setTimeout(advance, rush ? 2500 : 7000);
     }
 
     // ---------- Pháo hoa ----------
     function celebrate(count) {
-        if (App.lite || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        const w = sky.clientWidth, h = sky.clientHeight;
-        sky.width = w; sky.height = h;
-        const colors = ['#ffd263', '#fff3c4', '#ff8a5a', '#ff9fbd', '#8ff0cf'];
-        for (let n = 0; n < count; n++) {
-            const x = w * (.12 + Math.random() * .76), y = h * (.14 + Math.random() * .4), color = colors[n % colors.length];
-            const power = h * (.18 + Math.random() * .2);
-            for (let i = 0; i < 60; i++) {
-                const a = i / 60 * Math.PI * 2, v = power * (i % 2 ? 1 : .6) * (.9 + Math.random() * .2);
-                sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: -n * .28, life: 1.5 + Math.random() * .6, color });
-            }
-        }
-        if (!frame) { last = performance.now(); frame = requestAnimationFrame(paint); }
-    }
-    function paint(now) {
-        const dt = Math.min(.05, (now - last) / 1000); last = now;
-        pen.clearRect(0, 0, sky.width, sky.height);
-        sparks = sparks.filter(s => (s.t += dt) < s.life);
-        pen.lineCap = 'round'; pen.lineWidth = Math.max(2, sky.height / 300);
-        const drag = Math.pow(.2, dt);
-        for (const s of sparks) {
-            if (s.t < 0) continue;
-            s.vx *= drag; s.vy = s.vy * drag + sky.height * .08 * dt; s.x += s.vx * dt; s.y += s.vy * dt;
-            pen.globalAlpha = 1 - s.t / s.life; pen.strokeStyle = s.color;
-            pen.beginPath(); pen.moveTo(s.x, s.y); pen.lineTo(s.x - s.vx * .1, s.y - s.vy * .1); pen.stroke();
-        }
-        frame = sparks.length ? requestAnimationFrame(paint) : 0;
-        if (!frame) pen.clearRect(0, 0, sky.width, sky.height);
+        if (App.lite || Vfx.quiet()) return;
+        Vfx.volley(sky, count, { over: count * .3, area: [.1, .9, .12, .5], rich: 1, loud: .7 });
     }
 
     // ---------- Mã QR, toàn màn hình, giữ màn hình sáng ----------
@@ -242,7 +224,7 @@ window.Tv = (() => {
     }
     function close() {
         if (root.hidden) return;
-        clearTimeout(timer); clearTimeout(idle); cancelAnimationFrame(frame); frame = 0; sparks = [];
+        clearTimeout(timer); clearTimeout(idle); clearInterval(pulse); sky.clear(); if (tuned) { tuned = false; App.gameMusic(null); }
         root.hidden = true; document.documentElement.classList.remove('dang-chieu');
         for (const node of document.querySelectorAll('[data-tv-khoa]')) { node.inert = false; delete node.dataset.tvKhoa; }
         if (document.fullscreenElement === root) document.exitFullscreen().catch(() => {});

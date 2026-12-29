@@ -28,7 +28,7 @@ window.HenGio = (() => {
             return cell;
         });
         box.replaceChildren(...cells);
-        let timer = 0;
+        let timer = 0, beat = 0;
         const stop = () => clearInterval(timer);
         const tick = () => {
             if (!box.isConnected) return stop();
@@ -38,6 +38,8 @@ window.HenGio = (() => {
             [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60]
                 .forEach((value, i) => { cells[i].firstChild.textContent = String(value).padStart(2, '0'); });
             cells[0].hidden = s < 86400;
+            // Mười giây cuối: mỗi giây một nhịp trống, càng gần càng dồn
+            if (s <= 10 && s > 0 && s !== beat && box.offsetParent) { beat = s; Sound.play('dem', { pitch: 1 + (10 - s) * .035, vol: .8 + (10 - s) * .04 }); Sound.play('tim', { delay: .5, vol: .7 }); Vfx.pop(cells[3], 1.22, 380); Vfx.ring(cells[3], { size: s <= 3 ? 300 : 190, life: .6, mo: .6 }); }
             if (left <= 0) { stop(); done(); }
         };
         timer = setInterval(tick, 250);
@@ -97,7 +99,7 @@ window.HenGio = (() => {
             panel.hidden = true; boardFor = '';
             if (!$('screen-host-dashboard').classList.contains('active') || App.currentRoom?.code !== room.code) return;
             App.updateRoomStatusUI(App.currentRoom); App.updateCountdown();
-            App.showToast('Tới giờ rồi, mời cả nhà mở bao!'); Sound.play('win');
+            App.showToast('Tới giờ rồi, mời cả nhà mở bao!'); Vfx.celebrate(2, { x: innerWidth / 2, y: innerHeight * .4 });
         });
     }
     async function openNow() {
@@ -134,7 +136,7 @@ window.HenGio = (() => {
             if (waiting !== mine) return;
             if (!fresh) return void setTimeout(enter, 2000);
             stopWaiting();
-            Sound.play('bigwin');
+            Vfx.celebrate(3, { x: innerWidth / 2, y: innerHeight * .4 });
             App.currentRoom = fresh;
             App.enterGame(fresh);
         };

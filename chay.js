@@ -29,7 +29,7 @@ const Chay = (() => {
         van?.dong(true);
         const nen = document.createElement('div'); nen.className = 'chay-san'; nen.setAttribute('role', 'dialog'); nen.setAttribute('aria-modal', 'true'); nen.setAttribute('aria-label', 'Dê chạy Tết');
         nen.innerHTML = `<canvas class="chay-ve" tabindex="0" aria-label="Đường chạy. Mũi tên trái phải để đổi làn, lên để nhảy, xuống để trượt."></canvas>
-            <div class="chay-tren"><button class="gop-nho" data-c="thoat" aria-label="Thoát">✕</button><div class="chay-diem"><b data-c="diem">0</b><span data-c="phu"></span></div><div class="chay-xu"><img src="art/3d/h-xu.webp?v=chay1" alt="Xu"><b data-c="xu">0</b></div><button class="gop-nho" data-c="tieng" aria-label="Âm thanh">♪</button></div>
+            <div class="chay-tren"><button class="gop-nho" data-c="thoat" aria-label="Thoát">✕</button><div class="chay-diem"><b data-c="diem">0</b><span data-c="phu"></span></div><div class="chay-xu"><img src="art/3d/h-xu.webp?v=tro4" alt="Xu"><b data-c="xu">0</b></div><button class="gop-nho" data-c="tieng" aria-label="Âm thanh">♪</button></div>
             <div class="chay-dua" data-c="dua" hidden></div><ul class="chay-bua" data-c="bua" aria-hidden="true"></ul><p class="chay-hien" data-c="hien" role="status"></p><p class="chay-dem" data-c="dem" hidden></p>
             <div class="chay-cauhoi" data-c="cauhoi" hidden></div><button class="btn btn-gold chay-nem" data-c="nem" hidden></button><p class="chay-day" data-c="day" hidden></p>
             <div class="chay-tai" data-c="tai"><img src="art/3d/dau-cool.webp?v=net1" alt=""><b>Đang dọn đường cho dê…</b><i><u data-c="thanh"></u></i></div>
