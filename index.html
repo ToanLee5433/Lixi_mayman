@@ -192,6 +192,8 @@
             <label class="preference-row">Chế độ nhẹ <input type="checkbox" id="light-mode"></label>
             <p class="text-muted">Giảm chuyển động, rút ngắn vòng quay và tắt pháo giấy.</p>
             <label class="preference-row">Âm thanh trò chơi <input type="checkbox" id="game-sound" checked></label>
+            <label class="preference-row">Độ to của tiếng <input type="range" id="sound-volume" min="0" max="100" step="5"></label>
+            <label class="preference-row">Tự bật nhạc khi vào trò <input type="checkbox" id="game-music" checked></label>
             <label class="preference-row">Giao diện
                 <select id="theme-selector" class="input-field">
                     <option value="classic">Đỏ sơn mài</option><option value="jade">Lá dong</option><option value="sakura">Hoa đào</option>
@@ -203,7 +205,9 @@
                 <option value="music1.mp3">Một năm mới bình an</option>
                 <option value="music2.mp3">Như hoa mùa xuân</option>
                 <option value="music3.mp3">Ngày xuân long phụng sum vầy</option>
+                <option value="dan-nhac">Dàn nhạc Tết (nhẹ mạng, không tải bài hát)</option>
             </select>
+            <label class="preference-row">Độ to của nhạc <input type="range" id="music-volume" min="0" max="100" step="5"></label>
             <button class="btn btn-outline btn-block" id="play-music">Bật nhạc nền</button>
             <button class="btn btn-outline btn-block" type="button" data-cai>Cài web lên máy</button>
         </section>
@@ -1069,7 +1073,6 @@
         <!-- ========== SCREEN: RESULT ========== -->
         <div class="screen" id="screen-result">
             <div class="result-container">
-                <div class="reveal-rays" aria-hidden="true"></div>
                 <div class="reveal-scene" id="reveal-scene"></div>
                 <div class="quay-cho" id="quay-reveal"></div>
                 <p class="reveal-hint" aria-hidden="true">Vuốt lên để rút lì xì<small>hoặc chạm vào bao</small></p>
@@ -1157,7 +1160,7 @@
     </audio>
 
     <!-- Kiểu của các màn mở sau: đặt cuối trang để không chặn lần vẽ đầu, thứ tự tệp vẫn như cũ -->
-    <link rel="stylesheet" href="reveal.css?v=son1">
+    <link rel="stylesheet" href="reveal.css?v=dong1">
     <link rel="stylesheet" href="payout.css?v=trao2">
     <link rel="stylesheet" href="budget.css?v=son1">
     <link rel="stylesheet" href="studio.css?v=khach1">
@@ -1176,6 +1179,7 @@
     <link rel="stylesheet" href="phong-nhanh.css?v=khach1">
     <link rel="stylesheet" href="quay.css?v=quay1">
     <link rel="stylesheet" href="cai.css?v=cai1">
+    <link rel="stylesheet" href="dong.css?v=dong1">
 
     <script defer src="dem.js?v=khach1"></script>
     <script defer src="tet.js?v=kho1"></script>
@@ -1189,8 +1193,10 @@
     <script defer src="firebase-client.js?v=gop1"></script>
     <script defer src="payout.js?v=trao1"></script>
     <script defer src="quay.js?v=quay1"></script>
-    <script defer src="reveal.js?v=quay1"></script>
-    <script defer src="app.js?v=khach2"></script>
+    <script defer src="am.js?v=dong1"></script>
+    <script defer src="vfx.js?v=dong1"></script>
+    <script defer src="reveal.js?v=dong1"></script>
+    <script defer src="app.js?v=dong1"></script>
     <script defer src="rieng-tu.js?v=rt1"></script>
     <script defer src="hen-gio.js?v=khach1"></script>
     <script defer src="phong-nhanh.js?v=khach1"></script>
@@ -1212,7 +1218,7 @@
     <script defer src="bai-ban.js?v=bai3"></script>
     <script defer src="bai.js?v=tro1"></script>
     <script defer src="cho.js?v=khach1"></script>
-    <script defer src="tv.js?v=hg1"></script>
+    <script defer src="tv.js?v=dong1"></script>
     <script defer src="lui.js?v=lui1"></script>
 </body>
 

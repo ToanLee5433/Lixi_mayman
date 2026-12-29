@@ -400,47 +400,6 @@ const State = {
     clear() { preferences.removeItem(this.KEY); }
 };
 
-const Sound = {
-    ctx: null,
-    init() {
-        if (!this.ctx && navigator.userActivation?.hasBeenActive === false) return false;
-        if (!this.ctx) {
-            try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return false; }
-        }
-        if (this.ctx.state === 'suspended') { this.ctx.resume(); }
-        return true;
-    },
-    primeOnGesture() {
-        const resume = () => { if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); };
-        document.addEventListener('click', resume, { once: false });
-        document.addEventListener('touchstart', resume, { once: false });
-    },
-    // Tiếng giấy, tiếng cào: nhiễu trắng lọc dải
-    noise(dur, freq, vol) {
-        const c = this.ctx, n = c.currentTime;
-        if (!this._noise) { this._noise = c.createBuffer(1, c.sampleRate * 0.5, c.sampleRate); const d = this._noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
-        const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
-        s.buffer = this._noise; f.type = 'bandpass'; f.frequency.value = freq * (0.85 + Math.random() * 0.3); f.Q.value = 0.8;
-        g.gain.setValueAtTime(vol, n); g.gain.exponentialRampToValueAtTime(0.001, n + dur);
-        s.connect(f).connect(g).connect(c.destination); s.start(n, Math.random() * 0.2); s.stop(n + dur);
-    },
-    play(type) {
-        if (!document.getElementById('game-sound').checked || !this.init()) return;
-        const c = this.ctx, n = c.currentTime;
-        if (type === 'click') { const o = c.createOscillator(), g = c.createGain(); o.connect(g).connect(c.destination); o.frequency.setValueAtTime(800, n); o.frequency.exponentialRampToValueAtTime(1200, n + 0.05); g.gain.setValueAtTime(0.15, n); g.gain.exponentialRampToValueAtTime(0.001, n + 0.1); o.start(n); o.stop(n + 0.1); }
-        else if (type === 'spin') { const o = c.createOscillator(), g = c.createGain(); o.type = 'sawtooth'; o.connect(g).connect(c.destination); o.frequency.setValueAtTime(200, n); o.frequency.linearRampToValueAtTime(800, n + 0.5); o.frequency.linearRampToValueAtTime(100, n + 3); g.gain.setValueAtTime(0.08, n); g.gain.linearRampToValueAtTime(0.03, n + 2); g.gain.exponentialRampToValueAtTime(0.001, n + 3.5); o.start(n); o.stop(n + 3.5); }
-        else if (type === 'tick') { const o = c.createOscillator(), g = c.createGain(); o.type = 'square'; o.connect(g).connect(c.destination); o.frequency.setValueAtTime(1500, n); g.gain.setValueAtTime(0.06, n); g.gain.exponentialRampToValueAtTime(0.001, n + 0.03); o.start(n); o.stop(n + 0.03); }
-        else if (type === 'flip') { const o = c.createOscillator(), g = c.createGain(); o.connect(g).connect(c.destination); o.frequency.setValueAtTime(400, n); o.frequency.exponentialRampToValueAtTime(1000, n + 0.15); g.gain.setValueAtTime(0.12, n); g.gain.exponentialRampToValueAtTime(0.001, n + 0.2); o.start(n); o.stop(n + 0.2); }
-        else if (type === 'win') { [523, 659, 784, 1047].forEach((f, i) => { const o = c.createOscillator(), g = c.createGain(); o.connect(g).connect(c.destination); o.frequency.setValueAtTime(f, n + i * 0.15); g.gain.setValueAtTime(0.15, n + i * 0.15); g.gain.exponentialRampToValueAtTime(0.001, n + i * 0.15 + 0.3); o.start(n + i * 0.15); o.stop(n + i * 0.15 + 0.3); }); }
-        else if (type === 'bigwin') { [523, 659, 784, 784, 1047, 1047, 1319].forEach((f, i) => { const o = c.createOscillator(), g = c.createGain(); o.type = i < 4 ? 'sine' : 'triangle'; o.connect(g).connect(c.destination); o.frequency.setValueAtTime(f, n + i * 0.12); g.gain.setValueAtTime(0.15, n + i * 0.12); g.gain.exponentialRampToValueAtTime(0.001, n + i * 0.12 + 0.35); o.start(n + i * 0.12); o.stop(n + i * 0.12 + 0.35); }); }
-        else if (type === 'tear') this.noise(0.16, 2600, 0.22);
-        else if (type === 'paper') this.noise(0.22, 1500, 0.1);
-        else if (type === 'foil') this.noise(0.07, 4200, 0.07);
-        else if (type === 'drum') { [0, 0.22, 0.44, 0.58, 0.72, 1.0].forEach(t => { const o = c.createOscillator(), g = c.createGain(); o.connect(g).connect(c.destination); o.frequency.setValueAtTime(150, n + t); o.frequency.exponentialRampToValueAtTime(55, n + t + 0.16); g.gain.setValueAtTime(0.35, n + t); g.gain.exponentialRampToValueAtTime(0.001, n + t + 0.24); o.start(n + t); o.stop(n + t + 0.25); }); }
-        else if (type === 'error') { const o = c.createOscillator(), g = c.createGain(); o.type = 'square'; o.connect(g).connect(c.destination); o.frequency.setValueAtTime(200, n); o.frequency.setValueAtTime(150, n + 0.15); g.gain.setValueAtTime(0.1, n); g.gain.exponentialRampToValueAtTime(0.001, n + 0.3); o.start(n); o.stop(n + 0.3); }
-    }
-};
-
 const Wheel = {
     spinning: false,
     // Màu đậm và nhạt của ô, màu chữ
@@ -454,8 +413,16 @@ const Wheel = {
         this.canvas = document.getElementById('wheelCanvas');
         this.canvas.style.transform = '';
         this.prizes = prizes;
+        this.lamps();
         this.draw();
         document.fonts?.load('900 40px "Phudu"', 'Quà 10K').then(() => { if (!this.spinning && this.prizes === prizes) this.draw(); });
+    },
+    // Hai mươi bốn bóng đèn quanh khung, chia hai lượt sáng xen nhau
+    lamps() {
+        const stage = document.getElementById('wheel-stage'); if (stage.querySelector('.dial-den')) return;
+        const box = document.createElement('div'); box.className = 'dial-den'; box.setAttribute('aria-hidden', 'true');
+        box.innerHTML = [0, 1].map(odd => '<svg viewBox="-100 -100 200 200">' + Array.from({ length: 12 }, (_, i) => { const a = (i * 2 + odd + .5) / 24 * Math.PI * 2, x = (Math.cos(a) * 93.2).toFixed(2), y = (Math.sin(a) * 93.2).toFixed(2); return `<circle cx="${x}" cy="${y}" r="5.2" fill="#ffcf5a" opacity=".32"/><circle cx="${x}" cy="${y}" r="2.300" fill="#fffbe2"/>`; }).join('') + '</svg>').join('');
+        stage.querySelector('.dial-khung').after(box);
     },
     label(p, i) {
         if (p.value === -1) return '+1 lượt';
@@ -504,21 +471,48 @@ const Wheel = {
         });
         c.restore();
     },
+    // Kim gõ vào từng nan: góc thật của vòng đang quay được đọc mỗi khung hình, nan nào đi qua thì kêu và hất kim
     spin(finish, index) {
         if (this.spinning) return;
         this.spinning = true;
-        if (!App.lite) Sound.play('spin');
-        const transform = 'rotate(' + (5 - index / this.prizes.length) + 'turn)';
-        const el = this.canvas;
+        const n = this.prizes.length, end = 7 - index / n, transform = 'rotate(' + end + 'turn)';
+        const el = this.canvas, stage = document.getElementById('wheel-stage'), pin = stage.querySelector('.dial-pin'), calm = App.lite || !el.animate;
         const done = () => {
             el.style.transform = transform;
-            setTimeout(() => { this.spinning = false; finish(); }, App.lite ? 140 : 400);
+            stage.classList.remove('dang-quay'); pin.style.rotate = '';
+            if (!calm) {
+                stage.classList.add('trung');
+                Sound.play('dung'); Motion.buzz([20, 30, 40]);
+                Vfx.ring(stage, { size: stage.offsetWidth * 1.15 }); Vfx.burst(stage, 'sao', { n: 26, power: stage.offsetWidth * 1.3 });
+                Vfx.burst(pin, 'nhu', { n: 18 }); Vfx.shake(stage, 5, 260);
+            }
+            setTimeout(() => { this.spinning = false; stage.classList.remove('trung'); finish(); }, calm ? 140 : 950);
         };
-        if (App.lite || !el.animate) return done();
-        const spin = el.animate([{ transform: 'rotate(0turn)' }, { transform }], {
-            duration: 3250, easing: 'cubic-bezier(.15,.74,.12,1)'
-        });
-        spin.onfinish = spin.oncancel = done;
+        if (calm) return done();
+        stage.classList.remove('trung'); stage.classList.add('dang-quay');
+        // Lùi lấy đà, phóng đi, rồi chậm dần tới mức nghe được từng nan
+        const spin = el.animate([
+            { transform: 'rotate(0turn)', easing: 'cubic-bezier(.4,0,.6,1)' },
+            { transform: 'rotate(-.045turn)', offset: .07, easing: 'cubic-bezier(.32,.42,.1,1)' },
+            { transform }
+        ], { duration: 5600 });
+        Sound.play('vut', { vol: 1.1 }); Sound.play('len', { delay: .15, vol: .5 });
+        let last = 0, kick = 0, before = performance.now(), slow = false;
+        const watch = now => {
+            if (!this.spinning || spin.playState === 'finished') return;
+            const m = new DOMMatrix(getComputedStyle(el).transform), turn = ((Math.atan2(m.b, m.a) / Math.PI / 2 + 1 - .5 / n) % 1 + 1) % 1, peg = Math.floor(turn * n);
+            const t = (spin.currentTime || 0) / 5600, dt = Math.min(.05, (now - before) / 1000); before = now;
+            if (peg !== last) {
+                last = peg; kick = -15 - 9 * Math.min(1, t * 1.3);
+                Sound.play('nac', { pitch: .82 + t * .5, vol: .6 + t * .7 }); if (t > .5) Motion.buzz(7);
+                if (t > .06 && t < .55) Vfx.burst(pin, 'tia', { n: 2, angle: Math.PI * .75, spread: 1, power: 420 });
+            }
+            kick *= Math.exp(-dt * 16); pin.style.rotate = kick.toFixed(1) + 'deg';
+            if (!slow && t > .62) { slow = true; stage.classList.add('hoi-hop'); Sound.play('tim', { vol: .8 }); Sound.play('tim', { delay: .8 }); Sound.play('tim', { delay: 1.5, vol: 1.1 }); }
+            requestAnimationFrame(watch);
+        };
+        requestAnimationFrame(watch);
+        spin.onfinish = spin.oncancel = () => { stage.classList.remove('hoi-hop'); done(); };
     }
 };
 
@@ -530,7 +524,7 @@ const ScratchCard = {
         const labels = ['Hết nợ', 'Tăng lương', 'Có bồ', 'Ngủ đủ', 'Khoẻ re', 'Đẹp ra', 'Sếp hiền', 'Trúng lớn', 'Hết ế'];
         for (let i = 0; i < 9; i++) {
             const card = document.createElement('button');
-            card.className = 'scratch-card-item';
+            card.className = 'scratch-card-item'; card.style.setProperty('--thu', i);
             card.setAttribute('aria-label', 'Cào vé ' + (i + 1) + ', ' + labels[i]);
             card.dataset.index = i;
             card.innerHTML = '<span class="scratch-ticket" aria-hidden="true"><img src="art/3d/dau-cool.webp?v=net1" width="300" height="267" alt="">' +
@@ -551,6 +545,7 @@ const ScratchCard = {
             this.freshRoom = outcome.room;
             document.getElementById('scratch-overlay').classList.add('active');
             this.initCanvas();
+            Sound.play('mo'); Vfx.burst(document.querySelector('.scratch-stage'), 'sao', { n: 14 });
             document.getElementById('reveal-scratch').focus();
         } catch (error) {
             App._drawInFlight = false;
@@ -584,8 +579,9 @@ const ScratchCard = {
         this.ctx.lineCap = 'round';
         this.ctx.lineWidth = 50;
 
-        let lastX = null, lastY = null;
+        let lastX = null, lastY = null, dust = 0;
         let drawing = false;
+        this.canvas.style.opacity = '';
 
         const draw = (x, y) => {
             if (!drawing) return;
@@ -594,6 +590,13 @@ const ScratchCard = {
             else this.ctx.moveTo(x, y);
             this.ctx.lineTo(x, y);
             this.ctx.stroke();
+            // Vụn bạc bong ra theo tay, cào mạnh thì kêu to
+            const far = lastX === null ? 0 : Math.hypot(x - lastX, y - lastY);
+            if (far > 3) {
+                const box = this.canvas.getBoundingClientRect(), now = performance.now();
+                Sound.rub('cao', far / 40);
+                if (now - dust > 34) { dust = now; Vfx.burst(box.left + x * box.width / W, box.top + y * box.height / H, 'nhu', { n: Math.min(6, 2 + far / 12), power: 120 + far * 6, colour: Math.random() < .3 ? '#fff6d8' : '#c9cedb' }); if (far > 16) Motion.buzz(4); }
+            }
             lastX = x; lastY = y;
             this.checkReveal();
         };
@@ -635,8 +638,12 @@ const ScratchCard = {
         for (let i = 3; i < d.length; i += 4) { t++; if (d[i] < 128) c++; }
         if (force || c / t > 0.35) {
             this.revealed = true;
-            this.ctx.clearRect(0, 0, 320, 200); // auto-wipe remaining scratch layer
-            Sound.play('win');
+            const stage = document.querySelector('.scratch-stage');
+            if (App.lite) this.ctx.clearRect(0, 0, 320, 200); // xoá nốt lớp bạc còn lại
+            else this.canvas.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-out' }).onfinish = () => { this.canvas.style.opacity = 0; };
+            Sound.play('dung'); Sound.play('xe', { vol: .6 });
+            Vfx.burst(stage, 'nhu', { n: 34, power: 460, colour: '#c9cedb' }); Vfx.burst(stage, 'sao', { n: 20, power: 380 }); Vfx.ring(stage, { size: 420 });
+            Vfx.pop(document.getElementById('scratch-prize-text'), 1.3, 520);
             const fr = this.freshRoom;
             setTimeout(() => {
                 document.getElementById('scratch-overlay').classList.remove('active');
@@ -809,7 +816,7 @@ const App = {
         $('music-picker').onchange = e => this.changeMusic(e.target.value);
         $('play-music').onclick = () => $('musicToggle').click();
         $('light-mode').onchange = event => { this.setLite(event.target.checked); preferences.setItem('lixi-nhe', event.target.checked ? 'yes' : 'no'); };
-        $('game-sound').onchange = event => preferences.setItem('lixi-sound', event.target.checked ? 'on' : 'off');
+        $('game-sound').onchange = event => { preferences.setItem('lixi-sound', event.target.checked ? 'on' : 'off'); if (event.target.checked) Sound.play('dung'); else this.gameMusic(null); };
         $('reveal-scratch').onclick = () => ScratchCard.checkReveal(true);
 
         // History
@@ -1098,12 +1105,14 @@ const App = {
         preferences.setItem('lixi-theme', theme);
     },
     changeMusic(src) {
-        if (!/^music[123]\.mp3$/.test(src)) return;
-        const audio = document.getElementById('bgMusic'), playing = !audio.paused;
+        if (!/^(?:music[123]\.mp3|dan-nhac)$/.test(src)) return;
+        const audio = document.getElementById('bgMusic'), playing = !audio.paused || this._danNhac;
         document.getElementById('music-picker').value = src;
-        audio.src = src;
+        this._band = src === 'dan-nhac'; // dàn nhạc tự hoà tấu bằng mã, không tải tệp nhạc
+        audio.pause();
+        if (!this._band) { audio.src = src; audio.volume = Sound.musicVolume; }
         preferences.setItem('lixi-music', src);
-        if (playing) audio.play().catch(() => this.showToast('Chưa phát được nhạc.'));
+        if (playing) this.playMusic(true);
     },
     setLite(enabled) {
         const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1116,6 +1125,7 @@ const App = {
         this.applyTheme(preferences.getItem('lixi-theme') || 'classic');
         this.changeMusic(preferences.getItem('lixi-music') || 'music1.mp3');
         document.getElementById('game-sound').checked = preferences.getItem('lixi-sound') !== 'off';
+        document.getElementById('game-music').checked = preferences.getItem('lixi-nhac-tro') !== 'off';
         // Chỉ bật khi người dùng tự chọn. Khoá cũ 'lixi-lite' từng tự ghi 'yes' trên máy 4 nhân nên không đọc nữa;
         // máy yếu nay được cho.js đo nhịp khung hình rồi bớt cảnh nền.
         this.setLite(preferences.getItem('lixi-nhe') === 'yes');
@@ -1140,18 +1150,41 @@ const App = {
 
     initMusic() {
         const audio = document.getElementById('bgMusic'), btn = document.getElementById('musicToggle');
-        const sync = () => {
-            const label = audio.paused ? 'Bật nhạc' : 'Tắt nhạc';
+        const sync = this._musicSync = () => {
+            const on = !audio.paused || this._danNhac, label = on ? 'Tắt nhạc' : 'Bật nhạc';
             btn.title = label;
             btn.setAttribute('aria-label', label);
-            btn.setAttribute('aria-pressed', String(!audio.paused));
+            btn.setAttribute('aria-pressed', String(!!on));
             document.getElementById('play-music').textContent = label + ' nền';
         };
         audio.onplay = audio.onpause = sync;
-        btn.onclick = () => {
-            if (!audio.paused) audio.pause();
-            else audio.play().catch(() => { sync(); this.showToast('Chưa phát được nhạc. Hãy thử lại.'); });
-        };
+        btn.onclick = () => this.playMusic(audio.paused && !this._danNhac);
+        const loud = document.getElementById('sound-volume'), music = document.getElementById('music-volume'), game = document.getElementById('game-music');
+        loud.value = Math.round(Sound.volume * 100); music.value = Math.round(Sound.musicVolume * 100);
+        loud.oninput = () => { Sound.volume = loud.value / 100; };
+        loud.onchange = () => Sound.play('dung');
+        music.oninput = () => { Sound.musicVolume = music.value / 100; };
+        game.onchange = () => { preferences.setItem('lixi-nhac-tro', game.checked ? 'on' : 'off'); if (!game.checked) this.gameMusic(null); };
+    },
+    playMusic(on) {
+        const audio = document.getElementById('bgMusic');
+        if (!on) { audio.pause(); this._danNhac = false; if (!this._gameTune) Nhac.stop(); }
+        else if (this._band) { this._danNhac = Nhac.start(this._gameTune || 'hoi'); if (!this._danNhac) this.showToast('Chưa phát được nhạc. Hãy thử lại.'); }
+        else { if (!this._gameTune) Nhac.stop(); audio.volume = Sound.musicVolume; audio.play().catch(() => { this._musicSync(); this.showToast('Chưa phát được nhạc. Hãy thử lại.'); }); }
+        this._musicSync();
+    },
+    // Nhạc của trò chơi: vào trò thì tự lên, rời trò thì trả lại nhạc nền khách đang nghe. tune: 'hoi' | 'dem' | 'gay' | null
+    gameMusic(tune) {
+        const audio = document.getElementById('bgMusic');
+        if (tune) {
+            if (!document.getElementById('game-music').checked || !Sound.on) return;
+            if (!this._gameTune) { this._resumeSong = !audio.paused; audio.pause(); }
+            this._gameTune = tune; Nhac.start(tune);
+        } else if (this._gameTune) {
+            this._gameTune = null;
+            if (this._danNhac) Nhac.start('hoi'); else Nhac.stop();
+            if (this._resumeSong) { this._resumeSong = false; audio.play().catch(() => {}); }
+        }
     },
     showScreen(id, skip) {
         if (!skip) this._roomIntent = null;
@@ -1222,7 +1255,7 @@ const App = {
             target.querySelector('.brand-subtitle').textContent = this._deepLinkRoom ? 'Mã có sẵn rồi, cho dê xin cái tên là vào.' : 'Mã đâu, đọc dê nghe nào.';
             if (this._deepLinkRoom) { document.getElementById('player-room-code').value = this._deepLinkRoom; this._deepLinkRoom = null; }
         }
-        Sound.play('click');
+        if (id !== 'screen-result') Sound.play(id === 'screen-home' ? 'dong' : 'chuyen');
     },
     showOdds(screen, room = this.currentRoom) {
         screen.querySelector('.prize-odds')?.remove();
@@ -2259,7 +2292,7 @@ const App = {
         names.forEach((word, i) => {
             const e = document.createElement('button');
             e.setAttribute('aria-label', 'Mở bao số ' + (i + 1) + ' · ' + word);
-            e.className = 'packet'; e.id = 'envelope-' + i;
+            e.className = 'packet'; e.id = 'envelope-' + i; e.style.setProperty('--thu', i);
             e.innerHTML = '<span class="packet-paper" aria-hidden="true"><strong>' + word + '</strong></span>';
             e.addEventListener('click', () => this.openEnvelope(i)); grid.appendChild(e);
         });
@@ -2269,7 +2302,7 @@ const App = {
         if (this._drawInFlight) return;
         this._drawInFlight = true;
         document.querySelectorAll('.packet').forEach(e => { e.disabled = true; });
-        env.classList.add('chosen');
+        env.classList.add('chosen'); Sound.play('lat'); Motion.buzz(12); Vfx.burst(env, 'sao', { n: 10, power: 320 });
         try {
             const outcome = await this.drawFromServer();
             this.handlePrizeWon(outcome.prize, outcome.room, false, { from: env });

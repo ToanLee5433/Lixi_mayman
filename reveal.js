@@ -45,106 +45,6 @@ const PrizeLook = {
     }
 };
 
-// Cánh hoa, xu vàng và vụn nhũ trên một canvas phủ toàn trang
-const Petals = {
-    canvas: null, ctx: null, items: [], raf: 0, last: 0, sprites: {},
-    init() {
-        this.canvas = document.getElementById('confetti-canvas');
-        this.ctx = this.canvas.getContext('2d');
-        window.addEventListener('resize', () => { if (this.raf) this.resize(); });
-        document.addEventListener('visibilitychange', () => { if (document.hidden) this.clear(); });
-        const make = (size, paint) => {
-            const c = document.createElement('canvas'); c.width = c.height = size;
-            const x = c.getContext('2d'); x.translate(size / 2, size / 2); paint(x, size / 2); return c;
-        };
-        const flower = (petal, heart) => (x, r) => {
-            for (let i = 0; i < 5; i++) {
-                x.save(); x.rotate(i * Math.PI * 2 / 5);
-                const g = x.createRadialGradient(0, -r * 0.1, 1, 0, -r * 0.5, r * 0.6);
-                g.addColorStop(0, petal[1]); g.addColorStop(0.6, petal[0]); g.addColorStop(1, '#ffffff');
-                x.fillStyle = g; x.beginPath(); x.ellipse(0, -r * 0.5, r * 0.36, r * 0.44, 0, 0, 7); x.fill();
-                x.restore();
-            }
-            x.fillStyle = heart; x.beginPath(); x.arc(0, 0, r * 0.2, 0, 7); x.fill();
-        };
-        const petal = color => (x, r) => {
-            x.fillStyle = color; x.beginPath(); x.moveTo(0, r * 0.9);
-            x.bezierCurveTo(r, r * 0.2, r * 0.7, -r * 0.9, 0, -r * 0.6);
-            x.bezierCurveTo(-r * 0.7, -r * 0.9, -r, r * 0.2, 0, r * 0.9); x.fill();
-        };
-        this.sprites = {
-            mai: make(56, flower(['#ffd84d', '#f39a12'], '#c8360e')),
-            dao: make(56, flower(['#ffa3bf', '#e63d74'], '#ffd263')),
-            canhMai: make(36, petal('#ffd263')),
-            canhDao: make(36, petal('#ff9dba')),
-            xu: make(44, (x, r) => {
-                const g = x.createLinearGradient(-r, -r, r, r);
-                [[0, '#fff6cf'], [0.35, '#ffd263'], [0.7, '#e08a14'], [1, '#ffe28f']].forEach(stop => g.addColorStop(...stop));
-                x.fillStyle = '#a85c0c'; x.beginPath(); x.arc(0, 0, r * 0.95, 0, 7); x.fill();
-                x.fillStyle = g; x.beginPath(); x.arc(0, 0, r * 0.84, 0, 7); x.fill();
-                x.strokeStyle = '#a85c0c'; x.lineWidth = 3; x.strokeRect(-r * 0.26, -r * 0.26, r * 0.52, r * 0.52);
-            }),
-            nhu: make(10, (x, r) => { x.fillStyle = '#f7c948'; x.fillRect(-r * 0.8, -r * 0.5, r * 1.6, r); })
-        };
-    },
-    resize() {
-        this.dpr = Math.min(window.devicePixelRatio || 1, this.slow ? 1 : 2);
-        this.canvas.width = window.innerWidth * this.dpr;
-        this.canvas.height = window.innerHeight * this.dpr;
-    },
-    add(list) {
-        if (Motion.reduced || document.hidden) return;
-        this.items.push(...list);
-        if (this.items.length > 220) this.items.splice(0, this.items.length - 220);
-        if (!this.raf) { this.canvas.hidden = false; this.resize(); this.last = performance.now(); this.raf = requestAnimationFrame(t => this.frame(t)); }
-    },
-    make(sprite, x, y, vx, vy, size, life, g = 500) {
-        return { sprite, x, y, vx, vy, size, life, age: 0, g, rot: Math.random() * 7, spin: (Math.random() - 0.5) * 7, flip: Math.random() * 7 };
-    },
-    // Bung lên từ miệng bao
-    burst(x, y, count, kinds) {
-        this.add(Array.from({ length: count }, (_, i) => {
-            const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.1, v = 260 + Math.random() * 520;
-            return this.make(kinds[i % kinds.length], x + (Math.random() - 0.5) * 120, y, Math.cos(a) * v, Math.sin(a) * v, 12 + Math.random() * 16, 2.6 + Math.random() * 1.4);
-        }));
-    },
-    // Rơi từ trên xuống
-    rain(count, kinds) {
-        this.add(Array.from({ length: count }, (_, i) =>
-            this.make(kinds[i % kinds.length], Math.random() * window.innerWidth, -30 - Math.random() * window.innerHeight * 0.9, (Math.random() - 0.5) * 60, 90 + Math.random() * 120, 14 + Math.random() * 14, 7, 60)));
-    },
-    flecks(x, y) {
-        this.add(Array.from({ length: 3 }, () =>
-            this.make('nhu', x, y, (Math.random() - 0.5) * 220, -60 - Math.random() * 160, 4 + Math.random() * 6, 0.9, 900)));
-    },
-    clear() {
-        cancelAnimationFrame(this.raf); this.raf = 0; this.items = [];
-        this.canvas.hidden = true; this.canvas.width = this.canvas.height = 1;
-    },
-    frame(now) {
-        const dt = Math.min((now - this.last) / 1000, 0.05), c = this.ctx, d = this.dpr;
-        // Máy vẽ không kịp thì hạ độ nét cánh hoa cho đỡ khựng
-        if (now - this.last > 26) this.late = (this.late || 0) + 1;
-        if (!this.slow && this.late > 14) { this.slow = true; this.resize(); return void (this.raf = requestAnimationFrame(t => this.frame(t))); }
-        this.last = now;
-        c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, this.canvas.width, this.canvas.height);
-        this.items = this.items.filter(p => {
-            p.age += dt; p.vy += p.g * dt; p.vx *= 1 - 0.9 * dt;
-            if (p.vy > 230 && p.g < 900) p.vy = 230;
-            p.x += (p.vx + Math.sin(p.age * 3 + p.flip) * 26) * dt; p.y += p.vy * dt; p.rot += p.spin * dt;
-            if (p.age > p.life || p.y > window.innerHeight + 40) return false;
-            const squash = 0.35 + 0.65 * Math.abs(Math.cos(p.age * 3 + p.flip)), cos = Math.cos(p.rot) * d, sin = Math.sin(p.rot) * d;
-            c.globalAlpha = Math.min(1, (p.life - p.age) * 2.5);
-            c.setTransform(cos * squash, sin * squash, -sin, cos, p.x * d, p.y * d);
-            c.drawImage(this.sprites[p.sprite], -p.size / 2, -p.size / 2, p.size, p.size);
-            return true;
-        });
-        c.globalAlpha = 1;
-        this.raf = this.items.length ? requestAnimationFrame(t => this.frame(t)) : 0;
-        if (!this.raf) this.clear();
-    }
-};
-
 // Bao lì xì: dùng chung cho lưới bốc bao và màn kết quả (hình vẽ nằm trong <symbol> ở index.html)
 const Bao = {
     art(id, cls) { return '<svg class="' + cls + '" viewBox="0 0 300 400" aria-hidden="true"><use href="#' + id + '"></use></svg>'; },
@@ -167,6 +67,9 @@ const Reveal = {
         this.screen = document.getElementById('screen-result');
         this.scene.innerHTML = Bao.html('<div class="thiep" id="thiep"></div>');
         const q = c => this.scene.querySelector(c);
+        // Quầng sáng sau bao: vẽ tia một lần rồi chỉ xoay lớp ảnh
+        const glow = document.createElement('div'); glow.className = 'hao-quang'; glow.setAttribute('aria-hidden', 'true'); this.scene.prepend(glow); this.glow = glow;
+        const leak = document.createElement('i'); leak.className = 'bao-sang'; q('.bao').insertBefore(leak, q('.thiep')); this.leak = leak;
         this.el = { bao: q('.bao'), back: q('.bao-back'), flap: q('.bao-flap'), card: q('.thiep'), pocket: q('.bao-pocket'), seal: q('.bao-seal') };
         this.scene.addEventListener('pointerdown', e => this.grab(e));
         this.scene.addEventListener('pointermove', e => this.pull(e));
@@ -187,6 +90,7 @@ const Reveal = {
         this.el.card.innerHTML = this.cardHTML(prize, opts.player);
         this.screen.classList.remove('is-open', 'is-big', 'is-waiting');
         this.screen.classList.add('is-sealed');
+        this.rays(); this.light(0);
         document.body.classList.add('reveal-lock');
         this.scene.setAttribute('role', 'button'); this.scene.tabIndex = 0;
         this.scene.setAttribute('aria-label', 'Mở bao lì xì');
@@ -198,12 +102,14 @@ const Reveal = {
         if (document.fonts) document.fonts.load('900 40px "Phudu"', PrizeLook.label(prize)).then(() => { if (run === this.run) this.fitAmount(); }, () => { });
         if (opts.still) { Quay.clear(document.getElementById('quay-reveal')); this.finish(true); return; }
         this.render();
+        Sound.play('vut', { vol: .9 });
         const slot = document.getElementById('quay-reveal');
         if (opts.auto) Quay.clear(slot); else Quay.offer(slot);
         const alive = fn => v => { if (run === this.run) fn(v); };
         Motion.tween(opts.from ? 620 : 520, Motion.back, alive(v => { this.s.enter = v; this.render(); })).then(() => {
             if (run !== this.run) return;
             this.ready = true;
+            Sound.play('roi', { vol: .8 }); Vfx.burst(this.el.bao, 'sao', { n: 10, power: 300 });
             if (opts.auto) Motion.wait(180).then(() => { if (run === this.run) this.open(); });
             else { this.screen.classList.add('is-waiting'); this.scene.focus({ preventScroll: true }); }
         });
@@ -213,6 +119,24 @@ const Reveal = {
         this.run++; this.ready = false;
         document.body.classList.remove('reveal-lock'); Petals.clear();
     },
+
+    // Tia sáng vẽ sẵn trên một tấm ảnh nhỏ, mềm ở mép nên phóng to không vỡ
+    rays() {
+        if (this.glow.firstChild || Motion.reduced) return;
+        for (const [count, turn] of [[13, 0], [9, .4]]) {
+            const c = document.createElement('canvas'), x = c.getContext('2d'), R = 260; c.width = c.height = R * 2; x.translate(R, R);
+            const shade = x.createRadialGradient(0, 0, 10, 0, 0, R); shade.addColorStop(0, 'rgba(255,226,140,.95)'); shade.addColorStop(.35, 'rgba(255,200,90,.45)'); shade.addColorStop(1, 'rgba(255,190,80,0)'); x.fillStyle = shade;
+            for (let i = 0; i < count; i++) { const a = (i / count) * Math.PI * 2 + turn, w = .1 + (i * 7 % 5) * .022; for (const k of [1, .62, .3]) { x.globalAlpha = .4; x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, R, a - w * k, a + w * k); x.fill(); } }
+            this.glow.append(c);
+        }
+    },
+    // Ánh sáng hắt ra từ miệng bao: 0 tối, 1 sáng rực
+    light(k) {
+        this.leak.style.opacity = Math.min(1, k * 1.15).toFixed(2); this.leak.style.scale = (.6 + k * .7).toFixed(2);
+        this.glow.style.opacity = (k * .8).toFixed(2); this.glow.style.scale = (.45 + k * .55).toFixed(2);
+    },
+    // Bậc ăn mừng: 1 chúc may mắn, 2 có lộc, 3 trúng lớn, 4 giải cao nhất
+    level() { const n = PrizeLook.money(this.prize); return this.kind === 'luck' ? 1 : n >= 500000 ? 4 : this.kind === 'big' ? 3 : 2; },
 
     cardHTML(prize, player) {
         const esc = t => { const d = document.createElement('div'); d.textContent = t; return d.innerHTML; };
@@ -309,9 +233,10 @@ const Reveal = {
         const dy = d.y - e.clientY;
         if (Math.abs(dy) > 6) d.moved = true;
         const p = Math.min(1, Math.max(0, d.base + dy / (this.w * 1.25)));
-        if (!d.cracked && p > 0.08) { d.cracked = true; Sound.play('tear'); Motion.buzz(12); }
-        if (p > this.GRIP && Math.abs(p - (d.lastRustle || 0)) > 0.12) { d.lastRustle = p; Sound.play('paper'); Motion.buzz(5); }
-        this.setPull(p);
+        if (!d.cracked && p > 0.08) { d.cracked = true; this.crack(); }
+        // Kéo càng cao, nốt đàn càng cao và ánh sáng càng mạnh
+        if (p > this.GRIP && Math.abs(p - (d.lastRustle || 0)) > 0.075) { const up = p > (d.lastRustle || 0); d.lastRustle = p; if (up) Sound.note(2 + Math.round((p - this.GRIP) * 14), { vol: .55 }); Sound.play('paper', { vol: .8 }); Motion.buzz(5 + p * 10); }
+        this.setPull(p); this.light(Math.max(0, (p - .12) * .85));
         if (p >= 0.82) { this.drag = null; this.open(); }
     },
     release(e) {
@@ -320,34 +245,51 @@ const Reveal = {
         if (!d.moved || this.p > 0.6) { this.open(); return; }
         // Buông sớm: thiệp tụt lại, nắp vẫn hé nếu đã bật
         const from = this.p, to = from > this.GRIP ? this.GRIP : 0, run = this.run;
-        Motion.tween(320, Motion.out, v => { if (run === this.run && !this.drag && !this.busy) this.setPull(from + (to - from) * v); });
+        Motion.tween(320, Motion.out, v => { if (run === this.run && !this.drag && !this.busy) { const p = from + (to - from) * v; this.setPull(p); this.light(Math.max(0, (p - .12) * .85)); } });
     },
 
+    // Ấn niêm phong vỡ ra từng mảnh
+    crack() {
+        const b = this.el.seal.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
+        Sound.play('tear'); Sound.play('cac', { vol: 1.3 }); Motion.buzz(14);
+        Vfx.burst(x, y, 'manh', { n: 14, colour: '#e9b23c' }); Vfx.burst(x, y, 'nhu', { n: 10 }); Vfx.ring({ x, y }, { size: 170, life: .4 });
+    },
     async open() {
         if (!this.ready || this.busy || this.opened) return;
         this.busy = true; this.drag = null;
         Quay.start();
         this.screen.classList.remove('is-waiting');
-        const run = this.run, start = { ...this.s }, live = () => run === this.run;
+        const run = this.run, start = { ...this.s }, live = () => run === this.run, calm = Motion.reduced;
         this.screen.classList.remove('is-held');
         if (start.flap < 0.98) {
-            Sound.play('tear'); Motion.buzz(12);
-            await Motion.tween(420, Motion.inOut, v => { if (live()) { this.s.flap = start.flap + (1 - start.flap) * v; this.render(); } });
+            if (start.flap < .3) this.crack(); else Sound.play('tear');
+            await Motion.tween(420, Motion.inOut, v => { if (live()) { this.s.flap = start.flap + (1 - start.flap) * v; this.render(); this.light(Math.max(start.rise, .3 * v)); } });
             if (!live()) return;
         }
-        Sound.play('paper');
-        const mouth = this.el.bao.getBoundingClientRect(), at = mouth.top + mouth.height * 0.2;
-        const big = this.kind === 'big', luck = this.kind === 'luck';
-        Motion.wait(180).then(() => {
+        // Thiệp nhú lên rồi khựng lại một nhịp tim cho hồi hộp. Vòng quay và vé cào đã biết giải rồi thì bỏ qua.
+        if (!this.opts.auto && !calm && start.rise < .45) {
+            const from = this.s.rise = start.rise, peek = Math.max(from, .2);
+            Sound.play('tim'); Sound.play('len', { vol: .7, pitch: 1.6 });
+            await Motion.tween(720, Motion.inOut, v => { if (live()) { this.s.rise = from + (peek - from) * v + (v < 1 ? Math.sin(v * 40) * .006 : 0); this.render(); this.light(.3 + v * .55); } });
             if (!live()) return;
-            Petals.burst(window.innerWidth / 2, at, big ? 70 : luck ? 14 : 44, big ? ['xu', 'mai', 'canhMai'] : luck ? ['canhDao'] : ['mai', 'canhMai', 'dao', 'canhDao']);
-            Sound.play(big ? 'bigwin' : luck ? 'click' : 'win'); if (big) Sound.play('drum');
-            Motion.buzz(big ? [30, 40, 30, 40, 80] : 25);
+            start.rise = this.s.rise;
+        }
+        Sound.play('paper'); Sound.play('vut');
+        const mouth = this.el.bao.getBoundingClientRect(), at = { x: mouth.left + mouth.width / 2, y: mouth.top + mouth.height * 0.2 };
+        const level = this.level(), money = PrizeLook.money(this.prize), text = this.el.card.querySelector('.thiep-so').firstElementChild;
+        if (money && !calm) text.textContent = '0đ';
+        Motion.wait(this.opts.auto ? 180 : 60).then(() => {
+            if (!live()) return;
+            Vfx.celebrate(level, at); Motion.buzz(level >= 3 ? [30, 40, 30, 40, 80, 40, 120] : 25);
+            if (level >= 3) Vfx.shake(this.scene, 12, 620);
+            if (this.kind === 'luck') Sound.play('be', { delay: .35, vol: .8 });
+            if (money && !calm) Vfx.count(text, 0, money, { ms: level >= 3 ? 1500 : 850, show: n => (Math.round(n / 1000) * 1000).toLocaleString('vi-VN') + 'đ', tick: i => Sound.play('nac', { pitch: 1 + i * .05, vol: .7 }) })
+                .then(() => { if (!live()) return; text.textContent = PrizeLook.label(this.prize); Vfx.pop(text.parentNode, level >= 3 ? 1.32 : 1.16); Sound.play('xu'); });
         });
         await Motion.tween(860, Motion.back, v => {
             if (!live()) return;
             this.s.flap = 1; this.s.rise = start.rise + (1 - start.rise) * v;
-            this.s.settle = Math.min(1, Math.max(0, start.settle + (1 - start.settle) * v)); this.render();
+            this.s.settle = Math.min(1, Math.max(0, start.settle + (1 - start.settle) * v)); this.render(); this.light(.85 + .15 * v);
         });
         if (!live()) return;
         this.finish(false);
@@ -357,11 +299,11 @@ const Reveal = {
         this.busy = false; this.opened = true; this.render();
         this.screen.classList.remove('is-sealed', 'is-held'); this.screen.classList.add('is-open');
         this.screen.classList.toggle('is-big', this.kind === 'big');
+        this.light(still ? 0 : this.kind === 'luck' ? .25 : this.kind === 'big' ? 1 : .6);
         document.body.classList.remove('reveal-lock');
         this.scene.removeAttribute('role'); this.scene.removeAttribute('tabindex'); this.scene.removeAttribute('aria-label');
         if (!still) {
             Quay.reveal(PrizeLook.label(this.prize), this.opts.player ? this.opts.player + ' bóc được' : '');
-            if (this.kind === 'big') Petals.rain(70, ['xu', 'canhMai', 'mai']);
             document.getElementById('result-title').focus({ preventScroll: true });
         }
         if (this.opts.onOpen) this.opts.onOpen();
