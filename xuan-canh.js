@@ -3,7 +3,7 @@
 import * as T from './three.js?v=188';
 import { tai as moGoi } from './chay-canh.js?v=may3';
 /* global XuanCore */ const C = XuanCore;
-export const tai = bao => moGoi(bao, 'art/3d/duxuan.bin?v=xuan2');
+export const tai = bao => moGoi(bao, 'art/3d/duxuan.bin?v=xuan3');
 
 const BD = { x: -60, z: -100, w: 120, d: 208, o: 256 }, DEN = 8; // vùng bản đồ sáng và số ngọn lửa tính cùng lúc
 const ngau = seed => () => { seed = seed * 16807 % 2147483647; return seed / 2147483647; };
@@ -24,11 +24,12 @@ if(k==7.){float l=nh(vW.xz*.55+vW.y*.4)*.6+nh(vW.zy*1.3)*.4;c*=.55+.95*l;}
 vec2 uv=(vW.xz-uMap.xy)*uMap.zw;vec4 L=texture2D(uSang,uv);float gan,loe;vec3 s=lua(vW,N,V,k==1.||k==4.?46.:k==2.?26.:14.,gan,loe);
 float r=max(max(L.r,uMo),gan),n=nh(vW.xz*.09+vW.y*.13)*.65+nh(vW.xz*.31-vW.y*.27)*.35;float e=smoothstep(.10,.52,r*1.25-n*.3);
 float vien=pow(1.-max(dot(N,V),0.),2.6);float tr=N.y*.5+.5;
-vec3 toi=vec3(.0042,.0016,.0020)+c*.016+vec3(.62,.32,.07)*vien*.085+vec3(.010,.008,.018)*tr*.45;
-vec3 sang=c*(vec3(.20,.13,.14)+vec3(.20,.16,.24)*tr+vec3(1.,.62,.32)*L.g*.85+s*1.75+uXuan*vec3(.36,.24,.17));
+vec3 toi=vec3(.0045,.0060,.0140)+c*vec3(.075,.085,.140)+vec3(.34,.30,.32)*vien*.075+vec3(.012,.018,.042)*tr*.6;
+vec3 sang=c*(vec3(.24,.20,.24)+vec3(.21,.19,.29)*tr+vec3(1.,.62,.32)*L.g*.85+s*1.75+uXuan*vec3(.36,.24,.17));
+if(k==0.)sang+=c*smoothstep(.22,.7,min(c.r,min(c.g,c.b)))*vec3(.30,.31,.34);
 sang+=vec3(1.,.72,.4)*loe*(k==1.||k==4.?.42:.12)+vec3(.9,.45,.2)*vien*.09;
-if(k==2.){vec3 R=reflect(-V,N);float b=smoothstep(-.35,.75,R.y+.35*nh(R.xz*.4+.3))+.8*smoothstep(.55,1.,R.y);vec3 v=mix(vec3(.20,.075,.012),vec3(1.,.64,.19),b);sang=v*(vec3(.32)+.7*L.g+1.15*(1.-exp(-s*.85)))+vec3(1.,.78,.40)*min(loe,.9)*.62;toi=vec3(.10,.052,.014)*(.35+b)+vec3(.7,.42,.12)*vien*.16;}
-if(k==3.){float chay=.9+.1*sin(uT*7.+vW.x*3.+vW.z*2.);toi=c*.035+vec3(.5,.2,.05)*vien*.12;sang=c*(1.05+.35*L.g)*chay+c*c*.55;}
+if(k==2.){vec3 R=reflect(-V,N);float b=smoothstep(-.35,.75,R.y+.35*nh(R.xz*.4+.3))+.8*smoothstep(.55,1.,R.y);vec3 v=mix(vec3(.20,.075,.012),vec3(1.,.64,.19),b);sang=v*(vec3(.32)+.7*L.g+1.15*(1.-exp(-s*.85)))+vec3(1.,.78,.40)*min(loe,.9)*.62;toi=vec3(.085,.062,.040)*(.4+b)+vec3(.7,.42,.12)*vien*.16;}
+if(k==3.){float chay=.9+.1*sin(uT*7.+vW.x*3.+vW.z*2.);toi=c*.16+vec3(.5,.3,.12)*vien*.12;sang=c*(1.05+.35*L.g)*chay+c*c*.55;}
 vec3 o=mix(toi,sang,e);float bien=smoothstep(.02,.3,e)*smoothstep(.98,.55,e);float hat=step(.80,nh(floor(vW.xz*11.+vW.y*7.)*.173));o+=vec3(1.,.66,.2)*bien*hat*(.35+.35*sin(uT*3.+n*40.));
 o+=uChop;gl_FragColor=vec4(phu(o,vW),1.);
 #include <colorspace_fragment>
@@ -44,9 +45,9 @@ float song=(nh(vW.xz*.16+uT*.012)+nh(vW.xz*.23-uT*.015)-1.)*.5;if(nu>.5)N=normal
 c=mix(c,vec3(.010,.022,.030),nu);float gan,loe;vec3 s=lua(vW,N,V,60.,gan,loe);
 vec3 R=reflect(-V,N);float bg=0.;for(int i=0;i<${DEN};i++){vec4 f=uDen[i];if(f.w<=.001)continue;vec3 d=f.xyz-vW;float q2=dot(d,d);vec3 l=d/sqrt(q2);vec2 a=normalize(R.xz+1e-4),b=normalize(l.xz+1e-4);float h=max(dot(a,b),0.);bg+=pow(h,90.)*exp(-pow((R.y-l.y)*2.6,2.))*f.w*.11*max(0.,1.-q2/(f.w*f.w*5.));}
 float r=max(L.r,gan),e=smoothstep(.10,.52,r*1.25-(n1*.4+n2*.6)*.3);float net=smoothstep(.12,.5,max(du,sa))*smoothstep(.95,.5,max(du,sa));
-float fr=pow(1.-max(dot(N,V),0.),3.);vec3 tr=mix(vec3(.10,.026,.022),vec3(.012,.008,.02),clamp(R.y*1.8,0.,1.));
-vec3 toi=vec3(.0085,.004,.005)+c*.045+vec3(.50,.27,.07)*net*(.09+.12*n2)+vec3(.35,.19,.05)*max(g1*mep*(1.-mes),g2*mes)*.045+tr*fr*.55*max(uot*.7,nu*1.5);
-vec3 sang=c*(vec3(.23,.17,.19)+vec3(1.,.62,.32)*L.g*.95+s*1.75+uXuan*vec3(.18,.12,.10))+tr*fr*mix(.5,1.6,nu)+vec3(.55,.30,.09)*net*.22;
+float fr=pow(1.-max(dot(N,V),0.),3.);vec3 tr=mix(vec3(.034,.036,.085),vec3(.008,.011,.032),clamp(R.y*1.8,0.,1.));
+vec3 toi=vec3(.0050,.0070,.0160)+c*vec3(.150,.165,.260)+vec3(.50,.32,.13)*net*(.09+.12*n2)+vec3(.35,.19,.05)*max(g1*mep*(1.-mes),g2*mes)*.045+tr*fr*.55*max(uot*.7,nu*1.5);
+vec3 sang=c*(vec3(.27,.23,.28)+vec3(1.,.62,.32)*L.g*.95+s*1.75+uXuan*vec3(.18,.12,.10))+tr*fr*mix(.5,1.6,nu)+vec3(.55,.30,.09)*net*.22;
 vec3 o=mix(toi,sang,e)*(1.-.75*(1.-D.a)*(1.-nu));o+=vec3(1.,.55,.22)*bg*(nu>.5?1.5:.34*uot+.05);
 o+=vec3(1.,.55,.2)*L.g*nu*.12*(.5+song);float bien=smoothstep(.02,.3,e)*smoothstep(.98,.55,e);float hat=step(.83,nh(floor(vW.xz*9.)*.173));o+=vec3(1.,.66,.2)*bien*hat*(.4+.4*sin(uT*3.+n2*40.))*ro;
 if(nu>.5)o+=vec3(1.,.8,.5)*step(.985,nh(floor(vW.xz*3.+song*3.)*.271))*.10*(.5+.5*sin(uT*2.+n3*30.));
@@ -55,13 +56,13 @@ gl_FragColor=vec4(phu(o,vW),1.);
 }`;
 
 export function dungCanh(canvas, kho, { nhe = false, giu = false } = {}) {
-    const may = new T.WebGLRenderer({ canvas, antialias: !nhe, powerPreference: 'high-performance', preserveDrawingBuffer: giu }); may.outputColorSpace = T.SRGBColorSpace; may.setClearColor('#2a0a0c');
+    const may = new T.WebGLRenderer({ canvas, antialias: !nhe, powerPreference: 'high-performance', preserveDrawingBuffer: giu }); may.outputColorSpace = T.SRGBColorSpace; may.setClearColor('#262b46');
     const canh = new T.Scene(), cam = new T.PerspectiveCamera(52, 1, .1, 260);
     const hat64 = new Uint8Array(128 * 128 * 4); { const r = ngau(20270206); for (let i = 0; i < hat64.length; i++) hat64[i] = r() * 256; }
     const bangNhieu = new T.DataTexture(hat64, 128, 128); bangNhieu.wrapS = bangNhieu.wrapT = T.RepeatWrapping; bangNhieu.magFilter = bangNhieu.minFilter = T.LinearFilter; bangNhieu.needsUpdate = true;
     const du = new Uint8Array(BD.o * BD.o * 4), bangSang = new T.DataTexture(du, BD.o, BD.o); bangSang.magFilter = bangSang.minFilter = T.LinearFilter; bangSang.needsUpdate = true;
     const denU = Array.from({ length: DEN }, () => new Float32Array(4)); denU.phang = new Float32Array(DEN * 4);
-    const U = { uSang: { value: bangSang }, uNhieu: { value: bangNhieu }, uMap: { value: [BD.x, BD.z, 1 / BD.w, 1 / BD.d] }, uDen: { value: denU.phang }, uCam: { value: cam.position }, uSuong: { value: new T.Color().setRGB(.030, .0055, .0070) }, uT: { value: 0 }, uXuan: { value: 0 } };
+    const U = { uSang: { value: bangSang }, uNhieu: { value: bangNhieu }, uMap: { value: [BD.x, BD.z, 1 / BD.w, 1 / BD.d] }, uDen: { value: denU.phang }, uCam: { value: cam.position }, uSuong: { value: new T.Color().setRGB(.020, .026, .062) }, uT: { value: 0 }, uXuan: { value: 0 } };
     const matVat = (them = {}) => new T.ShaderMaterial({ side: T.DoubleSide, vertexShader: dinhGL, fragmentShader: vatGL, uniforms: { ...U, uAo: { value: new T.Color('#c81e1e') }, uLong: { value: new T.Color('#fff') }, uMo: { value: 0 }, uChop: { value: 0 }, ...them } });
     const chung = matVat();
 
@@ -88,7 +89,7 @@ export function dungCanh(canvas, kho, { nhe = false, giu = false } = {}) {
 
     // ---------- Trời đêm ba mươi: không trăng, chỉ có sao ----------
     const troi = new T.Mesh(new T.SphereGeometry(230, 32, 20), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: { uNhieu: U.uNhieu, uT: U.uT, uXuan: U.uXuan }, vertexShader: 'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 p;uniform sampler2D uNhieu;uniform float uT,uXuan;
-        void main(){float y=max(p.y,0.);vec3 c=mix(vec3(.050,.0085,.0095),vec3(.0022,.0018,.0062),pow(smoothstep(0.,.55,y),.6));c+=uXuan*mix(vec3(.10,.028,.022),vec3(.012,.006,.024),smoothstep(0.,.5,y));vec2 u=p.xz/(y+.35);float m=texture2D(uNhieu,u*.035+uT*.0006).r*.6+texture2D(uNhieu,u*.09).r*.4;c+=vec3(.040,.010,.010)*smoothstep(.45,.8,m)*smoothstep(.0,.2,y)*smoothstep(.9,.3,y);
+        void main(){float y=max(p.y,0.);vec3 c=mix(vec3(.034,.040,.096),vec3(.0055,.0085,.0330),pow(smoothstep(0.,.6,y),.6))+vec3(.055,.020,.012)*smoothstep(.13,.0,y);c+=uXuan*mix(vec3(.130,.050,.060),vec3(.022,.012,.050),smoothstep(0.,.5,y));vec2 u=p.xz/(y+.35);float m=texture2D(uNhieu,u*.035+uT*.0006).r*.6+texture2D(uNhieu,u*.09).r*.4;c+=vec3(.020,.020,.042)*smoothstep(.45,.8,m)*smoothstep(.0,.2,y)*smoothstep(.9,.3,y);
         vec2 g=vec2(atan(p.x,p.z)*42.,p.y*60.),i=floor(g),f=fract(g)-.5;float h=texelFetch(uNhieu,ivec2(i)&127,0).r,h2=texelFetch(uNhieu,ivec2(i+31.)&127,0).g;f-=(vec2(h2,texelFetch(uNhieu,ivec2(i+57.)&127,0).b)-.5)*.6;float s=step(.93,h)*smoothstep(.12*(.5+h2),.0,length(f))*smoothstep(.06,.3,y);c+=s*mix(vec3(1.,.8,.5),vec3(.8,.85,1.),h2)*(.45+.4*sin(uT*1.7+h2*50.));gl_FragColor=vec4(c,1.);
         #include <colorspace_fragment>
         }` })); troi.frustumCulled = false; canh.add(troi);
@@ -103,8 +104,8 @@ export function dungCanh(canvas, kho, { nhe = false, giu = false } = {}) {
     }
     const dong1 = (ten, x, z, quay = 0, ti = 1, y = 0, mat = chung) => { const g = new T.Group(), k = {}; for (const q of kho[ten]) { const m = new T.Mesh(q.g, mat); m.position.set(...q.goc); g.add(m); k[q.n] = m; } g.position.set(x, y, z); g.rotation.y = quay; g.scale.setScalar(ti); g.userData.k = k; canh.add(g); return g; };
     const PI = Math.PI, r0 = ngau(77);
-    dat1('gianha', 0, 95.2, PI); dat1('chua', 0, -73.4); dat1('dinh', 0, -3.4, PI); dat1('tamquan', 0, -35); dat1('gacchuong', 10.4, -57, -.9, 1, 0, ['a']); dat1('luhuong', 0, -50, 0, 1.1); dat1('dada', -8.6, -60.4, .4, 1.15); dat1('ongdo', -9.4, -46, .95); dat1('hangmuoi', 7.2, -19.4, PI + .75); dat1('bonlua', -3.9, -12.4, 0, 1.05); dat1('banque', 3.9, -11.6, PI - .15); dat1('tuxam', C.TU.x, C.TU.z, C.TU.quay);
-    const chuong = dong1('gacchuong', 10.4, -57, -.9); chuong.userData.k.a.visible = false;
+    dat1('gianha', 0, 95.2, PI); dat1('chua', 0, -73.4); dat1('dinh', 0, -3.4, PI); dat1('tamquan', 0, -35); dat1('gacchuong', 10.4, -57, -.9, 1, 0, ['a', 'chu']); dat1('luhuong', 0, -50, 0, 1.1); dat1('dada', -8.6, -60.4, .4, 1.15); dat1('ongdo', -9.4, -46, .95); dat1('hangmuoi', 7.2, -19.4, PI + .75); dat1('bonlua', -3.9, -12.4, 0, 1.05); dat1('banque', 3.9, -11.6, PI - .15); dat1('tuxam', C.TU.x, C.TU.z, C.TU.quay);
+    const chuong = dong1('gacchuong', 10.4, -57, -.9); chuong.userData.k.a.visible = chuong.userData.k.chu.visible = false;
     vatChan.push([C.TU.x, C.TU.z, 1.3]);
     for (const s of [-1, 1]) { for (let i = 0; i < 4; i++) dat1('tuongda', s * (9 + i * 4), -35, s > 0 ? 0 : PI); for (let i = 0; i < 11; i++) dat1('tuongda', s * 23, -37 - i * 4, s > 0 ? PI / 2 : -PI / 2); dat1('denda', s * 2.6, -42.5); dat1('denda', s * 4.6, -63.5); dat1('denda', s * 5.6, -30.2); dat1('gocdao', s * 7.5, -63.6, s, 1.15); dat1('gocmai', s * 5.4, -8.2, s, 1); dat1('gocdao', s * 5.4, 89.4, s * 2, 1.1); dat1('gocmai', s * 13, -40, s, 1.2); dat1('gocquat', s * 3.3, 89.6, 0, .95); }
     dat1('cayneu', -6.6, 80, .6, 1.12); dat1('bangcho', 0, 76.6, 0, 1.1); dat1('cayneu', 7.4, -28.4, 2.4); dat1('contrau', 20, 61, 2.2); dat1('dongrom', 21, 66, 0, 1.2); dat1('dongrom', -20, 71, 1, 1.1); dat1('gongganh', -6.6, -18.6, .8, 1);
@@ -133,7 +134,7 @@ export function dungCanh(canvas, kho, { nhe = false, giu = false } = {}) {
     const LUA = 40, luaP = new Float32Array(LUA * 3), luaC = new Float32Array(LUA * 2), gLua = new T.BufferGeometry(); gLua.setAttribute('position', new T.BufferAttribute(luaP, 3)); gLua.setAttribute('co', new T.BufferAttribute(luaC, 2));
     const cao = { value: 800 }, mLua = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { cao, uT: U.uT, uNhieu: U.uNhieu, uGio: { value: 0 } }, vertexShader: 'attribute vec2 co;varying float vH;uniform float cao;void main(){vH=co.y;vec4 q=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*q;gl_PointSize=min(420.,co.x*cao/max(.4,-q.z));}', fragmentShader: `varying float vH;uniform float uT,uGio;uniform sampler2D uNhieu;void main(){vec2 p=vec2(gl_PointCoord.x-.5,.86-gl_PointCoord.y)*2.;float h=p.y*.62;float n=texture2D(uNhieu,vec2(p.x*.05+vH*.37,p.y*.045-uT*.035)).r-.5;p.x+=n*.55*max(p.y,0.)+uGio*max(p.y,0.)*max(p.y,0.)*.45;float w=.34*sqrt(max(0.,1.-h))*smoothstep(-.28,.16,p.y);float d=abs(p.x)/max(w,.001);float a=smoothstep(1.,.25,d)*smoothstep(1.02,.5,h)*step(-.3,p.y);float l=smoothstep(.62,.0,d)*smoothstep(.72,.1,h);vec3 c=mix(vec3(1.,.22,.03),vec3(1.,.66,.18),a)*a*1.1+vec3(1.,.92,.68)*l*.8;float q=length((gl_PointCoord-vec2(.5,.62))*2.);c+=vec3(1.,.36,.08)*pow(max(0.,1.-q),2.2)*.42;gl_FragColor=vec4(c,1.);}` });
     const diemLua = new T.Points(gLua, mLua); diemLua.frustumCulled = false; diemLua.renderOrder = 5; canh.add(diemLua);
-    const SO = nhe ? 260 : 700, H = { p: new Float32Array(SO * 3), v: new Float32Array(SO * 3), c: new Float32Array(SO * 3), s: new Float32Array(SO), s0: new Float32Array(SO), l: new Float32Array(SO), t: new Float32Array(SO), g: new Float32Array(SO), i: 0 }, gHat = new T.BufferGeometry(); gHat.setAttribute('position', new T.BufferAttribute(H.p, 3)); gHat.setAttribute('mau', new T.BufferAttribute(H.c, 3)); gHat.setAttribute('co', new T.BufferAttribute(H.s, 1));
+    const SO = nhe ? 320 : 1200, H = { p: new Float32Array(SO * 3), v: new Float32Array(SO * 3), c: new Float32Array(SO * 3), s: new Float32Array(SO), s0: new Float32Array(SO), l: new Float32Array(SO), t: new Float32Array(SO), g: new Float32Array(SO), i: 0 }, gHat = new T.BufferGeometry(); gHat.setAttribute('position', new T.BufferAttribute(H.p, 3)); gHat.setAttribute('mau', new T.BufferAttribute(H.c, 3)); gHat.setAttribute('co', new T.BufferAttribute(H.s, 1));
     const mHat = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { cao }, vertexShader: 'attribute vec3 mau;attribute float co;varying vec3 vM;uniform float cao;void main(){vM=mau;vec4 q=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*q;gl_PointSize=min(160.,co*cao/max(.4,-q.z));}', fragmentShader: 'varying vec3 vM;void main(){float r=length(gl_PointCoord-.5)*2.;float a=smoothstep(1.,0.,r);gl_FragColor=vec4(vM*(a*a+.6*smoothstep(.35,0.,r)),1.);}' });
     const diemHat = new T.Points(gHat, mHat); diemHat.frustumCulled = false; diemHat.renderOrder = 6; canh.add(diemHat); const mau = new T.Color();
     function phun(x, y, z, n, { m = ['#ffd263'], luc = 3, len = 2, co = .16, song = .8, nang = 5, rong = 0 } = {}) {
@@ -204,7 +205,7 @@ export function dungCanh(canvas, kho, { nhe = false, giu = false } = {}) {
         /** Điểm trên mặt đất dưới ngón tay. */
         cham(px, py) { v3.set(px / canvas.clientWidth * 2 - 1, 1 - py / canvas.clientHeight * 2, .5).unproject(cam).sub(cam.position); if (v3.y > -.02) return null; const k = -cam.position.y / v3.y; return { x: cam.position.x + v3.x * k, z: cam.position.z + v3.z * k }; },
         get huongMay() { return mq.h; }, xoayMay(d) { mq.tay = Math.max(-2.6, Math.min(2.6, (mq.tay || 0) + d)); mq.tayLuc = 2.5; }, catMay() { mq.moi = true; },
-        phaoHoa() { const n = nhe ? 40 : 90, a = (Math.random() - .5) * 1.5 + mq.h + PI * 0, d = 60 + Math.random() * 25, bang = [['#ffd263', '#fff1b0'], ['#ff5a6a', '#ffc4b0'], ['#7fe8c0', '#e8fff0'], ['#ff8a3a', '#ffe0a0'], ['#ff8ad0', '#ffe0f0']][Math.floor(Math.random() * 5)]; phun(cam.position.x + Math.sin(a) * d, 24 + Math.random() * 16, cam.position.z + Math.cos(a) * d, n, { m: bang, luc: 13, len: 1.5, co: 1.5, song: 1.7, nang: 4 }); },
+        phaoHoa() { const n = nhe ? 60 : 130, a = (Math.random() - .5) * .95 + mq.h, d = 48 + Math.random() * 22, y = 20 + Math.random() * 18, x = cam.position.x + Math.sin(a) * d, z = cam.position.z + Math.cos(a) * d, bang = [['#ffd263', '#fff1b0'], ['#ff5a6a', '#ffc4b0'], ['#7fe8c0', '#e8fff0'], ['#ff8a3a', '#ffe0a0'], ['#ff8ad0', '#ffe0f0']][Math.floor(Math.random() * 5)]; phun(x, y, z, n, { m: bang, luc: 13, len: 1.5, co: 1.35, song: 1.7, nang: 4 }); phun(x, y, z, n >> 2, { m: ['#fff6d8'], luc: 4, len: 1, co: 1.8, song: .7, nang: 2 }); U.uXuan.value = Math.min(1.3, U.uXuan.value + .14); },
         /** s: { t, toi, khach[], dich, may, lua, gio, buoc, sangQue, keo, the, bao, tui[], ba, noi } */
         ve(s, dt) {
             const t = s.t; U.uT.value = t; den.length = 0; soLua = 0; const p = s.toi; mLua.uniforms.uGio.value += ((s.gio || 0) - mLua.uniforms.uGio.value) * Math.min(1, dt * 5); U.uXuan.value += ((s.xuan || 0) - U.uXuan.value) * Math.min(1, dt * 1.2);
