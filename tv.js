@@ -1,0 +1,262 @@
+// Màn hình cả nhà: chủ phòng chiếu phòng lì xì lên TV. Chỉ đọc dữ liệu phòng mà màn quản lý đang nghe:
+// tên, giải và lượt chơi. Không bao giờ đụng tới tài khoản ngân hàng.
+window.Tv = (() => {
+    const root = document.createElement('div');
+    root.id = 'man-tv'; root.hidden = true; root.tabIndex = -1;
+    root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Màn hình cả nhà');
+    root.innerHTML = `
+        <canvas class="tv-phao" aria-hidden="true"></canvas>
+        <header class="tv-dau">
+            <div class="tv-ten"><span>Phòng lì xì</span><h2></h2></div>
+            <p class="tv-mang" hidden>Mất mạng, đang chờ nối lại…</p>
+            <div class="tv-nut">
+                <button type="button" class="btn btn-sm" data-tv="tieng"></button>
+                <button type="button" class="btn btn-sm" data-tv="toan">Toàn màn hình</button>
+                <button type="button" class="btn btn-sm" data-tv="dong">Thoát</button>
+            </div>
+        </header>
+        <section class="tv-san" aria-live="polite"></section>
+        <aside class="tv-bang">
+            <h3>Bảng lộc</h3>
+            <ol></ol>
+            <p class="tv-trong">Chưa ai mở bao. Ai xông đất bảng này đây?</p>
+            <dl><div><dt>Người chơi</dt><dd class="tv-nguoi"></dd></div><div><dt>Lượt mở</dt><dd class="tv-luot"></dd></div><div><dt>Tổng lộc</dt><dd class="tv-tong"></dd></div></dl>
+        </aside>
+        <footer class="tv-duoi">
+            <div class="tv-moi"><div class="tv-qr"></div><p>Quét để vào<strong></strong></p></div>
+            <ul></ul>
+        </footer>`;
+    document.body.append(root);
+
+    const q = selector => root.querySelector(selector);
+    const stage = q('.tv-san'), sky = q('.tv-phao'), pen = sky.getContext('2d');
+    // Máy người chơi còn đang quay, đang cào: TV hồi hộp chừng đó rồi mới báo, khỏi lộ trước
+    const suspense = { wheel: 5000, envelope: 4500, scratch: 8000 };
+    let room = null, shown = 0, timer = 0, busy = false, opener = null, awake = null, idle = 0, scene = '';
+    let sparks = [], frame = 0, last = 0;
+
+    const make = (tag, cls, text) => {
+        const node = document.createElement(tag);
+        if (cls) node.className = cls;
+        if (text != null) node.textContent = text;
+        return node;
+    };
+    const picture = (name, cls) => {
+        const image = make('img', cls); image.src = 'art/3d/' + name + '.webp'; image.alt = '';
+        return image;
+    };
+    // Hai người trùng tên thì kèm đuôi mã để khỏi nhận vơ lộc của nhau
+    const nameOf = (uid, name) => {
+        const twin = [...(room.players || []), ...(room.history || [])]
+            .some(p => p.uid !== uid && (p.name || p.playerName) === name);
+        return twin ? name + ' #' + String(uid).slice(-4) : name;
+    };
+    const announced = () => (room.history || []).slice(0, shown);
+    const ranking = () => {
+        const map = new Map();
+        for (const x of announced()) {
+            const row = map.get(x.uid) || { uid: x.uid, name: x.playerName, total: 0, count: 0 };
+            row.total += Math.max(0, Number(x.value) || 0); row.count++;
+            map.set(x.uid, row);
+        }
+        return [...map.values()].sort((a, b) => b.total - a.total);
+    };
+    const finished = () => !room.isOpen || App.isRoomExpired(room) || (room.removePrizeOnWin && !(room.prizes || []).length);
+
+    function board() {
+        const rows = ranking(), list = q('ol');
+        list.replaceChildren(...rows.slice(0, 8).map((row, i) => {
+            const item = make('li', i < 3 ? 'hang-' + (i + 1) : '');
+            item.append(make('b', '', i + 1), make('span', '', nameOf(row.uid, row.name)), make('strong', '', App.formatMoney(row.total)));
+            return item;
+        }));
+        q('.tv-trong').hidden = rows.length > 0;
+        const history = announced();
+        q('.tv-nguoi').textContent = (room.players || []).filter(p => !room.requireApproval || room.admissions?.[p.uid]).length;
+        q('.tv-luot').textContent = history.length;
+        q('.tv-tong').textContent = App.formatMoney(history.reduce((sum, x) => sum + Math.max(0, Number(x.value) || 0), 0));
+        q('footer ul').replaceChildren(...history.slice(-4).reverse().map(x => {
+            const item = make('li');
+            item.append(make('span', '', nameOf(x.uid, x.playerName)), make('strong', '', x.prizeName));
+            return item;
+        }));
+    }
+
+    // Lúc không có ai đang mở bao: mời vào phòng, hoặc vinh danh khi phòng đã xong
+    function rest() {
+        busy = false;
+        const top = ranking(), done = finished();
+        const next = done ? 'xong:' + top.slice(0, 3).map(r => r.uid + r.total).join() : 'moi';
+        root.classList.toggle('dang-moi', !done);
+        if (next === scene) return;
+        scene = next;
+        if (!done) {
+            const box = make('div', 'tv-cho');
+            const words = make('div');
+            words.append(make('p', '', 'Mã phòng'), make('strong', 'tv-ma', room.code), make('p', 'tv-loi', room.greeting || 'Quét mã, bốc lộc, cả nhà cùng hóng!'));
+            const code = make('div', 'tv-qr-to');
+            box.append(code, words);
+            stage.replaceChildren(box);
+            drawQr(code, 360);
+            return;
+        }
+        const box = make('div', 'tv-vinh');
+        box.append(make('h3', '', top.length ? 'Bảng vàng' : 'Phòng đang khóa'));
+        const podium = make('div', 'tv-buc');
+        top.slice(0, 3).forEach((row, i) => {
+            const step = make('div', 'hang-' + (i + 1));
+            step.append(make('b', '', i + 1), make('span', '', nameOf(row.uid, row.name)), make('strong', '', App.formatMoney(row.total)));
+            podium.append(step);
+        });
+        box.append(podium);
+        stage.replaceChildren(box);
+        if (top.length) { Sound.play('bigwin'); celebrate(5); }
+    }
+
+    // Lần lượt công bố từng lượt mới, đông quá thì đi nhanh hơn
+    function advance() {
+        clearTimeout(timer);
+        const event = (room.history || [])[shown];
+        if (!event) return rest();
+        busy = true; scene = '';
+        root.classList.remove('dang-moi');
+        const rush = (room.history.length - shown) > 3;
+        const card = make('div', 'tv-hoi');
+        card.append(picture('i-boc-lon', 'tv-bao'), make('p', 'tv-nguoi-choi', nameOf(event.uid, event.playerName)), make('p', '', 'đang mở bao…'));
+        stage.replaceChildren(card);
+        Sound.play('drum');
+        timer = setTimeout(() => reveal(event, rush), rush ? 1500 : suspense[room.mode] || 4500);
+    }
+
+    function reveal(event, rush) {
+        shown++;
+        const money = Number(event.value) || 0, extra = event.prizeValue === -1;
+        const card = make('div', 'tv-trung' + (money >= 100000 ? ' dam' : ''));
+        card.append(
+            picture(extra || money > 0 ? 'de-vui-vua' : 'dau-thuong', 'tv-de'),
+            make('p', 'tv-nguoi-choi', nameOf(event.uid, event.playerName)),
+            make('p', 'tv-qua chu-kim', event.prizeName),
+            make('p', '', extra ? (event.extraTurnGranted === false ? 'Hết hạn mức lượt tặng rồi nha!' : 'Được mở thêm một bao nữa!')
+                : money >= 100000 ? 'Trúng đậm! Khao cả nhà đi nào!' : money > 0 ? 'Lộc về đầy tay!' : 'Lộc tinh thần, quý hơn vàng!')
+        );
+        stage.replaceChildren(card);
+        board();
+        Sound.play(money >= 100000 ? 'bigwin' : 'win');
+        celebrate(money >= 100000 ? 7 : money > 0 || extra ? 3 : 1);
+        timer = setTimeout(advance, rush ? 2500 : 7000);
+    }
+
+    // ---------- Pháo hoa ----------
+    function celebrate(count) {
+        if (App.lite || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const w = sky.clientWidth, h = sky.clientHeight;
+        sky.width = w; sky.height = h;
+        const colors = ['#ffd263', '#fff3c4', '#ff8a5a', '#ff9fbd', '#8ff0cf'];
+        for (let n = 0; n < count; n++) {
+            const x = w * (.12 + Math.random() * .76), y = h * (.14 + Math.random() * .4), color = colors[n % colors.length];
+            const power = h * (.18 + Math.random() * .2);
+            for (let i = 0; i < 60; i++) {
+                const a = i / 60 * Math.PI * 2, v = power * (i % 2 ? 1 : .6) * (.9 + Math.random() * .2);
+                sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: -n * .28, life: 1.5 + Math.random() * .6, color });
+            }
+        }
+        if (!frame) { last = performance.now(); frame = requestAnimationFrame(paint); }
+    }
+    function paint(now) {
+        const dt = Math.min(.05, (now - last) / 1000); last = now;
+        pen.clearRect(0, 0, sky.width, sky.height);
+        sparks = sparks.filter(s => (s.t += dt) < s.life);
+        pen.lineCap = 'round'; pen.lineWidth = Math.max(2, sky.height / 300);
+        const drag = Math.pow(.2, dt);
+        for (const s of sparks) {
+            if (s.t < 0) continue;
+            s.vx *= drag; s.vy = s.vy * drag + sky.height * .08 * dt; s.x += s.vx * dt; s.y += s.vy * dt;
+            pen.globalAlpha = 1 - s.t / s.life; pen.strokeStyle = s.color;
+            pen.beginPath(); pen.moveTo(s.x, s.y); pen.lineTo(s.x - s.vx * .1, s.y - s.vy * .1); pen.stroke();
+        }
+        frame = sparks.length ? requestAnimationFrame(paint) : 0;
+        if (!frame) pen.clearRect(0, 0, sky.width, sky.height);
+    }
+
+    // ---------- Mã QR, toàn màn hình, giữ màn hình sáng ----------
+    async function drawQr(box, size) {
+        const url = location.origin + location.pathname + '?room=' + room.code;
+        if (typeof QRCode === 'undefined') {
+            App._qrPromise ||= new Promise(resolve => {
+                const script = document.createElement('script');
+                script.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+                script.crossOrigin = 'anonymous';
+                script.integrity = 'sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU';
+                script.onload = script.onerror = resolve;
+                document.head.append(script);
+            });
+            await App._qrPromise;
+        }
+        box.replaceChildren();
+        if (typeof QRCode === 'undefined') { box.hidden = true; return; }
+        box.hidden = false;
+        new QRCode(box, { text: url, width: size, height: size, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+    }
+    async function wake() {
+        try { if (!root.hidden && !document.hidden) awake = await navigator.wakeLock?.request('screen'); } catch { /* máy không cho thì thôi */ }
+    }
+    const full = () => root.requestFullscreen?.().catch(() => {});
+    const soundLabel = () => { q('[data-tv="tieng"]').textContent = document.getElementById('game-sound').checked ? 'Tiếng: bật' : 'Tiếng: tắt'; };
+    const online = () => { q('.tv-mang').hidden = navigator.onLine; };
+    function stir() {
+        root.classList.remove('lang'); clearTimeout(idle);
+        idle = setTimeout(() => root.classList.add('lang'), 3500);
+    }
+
+    function update(next) {
+        if (root.hidden || next.code !== room.code) return;
+        room = next;
+        const length = (room.history || []).length;
+        if (length < shown) { shown = length; scene = ''; } // phòng cũ vừa đặt lại
+        q('.tv-ten h2').textContent = room.name;
+        board();
+        if (!busy) advance();
+    }
+
+    function open() {
+        const r = App.currentRoom;
+        if (!r || r.ownerId !== window.auth?.currentUser?.uid) return;
+        room = r; shown = (r.history || []).length; busy = false; scene = '';
+        opener = document.activeElement;
+        for (const node of document.body.children) if (node !== root && !node.inert) { node.inert = true; node.dataset.tvKhoa = ''; }
+        root.hidden = false; document.documentElement.classList.add('dang-chieu');
+        q('.tv-ten h2').textContent = r.name;
+        q('.tv-moi strong').textContent = r.code;
+        drawQr(q('.tv-qr'), 160);
+        Sound.init(); soundLabel(); online(); board(); rest(); stir(); full(); wake();
+        root.focus();
+    }
+    function close() {
+        if (root.hidden) return;
+        clearTimeout(timer); clearTimeout(idle); cancelAnimationFrame(frame); frame = 0; sparks = [];
+        root.hidden = true; document.documentElement.classList.remove('dang-chieu');
+        for (const node of document.querySelectorAll('[data-tv-khoa]')) { node.inert = false; delete node.dataset.tvKhoa; }
+        if (document.fullscreenElement === root) document.exitFullscreen().catch(() => {});
+        awake?.release().catch(() => {}); awake = null;
+        opener?.focus?.();
+    }
+
+    root.addEventListener('click', event => {
+        const action = event.target.closest('[data-tv]')?.dataset.tv;
+        if (action === 'dong') close();
+        if (action === 'toan') document.fullscreenElement ? document.exitFullscreen() : full();
+        if (action === 'tieng') { document.getElementById('game-sound').click(); Sound.init(); soundLabel(); }
+    });
+    root.addEventListener('pointermove', stir);
+    root.addEventListener('pointerdown', stir);
+    document.addEventListener('keydown', event => { if (event.key === 'Escape' && !root.hidden) close(); });
+    document.addEventListener('visibilitychange', wake);
+    addEventListener('online', online); addEventListener('offline', online);
+    // Rời màn quản lý (đăng xuất, đổi phòng) thì TV tắt theo
+    const dashboard = document.getElementById('screen-host-dashboard');
+    new MutationObserver(() => { if (!dashboard.classList.contains('active')) close(); })
+        .observe(dashboard, { attributes: true, attributeFilter: ['class'] });
+    document.getElementById('btn-tv').addEventListener('click', open);
+
+    return { update, close, get open() { return !root.hidden; } };
+})();

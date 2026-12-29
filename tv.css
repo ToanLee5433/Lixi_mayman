@@ -1,0 +1,63 @@
+/* Màn hình cả nhà (tv.js). Cỡ chữ theo --u để vừa TV 720p lẫn 4K. */
+html.dang-chieu {overflow:hidden}
+#man-tv {--u:min(1vw,1.78vh);position:fixed;inset:0;z-index:80;display:grid;grid-template:"dau dau" auto "san bang" minmax(0,1fr) "duoi bang" auto / minmax(0,1fr) calc(var(--u)*30);gap:calc(var(--u)*1.6);padding:calc(var(--u)*2.4);overflow:hidden;color:var(--tren-nen);background:radial-gradient(120vmax 90vmax at 40% -10%,var(--nen-1),var(--nen-2) 48%,var(--nen-3));font-size:max(15px,calc(var(--u)*1.5));line-height:1.35;text-align:center}
+#man-tv::before {content:"";position:absolute;inset:0;background:url(art/3d/trong.webp?v=net1) 30% 55%/auto 120% no-repeat;opacity:.08;filter:grayscale(1) brightness(2);pointer-events:none}
+.tv-phao {position:absolute;inset:0;z-index:3;width:100%;height:100%;pointer-events:none}
+.tv-dau {grid-area:dau;position:relative;display:flex;align-items:center;justify-content:space-between;gap:1em;text-align:left}
+.tv-ten span {font-weight:700;color:var(--vang-nhat)}
+.tv-ten h2 {font-size:2em;overflow-wrap:anywhere}
+.tv-nut {display:flex;white-space:nowrap;gap:8px;transition:opacity .3s}
+.tv-mang {padding:6px 14px;border-radius:99px;background:#2a0206;font-weight:700}
+#man-tv.lang {cursor:none} #man-tv.lang .tv-nut {opacity:.12}
+.tv-san {grid-area:san;position:relative;display:grid;place-items:center;grid-template-columns:minmax(0,1fr);overflow:hidden;min-height:0;min-width:0}
+.tv-san > * {animation:tv-vao .5s cubic-bezier(.3,1.5,.5,1)}
+@keyframes tv-vao {from {opacity:0;transform:scale(.8)}}
+.tv-cho {display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*3.5)}
+.tv-qr-to,.tv-qr {flex:none;padding:calc(var(--u)*.9);border-radius:calc(var(--u)*1.2);background:#fff}
+.tv-qr-to :is(img,canvas) {width:calc(var(--u)*23)!important;height:calc(var(--u)*23)!important}
+.tv-qr :is(img,canvas) {width:calc(var(--u)*8)!important;height:calc(var(--u)*8)!important}
+.tv-ma {display:block;font:900 5.4em/1.1 var(--serif);letter-spacing:.06em;color:var(--vang-nhat)}
+.tv-loi {max-width:14em;margin:0 auto;font-size:1.5em;font-weight:700;overflow-wrap:anywhere}
+.tv-bao {width:calc(var(--u)*17);margin:0 auto;animation:tv-rung .45s ease-in-out infinite alternate}
+@keyframes tv-rung {from {transform:rotate(-7deg)} to {transform:rotate(7deg) scale(1.06)}}
+.tv-hoi,.tv-trung {max-width:100%;font-size:1.45em;font-weight:700;overflow-wrap:anywhere}
+.tv-nguoi-choi {font:900 2em/1.2 var(--serif)}
+.tv-de {height:calc(var(--u)*12);width:auto;margin:0 auto}
+.tv-qua {font:900 3.2em/1.15 var(--serif);padding:.04em .1em}
+.tv-trung.dam .tv-qua {font-size:4em}
+.tv-vinh h3 {font-size:4em;color:var(--vang-nhat)}
+.tv-buc {display:flex;align-items:flex-end;justify-content:center;gap:calc(var(--u)*1.2);margin-top:calc(var(--u)*2)}
+.tv-buc > div {display:flex;flex-direction:column;justify-content:center;width:calc(var(--u)*18);min-height:calc(var(--u)*14);padding:1em .6em;border:var(--vien);border-radius:var(--bo);background:var(--surface);color:var(--ink);overflow-wrap:anywhere}
+.tv-buc .hang-1 {order:2;min-height:calc(var(--u)*23);background:var(--kim)} .tv-buc .hang-2 {order:1;min-height:calc(var(--u)*18)} .tv-buc .hang-3 {order:3}
+.tv-buc b {font:900 2.6em/1 var(--serif);color:var(--accent)} .tv-buc span {font-size:1.3em;font-weight:700} .tv-buc strong {font-size:1.2em}
+.tv-bang {grid-area:bang;position:relative;display:flex;flex-direction:column;min-height:0;padding:calc(var(--u)*1.6);border:var(--vien);border-radius:var(--bo);background:var(--surface);color:var(--ink);box-shadow:var(--bong)}
+.tv-bang h3 {font-size:2em;color:var(--accent)}
+.tv-bang ol {flex:1;min-height:0;overflow:hidden;list-style:none;margin-top:.6em;text-align:left}
+.tv-bang li {display:flex;align-items:center;gap:.6em;margin-bottom:.35em;padding:.35em .6em;border-radius:12px;background:var(--soft)}
+.tv-bang li.hang-1 {background:var(--kim)}
+.tv-bang li b {flex:none;width:1.3em;text-align:center;font:900 1.2em var(--serif);color:var(--accent)}
+.tv-bang li span {flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:700}
+.tv-bang li strong {white-space:nowrap}
+.tv-trong {margin-bottom:auto;color:var(--text-muted)}
+.tv-bang ol:not(:empty) + .tv-trong {display:none}
+.tv-bang ol:empty {flex:none}
+.tv-bang dl {display:grid;grid-template-columns:1fr 1fr;gap:.5em;margin-top:auto;padding-top:.8em;border-top:1px solid var(--hair)}
+.tv-bang dl div:last-child {grid-column:1/-1}
+.tv-bang dt {font-size:.85em;color:var(--text-muted)} .tv-bang dd {font:900 1.7em var(--serif);color:var(--accent)}
+.tv-duoi {grid-area:duoi;position:relative;display:flex;align-items:center;gap:calc(var(--u)*1.6);min-width:0;min-height:calc(var(--u)*10)}
+.tv-moi {display:flex;align-items:center;gap:.7em;text-align:left}
+.tv-moi strong {display:block;font:900 2em var(--serif);color:var(--vang-nhat)}
+.dang-moi .tv-moi {display:none}
+.tv-duoi ul {display:flex;flex:1;justify-content:flex-end;gap:.6em;min-width:0;list-style:none;overflow:hidden}
+.tv-duoi li {max-width:12em;padding:.4em .9em;border:1px solid #f0b64a80;border-radius:14px;background:#2a020680}
+.tv-duoi li :is(span,strong) {display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tv-duoi li strong {color:var(--vang-nhat)}
+/* Điện thoại cầm dọc: xếp chồng, nên xoay ngang khi chiếu */
+@media(orientation:portrait) {
+    #man-tv {--u:2.4vw;grid-template:"dau" auto "san" minmax(0,1.3fr) "bang" minmax(0,1fr) "duoi" auto / minmax(0,1fr)}
+    .tv-dau {flex-wrap:wrap} .tv-nut .btn {padding-inline:12px} .tv-de {height:calc(var(--u)*12)} .tv-hoi,.tv-trung {font-size:1.25em} .tv-qua {font-size:2.6em} .tv-trung.dam .tv-qua {font-size:3em} .tv-cho {flex-direction:column;gap:1em} .tv-ma {font-size:3.6em} .tv-duoi {min-height:0} .tv-duoi ul {display:none}
+}
+@media(max-height:500px) {
+    #man-tv {padding:10px;gap:8px;font-size:13px;grid-template-columns:minmax(0,1fr) calc(var(--u)*36)} .tv-nut .btn {min-height:44px} .tv-duoi {display:none}
+}
+#btn-tv {margin:14px 0 12px}

@@ -1445,7 +1445,7 @@ const App = {
         this._clock = setInterval(() => this.updateCountdown(), 10000);
         this.updateCountdown();
         this.refreshDashboard(r); this.showScreen('screen-host-dashboard');
-        this.dashboardListener = r.code; Storage.onRoomChange(r.code, d => { this.currentRoom = d; this.refreshDashboard(d); });
+        this.dashboardListener = r.code; Storage.onRoomChange(r.code, d => { this.currentRoom = d; this.refreshDashboard(d); window.Tv?.update(d); });
     },
     showRoomCode(code) {
         const box = document.getElementById('dashboard-room-code');
@@ -1474,7 +1474,8 @@ const App = {
         // Host notification: big win
         if (h.length > 0) {
             const last = h[h.length - 1];
-            if (this._lastHistoryLen && h.length > this._lastHistoryLen && (last.value || 0) >= 100000) {
+            // Đang chiếu TV thì để TV báo, khỏi lộ giải trước
+            if (this._lastHistoryLen && h.length > this._lastHistoryLen && (last.value || 0) >= 100000 && !window.Tv?.open) {
                 this.showToast(last.playerName + ' trúng đậm ' + last.prizeName + '! Chủ phòng thở đều nhé.');
                 Sound.play('bigwin');
             }

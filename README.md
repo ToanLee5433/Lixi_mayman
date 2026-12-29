@@ -51,6 +51,10 @@ Chín sạp chơi ngay, không cần tài khoản: đọc theo nhịp, bầu cua
 6. Mỗi phòng mới tối đa 400 lượt, tính cả lượt thưởng. Chủ phòng có thể tạm khóa các lượt mới. Cấu hình, danh sách giải và kết quả được giữ nguyên. Muốn thay đổi, hãy tạo phòng khác. Không nhập thông tin nhạy cảm vào tên hoặc lời chúc. Bản ghi phòng và lịch sử không tự xóa khi hết giờ.
 7. Mã **6 số** thuộc phiên bản cũ, cần chủ phòng mở trang quản lý và không có cơ chế đối chiếu mới. Phiên bản này chặn tạo thêm phòng kiểu cũ. Chức năng xóa và đặt lại chỉ dành cho các phòng cũ.
 
+## Màn hình cả nhà (TV)
+
+Trong màn quản lý phòng, chủ phòng bấm **Chiếu lên TV cho cả nhà** rồi cắm máy vào TV hoặc phản chiếu màn hình. TV hiện mã QR và mã phòng, hồi hộp vài giây khi có người mở bao rồi mới báo giải kèm pháo hoa, bên cạnh là bảng lộc. Phòng khóa hoặc hết giải thì chuyển sang bảng vàng ba người dẫn đầu. `tv.js` chỉ đọc tên, giải và lượt chơi, không đọc thông tin ngân hàng.
+
 ## Dịch vụ và giới hạn miễn phí
 
 Dự án `lixi-may-man` dùng Spark, không liên kết Cloud Billing. Không cần Cloud Functions, Cloud Storage, máy chủ riêng hay nâng lên Blaze. Giới hạn được đối chiếu tháng 12/2026.
