@@ -1,5 +1,9 @@
 /* Hẹn giờ mở bao: chọn giờ, đồng hồ đếm ngược, màn chờ */
-.hen-gio #hen-chon {display:grid;gap:9px;margin-top:6px}
+/* fieldset và ô ngày giờ có bề rộng tối thiểu riêng, phải cho co lại ở máy hẹp */
+.hen-gio {min-width:0}
+.hen-gio #hen-chon {display:grid;grid-template-columns:minmax(0,1fr);gap:9px;margin-top:6px}
+.hen-gio #host-open-at {min-width:0;max-width:100%}
+@media (max-width:380px) {.hen-gio #host-open-at {padding-inline:8px;font-size:.95rem} .hen-nhanh .btn {padding-inline:12px}}
 .hen-gio [hidden], .hen-dem [hidden] {display:none!important}
 .hen-nhanh {display:flex;flex-wrap:wrap;gap:8px}
 .hen-nhanh .btn {min-height:44px}
