@@ -42,7 +42,7 @@ Cộng lộc của từng người thành một ảnh PNG 1080 × 1350 để kho
 
 ## Gửi bao và đòi lì xì qua link
 
-Không cần đăng nhập. Toàn bộ nội dung nằm sau `#bao=` trong link nên không lên máy chủ, không tốn lượt Firebase và không cần đổi quy tắc dữ liệu. Người gửi chọn lộc, lời nhắn và cửa ải (bóc liền, chọc 7 cái, chúc một câu, giải đố). Người nhận bóc bao, gửi lại, báo cảm ơn hoặc ghi vào Sổ lộc. Ai cầm link cũng đọc được nội dung, và trang không chuyển tiền. Đường link người lạ gõ vào lời nhắn bị ẩn. Mã ở `gui.js`, `gui.css`, kiểm tra bằng `node tests/gui.cjs`.
+Không cần đăng nhập. Toàn bộ nội dung nằm sau `#bao=` trong link nên không lên máy chủ, không tốn lượt Firebase và không cần đổi quy tắc dữ liệu. Người gửi chọn lộc, lời nhắn, mẫu bao (4 màu), giờ được bóc (khoá trên máy người nhận, chỉ để vui), lấy mã QR, xem lại bao đã gửi trên máy mình, và cửa ải (bóc liền, chọc 7 cái, chúc một câu, giải đố). Người nhận bóc bao, gửi lại, báo cảm ơn hoặc ghi vào Sổ lộc. Ai cầm link cũng đọc được nội dung, và trang không chuyển tiền. Đường link người lạ gõ vào lời nhắn bị ẩn. Mã ở `gui.js`, `gui.css`, kiểm tra bằng `node tests/gui.cjs`.
 
 ## Đón giao thừa cùng nhà
 

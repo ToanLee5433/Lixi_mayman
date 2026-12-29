@@ -4,6 +4,10 @@
 const Gui = {
     LIMIT: 1e9,
     gates: ['', 'choc', 'chuc', 'do'],
+    looks: [['', 'Đỏ son'], ['vang', 'Vàng kim'], ['ngoc', 'Xanh ngọc'], ['dao', 'Hồng đào']],
+    // Mốc giờ bóc tính bằng phút, chỉ nhận trong khoảng 2026 tới 2029.
+    FROM: Date.UTC(2026, 0, 1) / 60000,
+    TO: Date.UTC(2030, 0, 1) / 60000,
     chips: ['10.000đ', '20.000đ', '50.000đ', '100.000đ', '200.000đ', 'Một cái ôm'],
     wishes: {
         bao: [
@@ -29,12 +33,16 @@ const Gui = {
     ],
 
     // ---------- Link (không đụng tới trang, bài thử chạy được bằng node) ----------
-    // Lời người lạ viết hiện ngay trên trang mình, nên bỏ hết thứ giống đường link.
+    // Lời người lạ viết hiện ngay trên trang mình, nên bỏ hết thứ giống đường link hay số tài khoản.
     clean(value, max) {
         if (typeof value !== 'string') return '';
-        const text = value.normalize('NFC')
+        const text = value.normalize('NFKC')
             .replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, ' ')
             .replace(/(?:https?:\/\/|www\.)\S+|\b[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.(?:com|net|org|vn|info|xyz|top|me|io|co|link|click|shop|site|online|app|ly|gd|cc)\b\S*/giu, '(đã ẩn link)')
+            // Từ 8 chữ số trở lên, dù có cách hay chấm gạch, có thể là số tài khoản hay điện thoại.
+            // Chỉ chừa số tiền viết đúng kiểu, ví dụ 10.000.000đ.
+            .replace(/\p{Nd}(?:[^\p{L}\p{Nd}]{0,3}\p{Nd}){7,}/gu, (run, at, all) =>
+                /^\d{1,3}(?:\.\d{3})*\.000$/.test(run) && /^ ?(?:đ(?![\p{L}])|đồng|vnđ|vnd)/iu.test(all.slice(at + run.length)) ? run : '(đã ẩn số)')
             .replace(/\s+/g, ' ').trim();
         return [...text].slice(0, max).join('').trim();
     },
@@ -51,11 +59,13 @@ const Gui = {
             c: this.gates.includes(raw.c) ? raw.c : '',
             h: this.clean(raw.h, 80),
             d: this.clean(raw.d, 30),
+            k: this.looks.some(([id]) => id === raw.k) ? raw.k : '',
+            o: Number.isInteger(raw.o) && raw.o > this.FROM && raw.o < this.TO ? raw.o : 0,
             i: typeof raw.i === 'string' && /^[a-z0-9]{4,12}$/.test(raw.i) ? raw.i : ''
         };
         if (!data.g) return null;
         if (data.s) data.q = '';
-        if (data.t === 'xin') data.c = '';
+        if (data.t === 'xin') { data.c = ''; data.k = ''; data.o = 0; }
         if (data.c === 'do' && !(data.h && this.plain(data.d))) data.c = '';
         if (data.c !== 'do') data.h = data.d = '';
         return data;
@@ -80,10 +90,18 @@ const Gui = {
     // ---------- Màn hình ----------
     tab: 'bao',
     gate: '',
+    look: '',
+    when: '',
     idea: 0,
     el(id) { return document.getElementById(id); },
     money(data) { return data.s ? data.s.toLocaleString('vi-VN') + 'đ' : data.q || 'Một bao đầy lộc'; },
     link(data) { return location.origin + location.pathname + '#bao=' + this.encode(data); },
+    now() { return typeof GiaoThua === 'undefined' ? Date.now() : GiaoThua.now(); },
+    whenText(minutes) { return new Date(minutes * 60000).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'numeric', year: 'numeric' }); },
+    left(ms) {
+        const s = Math.max(0, Math.ceil(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s / 3600) % 24, m = Math.floor(s / 60) % 60;
+        return d ? d + ' ngày ' + h + ' giờ' : h ? h + ' giờ ' + m + ' phút' : m ? m + ' phút ' + s % 60 + ' giây' : s + ' giây';
+    },
     newId() { return Math.random().toString(36).slice(2, 10).padEnd(8, '0'); },
 
     buildForm() {
@@ -100,6 +118,13 @@ const Gui = {
                 <div class="gui-chips" role="group" aria-label="Chọn nhanh">${this.chips.map(c => `<button type="button" data-chip="${c}">${c}</button>`).join('')}</div>
                 <label>Lời nhắn<textarea class="input-field" id="gui-m" rows="3" maxlength="160"></textarea></label>
                 <button type="button" class="text-button" id="gui-idea">Đổi câu khác</button>
+                <fieldset id="gui-mau"><legend>Chọn mẫu bao</legend>
+                    <div class="gui-mau">${this.looks.map(([id, label]) => `<button type="button" data-look="${id}"><i></i>${label}</button>`).join('')}</div>
+                </fieldset>
+                <fieldset id="gui-luc"><legend>Bao giờ bóc được</legend>
+                    <div class="gui-chips"><button type="button" data-when="">Bóc được ngay</button><button type="button" data-when="giaothua">Đúng giao thừa</button><button type="button" data-when="chon">Chọn giờ</button></div>
+                    <label id="gui-gio-khung" hidden>Ngày giờ mở bao<input class="input-field" type="datetime-local" id="gui-gio" min="2026-12-01T00:00" max="2029-12-31T23:59"></label>
+                </fieldset>
                 <fieldset id="gui-ai"><legend>Muốn bóc thì phải</legend>
                     <div class="gui-chips">
                         <button type="button" data-gate="">Bóc liền</button><button type="button" data-gate="choc">Chọc dê 7 cái</button><button type="button" data-gate="chuc">Chúc một câu trước</button><button type="button" data-gate="do">Giải câu đố</button>
@@ -115,8 +140,11 @@ const Gui = {
                 <div class="gui-link" id="gui-link" hidden>
                     <label>Link của bạn, dán vào Zalo hay Messenger<input class="input-field" id="gui-url" readonly></label>
                     <button type="button" class="btn btn-gold btn-block" id="gui-chep">Sao chép link</button>
+                    <button type="button" class="btn btn-block" id="gui-qr">Mã QR để người bên cạnh quét</button>
+                    <div class="gui-qr" id="gui-qr-hinh" hidden></div>
                 </div>
                 <p class="gui-nho">Trang không chuyển tiền, bạn tự trao lộc. Lời nhắn nằm ngay trong link nên đừng ghi số tài khoản hay mật khẩu.</p>
+                <details class="gui-cu" id="gui-cu" hidden><summary></summary><ul></ul></details>
             </form>`;
         const form = this.el('gui-form');
         this.el('gui-back').onclick = () => App.showScreen('screen-home');
@@ -125,12 +153,15 @@ const Gui = {
             if (!button) return;
             if (button.dataset.tab) this.setTab(button.dataset.tab);
             if (button.dataset.chip) { this.el('gui-loc').value = button.dataset.chip; this.changed(); }
+            if ('look' in button.dataset) { this.look = button.dataset.look; this.changed(); }
+            if ('when' in button.dataset) { this.when = button.dataset.when; this.changed(); }
             if ('gate' in button.dataset) { this.gate = button.dataset.gate; this.changed(); this.marks(); }
         };
         form.oninput = () => this.changed();
         form.onsubmit = event => { event.preventDefault(); this.send(); };
         this.el('gui-idea').onclick = () => { this.idea++; this.suggest(); this.changed(); };
         this.el('gui-thu').onclick = () => { const data = this.read(); if (data) this.show(data, true); };
+        this.el('gui-qr').onclick = () => this.qr(this.el('gui-url').value);
         this.el('gui-chep').onclick = () => this.copy(this.el('gui-url').value, 'Đã chép link. Dán vô Zalo là xong!');
         this.built = true;
     },
@@ -139,7 +170,10 @@ const Gui = {
         for (const b of this.el('gui-form').querySelectorAll('[data-tab]')) { const on = b.dataset.tab === this.tab; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); }
         for (const b of this.el('gui-form').querySelectorAll('[data-gate]')) b.setAttribute('aria-pressed', String(b.dataset.gate === this.gate));
         for (const b of this.el('gui-form').querySelectorAll('[data-chip]')) b.setAttribute('aria-pressed', String(b.dataset.chip === this.el('gui-loc').value));
+        for (const b of this.el('gui-form').querySelectorAll('[data-look]')) b.setAttribute('aria-pressed', String(b.dataset.look === this.look));
+        for (const b of this.el('gui-form').querySelectorAll('[data-when]')) b.setAttribute('aria-pressed', String(b.dataset.when === this.when));
         this.el('gui-do').hidden = this.gate !== 'do';
+        this.el('gui-gio-khung').hidden = this.when !== 'chon';
     },
     setTab(tab) {
         const fresh = tab !== this.tab || !this.el('gui-m').value;
@@ -149,13 +183,13 @@ const Gui = {
         this.el('gui-n').placeholder = xin ? 'Anh Hai' : 'Bé Na';
         this.el('gui-g').placeholder = xin ? 'Út Mén' : 'Chú Ba';
         this.el('gui-loc-nhan').textContent = xin ? 'Muốn xin' : 'Lộc trong bao';
-        this.el('gui-ai').hidden = xin;
+        for (const id of ['gui-ai', 'gui-mau', 'gui-luc']) this.el(id).hidden = xin;
         this.el('gui-gui').textContent = xin ? 'Gửi đơn xin lộc' : 'Gửi bao đi';
         if (fresh) this.suggest();
         this.changed();
     },
     // Sửa gì thì link cũ hết đúng.
-    changed() { this.el('gui-link').hidden = true; this.el('gui-loi').textContent = ''; this.marks(); },
+    changed() { this.el('gui-link').hidden = true; this.el('gui-qr-hinh').hidden = true; this.el('gui-loi').textContent = ''; this.marks(); },
     read() {
         const fail = (message, field) => { this.el('gui-loi').textContent = message; this.el(field).focus(); return null; };
         const value = id => this.el(id).value.trim();
@@ -164,10 +198,16 @@ const Gui = {
         if (!amount && /^[\d\s.,]+[a-zđ₫]*$/i.test(what)) return fail('Số tiền này dê đọc không ra. Thử 50k, 200.000 hoặc 1tr.', 'gui-loc');
         const gate = this.tab === 'bao' ? this.gate : '';
         if (gate === 'do' && !(value('gui-h') && this.plain(value('gui-d')))) return fail('Câu đố cần cả câu hỏi lẫn đáp án.', value('gui-h') ? 'gui-d' : 'gui-h');
+        let unlock = 0;
+        if (this.tab === 'bao' && this.when === 'giaothua') unlock = Date.UTC(2027, 1, 5, 17) / 60000;
+        if (this.tab === 'bao' && this.when === 'chon') {
+            unlock = Math.floor(new Date(value('gui-gio')).getTime() / 60000);
+            if (!(unlock * 60000 > Date.now() && unlock < this.TO)) return fail('Chọn một ngày giờ còn ở phía trước nha.', 'gui-gio');
+        }
         try { preferences.setItem('lixi-gui-ten', value('gui-g')); } catch { }
         return this.tidy({
             t: this.tab, g: value('gui-g'), n: value('gui-n'), m: value('gui-m'),
-            s: amount || 0, q: amount ? '' : what, c: gate, h: value('gui-h'), d: value('gui-d'), i: this.newId()
+            s: amount || 0, q: amount ? '' : what, c: gate, h: value('gui-h'), d: value('gui-d'), k: this.look, o: unlock, i: this.newId()
         });
     },
     async send() {
@@ -176,6 +216,7 @@ const Gui = {
         const url = this.link(data);
         this.el('gui-url').value = url;
         this.el('gui-link').hidden = false;
+        this.remember(data);
         Sound.play('flip');
         const text = data.t === 'xin'
             ? (data.n ? data.n + ' ơi, ' : '') + data.g + ' đang đòi lì xì nè 🧧'
@@ -187,6 +228,52 @@ const Gui = {
         if (!navigator.share) return false;
         try { await navigator.share({ text, url }); return true; }
         catch (error) { return error.name === 'AbortError'; }
+    },
+    // ---------- Bao đã gửi, chỉ lưu trên máy này ----------
+    sent() {
+        try {
+            const list = JSON.parse(preferences.getItem('lixi-gui-da-gui'));
+            return (Array.isArray(list) ? list : []).map(code => this.decode(code)).filter(Boolean);
+        } catch { return []; }
+    },
+    remember(data) {
+        const list = [data, ...this.sent().filter(old => old.i !== data.i)].slice(0, 20);
+        try { preferences.setItem('lixi-gui-da-gui', JSON.stringify(list.map(item => this.encode(item)))); } catch { }
+        this.history();
+    },
+    history() {
+        const box = this.el('gui-cu'), list = this.sent();
+        box.hidden = !list.length;
+        box.querySelector('summary').textContent = 'Bao đã gửi từ máy này (' + list.length + ')';
+        box.querySelector('ul').replaceChildren(...list.map(data => {
+            const item = document.createElement('li'), text = document.createElement('span');
+            text.textContent = (data.t === 'xin' ? 'Xin ' : 'Gửi ') + (data.n || 'chưa đề tên') + (data.s || data.q ? ' · ' + this.money(data) : '') + (data.o ? ' · mở lúc ' + this.whenText(data.o) : '');
+            item.append(text,
+                this.button('Chép link', 'text-button', () => { this.el('gui-url').value = this.link(data); this.el('gui-link').hidden = false; this.copy(this.link(data), 'Đã chép link.'); }),
+                this.button('Xem', 'text-button', () => this.show(data, true)));
+            return item;
+        }));
+    },
+    // Cùng thư viện vẽ QR với phòng lì xì, chỉ tải khi cần.
+    async qr(url) {
+        const box = this.el('gui-qr-hinh');
+        box.hidden = false; box.textContent = 'Đang vẽ mã…';
+        if (typeof QRCode === 'undefined') {
+            await new Promise(done => {
+                const script = document.createElement('script');
+                script.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+                script.crossOrigin = 'anonymous';
+                script.integrity = 'sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU';
+                script.onload = done;
+                script.onerror = () => { script.remove(); done(); };
+                document.head.append(script);
+            });
+        }
+        if (url !== this.el('gui-url').value) return;
+        box.textContent = '';
+        try { new QRCode(box, { text: url, width: 260, height: 260, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.L }); }
+        catch { box.textContent = 'Chưa vẽ được mã QR. Sao chép link gửi vậy nha.'; }
+        box.scrollIntoView({ block: 'nearest' });
     },
     async copy(text, done) {
         try { await navigator.clipboard.writeText(text); App.showToast(done, 'success'); }
@@ -200,6 +287,8 @@ const Gui = {
     open(tab, fill) {
         if (!this.built) this.buildForm();
         App.showScreen('screen-gui');
+        this.history();
+        for (const button of document.querySelectorAll('.site-header nav [data-gui]')) button.setAttribute('aria-current', 'page');
         if (fill) {
             this.el('gui-n').value = fill.n;
             this.el('gui-g').value = fill.g;
@@ -214,13 +303,16 @@ const Gui = {
     show(data, preview) {
         this.data = data; this.preview = Boolean(preview); this.opened = false; this.pokes = 0; this.wrong = 0; this.reply = '';
         const root = this.el('screen-nhan'), run = this.run = (this.run || 0) + 1;
+        clearInterval(this.clock);
+        // Người gửi xem thử thì khỏi chờ giờ.
+        this.locked = !preview && data.o * 60000 > this.now();
         const xin = data.t === 'xin';
         root.innerHTML = `
             <button class="back-btn" type="button" id="nhan-back"></button>
             <h1 class="nhan-tieu" tabindex="-1"></h1>
             <p class="nhan-ai"></p>
             ${xin ? '<img class="nhan-de" src="art/3d/dau-thuong.webp?v=net1" width="380" height="338" alt="">'
-                : `<div class="nhan-canh"><button type="button" class="nhan-bao" id="nhan-bao" aria-label="Bóc bao lì xì">${Bao.html('<div class="thiep"><div class="nhan-thiep"><small></small><b></b><span></span></div></div>')}</button></div>`}
+                : `<div class="nhan-canh"><button type="button" class="nhan-bao" data-mau="${data.k}" id="nhan-bao" aria-label="Bóc bao lì xì">${Bao.html('<div class="thiep"><div class="nhan-thiep"><small></small><b></b><span></span></div></div>')}</button></div>`}
             <div class="nhan-duoi" id="nhan-duoi" aria-live="polite"></div>`;
         root.querySelector('h1').textContent = xin ? (data.n ? data.n + ' ơi, có đơn xin lộc!' : 'Có đơn xin lộc!') : (data.n ? data.n + ' ơi, có lộc nè!' : 'Có lộc nè!');
         root.querySelector('.nhan-ai').textContent = xin ? data.g + ' đang đòi lì xì bạn' : data.g + ' gửi bạn một bao';
@@ -235,7 +327,28 @@ const Gui = {
         amount.classList.toggle('dai', this.money(data).length > 9);
         root.querySelector('.nhan-thiep span').textContent = 'từ ' + data.g;
         this.el('nhan-bao').onclick = () => { if (run === this.run) this.tap(); };
+        if (this.locked) return this.wait();
         this.gateUp();
+    },
+    // Chưa tới giờ: đếm ngược, tới giờ thì tự mở khoá.
+    wait() {
+        const run = this.run, due = this.data.o * 60000;
+        const line = this.say(''), note = document.createElement('p');
+        note.className = 'nhan-nho';
+        note.textContent = 'Người gửi hẹn mở lúc ' + this.whenText(this.data.o) + '. Để dành link này, tới giờ quay lại bóc.';
+        this.el('nhan-duoi').append(note);
+        const tick = () => {
+            if (run !== this.run) return clearInterval(this.clock);
+            const left = due - this.now();
+            if (left > 0) { line.textContent = 'Bao còn niêm phong: ' + this.left(left) + ' nữa'; return; }
+            clearInterval(this.clock); this.locked = false;
+            Sound.play('drum');
+            this.gateUp();
+        };
+        tick();
+        this.clock = setInterval(tick, 1000);
+        // Đồng hồ máy có thể lệch, so lại với giờ máy chủ.
+        if (typeof GiaoThua !== 'undefined') GiaoThua.sync();
     },
     say(text, extra) {
         const line = document.createElement('p');
@@ -270,6 +383,12 @@ const Gui = {
     },
     tap() {
         if (this.opened) return;
+        if (this.locked) {
+            const bao = this.el('nhan-bao');
+            bao.classList.remove('rung'); void bao.offsetWidth; bao.classList.add('rung');
+            Sound.play('tick'); Motion.buzz(20);
+            return;
+        }
         const { c } = this.data;
         if (c === 'do' || c === 'chuc') { this.el('nhan-duoi').querySelector('input')?.focus(); return; }
         const bao = this.el('nhan-bao');
@@ -359,6 +478,10 @@ const Gui = {
                 dodge, excuse
             );
         }
+        const warn = document.createElement('p');
+        warn.className = 'nhan-canh-bao';
+        warn.textContent = 'Đừng chuyển tiền chỉ vì một đường link. Gọi hỏi lại đúng người đó trước đã.';
+        parts.splice(1, 0, warn);
         parts.push(this.note());
         this.el('nhan-duoi').replaceChildren(...parts);
     },
@@ -387,7 +510,7 @@ const Gui = {
         document.addEventListener('click', event => { const button = event.target.closest('[data-gui]'); if (button) this.open(button.dataset.gui); });
         const root = this.el('screen-nhan');
         // Rời màn nhận thì gỡ link khỏi thanh địa chỉ, tải lại trang không bật bao lên nữa.
-        new MutationObserver(() => { if (!root.classList.contains('active') && root.firstChild) { this.run++; root.replaceChildren(); this.forget(); Petals.clear(); } })
+        new MutationObserver(() => { if (!root.classList.contains('active') && root.firstChild) { this.run++; clearInterval(this.clock); root.replaceChildren(); this.forget(); Petals.clear(); } })
             .observe(root, { attributes: true, attributeFilter: ['class'] });
         addEventListener('hashchange', () => this.fromAddress());
         this.fromAddress();

@@ -9,7 +9,7 @@ const GiaoThua = {
         const s = Math.max(0, Math.ceil(ms / 1000));
         return [[Math.floor(s / 86400), 'ngày'], [Math.floor(s / 3600) % 24, 'giờ'], [Math.floor(s / 60) % 60, 'phút'], [s % 60, 'giây']];
     },
-    name(value) { return [...String(value || '').normalize('NFC').replace(/[\p{Cc}\p{Cf}]/gu, ' ').replace(/[^\p{L}\p{M}\p{N} ]/gu, '').replace(/\s+/g, ' ').trim()].slice(0, 20).join('').trim(); },
+    name(value) { return [...String(value || '').normalize('NFC').replace(/[\p{Cc}\p{Cf}]/gu, ' ').replace(/[^\p{L}\p{M}\p{N} ]/gu, '').replace(/\p{Nd}(?: ?\p{Nd}){7,}/gu, '').replace(/\s+/g, ' ').trim()].slice(0, 20).join('').trim(); },
     fromHash(hash) {
         const found = String(hash || '').match(/^#giaothua(?:=(.*))?$/);
         if (!found) return null;
