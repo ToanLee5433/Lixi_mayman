@@ -63,9 +63,10 @@ const BaiCore = (() => {
         }
 
         // dau = -1: ván đầu bốn người, ai cầm 3 bích thì đi trước.
-        function create({ n, dau = -1 }) {
+        // dem = true là kiểu Đếm lá: có người hết bài là xong ván, mỗi lá còn trên tay thì người đó mất 1 điểm cho người thắng.
+        function create({ n, dau = -1, chong: dem = false }) {
             const fill = value => Array(n).fill(value);
-            return { game: 'tienlen', n, counts: fill(deal), turn: dau, phase: dau < 0 ? 'cho3' : 'choi', must: -1, last: null, passed: fill(false), played: fill(false), done: [], cong: [], dead: [], rank: [], chop: null, used: {}, score: fill(0), queue: [], win: '' };
+            return { game: 'tienlen', n, counts: fill(deal), turn: dau, phase: dau < 0 ? 'cho3' : 'choi', must: -1, last: null, passed: fill(false), played: fill(false), done: [], cong: [], dead: [], rank: [], chop: null, used: {}, score: fill(0), queue: [], win: '', ...(dem ? { dem: true } : {}) };
         }
         const active = (s, g) => !s.done.includes(g) && !s.cong.includes(g) && !s.dead.includes(g);
         const actives = s => Array.from({ length: s.n }, (_, i) => i).filter(g => active(s, g));
@@ -101,7 +102,8 @@ const BaiCore = (() => {
         function finish(s, events) {
             settle(s, events);
             s.rank = [...s.done, ...actives(s), ...s.cong, ...s.dead];
-            const points = places[s.n]; s.rank.forEach((g, i) => { s.score[g] += points[i]; });
+            if (s.dem) { const top = s.rank[0]; s.rank = [top, ...s.rank.slice(1).sort((a, b) => s.dead.includes(a) - s.dead.includes(b) || s.counts[a] - s.counts[b])]; s.rank.slice(1).forEach(g => pay(s, g, top, s.counts[g])); }
+            else { const points = places[s.n]; s.rank.forEach((g, i) => { s.score[g] += points[i]; }); }
             s.queue = s.rank.filter(g => s.counts[g] && !s.dead.includes(g));
             s.last = null; events.push({ t: 'xong' }); reveal(s);
         }
@@ -120,7 +122,7 @@ const BaiCore = (() => {
                 if (!['choi', 'cho3'].includes(s.phase) || s.played[g] || !active(s, g) || !fresh(s, ids)) return null;
                 const name = instant(ids); if (!name) return null;
                 s.chop = null; s.score.fill(0);
-                for (let i = 0; i < s.n; i++) if (i !== g) pay(s, i, g, 5);
+                for (let i = 0; i < s.n; i++) if (i !== g) pay(s, i, g, s.dem ? s.counts[i] : 5);
                 s.rank = [g, ...Array.from({ length: s.n }, (_, i) => i).filter(i => i !== g)]; s.win = name; s.phase = 'het'; s.turn = -1;
                 return [{ t: 'trang', g, name }, { t: 'xong' }];
             }
@@ -135,9 +137,9 @@ const BaiCore = (() => {
                 s.last = { ...kind, c: [...ids].sort((a, b) => a - b), g };
                 events.unshift({ t: 'danh', g });
                 if (!s.counts[g]) {
-                    if (!s.done.length) actives(s).forEach(i => { if (i !== g && !s.played[i]) { s.cong.push(i); pay(s, i, g, 3); events.push({ t: 'cong', g: i }); } });
+                    if (!s.done.length && !s.dem) actives(s).forEach(i => { if (i !== g && !s.played[i]) { s.cong.push(i); pay(s, i, g, 3); events.push({ t: 'cong', g: i }); } });
                     s.done.push(g); events.push({ t: 've', g, place: s.done.length });
-                    if (ended(s)) { finish(s, events); return events; }
+                    if (s.dem || ended(s)) { finish(s, events); return events; }
                 }
                 advance(s, g, events); return events;
             }
@@ -149,7 +151,7 @@ const BaiCore = (() => {
                 if (s.phase !== 'lat' || g !== s.turn || ids.length !== s.counts[g] || !fresh(s, ids)) return null;
                 ids.forEach(id => { s.used[id] = 1; });
                 const count = Array(13).fill(0); ids.forEach(id => count[rank(id)]++);
-                const fee = pigs(ids) + 3 * count.slice(0, 12).filter(c => c === 4).length, to = s.rank[0];
+                const fee = s.dem ? 0 : pigs(ids) + 3 * count.slice(0, 12).filter(c => c === 4).length, to = s.rank[0];
                 if (fee && to !== g) pay(s, g, to, fee);
                 s.queue.shift(); reveal(s); return [{ t: 'lat', g, c: [...ids].sort((a, b) => a - b), fee: to === g ? 0 : fee }];
             }

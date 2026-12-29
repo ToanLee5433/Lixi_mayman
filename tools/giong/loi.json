@@ -1,0 +1,21 @@
+{
+  "chat": ["Chặt nè!", "Xin con heo nha!", "Heo ơi, vô nồi!", "Chặt cái rụp!"],
+  "bichat": ["Ối, heo của tui!", "Trời đất ơi!", "Đau quá nha!", "Nhớ mặt nha!"],
+  "heo": ["Heo đây!", "Heo tới đây!", "Đỡ con heo coi!"],
+  "tuquy": ["Tứ quý nè!", "Bốn con, né ra!", "Hàng nóng đây!"],
+  "thong": ["Đôi thông đây!", "Thông nè, đỡ đi!"],
+  "sanh": ["Sảnh rồng nè!", "Dài chưa nè!", "Đi một dây!"],
+  "bo": ["Bỏ.", "Thôi, qua.", "Nhường đó."],
+  "motla": ["Còn một lá thôi nha!", "Coi chừng tui đó!"],
+  "nhat": ["Về nhất rồi nha!", "Xong, khoẻ re!", "Hết bài, lì xì đâu!"],
+  "toitrang": ["Tới trắng luôn!", "Khỏi đánh, tới trắng!"],
+  "bet": ["Huhu, bét rồi!", "Ván sau phục thù!"],
+  "lacuoi": ["Lá cuối!", "Lá cuối nha!", "Còn đúng một lá!"],
+  "quenho": ["Bắt nè, quên hô!", "Quên hô rồi nha!"],
+  "cong": ["Bốc thêm đi!", "Quà cho bạn nè!", "Cộng nè!"],
+  "congto": ["Trời ơi, nhiều vậy!", "Bốc mỏi tay luôn!"],
+  "cam": ["Nghỉ một lượt nha!", "Ngồi chơi đi!"],
+  "doichieu": ["Quay xe!", "Đổi chiều nè!"],
+  "doimau": ["Đổi màu!", "Màu này nha!"],
+  "chao": ["Vô bàn rồi nè!", "Chia bài đi!", "Hôm nay hên à nha!"]
+}
