@@ -29,6 +29,7 @@
 .gop-sanh {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:stretch}
 .gop-chinh {grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center;padding:34px 0 16px;color:var(--tren-nen)}
 .gop-chinh h2,.gop-nha h2 {font-size:clamp(1.8rem,4.6vw,3rem)!important;color:var(--vang-nhat)}
+.gop-tructiep {scroll-margin-top:80px}
 .gop-chinh p {max-width:32em;margin:10px 0 18px;font-size:1.08rem;text-wrap:pretty}
 .gop-chinh .gop-kyluc {margin:14px 0 0;font-size:.98rem}
 .gop-sanh .khung {display:flex;flex-direction:column}

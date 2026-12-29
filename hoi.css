@@ -158,7 +158,7 @@
 .hoi-rules li {margin-bottom:6px}
 
 /* Đố vui */
-.hoi-quiz {max-width:760px;margin-inline:auto}
+.hoi-quiz {max-width:760px;margin-inline:auto} .hoi-caumay {font-weight:700;font-size:.9rem;opacity:.75}
 .hoi-dots {display:flex;gap:7px;margin-bottom:20px}
 .hoi-dots i {flex:1;height:12px;border:1.5px solid #d9a045;border-radius:6px}
 .hoi-dots .now {background:var(--mai)} .hoi-dots .ok {background:var(--dong)} .hoi-dots .no {background:var(--son)}
@@ -178,6 +178,21 @@
 
 /* Mâm ngũ quả */
 .hoi-fruit {grid-template-columns:minmax(0,6fr) minmax(0,5fr)}
+.hoi-fruit .hoi-altar {position:static}
+#hoi-scene .nen-lua {transform-box:fill-box;transform-origin:50% 90%;animation:nen-lua .9s ease-in-out infinite alternate}
+@keyframes nen-lua {to {transform:scale(.9,1.12) skewX(-3deg)}}
+#hoi-scene .qua-cam {animation:qua-cam .9s ease-in-out infinite alternate}
+@keyframes qua-cam {to {transform:translateY(-22px)}}
+#hoi-scene .qua-nut {cursor:pointer}
+#hoi-scene .qua-trang {animation:qua-trang .7s ease-out}
+@keyframes qua-trang {from {opacity:0;transform:translateY(24px)}}
+@media(max-width:560px) {
+.hoi-fruit .hoi-altar {padding:10px}
+.hoi-fruit #hoi-scene {margin:8px 0}
+.hoi-fruit .hoi-basket {grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-bottom:12px}
+.hoi-fruit .hoi-basket .hoi-art {width:44px}
+.hoi-fruit .hoi-basket button {padding:5px 2px;font-size:.7rem}
+}
 #hoi-scene {margin:16px 0;border:var(--vien);border-radius:12px;overflow:hidden}
 #hoi-scene svg {width:100%;height:auto}
 #hoi-scene .qua-roi {animation:qua-roi .56s cubic-bezier(.35,.1,.5,1);transform-box:fill-box;transform-origin:50% 100%}
@@ -262,10 +277,11 @@
     .hoi-actions .btn {flex:1 1 auto}
     .hoi-answers {grid-template-columns:1fr;gap:11px}
     .hoi-answers .btn {min-height:54px}
-    .hoi-plate {width:210px;margin-bottom:14px}
-    .hoi-bowlside .hoi-mc {margin-bottom:20px}
+    .hoi-plate {width:170px;margin-bottom:8px}
+    .hoi-ticket > * {aspect-ratio:1/1.35}
+    .hoi-bowlside .hoi-mc {margin-bottom:10px}
     .hoi-board {gap:3px;padding:3px}
-    .hoi-board .dan {aspect-ratio:1/1.5}
+    .hoi-board .dan {aspect-ratio:1/1.9}
     .hoi-board b {right:2px;bottom:2px;min-width:18px;font-size:.74rem}
     .hoi-days li {grid-template-columns:1fr;gap:8px}
     .hoi-date {display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline}
