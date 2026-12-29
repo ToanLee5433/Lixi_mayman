@@ -76,7 +76,7 @@ Chín sạp chơi ngay, không cần tài khoản: đọc theo nhịp, bầu cua
 ### Bàn chung của hai trò (`choi-ban.js`)
 
 - Bàn ở Realtime Database `choiBan/{mã 6 chữ}`, tối đa tám ghế, mỗi người chỉ ghi được ghế của mình, chỉ người tới lượt mới vẽ được. `tests/choi-emulator.cjs` kiểm tra quy tắc.
-- Bàn bỏ hoang (mọi người đóng máy mà không bấm Rời bàn): `banMo/{mã}` ghi giờ mở từng bàn. Ai mở bàn mới thì máy đó xoá giúp tối đa năm bàn đã quá một ngày; quy tắc chỉ cho xem mã của bàn cũ, không xem được bàn đang mở. Giờ ghi dạng chữ vì giả lập không so được mốc truy vấn dạng số.
+- Bàn bỏ hoang (mọi người đóng máy mà không bấm Rời bàn): `banMo/{mã}` ghi giờ mở từng bàn. Ai mở bàn mới thì máy đó xoá giúp tối đa năm bàn đã quá một ngày; quy tắc chỉ cho xem mã của bàn cũ, không xem được bàn đang mở. Bàn mở quá một ngày thì không ai đọc được nữa (tên, nét vẽ, câu đoán còn sót), chỉ còn xoá được. Giờ ghi dạng chữ vì giả lập không so được mốc truy vấn dạng số.
 - Khi triển khai, đưa `database.rules.json` lên trước Hosting.
 
 ### Chiếu bài: Tiến lên miền Nam và Lá Cuối

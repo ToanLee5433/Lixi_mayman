@@ -1,5 +1,5 @@
 // Runs inside the Firebase emulator (npm run test:rooms). Checks choiBan rules: live races and draw-and-guess tables.
-const assert = require('node:assert/strict');
+const assert = require('node:assert/strict'), fs = require('node:fs'), vm = require('node:vm');
 const { initializeApp, deleteApp } = require('@firebase/app');
 const { getAuth, connectAuthEmulator, signInAnonymously } = require('@firebase/auth');
 const { getDatabase, connectDatabaseEmulator, ref, get, set, update, remove, serverTimestamp, query, orderByValue, endAt, limitToFirst } = require('@firebase/database');
@@ -54,8 +54,14 @@ const doi = ms => new Promise(r => setTimeout(r, ms));
     await denied(remove(binh.at(B)), 'hide a live table from cleaning'); await denied(update(binh.at('/'), { [T]: null, [B]: null }), 'clean a live table');
     await admin(T, { tao: Date.now() - 23 * gio, tro: 've', ghe: { 3: { u: 'cu', n: 'Cũ', at: 5 } } }); await denied(remove(binh.at(T)), 'clean a table younger than a day');
     await admin(T, { tao: Date.now() - 26 * gio, tro: 've', ghe: { 3: { u: 'cu', n: 'Cũ', at: 5 } }, net: { 100: { 0: 'abc' } } }); await admin(B, chu(26 * gio));
+    // Người lạ biết mã nhờ danh sách dọn thì cũng không được xem tên hay nét vẽ còn sót trong bàn đó.
+    await denied(get(chi.at(T)), 'read an abandoned table'); await denied(get(chi.at(T + '/net')), 'read abandoned drawings');
     assert.equal((await get(cu(chi, 25 * gio))).hasChild(code), true); await update(chi.at('/'), { [T]: null, [B]: null });
     assert.equal((await get(chi.at(T))).exists(), false); assert.equal((await get(cu(chi, 25 * gio))).hasChild(code), false);
     await admin(B, chu(26 * gio)); await remove(chi.at(B)); // còn sót mã mà bàn đã mất thì cũng dọn được
+    // Máy vào bàn đã quá hạn bị từ chối đọc: phải báo bàn đã đóng, không bảo người ta đi kiểm tra mạng.
+    const cam = async () => { throw new Error('Permission denied'); }, nhanh = { get: cam, child: () => nhanh };
+    const ChoiBan = vm.runInNewContext(fs.readFileSync('choi-ban.js', 'utf8') + ';ChoiBan', { RoomService: { connect: async () => {} }, auth: { currentUser: { uid: 'u' } }, db: { ref: () => nhanh }, crypto: globalThis.crypto });
+    await assert.rejects(ChoiBan.vaoBan('ABCDEF', 've', 'Tí'), /hơn một ngày/);
     await Promise.all([an, binh, chi, khach].map(c => deleteApp(c.app))); console.log('Choi ban: ok'); process.exit(0);
 })().catch(error => { console.error(error); process.exit(1); });

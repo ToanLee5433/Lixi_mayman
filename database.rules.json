@@ -296,7 +296,7 @@
     "choiBan": {
       "$ban": {
         ".write": "auth != null && $ban.matches(/^[A-HJ-NP-Z]{6}$/) && ((newData.exists() && (!data.exists() || data.child('tao').val() < now - 21600000) && newData.child('tao').val() == now && newData.child('ghe/0/u').val() == auth.uid && !newData.child('van').exists() && !newData.child('nem').exists() && !newData.child('luot').exists() && !newData.child('net').exists() && !newData.child('trung').exists() && !newData.child('doan').exists()) || (!newData.exists() && data.child('tao').val() < now - 86400000) || (!newData.exists() && ((!data.child('ghe/0').exists() || data.child('ghe/0/u').val() == auth.uid) && (!data.child('ghe/1').exists() || data.child('ghe/1/u').val() == auth.uid) && (!data.child('ghe/2').exists() || data.child('ghe/2/u').val() == auth.uid) && (!data.child('ghe/3').exists() || data.child('ghe/3/u').val() == auth.uid) && (!data.child('ghe/4').exists() || data.child('ghe/4/u').val() == auth.uid) && (!data.child('ghe/5').exists() || data.child('ghe/5/u').val() == auth.uid) && (!data.child('ghe/6').exists() || data.child('ghe/6/u').val() == auth.uid) && (!data.child('ghe/7').exists() || data.child('ghe/7/u').val() == auth.uid))))",
-        ".read": "auth != null",
+        ".read": "auth != null && (!data.child('tao').exists() || data.child('tao').val() > now - 86400000)",
         ".validate": "newData.child('tao').isNumber() && newData.child('tro').isString()",
         "tao": {
           ".validate": "newData.val() == data.val() || newData.val() == now"

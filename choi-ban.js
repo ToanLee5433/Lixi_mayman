@@ -43,7 +43,8 @@ const ChoiBan = (() => {
         return Object.assign(ban, {
             async tao() { toi = moi(); await ref.set({ tao: gio(), tro, ghe: { 0: toi } }); ban.ghe = 0; muon = true; await gheCua().onDisconnect().remove(); await batNghe(); },
             async vao() {
-                const [co, loai] = await Promise.all([ref.child('tao').get(), ref.child('tro').get()]);
+                // Luật chỉ cho đọc bàn mở trong một ngày: bàn cũ hơn chỉ còn chờ người sau dọn, không để người lạ xem tên và nét vẽ.
+                const [co, loai] = await Promise.all([ref.child('tao').get(), ref.child('tro').get()]).catch(error => { if (tuChoi(error)) throw new Error('Bàn này mở đã hơn một ngày nên đóng rồi. Mở bàn mới nhé.'); throw error; });
                 if (!co.val()) throw new Error('Không thấy bàn này. Kiểm tra lại mã giúp mình nhé.');
                 if (loai.val() !== tro) throw new Error(loai.val() === 've' ? 'Mã này của bàn Vẽ đoán Tết. Bạn mở trò đó rồi nhập mã nhé.' : 'Mã này của bàn Dê chạy Tết. Bạn mở trò đó rồi nhập mã nhé.');
                 await ngoi(); await batNghe();
