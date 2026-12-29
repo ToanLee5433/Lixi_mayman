@@ -1,0 +1,109 @@
+// Bàn nhiều người của Dê chạy Tết và Vẽ đoán Tết, ở Realtime Database choiBan/{mã}, tối đa tám ghế.
+// Điểm do máy người chơi gửi nên chỉ để vui, không gắn với tiền hay phòng lì xì.
+const ChoiBan = (() => {
+    const chu = 'ABCDEFGHJKLMNPQRSTUVWXYZ', GHE = 8;
+    const maMoi = () => [...crypto.getRandomValues(new Uint32Array(6))].map(n => chu[n % chu.length]).join('');
+    const tuChoi = error => /permission/i.test(error?.code || error?.message || '');
+    const gio = () => firebase.database.ServerValue.TIMESTAMP;
+    let lech = 0;
+    const bayGio = () => Date.now() + lech; // giờ máy chủ, để mọi máy đếm cùng nhau
+    async function dangNhap() { await RoomService.connect(); if (!auth.currentUser) await auth.signInAnonymously(); return auth.currentUser.uid; }
+    function mo(ma, tro, uid, ten) {
+        const ref = db.ref('choiBan/' + ma), mang = db.ref('.info/connected'), dong = db.ref('.info/serverTimeOffset');
+        const ban = { ma, tro, uid, ghe: -1, data: {}, khiDoi: null, khiMat: null, bayGio };
+        const phan = ['ghe', 'van', 'nem', 'luot', 'trung', 'doan']; let toi = null, muon = false, dangNgoi = false, dongLai = false, nemDa = {}, netNghe = null;
+        const gheCua = () => ref.child('ghe/' + ban.ghe), moi = () => ({ u: uid, n: ten, at: gio(), r: 0, s: 0, h: 0, x: 0, o: 0 });
+        async function ngoi() {
+            toi = { ...moi(), ...(toi ? { r: toi.r, s: toi.s, h: toi.h, x: toi.x, o: toi.o } : {}) };
+            const nay = (await ref.child('ghe').get()).val() || {}, thu = Array.from({ length: GHE }, (_, i) => i), cu = thu.find(i => nay[i]?.u === uid);
+            for (const i of cu === undefined ? thu.filter(i => !nay[i]) : [cu]) {
+                const cho = ref.child('ghe/' + i); await cho.onDisconnect().remove();
+                try { await cho.set(toi); ban.ghe = i; muon = true; return; } catch (error) { await cho.onDisconnect().cancel().catch(() => {}); if (!tuChoi(error)) throw error; }
+            }
+            throw new Error('Bàn đã đủ tám người. Rủ nhau mở bàn khác nhé.');
+        }
+        const nghe = Object.fromEntries(phan.map(p => [p, snap => { ban.data[p] = snap.val(); if (!dongLai) ban.khiDoi?.(p); }]));
+        const mat = snap => { if (!snap.val() && !dongLai && muon) ban.khiMat?.(); };
+        const noi = async snap => { if (!snap.val() || !muon || dangNgoi || dongLai) return; dangNgoi = true; try { await ngoi(); } catch { if (!dongLai) ban.khiMat?.(); } finally { dangNgoi = false; } };
+        const giay = snap => { lech = snap.val() || 0; };
+        const batNghe = async () => { ban.data.ghe = (await ref.child('ghe').get()).val(); ban.data.van = (await ref.child('van').get()).val(); phan.forEach(p => ref.child(p).on('value', nghe[p])); ref.child('tao').on('value', mat); mang.on('value', noi); dong.on('value', giay); };
+        return Object.assign(ban, {
+            async tao() { toi = moi(); await ref.set({ tao: gio(), tro, ghe: { 0: toi } }); ban.ghe = 0; muon = true; await gheCua().onDisconnect().remove(); await batNghe(); },
+            async vao() {
+                const [co, loai] = await Promise.all([ref.child('tao').get(), ref.child('tro').get()]);
+                if (!co.val()) throw new Error('Không thấy bàn này. Kiểm tra lại mã giúp mình nhé.');
+                if (loai.val() !== tro) throw new Error(loai.val() === 've' ? 'Mã này của bàn Vẽ đoán Tết. Bạn mở trò đó rồi nhập mã nhé.' : 'Mã này của bàn Dê chạy Tết. Bạn mở trò đó rồi nhập mã nhé.');
+                await ngoi(); await batNghe();
+            },
+            batDau(them = {}) { return ref.child('van').set({ r: (ban.data.van?.r || 0) + 1, s: crypto.getRandomValues(new Uint32Array(1))[0], b: gio(), ...them }); },
+            trangThai(moiNhat) { Object.assign(toi, moiNhat); return gheCua().update(moiNhat).catch(() => {}); },
+            nem(den, cau, r) { if (nemDa.r !== r) nemDa = { r }; nemDa[den] = Math.min(500, (nemDa[den] || 0) + 1); return ref.child(`nem/${den}/${ban.ghe}`).set({ n: nemDa[den], q: cau, r }).catch(() => {}); },
+            // Vẽ đoán: người tới lượt tự mở lượt của mình, nét vẽ gửi thành từng mẩu chữ ngắn.
+            moLuot(k, h, d) { return ref.child('luot').set({ k, g: ban.ghe, h, d, b: gio() }); },
+            guiNet(k, i, chu) { return ref.child(`net/${k}/${i}`).set(chu).catch(() => {}); },
+            xoaNet(k) { return ref.child('net/' + k).remove().catch(() => {}); },
+            ngheNet(k, them) { netNghe?.(); const r = ref.child('net/' + k).orderByKey(), f = snap => them(Number(snap.key), snap.val()); r.on('child_added', f); netNghe = () => { r.off('child_added', f); netNghe = null; }; },
+            trung(k) { return ref.child(`trung/${k}/${ban.ghe}`).set(gio()).catch(() => {}); },
+            doan(k, t) { return ref.child('doan/' + ban.ghe).set({ k, t, n: (ban.data.doan?.[ban.ghe]?.n || 0) + 1 }).catch(() => {}); },
+            chu: () => Number(Object.keys(ban.data.ghe || {}).sort((a, b) => a - b)[0]),
+            async roi() {
+                if (dongLai) return; dongLai = true; muon = false; netNghe?.(); phan.forEach(p => ref.child(p).off('value', nghe[p])); ref.child('tao').off('value', mat); mang.off('value', noi); dong.off('value', giay);
+                const con = Object.values(ban.data.ghe || {}).filter(s => s.u !== uid).length;
+                try { await gheCua().onDisconnect().cancel(); if (con) await gheCua().remove(); else await ref.remove().catch(() => gheCua().remove()); } catch { /* Máy chủ tự dọn ghế khi mất kết nối. */ }
+                db.goOffline(); // nhường chỗ kết nối; RoomService.connect() nối lại khi cần
+            }
+        });
+    }
+    async function moBan(tro, ten) {
+        const uid = await dangNhap();
+        for (let i = 0; ; i++) { const ban = mo(maMoi(), tro, uid, ten); try { await ban.tao(); return ban; } catch (error) { if (!tuChoi(error) || i > 3) throw error; } }
+    }
+    async function vaoBan(ma, tro, ten) { const ban = mo(ma, tro, await dangNhap(), ten); await ban.vao(); return ban; }
+
+    // ---------- Phần sảnh dùng chung cho hai trò ----------
+    const esc = text => String(text ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+    const tenSach = text => String(text ?? '').normalize('NFC').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 20);
+    const link = params => location.origin + location.pathname + '?' + new URLSearchParams(params);
+    async function gui(tieuDe, text, url, button) {
+        const cu = button.textContent;
+        try { if (navigator.share) { await navigator.share({ title: tieuDe, text, url }); return; } await navigator.clipboard.writeText(text + '\n' + url); button.textContent = 'Đã sao chép, dán gửi thôi'; setTimeout(() => { if (button.isConnected) button.textContent = cu; }, 2600); }
+        catch (error) { if (error.name !== 'AbortError') App.showToast('Máy không cho chia sẻ. Bạn chép link này: ' + url); }
+    }
+    async function qr(box, text) {
+        if (typeof QRCode === 'undefined') await (App._qrPromise ||= new Promise(resolve => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'; s.crossOrigin = 'anonymous'; s.integrity = 'sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU'; s.onload = s.onerror = resolve; document.head.append(s); }));
+        if (typeof QRCode !== 'undefined' && box.isConnected) new QRCode(box, { text, width: 168, height: 168, colorDark: '#3a0d0a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); else box.hidden = true;
+    }
+    const sach = text => String(text).toUpperCase().replace(/[^A-Z]/g, '').slice(0, 6), dung = ma => /^[A-HJ-NP-Z]{6}$/.test(ma);
+    /** Khung mở bàn, vào bàn. giu: { id, tro, ten(), luuTen(t), vao(ban) } */
+    function khungBan(giu, ma = '') {
+        return `<label class="hoi-field">Tên bạn<input class="input-field" data-b="ten" maxlength="20" autocomplete="nickname" value="${esc(giu.ten())}" placeholder="Ví dụ: Tí nhà bà Tư"></label>
+            <button class="btn btn-gold btn-block" data-b="mo">Mở bàn mới</button><form class="gop-vao" data-b="vao"><input class="input-field" data-b="ma" maxlength="9" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Mã bàn 6 chữ" aria-label="Mã bàn" value="${esc(ma)}"><button class="btn">Vào bàn</button></form>`;
+    }
+    function gan(hop, giu) {
+        const $ = s => hop.querySelector(`[data-b=${s}]`);
+        const vao = async (nut, lam) => {
+            const ten = tenSach($('ten').value); if (!ten) { App.showToast('Cho xin cái tên để cả bàn còn gọi.', 'error'); $('ten').focus(); return; }
+            giu.luuTen(ten); const cu = nut.textContent; nut.disabled = true; nut.textContent = 'Đang kê bàn…';
+            try { const ban = await lam(ten); if (!hop.isConnected) { ban.roi(); return; } giu.vao(ban); }
+            catch (error) { App.showToast(/[À-ỹ]/.test(error.message) ? error.message : 'Chưa vào được bàn. Kiểm tra mạng rồi thử lại nhé.', 'error'); nut.disabled = false; nut.textContent = cu; }
+        };
+        $('mo').onclick = e => vao(e.currentTarget, ten => moBan(giu.tro, ten));
+        $('vao').onsubmit = e => { e.preventDefault(); const ma = sach($('ma').value); if (!dung(ma)) { App.showToast('Mã bàn gồm 6 chữ cái.', 'error'); return; } vao(e.target.querySelector('button'), ten => vaoBan(ma, giu.tro, ten)); };
+    }
+    /** Phòng chờ. Trả về hàm vẽ lại danh sách ghế. */
+    function phongCho(stage, ban, o) { // o: {hoi, tieuDe, moi, mau[], nut, batDau, roi, dangBan, toiThieu}
+        const url = link({ hoi: o.hoi, ban: ban.ma });
+        stage.innerHTML = `<div class="khung gop-cho"><div class="gop-ma"><p>Mã bàn</p><b>${ban.ma}</b><div class="gop-qr" data-b="qr"></div><button class="btn btn-block" data-b="gui">Gửi link vào nhóm nhà</button></div><div><h2>Ai đang ngồi</h2><ol class="gop-ghe" data-b="ghe"></ol><p data-b="cho" role="status"></p><button class="btn btn-gold btn-lg btn-block" data-b="batdau">${o.nut}</button><button class="text-button" data-b="roi">Rời bàn</button></div></div>`;
+        const $ = s => stage.querySelector(`[data-b=${s}]`);
+        const ve = () => {
+            if (!$('ghe')) return; const ghe = ban.data.ghe || {}, chu = ban.chu(), dong = Object.keys(ghe).length, it = o.toiThieu || 2;
+            $('ghe').innerHTML = Array.from({ length: GHE }, (_, i) => ghe[i] ? `<li class="co"><img src="${o.anh[i]}" alt=""><b>${esc(ghe[i].n)}</b><span>${i === ban.ghe ? 'Bạn' : ''}${i === chu ? (i === ban.ghe ? ', chủ bàn' : 'Chủ bàn') : ''}</span></li>` : '<li><span>Ghế trống</span></li>').join('');
+            const ban2 = o.dangBan?.(); $('batdau').hidden = chu !== ban.ghe; $('batdau').disabled = dong < it || !!ban2;
+            $('cho').textContent = ban2 ? 'Bàn đang dở ván. Ván sau bạn vào chung.' : dong < it ? 'Cần ít nhất hai người. Gửi link rủ thêm đi.' : chu === ban.ghe ? 'Đông rồi đó, bắt đầu thôi.' : `Chờ ${ghe[chu]?.n || 'chủ bàn'} bắt đầu.`;
+        };
+        ve(); qr($('qr'), url); $('gui').onclick = e => gui(o.tieuDe, o.moi(ban.ma), url, e.currentTarget); $('roi').onclick = o.roi;
+        $('batdau').onclick = async e => { e.currentTarget.disabled = true; try { await o.batDau(); } catch { App.showToast('Chưa bắt đầu được. Đợi vài giây rồi thử lại.', 'error'); ve(); } };
+        return ve;
+    }
+    return { moBan, vaoBan, sach, dung, esc, tenSach, link, gui, khungBan, gan, phongCho, bayGio };
+})();

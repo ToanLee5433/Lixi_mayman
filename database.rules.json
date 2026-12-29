@@ -285,6 +285,151 @@
         }
       }
     },
+    "choiBan": {
+      "$ban": {
+        ".write": "auth != null && $ban.matches(/^[A-HJ-NP-Z]{6}$/) && ((newData.exists() && (!data.exists() || data.child('tao').val() < now - 21600000) && newData.child('tao').val() == now && newData.child('ghe/0/u').val() == auth.uid && !newData.child('van').exists() && !newData.child('nem').exists() && !newData.child('luot').exists() && !newData.child('net').exists() && !newData.child('trung').exists() && !newData.child('doan').exists()) || (!newData.exists() && ((!data.child('ghe/0').exists() || data.child('ghe/0/u').val() == auth.uid) && (!data.child('ghe/1').exists() || data.child('ghe/1/u').val() == auth.uid) && (!data.child('ghe/2').exists() || data.child('ghe/2/u').val() == auth.uid) && (!data.child('ghe/3').exists() || data.child('ghe/3/u').val() == auth.uid) && (!data.child('ghe/4').exists() || data.child('ghe/4/u').val() == auth.uid) && (!data.child('ghe/5').exists() || data.child('ghe/5/u').val() == auth.uid) && (!data.child('ghe/6').exists() || data.child('ghe/6/u').val() == auth.uid) && (!data.child('ghe/7').exists() || data.child('ghe/7/u').val() == auth.uid))))",
+        ".read": "auth != null",
+        ".validate": "newData.child('tao').isNumber() && newData.child('tro').isString()",
+        "tao": {
+          ".validate": "newData.val() == data.val() || newData.val() == now"
+        },
+        "tro": {
+          ".validate": "newData.val() == 'chay' || newData.val() == 've'"
+        },
+        "ghe": {
+          "$i": {
+            ".write": "auth != null && data.parent().parent().child('tao').exists() && (!data.exists() || data.child('u').val() == auth.uid || data.child('at').val() < now - 10800000) && (!newData.exists() || newData.child('u').val() == auth.uid)",
+            ".validate": "$i.matches(/^[0-7]$/) && newData.hasChildren(['u', 'n', 'at'])",
+            "u": {
+              ".validate": "newData.val() == auth.uid"
+            },
+            "n": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20"
+            },
+            "at": {
+              ".validate": "newData.val() == data.val() || newData.val() == now"
+            },
+            "r": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999 && newData.val() % 1 == 0"
+            },
+            "s": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999999 && newData.val() % 1 == 0"
+            },
+            "h": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99999 && newData.val() % 1 == 0"
+            },
+            "x": {
+              ".validate": "newData.isNumber() && newData.val() >= -9 && newData.val() <= 9 && newData.val() % 1 == 0"
+            },
+            "o": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3 && newData.val() % 1 == 0"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "van": {
+          ".write": "auth != null && newData.exists() && (data.parent().child('ghe/0/u').val() == auth.uid || data.parent().child('ghe/1/u').val() == auth.uid || data.parent().child('ghe/2/u').val() == auth.uid || data.parent().child('ghe/3/u').val() == auth.uid || data.parent().child('ghe/4/u').val() == auth.uid || data.parent().child('ghe/5/u').val() == auth.uid || data.parent().child('ghe/6/u').val() == auth.uid || data.parent().child('ghe/7/u').val() == auth.uid) && (!data.exists() || data.child('b').val() < now - 15000)",
+          ".validate": "newData.hasChildren(['r', 's', 'b'])",
+          "r": {
+            ".validate": "newData.isNumber() && newData.val() <= 9999 && ((!data.exists() && newData.val() == 1) || newData.val() == data.val() + 1)"
+          },
+          "s": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4294967295 && newData.val() % 1 == 0"
+          },
+          "b": {
+            ".validate": "newData.val() == now"
+          },
+          "n": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 24 && newData.val() % 1 == 0"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "nem": {
+          "$den": {
+            "$tu": {
+              ".write": "auth != null && newData.exists() && data.parent().parent().parent().child('ghe').child($tu).child('u').val() == auth.uid",
+              ".validate": "$den.matches(/^[0-7]$/) && $tu.matches(/^[0-7]$/) && $den != $tu && newData.hasChildren(['n', 'q', 'r'])",
+              "n": {
+                ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 500 && newData.val() % 1 == 0"
+              },
+              "q": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99 && newData.val() % 1 == 0"
+              },
+              "r": {
+                ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 9999 && newData.val() % 1 == 0"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        },
+        "luot": {
+          ".write": "auth != null && newData.exists() && data.parent().child('van').exists() && data.parent().child('ghe').child('' + newData.child('g').val()).child('u').val() == auth.uid && (!data.exists() || (newData.child('k').val() > data.child('k').val() && data.child('b').val() < now - 3000))",
+          ".validate": "newData.hasChildren(['k', 'g', 'h', 'd', 'b'])",
+          "k": {
+            ".validate": "newData.isNumber() && newData.val() >= 100 && newData.val() <= 999999 && newData.val() % 1 == 0"
+          },
+          "g": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 7 && newData.val() % 1 == 0"
+          },
+          "h": {
+            ".validate": "newData.isString() && newData.val().matches(/^[0-9a-f]{64}$/)"
+          },
+          "d": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "b": {
+            ".validate": "newData.val() == now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "net": {
+          "$k": {
+            ".write": "auth != null && !newData.exists() && (data.parent().parent().child('ghe/0/u').val() == auth.uid || data.parent().parent().child('ghe/1/u').val() == auth.uid || data.parent().parent().child('ghe/2/u').val() == auth.uid || data.parent().parent().child('ghe/3/u').val() == auth.uid || data.parent().parent().child('ghe/4/u').val() == auth.uid || data.parent().parent().child('ghe/5/u').val() == auth.uid || data.parent().parent().child('ghe/6/u').val() == auth.uid || data.parent().parent().child('ghe/7/u').val() == auth.uid)",
+            "$n": {
+              ".write": "auth != null && !data.exists() && newData.exists() && data.parent().parent().parent().child('luot/k').val() + '' == $k && data.parent().parent().parent().child('ghe').child('' + data.parent().parent().parent().child('luot/g').val()).child('u').val() == auth.uid",
+              ".validate": "$n.matches(/^[0-9]{1,4}$/) && newData.isString() && newData.val().length <= 900"
+            }
+          }
+        },
+        "trung": {
+          "$k": {
+            "$i": {
+              ".write": "auth != null && !data.exists() && data.parent().parent().parent().child('luot/k').val() + '' == $k && data.parent().parent().parent().child('luot/g').val() + '' != $i && data.parent().parent().parent().child('ghe').child($i).child('u').val() == auth.uid",
+              ".validate": "newData.val() == now"
+            }
+          }
+        },
+        "doan": {
+          "$i": {
+            ".write": "auth != null && newData.exists() && data.parent().parent().child('ghe').child($i).child('u').val() == auth.uid",
+            ".validate": "$i.matches(/^[0-7]$/) && newData.hasChildren(['k', 't', 'n'])",
+            "k": {
+              ".validate": "newData.isNumber() && newData.val() >= 100 && newData.val() <= 999999 && newData.val() % 1 == 0"
+            },
+            "t": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+            },
+            "n": {
+              ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 9999 && newData.val() % 1 == 0"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
     "baiBan": {
       "$ban": {
         ".read": "auth != null",
@@ -499,7 +644,7 @@
         "$ngay": {
           "$muc": {
             ".write": "$ngay === 'd' + ((now + 25200000 - (now + 25200000) % 86400000) / 86400000) && newData.exists()",
-            ".validate": "$muc.matches(/^(nguoi|moi|da-cai|boc|anh-tet|man-hinh-tv|tao-phong|vao-phong|man-(host-create|player-join|host-dashboard|cho-mo|game-wheel|game-envelope|game-scratch|result|gui|nhan|giat|cay|giao-thua|so-loc|history|stats)|tro-(hub|gopqua|nguphuc|tienlen|lacuoi|baucua|loto|oanquan|nhip|dovui|nguqua|xinchu|lich|phaohoa))$/) && newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1"
+            ".validate": "$muc.matches(/^(nguoi|moi|da-cai|boc|anh-tet|man-hinh-tv|tao-phong|vao-phong|man-(host-create|player-join|host-dashboard|cho-mo|game-wheel|game-envelope|game-scratch|result|gui|nhan|giat|cay|giao-thua|so-loc|history|stats)|tro-(hub|dechay|vedoan|gopqua|nguphuc|tienlen|lacuoi|baucua|loto|oanquan|nhip|dovui|nguqua|xinchu|lich|phaohoa))$/) && newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1"
           }
         }
       },
