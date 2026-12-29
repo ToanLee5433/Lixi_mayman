@@ -18,11 +18,11 @@ const DeLoc = (() => {
 
     // ---------- Nét mặt ----------
     const heads = { ngau: 'cool', soc: 'soc', nghi: 'nghi', thuong: 'thuong' };
-    const headOf = mood => /* để vẽ lên thiệp */ Object.assign(new Image(300, 267), { src: 'art/3d/dau-' + (heads[mood] || 'vui') + '.webp?v=net1', alt: '' });
+    const headOf = mood => /* để vẽ lên thiệp */ Object.assign(new Image(300, 267), { src: 'art/3d/dau-' + (heads[mood] || 'vui') + '.webp?v=gam1', alt: '' });
     function face(holder, mood = 'vui') {
         if (holder.dataset.mood === mood) return;
         holder.dataset.mood = mood;
-        holder.innerHTML = '<img src="art/3d/dau-' + (heads[mood] || 'vui') + '.webp?v=net1" width="300" height="267" alt="">';
+        holder.innerHTML = '<img src="art/3d/dau-' + (heads[mood] || 'vui') + '.webp?v=gam1" width="300" height="267" alt="">';
         if (!calm()) holder.animate?.([{ transform: 'scale(1.1,.88)' }, { transform: 'scale(.95,1.07)' }, { transform: 'none' }], { duration: 300, easing: 'ease-out' });
     }
 

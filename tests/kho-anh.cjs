@@ -63,7 +63,7 @@ const sum = list => list.reduce((n, [, bytes]) => n + bytes, 0);
     {
         gone = true; const { context, page, errors } = await visit(), state = await look(page);
         assert.deepEqual(state.broken, []); assert.equal(state.fromKho, 0); assert.equal(state.back, 'nha');
-        assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('image')].map(i => i.getAttribute('href')).filter(h => h.startsWith('http'))), [], 'hình trong SVG cũng đổi'); assert.ok(state.fonts >= 4);
+        assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('image')].map(i => i.getAttribute('href') || i.dataset.href).filter(h => h.startsWith('http'))), [], 'hình trong SVG cũng đổi'); assert.ok(state.fonts >= 4);
         await page.locator('#tab-choi').click(); await page.waitForTimeout(600); assert.deepEqual((await look(page)).broken, [], 'màn khác cũng đủ hình');
         assert.deepEqual(errors, []); await context.close(); gone = false;
     }

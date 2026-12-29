@@ -27,7 +27,7 @@
 }
 
 .bao > .bao-flap.is-back {
-    --nap: #8f0a14;
+    --nap: #8f0a14; --hoa-nap: 0;
     z-index: 1;
 }
 

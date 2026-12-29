@@ -527,7 +527,7 @@ const ScratchCard = {
             card.className = 'scratch-card-item'; card.style.setProperty('--thu', i);
             card.setAttribute('aria-label', 'Cào vé ' + (i + 1) + ', ' + labels[i]);
             card.dataset.index = i;
-            card.innerHTML = '<span class="scratch-ticket" aria-hidden="true"><img src="art/3d/dau-cool.webp?v=net1" width="300" height="267" alt="">' +
+            card.innerHTML = '<span class="scratch-ticket" aria-hidden="true"><img src="art/3d/dau-cool.webp?v=gam1" width="300" height="267" alt="">' +
                 '<span class="ticket-num">' + labels[i] + '</span><span class="ticket-bac">Cào</span></span>';
             card.addEventListener('click', () => this.selectCard(i));
             grid.appendChild(card);
@@ -1668,7 +1668,7 @@ const App = {
     ask(message, yes) {
         const box = document.createElement('dialog');
         box.className = 'festival-dialog hoi-lai';
-        box.innerHTML = '<img src="art/3d/dau-soc.webp?v=net1" width="380" height="338" alt=""><p></p><form method="dialog"><button class="btn btn-outline" value="">Để sau</button><button class="btn btn-gold" value="ok"></button></form>';
+        box.innerHTML = '<img src="art/3d/dau-soc.webp?v=gam1" width="380" height="338" alt=""><p></p><form method="dialog"><button class="btn btn-outline" value="">Để sau</button><button class="btn btn-gold" value="ok"></button></form>';
         box.querySelector('p').textContent = message;
         box.querySelector('[value="ok"]').textContent = yes;
         document.body.append(box);

@@ -75,11 +75,11 @@ const Gop = (() => {
     const sprites = [
         ...[['hatdua', .9], ['sung', .99], ['cam', 1], ['hong', 1.02], ['xoai', 1], ['mangcau', 1], ['thanhlong', 1.06], ['buoi', 1], ['dua', 1], ['duahau', 1]]
             .map(([name, wide]) => ({ file: `art/3d/q-${name}.webp?v=tro1`, x: 100, y: 108.2, r: 69 * wide })),
-        { file: 'art/3d/dau-cool.webp?v=net1', x: 100, y: 98, r: 74 }
+        { file: 'art/3d/dau-cool.webp?v=gam1', x: 100, y: 98, r: 74 }
     ];
     const picture = new Map();
     const image = src => { if (!picture.has(src)) { const img = new Image(); img.src = src; picture.set(src, img); } return picture.get(src); };
-    const faceOf = mood => image(`art/3d/dau-${mood}.webp?v=net1`);
+    const faceOf = mood => image(`art/3d/dau-${mood}.webp?v=gam1`);
     const preload = () => Promise.all([...sprites.map(s => image(s.file)), ...['vui', 'soc', 'buon', 'nghi'].map(faceOf)].map(img => img.decode().catch(() => {})));
     const ring = (name, opt) => { try { Sound.play(name, opt); } catch { /* Không có âm thanh vẫn chơi được. */ } };
     const buzz = pattern => { if (!kit.calm()) try { navigator.vibrate?.(pattern); } catch { /* Máy không rung. */ } };
@@ -132,7 +132,7 @@ const Gop = (() => {
             ${rival ? `<div class="gop-doithu"><img class="gop-mat" id="gop-face" src="art/3d/n-${rival.id}-hoi.webp?v=tro1" alt=""><p class="gop-loi" id="gop-say">${esc(rival.hello)}</p><div class="gop-minibox"><b>${esc(rival.name)} <i id="gop-rival">0</i></b><canvas id="gop-mini" width="216" height="252"></canvas></div></div>` : ''}
             ${options.table ? '<ol class="gop-ban-nguoi" id="gop-seats"></ol>' : ''}
             <div class="gop-giua"><canvas id="gop-canvas" tabindex="0" aria-label="Mâm quả. Mũi tên trái phải để ngắm, phím cách để thả."></canvas><p class="gop-canhbao" id="gop-warn" hidden></p><div class="gop-dem" id="gop-count" hidden></div></div>
-            <div class="gop-duoi"><button class="gop-de" id="gop-goat" disabled><img src="art/3d/dau-vui.webp?v=net1" alt=""><span>Dê ăn bớt</span><i id="gop-meter"></i></button><ol class="gop-thang" aria-hidden="true">${sprites.map((s, i) => `<li data-t="${i}"><img src="${s.file}" alt=""></li>`).join('')}</ol></div>
+            <div class="gop-duoi"><button class="gop-de" id="gop-goat" disabled><img src="art/3d/dau-vui.webp?v=gam1" alt=""><span>Dê ăn bớt</span><i id="gop-meter"></i></button><ol class="gop-thang" aria-hidden="true">${sprites.map((s, i) => `<li data-t="${i}"><img src="${s.file}" alt=""></li>`).join('')}</ol></div>
             <div class="gop-ket" id="gop-end" hidden></div><p class="sr-only" role="status" id="gop-live"></p>`;
         document.body.append(root); document.body.classList.add('gop-dang-choi');
         const $ = s => root.querySelector(s), canvas = $('#gop-canvas'), ctx = canvas.getContext('2d');
@@ -241,7 +241,7 @@ const Gop = (() => {
             shake = Math.max(0, shake - dt * 26); ctx.setTransform(k, 0, 0, k, sx * k, sy * k);
             const back = ctx.createLinearGradient(0, C.LINE - 30, 0, C.H); back.addColorStop(0, light); back.addColorStop(1, dark);
             ctx.fillStyle = back; ctx.beginPath(); ctx.roundRect(1, C.LINE - 34, C.W - 2, C.H - C.LINE + 32, [6, 6, 26, 26]); ctx.fill();
-            const drum = image('art/3d/trong.webp?v=net1'); if (drum.complete && drum.naturalWidth) { ctx.globalAlpha = .13; ctx.drawImage(drum, 40, 200, 280, 280); ctx.globalAlpha = 1; }
+            const drum = image('art/3d/trong.webp?v=gam1'); if (drum.complete && drum.naturalWidth) { ctx.globalAlpha = .13; ctx.drawImage(drum, 40, 200, 280, 280); ctx.globalAlpha = 1; }
             ctx.lineWidth = 3; ctx.strokeStyle = gold; ctx.stroke();
             ctx.setLineDash([7, 7]); ctx.lineWidth = 2; ctx.strokeStyle = g.danger > .1 ? `rgba(255,90,72,${.6 + .4 * Math.sin(performance.now() / 70)})` : '#ffffff38'; ctx.beginPath(); ctx.moveTo(8, C.LINE); ctx.lineTo(C.W - 8, C.LINE); ctx.stroke(); ctx.setLineDash([]);
             const x = g.held === null ? aim : g.clampX(aim), ready = g.held !== null && !g.over && state === 'choi';
@@ -426,7 +426,7 @@ const Gop = (() => {
 
     // ---------- Sạp Gộp quả ----------
     let table = null;
-    const pile = `<div class="gop-dong" aria-hidden="true">${[9, 7, 8, 5, 4, 6, 3, 2, 1].map(t => `<img src="${sprites[t].file}" class="q${t}" alt="" loading="lazy">`).join('')}<img src="art/3d/dau-cool.webp?v=net1" class="qde" alt="" loading="lazy"></div>`;
+    const pile = `<div class="gop-dong" aria-hidden="true">${[9, 7, 8, 5, 4, 6, 3, 2, 1].map(t => `<img src="${sprites[t].file}" class="q${t}" alt="" loading="lazy">`).join('')}<img src="art/3d/dau-cool.webp?v=gam1" class="qde" alt="" loading="lazy"></div>`;
     function lobby(stage) {
         if (table) { waiting(stage); return; }
         const p = phuc(), today = C.daily(day()), left = Math.max(0, 3 - store.daily.tries), open = Math.min(C.relatives.length - 1, store.beaten.length);
@@ -515,7 +515,7 @@ const Gop = (() => {
             <p class="hoi-lead">Gom đủ Phú, Quý, Thọ, Khang, Ninh để đổi một mâm mới cho trò Gộp quả. Mỗi ngày vào là có một bao, làm việc hôm nay thì thêm bao. ${soon}</p>
             <div class="gop-the">${cards.map(c => { const n = p.have[c[0]] || 0; return `<figure class="gop-chu ${n ? 'co' : ''}" data-chu="${c[0]}"><b>${c[1]}</b><figcaption>${n ? c[2] : 'Chưa có'}</figcaption>${n > 1 ? `<i>x${n}</i><button class="btn btn-sm" data-tang="${c[0]}">Tặng bạn 1 chữ</button>` : ''}</figure>`; }).join('')}</div>
             <div class="gop-hai"><section class="khung gop-bao">${full ? `<h2>Ngũ Phúc lâm môn!</h2><p>Đủ năm chữ. Đổi lấy <b>${p.sets + 1 < skins.length ? skins[p.sets + 1][1] : '200 hạt dưa'}</b>.</p><button class="btn btn-gold btn-lg" id="g-doi">Đổi thưởng</button>` : ''}
-                <button class="gop-xe" id="g-xe" ${p.tickets ? '' : 'disabled'} aria-label="Mở bao"><img src="art/3d/bao-${p.tickets % 4}.webp?v=net1" alt=""></button><p id="g-ra" role="status">${p.tickets ? `Còn ${p.tickets} bao. Chạm để xé.` : 'Hết bao. Làm việc hôm nay để có thêm.'}</p><p class="hoi-note">Năm chữ ra đều như nhau. Trùng ba bao liền thì bao sau chắc chắn là chữ còn thiếu.</p></section>
+                <button class="gop-xe" id="g-xe" ${p.tickets ? '' : 'disabled'} aria-label="Mở bao"><img src="art/3d/bao-${p.tickets % 4}.webp?v=gam1" alt=""></button><p id="g-ra" role="status">${p.tickets ? `Còn ${p.tickets} bao. Chạm để xé.` : 'Hết bao. Làm việc hôm nay để có thêm.'}</p><p class="hoi-note">Năm chữ ra đều như nhau. Trùng ba bao liền thì bao sau chắc chắn là chữ còn thiếu.</p></section>
             <section class="khung"><h2>Việc hôm nay</h2><ul class="gop-viecs">${p.quests.map(id => `<li class="${p.done.includes(id) ? 'xong' : ''}"><b>${quests[id][0]}</b><span>${p.done.includes(id) ? 'Xong, đã nhận bao' : `${p.count[id] || 0} trên ${quests[id][1]}`}</span></li>`).join('')}</ul><p>${p.streak > 1 ? `Bạn vào ${p.streak} ngày liền. ` : ''}Đủ năm ngày liền thì thêm một bao.</p><button class="btn btn-gold btn-block" data-hoi="gopqua">Đi gộp quả</button></section></div>
             <section class="khung"><h2>Mâm của bạn</h2><div class="gop-mams">${skins.map(([id, name], i) => `<button data-mam="${id}" class="mam-${id}" aria-pressed="${store.skin === id}" ${i > p.sets ? 'disabled' : ''}><i></i><b>${name}</b><span>${i > p.sets ? `Cần ${i} bộ Ngũ Phúc` : store.skin === id ? 'Đang dùng' : 'Chọn'}</span></button>`).join('')}</div></section></div>`;
         const $ = s => stage.querySelector(s);
@@ -532,7 +532,7 @@ const Gop = (() => {
         }; });
     }
 
-    const banner = () => `<div class="gop-bien"><button class="gop-bien-chinh" data-hoi="gopqua">${pile}<strong>Gộp quả</strong><span>Trò mới, dính như bánh chưng. Chơi một mình, đấu họ hàng, hoặc rủ cả nhà vào chung bàn.</span></button><button class="gop-bien-phu" data-hoi="nguphuc"><img src="art/3d/bao-0.webp?v=net1" alt="" loading="lazy"><strong>Săn Ngũ Phúc</strong><span>${phuc().tickets ? `Có ${phuc().tickets} bao chưa mở` : 'Mỗi ngày một bao, đủ năm chữ đổi mâm'}</span></button></div>`;
+    const banner = () => `<div class="gop-bien"><button class="gop-bien-chinh" data-hoi="gopqua">${pile}<strong>Gộp quả</strong><span>Trò mới, dính như bánh chưng. Chơi một mình, đấu họ hàng, hoặc rủ cả nhà vào chung bàn.</span></button><button class="gop-bien-phu" data-hoi="nguphuc"><img src="art/3d/bao-0.webp?v=gam1" alt="" loading="lazy"><strong>Săn Ngũ Phúc</strong><span>${phuc().tickets ? `Có ${phuc().tickets} bao chưa mở` : 'Mỗi ngày một bao, đủ năm chữ đổi mâm'}</span></button></div>`;
     Hoi.add('gopqua', 'Gộp quả', lobby, banner);
     Hoi.add('nguphuc', 'Săn Ngũ Phúc', nguphuc);
     document.addEventListener('hoi:mo', event => { if (!['hub', 'gopqua', 'nguphuc'].includes(event.detail)) { const p = phuc(); p.seen = p.seenDay === p.day ? p.seen || [] : []; p.seenDay = p.day; if (!p.seen.includes(event.detail)) { p.seen.push(event.detail); mark('sap'); save(); } } });

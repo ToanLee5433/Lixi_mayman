@@ -186,7 +186,7 @@ const Giat = {
     frame(back, label) {
         const root = this.el('screen-giat');
         root.replaceChildren(this.node('<button class="back-btn" type="button"></button>'),
-            this.node('<div class="brand"><img src="art/3d/dau-cool.webp?v=net1" width="380" height="338" alt=""><div class="brand-thoai"><h1 class="brand-title">Bao giật</h1><p class="brand-subtitle">Một link cho cả nhóm, ai nhanh tay thì được.</p></div></div>'));
+            this.node('<div class="brand"><img src="art/3d/dau-cool.webp?v=gam1" width="380" height="338" alt=""><div class="brand-thoai"><h1 class="brand-title">Bao giật</h1><p class="brand-subtitle">Một link cho cả nhóm, ai nhanh tay thì được.</p></div></div>'));
         root.firstChild.textContent = label;
         root.firstChild.onclick = back;
         return root;

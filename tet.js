@@ -176,7 +176,7 @@ const Tet = (() => {
         if (panel === 'card') {
             renderCard();
             document.fonts?.load('900 64px "Phudu"', 'Chúc mừng năm mới').then(renderCard, renderCard);
-            goat.src ||= 'art/3d/dau-vui.webp?v=net1';
+            goat.src ||= 'art/3d/dau-vui.webp?v=gam1';
             goat.decode().then(renderCard, () => {});
             el('share-card').hidden = !navigator.share || !navigator.canShare;
         }

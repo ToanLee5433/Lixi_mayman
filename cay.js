@@ -3,8 +3,8 @@
 // cũng không xem trộm được. Tên người treo nằm riêng ở tags/{uid} để cây hiện phong bao ngay.
 const CayChuc = {
     MAX: 60,
-    HOA: { mai: { ten: 'Mai vàng', cay: 'art/3d/cay-mai.webp?v=1', bong: 'art/3d/h-hoamai.webp?v=tro1' },
-        dao: { ten: 'Đào hồng', cay: 'art/3d/cay-dao.webp?v=1', bong: 'art/3d/h-hoadao.webp?v=tro1' } },
+    HOA: { mai: { ten: 'Mai vàng', cay: 'art/3d/cay-mai.webp?v=2', bong: 'art/3d/h-hoamai.webp?v=tro1' },
+        dao: { ten: 'Đào hồng', cay: 'art/3d/cay-dao.webp?v=2', bong: 'art/3d/h-hoadao.webp?v=tro1' } },
     // Chỗ treo trên cành, phần trăm theo ảnh cây. Sinh bởi tools/art3d/cay.py, xếp sẵn từ giữa toả ra.
     CHO: [[49.4,27.3],[8.6,24.4],[88.8,30.7],[63.5,55.6],[28.3,49.9],[30.3,7.2],[68.9,9.7],[28.4,27.3],[68.9,30.9],[80.3,47.3],[47.7,7.2],[15,39.8],[80.8,18.4],[16.3,11],[44.1,40.7],[58.8,40.2],[38.5,18.6],[39.1,57.1],[62.2,20.3],[33.1,38],[69.1,44.7],[52.4,17.3],[25.7,16.2],[81,37],[18.1,26.9],[38.2,28.5],[18.1,49],[37.1,47.1],[24.1,35.5],[59.8,29.3],[71.3,19.2],[79.5,28.1],[73.1,52.1],[73.1,37.5],[36.9,10.8],[44.3,13.7],[22.6,7.2],[31.2,20.6],[62.3,13.4],[23.2,42.3],[73.2,25.8],[41.4,34.6],[75.4,14.1],[66.6,37.6],[43,24.5],[31.2,13.9],[66.9,25.2],[63.4,7.2],[77.4,41.5],[46.7,32.6],[61.6,35],[23.2,24.4],[57.8,23.6],[34.7,52.1],[86.3,35.8],[41,7.2],[36.1,33.4],[12.6,27.8],[28.5,40.7],[45.4,18.9]],
     GOI_Y: [
@@ -153,7 +153,7 @@ const CayChuc = {
     frame(sub) {
         const root = this.el('screen-cay');
         root.replaceChildren(Gui.node('<button class="back-btn" type="button">Trang chủ</button>'),
-            Gui.node('<div class="brand"><img src="art/3d/dau-cool.webp?v=net1" width="380" height="338" alt=""><div class="brand-thoai"><h1 class="brand-title">Cây lời chúc</h1><p class="brand-subtitle"></p></div></div>'));
+            Gui.node('<div class="brand"><img src="art/3d/dau-cool.webp?v=gam1" width="380" height="338" alt=""><div class="brand-thoai"><h1 class="brand-title">Cây lời chúc</h1><p class="brand-subtitle"></p></div></div>'));
         root.querySelector('.brand-subtitle').textContent = sub;
         root.firstChild.onclick = () => App.showScreen('screen-home');
         return root;
@@ -311,7 +311,7 @@ const CayChuc = {
             const name = Gui.clean(person.name, 24);
             node.querySelector('span').textContent = name;
             node.setAttribute('aria-label', (open ? 'Đọc lời chúc của ' : 'Phong bao của ') + name);
-            const src = open ? hoa.bong : 'art/3d/bao-' + (i % 4) + '.webp?v=net1';
+            const src = open ? hoa.bong : 'art/3d/bao-' + (i % 4) + '.webp?v=gam1';
             const img = node.querySelector('img');
             if (img.getAttribute('src') !== src) img.src = src;
             node.classList.toggle('no', open);
