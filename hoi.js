@@ -33,7 +33,7 @@ const Hoi = (() => {
         ['oanquan', 'banquan', 'dong', 'Ô ăn quan', 'Đấu với máy hoặc với đứa em láu cá.'],
         ['dovui', 'dovui', 'cham', 'Đố vui Tết', 'Tám câu, có một đáp án rất đáng ngờ.'],
         ['nguqua', 'nguqua', 'mai', 'Bày mâm ngũ quả', 'Ba miền ba kiểu, chụp gửi nhóm nhà.'],
-        ['xinchu', 'but', 'son', 'Xin chữ ông đồ', 'Chọn một chữ, xem mực chạy, tải về.'],
+        ['xinchu', 'but', 'son', 'Xin chữ ông đồ', 'Thầy viết từng nét, bạn cũng tự tô được.'],
         ['lich', 'neu', 'dong', 'Lịch Tết', 'Đếm ngược, việc cần làm, tuổi xông đất.'],
         ['phaohoa', 'phao', 'cham', 'Bắn pháo hoa', 'Viết tên ai đó lên trời. Hợp pháp.']
     ];
@@ -584,75 +584,6 @@ const Hoi = (() => {
         paint();
     }
 
-    // ---------- Xin chữ ----------
-    function xinchu() {
-        let word = D.words[0], name = '', frame, ready = false, inked = '';
-        stage.innerHTML = `<div class="hoi-table hoi-ink"><canvas id="hoi-scroll" width="900" height="1260" role="img"></canvas>
-            <div class="khung"><p class="hoi-mc" id="hoi-say" role="status"></p><div class="hoi-words">${D.words.map(([w], i) => `<button data-word="${i}" aria-pressed="${!i}">${w}</button>`).join('')}</div>
-            <button class="btn btn-block" id="hoi-any">Thầy chọn giúp con</button>
-            <label class="hoi-field">Đề tặng (không bắt buộc)<input class="input-field" id="hoi-to" maxlength="28" autocomplete="off" placeholder="Ví dụ: Kính tặng bà nội"></label>
-            <button class="btn btn-gold btn-lg btn-block" id="hoi-keep">Tải chữ về</button><p class="hoi-note">In ra giấy đỏ hoặc đặt làm hình nền. Ông đồ không nhận chuyển khoản.</p></div></div>`;
-        const canvas = $('#hoi-scroll'), c = canvas.getContext('2d');
-        const sheet = () => { const made = document.createElement('canvas'); made.width = 900; made.height = 1260; return made; }, paper = sheet(), ink = sheet();
-        // Giấy đỏ rắc nhũ vẽ một lần, chữ vẽ một lần mỗi khi đổi, mỗi khung hình chỉ việc chồng lên nhau
-        {
-            const k = paper.getContext('2d'); let seed = 7; const next = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-            const son = k.createRadialGradient(450, 480, 80, 450, 600, 900); son.addColorStop(0, '#ea2a26'); son.addColorStop(1, '#8f0a14'); k.fillStyle = son; k.fillRect(0, 0, 900, 1260);
-            k.fillStyle = '#ffc629'; for (let i = 0; i < 210; i++) { const x = next() * 900, y = next() * 1260, size = 1 + next() * 5; k.save(); k.translate(x, y); k.rotate(next() * 3); k.globalAlpha = .55; k.fillRect(0, 0, size * 1.7, size); k.restore(); }
-            k.strokeStyle = '#ffc629'; k.lineWidth = 10; k.strokeRect(36, 36, 828, 1188); k.lineWidth = 3; k.strokeRect(56, 56, 788, 1148);
-            for (const [x, y, sx, sy] of [[56, 56, 1, 1], [844, 56, -1, 1], [56, 1204, 1, -1], [844, 1204, -1, -1]]) { k.save(); k.translate(x, y); k.scale(sx, sy); k.lineWidth = 7; k.beginPath(); k.moveTo(0, 92); k.lineTo(92, 92); k.lineTo(92, 0); k.moveTo(26, 118); k.lineTo(26, 26); k.lineTo(118, 26); k.stroke(); k.restore(); }
-        }
-        function soak(text) {
-            const k = ink.getContext('2d'); k.clearRect(0, 0, 900, 1260); inked = text;
-            let size = 400; k.font = `700 ${size}px Charm, cursive`;
-            const width = k.measureText(text).width; if (width > 640) size *= 640 / width;
-            k.font = `700 ${size}px Charm, cursive`; k.textAlign = 'center'; k.textBaseline = 'alphabetic'; k.fillStyle = '#1b0d0a'; k.fillText(text, 450, 640);
-        }
-        function brush(x, y, lean, alpha) { // bút lông: thân tre, khâu vàng, ngòi đẫm mực
-            c.save(); c.globalAlpha = alpha; c.translate(x, y); c.rotate(.42 + lean);
-            const tube = (half, from, to, stops) => { const g = c.createLinearGradient(-half, 0, half, 0); stops.forEach((s, i) => g.addColorStop(i / (stops.length - 1), s)); c.fillStyle = g; c.beginPath(); c.roundRect(-half, to, half * 2, from - to, half * .5); c.fill(); };
-            c.fillStyle = '#00000040'; c.beginPath(); c.ellipse(26, 14, 40, 10, 0, 0, 7); c.fill();
-            tube(17, -118, -640, ['#6b3210', '#d98f45', '#f3c07c', '#a55a20', '#5c290c']); tube(21, -92, -142, ['#8a4f08', '#ffe9a0', '#e2a02c', '#7d4305']); tube(13, -628, -660, ['#a00c14', '#ff6a50', '#8a0810']);
-            const hair = c.createLinearGradient(-22, 0, 22, 0); hair.addColorStop(0, '#0c0504'); hair.addColorStop(.4, '#4a342c'); hair.addColorStop(1, '#080302'); c.fillStyle = hair; c.beginPath(); c.moveTo(-20, -96); c.bezierCurveTo(-30, -50, -10, -20, 0, 0); c.bezierCurveTo(12, -20, 30, -50, 20, -96); c.fill(); c.restore();
-        }
-        function draw(progress) {
-            const [text, , six, eight] = word; if (inked !== text) soak(text);
-            c.globalAlpha = 1; c.drawImage(paper, 0, 0);
-            // Lộ chữ dần từ trái sang phải với mép xơ như đầu bút.
-            const edge = 60 + progress * 800, dip = y => 34 * Math.sin(y / 47) + 14 * Math.sin(y / 9);
-            if (progress < 1) { c.save(); c.beginPath(); c.moveTo(0, 0); for (let y = 0; y <= 1260; y += 18) c.lineTo(edge + dip(y), y); c.lineTo(0, 1260); c.clip(); c.drawImage(ink, 0, 0); c.restore(); } else c.drawImage(ink, 0, 0);
-            const tail = Math.max(0, Math.min(1, (progress - .82) / .1)); c.globalAlpha = tail; c.fillStyle = '#ffe08a'; c.textAlign = 'center';
-            c.font = '700 48px Charm, cursive'; c.fillText(six, 450, 850, 740); c.fillText(eight, 450, 920, 740);
-            c.font = '600 30px "Be Vietnam Pro", sans-serif'; c.fillText(name || 'Xuân Đinh Mùi 2027', 450, 1050, 620); if (name) c.fillText('Xuân Đinh Mùi 2027', 450, 1098, 620);
-            const stamp = Math.max(0, Math.min(1, (progress - .93) / .07)); // triện son đóng xuống sau cùng
-            if (stamp) { c.save(); c.translate(694, 1050); c.scale(2 - stamp, 2 - stamp); c.globalAlpha = stamp; c.fillStyle = '#ffc629'; c.fillRect(-44, -44, 88, 88); c.fillStyle = '#d4201c'; c.font = '900 28px "Phudu", sans-serif'; c.fillText('HỘI', 0, -7); c.fillText('XUÂN', 0, 26, 78); c.restore(); }
-            if (progress > 0 && progress < .92) { const y = 500 + 105 * Math.sin(progress * 41); brush(edge + dip(y) - 6, y, .12 * Math.sin(progress * 41 + 1), Math.min(1, progress * 14, (.92 - progress) * 14)); }
-            c.globalAlpha = 1;
-        }
-        function write() {
-            cancelAnimationFrame(frame); canvas.setAttribute('aria-label', `Chữ ${word[0]} viết thư pháp trên giấy đỏ. ${word[2]}, ${word[3]}`);
-            $('#hoi-say').textContent = `Chữ ${word[0]}: ${word[1]}`; $$('[data-word]').forEach((b, i) => b.setAttribute('aria-pressed', String(D.words[i] === word)));
-            if (!ready) return;
-            if (calm()) return draw(1);
-            let stroke = -1; const begin = performance.now(), step = now => {
-                const p = Math.max(0, Math.min(1, (now - begin) / 2300)), stage = Math.floor(p * 11); draw(p < .82 ? .82 * (1 - Math.pow(1 - p / .82, 1.6)) : p);
-                if (stage !== stroke && p < .82) { stroke = stage; sound('cao', { vol: .8, pitch: .55 + (stage % 3) * .1 }); if (stage % 2 === 0) note(3 + stage / 2, { vol: .6 }); }
-                if (p < 1) { frame = requestAnimationFrame(step); return; }
-                const box = canvas.getBoundingClientRect(), k = box.width / 900, x = box.left + 694 * k, y = box.top + 1050 * k; sound('dap'); sound('chieng', { vol: .5, pitch: 1.5 });
-                if (y > 0 && y < innerHeight) { Vfx.burst(x, y, 'nhu', { n: 20, power: 300, colour: '#ff8a70' }); Vfx.ring({ x, y }, { size: 190, life: .45 }); } Vfx.shake(canvas, 5, 240); Vfx.burst(canvas, 'nhu', { n: 26, power: 420 });
-            };
-            sound('paper'); frame = requestAnimationFrame(step);
-        }
-        cleanup.push(() => cancelAnimationFrame(frame)); draw(0);
-        const here = canvas;
-        Promise.all([document.fonts.load('700 200px Charm', 'Phúc ẫọ'), document.fonts.load('900 28px "Phudu"', 'HỘI XUÂN'), document.fonts.load('600 30px "Be Vietnam Pro"', 'Xuân ộ')]).catch(() => {}).then(() => { if (!here.isConnected) return; ready = true; inked = ''; write(); });
-        $$('[data-word]').forEach((button, i) => { button.onclick = () => { word = D.words[i]; song('dem'); write(); if (innerWidth < 760) canvas.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' }); }; });
-        $('#hoi-any').onclick = () => { word = D.pick(D.words.filter(w => w !== word)); write(); $('#hoi-say').textContent = `Thầy nhìn mặt, vuốt râu rồi cho chữ ${word[0]}. ${word[1]}`; if (innerWidth < 760) canvas.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' }); };
-        $('#hoi-to').oninput = event => { name = event.target.value.trim(); cancelAnimationFrame(frame); draw(1); };
-        $('#hoi-keep').onclick = () => { cancelAnimationFrame(frame); draw(1); seal('xinchu'); savePng(canvas, 'xin-chu-dau-nam.png'); };
-        write();
-    }
-
     // ---------- Lịch Tết ----------
     function lich() {
         const nextUp = D.calendar.find(item => daysTo(item.date) >= 0);
@@ -710,7 +641,7 @@ const Hoi = (() => {
         later(() => document.fonts.load('900 80px "Phudu"', '2027').catch(() => {}).then(() => { if (canvas.isConnected) letters('2027'); }), 350);
     }
 
-    const views = { hub, nhip, baucua, loto, oanquan, dovui, nguqua, xinchu, lich, phaohoa };
+    const views = { hub, nhip, baucua, loto, oanquan, dovui, nguqua, lich, phaohoa };
     function render(id) {
         leave(); current = id;
         root.dataset.view = id;
@@ -722,7 +653,7 @@ const Hoi = (() => {
     // Cho trò lớn nằm ở tệp riêng: thêm màn mới và dùng chung hạt dưa, âm thanh, hẹn giờ.
     function add(id, title, view, banner) { extra[id] = { title, banner }; views[id] = () => view(stage); }
     const kit = {
-        later, every, wait, sound, calm, today, daysTo, savePng, save,
+        later, every, wait, sound, calm, today, daysTo, savePng, save, seal,
         onLeave: fn => cleanup.push(fn),
         get seeds() { return store.seeds; },
         earn(n) { store.seeds = Math.max(0, store.seeds + Math.round(n)); save(); }
