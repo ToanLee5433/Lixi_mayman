@@ -86,6 +86,11 @@ const server = http.createServer((request, response) => {
             assert.deepEqual(page.errors, []); await page.context().close();
         }
     }
+    for (const [width, height] of [[320, 568], [360, 640]]) { // Màn Vào phòng trên máy thấp: nút vào nằm trọn trên thanh dưới.
+        const page = await open({ width, height }); await page.locator('#btn-role-player').click(); await page.locator('#screen-player-join.active').waitFor(); await page.waitForTimeout(600);
+        const [day, nut] = await page.evaluate(() => [document.querySelector('.site-header nav').getBoundingClientRect().top, document.getElementById('btn-join-room').getBoundingClientRect().bottom]);
+        assert.ok(nut <= day, `nút Vào phòng bị khuất ở ${width}x${height}: ${nut} > ${day}`); await shot(page, 'vao-' + width); await page.context().close();
+    }
     { // Ô "Vào phòng" nhận cả link mời được dán vào; bấm Trang chủ trên thẻ thì địa chỉ sạch lại.
         const page = await open(); await page.locator('#btn-role-player').click(); await page.locator('#screen-player-join.active').waitFor();
         await page.locator('#player-room-code').fill('Vào chơi nè https://lixi-may-man.web.app/?hoi=vedoan&ban=NPQRST');

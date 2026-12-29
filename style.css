@@ -137,6 +137,12 @@ body {overflow-x:clip;min-height:100vh;min-height:100dvh;display:flex;flex-direc
 #player-room-code {min-height:76px;padding:8px;font:900 clamp(1.9rem,9vw,2.7rem)/1.2 var(--serif);color:var(--accent);letter-spacing:.14em;text-indent:.14em;text-align:center;font-variant-numeric:tabular-nums}
 #player-room-code::placeholder {color:#cdb9a6}
 .join-help,.host-live-note,#room-guard,.access-options p {font-size:.92rem;line-height:1.55;color:var(--text-muted)}
+/* Máy thấp: bỏ hình và câu dẫn để nút Vào phòng nằm trên thanh dưới, khỏi phải cuộn mới thấy. */
+@media(max-width:700px) and (max-height:700px) {
+    #screen-player-join .brand > img,#screen-player-join .brand-subtitle {display:none}
+    #screen-player-join .brand,#screen-player-join .brand-thoai {margin:0} #screen-player-join .brand {margin-bottom:8px}
+    #screen-player-join .glass-card {padding-block:14px} #screen-player-join .input-group {margin-bottom:10px} #screen-player-join #player-room-code {height:64px;min-height:0;padding-block:6px}
+}
 .mode-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .mode-card {padding:12px 6px 13px;border:1.5px solid #dcb27a;border-radius:18px;background:#fff;text-align:center;cursor:pointer;transition:transform .1s}
 .mode-card:active {transform:scale(.97)}
@@ -365,6 +371,7 @@ body:has(dialog[open]) {overflow:hidden}
     .site-inner {height:60px;gap:8px}
     .wordmark {font-size:1.06rem;gap:5px} .wordmark img {width:44px}
     .site-tools {gap:6px} .site-tools .round-tool {width:44px} .account-btn {padding:0 13px;font-size:.84rem} #account-name {max-width:84px}
+    .site-tools {min-width:0} .site-tools .account-btn {flex:0 1 auto;min-width:0} #account-name {min-width:0} /* tên dài tự thu lại, không đẩy nút ra mép màn */
     .site-header {-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--nen-3)}
     .site-header nav {position:fixed;z-index:40;left:0;right:0;bottom:0;gap:4px;padding:7px 12px calc(7px + env(safe-area-inset-bottom));border-top:1px solid #f0b64a80;background:var(--nen-3)}
     .site-header nav button {flex:1;flex-direction:column;justify-content:center;gap:2px;min-height:50px;padding:3px;border-radius:16px;font-size:.78rem}
