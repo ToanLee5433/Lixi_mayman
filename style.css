@@ -73,7 +73,6 @@ body {overflow-x:clip;min-height:100vh;min-height:100dvh;display:flex;flex-direc
 .hc-nut {display:flex;flex-wrap:wrap;gap:14px;margin-top:26px}
 .hc-nut .btn {padding-inline:36px}
 .hc-nut .btn-gold {overflow:hidden}
-.hc-nut .btn-gold::after {content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,#fffffff0 50%,transparent 60%);transform:translateX(-120%);animation:loe 5s 1.5s ease-in-out infinite}
 @keyframes loe {0%,70% {transform:translateX(-120%)} 90%,100% {transform:translateX(120%)}}
 .hc-de {position:relative;align-self:end;padding-bottom:58px}
 .de-loc {position:relative;display:block;width:min(118%,690px);margin:0 -9%;border-radius:80px;will-change:transform;animation:de-nhun 7s 2s ease-in-out infinite;transform-origin:50% 92%}
