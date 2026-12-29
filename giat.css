@@ -1,0 +1,27 @@
+/* Bao giật trong nhóm */
+.giat-doi {display:grid;grid-template-columns:2fr 1fr;gap:10px;align-items:end}
+.giat-xem {display:grid;gap:14px}
+.giat-the {display:grid;gap:4px;text-align:center}
+.giat-ai {font-weight:700}
+.giat-loi {text-wrap:pretty;overflow-wrap:anywhere}
+.giat-loi:empty {display:none}
+.giat-tong {font-family:Phudu,sans-serif;font-size:clamp(2rem,9vw,3rem);font-weight:900;color:var(--deep);line-height:1.15}
+.giat-con {font-weight:700;color:var(--accent)}
+.giat-lam {display:grid;gap:10px;text-align:center}
+.giat-lam .gui-form {text-align:left}
+.giat-trung {display:grid;gap:2px;padding:18px 14px;border:2px solid #f2b94b;border-radius:22px;background:linear-gradient(160deg,#c4101b,#7d060f);color:#fff3d6}
+.giat-trung span {font-weight:700}
+.giat-trung b {font-family:Phudu,sans-serif;font-size:clamp(2.4rem,12vw,3.8rem);line-height:1.15;color:#ffd97a}
+.giat-bang {display:grid;gap:8px;list-style:none;margin:0;padding:0}
+.giat-bang li {display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 14px;border-radius:16px;background:#fff6e6;color:var(--ink)}
+.giat-bang .giat-ten {flex:1 1 7em;min-width:0;font-weight:700;overflow-wrap:anywhere}
+.giat-bang em {font-style:normal;font-size:.8rem;font-weight:700;padding:3px 10px;border-radius:99px}
+.giat-bang em.vua {background:#ffcf5a;color:#5a2b00}
+.giat-bang em.thoi {background:#e8dcc8;color:#5a4a38}
+.giat-bang b {font-variant-numeric:tabular-nums}
+.giat-bang .giat-trao {flex-basis:100%;text-align:right;font-weight:700;font-size:.85rem}
+.giat-bang button.giat-trao {min-height:44px;background:none;border:0;border-top:1px dashed #dcb27a;color:var(--deep);cursor:pointer}
+.giat-bang button.giat-trao[aria-pressed=true] {color:#0b6b46}
+.giat-moi {display:grid;gap:10px;justify-items:stretch}
+.giat-moi:empty {display:none}
+.giat-moi .text-button {justify-self:center;color:var(--tren-nen)}

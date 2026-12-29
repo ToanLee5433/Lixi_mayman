@@ -10,6 +10,10 @@ Mô hình nhẹ trong `ai.js` phân loại ý định, đối tượng, chủ đ
 
 Lúc tạo phòng, chọn **Hẹn giờ** để làm phòng trước (tối đa 59 ngày). Người chơi vào phòng sớm được và thấy đồng hồ đếm ngược, đúng giờ màn chơi tự mở. `firestore.rules` chặn mọi lượt rút trước `openAt`; chủ phòng chỉ mở sớm được, không lùi giờ. Thời hạn phòng tính từ giờ mở. Mã ở `hen-gio.js`, thử bằng `tests/hen-gio-emulator.cjs`. Khi đưa lên trang thật phải deploy cả Hosting lẫn rules Firestore.
 
+## Bao giật
+
+Chủ bao nhập tổng lộc và số phần (2 tới 20), gửi một link `#giat=…` vào nhóm, ai bấm trước giật trước mỗi người một phần ngẫu nhiên; khách không cần tài khoản. Số lộc từng phần nằm trong `baoGiat/{id}/parts`, `firestore.rules` chỉ cho người đã xí đúng chỗ đó đọc và không cho ai đổi sau khi gói. Trang không chuyển tiền và không hỏi số tài khoản; chủ bao tự trao rồi đánh dấu. Một người dùng cửa sổ ẩn danh hoặc máy khác vẫn giật thêm được. Mã ở `giat.js`, thử bằng `tests/giat.cjs` và `tests/giat-emulator.cjs`. Khi đưa lên trang thật phải deploy cả Hosting lẫn rules Firestore.
+
 ## Hội xuân
 
 Chín sạp chơi ngay, không cần tài khoản: đọc theo nhịp, bầu cua, lô tô, ô ăn quan, đố vui, bày mâm ngũ quả, xin chữ, lịch Tết và pháo hoa. Mọi thứ chạy trên máy người chơi. Điểm hạt dưa chỉ để vui, không đổi ra tiền và không liên quan tới phòng lì xì.

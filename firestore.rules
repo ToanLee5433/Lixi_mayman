@@ -164,5 +164,66 @@ service cloud.firestore {
         allow delete: if signed() && request.auth.uid == uid;
       }
     }
+    // Bao giật: the amounts are cut when the bag is made and kept in parts/{slot}.
+    // A player first takes the next slot, and only then can read that slot's amount.
+    match /baoGiat/{id} {
+      function signed() {
+        return request.auth != null && request.auth.uid.matches('^[A-Za-z0-9_-]{1,128}$');
+      }
+      function bag() { return get(/databases/$(database)/documents/baoGiat/$(id)).data; }
+      function validBag(b) {
+        return b.keys().hasOnly(['ownerId','ownerName','message','total','count','taken','createdAt','openAt'])
+          && b.ownerId == request.auth.uid
+          && b.ownerName is string && b.ownerName.size() > 0 && b.ownerName.size() <= 48
+          && b.message is string && b.message.size() <= 240
+          && b.count is int && b.count >= 2 && b.count <= 20
+          && b.total is int && b.total >= b.count * 1000 && b.total <= 1000000000
+          && b.taken == [] && b.createdAt == request.time
+          && (!('openAt' in b) || (b.openAt is timestamp
+            && b.openAt > request.time - duration.value(1, 'h')
+            && b.openAt < request.time + duration.value(1440, 'h')));
+      }
+      // arrayUnion lets a whole group tap at once: each write is checked against the latest list.
+      function grab(b, next) {
+        let uid = request.auth.uid;
+        return next.diff(b).affectedKeys().hasOnly(['taken'])
+          && b.ownerId != uid && !(uid in b.taken) && b.taken.size() < b.count
+          && next.taken == b.taken.concat([uid])
+          && (!('openAt' in b) || request.time >= b.openAt)
+          && request.time < b.get('openAt', b.createdAt) + duration.value(720, 'h');
+      }
+      allow get: if signed();
+      allow create: if signed() && validBag(request.resource.data);
+      allow update: if signed() && grab(resource.data, request.resource.data);
+
+      match /parts/{slot} {
+        // Only in the same batch that creates the bag, so nobody can add or swap amounts later.
+        allow create: if signed()
+          && !exists(/databases/$(database)/documents/baoGiat/$(id))
+          && getAfter(/databases/$(database)/documents/baoGiat/$(id)).data.ownerId == request.auth.uid
+          && slot.matches('^(1?[0-9])$')
+          && int(slot) < getAfter(/databases/$(database)/documents/baoGiat/$(id)).data.count
+          && request.resource.data.keys().hasOnly(['amount'])
+          && request.resource.data.amount is int && request.resource.data.amount >= 1000
+          && request.resource.data.amount <= getAfter(/databases/$(database)/documents/baoGiat/$(id)).data.total;
+        allow get: if signed() && slot.matches('^(1?[0-9])$')
+          && int(slot) < bag().taken.size() && bag().taken[int(slot)] == request.auth.uid;
+      }
+      match /claims/{uid} {
+        function validClaim(c) {
+          return c.keys().hasOnly(['uid','name','slot','amount','paid','at'])
+            && c.uid == uid && c.name is string && c.name.size() > 0 && c.name.size() <= 48
+            && c.slot is int && c.slot >= 0 && c.slot < bag().taken.size() && bag().taken[c.slot] == uid
+            && c.amount == get(/databases/$(database)/documents/baoGiat/$(id)/parts/$(string(c.slot))).data.amount
+            && c.paid == false && c.at == request.time;
+        }
+        allow get, list: if signed();
+        allow create: if signed() && request.auth.uid == uid && validClaim(request.resource.data);
+        // The host can only tick off who has been paid in real life.
+        allow update: if signed() && bag().ownerId == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['paid'])
+          && request.resource.data.paid is bool;
+      }
+    }
   }
 }

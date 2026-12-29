@@ -931,6 +931,8 @@ const App = {
             }
             // Bàn đấu Gộp quả tự đăng nhập khách, người chơi phải ở lại Hội xuân.
             if (document.getElementById('screen-hoi').classList.contains('active')) return;
+            // Bao giật cũng vậy: đăng nhập khách ngay trên màn đang giật.
+            if (document.getElementById('screen-giat').classList.contains('active')) return;
             if (first && !document.getElementById('screen-home').classList.contains('active')) return;
             const state = State.load();
             if (user && first && state?.uid === user.uid && state.roomCode) await this.restoreState(state);
