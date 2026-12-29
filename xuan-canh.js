@@ -25,7 +25,7 @@ vec2 uv=(vW.xz-uMap.xy)*uMap.zw;vec4 L=texture2D(uSang,uv);float gan,loe;vec3 s=
 float r=max(max(L.r,uMo),gan),n=nh(vW.xz*.09+vW.y*.13)*.65+nh(vW.xz*.31-vW.y*.27)*.35;float e=smoothstep(.10,.52,r*1.25-n*.3);
 float vien=pow(1.-max(dot(N,V),0.),2.6);float tr=N.y*.5+.5;
 vec3 toi=vec3(.0042,.0016,.0020)+c*.016+vec3(.62,.32,.07)*vien*.085+vec3(.010,.008,.018)*tr*.45;
-vec3 sang=c*(vec3(.20,.13,.14)+vec3(.20,.16,.24)*tr+vec3(1.,.62,.32)*L.g*.85+s*1.75+uXuan*vec3(.16,.10,.08));
+vec3 sang=c*(vec3(.20,.13,.14)+vec3(.20,.16,.24)*tr+vec3(1.,.62,.32)*L.g*.85+s*1.75+uXuan*vec3(.36,.24,.17));
 sang+=vec3(1.,.72,.4)*loe*(k==1.||k==4.?.42:.12)+vec3(.9,.45,.2)*vien*.09;
 if(k==2.){vec3 R=reflect(-V,N);float b=smoothstep(-.35,.75,R.y+.35*nh(R.xz*.4+.3))+.8*smoothstep(.55,1.,R.y);vec3 v=mix(vec3(.20,.075,.012),vec3(1.,.64,.19),b);sang=v*(vec3(.32)+.7*L.g+1.15*(1.-exp(-s*.85)))+vec3(1.,.78,.40)*min(loe,.9)*.62;toi=vec3(.10,.052,.014)*(.35+b)+vec3(.7,.42,.12)*vien*.16;}
 if(k==3.){float chay=.9+.1*sin(uT*7.+vW.x*3.+vW.z*2.);toi=c*.035+vec3(.5,.2,.05)*vien*.12;sang=c*(1.05+.35*L.g)*chay+c*c*.55;}
@@ -108,7 +108,7 @@ export function dungCanh(canvas, kho, { nhe = false, giu = false } = {}) {
     for (const ten of ['tay', 'dong']) for (let i = 0; i < 26; i++) for (const s of [-1, 1]) {
         const p = C.diem(ten, (i + .5) / 26), nx = -p.dz * s, nz = p.dx * s, gan = C.nha.some(n => Math.hypot(n.x - (p.x + nx * 6), n.z - (p.z + nz * 6)) < 5.6), x = p.x + nx * 3.35, z = p.z + nz * 3.35, q = r0();
         if (C.vung.some(v => v[4] > 3 && Math.hypot(x - v[0], z - v[1]) < v[4] + .8)) continue;
-        if (!gan) { dat1('ranga', x, z, Math.atan2(-p.dz, p.dx), 1.02); const xa = 5.4 + r0() * 3.4; if (Math.hypot(p.x + nx * xa, (p.z + nz * xa - 40) * .8) > 21) dat1(q < .62 ? 'caytre' : q < .8 ? 'gocdao' : 'dongrom', p.x + nx * xa, p.z + nz * xa, r0() * 6, 1 + r0() * .4); } else if (q < .75) dat1('khomcay', x + nx * .4, z + nz * .4, r0() * 6, 1);
+        if (!gan) { dat1('ranga', x, z, Math.atan2(-p.dz, p.dx), 1.02); const xa = 5.4 + r0() * 3.4; if (Math.hypot(p.x + nx * xa, (p.z + nz * xa - 40) * .8) > 21) dat1(q < .62 ? 'caytre' : q < .8 ? 'gocdao' : 'dongrom', p.x + nx * (xa + (q < .8 ? 0 : 2.6)), p.z + nz * (xa + (q < .8 ? 0 : 2.6)), r0() * 6, 1 + r0() * .4); } else if (q < .75) dat1('khomcay', x + nx * .4, z + nz * .4, r0() * 6, 1);
         if (i % 6 === 2 && s > 0) dat1('denda', p.x + nx * 2.9, p.z + nz * 2.9);
     }
     for (let i = 0; i < 46; i++) { const a = i / 46 * 6.283, x = Math.cos(a) * (47 + r0() * 9), z = 26 + Math.sin(a) * (72 + r0() * 8); if (z > -36 || Math.abs(x) > 26) dat1('caytre', x, z, r0() * 6, 1.3 + r0() * .7); }

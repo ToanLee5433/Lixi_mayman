@@ -66,6 +66,16 @@ Chín sạp chơi ngay, không cần tài khoản: đọc theo nhịp, bầu cua
 - Mô hình làm bằng `tools/art3d/chay.py` (Blender): `python chay.py /tmp/chay` để dựng, thêm `--goi art/3d/chay.bin` để đóng gói. Đổi tệp này thì tăng số phiên bản ở `chay.js` và `chay-canh.js`.
 - `chay.js`, `chay.css`: màn chơi, Đường hôm nay (ba lượt), đua 1000 m với họ hàng, tủ áo mua bằng hạt dưa.
 
+### Du xuân rước lộc
+
+Chuyến đi đêm giao thừa 3D (`?hoi=duxuan`): súc sắc súc sẻ, đong muối, qua tam quan, dâng nhang, thỉnh chuông, xin chữ, đón lộc, xin keo xóc quẻ và xin lửa ở đình, che gió rước lửa về, chia lửa cho nhà tối, xông đất, thắp bàn thờ, chúc Bà. Không có điểm công đức, không bán lễ vật.
+
+- `xuan-core.js`: bản đồ, tìm đường, luật lửa trước gió, 36 quẻ lục bát tự viết (chỉ Thượng, Trung, Bình; mỗi ngày một quẻ), chuỗi 17 ký tự gói chỗ đứng gửi cho người khác. Thử bằng `node tests/xuan-core.cjs`.
+- `xuan-canh.js`: cảnh 3D. Cả làng tối như tranh sơn mài, lửa đi tới đâu thì màu son và vàng hiện tới đó (một ảnh 256x256 ghi chỗ đã soi, cộng tối đa tám ngọn lửa đang cháy). `xuan.js`, `xuan.css`: các chặng và giao diện.
+- Mô hình làm bằng `tools/art3d/duxuan.py` (nhân vật) và `tools/art3d/duxuan_canh.py` (làng), cần biến `FONT`: `python duxuan.py /tmp/xuan` để dựng, thêm `--goi art/3d/duxuan.bin` để đóng gói. Chỉ tải khi vào chơi.
+- Đi chung tối đa tám người qua `choiBan` (`tro` là `xuan`, ô `p` ở từng ghế), gửi vị trí khoảng ba lần một giây.
+- Điều ước lúc dâng nhang không được hỏi và không được lưu. Link truyền lửa chỉ mang tên người gửi và số người đã giữ lửa, sửa được bằng tay nên chỉ để vui.
+
 ### Vẽ đoán Tết
 
 - `vedoan-nao.js`: đề, cách so câu đoán (bỏ dấu, chấp nhận tên gọi khác), các pha của bàn, nét vẽ gọn, và mạng nhận 100 loại hình chạy ngay trên máy người chơi. Trọng số ở `art/ve/nao.bin` (0,14 MB), chỉ tải khi vào vẽ. `tests/vedoan.cjs` chấm mạng trên 200 tranh mẫu.
