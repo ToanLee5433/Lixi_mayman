@@ -4,7 +4,7 @@
 
 #screen-hoi.active {display:block;width:100%;max-width:var(--page);margin-inline:auto;text-align:left}
 #hoi-title,#hoi-stage h2,#hoi-stage h3 {word-spacing:.14em}
-.hoi-bowlside {scroll-margin-top:12px}
+.hoi-bowlside {scroll-margin-top:70px}
 #hoi-title {font-size:clamp(1.9rem,5.2vw,3.3rem);margin:2px 0 18px}
 #hoi-stage h2 {font-size:clamp(1.2rem,2.4vw,1.55rem)}
 #hoi-stage .khung {min-width:0}
@@ -20,6 +20,8 @@
 .hoi-stalls .sap:first-child > span {font-size:1rem}
 .hoi-stalls .sap {justify-content:flex-start}
 .hoi-seal {position:absolute;right:8px;top:52px;width:46px;height:46px;display:grid;place-content:center;border:2.5px solid var(--son);border-radius:50%;background:var(--giay);color:var(--son);font:700 .72rem/1 var(--sans);transform:rotate(13deg)}
+.hoi-stalls.vao .hoi-seal {animation:hoi-dong .4s cubic-bezier(.3,1.4,.5,1) calc(var(--thu)*34ms + .3s) backwards}
+@keyframes hoi-dong {from {opacity:0;scale:2.2}}
 .hoi-progress {margin:30px 0 8px;font-weight:600;text-align:center;text-wrap:balance}
 
 /* Đồ dùng chung */
@@ -43,7 +45,13 @@
 .hoi-beat-grid figcaption {margin-top:6px;font-weight:700;font-size:clamp(.72rem,2.6vw,1.05rem);line-height:1.2;text-align:center;white-space:nowrap}
 .hoi-beat-grid.no-names figcaption {display:none}
 .hoi-beat-grid .past {background:var(--giay)}
-.hoi-beat-grid .on {background:var(--mai);transform:scale(1.08) rotate(-2deg);box-shadow:var(--bong);z-index:1}
+.hoi-beat-grid .on {background:var(--mai);transform:scale(1.08) rotate(-2deg);box-shadow:var(--bong);z-index:1;animation:hoi-dap .26s cubic-bezier(.2,1.3,.5,1)}
+.hoi-beat-grid figure {animation:hoi-roi .4s cubic-bezier(.3,1.35,.45,1) calc(var(--thu)*36ms) backwards}
+.hoi-beat-grid .on .hoi-art {animation:hoi-lac-hinh .3s ease-out}
+@keyframes hoi-dap {from {scale:1.2}}
+@keyframes hoi-roi {from {opacity:0;translate:0 -34px;rotate:-6deg}}
+@keyframes hoi-lac-hinh {30% {rotate:-9deg;translate:0 -7px} 70% {rotate:6deg}}
+.hoi-dem {display:inline-block;font:900 2.1rem/1.2 var(--serif);color:var(--accent);animation:hoi-dap .3s cubic-bezier(.2,1.3,.5,1)}
 
 /* Bầu cua */
 .hoi-plate {position:relative;display:block;width:min(100%,340px);aspect-ratio:1.18;margin:0 auto 24px}
@@ -53,7 +61,13 @@
 .hoi-dice i:nth-child(1) {left:1%;top:32%;transform:rotate(-14deg)} .hoi-dice i:nth-child(2) {left:35%;top:-4%;transform:rotate(7deg)} .hoi-dice i:nth-child(3) {right:0;top:36%;transform:rotate(16deg)}
 .hoi-bowl {position:absolute;inset:auto 9% 17%;transition:transform .45s cubic-bezier(.3,.7,.3,1)}
 .hoi-bowl img {width:100%;height:auto}
-.hoi-bowl.open {transform:translate(16%,-52%) rotate(22deg)}
+.hoi-bowl.open {transform:translate(24%,-46%) rotate(24deg);transition-timing-function:cubic-bezier(.3,1.4,.5,1)}
+.hoi-dice i {transition:scale .2s}
+.hoi-dice .sang {animation:hoi-xuc .42s cubic-bezier(.3,1.4,.5,1);box-shadow:0 0 0 3px #ffc247,0 0 18px #ffb52e}
+@keyframes hoi-xuc {35% {scale:1.32;translate:0 -12px}}
+/* Bát úp xong thì lâu lâu nhích một cái, mời khách mở */
+.hoi-plate.cho .hoi-bowl {animation:hoi-nhich 2s ease-in-out .5s infinite}
+@keyframes hoi-nhich {0%,64%,100% {translate:0;rotate:0deg} 72% {translate:0 -7px;rotate:-3deg} 80% {translate:0 0;rotate:2.5deg} 88% {translate:0 -4px;rotate:-1.5deg}}
 .hoi-plate.shaking {animation:hoi-lac .17s linear infinite}
 @keyframes hoi-lac {25% {transform:translate(-7px,-5px) rotate(-3deg)} 75% {transform:translate(7px,-2px) rotate(3deg)}}
 .hoi-betside .btn-block {margin-top:16px}
@@ -79,8 +93,13 @@
 .hoi-caller .hoi-mc {min-height:6.4em}
 .hoi-paper .hoi-seg {margin-top:18px}
 .hoi-ball {display:grid;place-content:center;width:150px;height:150px;margin:0 auto 14px;border:var(--vien);border-radius:50%;background:radial-gradient(circle at 38% 26%,#ffffffd9,transparent 26%),radial-gradient(closest-side,#fff8ea 60%,#d9a045 61% 64%,transparent 65%),radial-gradient(circle at 38% 30%,#ff4a3a,#a50a15 75%);box-shadow:0 14px 24px #2502046b;font:900 3.4rem/1 var(--serif)}
-.hoi-ball.pop {animation:hoi-pop .32s ease-out}
-@keyframes hoi-pop {from {transform:translateY(-46px) rotate(-60deg)} 70% {transform:translateY(5px)}}
+.hoi-ball.pop {animation:hoi-pop .62s cubic-bezier(.3,.9,.4,1)}
+@keyframes hoi-pop {0% {transform:translateY(-70px) rotate(-200deg) scale(.5);opacity:0} 40% {transform:translateY(8px) rotate(-14deg) scale(1.08,.94);opacity:1} 62% {transform:translateY(-14px) rotate(9deg)} 82% {transform:translateY(3px) rotate(-3deg)}}
+.hoi-recent span:first-child {animation:hoi-dap .3s ease-out}
+.hoi-ticket .dau {animation:hoi-an .26s cubic-bezier(.3,1.5,.5,1)}
+@keyframes hoi-an {0% {scale:1.5;rotate:-8deg} 55% {scale:.92}}
+.hoi-actions .goi {animation:hoi-goi .8s ease-in-out infinite}
+@keyframes hoi-goi {30% {scale:1.09;rotate:-2deg} 60% {scale:.98;rotate:1.5deg}}
 .hoi-recent {display:flex;justify-content:center;gap:6px;min-height:36px}
 .hoi-recent span {display:grid;place-content:center;width:36px;height:36px;border:1.5px solid #d9a045;border-radius:50%;font-weight:700;font-size:.9rem;background:var(--soft)}
 .hoi-caller .hoi-actions {justify-content:center;margin:16px 0 2px}
@@ -105,13 +124,21 @@
 .hoi-score div:first-child {order:2}
 .hoi-score b {font:700 1.35rem/1.2 var(--serif)}
 .hoi-score .turn {background:var(--mai)}
-.hoi-board {display:grid;grid-template-columns:.86fr repeat(5,1fr) .86fr;grid-template-areas:"c0 c11 c10 c9 c8 c7 c6" "c0 c1 c2 c3 c4 c5 c6";gap:4px;padding:4px;border-radius:min(22vw,150px);background:#7a4312;box-shadow:var(--bong);overflow:hidden}
+.hoi-board {display:grid;grid-template-columns:.86fr repeat(5,1fr) .86fr;grid-template-areas:"c0 c11 c10 c9 c8 c7 c6" "c0 c1 c2 c3 c4 c5 c6";gap:4px;padding:4px;border-radius:min(22vw,150px);background:#7a4312;box-shadow:var(--bong);overflow:hidden;position:relative}
+.hoi-tay {position:absolute;z-index:3;left:0;top:0;width:0;height:0;pointer-events:none;transition:translate .13s cubic-bezier(.3,.7,.4,1)}
+.hoi-tay::before {content:"";position:absolute;left:-26px;top:-20px;width:52px;height:40px;border-radius:50%;background:radial-gradient(closest-side,#2b120080,transparent)}
+.hoi-tay i {position:absolute;width:17px;height:16px;left:calc(cos(var(--a)*1rad)*11px - 8px);top:calc(sin(var(--a)*1rad)*8px - 26px);border-radius:50%;background:radial-gradient(circle at 34% 30%,#fffdf4,#f3dcae 50%,#a56c2c)}
+.hoi-board .hoi-tay b {position:absolute;right:auto;bottom:auto;left:8px;top:-48px;background:var(--son)}
+.hoi-board .drop svg {animation:hoi-tha .2s cubic-bezier(.3,1.5,.5,1)}
+.hoi-board .lift svg {animation:hoi-dap .2s ease-out}
+@keyframes hoi-tha {from {scale:1.14;translate:0 -6px}}
 .hoi-board button {position:relative;display:grid;place-items:center;min-width:0;background:#e8bd80}
 .hoi-board .dan {aspect-ratio:1/1.12}
 .hoi-board .quan {background:#d9a45f}
 .hoi-board svg {width:92%;height:auto;overflow:visible}
-.hoi-board circle {fill:var(--giay);stroke:#8a5a20;stroke-width:3}
-.hoi-board .big {fill:var(--son);stroke:#ffcf6a;stroke-width:4}
+.hoi-soi {position:absolute;width:0;height:0}
+.hoi-board circle {fill:url(#hoi-soi);stroke:#7a4a18;stroke-width:1.6}
+.hoi-board .big {fill:url(#hoi-soi-to);stroke:#ffcf6a;stroke-width:4}
 .hoi-board b {position:absolute;right:5px;bottom:3px;min-width:22px;padding:0 4px;border-radius:7px;background:var(--ink);color:#fff;font-size:.8rem;line-height:1.5}
 .hoi-board b:empty {display:none}
 .hoi-board .quan b {right:auto;bottom:18%}
@@ -133,6 +160,11 @@
 .hoi-dots {display:flex;gap:7px;margin-bottom:20px}
 .hoi-dots i {flex:1;height:12px;border:1.5px solid #d9a045;border-radius:6px}
 .hoi-dots .now {background:var(--mai)} .hoi-dots .ok {background:var(--dong)} .hoi-dots .no {background:var(--son)}
+#hoi-stage .hoi-quiz h2 {animation:hoi-hoi .36s cubic-bezier(.2,.9,.3,1)}
+@keyframes hoi-hoi {from {opacity:0;translate:26px 0}}
+.hoi-answers .btn:enabled {animation:hoi-hoi .36s cubic-bezier(.2,.9,.3,1) backwards}
+.hoi-answers .btn:nth-child(2) {animation-delay:.05s} .hoi-answers .btn:nth-child(3) {animation-delay:.1s} .hoi-answers .btn:nth-child(4) {animation-delay:.15s}
+.hoi-dots .nhay {animation:hoi-goi .45s ease-out}
 .hoi-answers {display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0}
 .hoi-answers .btn {min-height:66px;opacity:1}
 .hoi-answers .ok {background:var(--dong);color:#fff} .hoi-answers .no {background:var(--son);color:#fff}
@@ -146,6 +178,11 @@
 .hoi-fruit {grid-template-columns:minmax(0,6fr) minmax(0,5fr)}
 #hoi-scene {margin:16px 0;border:var(--vien);border-radius:12px;overflow:hidden}
 #hoi-scene svg {width:100%;height:auto}
+#hoi-scene .qua-roi {animation:qua-roi .56s cubic-bezier(.35,.1,.5,1);transform-box:fill-box;transform-origin:50% 100%}
+@keyframes qua-roi {0% {transform:translateY(-190%) rotate(-24deg);animation-timing-function:cubic-bezier(.5,0,.9,.5)} 52% {transform:none;scale:1.12 .86} 72% {transform:translateY(-9%);scale:.97 1.04} 88% {transform:none;scale:1.03 .97}}
+.nen-sang {animation:nen-lay 1.9s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 60%} .nen-sang + .nen-sang {animation-delay:-.8s;animation-duration:2.3s}
+@keyframes nen-lay {0%,100% {opacity:.85;transform:scale(1)} 22% {opacity:1;transform:scale(1.09)} 41% {opacity:.72;transform:scale(.95)} 66% {opacity:.97;transform:scale(1.05)} 80% {opacity:.8}}
+#hoi-judge h2 {animation:hoi-dap .5s cubic-bezier(.3,1.5,.5,1)}
 #hoi-judge p {margin:6px 0 14px}
 .hoi-basket {display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-bottom:18px}
 .hoi-basket button {display:grid;justify-items:center;gap:4px;padding:8px 4px;border:2px solid transparent;border-radius:12px;background:var(--soft);font-weight:600;font-size:.84rem;line-height:1.25}
@@ -165,6 +202,9 @@
 .hoi-clock {display:flex;gap:10px}
 .hoi-clock span {width:clamp(62px,17vw,84px);padding:10px 4px 8px;border:var(--vien);border-radius:12px;background:var(--son);color:#fff;text-align:center;font-weight:600;font-size:.86rem}
 .hoi-clock b {display:block;font:900 clamp(1.5rem,5vw,2.1rem)/1.25 var(--serif);font-variant-numeric:tabular-nums}
+.hoi-clock .lat {animation:hoi-latso .34s cubic-bezier(.3,1.3,.5,1)}
+@keyframes hoi-latso {from {opacity:.2;translate:0 -11px;scale:1 .5}}
+#hoi-foot h3 {animation:hoi-dap .45s cubic-bezier(.3,1.5,.5,1)}
 .hoi-cal {grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
 .hoi-side {display:grid;gap:22px}
 .hoi-days {list-style:none;margin:14px 0 20px}
@@ -186,23 +226,29 @@
 .hoi-customs dd {margin-top:3px;font-size:.95rem}
 
 /* Pháo hoa */
-.hoi-sky {position:relative;height:clamp(260px,calc(100svh - 470px),560px);border:var(--vien);border-radius:var(--bo);overflow:hidden;background:#101c3d;box-shadow:var(--bong)}
-.hoi-sky canvas {display:block;width:100%;height:100%;cursor:crosshair;touch-action:manipulation}
-.hoi-sky p {position:absolute;inset:auto 0 18px;color:#fff;text-align:center;font-weight:600;pointer-events:none}
+.hoi-sky {position:relative;height:clamp(260px,calc(100svh - 470px),560px);border:var(--vien);border-radius:var(--bo);overflow:hidden;box-shadow:var(--bong);background:radial-gradient(1.4px 1.4px at 12% 18%,#fff,#fff0),radial-gradient(1px 1px at 27% 9%,#fffc,#fff0),radial-gradient(1.6px 1.6px at 41% 24%,#ffe9b0,#fff0),radial-gradient(1px 1px at 56% 7%,#fff,#fff0),radial-gradient(1.3px 1.3px at 69% 19%,#fffd,#fff0),radial-gradient(1px 1px at 83% 11%,#fff,#fff0),radial-gradient(1.5px 1.5px at 93% 29%,#cfe0ff,#fff0),radial-gradient(1px 1px at 5% 38%,#fffa,#fff0),radial-gradient(1px 1px at 76% 38%,#fff9,#fff0),radial-gradient(120% 60% at 50% 104%,#b0403a59,transparent 70%),linear-gradient(#070d26,#131f4a 58%,#3a2350)}
+/* Xóm nhỏ dưới chân trời, cửa sổ còn sáng đèn */
+.hoi-sky::after {content:"";position:absolute;inset:auto 0 0;height:74px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 74'%3E%3Cpath fill='%23050817' d='M0 74V46q30-12 62-6 6-20 22-20t20 18l10 2V30l-9 1 24-17 26 17-10-1v14h34V32l-12 2 31-25 32 25-13-2v14q30-8 52-4 4-16 16-17 13 1 17 18l12 1V34l-8 1 20-14 22 14-8-1v12h26V26l-14 3q24-10 30-24 7 14 32 24l-15-3v20q30-10 58-6 8-14 20-14 13 0 20 16 24-6 41 2v30z'/%3E%3Cpath fill='%23ffc561' d='M124 36h6v7h-6zM136 36h6v7h-6zM205 38h7v9h-7zM222 38h7v9h-7zM352 39h6v7h-6zM408 36h7v9h-7zM424 36h7v9h-7z'/%3E%3C/svg%3E") 50% 100%/600px 74px repeat-x}
+.hoi-sky canvas {position:relative;z-index:1;display:block;width:100%;height:100%;cursor:crosshair;touch-action:manipulation}
+.hoi-sky p {position:absolute;z-index:2;inset:auto 0 84px;text-shadow:0 1px 6px #000;color:#fff;text-align:center;font-weight:600;pointer-events:none}
 .hoi-launch {display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px;margin-top:22px}
 .hoi-launch .hoi-field {flex:1 1 230px;margin:0}
+.hoi-launch .hoi-seg {flex:1 1 100%;flex-wrap:wrap}
+.hoi-launch .hoi-seg button {flex:1 1 86px;border:0;box-shadow:inset 0 0 0 .5px #d9a04599}
 .hoi-under {margin-top:18px;font-weight:600}
 
 @media(max-width:860px) {
     .hoi-table {grid-template-columns:minmax(0,1fr)}
     .hoi-stalls {grid-template-columns:repeat(2,minmax(0,1fr))}
     /* Dò vé thì phải luôn thấy số vừa rao. */
-    .hoi-caller {position:sticky;top:8px;z-index:2;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center;text-align:left}
+    .hoi-caller {position:sticky;top:calc(var(--dau-trang,58px) + 8px);z-index:2;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center;text-align:left}
     .hoi-caller .hoi-ball {width:86px;height:86px;margin:0;font-size:1.9rem}
     .hoi-caller .hoi-mc {min-height:5.7em;margin:0;font-size:.95rem;line-height:1.45;align-content:center}
     .hoi-caller .hoi-recent {grid-column:1/-1;justify-content:flex-start}
     .hoi-caller .hoi-actions {grid-column:1/-1;margin:4px 0 0}
 }
+/* Bày quả thì phải luôn thấy cái mâm: phần chọn vùng miền trôi lên dưới thanh đầu trang, mâm đứng lại. */
+@media(max-width:860px) and (min-height:700px) {.hoi-altar {position:sticky;top:0;z-index:2} .hoi-altar #hoi-judge p {margin-bottom:6px}}
 @media(max-width:560px) {
     .hoi-stalls {gap:28px 25px}
     .hoi-caller .hoi-recent {position:absolute;right:12px;bottom:-14px;min-height:0}
@@ -215,7 +261,7 @@
     .hoi-answers {grid-template-columns:1fr;gap:11px}
     .hoi-answers .btn {min-height:54px}
     .hoi-plate {width:210px;margin-bottom:14px}
-    .hoi-bowlside .hoi-mc {margin-bottom:6px}
+    .hoi-bowlside .hoi-mc {margin-bottom:20px}
     .hoi-board {gap:3px;padding:3px}
     .hoi-board .dan {aspect-ratio:1/1.5}
     .hoi-board b {right:2px;bottom:2px;min-width:18px;font-size:.74rem}
@@ -225,3 +271,5 @@
     .hoi-basket .hoi-art {width:48px}
     .hoi-basket button {font-size:.76rem}
 }
+
+@media(prefers-reduced-motion:reduce) {#screen-hoi *,#screen-hoi *::before {animation:none!important;transition:none!important}}
