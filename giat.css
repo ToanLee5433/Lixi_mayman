@@ -14,6 +14,8 @@
 .giat-trung b {font-family:Phudu,sans-serif;font-size:clamp(2.4rem,12vw,3.8rem);line-height:1.15;color:#ffd97a}
 .giat-bang {display:grid;gap:8px;list-style:none;margin:0;padding:0}
 .giat-bang li {display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 14px;border-radius:16px;background:#fff6e6;color:var(--ink)}
+.giat-bang .vua-vao {animation:giat-vao .55s cubic-bezier(.25,1.35,.45,1)}
+@keyframes giat-vao {from {opacity:0;translate:-60px 0;scale:.92}}
 .giat-bang .giat-ten {flex:1 1 7em;min-width:0;font-weight:700;overflow-wrap:anywhere}
 .giat-bang em {font-style:normal;font-size:.8rem;font-weight:700;padding:3px 10px;border-radius:99px}
 .giat-bang em.vua {background:#ffcf5a;color:#5a2b00}

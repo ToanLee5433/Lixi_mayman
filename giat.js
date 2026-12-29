@@ -287,6 +287,8 @@ const Giat = {
                 const win = this.node('<div class="giat-trung"><span>Bạn giật được</span><b></b><small></small></div>');
                 win.querySelector('b').textContent = this.money(mine.amount);
                 box.replaceChildren(win);
+                // Vừa giật xong thì số chạy từ 0 lên; mở lại trang thì hiện luôn
+                if (this.grabbing) { this.grabbing = false; Vfx.pop(win, 1.08, 520); Vfx.count(win.querySelector('b'), 0, mine.amount, { ms: 1000, show: n => this.money(Math.round(n / 100) * 100), tick: i => Sound.play('hat', { pitch: 1 + i * .06 }) }).then(() => { win.querySelector('b').textContent = this.money(mine.amount); }); }
             } else if (kind === 'chu') box.replaceChildren(line('Gửi link vô nhóm rồi ngồi coi ai nhanh tay. Trao lộc xong nhớ đánh dấu.'));
             else if (kind === 'het') box.replaceChildren(line('Chậm tay rồi, bao đã bị giật sạch!'), this.button('Gói bao của bạn', 'btn btn-gold btn-block', () => this.open()));
             else if (kind === 'cho') box.replaceChildren(line(''), line('Hẹn mở lúc ' + Gui.whenText(bag.openAt.toMillis() / 60000) + '.'));
@@ -314,18 +316,18 @@ const Giat = {
         const name = Gui.clean(form.querySelector('input').value.trim(), 24);
         if (!name) { error.textContent = 'Ghi tên đã, không thì bảng không biết ai giật.'; form.querySelector('input').focus(); return; }
         this.remember('lixi-gui-ten', name);
-        button.disabled = true; button.textContent = 'Đang giật…'; error.textContent = '';
+        button.disabled = true; button.textContent = 'Đang giật…'; error.textContent = ''; this.grabbing = true; Sound.play('drum', { vol: .8 }); Vfx.burst(button, 'lixi', { n: 6, power: 520 });
         Quay.start();
         try {
             const amount = await this.grab(this.state.id, name);
             if (run !== this.run) return;
             Quay.reveal(this.money(amount), name + ' giật được');
-            Sound.play('win'); Motion.buzz([30, 40, 60]);
-            const rect = this.el('screen-giat').querySelector('.giat-lam').getBoundingClientRect();
-            Petals.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, amount >= 100000 ? 70 : 40, ['xu', 'mai', 'dao', 'canhMai', 'canhDao']);
+            Motion.buzz([30, 40, 60]);
+            Vfx.celebrate(amount >= 500000 ? 4 : amount >= 100000 ? 3 : 2, this.el('screen-giat').querySelector('.giat-lam'));
         } catch (e) {
             if (run !== this.run) return;
             console.error(e);
+            this.grabbing = false;
             error.textContent = e.code ? 'Chưa giật được. Kiểm tra mạng rồi bấm lại, chỗ đã xí vẫn là của bạn.' : e.message;
             Sound.play('error');
             button.disabled = false; button.textContent = 'Giật lộc!';
@@ -333,8 +335,10 @@ const Giat = {
     },
     board(list, owner) {
         const { claims, uid, bag, id } = this.state, rank = this.rank(claims), all = claims.length === bag.count;
+        // Ai vừa giật thì dòng của người đó nhảy vào bảng
+        const known = this.state.known; this.state.known = new Set(claims.map(c => c.uid)); const news = known ? claims.filter(c => !known.has(c.uid)) : []; if (news.some(c => c.uid !== uid)) Sound.play('xu');
         list.replaceChildren(...claims.map(claim => {
-            const row = this.node('<li><span class="giat-ten"></span><em hidden></em><b></b></li>');
+            const row = this.node('<li><span class="giat-ten"></span><em hidden></em><b></b></li>'); if (news.includes(claim)) row.classList.add('vua-vao');
             row.querySelector('.giat-ten').textContent = Gui.clean(claim.name, 24) + (claim.uid === uid ? ' (bạn)' : '');
             row.querySelector('b').textContent = this.money(claim.amount);
             const tag = row.querySelector('em');

@@ -343,9 +343,13 @@ const Gui = {
         const tick = () => {
             if (run !== this.run) return clearInterval(this.clock);
             const left = due - this.now();
-            if (left > 0) { line.textContent = 'Bao còn niêm phong: ' + this.left(left) + ' nữa'; return; }
+            if (left > 0) {
+                line.textContent = 'Bao còn niêm phong: ' + this.left(left) + ' nữa';
+                if (left <= 10000) { Sound.play('dem', { pitch: 1 + (10000 - left) / 30000 }); Vfx.ring(this.el('nhan-bao'), { size: 320, life: .7, mo: .5 }); }
+                return;
+            }
             clearInterval(this.clock); this.locked = false;
-            Sound.play('drum');
+            Sound.play('drum'); Vfx.burst(this.el('nhan-bao'), 'sao', { n: 24, power: 420 }); Vfx.glow(this.el('nhan-bao'), { size: 420 });
             this.gateUp();
         };
         tick();
@@ -389,7 +393,7 @@ const Gui = {
         if (this.locked) {
             const bao = this.el('nhan-bao');
             bao.classList.remove('rung'); void bao.offsetWidth; bao.classList.add('rung');
-            Sound.play('tick'); Motion.buzz(20);
+            Sound.play('cac', { vol: 1.2 }); Sound.play('dap', { vol: .4, pitch: 1.5 }); Motion.buzz(20);
             return;
         }
         const { c } = this.data;
@@ -397,7 +401,9 @@ const Gui = {
         const bao = this.el('nhan-bao');
         bao.classList.remove('rung'); void bao.offsetWidth; bao.classList.add('rung');
         if (c === 'choc' && ++this.pokes < 7) {
-            Sound.play('tick'); Motion.buzz(20);
+            // Chọc càng nhiều tiếng càng cao, nhũ vàng văng càng dày
+            const seal = bao.querySelector('.bao-seal') || bao; Sound.play('dap', { vol: .6, pitch: 1 + this.pokes * .09 }); Sound.note(1 + this.pokes); Motion.buzz(12 + this.pokes * 5);
+            Vfx.burst(seal, 'nhu', { n: 4 + this.pokes * 4, power: 180 + this.pokes * 40 }); Vfx.ring(seal, { size: 90 + this.pokes * 22, life: .35 });
             this.say(['Ui da!', 'Nhẹ tay thôi!', 'Gần được rồi…', 'Thêm xíu nữa', 'Niêm phong lung lay rồi', 'Một cái nữa thôi!'][this.pokes - 1] + ' · ' + this.pokes + '/7');
             return;
         }
@@ -413,20 +419,20 @@ const Gui = {
         const alive = () => run === this.run && root.classList.contains('active');
         this.el('nhan-duoi').replaceChildren();
         this.el('nhan-bao').disabled = true;
-        Sound.play('tear'); Motion.buzz([30, 40, 60]);
+        const seal = root.querySelector('.bao-seal') || scene;
+        Sound.play('tear'); Sound.play('cac', { vol: 1.3 }); Motion.buzz([30, 40, 60]); Vfx.burst(seal, 'manh', { n: 14, colour: '#e9b23c' }); Vfx.burst(seal, 'nhu', { n: 14, power: 380 }); Vfx.ring(seal, { size: 190, life: .4 });
         scene.classList.add('mo-nap');
         await Motion.wait(420);
         if (!alive()) return;
         root.querySelector('.bao-flap').classList.add('is-back');
         scene.classList.add('rut');
-        Sound.play('paper');
+        Sound.play('paper'); Sound.play('len', { vol: .5 }); Vfx.glow(scene, { size: 460, life: 1 });
         scene.scrollIntoView({ block: 'nearest' });
         await Motion.wait(650);
         if (!alive()) return;
-        const big = this.data.s >= 100000, rect = scene.getBoundingClientRect();
-        Sound.play(big ? 'bigwin' : 'win');
-        Petals.burst(rect.left + rect.width / 2, rect.top + rect.height * .55, big ? 70 : 42, ['xu', 'mai', 'dao', 'canhMai', 'canhDao', 'nhu']);
-        if (big) Petals.rain(60, ['xu', 'mai', 'canhDao']);
+        const rect = scene.getBoundingClientRect(), money = this.data.s;
+        Vfx.celebrate(money >= 500000 ? 4 : money >= 100000 ? 3 : 2, { x: rect.left + rect.width / 2, y: rect.top + rect.height * .4 });
+        Vfx.pop(root.querySelector('.nhan-thiep b'), 1.25, 520);
         Quay.reveal(this.money(this.data), 'Bao từ ' + this.data.g);
         this.after();
     },

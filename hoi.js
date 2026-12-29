@@ -688,7 +688,7 @@ const Hoi = (() => {
 
     // ---------- Pháo hoa ----------
     function phaohoa() {
-        const types = [['', 'Ngẫu nhiên'], ['cuc', 'Hoa cúc'], ['lieu', 'Liễu rủ'], ['vong', 'Vòng tròn'], ['no', 'Lép bép'], ['tim', 'Trái tim']], colours = ['#ffc629', '#ff5a4d', '#ff86a8', '#5fd39a', '#7fb2ff', '#fffaf0'];
+        const types = [['', 'Ngẫu nhiên'], ['cuc', 'Hoa cúc'], ['lieu', 'Liễu rủ'], ['vong', 'Vòng tròn'], ['no', 'Lép bép'], ['tim', 'Trái tim']];
         stage.innerHTML = `<div class="hoi-sky"><canvas id="hoi-sky" aria-label="Bầu trời pháo hoa, chạm để bắn"></canvas><p id="hoi-sky-hint">Chạm lên trời để bắn</p></div>
             <form class="khung hoi-launch" id="hoi-launch"><label class="hoi-field">Viết lên trời<input class="input-field" id="hoi-text" maxlength="14" autocomplete="off" value="Chúc Tết!"></label><button class="btn btn-gold btn-lg">Bắn chữ</button><button class="btn btn-lg" type="button" id="hoi-many">Bắn một tràng</button>${segmented('kieu', 'Kiểu pháo', types, '')}</form><p class="hoi-under">Pháo này không khói, nổ giòn cỡ nào cũng không ai gõ cửa nhắc nhở. Đêm khuya thì nhớ vặn nhỏ tiếng.</p>`;
         const canvas = $('#hoi-sky'), sky = new KhungHat(canvas, { max: 9000 }); let kind = '', rest = performance.now();
@@ -698,23 +698,7 @@ const Hoi = (() => {
             const w = wide(), h = high(), { parts, pop } = Vfx.shell(x, y, { wait, type: type || undefined, floor: h, from: calm() ? false : null, size: size * Math.max(.5, Math.min(1.05, Math.min(w, h) / 480)) * (.85 + Math.random() * .3), rich: calm() ? .35 : w < 560 ? .7 : 1 }), pan = x / w * 1.4 - .7;
             sky.add(parts); if (!calm()) sound('rit', { delay: wait + .001, pan, vol: .5 * loud, pitch: .9 + Math.random() * .25 }); sound('no', { delay: pop + .001, pan, vol: (.65 + Math.random() * .35) * loud, pitch: .85 + Math.random() * .3 });
         }
-        function letters(text) {
-            const w = wide(), h = high(), mask = document.createElement('canvas'), k = mask.getContext('2d', { willReadFrequently: true }), width = Math.floor(w * .9);
-            mask.width = width; mask.height = Math.floor(h * .5); let size = Math.min(mask.height * .62, 150);
-            k.font = `900 ${size}px "Phudu", sans-serif`; size = Math.min(size, size * width * .96 / k.measureText(text).width);
-            k.font = `900 ${size}px "Phudu", sans-serif`; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText(text, width / 2, mask.height / 2);
-            const pixels = k.getImageData(0, 0, width, mask.height).data, points = [], gap = Math.max(3, size / 17), limit = sky.gl ? 1500 : 180;
-            for (let y = 0; y < mask.height; y += gap) for (let x = 0; x < width; x += gap) if (pixels[(Math.floor(y) * width + Math.floor(x)) * 4 + 3] > 130) points.push([x + w * .05, y + h * .12]);
-            const chosen = points.length > limit ? D.shuffle(points).slice(0, limit) : points, pair = D.shuffle(colours).slice(0, 2).map(c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255)), cx = w / 2, cy = h * .36, still = calm();
-            const { parts, pop } = Vfx.shell(cx, cy, { type: 'vong', floor: h, from: still ? false : null, size: .7, rich: still ? .3 : .6 }), out = parts;
-            // Quả nổ tung ra, từng đốm chạy về đúng chỗ của mình thành nét chữ, đứng lấp lánh rồi rơi dần
-            for (const [x, y] of chosen) {
-                const mau = x < cx ? pair[0] : pair[1], late = Math.random() * .12;
-                if (!still) out.push({ hinh: 'dom', x: cx, y: cy, toi: { x, y }, cong: { x: (x - cx) * 1.1 + (Math.random() - .5) * 60, y: (y - cy) * .4 - 40 * Math.random() }, life: .85, size: gap * 1.5, to: gap * 2.6, mau, sang: 1, wait: pop + late });
-                out.push({ hinh: 'dom', x, y, vx: (Math.random() - .5) * 3, vy: 0, g: 9 + Math.random() * 7, drag: .5, life: 3.1 + Math.random() * .7, size: gap * 2.7, to: gap * 1.7, mau, sang: 1, flip: 3 + Math.random() * 5, wait: pop + (still ? 0 : .58) + late });
-            }
-            sky.add(out); if (!still) sound('rit', { vol: .6 }); sound('no', { delay: pop + .001 }); for (let i = 0; i < 6; i++) note(5 + i, { delay: pop + .4 + i * .07, vol: .8 });
-        }
+        const letters = text => { const pop = Vfx.write(sky, text); if (!calm()) sound('rit', { vol: .6 }); sound('no', { delay: pop + .001 }); for (let i = 0; i < 6; i++) note(5 + i, { delay: pop + .4 + i * .07, vol: .8 }); };
         const begin = () => { rest = performance.now(); seal('phaohoa'); $('#hoi-sky-hint').hidden = true; song('dem', 1); };
         // Không ai bắn thì trời tự nổ lác đác cho vui, tiếng nhỏ thôi
         every(() => { if (!calm() && !document.hidden && performance.now() - rest > 2600) { rest = performance.now() - 400 * Math.random(); launch(wide() * (.15 + Math.random() * .7), high() * (.15 + Math.random() * .35), { type: '', loud: .35 }); } }, 500);

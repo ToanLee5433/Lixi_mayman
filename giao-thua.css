@@ -12,6 +12,7 @@
 #screen-giao-thua > .back-btn {display:flex;width:max-content}
 #gt-tieu {font-size:clamp(1.8rem,6.5vw,3rem);color:var(--vang-nhat);margin-bottom:12px;overflow-wrap:anywhere}
 .gt-troi {position:relative;display:grid;place-items:center;min-height:clamp(300px,62vh,540px);overflow:hidden;border:var(--vien);border-radius:28px;background:radial-gradient(90% 70% at 50% 110%,#3a2a6e,transparent),linear-gradient(#060b22,#142257);color:#fff0d2;box-shadow:var(--bong-nho)}
+.gt-troi::before {content:"";position:absolute;inset:auto 0 0;height:74px;background:var(--xom) 50% 100%/600px 74px repeat-x}
 .gt-troi:fullscreen {border:0;border-radius:0}
 .gt-troi canvas {position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
 .gt-giua {position:relative;display:grid;gap:10px;padding:20px 12px;pointer-events:none;text-shadow:0 2px 10px #000b}
@@ -20,7 +21,11 @@
 .gt-dong-ho {display:flex;justify-content:center;gap:clamp(8px,2.4vw,22px);font-variant-numeric:tabular-nums}
 .gt-dong-ho span {display:grid;min-width:clamp(62px,17vw,120px);padding:10px 4px;border:1.5px solid #e3ad4e80;border-radius:18px;background:#ffffff12;font-weight:700;font-size:.9rem}
 .gt-dong-ho b {font:900 clamp(2rem,9vw,4.4rem)/1.1 var(--serif);color:var(--vang-nhat)}
-.gt-dong-ho strong {font:900 clamp(2.4rem,12vw,6rem)/1.15 var(--serif);color:var(--vang-nhat);text-wrap:balance}
+.gt-dong-ho strong {font:900 clamp(2.4rem,12vw,6rem)/1.15 var(--serif);color:var(--vang-nhat);text-wrap:balance;animation:gt-dap .5s cubic-bezier(.2,1.2,.4,1)}
+@keyframes gt-dap {0% {opacity:0;scale:2.1} 45% {opacity:1;scale:.92}}
+.no .gt-dong-ho strong {animation:gt-chuc 1s cubic-bezier(.2,1.4,.4,1),gt-tho 2.6s ease-in-out 1s infinite}
+@keyframes gt-chuc {from {opacity:0;scale:.2;rotate:-6deg}}
+@keyframes gt-tho {50% {scale:1.035}}
 .dem-cuoi .gt-dong-ho strong {font-size:clamp(7rem,40vmin,18rem)}
 .gt-nut {display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:16px}
 .gt-ghi {margin-top:10px;font-weight:700}

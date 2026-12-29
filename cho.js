@@ -14,28 +14,18 @@ const Cho = (() => {
         'Chọc nữa là dê thu phí lì xì đó.'
     ];
     let line = matchMedia('(max-width:700px)').matches ? -1 : 0, timer; // điện thoại mở đầu bằng câu giới thiệu trong index.html
-    // Tiếng "be be": răng cưa rung nhanh qua lọc dải
-    function bleat() {
-        if (!el('game-sound').checked || !Sound.init()) return;
-        const c = Sound.ctx, now = c.currentTime;
-        [0, .3].forEach((delay, i) => {
-            const t = now + delay, length = i ? .42 : .22;
-            const voice = c.createOscillator(), wobble = c.createOscillator(), depth = c.createGain(), filter = c.createBiquadFilter(), out = c.createGain();
-            voice.type = 'sawtooth';
-            voice.frequency.setValueAtTime(430, t); voice.frequency.linearRampToValueAtTime(330, t + length);
-            wobble.frequency.value = 17; depth.gain.value = 42; wobble.connect(depth).connect(voice.frequency);
-            filter.type = 'bandpass'; filter.frequency.value = 1150; filter.Q.value = 1.4;
-            out.gain.setValueAtTime(.001, t); out.gain.linearRampToValueAtTime(.24, t + .03); out.gain.exponentialRampToValueAtTime(.001, t + length);
-            voice.connect(filter).connect(out).connect(c.destination);
-            voice.start(t); wobble.start(t); voice.stop(t + length); wobble.stop(t + length);
-        });
-    }
+    const bleat = (pitch = 1) => Sound.play('be', { pitch });
+    let pokes = 0, pokedAt = 0;
     async function poke() {
         const goat = el('de-loc'), box = goat.getBoundingClientRect();
         line = (line + 1) % lines.length;
-        el('de-thoai').textContent = lines[line];
-        Petals.burst(box.left + box.width * .8, box.top + box.height * .45, 16, ['xu', 'canhDao', 'dao']);
-        bleat();
+        el('de-thoai').textContent = lines[line]; Vfx.pop(el('de-thoai'), 1.07, 300);
+        // Chọc liên tục thì tiếng be càng lúc càng cao; bảy cái liền là dê chịu thua, mưa lì xì
+        const now = performance.now(); pokes = now - pokedAt < 1100 ? pokes + 1 : 1; pokedAt = now;
+        const x = box.left + box.width * .55, y = box.top + box.height * .35;
+        Vfx.burst(x, y, 'hoa', { n: 9 + pokes * 2 }); Vfx.burst(x, y, 'xu', { n: 5 + pokes * 2, power: 560 }); Vfx.burst(x, y, 'not', { n: 3 });
+        bleat(.92 + Math.min(6, pokes) * .07);
+        if (pokes === 7) { pokes = 0; el('de-thoai').textContent = 'Thôi dê thua! Mưa lì xì cho cả xóm nè!'; Sound.play('bigwin'); Vfx.burst(x, y, 'lixi', { n: 14, power: 900 }); Vfx.rain('lixi', 24, 1.8); Vfx.rain('xu', 40, 2); }
         // Hình dê cười chỉ tải khi có người chọc
         const smile = goat.querySelector('[data-src]');
         if (smile) { smile.sizes = goat.firstElementChild.sizes; smile.srcset = smile.dataset.srcset; smile.src = smile.dataset.src; smile.removeAttribute('data-src'); await smile.decode().catch(() => {}); }
@@ -53,56 +43,28 @@ const Cho = (() => {
         else { number.textContent = 'Mùi'; unit.textContent = '2027'; text.textContent = 'Hết Tết rồi nhưng lì xì thì lúc nào cũng hợp.'; }
     }
     // ---------- Cảnh đêm hội: pháo hoa xa, bụi vàng và các lớp lệch nhau theo con trỏ ----------
-    const scene = el('hoi-cho'), sky = el('phao-hoa'), pen = sky.getContext('2d');
+    const scene = el('hoi-cho');
     const calm = () => App.lite || document.documentElement.dataset.motion === 'reduce' || matchMedia('(prefers-reduced-motion: reduce)').matches;
     const root = document.documentElement, rich = () => root.dataset.canh === 'du';
     const covered = () => !!document.querySelector('dialog[open]'); // Hộp thoại che gần hết cảnh thì cho cảnh nghỉ
-    const colors = ['#ffd263', '#ffe9ae', '#ff8a5a', '#ff9fbd', '#8ff0cf'];
-    // Điện thoại: không có bụi vàng, và chỉ vẽ khi có chùm pháo đang nổ. Khung vẽ đứng yên thì máy được nghỉ.
+    // Pháo nở phía sau dê, vẽ bằng card đồ hoạ. Điện thoại không có bụi vàng, giữa hai chùm pháo thì máy được nghỉ hẳn.
     const small = matchMedia('(max-width: 700px), (pointer: coarse) and (max-height: 600px)');
-    let waiting = 0, sparks = [], dust = [], frame = 0, last = 0, next = 0, onView = true, w = 0, h = 0;
-    function size() {
-        w = sky.clientWidth; h = sky.clientHeight;
-        // Pháo hoa ở xa nên không cần quá 0,8 triệu điểm ảnh
-        const scale = small.matches ? 1 : Math.min(devicePixelRatio || 1, 1.5, Math.max(.7, Math.sqrt(.8e6 / (w * h || 1))));
-        sky.width = w * scale; sky.height = h * scale; pen.setTransform(scale, 0, 0, scale, 0, 0);
-        dust = Array.from({ length: small.matches ? 0 : Math.min(46, Math.round(w / 22)) }, () => ({ x: Math.random() * w, y: Math.random() * h, r: .6 + Math.random() * 1.8, v: 6 + Math.random() * 16, p: Math.random() * 6 }));
+    const sky = new KhungHat(el('phao-hoa'), { max: 2600, sharp: small.matches ? 1.25 : 1.5, dots: .9e6 });
+    let waiting = 0, onView = true, ready = false, fired = false; // Pháo hoa chờ trang tải xong rồi mới bắn
+    const able = () => ready && onView && !document.hidden && !covered() && !calm() && rich() && sky.canvas.clientWidth > 0;
+    function motes(seconds, wait = 0) { // bụi vàng bay lên chậm rãi
+        const w = sky.canvas.clientWidth, h = sky.canvas.clientHeight, n = Math.round(Math.min(5, w / 260) * seconds);
+        return Array.from({ length: n }, () => ({ hinh: 'dom', x: Math.random() * w, y: h * (.3 + Math.random() * .75), vx: 0, vy: -8 - Math.random() * 18, drag: .01, g: 0, size: 4 + Math.random() * 7, life: 7 + Math.random() * 6, wait: wait + Math.random() * seconds, mau: [1, .85, .54], mo: .5, sang: 1, sway: 9, swing: .7, flip: 1 + Math.random() }));
     }
-    function firework() {
-        const x = w * (.1 + Math.random() * .8), y = h * (.12 + Math.random() * .34), color = colors[Math.floor(Math.random() * colors.length)];
-        const n = w < 700 ? 34 : 54, power = 70 + Math.random() * 70;
-        for (let i = 0; i < n; i++) {
-            const a = i / n * Math.PI * 2, v = power * (i % 2 ? 1 : .62) * (.92 + Math.random() * .16);
-            sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, life: 1.3 + Math.random() * .6, color: i % 5 ? color : '#fff6dc' });
-        }
+    function beat() {
+        waiting = 0; if (!able()) return;
+        const rest = small.matches ? 4.5 + Math.random() * 3.5 : 1.7 + Math.random() * 2.6;
+        Vfx.volley(sky, fired ? 1 : 3, { over: 1.1, area: small.matches ? [.06, .94, .34, .7] : [.08, .92, .1, .42], colours: ['#ffd263', '#ffe9ae', '#ffb35a', '#ff9fbd'], size: small.matches ? .74 : .82, rich: small.matches ? .55 : .8 });
+        if (!small.matches) sky.add(motes(rest + .4, fired ? 0 : -.4)); fired = true;
+        waiting = setTimeout(beat, rest * 1000);
     }
-    function draw(now) {
-        frame = 0;
-        if (!onView || document.hidden || covered() || calm() || !rich()) { pen.clearRect(0, 0, w, h); return; }
-        frame = requestAnimationFrame(draw);
-        if (small.matches && now - last < 30) return; // 30 hình/giây là đủ cho pháo hoa trên điện thoại
-        const dt = Math.min(.05, (now - last) / 1000); last = now;
-        if (now > next) { firework(); next = now + (small.matches ? 4500 : 1500) + Math.random() * (small.matches ? 3500 : 2400); }
-        pen.clearRect(0, 0, w, h);
-        pen.globalCompositeOperation = 'lighter';
-        for (const d of dust) {
-            d.y -= d.v * dt; if (d.y < -4) { d.y = h + 4; d.x = Math.random() * w; }
-            pen.globalAlpha = .28 + .3 * Math.sin(now / 700 + d.p); pen.fillStyle = '#ffd98a';
-            pen.beginPath(); pen.arc(d.x + Math.sin(now / 1500 + d.p) * 9, d.y, d.r, 0, 7); pen.fill();
-        }
-        pen.lineCap = 'round'; pen.lineWidth = 2;
-        sparks = sparks.filter(s => (s.t += dt) < s.life);
-        for (const s of sparks) {
-            const drag = Math.pow(.2, dt); s.vx *= drag; s.vy = s.vy * drag + 34 * dt; s.x += s.vx * dt; s.y += s.vy * dt;
-            pen.globalAlpha = (1 - s.t / s.life) * .85; pen.strokeStyle = s.color;
-            pen.beginPath(); pen.moveTo(s.x, s.y); pen.lineTo(s.x - s.vx * .09, s.y - s.vy * .09); pen.stroke();
-        }
-        pen.globalAlpha = 1; pen.globalCompositeOperation = 'source-over';
-        if (!dust.length && !sparks.length) { cancelAnimationFrame(frame); frame = 0; waiting = setTimeout(() => { waiting = 0; start(); }, Math.max(0, next - now)); }
-    }
-    let ready = false; // Pháo hoa chờ trang tải xong rồi mới bắn
-    const start = () => { if (!frame && !waiting && ready && onView && !document.hidden && !covered() && !calm() && rich()) { last = performance.now(); frame = requestAnimationFrame(draw); } };
-    new ResizeObserver(() => { if (sky.clientWidth) size(); start(); }).observe(sky);
+    const start = () => { if (able()) { if (!waiting) waiting = setTimeout(beat, 60); } else if (waiting || sky.frame) { clearTimeout(waiting); waiting = 0; sky.clear(); } };
+    new ResizeObserver(start).observe(sky.canvas);
     new IntersectionObserver(list => { onView = list.at(-1).isIntersecting; scene.classList.toggle('nghi', !onView); start(); }).observe(scene);
     document.addEventListener('visibilitychange', start);
     document.addEventListener('close', start, true);
@@ -151,14 +113,21 @@ const Cho = (() => {
 // ---------- Trang chủ: ba ngăn, nhãn Mới, dải Hôm nay, nút chân trang ----------
 (() => {
     const tabs = [...document.querySelectorAll('.ngan-chon [role=tab]')];
+    let live = false, settle;
     const read = key => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
     const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* Chỉ giữ trong tab này. */ } };
     function show(tab, focus) {
+        const panel = document.getElementById(tab.getAttribute('aria-controls')), fresh = panel.hidden;
         for (const t of tabs) {
             const on = t === tab;
             t.setAttribute('aria-selected', String(on));
             t.tabIndex = on ? 0 : -1;
             document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+        }
+        // Mở ngăn khác thì các ô nảy lên lần lượt, riêng lúc mới vào trang thì hiện ngay cho nhanh
+        if (fresh && live) {
+            let i = 0; for (const box of panel.querySelectorAll('.day-sap')) { box.classList.add('vao'); for (const tile of box.children) tile.style.setProperty('--thu', Math.min(12, i++)); }
+            clearTimeout(settle); settle = setTimeout(() => panel.querySelectorAll('.vao').forEach(box => box.classList.remove('vao')), 1100); Sound.play('chuyen'); Sound.note(5 + tabs.indexOf(tab) * 2, { vol: .5 });
         }
         if (focus) tab.focus();
         try { sessionStorage.setItem('lixi-ngan', tab.id); } catch { /* Không nhớ cũng được. */ }
@@ -186,6 +155,7 @@ const Cho = (() => {
     let saved = null;
     try { saved = sessionStorage.getItem('lixi-ngan'); } catch { /* Mở ngăn đầu. */ }
     if (saved) show(tabs.find(t => t.id === saved) || tabs[0]);
+    live = true;
     badges();
     today();
     // Đóng hộp thoại hay quay về trang chủ thì xem lại việc hôm nay

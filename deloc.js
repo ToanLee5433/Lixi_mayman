@@ -87,15 +87,7 @@ const DeLoc = (() => {
         if (el('p-chat').hidden) face(el('mat'), mood); else say({ text: lines[pokes % 5], mood }, true);
         pokes++;
     }
-    function bleat() {
-        if (typeof Sound === 'undefined' || !document.getElementById('game-sound')?.checked || !Sound.init()) return;
-        const c = Sound.ctx, n = c.currentTime, o = c.createOscillator(), wobble = c.createOscillator(), depth = c.createGain(), f = c.createBiquadFilter(), g = c.createGain();
-        o.type = 'sawtooth'; o.frequency.setValueAtTime(330, n); o.frequency.linearRampToValueAtTime(270, n + .55);
-        wobble.frequency.value = 13; depth.gain.value = 26; wobble.connect(depth).connect(o.frequency);
-        f.type = 'bandpass'; f.frequency.value = 1100; f.Q.value = 1.2;
-        g.gain.setValueAtTime(.001, n); g.gain.linearRampToValueAtTime(.16, n + .05); g.gain.exponentialRampToValueAtTime(.001, n + .6);
-        o.connect(f).connect(g).connect(c.destination); o.start(n); wobble.start(n); o.stop(n + .62); wobble.stop(n + .62);
-    }
+    const bleat = () => { sound('be'); Vfx.burst(el('mat'), 'not', { n: 5 }); };
     function show(tab) {
         stopVe();
         for (const key of Object.keys(tabs)) el('p-' + key).hidden = key !== tab;
@@ -255,6 +247,7 @@ const DeLoc = (() => {
         const scene = make('div', 'dl-canh'), said = make('div', 'dl-noi dl-noi-ban');
         said.append(make('b', '', 'Bạn'), make('p', '', text));
         scene.append(person(who, good ? 'ung' : bad ? 'gat' : 'hoi'), said);
+        const from = el('mat'); if (good) { Vfx.burst(from, 'hoa', { n: 16 + result.score / 6 }); Vfx.burst(from, 'xu', { n: result.score / 6 }); } else if (bad) Vfx.shake(box, 8);
         const verdict = make('div', 'dl-cham'), stamp = make('strong', 'dl-dau-diem', result.score), words = make('div');
         stamp.append(make('small', '', 'điểm'));
         words.append(make('p', '', result.line));
@@ -272,7 +265,7 @@ const DeLoc = (() => {
         const scores = progress();
         game = null;
         face(el('mat'), average >= 70 ? 'ngau' : average >= 35 ? 'cuoi' : 'soc');
-        sound(average >= 70 ? 'bigwin' : 'win');
+        Vfx.celebrate(average >= 70 ? 3 : average >= 35 ? 2 : 1, el('mat'));
         const line = make('div', 'dl-doi');
         line.append(...Object.keys(nguoi).map(k => person(k, average >= 52 ? 'ung' : average >= 30 ? 'hoi' : 'gat')));
         const row = make('div', 'dl-hang'), send = button('Khoe với bạn bè', 'btn', () => share('Mình được ' + average + ' điểm Đấu trí họ hàng, danh hiệu “' + title + '”. Chan đê bạn đỡ được 5 câu hỏi xoáy của cô dì chú bác! ' + location.origin, send));
@@ -317,7 +310,7 @@ const DeLoc = (() => {
         box.replaceChildren(canvas, row);
         dialog.scrollTop = 0;
         face(el('mat'), 'ngau'); sound('drum');
-        await paint(canvas, data);
+        await paint(canvas, data); if (canvas.isConnected) { sound('chop'); Vfx.burst(canvas, 'sao', { n: 24, power: 420 }); canvas.animate?.(calm() ? [] : [{ scale: .92, rotate: '-2deg' }, { scale: 1.02, offset: .6 }, { scale: 1 }], { duration: 420, easing: 'ease-out' }); }
     }
     async function paint(canvas, data) {
         const c = canvas.getContext('2d'), ink = '#3a0d0a', red = '#c20f19';
@@ -371,12 +364,7 @@ const DeLoc = (() => {
     const voice = () => window.speechSynthesis?.getVoices().find(v => /^vi/i.test(v.lang) && v.localService);
     function stopVe() { playing++; window.speechSynthesis?.cancel(); }
     function beat(strong, at) {
-        if (typeof Sound === 'undefined' || !document.getElementById('game-sound')?.checked || !Sound.init()) return;
-        const c = Sound.ctx, n = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
-        o.type = strong ? 'sine' : 'triangle';
-        o.frequency.setValueAtTime(strong ? 170 : 900, n); o.frequency.exponentialRampToValueAtTime(strong ? 55 : 620, n + (strong ? .16 : .04));
-        g.gain.setValueAtTime(strong ? .34 : .1, n); g.gain.exponentialRampToValueAtTime(.001, n + (strong ? .22 : .07));
-        o.connect(g).connect(c.destination); o.start(n); o.stop(n + .24);
+        Sound.play(strong ? 'trongcon' : 'cac', { delay: at + .001, vol: strong ? 1 : 1.3 });
     }
     function veScreen() {
         stopVe();
