@@ -107,7 +107,7 @@ const Gui = {
     buildForm() {
         this.el('screen-gui').innerHTML = `
             <button class="back-btn" type="button" id="gui-back">Quay lại</button>
-            <div class="brand"><img src="art/3d/dau-cool.webp?v=net1" width="380" height="338" alt=""><div class="brand-thoai"><h1 class="brand-title">Gửi lộc qua link</h1><p class="brand-subtitle">Khỏi đăng nhập, gửi Zalo là xong.</p></div></div>
+            <div class="brand"><img src="art/3d/dau-cool.webp?v=gam1" width="380" height="338" alt=""><div class="brand-thoai"><h1 class="brand-title">Gửi lộc qua link</h1><p class="brand-subtitle">Khỏi đăng nhập, gửi Zalo là xong.</p></div></div>
             <form class="khung gui-form" id="gui-form" novalidate>
                 <div class="tabs gui-tabs"><button type="button" class="tab" data-tab="bao">Gửi bao</button><button type="button" class="tab" data-tab="xin">Đòi lì xì</button></div>
                 <div class="gui-doi">
@@ -311,7 +311,7 @@ const Gui = {
             <button class="back-btn" type="button" id="nhan-back"></button>
             <h1 class="nhan-tieu" tabindex="-1"></h1>
             <p class="nhan-ai"></p>
-            ${xin ? '<img class="nhan-de" src="art/3d/dau-thuong.webp?v=net1" width="380" height="338" alt="">'
+            ${xin ? '<img class="nhan-de" src="art/3d/dau-thuong.webp?v=gam1" width="380" height="338" alt="">'
                 : `<div class="nhan-canh"><button type="button" class="nhan-bao" data-mau="${data.k}" id="nhan-bao" aria-label="Bóc bao lì xì">${Bao.html('<div class="thiep"><div class="nhan-thiep"><small></small><b></b><span></span></div></div>')}</button></div>`}
             <div class="nhan-duoi" id="nhan-duoi" aria-live="polite"></div>
             <div class="quay-cho"></div>`;

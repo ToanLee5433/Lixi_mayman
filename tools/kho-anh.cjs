@@ -20,7 +20,7 @@ function vietLai(file, text, kho = KHO) {
         return text.replace(/url\("(art\/fonts\/[^"]+)"\) format\("woff2"\)/g, (all, font) => oLai.test(font) ? all : `url("${kho}${font}") format("woff2"),${all}`)
             .replace(/url\(art\/3d\/[^)]+\)/g, all => sang(kho, all));
     }
-    if (file === 'index.html') text = text.replace(/<image href="art\/[^"]*"/g, all => sang(kho, all));
+    if (file === 'index.html') text = text.replace(/<image (?:data-)?href="art\/[^"]*"/g, all => sang(kho, all));
     // Chỉ thẻ <img>. Hình vẽ lên canvas (new Image) vẫn gọi cùng tên miền để còn xuất được ảnh; đã có sw.js thì sw.js lấy từ kho.
     return text.replace(/\b(?:src|srcset)="[^"]*"/g, all => sang(kho, all));
 }

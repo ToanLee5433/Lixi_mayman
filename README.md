@@ -64,6 +64,10 @@ Chín sạp chơi ngay, không cần tài khoản: đọc theo nhịp, bầu cua
 - Chia bài kín không cần máy chủ riêng: mỗi người góp một lớp xáo ở `baiKin/{mã}`, gửi trước khi ai biết vị trí nào là lá gì. Lá bài là kết quả đi qua mọi lớp. Quy tắc dữ liệu chỉ cho mỗi người đọc đúng những ô dẫn tới bài của mình, và chỉ nhận nước đánh bằng lá thật sự nằm ở ghế đó.
 - Giới hạn cần biết: chủ bàn giữ bài của ghế máy và của người rớt mạng hoặc hết giờ quá lâu (để đánh hộ), nên một chủ bàn sửa trang có thể xem các bài đó. Quản trị viên Firebase xem được mọi dữ liệu. Hai người rủ nhau đọc bài qua điện thoại thì không trò nào chặn được. Điểm chỉ để vui.
 - Mỗi lượt 25 giây. Rớt mạng 7 giây thì chủ bàn đánh hộ, có mạng lại thì lấy lại ghế. Chủ bàn mất thì người khác tự lên thay. Người vào giữa ván ngồi thay ghế máy.
+- Hình lá bài, lưng bài và ba mặt bàn dựng bằng Blender: `pip install bpy`, `python3 tools/art3d/bai.py <thư mục>` rồi `python3 tools/art3d/bai-webp.py la|ban`. Kết quả là `art/3d/bai-*.webp` và `ban-*.webp`; mỗi trò chỉ tải một tấm chứa cả bộ (khoảng 310 đến 350 KB), và chỉ khi mở màn bài. Đổi hình thì tăng `?v=` trong `bai.css`, `bai.js`.
+- **Ván bài hôm nay** (`?hoi=tienlen&van=homnay`): bộ bài sinh từ ngày trên máy nên ai cũng nhận cùng bài, không cần máy chủ. Điểm lần đầu được so với Bà Nội cầm đúng bài đó. Sửa cách máy tính nước đi thì điểm của Bà Nội cũng đổi.
+- Ném dép, tặng hoa đi chung ô câu nói nhanh `ghe/{i}/e`: số cuối dưới 10 là câu nói, từ 10 trở lên là `10 + món × 6 + ghế bị ném`. Không thêm quy tắc dữ liệu.
+- Lịch sử thắng thua, danh hiệu, mặt bàn và cách xếp bài chỉ lưu trên máy người chơi.
 - `node tests/bai-core.cjs` kiểm tra luật và cho máy đấu máy. `node tests/bai-emulator.cjs` cho nhiều máy khách chơi qua quy tắc thật trên Emulator và thử nhìn trộm bài; nằm trong `npm run test:rooms`.
 
 ## Thông tin của bạn và xoá tài khoản
@@ -250,10 +254,11 @@ Phông Be Vietnam Pro và Lora được lưu tại `art/fonts` kèm giấy phép
 
 Hình trong `art/3d` dựng bằng mã, không lấy từ kho ảnh. Nguồn nằm ở `tools/art3d`, không đưa lên Hosting:
 
-- `lib.py`, `hero.py`, `icons.py`: dựng dê, trống đồng, hoa, đèn, bao và biểu tượng bằng Blender (gói Python `bpy`). `nen.py` vẽ nền sơn mài và mây.
+- `hoavan.py`: vẽ bộ hoa văn vàng (cành mai, đào, mây, sóng nước, xu cổ, gấm chữ thọ, men lam, mặt trống đồng) làm mặt nạ cho chất liệu; thêm tham số thứ hai là `art/3d` thì xuất luôn `bao-hoa.webp`, `nap-hoa.webp` cho bao ở màn mở quà.
+- `chitiet.py` (giấy dát vàng, gấm, gỗ, bao, xu, hoa) và `de.py` (Dê Lộc, đổi nét mặt bằng `mood`) dựng trên `lib.py`. `hero.py` ra de-*, dau-*; `icons.py` ra i-*; `canh.py` ra cành hoa, đèn, bao, vé, khung và kim vòng quay, trống đồng; `cay.py` ra cây lời chúc; `nen.py` vẽ nền núi và mây.
+- Cách dựng lại: `pip install bpy pillow numpy`, chép cả `tools/art3d` vào `/tmp/art3d`, để phông `phudu-900.ttf` (gộp hai tệp Phudu 900 trong `art/fonts`) vào đó, tạo thư mục `a`, chạy `python hoavan.py /tmp/art3d/t`, rồi ví dụ `python icons.py hen tv`. Thêm `Z=.5 Q=10` để thử nhanh. Xong thì `python conv.py /tmp/art3d/a <repo>/art/3d [tên hình]` để cắt và nén.
 - `tro.py`, `tro-webp.py`: dựng hình 3D cho các trò (q-* quả có mặt cười của Gộp quả, h-* đồ trong hội và con bầu cua, n-* họ hàng). `pip install bpy`, chạy `python3 tro.py <thư mục>` rồi `python3 tro-webp.py <thư mục>`, sau đó tăng `?v=`.
 - `tach-lop.cjs`, `nan-dat-set.py`, `net-ve-*.js`: cách đắp nổi nét vẽ cũ, đã thay bằng `tro.py`. Đừng chạy, sẽ ghi đè hình mới.
-- `conv.py`: cắt gọn và nén sang webp. Đường dẫn tạm trong các tệp này là `/tmp/w`, sửa lại trước khi chạy.
 
 Hình lớn có thêm bản `-vua`, `-lon`; trang chọn bằng `srcset`/`sizes` theo độ rộng và độ nét màn hình, nên máy nhỏ không phải tải bản to. Trình duyệt giữ ảnh 7 ngày, nên khi thay hình cùng tên phải tăng `?v=` ở `index.html`, `style.css`, `theme.css` và các tệp `.js`, `.css` có gọi tới hình đó.
 

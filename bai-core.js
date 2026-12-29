@@ -194,16 +194,35 @@ const BaiCore = (() => {
             return list;
         }
         const legal = (s, g, hand) => combos(hand).filter(ids => check(s, g, ids).kind);
+        // Đếm bài: trong những lá chưa thấy, còn ai có bộ cùng kiểu lớn hơn không (chưa kể hàng chặt heo).
+        function unseen(s, hand) { const by = Array.from({ length: 13 }, () => []); for (let id = 0; id < cards; id++) if (!s.used[id] && !hand.includes(id)) by[rank(id)].push(id); return by; }
+        function holds(kind, by, most) {
+            const r = rank(kind.top), need = { le: 1, doi: 2, ba: 3, tu: 4 }[kind.type];
+            if (need) { if (need > most) return true; return by[r].filter(id => id > kind.top).length === 0 || (need > 1 && by[r].length < need) ? !by.slice(r + 1).some(x => x.length >= need) : false; }
+            const size = kind.type === 'thong' ? 2 : 1, long = kind.len; if (size * long > most) return true;
+            for (let end = r; end < 12; end++) { if (end === r && !by[r].some(id => id > kind.top)) continue; let ok = true; for (let i = end - long + 1; i <= end && ok; i++) ok = by[i].length >= size; if (ok) return false; }
+            return true;
+        }
+        // Tàn cuộc: chia bài còn lại thành các bộ mà chỉ bộ cuối cùng có thể bị chặn. Tìm được thì chắc về.
+        function sure(hand, by, most, first) {
+            const danger = by.some(x => x.length === 4) || by.some((x, i) => i < 10 && [0, 1, 2].every(k => by[i + k].length > 1 && i + k < 12)); let budget = 1500;
+            const go = (rest, slack) => {
+                if (!rest.length) return true; if (--budget < 0) return false; const low = Math.min(...rest);
+                return combos(rest).some(ids => { if (!ids.includes(low)) return false; const k = classify(ids), top = holds(k, by, most) && !(danger && rank(k.top) === HEO); return (top || slack > 0) && go(rest.filter(id => !ids.includes(id)), top ? slack : slack - 1); });
+            };
+            const k = classify(first), strong = holds(k, by, most) && !(danger && rank(k.top) === HEO); return strong && go(hand.filter(id => !first.includes(id)), 1);
+        }
         // Xếp các nước hợp lệ từ khôn tới dại. Dùng cho máy, cho nút Gợi ý và khi hết giờ.
         function ranked(s, g, hand) {
-            const now = cost(tally(hand)), rivals = actives(s).filter(i => i !== g).map(i => s.counts[i]), danger = Math.min(...rivals);
+            const now = cost(tally(hand)), rivals = actives(s).filter(i => i !== g).map(i => s.counts[i]), danger = Math.min(...rivals), most = Math.max(...rivals), by = unseen(s, hand);
             return legal(s, g, hand).map(ids => {
-                const kind = classify(ids), r = rank(kind.top), rest = cost(tally(hand.filter(id => !ids.includes(id))));
+                const kind = classify(ids), r = rank(kind.top), rest = cost(tally(hand.filter(id => !ids.includes(id)))), strong = holds(kind, by, most);
                 let score;
                 if (rest === 0) score = 100;
-                else if (!s.last) score = 5 - (weight(kind.type, r) + rest - now) * 1.2 - r * .07 + ids.length * .03 - (danger === 1 && kind.type === 'le' ? 2 + (12 - r) * .25 : 0) - (isBomb(kind) || r === HEO ? 1.5 : 0);
+                else if (hand.length < 10 && sure(hand, by, most, ids)) score = 60 - ids.length * .01 - r * .001;
+                else if (!s.last) score = 5 - (weight(kind.type, r) + rest - now) * 1.2 - r * .07 + ids.length * .03 - (danger === 1 && kind.type === 'le' ? 2 + (12 - r) * .25 : 0) - (danger === 2 && kind.type === 'doi' && !strong ? .5 : 0) - (isBomb(kind) || r === HEO ? 1.5 : 0);
                 else if (isBomb(kind) && s.last.type !== kind.type) score = 6;
-                else score = now - rest - r * .02 + (danger < 4 ? .8 : 0) + (r === HEO ? (danger < 6 || hand.length < 6 || rank(s.last.top) > 9 ? .3 : -.6) : 0);
+                else score = now - rest - r * .02 + (danger < 4 ? .8 : 0) + (strong && now < 4 ? .35 : 0) + (r === HEO ? (danger < 8 || hand.length < 8 || rank(s.last.top) > 9 ? .3 : -.6) : 0);
                 return { ids, score };
             }).sort((a, b) => b.score - a.score || a.ids[a.ids.length - 1] - b.ids[b.ids.length - 1]);
         }
@@ -223,7 +242,18 @@ const BaiCore = (() => {
             if (s.last) return { k: 'bo' };
             return { k: 'danh', c: [s.must >= 0 ? s.must : Math.min(...hand)] };
         }
-        return { id: 'tienlen', cards, deal, max: 4, rank, suit, names, suits, nameOf, classify, beats, check, instant, create, apply, kick, bot, ranked, timeout, cost: hand => cost(tally(hand)), start: n => n * deal };
+        // Tách bài trên tay thành các bộ ít lượt nhất, để nút Xếp bộ bày ra.
+        function split(hand) {
+            const by = Array.from({ length: 13 }, () => []), out = []; [...hand].sort((a, b) => a - b).forEach(id => by[rank(id)].push(id));
+            for (;;) {
+                const count = by.map(x => x.length), low = count.findIndex(Boolean); if (low < 0) return out.sort((a, b) => a.length < 2 ? b.length < 2 ? a[0] - b[0] : 1 : b.length < 2 ? -1 : a[0] - b[0]);
+                let best = null; const attempt = (type, r, take) => { const next = count.map((n, i) => n - (take[i] || 0)), c = weight(type, r) + cost(next) - Object.keys(take).length * .001; if (!best || c < best.c) best = { c, take }; };
+                for (let k = 1; k <= count[low]; k++) attempt(['le', 'doi', 'ba', 'tu'][k - 1], low, { [low]: k });
+                for (const [type, need] of [['sanh', 1], ['thong', 2]]) { const take = {}; for (let end = low; end < 12 && count[end] >= need; end++) { take[end] = need; if (end - low > 1) attempt(type, end, { ...take }); } }
+                out.push(Object.entries(best.take).flatMap(([r, k]) => by[r].splice(0, k)));
+            }
+        }
+        return { id: 'tienlen', cards, deal, max: 4, legal, split, rank, suit, names, suits, nameOf, classify, beats, check, instant, create, apply, kick, bot, ranked, timeout, cost: hand => cost(tally(hand)), start: n => n * deal };
     })();
 
     // ==================== LÁ CUỐI ====================
