@@ -41,10 +41,13 @@ const doi = ms => new Promise(r => setTimeout(r, ms));
     await doi(3300); await denied(set(binh.at(T + '/luot'), luot(1, 100)), 'same turn again'); await set(binh.at(T + '/luot'), luot(1, 101)); await denied(set(an.at(T + '/net/100/2'), 'x'), 'draw after the turn');
     await denied(remove(chi.at(T + '/net/100')), 'outsider clears'); await remove(an.at(T + '/net/100')); await denied(remove(an.at(T + '/luot')), 'remove the turn'); await denied(remove(an.at(T + '/van')), 'remove a round');
     await set(an.at(T + '/nem/1/0'), { n: 2, q: 3, r: 1 }); await denied(set(an.at(T + '/nem/0/1'), { n: 2, q: 3, r: 1 }), 'throw in another name'); await denied(set(an.at(T + '/nem/0/0'), { n: 1, q: 1, r: 1 }), 'throw at yourself');
+    // Du xuân: chỗ đứng và dáng gói trong một chuỗi 17 ký tự ở ghế của chính mình.
+    const cho17 = '0a1b2c3d4e5f6g7h8'; await update(binh.at(T + '/ghe/1'), { p: cho17 }); assert.equal((await get(an.at(T + '/ghe/1/p'))).val(), cho17);
+    for (const bad of ['', 'x', cho17 + '1', cho17.toUpperCase(), 'chữ có dấu dài 17', 17]) await denied(update(binh.at(T + '/ghe/1'), { p: bad }), 'bad position ' + bad); await denied(update(an.at(T + '/ghe/1'), { p: cho17 }), 'move another player');
     await denied(remove(an.at(T)), 'remove a table with others'); await denied(set(an.at(T + '/tao'), serverTimestamp()), 'reset table age');
     await remove(binh.at(T + '/ghe/1')); await remove(an.at(T)); assert.equal((await get(an.at(T))).exists(), false);
     // Bàn bỏ quên quá sáu giờ thì người khác dùng lại được mã.
-    await admin(T, { tao: Date.now() - 7 * 36e5, tro: 've', ghe: { 0: { u: 'cu', n: 'Cũ', at: Date.now() - 7 * 36e5 } } }); await set(binh.at(T), moi(binh, 'chay')); await admin(T, null);
+    await admin(T, { tao: Date.now() - 7 * 36e5, tro: 've', ghe: { 0: { u: 'cu', n: 'Cũ', at: Date.now() - 7 * 36e5 } } }); await set(binh.at(T), moi(binh, 'xuan')); await admin(T, null);
     // Bàn bỏ hoang: banMo chỉ cho xem mã bàn quá một ngày, và ai cũng dọn giúp được; bàn còn mới thì không.
     const B = 'banMo/' + code, gio = 36e5, chu = tuoi => String(Date.now() - tuoi), cu = (who, tuoi, n = 5) => query(who.at('banMo'), orderByValue(), endAt(chu(tuoi)), limitToFirst(n));
     await denied(set(an.at(B), chu(0)), 'list a table that does not exist');
