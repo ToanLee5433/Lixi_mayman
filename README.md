@@ -40,6 +40,10 @@ Cộng lộc của từng người thành một ảnh PNG 1080 × 1350 để kho
 
 Không cần đăng nhập. Toàn bộ nội dung nằm sau `#bao=` trong link nên không lên máy chủ, không tốn lượt Firebase và không cần đổi quy tắc dữ liệu. Người gửi chọn lộc, lời nhắn và cửa ải (bóc liền, chọc 7 cái, chúc một câu, giải đố). Người nhận bóc bao, gửi lại, báo cảm ơn hoặc ghi vào Sổ lộc. Ai cầm link cũng đọc được nội dung, và trang không chuyển tiền. Đường link người lạ gõ vào lời nhắn bị ẩn. Mã ở `gui.js`, `gui.css`, kiểm tra bằng `node tests/gui.cjs`.
 
+## Đón giao thừa cùng nhà
+
+Màn đếm ngược về 0 giờ 6/2/2027 giờ Việt Nam. Link `#giaothua=Tên nhà` chỉ mang tên, không cần máy chủ: các máy cùng đếm về một thời khắc, có so với giờ máy chủ của trang nếu đồng hồ máy lệch quá 2 giây. Mười giây cuối có trống, 0 giờ bắn pháo hoa. Nút tập dượt cho chạy thử bất cứ lúc nào. Tiếng chỉ phát sau khi người dùng chạm vào một nút. Mã ở `giao-thua.js`, `giao-thua.css`, kiểm tra bằng `node tests/giao-thua.cjs`.
+
 ## Tiệm ảnh Tết
 
 - Chọn **Tiệm ảnh Tết** hoặc chuyển lời chúc từ trợ lý sang ảnh. Ảnh có 1–6 người, 7 khung cảnh và 17 trang phục (áo dài, áo ngũ thân, áo vest, cỡ trẻ em), kèm khăn đóng hoặc mấn. Chỗ chưa có ảnh mặt do Dê Lộc đóng thế.

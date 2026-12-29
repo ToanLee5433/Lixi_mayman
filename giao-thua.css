@@ -1,0 +1,33 @@
+/* Đón giao thừa cùng nhà: trời đêm xanh chàm, chữ vàng */
+
+/* --- Dải mời ở trang chủ --- */
+.gt-nha {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px clamp(16px,3vw,36px);padding:20px clamp(16px,3vw,30px);border:var(--vien);border-radius:28px;background:radial-gradient(120% 140% at 85% 0%,#2b4a9c,#101c45 60%,#090f28);color:#fff0d2;box-shadow:var(--bong-nho);text-align:center}
+.gt-nha > img {width:clamp(72px,12vw,110px);height:auto;filter:drop-shadow(0 8px 10px #0006)}
+.gt-nha > div {flex:1 1 260px;max-width:600px}
+.gt-nha h2 {font-size:clamp(1.4rem,4.4vw,2rem);color:var(--vang-nhat)}
+.gt-nha p {margin-top:4px;text-wrap:pretty}
+
+/* --- Màn đón --- */
+#screen-giao-thua {max-width:900px;text-align:center}
+#screen-giao-thua > .back-btn {display:flex;width:max-content}
+#gt-tieu {font-size:clamp(1.8rem,6.5vw,3rem);color:var(--vang-nhat);margin-bottom:12px;overflow-wrap:anywhere}
+.gt-troi {position:relative;display:grid;place-items:center;min-height:clamp(300px,62vh,540px);overflow:hidden;border:var(--vien);border-radius:28px;background:radial-gradient(90% 70% at 50% 110%,#3a2a6e,transparent),linear-gradient(#060b22,#142257);color:#fff0d2;box-shadow:var(--bong-nho)}
+.gt-troi:fullscreen {border:0;border-radius:0}
+.gt-troi canvas {position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.gt-giua {position:relative;display:grid;gap:10px;padding:20px 12px;pointer-events:none;text-shadow:0 2px 10px #000b}
+.gt-loi {font-weight:700;font-size:clamp(1.05rem,3.6vw,1.5rem);overflow-wrap:anywhere}
+.gt-phu {font-size:.95rem;opacity:.9;text-wrap:balance}
+.gt-dong-ho {display:flex;justify-content:center;gap:clamp(8px,2.4vw,22px);font-variant-numeric:tabular-nums}
+.gt-dong-ho span {display:grid;min-width:clamp(62px,17vw,120px);padding:10px 4px;border:1.5px solid #e3ad4e80;border-radius:18px;background:#ffffff12;font-weight:700;font-size:.9rem}
+.gt-dong-ho b {font:900 clamp(2rem,9vw,4.4rem)/1.1 var(--serif);color:var(--vang-nhat)}
+.gt-dong-ho strong {font:900 clamp(2.4rem,12vw,6rem)/1.15 var(--serif);color:var(--vang-nhat);text-wrap:balance}
+.dem-cuoi .gt-dong-ho strong {font-size:clamp(7rem,40vmin,18rem)}
+.gt-nut {display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:16px}
+.gt-ghi {margin-top:10px;font-weight:700}
+.gt-sau,.gt-moi {margin-top:18px}
+.gt-sau h2 {font-size:1.4rem}
+.gt-moi {display:grid;gap:12px;text-align:left}
+.gt-moi label {font-weight:700}
+.gt-moi label .input-field {margin-top:6px;font-weight:400}
+.gt-nho {font-size:.85rem;color:var(--text-muted)}
+@media(max-height:520px) {.gt-troi {min-height:max(220px,calc(100svh - 90px))} .dem-cuoi .gt-dong-ho strong {font-size:min(46svh,11rem)} .gt-dong-ho strong {font-size:min(18svh,4.5rem)}}
