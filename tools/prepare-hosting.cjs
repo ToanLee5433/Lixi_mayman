@@ -47,7 +47,7 @@ const firebaseKeyHash = 'a217a1d7561ac21f8aa3f06e79231d0c280702512b625c642c23a9d
 for (const file of assets) {
     if (file.startsWith(visionPrefix) || !/\.(?:js|html|css|svg)$/.test(file)) continue;
     const source = fs.readFileSync(path.join(root, file), 'utf8');
-    if (file.endsWith('.js')) { if (/^(?:import|export) /m.test(source)) require('node:child_process').execFileSync(process.execPath, ['--input-type=module', '--check', '-'], { input: source }); else new vm.Script(source, { filename: file }); }
+    if (file.endsWith('.js')) { if (['three.js', 'chay-canh.js'].includes(file)) require('node:child_process').execFileSync(process.execPath, ['--input-type=module', '--check', '-'], { input: source }); else new vm.Script(source, { filename: file }); }
     const keys = source.match(/(?:AIza[\w-]{35}|AQ\.[\w.-]{20,})/g) || [];
     const allowed = file === 'firebase-client.js' && keys.length === 1 &&
         crypto.createHash('sha256').update(keys[0]).digest('hex') === firebaseKeyHash;

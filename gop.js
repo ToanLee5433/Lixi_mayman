@@ -74,7 +74,7 @@ const Gop = (() => {
     // Tâm và bán kính phần thân quả trong khung 200 × 200, để hình khớp với chỗ va chạm. Số đo theo khung dựng ở tools/art3d/tro.py.
     const sprites = [
         ...[['hatdua', .9], ['sung', .99], ['cam', 1], ['hong', 1.02], ['xoai', 1], ['mangcau', 1], ['thanhlong', 1.06], ['buoi', 1], ['dua', 1], ['duahau', 1]]
-            .map(([name, wide]) => ({ file: `art/3d/q-${name}.webp?v=tro1`, x: 100, y: 108.2, r: 69 * wide })),
+            .map(([name, wide]) => ({ file: `art/3d/q-${name}.webp?v=tro4`, x: 100, y: 108.2, r: 69 * wide })),
         { file: 'art/3d/dau-cool.webp?v=gam1', x: 100, y: 98, r: 74 }
     ];
     const picture = new Map();

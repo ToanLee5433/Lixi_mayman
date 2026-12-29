@@ -250,7 +250,7 @@ export function dungCanh(canvas, kho, { ao = '#c30811', non = false, nhe = false
             de.goc.position.set(g.x, g.y + (kieu === 'bay' ? .3 : 0), -g.d); de.goc.rotation.y = s.che === 'sanh' ? (s.xoay ?? 0) : Math.PI + (g.l * LAN - g.x) * -.22; de.goc.visible = !(g.mien > 0 && !g.xong && g.bay <= 0 && Math.floor(t * 14) % 3 === 0 && s.che === 'choi');
             de.bong.position.set(g.x, .035, -g.d); { const c = 2.1 / (1 + g.y * .28); de.bong.scale.set(c, 1, c); }
             // Bà Nội đuổi theo
-            const gan = s.duoi ?? 0; if (gan > 0 || duoi) {
+            const gan = s.che === 'sanh' ? 0 : s.duoi ?? 0; if (gan > 0 || duoi) {
                 duoi ||= Object.assign(taoNguoi('ba'), { sau: 9 }); duoi.g.scale.setScalar(.84); duoi.sau += ((gan > 1.5 ? 1.25 : gan > 0 ? 1.9 : 10) - duoi.sau) * Math.min(1, dt * (gan > 1.5 ? 5 : 3)); const v = gan > 1.5 ? 0 : g.v;
                 dang(duoi, { v, kieu: gan > 1.5 ? 'dung' : '', nguoi: true, t }, dt); duoi.k.tayP.rotation.set(-2.6 + Math.sin(t * 12) * .5, 0, .2); duoi.goc.position.set(g.x * .9 + (gan > 1.5 ? 1.0 : g.x > 1 ? -1.35 : 1.35), 0, -g.d + duoi.sau); duoi.goc.rotation.y = Math.PI + (gan > 1.5 ? .5 : 0); duoi.bong.position.set(duoi.goc.position.x, .035, duoi.goc.position.z); if (duoi.sau > 9.5) { canh.remove(duoi.goc, duoi.bong); duoi = null; }
             }

@@ -3,6 +3,7 @@
 import sys, os, math, time, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import *
+from chitiet import datvang, go, M2, baolixi, xu, bong, tua
 from mathutils import noise
 
 ART = {}
@@ -43,14 +44,7 @@ def blob(shape, colour, m, loc=(0, 0, 0), parent=None, rot=(0, 0, 0), sub=6):
     if parent: o.parent = parent
     return o
 def oval(sx=1, sy=1, sz=1): return lambda d: Vector((d.x * sx, d.y * sy, d.z * sz))
-def leaf(loc, length, width, ang, m=None, lean=0, parent=None):
-    q = empty(loc, (lean, ang, 0), 1, parent); G = m or mat('la', '#1f8a3c', .38, coat=.5)
-    def shape(d):
-        x = (d.x + 1) / 2; w = math.sin(math.pi * min(.999, x)) ** .8 * width * (1 - .25 * x)
-        return Vector((x * length, d.y * .045 + abs(d.z) * -.05 * w, d.z * w + math.sin(x * math.pi) * .08 * length))
-    blob(shape, lambda d: mix(lin('#146b2c'), lin('#46b94a'), (d.z + 1) / 2 * .8), paint('pl', .35, .5, 0), parent=q, sub=5)
-    tube([(x * length, -.06, math.sin(x * math.pi) * .08 * length) for x in (.02, .3, .6, .9)], .016, mat('gan', '#9bdc6a', .4), q)
-    return q
+def leaf(loc, length, width, ang, m=None, lean=0, parent=None): return la_gan(loc, length, width, ang, parent, lean=lean)
 def stem(loc, h=.28, bend=.08, r=.065, col='#5a3315'):
     x, y, z = loc
     tube([(x, y, z - .08), (x + bend * .3, y, z + h * .5), (x + bend, y, z + h)], r, mat('cuong' + col, col, .6, bump=(18, .5)))
@@ -196,13 +190,6 @@ def chuoi(m):
             pts = [(x * .5, y0, .85 + z0), (x * 1.2 + fan * .2, y0 - .25, .35 + z0), (x * 1.7 + fan * .4, y0 - .3, -.3 + z0), (x * 1.75 + fan * .6, y0 - .1, -.78 + z0 + abs(a) * .1)]
             tube(pts, .2, sk, None, taper=[.55, 1, 1.02, .62]); ball(pts[-1], (.11, .11, .09), tipm)
     cyl((0, .1, 1.05), .44, .36, mat('cui', '#6b7a1a', .55, bump=(16, .5)), None, bev=.14)
-@art('h-dudu', 360)
-def dudu(m):
-    def shape(d):
-        k = .62 + .3 * (1 - (d.z + 1) / 2) ** .8 + .04
-        return Vector((d.x * k, d.y * k, d.z * 1.08))
-    blob(shape, lambda d: mix(lin('#e85d04'), lin('#ffb627'), d.z * .2 + .5) if d.z < .45 else mix(lin('#ff9f1c'), lin('#6a9a1f'), (d.z - .45) * 3), paint('dd', .24, .8, .25))
-    stem((0, 0, 1.08), .22, .06, .09, '#4d5a1a'); leaf((.04, 0, 1.14), .7, .26, -18)
 @art('h-thom', 360, 3.2, (0, 0, .2))
 def thom(m):
     pts = []
@@ -217,14 +204,6 @@ def thom(m):
         a = R(k * 137.5); tilt = .2 + (k % 3) * .28; L_ = 1.0 - (k % 3) * .14
         d = Vector((math.cos(a) * tilt, math.sin(a) * tilt * .7, 1)).normalized()
         tube([(0, 0, .65), Vector((0, 0, .72)) + d * L_ * .55, Vector((math.cos(a) * tilt * .25, 0, .72)) + d * L_], .12, mat('la_thom', '#2f8f3a', .4, coat=.4), None, taper=[1, .7, .05])
-@art('h-phatthu', 360)
-def phatthu(m):
-    skin = paint('pt', .32, .6, .25, bump=(14, .35))
-    blob(lambda d: Vector((d.x * .72, d.y * .55, d.z * .62 - .42)), lambda d: mix(lin('#d99400'), lin('#ffd21f'), d.z + .6), skin)
-    for i, (x, h) in enumerate(((-.55, .85), (-.28, 1.15), (.02, 1.3), (.32, 1.12), (.58, .8))):
-        tube([(x * .65, 0, -.45), (x, -.04, .1), (x * 1.18, -.02, h * .55), (x * 1.02, 0, h * .9)], .19, mat('ngon_pt', '#ffc41a', .3, coat=.6, sss=.25), None, taper=[1.1, 1, .8, .22])
-    stem((0, 0, -.98), .001, 0, .14, '#5a7a1a'); leaf((.3, -.1, -.85), .9, .33, 18)
-
 # ---------- Con vật bầu cua ----------
 def eyes(pos, r=.11, iris='#1a0c08'):
     e = mat('mat', iris, .08, coat=1); w = mat('dom', '#ffffff', .2, emit=1.2)
@@ -303,41 +282,7 @@ def tom(m):
     tube([(-.95, -.1, .66), (-1.3, -.1, .72)], .09, leg, None, taper=[1, .05])
     for x in (-.72, -.4): ball((x, -.3, .84), (.17, .14, .18), mat('trang', '#ffffff', .2, coat=1)); eyes(((x - .01, -.43, .85),), .085)
     smile(-.55, -.37, .48, .12); cheek_ = ball((-.2, -.34, .55), (.1, .04, .06), mat('ma', '#ff6f8a', .55))
-@art('h-bau', 360, 2.9, (0, 0, .12))
-def bau(m):
-    skin = paint('bau', .26, .8, .25)
-    colour = lambda d: mix(mix(lin('#d98e00'), lin('#ffd42a'), d.z * .5 + .5), lin('#fff08a'), noise.noise(d * 2.5) - .2)
-    blob(lambda d: Vector((d.x * .88, d.y * .8, d.z * .72 - .38)), colour, skin)
-    blob(lambda d: Vector((d.x * .5, d.y * .46, d.z * .52 + .5)), colour, skin)
-    cyl((0, 0, .17), .34, .34, mat('eo', '#ffc81c', .3, coat=.6, sss=.2), None, bev=.1)
-    torus((0, 0, .17), .36, .06, m['red']); tube([(.1, -.34, .17), (.24, -.55, -.05), (.3, -.62, -.3)], .035, m['red']); tube([(.1, -.34, .17), (.42, -.45, .02), (.56, -.42, -.2)], .035, m['red'])
-    stem((0, 0, 1.0), .3, .12, .085, '#3f6a14'); leaf((.1, 0, 1.12), .8, .32, -8); tube([(.02, 0, 1.3), (-.3, 0, 1.38), (-.42, 0, 1.22), (-.28, 0, 1.16)], .028, mat('ta', '#4f8b1c', .5))
-
 # ---------- Đồ Tết ----------
-@art('h-lixi', 360, 3.5, (0, 0, 0))
-def lixi_(m):
-    g = empty((0, 0, 0), (0, -9, 8), 1); lixi(m, g, (0, 0, 0), (0, 0, 0), 1.9, col='red', font=FONT)
-    for x, z, r in ((-1.0, -.85, .28), (.98, -.95, .34)): coin(m, None, (x, -.5, z), (70, x * 20, 0), r)
-def petals_(m, inner, outer, n=5, notch=0):
-    pm = paint('canhhoa', .4, .4, .4)
-    for i in range(n):
-        a = R(90 + 360 * i / n)
-        def shape(d, a=a):
-            u = (d.x + 1) / 2; w = math.sin(math.pi * min(.97, max(.02, u)) * .93) ** .5 * .56
-            L_ = 1.18 * (1 - notch * max(0, 1 - abs(d.z) * 3) * max(0, u - .7) * 2.2)
-            p = Vector((u * L_, d.y * .09 - u * u * .32, d.z * w))
-            return Vector((p.x * math.cos(a) - p.z * math.sin(a), p.y, p.x * math.sin(a) + p.z * math.cos(a)))
-        blob(shape, lambda d: mix(lin(inner), lin(outer), (d.x + 1) / 2 * 1.3), pm, sub=5)
-    ball((0, -.16, 0), (.24, .14, .24), m['red'] if inner != '#ff5a1c' else mat('nhuy', '#ff7a12', .4))
-    for k in range(11):
-        a = R(k * 33 + 8); r = .42 + (k % 2) * .12; tip = (r * math.cos(a), -.46, r * math.sin(a))
-        tube([(0, -.16, 0), (tip[0] * .6, -.4, tip[2] * .6), tip], .018, m['gold']); ball(tip, .06, m['gold'] if k % 2 else m['red'], seg=16)
-@art('h-hoamai', 360, 2.8, (0, 0, 0))
-def hoamai(m): petals_(m, '#ff9d00', '#ffe033')
-@art('h-hoadao', 360, 2.8, (0, 0, 0))
-def hoadao(m): petals_(m, '#e8306a', '#ffc2d6', 5, .28)
-@art('h-la', 360, 2.8, (0, 0, 0))
-def la_(m): leaf((-.95, 0, -.95), 2.6, 1.0, -45)
 @art('h-lua', 360, 2.9, (0, 0, .15))
 def lua(m):
     for k, (s, col, col2, y) in enumerate(((1.0, '#d81208', '#ff6a12', .2), (.66, '#ff6a00', '#ffc21a', -.35), (.36, '#ffc21a', '#fff6b0', -.7))):
@@ -346,38 +291,8 @@ def lua(m):
             w = 2.15 * t ** .5 * (1 - t) ** .95; sway = math.sin(t * 4.2) * .24 * t ** 1.3
             return Vector(((d.x / h * w + sway) * s, y + d.y / h * w * .45 * s, -1.05 + t * 2.4 * s + (1 - s) * .12))
         blob(shape, lambda d, c=col, c2=col2: mix(lin(c2), lin(c), d.z * .7 + .5), paint('lua%d' % k, .3, .5, .2, emit=.55), sub=6)
-@art('h-nen', 360, 3.1, (0, 0, .1))
-def nen(m):
-    cyl((0, 0, -1.05), .7, .2, m['gold'], None, bev=.06); cyl((0, 0, -.86), .45, .18, m['gold'], None, bev=.05)
-    cyl((0, 0, -.18), .34, 1.25, mat('sap', '#d40f16', .25, coat=.7, sss=.4), None, bev=.08)
-    for x, z, h in ((-.2, .42, .3), (.12, .46, .5), (.28, .4, .22)): tube([(x, -.27, z), (x, -.34, z - h)], .075, mat('sap', '#d40f16', .25), None, taper=[1, .9]); ball((x, -.34, z - h), .08, mat('sap', '#d40f16', .25))
-    tube([(0, 0, .44), (.03, 0, .62)], .025, m['black'])
-    for k, (s, col) in enumerate((( 1.0, '#ff9d0a'), (.55, '#fff2a8'))):
-        def shape(d, s=s):
-            t = (d.z + 1) / 2; k_ = math.sin(math.pi * min(.99, max(.01, t)) ) ** .8 * (1 - .55 * t)
-            h = math.sqrt(max(1e-4, 1 - d.z * d.z))
-            return Vector((d.x / h * .34 * k_ * s, -k * .2 + d.y / h * .34 * k_ * s, .62 + t * .9 * s))
-        blob(shape, col, paint('ngon%d' % k, .3, .3, 0, emit=1.3), sub=4)
 @art('h-denlong', 360, 3.7, (0, 0, -.1))
 def denlong(m): m['paper'] = mat('giayden', '#c90a12', .35, coat=.5, emit=.35, emitcol='#ff2408'); lantern(m, None, (0, 0, .15), 1.15, (0, 0, 0))
-@art('h-neu', 360, 3.3, (0, 0, .15))
-def neu(m):
-    bamboo = mat('tre', '#4f8f22', .3, coat=.6)
-    tube([(-.55, 0, -1.4), (-.6, 0, .2), (-.45, 0, 1.3), (.05, 0, 1.68), (.55, 0, 1.5)], .1, bamboo, None, taper=[1.15, 1, .85, .7, .45])
-    for z in (-.9, -.35, .2, .75): torus((-.56 - .02, 0, z), .1, .025, mat('mat_tre', '#2f5a12', .5))
-    for a in (-35, -5, 25, 55): leaf((-.35, 0, 1.55), .75, .14, a + 180)
-    tube([(.55, 0, 1.5), (.55, 0, 1.2)], .02, m['gold'])
-    box((.55, 0, .65), (.55, .1, 1.0), m['red'], bev=.04); [box((.55, -.07, .65 + dz), (.3, .03, .06), m['gold'], bev=.01, seg=2) for dz in (.25, 0, -.25)]; box((.55, -.07, .65), (.05, .03, .6), m['gold'], bev=.01, seg=2)
-    for x in (.38, .55, .72): tube([(x, 0, .15), (x, 0, -.2)], .045, m['gold'], None, taper=[1, .5])
-    box((.3, -.1, -1.2), (.7, .5, .42), mat('banh', '#2a7a2a', .45, bump=(9, .5)), bev=.08); box((.3, -.36, -1.2), (.72, .03, .05), m['gold'], bev=.01, seg=2); box((.3, -.36, -1.2), (.05, .03, .44), m['gold'], bev=.01, seg=2)
-@art('h-banhchung', 360, 2.9, (0, 0, 0))
-def banhchung(m):
-    g = empty((0, 0, 0), (58, 0, 34), 1)
-    box((0, 0, 0), (1.75, 1.75, .6), mat('ladong', '#2c7a2c', .35, coat=.4, bump=(6, .6)), g, bev=.14, seg=6)
-    lat = mat('lat', '#f3dc9a', .5, bump=(30, .3))
-    for x in (-.32, .32):
-        box((x, 0, 0), (.11, 1.8, .65), lat, g, bev=.03); box((0, x, 0), (1.8, .11, .66), lat, g, bev=.03)
-    q = empty((0, 0, .34), (0, 0, 45), 1, g); box((0, 0, 0), (.52, .52, .05), m['red'], q, bev=.01); text('PHÚC', FONT, .2, .01, .004, m['gold'], q, loc=(0, 0, .04), rot=(0, 0, -45))
 @art('h-non', 360, 2.9, (0, 0, -.05))
 def non(m):
     straw = paint('lacoi', .4, .4, .15)
@@ -393,13 +308,6 @@ def non(m):
     for j in range(2, rows + 1, 2): torus((0, 0, .85 - 1.15 * (j / rows) ** 1.08 + .008), 1.3 * j / rows, .012, mat('vong', '#b88a4a', .5), q)
     torus((0, 0, -.3), 1.3, .035, mat('vanh', '#a8702c', .4), q)
     tube([(-.75, -.5, -.36), (-.4, -.95, -1.0), (0, -1.05, -1.13), (.4, -.95, -1.0), (.75, -.5, -.36)], .06, m['red'], q)
-@art('h-noi', 360, 3.0, (0, 0, .1))
-def noi(m):
-    steel = mat('inox', '#c6d0d8', .22, 1); dark = mat('tay', '#1c1210', .3, coat=.6)
-    lathe([(.02, -1.0), (.98, -1.0), (1.08, -.9), (1.1, .28), (1.16, .32), (1.16, .42), (1.02, .42), (1.0, -.86), (.02, -.9)], steel)
-    lathe([(.02, .72), (.5, .66), (.95, .52), (1.14, .44), (1.02, .42), (.02, .42)], steel); ball((0, 0, .84), (.2, .2, .14), m['red']); torus((0, 0, -.2), 1.105, .03, m['gold'])
-    for s in (-1, 1): tube([(s * 1.05, 0, .18), (s * 1.42, 0, .16), (s * 1.42, 0, -.18), (s * 1.08, 0, -.2)], .085, dark)
-    for i, x in enumerate((-.35, .12, .55)): tube([(x, -.3, .95), (x - .15, -.3, 1.2), (x + .1, -.3, 1.42), (x - .05, -.3, 1.62)], .055, mat('hoi', '#ffffff', .8, emit=.6), None, taper=[.3, 1, .8, .1])
 @art('h-lon', 360, 3.0, (0, 0, .05))
 def lon(m):
     pig = soft('heo', '#ff93a6', .38); dark = soft('heodam', '#e8557a', .35)
@@ -409,30 +317,147 @@ def lon(m):
     ball((0, 0, -.05), (1.05, .82, .9), pig); ball((0, -.74, -.2), (.46, .24, .34), soft('mui_heo', '#ff7391', .3))
     for s in (-1, 1): ball((s * .16, -.97, -.2), (.08, .04, .13), mat('lo', '#7a1a30', .4))
     eyes(((-.42, -.72, .26), (.42, -.72, .26)), .12); cheek(.66, -.62, -.18, .16); smile(0, -.77, -.66, .2, .035)
+# ---------- Đồ Tết nhiều chi tiết: hoa văn dát vàng lấy từ chitiet.py (chạy hoavan.py trước để có mặt nạ) ----------
+def la_gan(loc, length, width, ang, parent=None, c1='#14602a', c2='#4fbf4a', lean=0, tw=0):
+    """lá có gân phụ, mép gợn"""
+    q = empty(loc, (lean, ang, tw), 1, parent)
+    w_ = lambda x: math.sin(math.pi * min(.999, max(.001, x))) ** .8 * width * (1 - .25 * x)
+    def shape(d):
+        x = (d.x + 1) / 2; w = w_(x) * (1 + .035 * math.sin(x * 46)); v = abs(d.z)
+        return Vector((x * length, d.y * .035 - v * .10 * w + .035 * math.cos((x * length - v * w * .7) * 24 / length) * min(1, v * 3) * width, d.z * w + math.sin(x * math.pi) * .08 * length))
+    blob(shape, lambda d: mix(mix(lin(c1), lin(c2), (d.z + 1) / 2 * .7 + .15), lin('#a8e070'), max(0, math.cos(((d.x + 1) / 2 * length - abs(d.z) * width * .7) * 24 / length)) ** 6 * .55 * min(1, (1 - abs(d.z)) * 3)), paint('plg', .3, .7, .12), parent=q, sub=6)
+    mid = lambda x: math.sin(x * math.pi) * .08 * length
+    tube([(x * length, -.05, mid(x)) for x in (.0, .3, .6, .93)], .02 * max(.6, length / 1.6), mat('gan', '#b6ea82', .4), q, taper=[1.3, 1, .7, .2]); return q
+@art('h-la', 360, 2.8, (0, 0, 0))
+def la_(m):
+    la_gan((-.95, 0, -.95), 2.6, 1.0, -45); tube([(-.92, .02, -.92), (-1.1, .02, -1.16)], .05, mat('cuong_la', '#5f9a30', .5), None, taper=[.7, 1.2])
+    for x, z, r in ((.1, -.12, .085), (-.28, .22, .06), (.42, .5, .07)): ball((x, -.13, z), (r, r * .55, r * 1.1), mat('suong', '#dff6ff', .02, coat=1, trans=.7))
+@art('h-dudu', 360, 3.2, (.02, 0, .15))
+def dudu(m):
+    def than(k0=1): return lambda d: Vector((d.x * (.62 + .3 * (1 - (d.z + 1) / 2) ** .8 + .04) * k0, d.y * (.62 + .3 * (1 - (d.z + 1) / 2) ** .8 + .04) * k0, d.z * 1.08 * k0))
+    a = empty((-.32, .3, .1), (0, -10, 0), .96)
+    def col(d):
+        c = mix(lin('#e85d04'), lin('#ffb627'), d.z * .2 + .5) if d.z < .3 else mix(lin('#ff9f1c'), lin('#5f961f'), (d.z - .3) * 2.2)
+        return mix(c, lin('#7aa52a'), max(0, noise.noise(d * 3.2) - .12) * 1.5)
+    blob(than(), col, paint('dd', .22, .85, .25), parent=a)
+    for k in range(5): ball((.07 * math.cos(R(72 * k)), -.05 + .07 * math.sin(R(72 * k)), 1.09), (.07, .07, .05), mat('dai_dd', '#4d5a1a', .6), a)
+    tube([(0, 0, 1.05), (.02, 0, 1.2), (.1, 0, 1.3)], .07, mat('cuong_dd', '#5b6a22', .6, bump=(18, .5)), a); la_gan((.04, 0, 1.2), .8, .28, -14, a)
+    b = empty((.48, -.52, -.28), (0, 22, 8), .82)
+    blob(lambda d: Vector((than()(d).x, max(-.02, than()(d).y), than()(d).z)), lambda d: lin('#f58a12'), paint('dd2', .3, .6, .25), parent=b)
+    blob(lambda d: Vector((d.x * .80 * (.72 + .28 * (1 - d.z) / 2), -.03 + d.y * .03, d.z * .98)), lambda d: mix(lin('#ff6a1a'), lin('#ffb347'), math.hypot(d.x, d.z) ** 3), paint('ruot_dd', .25, .8, .4), parent=b)
+    blob(lambda d: Vector((d.x * .36 * (.75 + .25 * (1 - d.z) / 2), -.065 + d.y * .02, d.z * .66 - .04)), lambda d: mix(lin('#c23a08'), lin('#f0701a'), math.hypot(d.x, d.z)), paint('long_dd', .3, .8, .3), parent=b)
+    rnd = random.Random(3); den = mat('hat_dd', '#1a1410', .06, coat=1)
+    for k in range(26):
+        t = R(k * 137.5); r = math.sqrt((k + .5) / 26); ball((.29 * r * math.cos(t), -.11 - rnd.random() * .03, .58 * r * math.sin(t) - .05), (.062, .055, .072), den, b, seg=20)
+@art('h-phatthu', 360, 3.0, (0, 0, .05))
+def phatthu(m):
+    skin = paint('pt', .3, .65, .28, bump=(16, .45)); vang_ = lambda d: mix(lin('#d99400'), lin('#ffd21f'), d.z + .6 + noise.noise(d * 5) * .3)
+    blob(lambda d: Vector((d.x * .74, d.y * .58, d.z * .64 - .42)) * (1 + .03 * math.cos(math.atan2(d.y, d.x) * 9)), vang_, skin)
+    def ngon(x, y, h, r, cong, col):
+        tube([(x * .6, y * .4, -.5), (x, y - .02, .02), (x * 1.2, y - .04, h * .55), (x * (1.2 - cong), y - .02 - cong * .3, h * .95)], r, mat('ngon_pt' + col, col, .3, coat=.6, sss=.25, bump=(20, .4)), None, taper=[1.15, 1, .82, .2]); ball((x * (1.2 - cong), y - .02 - cong * .3, h * .95), .035, mat('mong_pt', '#8a7a1a', .5), seg=12)
+    for i, (x, h) in enumerate(((-.62, .72), (-.34, 1.02), (.0, 1.16), (.36, 1.0), (.62, .7))): ngon(x, .22, h, .17, .1, '#f0a80c')
+    for i, (x, h) in enumerate(((-.5, .78), (-.2, 1.08), (.14, 1.22), (.44, .9))): ngon(x, -.16, h, .17, .22 - i * .04, '#ffc41a')
+    for i, (x, h) in enumerate(((-.3, .5), (.06, .66), (.34, .46))): ngon(x, -.42, h, .15, .3, '#ffd23a')
+    tube([(0, 0, -.98), (.02, 0, -1.16)], .1, mat('cuong_pt', '#5a7a1a', .6, bump=(18, .5))); la_gan((.2, -.2, -.92), 1.0, .32, 14); la_gan((-.2, -.1, -.95), .85, .28, 168)
+@art('h-bau', 360, 2.95, (0, 0, .1))
+def bau(m):
+    skin = paint('bau', .2, .95, .3)
+    colour = lambda d: mix(mix(lin('#c97400'), lin('#ffcf2a'), d.z * .5 + .55), lin('#fff2a0'), max(0, noise.noise(d * 3.5)) * .9 + .12 * (math.cos(math.atan2(d.y, d.x) * 10) > .93))
+    blob(lambda d: Vector((d.x * .88, d.y * .8, d.z * .72 - .38)) , colour, skin); blob(lambda d: Vector((d.x * .5, d.y * .46, d.z * .52 + .5)), colour, skin)
+    cyl((0, 0, .17), .34, .34, mat('eo', '#f0b012', .25, coat=.8, sss=.2), None, bev=.1)
+    for z, r in ((.12, .37), (.2, .36)): torus((0, 0, z), r, .045, m['red'])
+    s = empty((0, -.79, -.36), (4, 0, 0), 1); cyl((0, 0, 0), .33, .045, m['gold'], s, rot=(90, 0, 0), bev=.015); cyl((0, -.02, 0), .285, .04, m['red'], s, rot=(90, 0, 0), bev=.008); torus((0, -.045, 0), .25, .012, m['gold'], s, rot=(90, 0, 0)); text('PHÚC', FONT, .17, .014, .005, m['gold'], s, loc=(0, -.05, 0))
+    q = empty((.1, -.4, .16), (0, 0, 0), 1)
+    for k in (-1, 1): tube([(0, 0, 0), (k * .16, -.05, .13), (k * .31, -.05, .05), (k * .2, -.05, -.06), (0, 0, 0)], .042, m['red'], q)
+    ball((0, -.05, .01), .075, m['gold'], q); tube([(.02, -.05, 0), (.34, -.26, -.12), (.62, -.36, -.2)], .025, m['red'], q); tua(m, q, (.64, -.38, -.28), .5, 'red')
+    stem((0, 0, 1.0), .3, .12, .085, '#3f6a14'); la_gan((.1, 0, 1.12), .85, .34, -6); la_gan((.0, .1, 1.08), .6, .24, 200)
+    tube([(.04 + .13 * math.cos(t) * (1 - t / 22) - .3 * t / 12, -.05, 1.24 + .1 * math.sin(t) + t * .012) for t in (i * .55 for i in range(20))], .02, mat('ta', '#5f9b2c', .5))
+@art('h-lixi', 360, 3.3, (0, 0, -.02))
+def lixi_(m):
+    baolixi(m, None, (.3, .3, .08), (0, 14, 6), 1.62, i=3); baolixi(m, None, (-.12, -.1, .04), (0, -9, 8), 1.72, i=0, sign='LỘC', font=FONT, day=False)
+    for x, y, z, r, a in ((-1.0, -.5, -.92, .3, 20), (.92, -.6, -.98, .36, -18), (.45, -.75, -1.2, .22, 8)): xu(m, None, (x, y, z), (72, a, 0), r)
+    bong(m, None, (.98, -.4, .98), (0, 20, 0), .28, 'mai')
+def hoa_(m, kind):
+    la_gan((.3, .3, -.42), 1.0, .34, 30); la_gan((-.3, .3, -.4), .95, .32, 148); bong(m, None, (0, 0, .04), (0, 0, 0), 1.08, kind)
+@art('h-hoamai', 360, 2.9, (0, 0, 0))
+def hoamai(m): hoa_(m, 'mai')
+@art('h-hoadao', 360, 2.9, (0, 0, 0))
+def hoadao(m): hoa_(m, 'dao')
+@art('h-nen', 360, 3.1, (0, 0, .1))
+def nen(m):
+    lathe([(.02, -1.18), (.74, -1.18), (.78, -1.1), (.6, -1.0), (.3, -.95), (.26, -.86), (.5, -.8), (.56, -.7), (.5, -.72), (.02, -.76)], m['gold'])
+    for i in range(16): ball((.67 * math.cos(R(22.5 * i)), .67 * math.sin(R(22.5 * i)), -1.05), .045, m['ruby'] if i % 2 else m['jade'], seg=16)
+    sap = datvang('sapnen', '#d40f16', 'gam', .95, .95, plane='xz', rep=True, off=(.1, .1), rough=.24, coat=.8, emit=.15, cuon=.36, col2='#8d0410')
+    cyl((0, 0, -.16), .36, 1.24, sap, None, bev=.06); torus((0, 0, -.72), .37, .03, m['gold']); sm = mat('sap', '#e01a20', .2, coat=.8, sss=.5); lathe([(.02, .42), (.2, .42), (.32, .5), (.38, .46), (.38, .34), (.3, .3)], sm)
+    for a, h in ((-130, .34), (-100, .55), (-72, .26), (-45, .44)): x, y = .36 * math.cos(R(a)), .36 * math.sin(R(a)); tube([(x, y, .4), (x * 1.08, y * 1.08, .4 - h)], .07, sm, None, taper=[1.1, .85]); ball((x * 1.08, y * 1.08, .4 - h), .075, sm)
+    tube([(0, 0, .44), (.03, 0, .66)], .025, m['black'])
+    for k, (s, col) in enumerate(((1.0, '#ff8a0a'), (.68, '#ffd23a'), (.4, '#fffbe0'))):
+        def shape(d, s=s, k=k):
+            t = (d.z + 1) / 2; k_ = math.sin(math.pi * min(.99, max(.01, t))) ** .8 * (1 - .55 * t); h = math.sqrt(max(1e-4, 1 - d.z * d.z)); return Vector((d.x / h * .36 * k_ * s + math.sin(t * 3.5) * .05 * t, -k * .2 + d.y / h * .34 * k_ * s, .6 + t * .95 * s))
+        blob(shape, col, paint('ngon%d' % k, .3, .3, 0, emit=1.3), sub=5)
+@art('h-neu', 360, 3.8, (0, 0, .25))
+def neu(m):
+    c1 = mat('tre', '#5b9a26', .28, coat=.7, bump=(14, .2)); P = [(-.62, 0, -1.4), (-.66, 0, -.5), (-.6, 0, .4), (-.42, 0, 1.2), (.05, 0, 1.62), (.6, 0, 1.46)]
+    tube(P, .105, c1, None, taper=[1.2, 1.1, .95, .8, .6, .35])
+    for z, x in ((-1.05, -.655), (-.65, -.665), (-.25, -.655), (.15, -.625), (.55, -.57), (.92, -.5)): torus((x, 0, z), .105, .022, mat('mat_tre', '#d9d27a', .5)); torus((x, 0, z - .035), .108, .012, mat('mat_tre2', '#2f5a12', .5))
+    for x, z, a, L in ((-.42, 1.2, 205, .8), (-.42, 1.2, 160, .62), (-.3, 1.36, 232, .85), (-.2, 1.5, 268, .5), (-.55, .55, 200, .5), (-.6, .15, 190, .42), (.1, 1.62, 300, .5)): la_gan((x, -.02, z), L, .1, a)
+    # phướn đỏ dát vàng, hai chuông gió, đèn lồng
+    tube([(.6, 0, 1.46), (.62, 0, 1.24)], .018, m['gold']); cyl((.62, 0, 1.22), .045, .86, m['gold'], None, rot=(0, 90, 0), bev=.02)
+    for s in (-1, 1): ball((.62 + s * .45, 0, 1.22), .07, m['ruby'])
+    f = empty((.62, -.02, .62), (0, 0, 6), 1); flat([(-.36, .58), (.36, .58), (.36, -.42), (0, -.66), (-.36, -.42)], .05, datvang('phuon', '#d3121a', 'gam', .8, .8, plane='xy', rep=True, off=(.2, .1), rough=.4, emit=.15, col2='#9c0610'), f, bev=.015)
+    for (a, b), (c, e) in (((-.31, .53), (-.31, -.39)), ((.31, .53), (.31, -.39)), ((-.31, .53), (.31, .53)), ((-.31, -.39), (0, -.59)), ((.31, -.39), (0, -.59))): tube([(a, -.035, b), (c, -.035, e)], .014, m['gold'], f)
+    cyl((0, -.04, .08), .25, .03, m['gold'], f, rot=(90, 0, 0), bev=.01); cyl((0, -.055, .08), .215, .03, m['deep'], f, rot=(90, 0, 0), bev=.005); text('TẾT', FONT, .19, .012, .004, m['gold'], f, loc=(0, -.075, .08))
+    tua(m, f, (0, 0, -.72), .42, 'gold', 12)
+    q = empty((-.02, -.2, .98), (0, 0, 0), .34); tube([(0, .2, 1.75), (0, 0, .9)], .03, m['gold'], q); lantern(m, q, (0, 0, 0), .9, (0, 0, 0))
+    g = empty((.42, -.35, -1.12), (54, 0, 24), .36); chung_(m, g)
+def chung_(m, g):
+    """bánh chưng: lá dong gấp nếp chéo, lạt đôi, nhãn vàng"""
+    ld = mat('ladong', '#23702a', .3, coat=.55, bump=(7, .5)); ld2 = mat('ladong2', '#3f9a3a', .3, coat=.55, bump=(9, .4)); box((0, 0, 0), (1.75, 1.75, .62), ld, g, bev=.13, seg=6)
+    for a in range(4):
+        q = empty((0, 0, 0), (0, 0, 90 * a), 1, g); flat([(-.84, -.84), (.84, -.84), (0, -.02)], .03, ld2 if a % 2 else ld, q, loc=(0, 0, .305), rot=(-90, 0, 0), bev=.012)
+        for k in range(1, 7): tube([(-.78 + .11 * k, -.80 + .0 * k, .335), (-.78 + .11 * k + .02, -.84 + .11 * k, .332)], .007, mat('gan2', '#8fd05f', .5), q, res=2); tube([(.78 - .11 * k, -.80, .335), (.78 - .11 * k - .02, -.84 + .11 * k, .332)], .007, mat('gan2', '#8fd05f', .5), q, res=2)
+        for k in range(-3, 4): tube([(k * .22, -.885, -.24), (k * .22 + .05, -.885, .24)], .008, mat('gan2', '#8fd05f', .5), q, res=2)
+    lat = mat('lat', '#f3dc9a', .5, bump=(30, .4)); lat2 = mat('lat2', '#dcbc6a', .5, bump=(30, .4))
+    for x in (-.38, .38):
+        for d in (-.05, .05): box((x + d, 0, 0), (.075, 1.82, .69), lat if d < 0 else lat2, g, bev=.03); box((0, x + d, 0), (1.82, .075, .70), lat if d > 0 else lat2, g, bev=.03)
+        for y in (-.38, .38): ball((x, y, .36), (.1, .1, .055), lat2, g, seg=20)
+@art('h-banhchung', 360, 2.95, (0, 0, .04))
+def banhchung(m):
+    g = empty((0, 0, 0), (58, 0, 34), 1); chung_(m, g); q = empty((0, 0, .37), (0, 0, 45), 1, g)
+    box((0, 0, 0), (.62, .62, .04), m['gold'], q, bev=.01); box((0, 0, .02), (.56, .56, .04), m['red'], q, bev=.008); tube([(x, y, .045) for x, y in rrect(.48, .48, .03, 2)], .009, m['gold'], q, cyclic=True); text('PHÚC', FONT, .2, .014, .004, m['gold'], q, loc=(0, 0, .05), rot=(0, 0, -45))
+    bong(m, None, (.95, -.7, -.72), (0, 12, 0), .27, 'dao'); bong(m, None, (.62, -.85, -.98), (0, -20, 0), .2, 'mai')
+@art('h-noi', 360, 3.5, (0, 0, .25))
+def noi(m):
+    G = datvang('noigang', '#5a6672', 'hoivan', .7, .35, plane='xz', rep=True, off=(0, .05), rough=.28, coat=.6, cuon=1.1, emit=.1, col2='#2e363f'); steel = mat('inox', '#d6dee6', .16, 1); dark = mat('tay', '#241512', .3, coat=.8)
+    lathe([(.02, -1.0), (.95, -1.0), (1.08, -.88), (1.1, -.4)], mat('than_noi', '#3a434d', .3, .6, coat=.6)); lathe([(1.1, -.4), (1.12, .0), (1.1, .28)], G); lathe([(1.1, .28), (1.18, .32), (1.18, .42), (1.02, .42)], steel)
+    for z in (-.4, .0): torus((0, 0, z), 1.115, .026, m['gold'])
+    lathe([(.02, .76), (.5, .7), (.95, .55), (1.16, .45), (1.02, .42), (.02, .42)], steel); torus((0, 0, .60), .84, .018, m['gold']); torus((0, 0, .70), .5, .014, m['gold']); cyl((0, 0, .8), .12, .1, m['gold'], bev=.03); ball((0, 0, .93), (.2, .2, .15), m['ruby'])
+    for s in (-1, 1):
+        tube([(s * 1.05, 0, .2), (s * 1.44, 0, .18), (s * 1.44, 0, -.2), (s * 1.08, 0, -.22)], .09, dark)
+        for z in (.2, -.22): ball((s * 1.12, 0, z), .1, m['gold'])
+    for i in range(3): ball((-.5 + .5 * i, 0, -1.02), (.3, .22, .16), mat('than%d' % i, '#ff5a10', .5, emit=1.0, emitcol='#ff4a08'))
+    hoi = mat('hoi', '#ffffff', .8, emit=.6)
+    for x, h in ((-.42, 1), (.1, 1.25), (.55, .95)): tube([(x, -.3, .98), (x - .16, -.3, .98 + .24 * h), (x + .12, -.3, .98 + .46 * h), (x - .06, -.3, .98 + .7 * h)], .06, hoi, None, taper=[.3, 1, .8, .08])
+def suvelam(name, **k):
+    from icons import su
+    return su(name, **k)
 @art('h-bat', 400, 2.7, (0, 0, .05), 22)
 def bat(m):
-    porc = mat('su', '#f6f9ff', .12, coat=1); blue = mat('lam', '#1c4ea8', .16, coat=1)
-    lathe([(1.25, -.62), (1.22, -.5), (1.12, -.12), (.88, .24), (.55, .46), (.42, .5), (.42, .64), (.34, .66), (.3, .54), (.02, .54)], porc)
-    torus((0, 0, -.52), 1.225, .05, blue); torus((0, 0, -.3), 1.17, .025, blue); torus((0, 0, .34), .73, .028, blue); torus((0, 0, .64), .39, .035, m['gold'])
-    for i in range(14):
-        a = R(i * 360 / 14); ball((1.04 * math.cos(a), 1.04 * math.sin(a), -.06), (.09, .09, .09), blue)
-    for i in range(7):
-        a = R(i * 360 / 7 - 90); flower(m, None, (.8 * math.cos(a), .8 * math.sin(a), .3), (-58, 0, math.degrees(a) + 90), .16, 'mai')
+    porc = mat('su', '#f9fbff', .08, coat=1); blue = mat('lam', '#1c4ea8', .12, coat=1)
+    lathe([(1.25, -.62), (1.22, -.5), (1.12, -.12), (.88, .24), (.55, .46), (.42, .5)], suvelam('subat2', w=3.9, h=.98, off=(0, .16), cuon=1.18)); lathe([(.42, .48), (.42, .64), (.34, .66), (.3, .54), (.02, .54)], porc)
+    torus((0, 0, -.58), 1.24, .045, m['gold']); torus((0, 0, -.5), 1.225, .02, blue); torus((0, 0, .47), .53, .02, blue); torus((0, 0, .65), .385, .04, m['gold'])
+    for i in range(5): a = R(i * 72 - 90); bong(m, None, (.79 * math.cos(a), .79 * math.sin(a), .35), (-52, 0, math.degrees(a) + 90), .17, 'mai')
 @art('h-mam', 560, 2.7, (0, 0, 0), 14)
 def mam(m):
-    blue = mat('lam', '#1c4ea8', .16, coat=1); porc = mat('su', '#f6f9ff', .12, coat=1)
-    lathe([(.02, -.5), (.6, -.5), (.62, -.4), (.34, -.3), (.3, -.06), (.55, .04), (1.18, .14), (1.3, .34), (1.22, .36), (1.08, .23), (.02, .18)], blue)
-    torus((0, 0, .345), 1.265, .035, m['gold']); torus((0, 0, -.46), .61, .03, m['gold'])
-    for i in range(22):
-        a = R(i * 360 / 22); ball((1.19 * math.cos(a), 1.19 * math.sin(a), .2), (.045, .045, .045), porc)
+    son = mat('sonmai', '#a5060f', .1, coat=1)
+    lathe([(.02, -.5), (.66, -.5), (.68, -.4), (.36, -.3), (.3, -.08), (.55, .03)], son); lathe([(.55, .03), (1.18, .14), (1.3, .34)], datvang('mamson', '#c20a14', 'hoivan', .52, .26, plane='xz', rep=True, off=(0, .1), rough=.12, coat=1, cuon=1.22, emit=.15)); lathe([(1.3, .34), (1.22, .36), (1.08, .23), (.02, .18)], son)
+    torus((0, 0, .35), 1.265, .04, m['gold']); torus((0, 0, .1), 1.03, .022, m['gold']); torus((0, 0, -.46), .67, .035, m['gold']); torus((0, 0, -.2), .335, .025, m['gold'])
+    for i in range(30): a = R(i * 12); ball((.62 * math.cos(a), .62 * math.sin(a), -.36), .03, m['gold'], seg=12)
+    for i in range(8): a = R(i * 45 - 90); ball((.33 * math.cos(a), .33 * math.sin(a), -.12), .05, m['jade'], seg=16)
 
 # ---------- Đồ nhặt của Dê chạy Tết ----------
-@art('h-xu', 320, 2.5, (0, 0, 0))
-def xu_(m):
-    q = empty((0, 0, 0), (0, 0, 24)); cyl((0, 0, 0), 1.0, .24, m['goldr'], q, rot=(90, 0, 0), bev=.06, verts=96)
-    torus((0, -.12, 0), .84, .07, m['gold'], q, rot=(90, 0, 0)); box((0, -.13, 0), (.4, .06, .4), m['deep'], q, bev=.03)
-    tube([(x, -.16, z) for x, z in ((-.22, -.22), (.22, -.22), (.22, .22), (-.22, .22))], .035, m['gold'], q, cyclic=True)
-    for a in range(4): ball((.55 * math.cos(R(a * 90)), -.13, .55 * math.sin(R(a * 90))), (.13, .05, .13), m['gold'], q)
+@art('h-xu', 320, 2.3, (0, 0, 0))
+def xu_(m): xu(m, None, (0, 0, 0), (90, 0, 20), 1.0)
 @art('h-namcham', 320, 2.7, (0, 0, -.1))
 def namcham_(m):
     q = empty((0, 0, 0), (0, 0, 20)); n = 24; e = empty((0, 0, 0), (0, 22, 0), 1, q)
@@ -509,7 +534,7 @@ for who in ('ba', 'bac', 'chu', 'co'):
 
 def shot(name, out):
     fn, size, scale, center, tilt = ART[name]
-    reset(); M_ = M(); studio(1.0)
+    reset(); M_ = M2(); studio(1.0)
     for o in bpy.data.objects:
         if o.type == 'LIGHT' and o.data.type == 'AREA': o.data.shape = 'DISK'
     FACE[0] = not name.startswith('h-'); fn(M_)

@@ -56,6 +56,25 @@ Chín sạp chơi ngay, không cần tài khoản: đọc theo nhịp, bầu cua
 - `node tests/gop-core.cjs` kiểm tra luật. `node tests/gop-emulator.cjs` kiểm tra quy tắc `hoiBan` trên Emulator, nằm trong `npm run test:rooms`.
 - Khi triển khai, đưa `database.rules.json` lên trước Hosting.
 
+### Dê chạy Tết
+
+- `chay-core.js`: luật, con đường sinh từ một con số (cùng số thì mọi máy ra cùng con đường), họ hàng do máy chạy. Chạy được bằng node, `tests/chay-core.cjs` thử 150 con đường đều qua được.
+- `chay-canh.js`: cảnh 3D dựng bằng `three.js` (bản rút gọn của three r188, giấy phép MIT). Chỉ tải khi bấm chơi: `three.js` khoảng 140 KB nén, `art/3d/chay.bin` khoảng 1,3 MB, lấy từ kho ảnh trước. Máy yếu tự hạ độ nét.
+- Mô hình làm bằng `tools/art3d/chay.py` (Blender): `python chay.py /tmp/chay` để dựng, thêm `--goi art/3d/chay.bin` để đóng gói. Đổi tệp này thì tăng số phiên bản ở `chay.js` và `chay-canh.js`.
+- `chay.js`, `chay.css`: màn chơi, Đường hôm nay (ba lượt), đua 1000 m với họ hàng, tủ áo mua bằng hạt dưa.
+
+### Vẽ đoán Tết
+
+- `vedoan-nao.js`: đề, cách so câu đoán (bỏ dấu, chấp nhận tên gọi khác), các pha của bàn, nét vẽ gọn, và mạng nhận 100 loại hình chạy ngay trên máy người chơi. Trọng số ở `art/ve/nao.bin` (0,14 MB), chỉ tải khi vào vẽ. `tests/vedoan.cjs` chấm mạng trên 200 tranh mẫu.
+- Mạng học từ bộ [Quick, Draw!](https://github.com/googlecreativelab/quickdraw-dataset) của Google, giấy phép CC BY 4.0. Phải giữ dòng ghi nguồn ở cuối sạp.
+- Vẽ một mình thì tranh không rời máy. Ở bàn chung, nét vẽ chỉ gửi cho người trong bàn.
+- Đề ở bàn chỉ gửi lên dạng mã băm, để không lộ khi nhìn lướt dữ liệu. Danh sách từ nằm trong mã nguồn nên người rành kỹ thuật vẫn dò ra được: điểm chỉ để vui.
+
+### Bàn chung của hai trò (`choi-ban.js`)
+
+- Bàn ở Realtime Database `choiBan/{mã 6 chữ}`, tối đa tám ghế, mỗi người chỉ ghi được ghế của mình, chỉ người tới lượt mới vẽ được. `tests/choi-emulator.cjs` kiểm tra quy tắc.
+- Khi triển khai, đưa `database.rules.json` lên trước Hosting.
+
 ### Chiếu bài: Tiến lên miền Nam và Lá Cuối
 
 - `bai-core.js`: luật hai trò và máy chơi, chạy được bằng node. `bai-ban.js`: bàn trực tiếp và ván với máy. `bai.js`, `bai.css`: lá bài, chiếu, phòng chờ. Mở bằng `?hoi=tienlen` hoặc `?hoi=lacuoi`, thêm `&ban=MÃ` để vào thẳng bàn.
