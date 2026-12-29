@@ -165,6 +165,7 @@ const HoiData = (() => {
 
     // ---------- Xin chữ ----------
     const words = [
+        ['Bình An', 'Chữ cho cả nhà: đi đâu cũng yên, về nhà là vui.', 'Trước sân hoa nở đầy cành', 'Cả nhà khỏe mạnh, yên lành quanh năm'],
         ['Phúc', 'Điều lành trong nhà, con cháu quây quần.', 'Phúc như nước chảy về nguồn', 'Trong nhà êm ấm, ngoài vườn nở hoa'],
         ['Lộc', 'Tài lộc và những điều may được nhận.', 'Lộc xuân hé nụ đầu cành', 'Siêng năng gieo hạt ắt thành mùa vui'],
         ['Thọ', 'Kính tặng ông bà, mong sống lâu mạnh khỏe.', 'Tóc mây điểm trắng hiên nhà', 'Còn nghe cháu gọi ông bà mỗi xuân'],

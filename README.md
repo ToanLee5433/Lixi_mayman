@@ -56,7 +56,7 @@ Chín sạp chơi ngay, không cần tài khoản: đọc theo nhịp, bầu cua
 
 ### Xin chữ ông đồ
 
-Chữ không dùng phông có sẵn: `chu-net.js` là bộ chữ quốc ngữ viết bằng bút lông, vẽ riêng từng nét theo đúng thứ tự đưa bút; `chu-but.js` là ngòi bút (nét đậm, nét thanh, đuôi xước), giấy, liễn, triện, tranh và phần tự tay tô; `xin-chu.js`, `xin-chu.css` là sạp. Chữ lạ khách gõ vào cũng viết được. `node tests/chu.cjs` kiểm tra mọi ký tự trang cần đều có nét.
+Chữ không dùng phông có sẵn: `chu-net.js` là bộ chữ quốc ngữ viết bằng bút lông, vẽ riêng từng nét theo đúng thứ tự đưa bút; `chu-but.js` là ngòi bút (nét đậm, nét thanh, đuôi xước), giấy, liễn, triện, tranh và phần tự tay tô; `xin-chu.js`, `xin-chu.css` là sạp. Những chữ hay xin (Phúc, Lộc, Thọ, Bình An…) có bản sắp riêng cả khối trong `chu-mau.js`: mỗi điểm ghi thẳng bề ngang nét, dấu `~` ở đầu nét là đuôi xước; thêm chữ mới vào đó thì sạp, phần tự tô và trò khác dùng được ngay (nạp `chu-mau.js` trước `chu-but.js`). Chữ lạ khách gõ vào thì thầy ghép từ bộ chữ. `node tests/chu.cjs` kiểm tra mọi ký tự trang cần đều có nét.
 
 Trò khác muốn dùng lại:
 
