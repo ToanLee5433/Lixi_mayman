@@ -1,0 +1,100 @@
+// Nói chuyện bằng giọng trong bàn bài. Tiếng đi thẳng giữa các điện thoại (WebRTC), không qua máy chủ, không tốn tiền.
+// Máy chủ chỉ chuyển lời hẹn kết nối ở baiThoai/{mã}/{ghế nhận}/{ghế gửi}, mỗi người chỉ đọc được ô của mình.
+// Không có máy chủ chuyển tiếp (TURN) nên vài cặp mạng di động sẽ không nối được, bảng này nói thẳng khi gặp.
+const BaiThoai = (() => {
+    const ice = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
+    let table = null, hooks = null, mine = 0, mic = null, muted = false, inbox = null, onMail = null, timer = 0, box = null, audio = null, meters = new Map();
+    const peers = new Map(); // ghế -> { pc, v, el, state, since, tries }
+    const on = () => !!mine;
+    const esc = text => String(text ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+    const others = () => Object.entries(table?.data?.ghe || {}).map(([i, s]) => [Number(i), s]).filter(([i, s]) => i !== table.seat && s.on !== false);
+
+    function meter(key, stream) { // Ai đang nói thì viền mặt người đó sáng lên
+        try { audio ||= new (window.AudioContext || window.webkitAudioContext)(); audio.resume?.(); const node = audio.createAnalyser(); node.fftSize = 256; audio.createMediaStreamSource(stream).connect(node); meters.set(key, { node, data: new Uint8Array(node.fftSize), lit: 0 }); } catch { /* Không đo được thì thôi. */ }
+    }
+    function lights() {
+        for (const [key, m] of meters) {
+            m.node.getByteTimeDomainData(m.data); let sum = 0; for (const v of m.data) sum += (v - 128) ** 2; const loud = Math.sqrt(sum / m.data.length) > 7 && !(key === table.seat && muted); if (loud) m.lit = Date.now();
+            const lit = Date.now() - m.lit < 450, g = key === table.seat ? 'toi' : Object.entries(table.data?.van?.cho || {}).find(([, i]) => Number(i) === key)?.[0];
+            const mat = g === 'toi' ? hooks.root.querySelector('#b-mat') : g === undefined ? null : hooks.matOf(Number(g)); mat?.classList.toggle('dang-noi', lit);
+        }
+    }
+    function drop(seat) { const p = peers.get(seat); if (!p) return; p.pc.onconnectionstatechange = null; p.pc.close(); p.el?.remove(); peers.delete(seat); meters.delete(seat); }
+    function connect(seat, v, tries = 0) {
+        drop(seat);
+        const pc = new RTCPeerConnection({ iceServers: ice }), peer = { pc, v, el: null, state: 'noi', since: Date.now(), tries }; peers.set(seat, peer);
+        mic.getTracks().forEach(t => pc.addTrack(t, mic));
+        pc.ontrack = event => { const el = peer.el ||= document.body.appendChild(Object.assign(document.createElement('audio'), { autoplay: true })); el.srcObject = event.streams[0]; el.play?.().catch(() => { peer.blocked = true; paint(); }); meter(seat, event.streams[0]); };
+        pc.onconnectionstatechange = () => { if (peers.get(seat) !== peer) return; peer.state = pc.connectionState === 'connected' ? 'xong' : ['failed', 'closed'].includes(pc.connectionState) ? 'hong' : 'noi'; paint(); };
+        return peer;
+    }
+    // Gửi một lần cả lời hẹn lẫn đường đi (đợi gom đủ, tối đa 2,5 giây) cho đỡ tốn lượt ghi.
+    async function describe(pc, make) {
+        await pc.setLocalDescription(await make.call(pc));
+        if (pc.iceGatheringState !== 'complete') await new Promise(done => { const end = setTimeout(done, 2500); pc.onicegatheringstatechange = () => { if (pc.iceGatheringState === 'complete') { clearTimeout(end); done(); } }; });
+        return pc.localDescription.sdp;
+    }
+    const send = (to, k, v, s) => inbox.child(`${to}/${table.seat}`).set({ k, a: mine, b: v, s }).catch(() => { const p = peers.get(to); if (p) { p.state = 'hong'; paint(); } });
+    async function call(seat, v, tries) { const peer = connect(seat, v, tries); try { const s = await describe(peer.pc, peer.pc.createOffer); if (peers.get(seat) === peer && mine) await send(seat, 'offer', v, s); } catch { peer.state = 'hong'; paint(); } }
+    async function mail(all) {
+        if (!mine) return;
+        for (const [from, m] of Object.entries(all || {})) {
+            const seat = Number(from); if (!m || m.b !== mine) continue;
+            inbox.child(`${table.seat}/${from}`).remove().catch(() => {});
+            try {
+                if (m.k === 'offer') { const peer = connect(seat, m.a); await peer.pc.setRemoteDescription({ type: 'offer', sdp: m.s }); const s = await describe(peer.pc, peer.pc.createAnswer); if (peers.get(seat) === peer) await send(seat, 'answer', m.a, s); }
+                else { const peer = peers.get(seat); if (peer && peer.v === m.a && peer.pc.signalingState === 'have-local-offer') await peer.pc.setRemoteDescription({ type: 'answer', sdp: m.s }); }
+            } catch { const p = peers.get(seat); if (p) p.state = 'hong'; }
+            paint();
+        }
+    }
+    function step() {
+        if (!mine) return; const live = new Map(others().filter(([, s]) => s.v > 0));
+        for (const seat of [...peers.keys()]) if (!live.has(seat) || live.get(seat).v !== peers.get(seat).v) drop(seat);
+        for (const [seat, s] of live) {
+            const peer = peers.get(seat);
+            if (peer && peer.state === 'noi' && Date.now() - peer.since > 20000) { peer.state = 'hong'; paint(); }
+            if (table.seat < seat && (!peer || peer.state === 'hong' && peer.tries < 1 && Date.now() - peer.since > 6000)) call(seat, s.v, peer ? peer.tries + 1 : 0); // Ghế số nhỏ gọi trước để hai bên khỏi giành nhau
+        }
+        lights(); paint();
+    }
+
+    async function start() {
+        if (mine || !table) return;
+        if (!navigator.mediaDevices?.getUserMedia || typeof RTCPeerConnection === 'undefined') { App.showToast('Trình duyệt này không gọi được. Mở bằng Chrome hoặc Safari nhé.', 'error'); return; }
+        let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
+        catch { App.showToast('Chưa được dùng micro. Cho phép micro trong cài đặt trình duyệt rồi bấm lại.', 'error'); return; }
+        if (!table || mine) { stream.getTracks().forEach(t => t.stop()); return; }
+        mic = stream; muted = false; mine = 1 + Math.floor(Math.random() * 999999998); meter(table.seat, stream);
+        inbox = table.mail(); onMail = snap => mail(snap.val()); inbox.child(String(table.seat)).on('value', onMail);
+        try { await table.voice(mine); } catch { stop(); App.showToast('Chưa bật được. Kiểm tra mạng rồi thử lại nhé.', 'error'); return; }
+        timer = setInterval(step, 500); step(); paint();
+    }
+    function stop() {
+        clearInterval(timer); if (inbox && onMail) { inbox.child(String(table.seat)).off('value', onMail); inbox.child(String(table.seat)).remove().catch(() => {}); }
+        if (mine) table?.voice(0).catch(() => {}); mine = 0; [...peers.keys()].forEach(drop); mic?.getTracks().forEach(t => t.stop()); mic = null; onMail = null; meters.clear();
+        hooks?.root.querySelectorAll('.dang-noi').forEach(el => el.classList.remove('dang-noi')); paint();
+    }
+    function paint() {
+        const button = hooks?.root.querySelector('[data-b=thoai]'); button?.classList.toggle('bat', on() && !muted);
+        if (!box?.isConnected || box.hidden || !table) return;
+        const list = others(), talking = list.filter(([, s]) => s.v > 0);
+        const label = seat => !on() ? 'Đang bật micro' : { xong: 'Đã nối', hong: 'Không nối được', noi: 'Đang nối…' }[peers.get(seat)?.state || 'noi'];
+        const html = `<p>Nói chuyện với cả bàn</p>${on() ? `<div class="bai-thoai-nut"><button class="btn ${muted ? '' : 'btn-gold'}" data-th="tat" aria-pressed="${muted}">${muted ? 'Mở micro' : 'Tắt micro'}</button><button class="btn" data-th="roi">Thôi nói</button></div>` : '<button class="btn btn-gold btn-block" data-th="vao">Bật micro</button>'}
+            <ul>${list.length ? list.map(([seat, s]) => `<li><b>${esc(s.n)}</b><span class="${peers.get(seat)?.state === 'hong' ? 'mat-mang' : ''}">${s.v > 0 ? label(seat) : 'Chưa bật'}</span></li>`).join('') : '<li><span>Chưa có ai khác trong bàn.</span></li>'}</ul>
+            ${[...peers.values()].some(p => p.blocked) ? '<button class="btn btn-block" data-th="nghe">Bấm để nghe</button>' : ''}
+            ${[...peers.values()].some(p => p.state === 'hong') ? '<small>Có cặp mạng không nối thẳng được (hay gặp khi một bên dùng 4G). Đổi sang Wi-Fi rồi bật lại, hoặc nhắn tin nhé.</small>' : `<small>${talking.length && !on() ? 'Có người đang chờ nói chuyện. ' : ''}Tiếng đi thẳng giữa các máy, không ghi lại. Người cùng nói có thể thấy địa chỉ mạng của nhau, nên chỉ bật khi ngồi với người quen.</small>`}`;
+        if (box.dataset.html !== html) { box.dataset.html = html; box.innerHTML = html; }
+    }
+    function click(event) {
+        const act = event.target.closest('[data-th]')?.dataset.th; if (!act) return; event.stopPropagation();
+        if (act === 'vao') start(); if (act === 'roi') stop();
+        if (act === 'tat') { muted = !muted; mic?.getAudioTracks().forEach(t => { t.enabled = !muted; }); paint(); }
+        if (act === 'nghe') peers.forEach(p => { p.el?.play().then(() => { p.blocked = false; paint(); }).catch(() => {}); });
+    }
+    return {
+        attach(t, h) { if (table && table !== t) stop(); table = t; hooks = h; t.onGone = () => { stop(); table = null; }; },
+        open(el, t) { if (box !== el) { box = el; el.addEventListener('click', click); } table = t; delete box.dataset.html; paint(); },
+        stop, get on() { return on(); }
+    };
+})();

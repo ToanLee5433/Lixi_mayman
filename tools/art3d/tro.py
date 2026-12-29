@@ -468,7 +468,8 @@ def namcham_(m):
 def person(m, who, mood):
     skin = mat('da', '#ffc9a0', .42, sss=.35, coat=.15); shade = mat('mui_da', '#f5ab84', .42, sss=.3)
     eye = mat('mat', '#22100a', .1, coat=1); white = mat('dom', '#ffffff', .2, emit=1.2); lip = mat('moi', '#c41f2e', .3, coat=.6); inside = mat('trongmieng', '#5a0d14', .5); tooth = mat('rang', '#ffffff', .25, coat=.5)
-    hair_col, shirt = {'ba': ('#e9eef4', '#7b2fa8'), 'bac': ('#e6e6e2', '#1f56b8'), 'chu': ('#24140e', '#0f8a55'), 'co': ('#2b140c', '#ff5f90')}[who]
+    hair_col, shirt = {'ba': ('#e9eef4', '#7b2fa8'), 'bac': ('#e6e6e2', '#1f56b8'), 'chu': ('#24140e', '#0f8a55'), 'co': ('#2b140c', '#ff5f90'),
+        'ti': ('#22130d', '#f4a51c'), 'na': ('#2a130b', '#e23a34'), 'hai': ('#1d1512', '#e5661a'), 'tu': ('#20110c', '#12979c')}[who]
     hair = mat('toc' + who, hair_col, .42, coat=.35, bump=(26, .45)); cloth = mat('ao' + who, shirt, .45, sheen=.5, coat=.2)
     # vai áo và cổ
     lathe([(.02, -1.75), (1.22, -1.75), (1.2, -1.5), (1.02, -1.2), (.62, -1.0), (.34, -.9), (.02, -.9)], cloth, scale=(1, .62, 1))
@@ -501,6 +502,24 @@ def person(m, who, mood):
         for k in (-1, 1):
             q = empty(front(k * .26, .62, .13), (-24, 0, 0), 1); ball((0, 0, 0), (.21, .05, .12), mat('kinhxanh', '#1f6bd8', .06, .6, coat=1), q); torus((0, 0, 0), .19, .022, m['gold'], q, rot=(90, 0, 0), sc=(1.1, .62, 1))
         tube([front(-.06, .63, .14), front(.06, .63, .14)], .022, m['gold'])
+    elif who == 'ti': # chỏm tóc ba vá
+        ball((0, -.24, .8), (.3, .24, .16), hair, rot=(24, 0, 0)); tube([(0, -.2, .86), (.05, -.24, 1.1), (.2, -.34, 1.22)], .1, hair, taper=[1.1, .9, .2]); torus((0, -.2, .9), .12, .035, m['red'])
+        for k in (-1, 1): ball((k * .72, .06, .42), (.12, .22, .16), hair)
+    elif who == 'na': # hai búi tóc cột nơ đỏ
+        cap(.46)
+        for k in (-1, 1):
+            ball((k * .66, .05, .84), .29, hair); torus((k * .56, .02, .72), .17, .05, m['red'], rot=(0, k * 40, 0)); ball((k * .56, -.2, .74), .075, m['gold'])
+        for x in (-.34, -.12, .1, .32): ball(front(x, .52, .0), (.15, .08, .2), hair)
+    elif who == 'hai': # tóc vuốt, tai nghe
+        cap(.56, 1.06)
+        for x, z, r in ((-.42, .74, .2), (-.18, .86, .27), (.14, .9, .3), (.42, .78, .24)): ball((x, -.28, z), (r, r * .8, r * .7), hair, rot=(0, x * 40, 0))
+        tube([(.98 * math.sin(a), .06, .06 + 1.12 * math.cos(a)) for a in [i * math.pi / 12 - math.pi / 2 for i in range(13)]], .062, m['red'])
+        for k in (-1, 1): ball((k * .96, 0, -.06), (.15, .24, .29), m['red']); torus((k * 1.05, 0, -.06), .15, .03, m['gold'], rot=(0, 90, 0))
+    elif who == 'tu': # nón lá, tóc dài
+        cap(.5); blob(lambda d: Vector((d.x * .92, .22 + d.y * .5, -.25 + d.z * .98)), hair_col, paint('toc_dai', .42, .35, 0, bump=(26, .45)), sub=6)
+        straw = mat('nonla', '#e9c98a', .55, bump=(40, .35)); lathe([(.02, 1.4), (.06, 1.37), (1.24, .56), (1.22, .52), (.05, 1.27), (.02, 1.27)], straw)
+        for z in (.7, .87, 1.04, 1.2): torus((0, 0, z), (1.4 - z) * 1.47, .012, mat('nancay', '#a87a38', .6))
+        for k in (-1, 1): tube([(k * .84, -.2, .56), (k * .72, -.42, -.3), (k * .3, -.55, -.86)], .035, m['red'])
     else:
         cap(.52); ball((0, .05, 1.02), (.34, .32, .3), hair); ball((-.08, -.2, 1.16), (.07, .05, .07), m['gold'])
         tube([(-.42, -.1, .86), (.5, -.1, 1.3)], .035, m['gold']); ball((.52, -.1, 1.31), .08, m['red'])
@@ -528,7 +547,7 @@ def person(m, who, mood):
     if who == 'bac':
         for k in (-1, 1): tube([front(k * .02, -.32, .1), front(k * .18, -.35, .12), front(k * .34, -.33, .1), front(k * .46, -.22, .06)], .085, mat('ria', '#f4f4f0', .5, bump=(30, .5)), None, taper=[1, 1.1, .8, .15])
 
-for who in ('ba', 'bac', 'chu', 'co'):
+for who in ('ba', 'bac', 'chu', 'co', 'ti', 'na', 'hai', 'tu'):
     for mood in ('hoi', 'ung', 'gat'):
         art(f'n-{who}-{mood}', (360, 396), 3.35, (0, 0, -.2), 4)(lambda m, who=who, mood=mood: person(m, who, mood))
 
