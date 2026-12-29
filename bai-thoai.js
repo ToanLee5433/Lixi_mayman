@@ -79,7 +79,7 @@ const BaiThoai = (() => {
         const button = hooks?.root.querySelector('[data-b=thoai]'); button?.classList.toggle('bat', on() && !muted);
         if (!box?.isConnected || box.hidden || !table) return;
         const list = others(), talking = list.filter(([, s]) => s.v > 0);
-        const label = seat => !on() ? 'Đang bật micro' : { xong: 'Đã nối', hong: 'Không nối được', noi: 'Đang nối…' }[peers.get(seat)?.state || 'noi'];
+        const label = seat => !on() ? 'Đang nói chuyện' : { xong: 'Đã nối', hong: 'Không nối được', noi: 'Đang nối…' }[peers.get(seat)?.state || 'noi'];
         const html = `<p>Nói chuyện với cả bàn</p>${on() ? `<div class="bai-thoai-nut"><button class="btn ${muted ? '' : 'btn-gold'}" data-th="tat" aria-pressed="${muted}">${muted ? 'Mở micro' : 'Tắt micro'}</button><button class="btn" data-th="roi">Thôi nói</button></div>` : '<button class="btn btn-gold btn-block" data-th="vao">Bật micro</button>'}
             <ul>${list.length ? list.map(([seat, s]) => `<li><b>${esc(s.n)}</b><span class="${peers.get(seat)?.state === 'hong' ? 'mat-mang' : ''}">${s.v > 0 ? label(seat) : 'Chưa bật'}</span></li>`).join('') : '<li><span>Chưa có ai khác trong bàn.</span></li>'}</ul>
             ${[...peers.values()].some(p => p.blocked) ? '<button class="btn btn-block" data-th="nghe">Bấm để nghe</button>' : ''}
