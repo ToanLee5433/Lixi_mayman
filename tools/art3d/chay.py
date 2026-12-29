@@ -525,7 +525,8 @@ if '--goi' not in sys.argv:
         bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
         khoi = {}
         for n, pivot, objs in K['list']:
-            e = khoi.setdefault(n, [pivot, []]); e[1] += [o for o in objs if o.name in bpy.data.objects]
+            co = [o for o in objs if o.name in bpy.data.objects]
+            for o in co: khoi.setdefault('chu' if o.get('chu') else n, [pivot, []])[1].append(o)   # chữ biển hiệu để riêng, không bớt lưới
         made = []
         for n, (pivot, objs) in khoi.items():
             bm = bmesh.new(); col = bm.loops.layers.float_color.new('c'); ks = bm.faces.layers.int.new('k')
@@ -550,10 +551,10 @@ if '--goi' not in sys.argv:
             me = bpy.data.meshes.new('X' + n); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('X_' + n, me); made.append((n, pivot, o))
         for o in list(bpy.data.objects):
             if o not in [x[2] for x in made]: bpy.data.objects.remove(o)
-        total = sum(len(o.data.polygons) for _, _, o in made)
+        total = sum(len(o.data.polygons) for n, _, o in made if n != 'chu')
         for n, pivot, o in made:
             bpy.context.collection.objects.link(o); mm = P('nuong', '#ffffff'); o.data.materials.append(mm)
-            if total > tris:
+            if total > tris and n != 'chu':
                 d = o.modifiers.new('d', 'DECIMATE'); d.ratio = min(1, PHAN[name].get(n, .5) * tris / len(o.data.polygons)) if name in PHAN else tris / total; d.delimit = {'MATERIAL'}
                 # giữ ranh màu: tách viền theo màu trước khi giảm
                 bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.modifier_apply(modifier='d'); o.select_set(False)
