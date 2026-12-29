@@ -218,6 +218,10 @@ const Vfx = (() => {
     const pick = list => list[Math.floor(R() * list.length)];
     let san = null, flashed = 0;
     const stage = () => (san ||= new KhungHat(document.getElementById('confetti-canvas'), { cover: true }));
+    // Dựng sẵn hình hạt và khung vẽ lúc rảnh sau cú chạm đầu tiên, để hiệu ứng đầu tiên không làm khựng trang
+    const idle = fn => (window.requestIdleCallback || (f => setTimeout(f, 200)))(fn, { timeout: 2000 });
+    const warm = () => { if (!quiet() && !san?.made) idle(() => { HatHinh.sheet; idle(() => { if (!stage().made) stage().setup(); }); }); };
+    addEventListener('pointerdown', warm, { once: true, passive: true });
     // Điểm: { x, y } theo cửa sổ, hoặc một phần tử (lấy giữa phần tử)
     const point = at => { if (!at) return { x: innerWidth / 2, y: innerHeight / 2 }; if (!at.getBoundingClientRect) return at; const b = at.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, w: b.width, h: b.height }; };
     const spray = (n, make) => Array.from({ length: Math.max(1, Math.round(n)) }, (_, i) => make(i));
@@ -333,6 +337,7 @@ const Vfx = (() => {
             const run = node.chay = (node.chay || 0) + 1; if (quiet() || a === b) { node.textContent = show(b); return Promise.resolve(); }
             return new Promise(done => { const start = performance.now(); let beat = -1; const step = now => { if (node.chay !== run) return done(); const u = Math.min(1, Math.max(0, (now - start) / ms)), e = 1 - Math.pow(1 - u, 3); node.textContent = show(a + (b - a) * e); const t = Math.floor(u * 12); if (t !== beat && u < 1) { beat = t; tick?.(t); } if (u < 1) requestAnimationFrame(step); else done(); }; requestAnimationFrame(step); });
         },
+        warm, // vào màn chơi thì gọi, dựng sẵn lúc rảnh
         // Ăn mừng theo bậc: 1 vui, 2 trúng, 3 trúng lớn, 4 nổ hũ. at: chỗ nổ (phần tử hoặc {x, y})
         celebrate(level = 2, at, { sound = true } = {}) {
             const p = point(at); if (sound) Sound.play(['ankhach', 'dung', 'win', 'bigwin', 'nohu'][level] || 'win');

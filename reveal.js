@@ -7,6 +7,8 @@ const Motion = {
     query: window.matchMedia('(prefers-reduced-motion: reduce)'),
     get reduced() { return this.query.matches || App.lite; },
     wait(ms) { return new Promise(r => setTimeout(r, this.reduced ? Math.min(ms, 150) : ms)); },
+    // Chờ khung hình hiện tại vẽ xong, để phản hồi của cú bấm hiện ra trước rồi mới làm việc nặng. Thẻ đang ẩn thì không chờ quá 120 ms.
+    paint() { return new Promise(r => { const late = setTimeout(r, 120); requestAnimationFrame(() => setTimeout(() => { clearTimeout(late); r(); })); }); },
     buzz(pattern) { if (!this.reduced && navigator.vibrate) navigator.vibrate(pattern); },
     // Chạy fn(0..1) theo từng khung hình
     tween(ms, ease, fn) {
@@ -87,23 +89,13 @@ const Reveal = {
 
     /* opts: player, greeting, from (khung DOMRect của bao vừa chọn), auto (tự mở), still (không diễn lại), onOpen */
     show(prize, opts) {
-        Bao.hoa(); const run = ++this.run;
-        this.opts = opts; this.prize = prize; this.kind = PrizeLook.kind(prize);
-        this.p = 0; this.drag = null; this.busy = false; this.opened = false; this.ready = false; this.early = null; this.born = 0;
-        this.el.card.className = 'thiep tint-' + PrizeLook.tint(prize);
-        this.el.card.innerHTML = this.cardHTML(prize, opts.player);
-        this.screen.classList.remove('is-open', 'is-big', 'is-waiting');
-        this.screen.classList.add('is-sealed');
-        this.rays(); this.light(0);
-        document.body.classList.add('reveal-lock');
-        this.scene.setAttribute('role', 'button'); this.scene.tabIndex = 0;
-        this.scene.setAttribute('aria-label', 'Mở bao lì xì');
-        window.scrollTo(0, 0);
-        Petals.clear();
-        this.s = { flap: 0, rise: 0, settle: 0, enter: 0 };
+        if (this.dressed !== prize) this.dress(prize, opts);
+        this.dressed = null;
+        const run = this.run;
         this.measure(opts.from);
         this.fitAmount();
-        if (document.fonts) document.fonts.load('900 40px "Phudu"', PrizeLook.label(prize)).then(() => { if (run === this.run) this.fitAmount(); }, () => { });
+        const font = '900 40px "Phudu"', label = PrizeLook.label(prize);
+        if (document.fonts && !document.fonts.check(font, label)) document.fonts.load(font, label).then(() => { if (run === this.run) this.fitAmount(); }, () => { });
         if (opts.still) { Quay.clear(document.getElementById('quay-reveal')); this.finish(true); return; }
         this.render(); this.born = performance.now();
         Sound.play('vut', { vol: .9 });
@@ -122,6 +114,24 @@ const Reveal = {
             }
         });
     },
+    // Phần chỉ ghi, không đo. Gọi trước khi bật màn kết quả thì trình duyệt chỉ phải dàn trang một lần, máy yếu không khựng.
+    dress(prize, opts) {
+        Bao.hoa(); this.run++; this.dressed = prize;
+        this.opts = opts; this.prize = prize; this.kind = PrizeLook.kind(prize);
+        this.p = 0; this.drag = null; this.busy = false; this.opened = false; this.ready = false; this.early = null; this.born = 0;
+        this.el.card.className = 'thiep tint-' + PrizeLook.tint(prize);
+        this.el.card.innerHTML = this.cardHTML(prize, opts.player);
+        this.screen.classList.remove('is-open', 'is-big', 'is-waiting');
+        this.screen.classList.add('is-sealed');
+        this.rays(); this.light(0);
+        document.body.classList.add('reveal-lock');
+        this.scene.setAttribute('role', 'button'); this.scene.tabIndex = 0;
+        this.scene.setAttribute('aria-label', 'Mở bao lì xì');
+        Petals.clear();
+        this.s = { flap: 0, rise: 0, settle: 0, enter: 0 };
+    },
+    // Vẽ sẵn tia sáng và hoa văn lúc rảnh, trước khi khách chọn bao
+    warm() { Vfx.warm(); (window.requestIdleCallback || (fn => setTimeout(fn, 200)))(() => { Bao.hoa(); this.rays(); this.guilloche(); }, { timeout: 2000 }); },
     // Rời màn hình giữa chừng
     cancel() {
         this.run++; this.ready = false; this.born = 0; this.early = null;
@@ -184,7 +194,12 @@ const Reveal = {
         box.style.fontSize = size + 'px';
         box.style.whiteSpace = /\s/.test(text.textContent) ? '' : 'nowrap';
         const min = this.w * 0.085, limit = this.w * 0.36;
-        while (size > min && (text.offsetWidth > box.clientWidth || box.offsetHeight > limit)) { size -= 1; box.style.fontSize = size + 'px'; }
+        // Một dòng thì tính thẳng ra cỡ vừa khung; nhiều dòng thì hạ dần. Mỗi lần đo là một lần dàn trang nên giữ thật ít.
+        for (let i = 0; i < 12 && size > min; i++) {
+            const over = Math.max(text.offsetWidth / box.clientWidth, box.offsetHeight / limit);
+            if (over <= 1) break;
+            size = Math.max(min, box.style.whiteSpace ? Math.floor(size / over * 2) / 2 : size * .94); box.style.fontSize = size + 'px';
+        }
     },
 
     measure(from) {

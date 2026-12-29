@@ -1241,7 +1241,7 @@ const App = {
                 };
             }
         }
-        if (id.startsWith('screen-game-')) this.showOdds(target);
+        if (id.startsWith('screen-game-')) { this.showOdds(target); Reveal.warm(); }
         if (id === 'screen-stats') this.renderPersonalStats();
         if (id === 'screen-history') this.renderHistoryScreen();
         if (id === 'screen-player-join') {
@@ -2304,7 +2304,7 @@ const App = {
         document.querySelectorAll('.packet').forEach(e => { e.disabled = true; });
         env.classList.add('chosen'); Sound.play('lat'); Motion.buzz(12); Vfx.burst(env, 'sao', { n: 10, power: 320 });
         try {
-            const outcome = await this.drawFromServer();
+            const [outcome] = await Promise.all([this.drawFromServer(), Motion.paint()]);
             this.handlePrizeWon(outcome.prize, outcome.room, false, { from: env });
         } catch (e) {
             this._drawInFlight = false;
@@ -2329,6 +2329,7 @@ const App = {
         const r = cachedRoom || this.currentRoom;
         if (!r) return;
         this.currentRoom = r;
+        const from = view.from ? view.from.getBoundingClientRect() : null; // đo trước khi sửa trang
         if (!r.preview && !restored && this.currentUser) void Storage.saveWin(this.currentUser.uid, r.code, r.name, this.currentPlayer, prize.name, prize.value === -1 ? 0 : (prize.value || 0));
         const $ = id => document.getElementById(id), big = (prize.value || 0) >= 100000, luck = prize.value === 0 && /may m[aắ]n/i.test(prize.name), extra = prize.value === -1 && prize.extraTurnGranted !== false;
         const title = text => { $('result-title').textContent = text; }, message = text => { $('result-message').textContent = text; };
@@ -2353,12 +2354,13 @@ const App = {
         if (r.greeting) { greetEl.textContent = r.greeting; greetEl.style.display = 'block'; } else { greetEl.style.display = 'none'; }
         // Show bank info section for monetary prizes
         this.showPayoutForm(r, prize);
-        const from = view.from ? view.from.getBoundingClientRect() : null;
-        this.showScreen('screen-result');
-        Reveal.show(prize, {
+        const look = {
             player: this.currentPlayer, from, auto: view.auto, still: restored,
             onOpen: () => { if (noPrizes && !restored) this.showToast('Phòng đã hết giải thưởng!'); }
-        });
+        };
+        Reveal.dress(prize, look);
+        this.showScreen('screen-result');
+        Reveal.show(prize, look);
     },
     async playAgain() {
         if (this.currentRoom?.preview) return this.previewGame(this.currentRoom.mode);
