@@ -16,7 +16,7 @@ const Xuan = (() => {
     const so = (v, tran) => { const n = Number(v); return Number.isInteger(n) && n > 0 && n <= tran ? n : 0; };
 
     const hoi = new URLSearchParams(location.search); let moi = null;
-    if (hoi.get('hoi') === 'duxuan') { const xam = so(hoi.get('so'), 36); const ma = B.sach(hoi.get('ban') || ''), lua = so(hoi.get('lua'), 9999); if (B.dung(ma)) moi = { k: 'ban', ma }; else if (lua) moi = { k: 'lua', lua, ten: B.tenSach(hoi.get('ten')) || 'Một người bạn' }; else if (xam) moi = { k: 'so', so: xam, ten: B.tenSach(hoi.get('ten')) || 'Bạn của bạn' }; }
+    if (hoi.get('hoi') === 'duxuan') { const xam = so(hoi.get('so'), 36); const ma = B.sach(hoi.get('ban') || ''), lua = so(hoi.get('lua'), 9999); if (B.dung(ma)) { /* link vào làng do thẻ mời lo */ } else if (lua) moi = { k: 'lua', lua, ten: B.tenSach(hoi.get('ten')) || 'Một người bạn' }; else if (xam) moi = { k: 'so', so: xam, ten: B.tenSach(hoi.get('ten')) || 'Bạn của bạn' }; }
 
     /** Khung mở phòng dùng chung, đổi chữ “bàn” thành “làng”; người được mời thì nút Vào làng là nút chính. */
     const khungLang = ma => { const h = B.khungBan({ ten: () => nho.ten }, ma).replaceAll('Mở bàn', 'Mở làng').replaceAll('Vào bàn', 'Vào làng').replaceAll('Mã bàn', 'Mã làng'); return ma ? h.replace('btn btn-gold btn-block', 'text-button').replace('<button class="btn">', '<button class="btn btn-gold">') : h; };
@@ -396,11 +396,16 @@ const Xuan = (() => {
         stage.innerHTML = `<div class="gop-sanh xuan-sanh"><section class="gop-chinh">${bia}<div><h2>${l ? `${esc(l.ten)} truyền lửa cho bạn` : 'Đêm giao thừa, đi xin lửa về nhà'}</h2><p>${l ? `Ngọn lửa đã qua tay ${vn(l.lua)} người. Rước nó về nhà mình rồi truyền tiếp.` : 'Lễ chùa, bốc số, xin lửa ở đình rồi che gió mang về thắp bàn thờ. Thắp đèn giùm nhà nào, bạn nhà đó xách đèn đi theo.'}</p>${d ? '<button class="btn btn-gold btn-lg" data-s="tiep">Đi tiếp chuyến dở</button> <button class="btn" data-s="di">Đi từ đầu</button>' : `<button class="btn btn-gold btn-lg" data-s="di">Lên đường</button>${b2 ? '' : ` <button class="btn btn-lg" data-s="boc2">${qi >= 0 ? 'Đọc tờ xăm' : 'Bốc số ngay'}</button>`}`}<p class="gop-kyluc">${nho.chuyen ? `Bạn đã đi ${vn(nho.chuyen)} chuyến.` : 'Một chuyến chừng mười phút.'}</p></div></section>
             <section class="khung xuan-boc${b2 ? ' dau' : ''}"><div class="xuan-the" aria-hidden="true"><i></i><small>SỐ</small><b>${qi >= 0 ? X.so(qi) : b2 ? b2.so : '?'}</b></div><div><h2>${qi >= 0 ? `Hôm nay bạn được số ${X.so(qi)}` : b2 ? `${esc(b2.ten)} bốc được số ${b2.so}. Còn bạn?` : 'Bốc số đầu năm'}</h2><p>${qi >= 0 ? `Quẻ ${C.hang[C.que[qi][0]]}, “${C.que[qi][1]}”. Mai lại bốc được số mới.` : 'Xóc ống lấy thẻ, tung keo hỏi lại, rồi tìm đúng ngăn số để lấy tờ dự đoán cả năm. Chừng một phút.'}</p><button class="btn btn-gold btn-lg" data-s="boc">${qi >= 0 ? 'Đọc lại tờ xăm' : 'Bốc số của mình'}</button></div></section>
             ${soDuXuan()}
-            <section class="khung xuan-chung"><h2>Đi chung với bạn bè</h2><p>Tối đa tám người trong một làng. Ai tắt lửa thì người đứng gần châm lại cho.</p>${khungLang(moi?.k === 'ban' ? moi.ma : '')}<p class="xuan-ghi">Không tính công đức, không bán lễ vật. Tờ xăm chỉ để vui và để nhắc nhau sống tử tế.</p></section></div>`;
+            <section class="khung xuan-chung"><h2>Đi chung với bạn bè</h2><p>Tối đa tám người trong một làng. Ai tắt lửa thì người đứng gần châm lại cho.</p>${khungLang('')}<p class="xuan-ghi">Không tính công đức, không bán lễ vật. Tờ xăm chỉ để vui và để nhắc nhau sống tử tế.</p></section></div>`;
         const $ = s => stage.querySelector(`[data-s=${s}]`); $('di').onclick = () => { moi = null; choi({ lua: l }); }; if (d) $('tiep').onclick = () => choi({ tiep: d, lua: l }); $('boc').onclick = () => { if (qi >= 0) moXam.mo({ i: qi, di: () => choi({}) }); else { moi = null; choi({ boc: true }); } };
         if ($('boc2')) $('boc2').onclick = () => $('boc').click(); stage.querySelectorAll('[data-xam]').forEach(b => { b.onclick = () => moXam.mo({ i: Number(b.dataset.xam) }); });
-        B.gan(stage.querySelector('.xuan-chung'), { tro: 'xuan', ten: () => nho.ten, luuTen: ten => { nho.ten = ten; luu(); }, vao: b => { moi = null; choi({ ban: b, tiep: d }); } }); if (moi?.k === 'ban') { const e = stage.querySelector('.xuan-chung'); e.querySelector('h2').textContent = 'Bạn được rủ đi du xuân chung'; e.classList.add('xuan-truoc'); }
+        B.gan(stage.querySelector('.xuan-chung'), { tro: 'xuan', ten: () => nho.ten, luuTen: ten => { nho.ten = ten; luu(); }, vao: b => { moi = null; choi({ ban: b, tiep: d }); } });
     }
+    Moi.them('duxuan', { ten: () => nho.ten, async vao(ma, ten, con) { // khách tới từ thẻ mời (moi.js)
+        const b = await B.vaoBan(ma, 'xuan', ten); if (!con()) { b.roi(); return; }
+        nho.ten = ten; luu(); Hoi.open('duxuan');
+        choi({ ban: b, tiep: nho.do?.d === kit.today() && C.buoc.includes(nho.do.b) && C.duong[nho.do.nga] && nho.do.b !== 'het' ? nho.do : null });
+    } });
     Hoi.add('duxuan', 'Du xuân rước lộc', sanh, () => `<div class="chay-bien xuan-bien"><button data-hoi="duxuan">${bia}<span><strong>Du xuân rước lộc</strong><em>Bốc số đầu năm, xin lửa giao thừa rồi rước về nhà.</em></span></button></div>`);
     return { choi, get van() { return van; } };
 })();

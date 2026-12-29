@@ -54,9 +54,8 @@ const Gop = (() => {
     const query = new URLSearchParams(location.search), wanted = query.get('hoi');
     let invite = null;
     if (wanted === 'gopqua') {
-        const code = GopBan.clean(query.get('ban')), target = Number(query.get('moc'));
-        if (GopBan.valid(code)) invite = { type: 'ban', code };
-        else if (Number.isInteger(target) && target > 0 && target < 100000) invite = { type: 'thach', target, name: cleanName(query.get('ten')) || 'Bạn của bạn', date: query.get('ngay') };
+        const target = Number(query.get('moc')); // link vào bàn (?ban=) do thẻ mời lo, xem moi.js
+        if (Number.isInteger(target) && target > 0 && target < 100000) invite = { type: 'thach', target, name: cleanName(query.get('ten')) || 'Bạn của bạn', date: query.get('ngay') };
     } else if (wanted === 'nguphuc' && cards.some(c => c[0] === query.get('tang')) && /^[a-z0-9]{8}$/.test(query.get('so') || '')) {
         invite = { type: 'tang', card: query.get('tang'), number: query.get('so'), name: cleanName(query.get('ten')) || 'Một người giấu tên' };
     }
@@ -439,7 +438,7 @@ const Gop = (() => {
             <section class="khung gop-dau"><h2>Đấu với họ hàng</h2><p>Gộp chuỗi x3 là ném được câu hỏi sang mâm bên kia. Mâm ai tràn trước thì thua.</p><div class="gop-ho">${C.relatives.map((r, i) => `<button data-ho="${r.id}" ${i > open ? 'disabled' : ''}><img src="art/3d/n-${r.id}-${store.beaten.includes(r.id) ? 'ung' : 'hoi'}.webp?v=tro1" alt="" loading="lazy"><b>${r.name}</b><span>${i > open ? `Thắng ${C.relatives[i - 1].name} đã` : store.beaten.includes(r.id) ? 'Đã thắng' : r.title}</span></button>`).join('')}</div></section>
             <section class="khung gop-tructiep"><h2>Đấu với người thật</h2><p>Mỗi người một điện thoại, vào chung bàn bằng mã, tối đa tám người. Ai tràn mâm thì thành họ hàng, được đi hỏi người còn lại.</p>
                 <label class="hoi-field">Tên bạn<input class="input-field" id="g-ten" maxlength="20" autocomplete="nickname" value="${esc(store.name)}" placeholder="Ví dụ: Tí nhà bà Tư"></label>
-                <button class="btn btn-gold btn-block" id="g-mo">Mở bàn mới</button><form class="gop-vao" id="g-vao"><input class="input-field" id="g-ma" maxlength="9" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Mã bàn 6 chữ" aria-label="Mã bàn" value="${invite?.type === 'ban' ? invite.code : ''}"><button class="btn">Vào bàn</button></form><p class="hoi-note">Người cùng bàn thấy tên và điểm của bạn. Điểm chỉ để vui, không đổi thành tiền.</p></section>
+                <button class="btn btn-gold btn-block" id="g-mo">Mở bàn mới</button><form class="gop-vao" id="g-vao"><input class="input-field" id="g-ma" maxlength="9" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Mã bàn 6 chữ" aria-label="Mã bàn"><button class="btn">Vào bàn</button></form><p class="hoi-note">Người cùng bàn thấy tên và điểm của bạn. Điểm chỉ để vui, không đổi thành tiền.</p></section>
             <button class="gop-dai-phuc" data-hoi="nguphuc"><span class="gop-namchu">${cards.map(c => `<i class="${p.have[c[0]] ? 'co' : ''}">${c[1]}</i>`).join('')}</span><b>Săn Ngũ Phúc</b><span>${p.tickets ? `Bạn có ${p.tickets} bao chưa mở` : have === 5 ? 'Đủ năm chữ rồi, vào nhận thưởng' : `Đã có ${have} trên 5 chữ`}</span></button>
         </div>`;
         const $ = s => stage.querySelector(s);
@@ -453,17 +452,21 @@ const Gop = (() => {
             try {
                 const got = await action(name);
                 if (!stage.isConnected || !document.getElementById('screen-hoi').classList.contains('active') || document.getElementById('screen-hoi').dataset.view !== 'gopqua') { got.leave(); return; }
-                table = got; invite = null; table.round = table.data ? table.data.van?.r || 0 : null; table.onChange = changed; table.onLost = lost; waiting(stage); if (table.data) changed(table.data);
+                invite = null; vaoBan(got); waiting(stage); if (table.data) changed(table.data);
             } catch (error) { App.showToast(/[À-ỹ]/.test(error.message) ? error.message : 'Chưa vào được bàn. Kiểm tra mạng rồi thử lại nhé.', 'error'); button.disabled = false; button.textContent = label; }
         };
         $('#g-mo').onclick = event => enter(event.currentTarget, name => GopBan.create(name));
         $('#g-vao').onsubmit = event => { event.preventDefault(); const code = GopBan.clean($('#g-ma').value); if (!GopBan.valid(code)) { App.showToast('Mã bàn gồm 6 chữ cái.', 'error'); return; } enter(event.target.querySelector('button'), name => GopBan.join(code, name)); };
-        if (invite?.type === 'ban') { $('.gop-tructiep').scrollIntoView({ block: 'center' }); $('.gop-tructiep').classList.add('gop-moi'); }
         kit.onLeave(leaveTable);
     }
     const live = () => document.getElementById('hoi-stage');
-    function leaveTable() { if (table && !match) { const old = table; table = null; old.leave(); } }
-    function lost() { const had = table; table = null; match?.close(true); App.gameMusic(null); had?.leave(); App.showToast('Bàn đã dọn hoặc mạng rớt. Mở bàn khác nhé.', 'error'); if (document.getElementById('screen-hoi').classList.contains('active')) Hoi.open('gopqua'); }
+    function vaoBan(got) { table = got; table.round = table.data ? table.data.van?.r || 0 : null; table.onChange = changed; table.onLost = lost; Moi.ngoi('gopqua', got.code); }
+    Moi.them('gopqua', { ten: () => store.name, async vao(ma, ten, con) { // khách tới từ thẻ mời
+        const got = await GopBan.join(ma, ten); if (!con()) { got.leave(); return; }
+        store.name = ten; save(); vaoBan(got); Hoi.open('gopqua'); if (table?.data) changed(table.data);
+    } });
+    function leaveTable() { if (table && !match) { const old = table; table = null; Moi.roi(old.code); old.leave(); } }
+    function lost() { const had = table; table = null; Moi.roi(had?.code); match?.close(true); App.gameMusic(null); had?.leave(); App.showToast('Bàn đã dọn hoặc mạng rớt. Mở bàn khác nhé.', 'error'); if (document.getElementById('screen-hoi').classList.contains('active')) Hoi.open('gopqua'); }
     function changed(data) {
         if (!table) return;
         const round = data.van?.r || 0;

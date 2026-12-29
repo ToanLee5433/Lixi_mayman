@@ -124,13 +124,13 @@ const Fair = {
         if (!p) {
             const room = await this.room(code).get({ source: 'server' }).catch(() => null);
             if (room?.data()?.ownerId === uid) throw new Error('Chủ phòng không thể nhận giải trong phòng của mình.');
-            throw new Error('Kiểm tra mã, thời hạn, số giải còn lại hoặc đăng nhập Google nếu phòng yêu cầu.');
+            throw new Error('Chưa vào được phòng này. Có thể mã gõ sai, phòng đã đóng hay đã hết giải. Nếu phòng đòi tài khoản Google thì bạn đăng nhập rồi vào.');
         }
-        if (p.name !== name) throw new Error('Bạn đã tham gia với tên “' + p.name + '”.');
+        if (p.name !== name) throw Object.assign(new Error('Bạn đã tham gia với tên “' + p.name + '”.'), { tenCu: p.name });
         if (!p.approved) {
-            if (!document.querySelector('#screen-player-join.active')) throw new DOMException('Đã rời phòng', 'AbortError');
-            document.getElementById('join-help').textContent = 'Chờ duyệt. Báo chủ phòng mã người chơi #' + uid.slice(-6) + '.';
-            document.getElementById('btn-join-room').textContent = 'Đang chờ chủ phòng…';
+            if (!App._cua.con()) throw new DOMException('Đã rời phòng', 'AbortError');
+            App._cua.giup.textContent = 'Chờ duyệt. Báo chủ phòng mã người chơi #' + uid.slice(-6) + '.';
+            App._cua.nut.textContent = 'Đang chờ chủ phòng…';
             await new Promise((resolve, reject) => {
                 const finish = error => {
                     stop();
