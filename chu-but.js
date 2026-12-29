@@ -80,7 +80,9 @@ const ChuBut = (() => {
     }
 
     function vuaKhung(nets, { x, y, w, h }, toiDa = 3.4) {
-        const hop = hopCua(nets), le = 20, k = Math.min(toiDa, w / (hop.x1 - hop.x0 + le * 2), h / (hop.y1 - hop.y0 + le * 2));
+        // Đo cả bề ngang ngòi chứ không chỉ đường giữa nét, chữ mập không được lấn ra ngoài khung
+        const mep = nets.map(n => ({ d: n.d.flatMap(([a, b, p]) => { const r = n.pen * (.075 + .925 * Math.pow(tron(p, 0, 10) / 10, 1.85)) * .56; return [[a - r, b - r], [a + r, b + r]]; }) }));
+        const hop = hopCua(mep), le = 8, k = Math.min(toiDa, w / (hop.x1 - hop.x0 + le * 2), h / (hop.y1 - hop.y0 + le * 2));
         const dx = x + w / 2 - (hop.x0 + hop.x1) / 2 * k, dy = y + h / 2 - (hop.y0 + hop.y1) / 2 * k;
         return nets.map(n => ({ ...n, ds: null, pen: n.pen * k, d: n.d.map(([a, b, p]) => [a * k + dx, b * k + dy, p]) }));
     }
@@ -94,7 +96,7 @@ const ChuBut = (() => {
             const g = ChuNet.chu(c);
             if (!g) continue;
             const kk = g.laHoa ? .62 : 1;
-            g.nets.forEach(n => nets.push({ pen: co * (g.laHoa ? .22 : .23), d: ChuNet.dich(n, cx, 0, kk) }));
+            g.nets.forEach(n => nets.push({ pen: co * (g.laHoa ? .23 : .24), d: ChuNet.dich(n, cx, 0, kk), kho: false, bachKhong: true }));
             cx += (g.rong - 1) * kk + 4;
         }
         const tong = cx * k, ep = tong > rong ? rong / tong : 1;
@@ -332,6 +334,8 @@ const ChuBut = (() => {
         const { x, y, w, h } = khung, r = xucXac(2027);
         const net = (chuoi, pen, mau) => { c.fillStyle = mau; const n = { pen, d: ChuNet.doc(chuoi)[0].map(([a, b, p]) => [x + a, y + h - b, p]) }; veNet(c, n, 5); return n; };
         c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
+        // Thu tranh về góc dưới trái, chừa chỗ cho bốn hàng chữ nhỏ
+        c.translate(x, y + h); c.scale(.78, .78); c.translate(-x, -y - h);
         if (kieu === 'mai' || kieu === 'dao') {
             const canh = kieu === 'mai' ? ['#fff3a0', '#f5b50c'] : ['#ffe3ea', '#ee5f86'], giua = kieu === 'mai' ? '#a2470c' : '#8d1538', than = toi ? '#7a4a24' : '#3b1d0f';
             const nhanh = [['-20,20,10 40,80,10 62,150,8 128,188,7 150,262,5 196,298,2', 30], ['62,150,7 150,142,6 214,172,4 292,160,2', 17], ['128,188,5 108,262,4 126,338,2', 13], ['40,80,6 120,62,5 196,86,4 262,62,2', 15], ['150,262,4 214,282,2', 9]];
@@ -419,7 +423,8 @@ const ChuBut = (() => {
         const W = canvas.width, H = canvas.height, c = canvas.getContext('2d');
         const kg = giay[o.giay] ? o.giay : 'dieu';
         let kieuMuc = o.muc || giay[kg][1].muc, do_ = o.do !== false;
-        const nets = xep(chu, { x: W * .04, y: H * .04, w: W * .92, h: H * .92 });
+        // Đường viền giấy tính theo bề ngang, khung rộng thì chữ phải chừa lề trên dưới cho khỏi đè viền
+        const le = Math.max(W, H) * .02 + Math.min(W, H) * .03, nets = xep(chu, { x: le, y: le, w: W - le * 2, h: H - le * 2 });
         const nen = to_(W, H), mat = to_(W, H), mo = to_(W, H);
         const cm = mat.getContext('2d');
         let mucTay = mauMuc(cm, kieuMuc), banSao = null;
@@ -506,7 +511,7 @@ const ChuBut = (() => {
             const nx = g && do_ ? x + (g.x - x) * .55 : x, ny = g && do_ ? y + (g.y - y) * .55 : y;
             const pen = phu()?.pen || W * .045;
             const muon = (g ? g.p : 6.5) * tron(1.14 - v * .16, .6, 1.1);
-            tay.p += (muon - tay.p) * .28;
+            tay.p += (muon - tay.p) * .4;
             const doan = Math.hypot(nx - tay.x, ny - tay.y), n = Math.max(1, Math.ceil(doan / tron(pen * .055, .55, 2.2)));
             const tx = doan ? (nx - tay.x) / doan : 0, ty = doan ? (ny - tay.y) / doan : 1;
             cm.fillStyle = mucTay;
@@ -523,7 +528,7 @@ const ChuBut = (() => {
             try { canvas.setPointerCapture(e.pointerId); } catch { /* vẫn tô được */ }
             const [x, y] = cho(e), pen = phu()?.pen || W * .045;
             tay = { id: e.pointerId, x, y, cx: x, gx: x, gy: y, p: 6, s: 0, j: 0, keu: 0, luc: e.timeStamp, hat: Math.random() * 90, pen, hien: e.pointerType === 'mouse' };
-            const g = gan(x, y); if (g) { tay.p = Math.max(5, g.p); tay.j = tay.moiJ; if (do_) { tay.x = x + (g.x - x) * .55; tay.y = y + (g.y - y) * .55; } }
+            const g = gan(x, y); if (g) { tay.p = Math.max(2, g.p); tay.j = tay.moiJ; if (do_) { tay.x = x + (g.x - x) * .55; tay.y = y + (g.y - y) * .55; } }
             cm.fillStyle = mucTay; cham(cm, { x: tay.x, y: tay.y, p: tay.p, tx: 0, ty: 1, s: 0, u: 0, hat: tay.hat }, pen, false);
             chamMuc(x, y); tiep('paper', { vol: .3 }); lamMoi();
         };
