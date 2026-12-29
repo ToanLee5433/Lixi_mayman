@@ -4,7 +4,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const KHO = 'https://toanlee5433.github.io/Lixi_mayman/';
-const trongKho = file => /^art\/(?:3d|anh)\/.+\.webp$|^art\/3d\/chay\.bin$|^art\/3d\/chay\.bin$|^art\/fonts\/.+\.woff2$/.test(file);
+const trongKho = file => /^art\/(?:3d|anh)\/.+\.webp$|^art\/3d\/chay\.bin$|^art\/ve\/nao\.bin$|^art\/fonts\/.+\.woff2$/.test(file);
 
 // Hình nền đầu trang và phông tiêu đề được tải trước để trang hiện nhanh, nên ở lại cùng tên miền.
 const oLai = /art\/(?:3d\/nen(?:-\w+)?\.webp|fonts\/phudu-latin-900-)/;

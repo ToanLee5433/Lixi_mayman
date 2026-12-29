@@ -63,6 +63,8 @@
 .hoi-bowl img {width:100%;height:auto}
 .hoi-bowl.open {transform:translate(24%,-46%) rotate(24deg);transition-timing-function:cubic-bezier(.3,1.4,.5,1)}
 .hoi-dice i {transition:scale .2s}
+/* Bát còn úp thì ba con xúc xắc nép vô giữa, không ló ra dưới miệng bát */
+.hoi-dice {transform-origin:50% 14%;transition:scale .3s cubic-bezier(.3,1.4,.5,1)} .hoi-plate:has(.hoi-bowl:not(.open)) .hoi-dice {scale:.62}
 .hoi-dice .sang {animation:hoi-xuc .42s cubic-bezier(.3,1.4,.5,1);box-shadow:0 0 0 3px #ffc247,0 0 18px #ffb52e}
 @keyframes hoi-xuc {35% {scale:1.32;translate:0 -12px}}
 /* Bát úp xong thì lâu lâu nhích một cái, mời khách mở */
