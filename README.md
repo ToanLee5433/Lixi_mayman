@@ -18,6 +18,28 @@ Chủ bao nhập tổng lộc và số phần (2 tới 20), gửi một link `#g
 
 Chủ cây đặt tên nhà, chọn mai hoặc đào và giờ nở (đúng giao thừa hoặc giờ tự chọn), rồi gửi link `#cay=…`. Mỗi người treo một lời chúc, khách không cần tài khoản; cây nhận tối đa 60 lời. Trước giờ nở chỉ thấy phong bao và tên: `firestore.rules` không cho ai ngoài người viết đọc `cayChuc/{id}/wishes`, kể cả chủ cây. Tới giờ các phong bao nở thành bông, đọc từng lời hoặc chiếu toàn màn hình lên TV. Chủ cây gỡ được phong bao và cho nở sớm, không lùi giờ được. Mã ở `cay.js`, hình cây dựng bằng `tools/art3d/cay.py`, thử bằng `tests/cay.cjs` và `tests/cay-emulator.cjs`. Khi đưa lên trang thật phải deploy cả Hosting lẫn rules Firestore.
 
+## Chuyển động, hiệu ứng và âm thanh
+
+Ba tệp dùng chung cho mọi màn, không tải thêm hình hay tệp tiếng nào:
+
+- `am.js`: tiếng do mã dựng ra. `AmSac` tạo sóng âm (đàn tranh, đàn nguyệt, đàn bầu, sáo, trống, chiêng, chũm choẹ, xu, giấy, pháo, vỗ tay, dê kêu…), `Sound` phát, `Nhac` là một bài gốc 16 nhịp tự hoà tấu.
+- `vfx.js`: hạt vẽ bằng WebGL2. Mỗi hạt ghi xuống card đồ hoạ một lần, đường bay do card tính, nên cả nghìn hạt vẫn nhẹ. Máy không có WebGL2 thì vẽ tối đa 200 hạt bằng canvas thường.
+- `dong.css`: chuyển động của màn, ô, nút, vòng quay, bao và vé.
+
+Cách gọi:
+
+| Lệnh | Việc |
+| --- | --- |
+| `Sound.play('win')`, `Sound.play('xu', { pitch, note, vol, pan, delay })` | Phát một câu (`Sound.cues`) hoặc một tiếng lẻ (`Sound.mix`) |
+| `Sound.note(bậc, { by: 'tranh', vol })` | Nốt ngũ cung, bậc 2 là chủ âm, cộng 5 là một quãng tám. Combo dài thì gọi bậc cao dần |
+| `Sound.out` | Nút âm lượng chung. Tiếng riêng của một trò phải nối vào đây, đừng nối `ctx.destination` |
+| `App.gameMusic('hoi' \| 'dem' \| 'gay')`, `App.gameMusic(null)`, `Nhac.level(0..3)` | Nhạc khi vào trò, rời trò, và mức căng |
+| `Vfx.burst(x, y, kiểu, { n, power, angle, spread, colour, scale })` | Toạ độ theo cửa sổ, hoặc truyền phần tử: `Vfx.burst(el, 'xu')`. Kiểu nằm trong `Vfx.kinds` |
+| `Vfx.celebrate(1..4, chỗ nổ)` | Ăn mừng theo bậc, kèm tiếng |
+| `Vfx.ring`, `glow`, `rays`, `rain`, `fly(từ, tới)`, `fireworks(n)`, `shake`, `pop`, `count`, `flash` | Từng hiệu ứng riêng |
+
+Luật giữ cho mượt: chỉ đổi `transform`, `translate`, `rotate`, `scale`, `opacity`; không đặt `filter`, `mask`, `backdrop-filter` lên lớp đang chuyển động. Mọi hiệu ứng tự tắt khi khách bật Chế độ nhẹ hoặc máy đặt giảm chuyển động. Màn chớp sáng cách nhau ít nhất 1,2 giây. Vùng bấm phải đứng yên, chỉ hình bên trong được lắc.
+
 ## Hội xuân
 
 Chín sạp chơi ngay, không cần tài khoản: đọc theo nhịp, bầu cua, lô tô, ô ăn quan, đố vui, bày mâm ngũ quả, xin chữ, lịch Tết và pháo hoa. Mọi thứ chạy trên máy người chơi. Điểm hạt dưa chỉ để vui, không đổi ra tiền và không liên quan tới phòng lì xì.
