@@ -5,7 +5,7 @@ const VeDoan = (() => {
     const MAU = ['#2b1512', '#d3141c', '#f07a12', '#f6b91a', '#1e8a4c', '#1c62c9', '#7d3ab5', '#ee5d92', '#8a5230', '#8f8a86', '#7fd0f0', '#fffdf6'];
     const TEN = ['Mực đen', 'Đỏ son', 'Cam', 'Vàng', 'Xanh lá', 'Xanh dương', 'Tím', 'Hồng đào', 'Nâu', 'Xám', 'Xanh trời', 'Tẩy'], GIAY = ['#fffdf6', '#ffe9c2', '#ffd3dc', '#cfeaf7', '#d9efcf', '#241a3a'], CO = [7, 15, 34, 78];
     const TAY = 11, MAUGHE = ['#ff5f95', '#0c8a5c', '#1f54c4', '#e08a00', '#7a2cb0', '#e8590c', '#0b8a99', '#8a5a34'], mat = m => `art/3d/dau-${m}.webp?v=net1`;
-    let nho = { ten: '', cao: 0, so: {}, ngay: {} };
+    let nho = { ten: '', cao: 0, so: {}, ngay: {}, kieu: 'ky' };
     try { nho = { ...nho, ...JSON.parse(localStorage.getItem(khoa)) }; } catch { /* Trình duyệt chặn lưu trữ. */ }
     const luu = () => { try { localStorage.setItem(khoa, JSON.stringify(nho)); } catch { /* Chỉ giữ trong tab này. */ } };
     const keu = (ten, o) => { try { Sound.play(ten, o); } catch { /* Không có tiếng vẫn chơi được. */ } };
@@ -21,7 +21,7 @@ const VeDoan = (() => {
         for (; i < p.length; i++) c.quadraticCurveTo(p[i - 1][0] * k, p[i - 1][1] * k, ...giua(i)); c.lineTo(p.at(-1)[0] * k, p.at(-1)[1] * k); c.stroke();
     }
     function veTranh(c, tranh, S, nen = true) { net.giay = GIAY[tranh.giay || 0]; if (nen) { c.fillStyle = net.giay; c.fillRect(0, 0, S, S); } for (const n of tranh.net) net(c, n, S); }
-    function giay(ve, o = {}) { // o: { duoc(), tin(chu), sua() }
+    function giay(ve, o = {}) { // o: { duoc(), them() còn được đặt nét mới không, tin(chu), sua(nhacBut) }
         const c = ve.getContext('2d'), tranh = { net: [], giay: 0 }; let S = 0, but = { m: 0, c: 1 }, tay = null, cho = '', hen = 0;
         const lai = () => { if (S) veTranh(c, tranh, S); };
         const co = () => { const r = ve.getBoundingClientRect(), s = Math.round(Math.min(1400, r.width * Math.min(2.5, devicePixelRatio || 1))); if (!s || s === S) return; S = ve.width = ve.height = s; lai(); };
@@ -31,7 +31,7 @@ const VeDoan = (() => {
         let choDiem = []; const dayDiem = () => { while (choDiem.length) nap('n' + V.goiDiem(choDiem.splice(0, 150))); };
         const diem = e => { const r = ve.getBoundingClientRect(), q = v => Math.max(0, Math.min(1023, Math.round(v))); return [q((e.clientX - r.left) / r.width * 1024), q((e.clientY - r.top) / r.height * 1024)]; };
         ve.onpointerdown = e => {
-            if (tay !== null || !o.duoc?.() || e.button > 0) return; e.preventDefault(); document.activeElement?.blur?.(); tay = e.pointerId; try { ve.setPointerCapture(tay); } catch { /* vẫn vẽ được */ }
+            if (tay !== null || !o.duoc?.() || o.them?.() === false || e.button > 0) return; e.preventDefault(); document.activeElement?.blur?.(); tay = e.pointerId; try { ve.setPointerCapture(tay); } catch { /* vẫn vẽ được */ }
             const p = diem(e); tranh.net.push({ ...but, p: [p] }); net.giay = GIAY[tranh.giay]; net(c, tranh.net.at(-1), S); nap(`b${but.m.toString(32)}${but.c}` + V.goiDiem([p])); keu('cao', { vol: .5, pitch: .8 + Math.random() * .3 }); o.sua?.();
         };
         ve.onpointermove = e => {
@@ -47,14 +47,16 @@ const VeDoan = (() => {
             moi() { tay = null; choDiem = []; cho = ''; clearTimeout(hen); hen = 0; tranh.net = []; tranh.giay = 0; lai(); }, bo() { xem.disconnect(); clearTimeout(hen); }
         };
     }
-    const bangMau = mot => `<div class="ve-do ${mot ? 'mot' : ''}" data-v="do"><div class="ve-mau" role="group" aria-label="Màu mực">${MAU.map((m, i) => mot && i > 5 ? '' : `<button data-mau="${i}" style="--m:${m}" class="${i === TAY ? 'tay' : ''}" aria-label="${TEN[i]}" aria-pressed="${i === 0}"></button>`).join('')}</div>
+    const BUT = ['nhỏ', 'vừa', 'to', 'rất to'], nhanBut = g => `${TEN[g.but.m]}, bút ${BUT[g.but.c]}`;
+    const bangMau = mot => `<div class="ve-do ${mot ? 'mot' : ''}" data-v="do"><p class="ve-chon" data-v="chon" aria-live="polite">Mực đen, bút vừa</p><div class="ve-mau" role="group" aria-label="Màu mực">${MAU.map((m, i) => mot && i > 5 ? '' : `<button data-mau="${i}" style="--m:${m}" class="${i === TAY ? 'tay' : ''}" aria-label="${TEN[i]}" aria-pressed="${i === 0}"></button>`).join('')}</div>
         <div class="ve-co"><div role="group" aria-label="Cỡ bút">${CO.slice(0, mot ? 3 : 4).map((s, i) => `<button data-co="${i}" aria-label="Bút cỡ ${i + 1}" aria-pressed="${i === 1}"><i style="--s:${[6, 11, 18, 27][i]}px"></i></button>`).join('')}</div>${mot ? '' : '<button data-v="nen" aria-label="Đổi màu giấy"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z M5 9h14 M9 4v16"/></svg></button>'}<button data-v="lui" aria-label="Bỏ nét vừa vẽ"><svg viewBox="0 0 24 24"><path d="M9 6 4 11l5 5 M4 11h10a5 5 0 0 1 0 10h-3"/></svg></button><button data-v="xoa" aria-label="Xoá hết"><svg viewBox="0 0 24 24"><path d="M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v5 M14 11v5"/></svg></button></div></div>`;
     function ganDo(hop, g) {
+        const chu = () => { hop.querySelector('[data-v=chon]').textContent = nhanBut(g); };
         const bam = (kieu, i) => hop.querySelectorAll(`[data-${kieu}]`).forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset[kieu]) === i)));
-        hop.querySelectorAll('[data-mau]').forEach(b => { b.onclick = () => { g.but.m = Number(b.dataset.mau); bam('mau', g.but.m); keu('nac'); hop.style.setProperty('--muc', g.but.m === TAY ? '#8a5230' : MAU[g.but.m]); }; });
-        hop.querySelectorAll('[data-co]').forEach(b => { b.onclick = () => { g.but.c = Number(b.dataset.co); bam('co', g.but.c); keu('nac'); }; });
+        hop.querySelectorAll('[data-mau]').forEach(b => { b.onclick = () => { g.but.m = Number(b.dataset.mau); bam('mau', g.but.m); keu('nac'); chu(); hop.style.setProperty('--muc', g.but.m === TAY ? '#8a5230' : MAU[g.but.m]); }; });
+        hop.querySelectorAll('[data-co]').forEach(b => { b.onclick = () => { g.but.c = Number(b.dataset.co); bam('co', g.but.c); keu('nac'); chu(); }; });
         const n = s => hop.querySelector(`[data-v=${s}]`); n('lui').onclick = () => g.lui(); n('xoa').onclick = () => g.xoa(); let nen = 0; if (n('nen')) n('nen').onclick = () => { nen = (nen + 1) % GIAY.length; g.nenGiay(nen); };
-        return () => { g.but.m = 0; g.but.c = 1; nen = 0; bam('mau', 0); bam('co', 1); hop.style.setProperty('--muc', MAU[0]); };
+        return () => { g.but.m = 0; g.but.c = 1; nen = 0; bam('mau', 0); bam('co', 1); chu(); hop.style.setProperty('--muc', MAU[0]); };
     }
 
     // ---------- Khung phủ kín màn hình, dùng cho cả hai kiểu ----------
@@ -77,44 +79,77 @@ const VeDoan = (() => {
     function gio(el, con, tong) { const s = Math.max(0, Math.ceil(con / 1000)); el.style.setProperty('--con', Math.max(0, Math.min(1, con / tong / 1000)).toFixed(3)); const b = el.querySelector('b'); if (b.textContent !== String(s)) { b.textContent = s; el.classList.toggle('gap', s <= 10); if (s <= 5 && s > 0) keu('tim', { vol: .7 }); } }
 
     // ---------- Vẽ cho Dê Lộc đoán ----------
-    const GIAYVE = 20, SO = 6;
-    const lung = ['{x} hả? Nhìn tội quá.', 'Ủa, {x}?', 'Thề luôn, {x}!', 'Hay là {x}?', 'Có mùi {x} đâu đây.', '{x}, đúng hông?', 'Hồi nhỏ tui cũng vẽ {x} vậy đó.', 'Bà Nội nói là {x}.', '{x}? Mà sao nó buồn vậy?', 'Cái này… {x}?'];
-    const mo = ['Vẽ đi, tui coi nè.', 'Tay đâu, vẽ lẹ!', 'Tui đeo kính rồi đó.'], thua = ['Trời ơi, {x} đó hả? Tui xin lỗi {x}.', '{x} mà vẽ vậy, {x} nó kiện đó.', 'Thôi tui đi khám mắt. Hoá ra là {x}.', 'Picasso cũng phải hỏi lại: {x} thiệt hả?'], thang = ['Ra rồi, {x}!', '{x} chứ gì nữa!', 'Dễ ợt, {x}!', '{x}! Tui giỏi quá trời.'];
+    const SO = 6;
+    // chen: Dê được chốt giữa chừng khi đã đủ nét. Không chen thì chỉ chốt lúc bấm Xong hoặc hết giờ.
+    const KIEU = {
+        ky: { ten: 'Vẽ kỹ', giay: 45, mo: '45 giây một tranh. Dê chỉ chốt khi bạn bấm Xong hoặc hết giờ, vẽ càng giống càng nhiều điểm.' },
+        nhanh: { ten: 'Nhanh tay', giay: 20, chen: true, mo: '20 giây. Vẽ đủ nét là Dê chen ngang chốt liền, càng sớm càng nhiều điểm.' },
+        motnet: { ten: 'Một nét', giay: 30, mo: 'Chỉ một nét duy nhất. Nhấc tay lên là Dê chấm luôn.' },
+        nham: { ten: 'Nhắm mắt', giay: 30, mo: 'Giấy trắng trơn trong lúc vẽ. Bấm Xong mới biết mình vẽ ra cái gì.' },
+        itnet: { ten: 'Năm nét', giay: 40, toiDa: 5, mo: 'Chỉ được năm nét, mỗi nét phải đáng đồng tiền.' }
+    };
+    const lung = ['{x} hả? Nhìn tội quá.', 'Ủa, {x}?', 'Hay là {x}?', 'Có mùi {x} đâu đây.', '{x}, đúng hông? Chưa chắc nha.', 'Hồi nhỏ tui cũng vẽ {x} vậy đó.', 'Bà Nội nói là {x}.', '{x}? Mà sao nó buồn vậy?', 'Cái này… {x}?'];
+    const mo = ['Vẽ đi, tui coi nè.', 'Cứ vẽ từ từ, tui đợi.', 'Tui đeo kính rồi đó.'], thua = ['Trời ơi, {x} đó hả? Tui xin lỗi {x}.', '{x} mà vẽ vậy, {x} nó kiện đó.', 'Thôi tui đi khám mắt. Hoá ra là {x}.', 'Picasso cũng phải hỏi lại: {x} thiệt hả?'], thang = ['Ra rồi, {x}!', '{x} chứ gì nữa!', 'Đẹp đó, {x}!', '{x}! Tui giỏi quá trời.'], gan = ['Khoan… hông phải. {x}!', 'Nhìn kỹ lại thì là {x}.', 'À không, {x} mới đúng.'];
     const cau = (ds, x) => { const s = chon(ds).replace(/\{x\}/g, x); return s[0].toUpperCase() + s.slice(1); };
+    const NHIET = ['Nguội', 'Ấm rồi', 'Nóng lắm', 'Dê thấy rõ'];
+    /** Độ dài nét tính trên tờ 1024: dùng để Dê không chốt khi mới quẹt vài đường. */
+    const muc = ds => ds.reduce((t, n) => t + n.p.reduce((u, p, i) => u + (i ? Math.hypot(p[0] - n.p[i - 1][0], p[1] - n.p[i - 1][1]) : 0), 0), 0);
+    const duNet = ds => { const d = muc(ds); return d > 2200 || (ds.length >= 3 && d > 1300); };
     const deNgay = () => { const R = V.rng(V.hash('ve-' + kit.today())), ds = [...V.LOP]; const o = []; while (o.length < SO) o.push(...ds.splice(Math.floor(R() * ds.length), 1)); return o; };
     function deMoi() { const chua = V.LOP.filter(x => !nho.so[x]), ds = [], het = [...V.LOP]; while (ds.length < SO) { const nguon = ds.length < 4 && chua.length ? chua : het, x = nguon.splice(Math.floor(Math.random() * nguon.length), 1)[0]; if (!ds.includes(x)) ds.push(x); } return ds; }
     async function motMinh(ngay = false) {
-        const de = ngay ? deNgay() : deMoi(), kq = []; let i = -1, che = 'tai', bat = 0, lap = 0, doanLuc = 0, noiLuc = 0, daNoi = new Set(), ds = [], sua = false, dong = false;
-        const s = moSan(`<header class="ve-tren"><button class="gop-nho" data-v="thoat" aria-label="Thoát">✕</button><div class="ve-de" data-v="de"></div>${dongHo}<button class="gop-nho" data-v="tieng" aria-label="Âm thanh">♪</button></header>
-            <div class="ve-noi"><img data-v="mat" src="${mat('cool')}" alt="Dê Lộc" width="84" height="84"><p data-v="noi" aria-live="polite">Đợi tui lau kính cái.</p></div>
-            <div class="ve-to"><canvas data-v="ve" aria-label="Giấy vẽ"></canvas><div class="ve-the" data-v="the"><b>Đang gọi Dê Lộc…</b></div></div>${bangMau(true)}`, () => het());
-        const { $ } = s, g = giay($('ve'), { duoc: () => che === 've', sua: () => { sua = true; } }), macDinh = ganDo($('do'), g);
+        const kieu = ngay || !KIEU[nho.kieu] ? 'ky' : nho.kieu, K = KIEU[kieu], GIAY_VE = K.giay;
+        const de = ngay ? deNgay() : deMoi(), kq = []; let i = -1, che = 'tai', bat = 0, lap = 0, doanLuc = 0, noiLuc = 0, nhacLuc = 0, chac = 0, daNoi = new Set(), ds = [], sua = false, dong = false, tiep = null;
+        const s = moSan(`<header class="ve-tren"><button class="gop-nho" data-v="thoat" aria-label="Thoát">✕</button><div class="ve-de" data-v="de"></div><button class="btn btn-gold ve-xong" data-v="xong" hidden>Xong</button><button class="gop-nho" data-v="tieng" aria-label="Âm thanh">♪</button></header>
+            <div class="ve-noi"><img data-v="mat" src="${mat('cool')}" alt="Dê Lộc" width="84" height="84"><p data-v="noi" aria-live="polite">Đợi tui lau kính cái.</p>${dongHo}</div>
+            <div class="ve-to${kieu === 'nham' ? ' nham' : ''}"><canvas data-v="ve" aria-label="Giấy vẽ"></canvas><div class="ve-the" data-v="the"><b>Đang gọi Dê Lộc…</b></div></div>${bangMau(true)}<div class="ve-cham" data-v="cham" hidden></div>`, () => het());
+        const { $ } = s, g = giay($('ve'), {
+            duoc: () => che === 've', them: () => g.tranh.net.length < (kieu === 'motnet' ? 1 : K.toiDa || 900),
+            sua: nhac_ => { sua = true; nhacLuc = nhac_ ? performance.now() : 0; chac = nhac_ ? chac : 0; if (kieu === 'motnet' && nhac_ && che === 've' && g.tranh.net.length) { if (muc(g.tranh.net) < 100) g.xoa(); else cham(); } }
+        }), macDinh = ganDo($('do'), g);
+        if (kieu === 'motnet' || kieu === 'itnet') $('do').querySelectorAll('[data-v=lui],[data-v=xoa]').forEach(b => { b.hidden = true; });
         const noi = (chu, m) => { const p = $('noi'); p.textContent = chu; if (m) $('mat').src = mat(m); p.style.animation = 'none'; void p.offsetWidth; p.style.animation = ''; };
         s.bo = () => { dong = true; cancelAnimationFrame(lap); g.bo(); document.removeEventListener('visibilitychange', an); };
         const het = () => { s.dong(); Hoi.open('vedoan'); }; const cho = ms => new Promise(r => setTimeout(r, ms));
         let nghi = 0; const an = () => { if (che !== 've') return; if (document.hidden) nghi = performance.now(); else if (nghi) { bat += performance.now() - nghi; nghi = 0; } }; document.addEventListener('visibilitychange', an);
+        const tieuDe = () => { const x = de[i], con = K.toiDa ? K.toiDa - g.tranh.net.length : 0; $('de').innerHTML = `<b>${esc(x)}</b><span><i class="ve-nhiet" data-muc="0">${NHIET[0]}</i>${K.toiDa ? ` còn ${con} nét` : ''}</span>`; };
         function theDe() {
-            i++; if (i >= de.length) { tongKet(); return; } che = 'the'; g.moi(); macDinh(); ds = []; daNoi = new Set(); $('de').innerHTML = `<span>Tranh ${i + 1}/${SO}</span>`; gio($('gio'), GIAYVE * 1000, GIAYVE); noi(chon(mo), 'cool');
-            const t = $('the'); t.hidden = false; t.innerHTML = `<span>Vẽ trong ${GIAYVE} giây</span><b>${esc(de[i])}</b><button class="btn btn-gold btn-lg">Vẽ luôn</button>`; keu('mo'); t.querySelector('button').onclick = () => { t.hidden = true; che = 've'; $('de').innerHTML = `<span>Vẽ</span><b>${esc(de[i])}</b>`; bat = performance.now(); doanLuc = noiLuc = bat; keu('trongcon'); }; t.querySelector('button').focus({ preventScroll: true });
+            i++; if (i >= de.length) { tongKet(); return; } che = 'the'; g.moi(); macDinh(); ds = []; daNoi = new Set(); chac = 0; $('cham').hidden = true; $('do').hidden = false; $('xong').hidden = true; $('ve').parentNode.classList.toggle('nham', kieu === 'nham'); $('de').innerHTML = `<span>Tranh ${i + 1}/${SO}, ${K.ten.toLowerCase()}</span>`; gio($('gio'), GIAY_VE * 1000, GIAY_VE); noi(chon(mo), 'cool');
+            const t = $('the'); t.hidden = false; t.innerHTML = `<span>Vẽ trong ${GIAY_VE} giây</span><b>${esc(de[i])}</b><button class="btn btn-gold btn-lg">Vẽ luôn</button>`; keu('mo'); t.querySelector('button').onclick = () => { t.hidden = true; che = 've'; tieuDe(); $('xong').hidden = kieu === 'motnet'; $('xong').disabled = true; bat = performance.now(); doanLuc = noiLuc = bat; nhacLuc = 0; keu('trongcon'); }; t.querySelector('button').focus({ preventScroll: true });
         }
-        async function xong(trung, thoi) {
-            che = 'xong'; const x = de[i], tranh = { net: g.tranh.net.map(n => ({ ...n, p: n.p })), giay: 0 }, tuong = !trung && tranh.net.length ? V.doan(tranh.net).find(d => d[0] !== x)?.[0] : ''; const diem = trung ? 50 + Math.round((GIAYVE - thoi) * 5) : 0; kq.push({ x, trung, tranh, tuong, diem });
-            if (trung) { noi(cau(thang, x), 'vui'); $('ve').parentNode.classList.add('trung'); mung(1, $('ve')); keu('dung'); if (!nho.so[x]) { const c = V.cat(tranh); nho.so[x] = c || 1; luu(); } } else { noi(tranh.net.length ? cau(thua, x) : `Chưa vẽ gì hết trơn. Tui đợi ${x} nãy giờ.`, 'soc'); keu('loi'); }
-            await cho(trung ? 1700 : 2400); if (dong) return; $('ve').parentNode.classList.remove('trung'); theDe();
+        const sao = k => `<span class="ve-sao" aria-label="${k} sao">${[1, 2, 3].map(j => `<i class="${j <= k ? 'co' : ''}">★</i>`).join('')}</span>`;
+        async function cham(qua = (performance.now() - bat) / 1000) {
+            if (che !== 've') return; che = 'xong'; $('xong').hidden = true; $('ve').parentNode.classList.remove('nham');
+            const x = de[i], tranh = { net: g.tranh.net.map(n => ({ ...n, p: n.p })), giay: 0 }, top = tranh.net.length ? V.doan(tranh.net) : [], hang = top.findIndex(d => d[0] === x), p = hang < 0 ? 0 : top[hang][1];
+            const k = hang === 0 && p > .7 ? 3 : hang === 0 ? 2 : hang > 0 && hang < 3 && p > .05 ? 1 : 0, trung = k > 0;
+            const diem = trung ? [0, 30, 55, 70][k] + Math.round(p * 30) + Math.round(Math.max(0, GIAY_VE - qua) * (K.chen ? 4 : .5)) : 0, tuong = !trung ? top[0]?.[0] || '' : '';
+            kq.push({ x, trung, tranh, tuong, diem, sao: k });
+            if (!tranh.net.length) { noi(`Chưa vẽ gì hết trơn. Tui đợi ${x} nãy giờ.`, 'soc'); keu('loi'); }
+            else if (trung && hang === 0) { noi(cau(thang, x), 'vui'); $('ve').parentNode.classList.add('trung'); mung(k === 3 ? 2 : 1, $('ve')); keu('dung'); }
+            else if (trung) { noi(`${cau(['{x}?'], top[0][0])}`, 'nghi'); keu('hat'); await cho(900); if (dong) return; noi(cau(gan, x), 'vui'); $('ve').parentNode.classList.add('trung'); keu('dung'); }
+            else { noi(cau(thua, x), 'soc'); keu('loi'); }
+            if (trung && !nho.so[x]) { const c = V.cat(tranh); nho.so[x] = c || 1; luu(); }
+            $('do').hidden = true; const o = $('cham'); o.hidden = false;
+            o.innerHTML = `<div class="ve-diem">${sao(k)}<b>+${diem}</b></div>${top.length ? `<ol aria-label="Dê thấy gì trong tranh">${top.slice(0, 3).map(d => `<li class="${d[0] === x ? 'dung' : ''}" style="--p:${Math.max(.04, d[1]).toFixed(2)}"><span>${esc(d[0])}</span><em>${Math.max(1, Math.round(d[1] * 100))}%</em></li>`).join('')}</ol>` : ''}<button class="btn btn-gold btn-block">${i + 1 < SO ? 'Tranh tiếp' : 'Xem điểm'}</button>`;
+            const b = o.querySelector('button'); tiep = () => { tiep = null; $('ve').parentNode.classList.remove('trung'); theDe(); }; b.onclick = () => tiep?.(); b.focus({ preventScroll: true });
         }
         function vong() {
-            if (dong) return; lap = requestAnimationFrame(vong); const now = performance.now(); if (che !== 've' || document.hidden) return; const qua = (now - bat) / 1000; gio($('gio'), (GIAYVE - qua) * 1000, GIAYVE);
-            if (now - doanLuc > 320) {
-                doanLuc = now; if (sua) { sua = false; ds = g.tranh.net.reduce((t, n) => t + n.p.length, 0) < 5 ? [] : V.doan(g.tranh.net); } if (!ds.length) { if (qua < GIAYVE) return; xong(false, qua); return; } const [x, p] = ds[0];
-                if (qua > 1.5 && ((x === de[i] && p > (qua < 6 ? .45 : .28)) || (qua > 9 && ds[1][0] === de[i] && ds[1][1] > .22))) { xong(true, qua); return; }
-                if (now - noiLuc > 1500 && p > .16) { const q = ds.find(d => d[0] !== de[i] && !daNoi.has(d[0]) && d[1] > .06); if (q) { noiLuc = now; daNoi.add(q[0]); noi(cau(lung, q[0]), chon(['nghi', 'cool', 'soc'])); keu('hat', { vol: .5 }); } }
-            }
-            if (qua >= GIAYVE) xong(false, qua);
+            if (dong) return; lap = requestAnimationFrame(vong); const now = performance.now(); if (che !== 've' || document.hidden) return; const qua = (now - bat) / 1000; gio($('gio'), (GIAY_VE - qua) * 1000, GIAY_VE);
+            if (qua >= GIAY_VE) { cham(qua); return; }
+            if (now - doanLuc < 350) return; doanLuc = now; const net = g.tranh.net; $('xong').disabled = !net.length;
+            if (sua) { sua = false; ds = muc(net) < 120 ? [] : V.doan(net); }
+            const x = de[i], hang = ds.findIndex(d => d[0] === x), p = hang < 0 ? 0 : ds[hang][1], nhiet = hang === 0 && p > .5 ? 3 : hang >= 0 && hang < 3 && p > .1 ? 2 : hang >= 0 && p > .03 ? 1 : 0;
+            const o = $('de').querySelector('.ve-nhiet'); if (o && o.dataset.muc !== String(nhiet)) { o.dataset.muc = nhiet; o.textContent = NHIET[nhiet]; if (nhiet > 1) keu('nac'); }
+            if (K.toiDa) { const sp = $('de').querySelector('span'); if (sp?.lastChild?.nodeType === 3) sp.lastChild.textContent = ` còn ${K.toiDa - net.length} nét`; }
+            // Nhanh tay: chỉ chen khi đã đủ nét, đã nhấc bút và Dê chắc liền ba nhịp.
+            if (K.chen) { chac = hang === 0 && p > .6 && duNet(net) && qua > 4 && nhacLuc && now - nhacLuc > 500 ? chac + 1 : 0; if (chac >= 3) { cham(qua); return; } }
+            if (ds.length && muc(net) > 500 && now - noiLuc > 2600) { const q = ds.find(d => d[0] !== x && !daNoi.has(d[0]) && d[1] > .06); if (q) { noiLuc = now; daNoi.add(q[0]); noi(cau(lung, q[0]), chon(['nghi', 'cool', 'soc'])); keu('hat', { vol: .5 }); } }
         }
+        $('xong').onclick = () => cham();
         function tongKet() {
-            che = 'het'; const diem = kq.reduce((t, k) => t + k.diem, 0), trung = kq.filter(k => k.trung).length, ky = !ngay && diem > nho.cao; if (ky) nho.cao = diem; if (ngay && nho.ngay.d !== kit.today()) nho.ngay = { d: kit.today(), diem, trung }; luu(); kit.earn(trung * 5 + (ngay && trung === SO ? 30 : 0));
+            che = 'het'; $('cham').hidden = true; $('xong').hidden = true; const diem = kq.reduce((t, k) => t + k.diem, 0), trung = kq.filter(k => k.trung).length, ky = !ngay && diem > nho.cao; if (ky) nho.cao = diem; if (ngay && nho.ngay.d !== kit.today()) nho.ngay = { d: kit.today(), diem, trung }; luu(); kit.earn(trung * 5 + (ngay && trung === SO ? 30 : 0));
             const bac = trung === SO ? 'Hoạ sĩ quốc dân' : trung >= 4 ? 'Vẽ có nghề' : trung >= 2 ? 'Tay vẽ triển vọng' : 'Trừu tượng cấp cao', h = document.createElement('div'); h.className = 'gop-ket ve-ket';
-            h.innerHTML = `<div class="khung"><h2>${bac}</h2><p class="ve-tong"><b data-v="tong">0</b> điểm, Dê đoán ra ${trung}/${SO}${ky ? '. Kỷ lục mới!' : ''}</p><ul class="ve-phong">${kq.map((k, j) => `<li class="${k.trung ? 'co' : ''}"><canvas width="240" height="240" data-j="${j}"></canvas><b>${esc(k.x)}</b><span>${k.trung ? 'Đoán ra' : k.tuong ? `Dê tưởng ${esc(k.tuong)}` : 'Bó tay'}</span></li>`).join('')}</ul><div class="gop-nut"><button class="btn btn-gold btn-lg" data-v="nua">${ngay ? 'Vẽ bộ khác' : 'Vẽ sáu tranh nữa'}</button><button class="btn" data-v="khoe">Khoe tranh</button><button class="text-button" data-v="ra">Về sạp</button></div></div>`;
+            h.innerHTML = `<div class="khung"><h2>${bac}</h2><p class="ve-tong"><b data-v="tong">0</b> điểm, Dê đoán ra ${trung}/${SO}${ky ? '. Kỷ lục mới!' : ''}</p><ul class="ve-phong">${kq.map((k, j) => `<li class="${k.trung ? 'co' : ''}"><canvas width="240" height="240" data-j="${j}"></canvas><b>${esc(k.x)}</b><span>${k.sao ? '★'.repeat(k.sao) : k.tuong ? `Dê tưởng ${esc(k.tuong)}` : 'Bó tay'}</span></li>`).join('')}</ul><div class="gop-nut"><button class="btn btn-gold btn-lg" data-v="nua">${ngay ? 'Vẽ bộ khác' : 'Vẽ sáu tranh nữa'}</button><button class="btn" data-v="khoe">Khoe tranh</button><button class="text-button" data-v="ra">Về sạp</button></div></div>`;
             s.nen.append(h); kq.forEach((k, j) => veTranh(h.querySelector(`[data-j="${j}"]`).getContext('2d'), k.tranh, 240)); const dem = h.querySelector('[data-v=tong]'); try { Vfx.count(dem, 0, diem); } catch { dem.textContent = vn(diem); } if (kit.calm()) dem.textContent = vn(diem);
             mung(trung === SO ? 4 : trung >= 4 ? 3 : trung >= 2 ? 2 : 1, h.querySelector('h2')); h.querySelector('[data-v=nua]').onclick = () => { s.dong(true); motMinh(); }; h.querySelector('[data-v=ra]').onclick = het; h.querySelector('[data-v=khoe]').onclick = e => khoe(kq, bac, diem, trung, ngay, e.currentTarget); h.querySelector('.btn').focus({ preventScroll: true });
         }
@@ -217,12 +252,13 @@ const VeDoan = (() => {
     const bia = '<img class="chay-bia" src="art/3d/ve-bia.webp?v=ve1" width="960" height="720" alt="Dê Lộc đeo kính nheo mắt đoán bức tranh con cua nguệch ngoạc">';
     function sanh(stage) {
         if (ban) { choBan(stage); return; } const n = nho.ngay.d === kit.today() ? nho.ngay : null, co = V.LOP.filter(x => nho.so[x]).length;
-        stage.innerHTML = `<div class="gop-sanh"><section class="gop-chinh">${bia}<div><h2>Bạn vẽ, Dê đoán</h2><p>Hai mươi giây một tranh. Dê Lộc vừa coi vừa đoán bậy, vẽ sao cho nó hiểu thì ăn điểm.</p><button class="btn btn-gold btn-lg" data-s="ve">Vẽ sáu tranh</button><p class="gop-kyluc">${nho.cao ? `Kỷ lục của bạn ${vn(nho.cao)} điểm` : 'Vẽ xấu cũng được, Dê không chê. Chê nhẹ thôi.'}</p></div></section>
+        stage.innerHTML = `<div class="gop-sanh"><section class="gop-chinh">${bia}<div><h2>Bạn vẽ, Dê đoán</h2><div class="ve-kieu" role="group" aria-label="Kiểu chơi">${Object.entries(KIEU).map(([k, v]) => `<button data-kieu="${k}" aria-pressed="${k === (KIEU[nho.kieu] ? nho.kieu : 'ky')}">${v.ten}</button>`).join('')}</div><p data-s="mo">${(KIEU[nho.kieu] || KIEU.ky).mo}</p><button class="btn btn-gold btn-lg" data-s="ve">Vẽ sáu tranh</button><p class="gop-kyluc">${nho.cao ? `Kỷ lục của bạn ${vn(nho.cao)} điểm` : 'Vẽ xấu cũng được, Dê không chê. Chê nhẹ thôi.'}</p></div></section>
             <section class="khung"><h2>Sáu tranh hôm nay</h2><p>Hôm nay cả nước vẽ chung sáu đề này. Mỗi ngày một lần, khoe điểm vào nhóm nhà.</p><p class="gop-kyluc">${n ? `Hôm nay bạn được ${vn(n.diem)} điểm, Dê đoán ra ${n.trung}/${SO}.` : 'Bạn chưa vẽ hôm nay.'}</p><button class="btn btn-gold btn-block" data-s="ngay" ${n ? 'disabled' : ''}>${n ? 'Mai có đề mới' : 'Vẽ đề hôm nay'}</button></section>
             <section class="khung ve-truc"><h2>Vẽ cho cả nhà đoán</h2><p>Mỗi người một điện thoại, tối đa tám người thay nhau vẽ. Đề có cả “kẹt xe” với “bao giờ cưới”.</p>${B.khungBan({ ten: () => nho.ten })}</section>
             <section class="khung ve-so"><h2>Sổ 100 hình</h2><p>Dê đoán ra hình nào thì tranh của bạn được dán vào sổ. Đã có <b>${co}/100</b>.</p><div class="ve-thanh"><i style="width:${co}%"></i></div><button class="btn btn-block" data-s="so">Mở sổ coi</button><div class="ve-dan" data-s="dan" hidden></div></section>
             <p class="ve-nguon">Dê Lộc học nhìn tranh từ bộ dữ liệu <a href="https://github.com/googlecreativelab/quickdraw-dataset" target="_blank" rel="noopener">Quick, Draw!</a> của Google (giấy phép CC BY 4.0). Tranh vẽ một mình không rời khỏi máy bạn. Tranh ở bàn chung chỉ gửi cho người trong bàn.</p></div>`;
         const $ = s => stage.querySelector(`[data-s=${s}]`); $('ve').onclick = () => motMinh(); $('ngay').onclick = () => motMinh(true);
+        stage.querySelectorAll('[data-kieu]').forEach(b => { b.onclick = () => { nho.kieu = b.dataset.kieu; luu(); keu('nac'); stage.querySelectorAll('[data-kieu]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); $('mo').textContent = KIEU[nho.kieu].mo; }; });
         $('so').onclick = e => { const d = $('dan'); d.hidden = !d.hidden; e.currentTarget.textContent = d.hidden ? 'Mở sổ coi' : 'Gấp sổ lại'; keu('lat'); if (d.hidden || d.children.length) return; d.innerHTML = V.LOP.map((x, i) => `<figure class="${nho.so[x] ? 'co' : ''}">${nho.so[x] ? `<canvas width="120" height="120" data-j="${i}"></canvas>` : '<span>?</span>'}<figcaption>${esc(x)}</figcaption></figure>`).join(''); d.querySelectorAll('canvas').forEach(c => { const luu2 = nho.so[V.LOP[c.dataset.j]], t = { net: [], giay: 0 }; if (typeof luu2 === 'string') V.ap(t, luu2); veTranh(c.getContext('2d'), t, 120); }); };
         B.gan(stage.querySelector('.ve-truc'), { tro: 've', ten: () => nho.ten, luuTen: ten => { nho.ten = ten; luu(); }, vao: b => { vaoBan(b); choBan(stage); } });
         kit.onLeave(roiBan);

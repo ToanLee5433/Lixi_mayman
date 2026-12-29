@@ -26,4 +26,13 @@ assert.equal(ChuNet.chu('€'), null);
 // i mang thanh thì mất dấu chấm: ì có đúng số nét bằng i, ị thì thêm một.
 assert.equal(ChuNet.chu('ì').nets.length, ChuNet.chu('i').nets.length);
 assert.equal(ChuNet.chu('ị').nets.length, ChuNet.chu('i').nets.length + 1);
+// Chữ mẫu: mỗi chữ hay xin đều có bản sắp riêng, điểm nào cũng là số, lực trong khoảng ngòi bút.
+const ChuMau = require('../chu-mau.js');
+for (const [word] of D.words) assert.ok(ChuMau.tim(word), 'thiếu chữ mẫu cho ' + word);
+for (const word of ChuMau.ten) for (const net of ChuMau.tim(word)) {
+    assert.ok(net.d.length >= 2, 'nét quá ngắn ở ' + word);
+    for (const point of net.d) assert.ok(point.length === 3 && point.every(Number.isFinite) && point[2] >= 0 && point[2] <= 10, word + ' ' + point);
+}
+assert.equal(ChuMau.tim('  bình   AN ').length, ChuMau.tim('Bình An').length);
+assert.equal(ChuMau.tim('constructor'), null);
 console.log('chu ok');

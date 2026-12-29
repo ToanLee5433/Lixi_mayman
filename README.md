@@ -56,7 +56,7 @@ Chín sạp chơi ngay, không cần tài khoản: đọc theo nhịp, bầu cua
 
 ### Xin chữ ông đồ
 
-Chữ không dùng phông có sẵn: `chu-net.js` là bộ chữ quốc ngữ viết bằng bút lông, vẽ riêng từng nét theo đúng thứ tự đưa bút; `chu-but.js` là ngòi bút (nét đậm, nét thanh, đuôi xước), giấy, liễn, triện, tranh và phần tự tay tô; `xin-chu.js`, `xin-chu.css` là sạp. Chữ lạ khách gõ vào cũng viết được. `node tests/chu.cjs` kiểm tra mọi ký tự trang cần đều có nét.
+Chữ không dùng phông có sẵn: `chu-net.js` là bộ chữ quốc ngữ viết bằng bút lông, vẽ riêng từng nét theo đúng thứ tự đưa bút; `chu-but.js` là ngòi bút (nét đậm, nét thanh, đuôi xước), giấy, liễn, triện, tranh và phần tự tay tô; `xin-chu.js`, `xin-chu.css` là sạp. Những chữ hay xin (Phúc, Lộc, Thọ, Bình An…) có bản sắp riêng cả khối trong `chu-mau.js`: mỗi điểm ghi thẳng bề ngang nét, dấu `~` ở đầu nét là đuôi xước; thêm chữ mới vào đó thì sạp, phần tự tô và trò khác dùng được ngay (nạp `chu-mau.js` trước `chu-but.js`). Chữ lạ khách gõ vào thì thầy ghép từ bộ chữ. `node tests/chu.cjs` kiểm tra mọi ký tự trang cần đều có nét.
 
 Trò khác muốn dùng lại:
 
@@ -103,6 +103,7 @@ Chuyến đi đêm giao thừa 3D (`?hoi=duxuan`): súc sắc súc sẻ, đong m
 
 - `vedoan-nao.js`: đề, cách so câu đoán (bỏ dấu, chấp nhận tên gọi khác), các pha của bàn, nét vẽ gọn, và mạng nhận 100 loại hình chạy ngay trên máy người chơi. Trọng số ở `art/ve/nao.bin` (0,14 MB), chỉ tải khi vào vẽ. `tests/vedoan.cjs` chấm mạng trên 200 tranh mẫu.
 - Mạng học từ bộ [Quick, Draw!](https://github.com/googlecreativelab/quickdraw-dataset) của Google, giấy phép CC BY 4.0. Phải giữ dòng ghi nguồn ở cuối sạp.
+- Vẽ một mình có năm kiểu (`KIEU` trong `vedoan.js`): Vẽ kỹ, Nhanh tay, Một nét, Nhắm mắt, Năm nét. Dê chỉ chốt khi bấm Xong hoặc hết giờ; riêng Nhanh tay được chen ngang khi đã đủ nét, đã nhấc bút và chắc liền ba nhịp. Chấm một tới ba sao theo độ chắc của mạng.
 - Vẽ một mình thì tranh không rời máy. Ở bàn chung, nét vẽ được lưu ở Realtime Database cho người có mã bàn xem, và xoá khi rời bàn hoặc khi bàn bỏ hoang được dọn.
 - Đề ở bàn chỉ gửi lên dạng mã băm, để không lộ khi nhìn lướt dữ liệu. Danh sách từ nằm trong mã nguồn nên người rành kỹ thuật vẫn dò ra được: điểm chỉ để vui.
 
@@ -323,6 +324,7 @@ Hình trong `art/3d` dựng bằng mã, không lấy từ kho ảnh. Nguồn n�
 - `chitiet.py` (giấy dát vàng, gấm, gỗ, bao, xu, hoa) và `de.py` (Dê Lộc, đổi nét mặt bằng `mood`) dựng trên `lib.py`. `hero.py` ra de-*, dau-*; `icons.py` ra i-*; `canh.py` ra cành hoa, đèn, bao, vé, khung và kim vòng quay, trống đồng; `cay.py` ra cây lời chúc; `nen.py` vẽ nền núi và mây.
 - Cách dựng lại: `pip install bpy pillow numpy`, chép cả `tools/art3d` vào `/tmp/art3d`, để phông `phudu-900.ttf` (gộp hai tệp Phudu 900 trong `art/fonts`) vào đó, tạo thư mục `a`, chạy `python hoavan.py /tmp/art3d/t`, rồi ví dụ `python icons.py hen tv`. Thêm `Z=.5 Q=10` để thử nhanh. Xong thì `python conv.py /tmp/art3d/a <repo>/art/3d [tên hình]` để cắt và nén.
 - `tro.py`, `tro-webp.py`: dựng hình 3D cho các trò (q-* quả có mặt cười của Gộp quả, h-* đồ trong hội và con bầu cua, n-* họ hàng). `pip install bpy`, chạy `python3 tro.py <thư mục>` rồi `python3 tro-webp.py <thư mục>`, sau đó tăng `?v=`.
+- `ngu_qua.py`: mâm ngũ quả. Dựng bàn thờ với mâm trống và từng quả ở đúng từng chỗ trên mâm (quả sau bị quả trước che đúng), nên trang chỉ việc chồng ảnh. `FONT=<phudu.ttf> python ngu_qua.py <thư mục>` rồi thêm `--goi` để ghi `art/3d/nq-*.webp`, ảnh giỏ `h-<quả>.webp` và in bảng toạ độ để dán vào `CHO_QUA` trong `hoi.js`. Đổi hình thì tăng `?v=`.
 - `tach-lop.cjs`, `nan-dat-set.py`, `net-ve-*.js`: cách đắp nổi nét vẽ cũ, đã thay bằng `tro.py`. Đừng chạy, sẽ ghi đè hình mới.
 
 Hình lớn có thêm bản `-vua`, `-lon`; trang chọn bằng `srcset`/`sizes` theo độ rộng và độ nét màn hình, nên máy nhỏ không phải tải bản to. Trình duyệt giữ ảnh 7 ngày, nên khi thay hình cùng tên phải tăng `?v=` ở `index.html`, `style.css`, `theme.css` và các tệp `.js`, `.css` có gọi tới hình đó.

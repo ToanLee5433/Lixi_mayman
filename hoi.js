@@ -82,7 +82,7 @@ const Hoi = (() => {
             ${segmented('deck', 'Bộ hình', Object.entries(D.decks).map(([key, d]) => [key, d.name]), deck)}
             <div class="hoi-beat-grid" id="hoi-row"></div>
             <div class="hoi-actions"><button class="btn btn-gold btn-lg" id="hoi-go">Vào nhịp</button><button class="btn" id="hoi-oops" hidden>Líu lưỡi rồi!</button></div>
-            <label class="hoi-check"><input type="checkbox" id="hoi-names" checked> Hiện tên dưới hình</label>
+            <div class="hoi-options"><label class="hoi-check"><input type="checkbox" id="hoi-names" checked> Hiện tên dưới hình</label><label class="hoi-check"><input type="checkbox" id="hoi-slow"> Tập chậm (không tính kỷ lục)</label></div>
             <p class="hoi-note">Chơi cả nhóm: chuyền máy theo vòng tròn, ai líu lưỡi thì cả nhà bấm giúp. Hình phạt do bà nội quyết.</p></div>`;
         const show = row => {
             $('#hoi-row').innerHTML = row.map(([picture, name], i) => `<figure style="--thu:${i}">${art(picture)}<figcaption>${name}</figcaption></figure>`).join('');
@@ -132,7 +132,8 @@ const Hoi = (() => {
         const cheers = ['Ngon! Trống nhanh hơn nhé.', 'Chưa líu à? Bá khí đấy.', 'Hàng xóm bắt đầu ngó sang.', 'Cô MC hội chợ vừa xin số bạn.', 'Vòng cuối. Hít một hơi thật sâu.'];
         function finish(cleared) {
             playing = false; stop();
-            store.beat = Math.max(store.beat || 0, cleared); save(); seal('nhip');
+            if (!$('#hoi-slow').checked) store.beat = Math.max(store.beat || 0, cleared);
+            $('#hoi-slow').disabled = false; save(); seal('nhip');
             const rank = beatRanks.find(r => cleared >= r[0])[1];
             $('#hoi-say').innerHTML = `Qua <b>${cleared} trên ${D.rounds.length} vòng</b>. Danh hiệu: <b>${rank}</b>.${store.beat > cleared ? ` Kỷ lục của máy này là ${store.beat}.` : ''}`;
             $('#hoi-oops').hidden = true;
@@ -151,10 +152,10 @@ const Hoi = (() => {
             const mine = run;
             music?.pause();
             $('#hoi-go').hidden = true; $('#hoi-oops').hidden = false; if ($('#hoi-brag')) $('#hoi-brag').hidden = true;
-            $$('[data-deck]').forEach(b => { b.disabled = true; });
+            $$('[data-deck]').forEach(b => { b.disabled = true; }); $('#hoi-slow').disabled = true;
             while (mine.live && level < D.rounds.length) {
                 show(D.beatRow(deck, level));
-                const ok = await measure(D.rounds[level][0], null, mine);
+                const ok = await measure(D.rounds[level][0] * ($('#hoi-slow').checked ? .7 : 1), null, mine);
                 if (!ok || !mine.live) return;
                 level++;
                 if (level < D.rounds.length) { sound('lenbac'); Vfx.burst($('#hoi-row'), 'giay', { n: 16 + level * 5, power: 620 }); $('#hoi-say').textContent = `Vòng ${level} xong. ${cheers[level - 1]}`; await wait(1500); }
@@ -425,7 +426,7 @@ const Hoi = (() => {
             cell.innerHTML = `<svg viewBox="0 0 100 ${D.quanCell(i) ? 170 : 100}" aria-hidden="true"><g transform="translate(0 ${D.quanCell(i) ? 35 : 0})">${big ? '<ellipse cx="50" cy="50" rx="33" ry="44" class="big"/>' : ''}${spots.slice(0, Math.min(24, count)).map(([x, y]) => `<circle cx="${(50 + (x - 50) * k).toFixed(1)}" cy="${(50 + (y - 50) * k).toFixed(1)}" r="${7.5 * k}"/>`).join('')}</g></svg><b>${count + (big ? 10 : 0) || ''}</b>`;
             cell.className = (D.quanCell(i) ? 'quan' : 'dan') + (extra ? ' ' + extra : '') + (canPlay(i) ? ' can' : '') + (chosen === i ? ' chosen' : '');
             cell.disabled = !canPlay(i);
-            cell.setAttribute('aria-label', (D.quanCell(i) ? 'Ô quan' : 'Ô dân') + ', ' + (count + (big ? 10 : 0)) + ' điểm');
+            cell.setAttribute('aria-label', (D.quanCell(i) ? 'Ô quan' : `Ô dân hàng ${i < 6 ? 'dưới' : 'trên'}, cột ${i < 6 ? i : 12 - i}`) + ', ' + (count + (big ? 10 : 0)) + ' điểm');
         }
         function paint() {
             for (let i = 0; i < 12; i++) paintCell(i, board.dan, board.quan);
@@ -502,7 +503,7 @@ const Hoi = (() => {
         function ask() {
             const [question, answers] = questions[index], order = D.shuffle(answers);
             stage.innerHTML = `<div class="khung hoi-quiz"><div class="hoi-dots" role="img" aria-label="Câu ${index + 1} trên ${questions.length}">${questions.map((q, i) => `<i class="${i < index ? (q.ok ? 'ok' : 'no') : i === index ? 'now' : ''}"></i>`).join('')}</div>
-                <h2>${question}</h2><div class="hoi-answers">${order.map(a => `<button class="btn">${a}</button>`).join('')}</div><div id="hoi-why" role="status"></div></div>`;
+                <p class="hoi-caumay">Câu ${index + 1}/${questions.length}</p><h2>${question}</h2><div class="hoi-answers">${order.map(a => `<button class="btn">${a}</button>`).join('')}</div><div id="hoi-why" role="status"></div></div>`;
             $$('.hoi-answers button').forEach((button, i) => {
                 button.onclick = () => {
                     const ok = order[i] === answers[0];
@@ -529,58 +530,88 @@ const Hoi = (() => {
     }
 
     // ---------- Mâm ngũ quả ----------
+    // Mỗi quả là một ảnh dựng đúng chỗ trên mâm (tools/art3d/ngu_qua.py), số là [trái, trên, rộng, cao] trong khung 1080 × 960.
+    const CHO_QUA = /*nq-cho*/{"buoi-a":[313,325,251,339],"buoi-b":[521,325,254,339],"buoi-c":[417,327,253,340],"buoi-g":[399,137,290,396],"buoi-p":[582,232,276,369],"buoi-t":[233,232,270,369],"cam-a":[320,419,236,242],"cam-b":[527,420,235,238],"cam-c":[423,422,237,236],"cam-g":[406,254,271,276],"cam-p":[588,338,254,258],"cam-t":[241,338,255,258],"chuoi-n":[240,190,593,353],"dua-a":[324,388,231,270],"dua-b":[531,387,231,271],"dua-c":[427,390,232,272],"dua-g":[411,212,265,314],"dua-p":[592,301,250,294],"dua-t":[245,301,249,294],"duahau-a":[309,385,254,275],"duahau-b":[517,385,254,274],"duahau-c":[412,387,256,276],"duahau-g":[394,209,292,318],"duahau-p":[577,298,275,298],"duahau-t":[227,298,276,298],"dudu-a":[335,391,205,264],"dudu-b":[542,391,207,270],"dudu-c":[438,394,207,266],"dudu-g":[424,219,236,307],"dudu-p":[604,306,224,295],"dudu-t":[257,306,220,289],"hong-a":[314,464,242,197],"hong-b":[520,464,243,197],"hong-c":[416,467,244,195],"hong-g":[399,303,278,227],"hong-p":[580,385,264,214],"hong-t":[233,385,261,212],"mangcau-a":[322,383,229,272],"mangcau-b":[530,383,228,272],"mangcau-c":[425,385,230,274],"mangcau-g":[409,209,262,313],"mangcau-p":[591,297,247,295],"mangcau-t":[242,297,247,295],"phatthu-a":[288,406,302,257],"phatthu-b":[504,405,300,260],"phatthu-c":[391,408,310,260],"phatthu-g":[370,238,354,295],"phatthu-p":[578,323,310,279],"phatthu-t":[206,323,317,277],"sung-a":[288,444,285,223],"sung-b":[495,444,285,224],"sung-c":[391,447,286,223],"sung-g":[370,280,327,257],"sung-p":[554,364,308,242],"sung-t":[205,363,308,243],"thanhlong-a":[320,352,229,303],"thanhlong-b":[527,351,229,303],"thanhlong-c":[422,354,231,304],"thanhlong-g":[406,170,262,352],"thanhlong-p":[588,262,249,330],"thanhlong-t":[240,262,247,328],"thom-a":[285,261,266,395],"thom-b":[497,261,267,395],"thom-c":[391,262,267,397],"thom-g":[369,65,306,459],"thom-p":[557,164,289,430],"thom-t":[198,164,290,425],"trang":[193,525,695,165],"xoai-a":[290,465,316,195],"xoai-b":[498,465,319,200],"xoai-c":[393,468,319,197],"xoai-g":[372,304,365,231],"xoai-p":[557,386,346,225],"xoai-t":[207,386,341,216]};
     function nguqua() {
-        let region = 'nam', tray = [], fresh = null; // fresh: quả vừa đặt, rơi từ trên xuống
-        // Quả đặt sau nằm phía trước. Nải chuối luôn lót dưới cùng.
-        const slots = [[138, 30, 124], [60, 74, 110], [230, 74, 110], [106, 112, 102], [192, 112, 102]];
+        let region = 'nam', cho = {}, fresh = [], chon = null; // cho: quả nào ngồi chỗ nào; chon: quả đang cầm để đổi chỗ
+        const tep = (qua, c) => `art/3d/nq-${qua}-${c}.webp?v=nq1`, dat = () => Object.keys(cho);
+        const TO = 'buoi phatthu thom duahau dudu'.split(' '), NHO = 'cam hong sung'.split(' ');
+        const uu = qua => (cho.chuoi ? ['g', 't', 'p', 'c'] : TO.includes(qua) ? ['g', 't', 'p', 'a', 'b'] : NHO.includes(qua) ? ['a', 'b', 't', 'p', 'g'] : ['t', 'p', 'g', 'a', 'b']);
+        const trong = qua => uu(qua).find(c => !Object.values(cho).includes(c));
+        function them(qua) {
+            if (qua !== 'chuoi') { cho[qua] = trong(qua); return [qua]; }
+            const khac = dat(); cho = { chuoi: 'n' }; khac.forEach(q => { cho[q] = trong(q); }); return ['chuoi'];
+        }
+        function bo(qua) {
+            delete cho[qua]; if (qua !== 'chuoi') return;
+            const khac = dat(); cho = {}; khac.forEach(q => { cho[q] = trong(q); });
+        }
         stage.innerHTML = `<div class="hoi-table hoi-fruit"><div class="khung hoi-altar">${segmented('region', 'Vùng miền', Object.entries(D.regions).map(([key, r]) => [key, r.name]), region)}<div id="hoi-scene"></div><div id="hoi-judge" role="status"></div></div>
             <div class="khung"><p class="hoi-mc" id="hoi-say"></p><div class="hoi-basket">${Object.entries(D.fruits).map(([key, [name]]) => `<button data-fruit="${key}" aria-pressed="false">${art(key)}<span>${name}</span></button>`).join('')}</div><button class="btn btn-sm" id="hoi-empty">Bày lại từ đầu</button></div></div>`;
-        function scene() {
-            const ordered = [...tray].sort((a, b) => (b === 'chuoi') - (a === 'chuoi')), banana = ordered[0] === 'chuoi';
-            const fruit = ordered.map((key, i) => { const [x, y, size] = banana && !i ? [112, 40, 180] : slots[banana ? [0, 0, 1, 2, 3][i] : i]; return `<g transform="translate(${x} ${y}) scale(${size / 100})"><g${key === fresh ? ' class="qua-roi"' : ''}>${HoiArt.group(key)}</g></g>`; }).join('');
-            return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" width="1200" height="960" role="img" aria-label="Mâm ngũ quả đang có ${tray.length} loại quả">
-                <defs><radialGradient id="hq-lua"><stop stop-color="#ffe9a0" stop-opacity=".75"/><stop offset=".4" stop-color="#ff9a2e" stop-opacity=".25"/><stop offset="1" stop-color="#ff9a2e" stop-opacity="0"/></radialGradient><radialGradient id="hq-nen" cx=".5" cy=".4" r=".75"><stop stop-color="#f0402c"/><stop offset=".5" stop-color="#a90b15"/><stop offset="1" stop-color="#4a050b"/></radialGradient><linearGradient id="hq-ban" x2="0" y2="1"><stop stop-color="#ffdf8a"/><stop offset=".2" stop-color="#e39a24"/><stop offset="1" stop-color="#8f4a0c"/></linearGradient></defs>
-                <path d="M0 0h400v320H0Z" fill="url(#hq-nen)"/><image href="art/3d/trong.webp?v=gam1" x="82" y="10" width="236" height="236"/><path d="M0 222h400v98H0Z" fill="url(#hq-ban)"/><path d="M0 222h400v5H0Z" fill="#fff0bd"/>
-                <image href="${HoiArt.src('nen')}" x="2" y="156" width="78" height="78"/><image href="${HoiArt.src('nen')}" x="320" y="156" width="78" height="78"/><circle class="nen-sang" cx="41" cy="172" r="46" fill="url(#hq-lua)"/><circle class="nen-sang" cx="359" cy="172" r="46" fill="url(#hq-lua)"/><ellipse cx="200" cy="268" rx="92" ry="9" fill="#5a2206" opacity=".5"/>
-                ${fruit}<image href="art/3d/h-mam.webp?v=tro4" x="60" y="180" width="280" height="95"/></svg>`;
+        const anh = (href, x, y, w, h, them2 = '') => `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}"${them2}/>`;
+        function scene(cham) {
+            const list = dat().sort((a, b) => 'ngtpabc'.indexOf(cho[a]) - 'ngtpabc'.indexOf(cho[b]));
+            const fruit = list.map(qua => {
+                const o = CHO_QUA[qua + '-' + cho[qua]]; if (!o) return '';
+                const [x, y, w, h] = o, moi = fresh.includes(qua), cam = chon === qua && cham;
+                return `<ellipse cx="${x + w / 2}" cy="${y + h - 14}" rx="${w * .42}" ry="${Math.min(26, h * .09)}" fill="url(#hq-bong)"/><g${moi ? ' class="qua-roi"' : cam ? ' class="qua-cam"' : ''}>${anh(tep(qua, cho[qua]), x, y, w, h)}</g>`;
+            }).join('');
+            const nut = cham ? list.filter(q => q !== 'chuoi').map(qua => { const [x, y, w, h] = CHO_QUA[qua + '-' + cho[qua]] || [0, 0, 0, 0]; return `<ellipse class="qua-nut" data-qua="${qua}" cx="${x + w / 2}" cy="${y + h / 2}" rx="${w * .42}" ry="${h * .42}" fill="transparent"/>`; }).join('') : '';
+            const lua = [108, 973].map((x, i) => `<circle class="nen-sang" cx="${x}" cy="462" r="92" fill="url(#hq-lua)"/><path class="nen-lua" d="M${x} 428c16 24 22 38 16 51-6 13-26 13-32 0-6-13 0-27 16-51Z" fill="url(#hq-ngon)"/>`).join('');
+            const vanh = list.length === 5 && CHO_QUA.trang ? anh('art/3d/nq-trang.webp?v=nq1', ...CHO_QUA.trang, cham ? ' class="qua-trang"' : '') : '';
+            return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 960" width="1200" height="1067" role="img" aria-label="Mâm ngũ quả đang có ${list.length} loại quả">
+                <defs><radialGradient id="hq-lua"><stop stop-color="#ffe9a0" stop-opacity=".6"/><stop offset=".4" stop-color="#ff9a2e" stop-opacity=".2"/><stop offset="1" stop-color="#ff9a2e" stop-opacity="0"/></radialGradient><radialGradient id="hq-ngon" cy=".7"><stop stop-color="#fffbe6"/><stop offset=".5" stop-color="#ffd14a"/><stop offset="1" stop-color="#ff6a12"/></radialGradient><radialGradient id="hq-bong"><stop stop-color="#1c0602" stop-opacity=".55"/><stop offset="1" stop-color="#1c0602" stop-opacity="0"/></radialGradient></defs>
+                ${anh('art/3d/nq-nen.webp?v=nq1', 0, 0, 1080, 960)}${lua}${fruit}${vanh}${nut}</svg>`;
         }
         function paint(message) {
-            $('#hoi-scene').innerHTML = scene();
+            const tray = dat();
+            $('#hoi-scene').innerHTML = scene(true);
+            $$('.qua-nut').forEach(n => { n.onclick = () => doiCho(n.dataset.qua); });
             $$('[data-fruit]').forEach(b => b.setAttribute('aria-pressed', String(tray.includes(b.dataset.fruit))));
             $('#hoi-say').textContent = message || D.regions[region].note + ' Chọn năm loại quả.';
-            if (tray.length < 5) { $('#hoi-judge').innerHTML = `<p>Đã bày ${tray.length} trên 5 quả.</p>`; return; }
+            if (tray.length < 5) { $('#hoi-judge').innerHTML = `<p>Đã bày ${tray.length} trên 5 quả.${tray.length > 1 ? ' Chạm hai quả trên mâm để đổi chỗ.' : ''}</p>`; return; }
             const [title, text] = D.judgeTray(region, tray); seal('nguqua');
             $('#hoi-judge').innerHTML = `<h2>${title}</h2><p>${text}</p><button class="btn btn-gold" id="hoi-photo">Tải ảnh mâm quả</button>`;
             $('#hoi-photo').onclick = () => photo(title);
         }
+        function doiCho(qua) {
+            fresh = [];
+            if (!chon || chon === qua) { chon = chon ? null : qua; sound('vut', { vol: .4, pitch: 1.4 }); paint(chon ? `Đang cầm ${D.fruits[qua][0].toLowerCase()}. Chạm quả khác để đổi chỗ.` : ''); return; }
+            const a = chon; chon = null; [cho[a], cho[qua]] = [cho[qua], cho[a]]; fresh = [a, qua]; sound('roi', { vol: .5 });
+            nap([a, qua]).then(() => paint('Đổi chỗ rồi. Ngắm lại coi thuận mắt chưa.'));
+        }
+        // Tải ảnh quả trước khi cho rơi xuống mâm, mạng chậm thì cũng không đợi quá một giây rưỡi
+        const nap = list => Promise.race([Promise.all(list.map(q => { const i = new Image(); i.src = tep(q, cho[q]); return i.decode().catch(() => {}); })), new Promise(done => later(done, 1500))]);
         async function photo(title) {
             // Ảnh SVG không tự tải được tệp ngoài, nên nhúng sẵn từng hình vào trước khi vẽ
-            let source = scene();
+            let source = scene(false);
             for (const url of new Set(source.match(/art\/3d\/[a-z-]+\.webp(?:\?v=\w+)?/g))) {
                 const blob = await (await fetch(url)).blob();
                 source = source.replaceAll(url, await new Promise(done => { const reader = new FileReader(); reader.onload = () => done(reader.result); reader.readAsDataURL(blob); }));
             }
             const picture = new Image(); picture.src = 'data:image/svg+xml,' + encodeURIComponent(source);
             await picture.decode(); await document.fonts.load('900 66px "Phudu"', title);
-            const canvas = document.createElement('canvas'), c = canvas.getContext('2d'); canvas.width = 1200; canvas.height = 1200;
-            c.fillStyle = '#fffaf0'; c.fillRect(0, 0, 1200, 1200); c.drawImage(picture, 0, 0, 1200, 960); c.fillStyle = '#e39a24'; c.fillRect(0, 960, 1200, 8); c.fillStyle = '#3a0d0a';
-            c.textAlign = 'center'; c.font = '900 66px "Phudu", sans-serif'; c.fillText(title, 600, 1072, 1100);
-            c.font = '600 32px "Be Vietnam Pro", sans-serif'; c.fillText('Mâm ngũ quả ' + D.regions[region].name + ', Tết Đinh Mùi 2027', 600, 1136, 1100);
+            const canvas = document.createElement('canvas'), c = canvas.getContext('2d'); canvas.width = 1200; canvas.height = 1260;
+            c.fillStyle = '#fffaf0'; c.fillRect(0, 0, 1200, 1260); c.drawImage(picture, 0, 0, 1200, 1067); c.fillStyle = '#e39a24'; c.fillRect(0, 1067, 1200, 8); c.fillStyle = '#3a0d0a';
+            c.textAlign = 'center'; c.font = '900 66px "Phudu", sans-serif'; c.fillText(title, 600, 1160, 1100);
+            c.font = '600 32px "Be Vietnam Pro", sans-serif'; c.fillText('Mâm ngũ quả ' + D.regions[region].name + ', Tết Đinh Mùi 2027', 600, 1220, 1100);
             savePng(canvas, 'mam-ngu-qua.png');
         }
         $$('[data-fruit]').forEach(button => {
-            button.onclick = () => {
+            button.onclick = async () => {
                 const key = button.dataset.fruit, [name, meaning] = D.fruits[key];
-                fresh = null;
-                if (tray.includes(key)) { tray = tray.filter(f => f !== key); sound('vut', { vol: .5, pitch: 1.3 }); paint(`Đã lấy ${name.toLowerCase()} xuống. Ăn vụng thì nhớ để lại vỏ.`); return; }
-                if (tray.length === 5) { $('#hoi-say').textContent = 'Đủ năm quả rồi. Chạm một quả trên danh sách để đổi.'; return; }
-                tray.push(key); fresh = key; song('dem'); sound('vut', { vol: .5 }); sound('roi', { delay: beat(260) / 1000, pitch: 1.25 - tray.length * .06 }); note(3 + tray.length, { delay: beat(260) / 1000 });
+                fresh = []; chon = null;
+                if (cho[key]) { bo(key); sound('vut', { vol: .5, pitch: 1.3 }); await nap(dat()); paint(`Đã lấy ${name.toLowerCase()} xuống. Ăn vụng thì nhớ để lại vỏ.`); return; }
+                if (dat().length === 5) { $('#hoi-say').textContent = 'Đủ năm quả rồi. Chạm một quả trên danh sách để đổi.'; return; }
+                fresh = them(key); song('dem'); sound('vut', { vol: .5 });
+                await nap(fresh); if (!cho[key]) return;
+                const so = dat().length; sound('roi', { delay: beat(260) / 1000, pitch: 1.25 - so * .06 }); note(3 + so, { delay: beat(260) / 1000 });
                 paint(`${name}: ${meaning}${D.regions[region].avoid[key] ? ' Nhưng khoan: ' + D.regions[region].avoid[key] : ''}`);
-                later(() => { const box = $('#hoi-scene').getBoundingClientRect(); if (box.bottom < 0) return; Vfx.burst(box.left + box.width / 2, box.top + box.height * .72, 'bui', { n: 10, power: 200 }); if (tray.length === 5) { const clash = tray.some(f => D.regions[region].avoid[f]); Vfx.celebrate(clash ? 1 : 3, $('#hoi-scene')); } }, beat(300));
+                later(() => { const box = $('#hoi-scene').getBoundingClientRect(); if (box.bottom < 0) return; Vfx.burst(box.left + box.width / 2, box.top + box.height * .68, 'bui', { n: 10, power: 200 }); if (so === 5 && dat().length === 5) { const clash = dat().some(f => D.regions[region].avoid[f]); Vfx.celebrate(clash ? 1 : 3, $('#hoi-scene')); } }, beat(300));
             };
         });
-        $('#hoi-empty').onclick = () => { tray = []; fresh = null; sound('chia'); paint(); };
-        onSegment('region', value => { region = value; fresh = null; paint(); });
+        $('#hoi-empty').onclick = () => { cho = {}; fresh = []; chon = null; sound('chia'); paint(); };
+        onSegment('region', value => { region = value; fresh = []; chon = null; paint(); });
         paint();
     }
 

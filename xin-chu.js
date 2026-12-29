@@ -38,7 +38,7 @@
             <div class="khung xc-ban">
                 <p class="hoi-mc" id="hoi-say" role="status"></p>
                 <div class="xc-chu" role="group" aria-label="Chọn chữ">${D.words.map(([w]) => `<button type="button" data-chu="${w}">${w}</button>`).join('')}<button type="button" class="xc-thay" data-xc="thay">Thầy chọn giúp con</button></div>
-                <form class="xc-khac" autocomplete="off"><input class="input-field" maxlength="11" enterkeyhint="done" placeholder="Chữ khác: tên bạn, Bình An…" aria-label="Chữ muốn xin"><button class="btn">Xin</button></form>
+                <form class="xc-khac" autocomplete="off"><input class="input-field" maxlength="11" enterkeyhint="done" placeholder="Chữ khác: tên bạn, Cát Tường…" aria-label="Chữ muốn xin"><button class="btn">Xin</button></form>
                 <div class="xc-hai"><button type="button" class="btn" data-xc="lai">Xem thầy viết</button><button type="button" class="btn" data-xc="tai">Tải liễn về</button></div>
                 <button type="button" class="text-button" data-xc="gui" hidden>Gửi liễn cho người thân</button>
                 <fieldset class="xc-nhom"><legend>Giấy</legend><div>${nutChon('giay', Object.entries(ChuBut.giay).map(([k, v]) => [k, v[0], mauGiay[k]]), nho.giay, 'xc-mau')}</div></fieldset>
@@ -60,9 +60,11 @@
         const khungChu = () => ({ x: khung.x + 30, y: khung.y + 34, w: khung.w - 60, h: 586 });
         function netNho() {
             const giua = khung.x + khung.w / 2, ds = [];
-            if (nho.ten) ds.push(...ChuBut.xepDong(nho.ten, giua, khung.y + 694, 27, khung.w - 90));
-            const [sau, tamChu] = baiTho(), dau = nho.ten ? 776 : 728;
-            ds.push(...ChuBut.xepDong(sau, giua - 14, khung.y + dau, 33, khung.w - 90), ...ChuBut.xepDong(tamChu, giua + 14, khung.y + dau + 84, 33, khung.w - 90));
+            if (nho.ten) ds.push(...ChuBut.xepDong(nho.ten, giua, khung.y + 662, 29, khung.w - 90));
+            // Chữ nhỏ ngắt thành bốn hàng so le như ông đồ vẫn viết dưới chữ lớn
+            const [sau, tamChu] = baiTho(), dau = nho.ten ? 744 : 704;
+            const doi = (cau, n) => { const tu = cau.split(' '); return [tu.slice(0, n), tu.slice(n)].map(t => t.join(' ')); };
+            [...doi(sau, 3), ...doi(tamChu, 4)].forEach((hang, i) => ds.push(...ChuBut.xepDong(hang, giua + [-52, 34, -26, 50][i], khung.y + dau + i * 78, 31, khung.w - 120)));
             const phai = khung.x + khung.w - 142;
             ds.push(...ChuBut.xepDong('Xuân Đinh Mùi', phai, khung.y + 1120, 23, 236));
             if (cuaBan) ds.push(...ChuBut.xepDong('Chữ tự tay tô', phai, khung.y + 1158, 19, 220));
