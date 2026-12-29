@@ -175,7 +175,7 @@ if '--goi' not in sys.argv:
         for s in (-1, 1): ball((s * .15, -.95, 1.68), (.05, .04, .06), P('mui6', '#7a4a3a', .5), seg=8)
         mat2(m, .32, .14, -.54, .13); cuoi(m, -.5, -.9, .15, False); tai(m, .34, .56, .15, .26, X, '#f1d9bd', 10, nhon=.6)
         B = P('bom6', '#2c1712', .5)
-        for i in range(8): a = R(100 - 26 * i); ball((.05 * (-1) ** i, .16 + .52 * math.cos(a) * -1 * (-1 if i < 1 else 1) if False else .1 + .075 * i, 2.66 - .02 * i * i * 1.05), (.13, .17, .2), B, seg=10)
+        fluff([((.03 * (-1) ** i, .02 + .62 * math.cos(R(96 - 19 * i)), 1.88 + .74 * math.sin(R(96 - 19 * i))), .17 - .006 * i) for i in range(9)], B, vox=.05, it=3)   # bờm liền một dải sau gáy
         ball((0, -.42, 2.55), (.17, .2, .14), B, rot=(30, 0, 0), seg=10); ring((0, -.52, 1.86), .43, .03, m['son'], rot=(72, 0, 0), n=16); khan(m, 'cham', .5, .5) if False else None
         tube([(.62 * math.cos(t), .02 + .6 * math.sin(t), 2.32 + .04 * math.sin(t)) for t in [2 * math.pi * j / 20 for j in range(20)]], .05, m['son'], cyclic=True, res=2); ball((0, -.6, 2.3), (.08, .05, .09), m['vang'], seg=8)
         duoi(); fluff([((0, .72, .2), .13), ((0, .92, .22), .16), ((0, 1.06, .05), .17), ((0, 1.12, -.18), .16), ((0, 1.1, -.4), .12)], B, vox=.05, it=3)

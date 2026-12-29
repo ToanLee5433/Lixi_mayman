@@ -302,12 +302,15 @@
           ".validate": "newData.val() == data.val() || newData.val() == now"
         },
         "tro": {
-          ".validate": "newData.val() == 'chay' || newData.val() == 've'"
+          ".validate": "newData.val() == 'chay' || newData.val() == 've' || newData.val() == 'xuan'"
         },
         "ghe": {
           "$i": {
             ".write": "auth != null && data.parent().parent().child('tao').exists() && (!data.exists() || data.child('u').val() == auth.uid || data.child('at').val() < now - 10800000) && (!newData.exists() || newData.child('u').val() == auth.uid)",
             ".validate": "$i.matches(/^[0-7]$/) && newData.hasChildren(['u', 'n', 'at'])",
+            "p": {
+              ".validate": "newData.isString() && newData.val().matches(/^[0-9a-z]{17}$/)"
+            },
             "u": {
               ".validate": "newData.val() == auth.uid"
             },
@@ -652,7 +655,7 @@
         "$ngay": {
           "$muc": {
             ".write": "$ngay === 'd' + ((now + 25200000 - (now + 25200000) % 86400000) / 86400000) && newData.exists()",
-            ".validate": "$muc.matches(/^(nguoi|moi|da-cai|boc|anh-tet|man-hinh-tv|tao-phong|vao-phong|man-(host-create|player-join|host-dashboard|cho-mo|game-wheel|game-envelope|game-scratch|result|gui|nhan|giat|cay|giao-thua|so-loc|history|stats)|tro-(hub|dechay|vedoan|gopqua|nguphuc|tienlen|lacuoi|baucua|loto|oanquan|nhip|dovui|nguqua|xinchu|lich|phaohoa))$/) && newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1"
+            ".validate": "$muc.matches(/^(nguoi|moi|da-cai|boc|anh-tet|man-hinh-tv|tao-phong|vao-phong|man-(host-create|player-join|host-dashboard|cho-mo|game-wheel|game-envelope|game-scratch|result|gui|nhan|giat|cay|giao-thua|so-loc|history|stats)|tro-(hub|duxuan|dechay|vedoan|gopqua|nguphuc|tienlen|lacuoi|baucua|loto|oanquan|nhip|dovui|nguqua|xinchu|lich|phaohoa))$/) && newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1"
           }
         }
       },

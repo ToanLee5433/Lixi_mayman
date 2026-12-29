@@ -1,7 +1,7 @@
 {
   "private": true,
   "scripts": {
-    "test": "node tests/local-tools.cjs && node tests/payout.cjs && node tests/deloc.cjs && node tests/hoi-logic.cjs && node tests/gop-core.cjs && node tests/bai-core.cjs && node tests/chay-core.cjs && node tests/vedoan.cjs && node tests/so-loc.cjs && node tests/gui.cjs && node tests/giat.cjs && node tests/cay.cjs && node tests/giao-thua.cjs && node tests/am.cjs && node tests/gemini-draft.cjs && node tests/studio-collection.cjs && node tools/prepare-hosting.cjs",
+    "test": "node tests/local-tools.cjs && node tests/payout.cjs && node tests/deloc.cjs && node tests/hoi-logic.cjs && node tests/gop-core.cjs && node tests/bai-core.cjs && node tests/chay-core.cjs && node tests/xuan-core.cjs && node tests/vedoan.cjs && node tests/so-loc.cjs && node tests/gui.cjs && node tests/giat.cjs && node tests/cay.cjs && node tests/giao-thua.cjs && node tests/am.cjs && node tests/gemini-draft.cjs && node tests/studio-collection.cjs && node tools/prepare-hosting.cjs",
     "draft:tet": "node tools/gemini-free.cjs",
     "review:tet": "node tools/tet-collection.cjs",
     "test:lui": "node tests/lui.cjs && node tests/ma-chuyen.cjs && node tests/kho-anh.cjs && node tests/dem.cjs && node tests/trai-nghiem.cjs",

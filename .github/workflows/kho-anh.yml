@@ -34,7 +34,7 @@ jobs:
         run: |
           mkdir -p kho/art
           cp -r art/3d art/anh art/fonts art/ve kho/art/
-          find kho -type f ! -name '*.webp' ! -name '*.woff2' ! -name 'chay.bin' ! -name 'nao.bin' ! -name 'LICENSE*' -delete
+          find kho -type f ! -name '*.webp' ! -name '*.woff2' ! -name 'chay.bin' ! -name 'duxuan.bin' ! -name 'nao.bin' ! -name 'LICENSE*' -delete
           echo '<!DOCTYPE html><html lang="vi"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Kho hình Lì Xì May Mắn</title><p>Đây chỉ là kho hình. Trang chính ở <a href="https://lixi-may-man.web.app/">lixi-may-man.web.app</a>.</p></html>' > kho/index.html
           du -sh kho
       - uses: actions/upload-pages-artifact@v3

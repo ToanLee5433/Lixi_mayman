@@ -27,7 +27,7 @@ float vien=pow(1.-max(dot(N,V),0.),2.6);float tr=N.y*.5+.5;
 vec3 toi=vec3(.0042,.0016,.0020)+c*.016+vec3(.62,.32,.07)*vien*.085+vec3(.010,.008,.018)*tr*.45;
 vec3 sang=c*(vec3(.20,.13,.14)+vec3(.20,.16,.24)*tr+vec3(1.,.62,.32)*L.g*.85+s*1.75+uXuan*vec3(.16,.10,.08));
 sang+=vec3(1.,.72,.4)*loe*(k==1.||k==4.?.42:.12)+vec3(.9,.45,.2)*vien*.09;
-if(k==2.){vec3 R=reflect(-V,N);float b=smoothstep(-.35,.75,R.y+.35*nh(R.xz*.4+.3))+.8*smoothstep(.55,1.,R.y);vec3 v=mix(vec3(.20,.075,.012),vec3(1.,.74,.30),b);sang=v*(.34+.9*L.g+s*1.05)+vec3(1.,.86,.55)*loe*.9;toi=vec3(.10,.052,.014)*(.35+b)+vec3(.7,.42,.12)*vien*.16;}
+if(k==2.){vec3 R=reflect(-V,N);float b=smoothstep(-.35,.75,R.y+.35*nh(R.xz*.4+.3))+.8*smoothstep(.55,1.,R.y);vec3 v=mix(vec3(.20,.075,.012),vec3(1.,.64,.19),b);sang=v*(vec3(.32)+.7*L.g+1.15*(1.-exp(-s*.85)))+vec3(1.,.78,.40)*min(loe,.9)*.62;toi=vec3(.10,.052,.014)*(.35+b)+vec3(.7,.42,.12)*vien*.16;}
 if(k==3.){float chay=.9+.1*sin(uT*7.+vW.x*3.+vW.z*2.);toi=c*.035+vec3(.5,.2,.05)*vien*.12;sang=c*(1.05+.35*L.g)*chay+c*c*.55;}
 vec3 o=mix(toi,sang,e);float bien=smoothstep(.02,.3,e)*smoothstep(.98,.55,e);float hat=step(.80,nh(floor(vW.xz*11.+vW.y*7.)*.173));o+=vec3(1.,.66,.2)*bien*hat*(.35+.35*sin(uT*3.+n*40.));
 o+=uChop;gl_FragColor=vec4(phu(o,vW),1.);
@@ -209,6 +209,8 @@ export function dungCanh(canvas, kho, { nhe = false, giu = false } = {}) {
             if (s.lang !== false) { themLua(-3.9, 1.45, -12.4, 2.5, 7); themLua(-3.75, 1.3, -12.2, 1.7, 9); themDen(-3.9, 2.1, -12.4, 10.5 + Math.sin(t * 9) * .3); if (Math.random() < dt * 12) phun(-3.9, 1.8, -12.4, 1, { m: ['#ff9a3a', '#ffd263'], luc: .7, len: 2, co: .08, song: 1.5, nang: -.5, rong: .7 }); }
             if (s.tho) { for (const x of [-1.05, 1.05]) themLua(x, 1.86, 93.25, .34, 11 + x); themDen(0, 2.3, 93, 9); }
             if (s.nhang > 0) { if (Math.random() < dt * 9 * s.nhang) phun((Math.random() - .5) * .8, 2.3, -50 + (Math.random() - .5) * .8, 1, { m: ['#3a2a2c', '#33302f'], luc: .12, len: .55, co: .8, song: 3.4, nang: -.05 }); themDen(0, 2.2, -50, 6); }
+            // Cận cảnh thì thắp thêm một ngọn phía người xem để mặt nhân vật không chìm trong tối
+            if (s.may && (s.may.f || 60) <= 50) { const { e, n } = s.may; themDen(n[0] + (e[0] - n[0]) * .5, n[1] + 1.1, n[2] + (e[2] - n[2]) * .5, 5.4); }
             // Chuông
             chuongV += (-chuongG * 26 - chuongV * .55) * dt; chuongG += chuongV * dt; chayV = Math.max(0, chayV - dt * 2.4); chuong.userData.k.chuong.rotation.x = chuongG * .16; chuong.userData.k.chay.rotation.x = Math.sin(chayV * PI) * -.32;
             // Đồ cận cảnh
@@ -224,8 +226,8 @@ export function dungCanh(canvas, kho, { nhe = false, giu = false } = {}) {
             den.sort((a, b) => Math.hypot(a[0] - p.x, a[2] - p.z) - Math.hypot(b[0] - p.x, b[2] - p.z)); denU.phang.fill(0); den.slice(0, DEN).forEach((d, i) => denU.phang.set(d, i * 4));
             // Máy quay
             const doc = cam.aspect < 1, hep = Math.max(0, .75 - cam.aspect), em = mq.moi ? 1 : 1 - Math.exp(-dt * (s.may ? 3.6 : 5)); let f = doc ? 60 : 50;
-            if (s.may) { const m = s.may, l = m.xa && doc ? 1 + hep * m.xa : 1; dE.set(m.n[0] + (m.e[0] - m.n[0]) * l, m.n[1] + (m.e[1] - m.n[1]) * l, m.n[2] + (m.e[2] - m.n[2]) * l); dN.set(...m.n); f = m.f || f; mq.h = Math.atan2(dN.x - dE.x, dN.z - dE.z); }
-            else { mq.tayLuc = Math.max(0, (mq.tayLuc || 0) - dt); if (!mq.tayLuc) mq.tay = (mq.tay || 0) * (1 - Math.min(1, dt * 2)); if (p.v > .4) { let q = p.h - mq.h; q = Math.atan2(Math.sin(q), Math.cos(q)); if (Math.abs(q) < 2.5) mq.h += q * (1 - Math.exp(-dt * 1.5)); } if (mq.moi) mq.h = p.h; const h = mq.h + (mq.tay || 0), d = 6.3 + hep * 3.4, y = 3.5 + hep * 1.7; dE.set(p.x - Math.sin(h) * d, y, p.z - Math.cos(h) * d); dN.set(p.x + Math.sin(h) * 1.7, 1.35, p.z + Math.cos(h) * 1.7); if (p.z > 86.5) { dE.y = 2.6; dE.x = p.x - Math.sin(h) * 4.6; dE.z = p.z - Math.cos(h) * 4.6; } }
+            if (p.z > 87.5 && !s.may) { const q = Math.atan2(Math.sin(-mq.h), Math.cos(-mq.h)); mq.h = mq.moi ? 0 : mq.h + q * (1 - Math.exp(-dt * 4)); } if (s.may) { const m = s.may, l = m.xa && doc ? 1 + hep * m.xa : 1; dE.set(m.n[0] + (m.e[0] - m.n[0]) * l, m.n[1] + (m.e[1] - m.n[1]) * l, m.n[2] + (m.e[2] - m.n[2]) * l); dN.set(...m.n); f = m.f || f; mq.h = Math.atan2(dN.x - dE.x, dN.z - dE.z); }
+            else { mq.tayLuc = Math.max(0, (mq.tayLuc || 0) - dt); if (!mq.tayLuc) mq.tay = (mq.tay || 0) * (1 - Math.min(1, dt * 2)); if (p.v > .4) { let q = p.h - mq.h; q = Math.atan2(Math.sin(q), Math.cos(q)); if (Math.abs(q) < 2.5) mq.h += q * (1 - Math.exp(-dt * 1.5)); } if (mq.moi && p.z <= 87.5) mq.h = p.h; const h = mq.h + (mq.tay || 0), d = 6.3 + hep * 3.4, y = 3.5 + hep * 1.7; dE.set(p.x - Math.sin(h) * d, y, p.z - Math.cos(h) * d); dN.set(p.x + Math.sin(h) * 1.7, 1.35, p.z + Math.cos(h) * 1.7); if (p.z > 86.5) { dE.y = 2.6; dE.x = p.x - Math.sin(h) * 4.6; dE.z = p.z - Math.cos(h) * 4.6; } }
             mq.e.lerp(dE, em); mq.n.lerp(dN, em); mq.f += (f - mq.f) * em; mq.moi = false; rung = Math.max(0, rung - dt * 2); const r = rung * rung * .12; cam.position.set(mq.e.x + (Math.random() - .5) * r, mq.e.y + (Math.random() - .5) * r, mq.e.z); cam.lookAt(mq.n); if (cam.fov !== mq.f) { cam.fov = mq.f; cam.updateProjectionMatrix(); } cam.updateMatrixWorld(); troi.position.copy(cam.position);
             may.render(canh, cam);
         },

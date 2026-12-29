@@ -1,4 +1,4 @@
-// Bàn nhiều người của Dê chạy Tết và Vẽ đoán Tết, ở Realtime Database choiBan/{mã}, tối đa tám ghế.
+// Bàn nhiều người của Dê chạy Tết, Vẽ đoán Tết và Du xuân rước lộc, ở Realtime Database choiBan/{mã}, tối đa tám ghế.
 // Điểm do máy người chơi gửi nên chỉ để vui, không gắn với tiền hay phòng lì xì.
 const ChoiBan = (() => {
     const chu = 'ABCDEFGHJKLMNPQRSTUVWXYZ', GHE = 8;
@@ -27,7 +27,7 @@ const ChoiBan = (() => {
         const phan = ['ghe', 'van', 'nem', 'luot', 'trung', 'doan']; let toi = null, muon = false, dangNgoi = false, dongLai = false, nemDa = {}, netNghe = null;
         const gheCua = () => ref.child('ghe/' + ban.ghe), moi = () => ({ u: uid, n: ten, at: gio(), r: 0, s: 0, h: 0, x: 0, o: 0 });
         async function ngoi() {
-            toi = { ...moi(), ...(toi ? { r: toi.r, s: toi.s, h: toi.h, x: toi.x, o: toi.o } : {}) };
+            toi = { ...moi(), ...(toi ? { r: toi.r, s: toi.s, h: toi.h, x: toi.x, o: toi.o, ...(toi.p ? { p: toi.p } : {}) } : {}) };
             const nay = (await ref.child('ghe').get()).val() || {}, thu = Array.from({ length: GHE }, (_, i) => i), cu = thu.find(i => nay[i]?.u === uid);
             for (const i of cu === undefined ? thu.filter(i => !nay[i]) : [cu]) {
                 const cho = ref.child('ghe/' + i); await cho.onDisconnect().remove();
@@ -46,7 +46,7 @@ const ChoiBan = (() => {
                 // Luật chỉ cho đọc bàn mở trong một ngày: bàn cũ hơn chỉ còn chờ người sau dọn, không để người lạ xem tên và nét vẽ.
                 const [co, loai] = await Promise.all([ref.child('tao').get(), ref.child('tro').get()]).catch(error => { if (tuChoi(error)) throw new Error('Bàn này mở đã hơn một ngày nên đóng rồi. Mở bàn mới nhé.'); throw error; });
                 if (!co.val()) throw new Error('Không thấy bàn này. Kiểm tra lại mã giúp mình nhé.');
-                if (loai.val() !== tro) throw new Error(loai.val() === 've' ? 'Mã này của bàn Vẽ đoán Tết. Bạn mở trò đó rồi nhập mã nhé.' : 'Mã này của bàn Dê chạy Tết. Bạn mở trò đó rồi nhập mã nhé.');
+                if (loai.val() !== tro) throw new Error(`Mã này của trò ${{ ve: 'Vẽ đoán Tết', xuan: 'Du xuân rước lộc' }[loai.val()] || 'Dê chạy Tết'}. Bạn mở trò đó rồi nhập mã nhé.`);
                 await ngoi(); await batNghe();
             },
             batDau(them = {}) { return ref.child('van').set({ r: (ban.data.van?.r || 0) + 1, s: crypto.getRandomValues(new Uint32Array(1))[0], b: gio(), ...them }); },
@@ -120,5 +120,5 @@ const ChoiBan = (() => {
         $('batdau').onclick = async e => { e.currentTarget.disabled = true; try { await o.batDau(); } catch { App.showToast('Chưa bắt đầu được. Đợi vài giây rồi thử lại.', 'error'); ve(); } };
         return ve;
     }
-    return { moBan, vaoBan, sach, dung, esc, tenSach, tenSach2, link, gui, khungBan, gan, phongCho, bayGio };
+    return { qr, moBan, vaoBan, sach, dung, esc, tenSach, tenSach2, link, gui, khungBan, gan, phongCho, bayGio };
 })();
