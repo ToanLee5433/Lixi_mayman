@@ -10,7 +10,7 @@ const Moi = (() => {
         gopqua: { ten: 'Gộp quả', goc: 'hoiBan', ghe: 8, hinh: 'art/3d/q-duahau.webp?v=tro4', co: [200, 200] },
         dechay: { ten: 'Dê chạy Tết', goc: 'choiBan', ma: 'chay', ghe: 8, hinh: 'art/3d/chay-bia.webp?v=chay1', co: [960, 720], bia: true },
         vedoan: { ten: 'Vẽ đoán Tết', goc: 'choiBan', ma: 've', ghe: 8, hinh: 'art/3d/ve-bia.webp?v=ve1', co: [960, 720], bia: true },
-        duxuan: { ten: 'Du xuân rước lộc', goc: 'choiBan', ma: 'xuan', ghe: 8, hinh: 'art/3d/xuan-bia.webp?v=xuan1', co: [960, 720], bia: true, loai: 'làng' }
+        duxuan: { ten: 'Du xuân rước lộc', goc: 'choiBan', ma: 'xuan', ghe: 8, hinh: 'art/3d/xuan-bia.webp?v=xuan3', co: [960, 720], bia: true, loai: 'làng' }
     };
     const PHONG = { ten: 'Phòng lì xì', hinh: 'art/3d/i-boc.webp?v=gam1', co: [360, 360], loai: 'phòng' };
     const NGOI = 'lixi-dang-ngoi', vaoTro = {}, dungBan = ma => /^[A-HJ-NP-Z]{6}$/.test(ma), dungPhong = ma => /^\d{6,7}$/.test(ma);

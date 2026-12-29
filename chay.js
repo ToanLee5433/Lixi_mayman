@@ -187,7 +187,7 @@ const Chay = (() => {
             const k = e.key.toLowerCase(); if (k === 'arrowleft' || k === 'a') g.sang(-1); else if (k === 'arrowright' || k === 'd') g.sang(1); else if (k === 'arrowup' || k === 'w' || k === ' ') g.nhay(); else if (k === 'arrowdown' || k === 's') g.cui(); else if (k === 'e' || k === 'enter') nemDi(); else return; e.preventDefault();
         });
         $('nem').onclick = () => { nemDi(); ve.focus({ preventScroll: true }); };
-        const o2 = document.getElementById('game-sound'), nutTieng = $('tieng'), nhanTieng = () => { nutTieng.textContent = o2?.checked ? '♪' : '✕♪'; nutTieng.setAttribute('aria-pressed', String(!!o2?.checked)); }; nhanTieng(); nutTieng.onclick = () => { o2?.click(); nhanTieng(); ve.focus({ preventScroll: true }); };
+        App.nutAm($('tieng')); $('tieng').addEventListener('click', () => ve.focus({ preventScroll: true }));
         $('thoat').onclick = () => dong2();
         const an = () => { if (document.hidden && che === 'choi' && !dua) { che = 'nghi'; bangKet('<h2>Dê đang thở</h2><p class="gop-cau">Họ hàng cũng dừng lại uống nước.</p><div class="gop-nut"><button class="btn btn-gold btn-lg" data-k="tiep">Chạy tiếp</button></div>', q => { q('tiep').onclick = () => { $('ket').hidden = true; g.mien = Math.max(g.mien, 1.2); truoc = performance.now(); che = 'choi'; ve.focus({ preventScroll: true }); }; }); } };
         document.addEventListener('visibilitychange', an);
