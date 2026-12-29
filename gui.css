@@ -94,4 +94,7 @@
 .hc-nut .gui-hero {background:linear-gradient(#e5202a,#a90b15);border-color:#ffd263;color:#fff;box-shadow:0 4px 0 #5f040a,0 12px 26px #2a020480}
 .gui-tat {display:flex;width:100%;justify-content:center;align-items:center;min-height:46px;margin:0 0 12px;padding:6px 14px;border:1.5px dashed var(--vang-nhat);border-radius:99px;color:var(--tren-nen);font-weight:700;text-wrap:balance}
 @media(max-width:700px) {.hc-nut .gui-hero {flex-basis:100%}}
-@media(max-width:700px) and (min-height:761px) {.hoi-cho .hc-de {width:min(100%,430px,calc(100svh - 468px))}}
+/* Màn cao vừa: thu chú dê lại cho cả ba nút nằm trên thanh dưới. */
+@media(max-width:700px) and (min-height:761px) {.hoi-cho .hc-de {width:min(100%,430px,calc(100svh - 512px))}}
+@media(min-width:500px) and (max-width:700px) and (min-height:761px) {.hoi-cho .hc-de {width:min(100%,430px,calc(100svh - 552px))}}
+@media(orientation:landscape) and (max-height:520px) {.hoi-cho .hc-chu {padding-top:2px} .hc-nut {gap:8px;margin-top:4px} .hc-nut .btn {padding-inline:14px;font-size:.95rem} .hoi-cho h1 img {width:min(100%,265px)}}
