@@ -85,3 +85,5 @@
 @media(max-width:760px) {.dl-noi-goc {bottom:calc(76px + env(safe-area-inset-bottom));width:64px;height:64px}}
 @media(max-width:380px) {.dl-cham {grid-template-columns:1fr;justify-items:start} .dl-canh {gap:12px} .dl-mat {width:62px}}
 @media(prefers-reduced-motion:reduce) {.dl-bong,.dl-dau-diem {animation:none}}
+@media (max-width:420px) {.dl-tab {display:grid;grid-template-columns:1fr 1fr;padding-inline:8px} .dl-tab button {border-radius:10px;white-space:normal;line-height:1.2} .dl-tab [aria-current]::after {display:none}}
+.dl-chu {display:grid;gap:4px;list-style:none;font-size:.92rem;line-height:1.45} .dl-chu li {padding:6px 12px;border-radius:10px;background:var(--soft,#f7e3c4);color:var(--ink)} .dl-chu b {font-weight:700}
