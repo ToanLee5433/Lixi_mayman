@@ -89,7 +89,7 @@ const Reveal = {
     show(prize, opts) {
         Bao.hoa(); const run = ++this.run;
         this.opts = opts; this.prize = prize; this.kind = PrizeLook.kind(prize);
-        this.p = 0; this.drag = null; this.busy = false; this.opened = false; this.ready = false;
+        this.p = 0; this.drag = null; this.busy = false; this.opened = false; this.ready = false; this.early = null; this.born = 0;
         this.el.card.className = 'thiep tint-' + PrizeLook.tint(prize);
         this.el.card.innerHTML = this.cardHTML(prize, opts.player);
         this.screen.classList.remove('is-open', 'is-big', 'is-waiting');
@@ -105,22 +105,26 @@ const Reveal = {
         this.fitAmount();
         if (document.fonts) document.fonts.load('900 40px "Phudu"', PrizeLook.label(prize)).then(() => { if (run === this.run) this.fitAmount(); }, () => { });
         if (opts.still) { Quay.clear(document.getElementById('quay-reveal')); this.finish(true); return; }
-        this.render();
+        this.render(); this.born = performance.now();
         Sound.play('vut', { vol: .9 });
         const slot = document.getElementById('quay-reveal');
         if (opts.auto) Quay.clear(slot); else Quay.offer(slot);
         const alive = fn => v => { if (run === this.run) fn(v); };
         Motion.tween(opts.from ? 620 : 520, Motion.back, alive(v => { this.s.enter = v; this.render(); })).then(() => {
             if (run !== this.run) return;
-            this.ready = true;
+            this.ready = true; const early = this.early; this.early = null;
             Sound.play('roi', { vol: .8 }); Vfx.burst(this.el.bao, 'sao', { n: 10, power: 300 });
             if (opts.auto) Motion.wait(180).then(() => { if (run === this.run) this.open(); });
-            else { this.screen.classList.add('is-waiting'); this.scene.focus({ preventScroll: true }); }
+            else if (early?.tap) this.open();
+            else {
+                this.screen.classList.add('is-waiting'); this.scene.focus({ preventScroll: true });
+                if (early?.held) this.hold(early.id, early.y); // ngón tay vẫn đè: kéo tiếp được luôn
+            }
         });
     },
     // Rời màn hình giữa chừng
     cancel() {
-        this.run++; this.ready = false;
+        this.run++; this.ready = false; this.born = 0; this.early = null;
         document.body.classList.remove('reveal-lock'); Petals.clear();
     },
 
@@ -226,13 +230,25 @@ const Reveal = {
         this.p = p; this.render();
     },
     grab(e) {
-        if (!this.ready || this.busy || this.opened || this.opts.auto) return;
-        Quay.start();
+        if (this.busy || this.opened || !this.opts || this.opts.auto) return;
+        if (!this.ready) {
+            // Bao còn đang bay vào: nhận cú chạm ngay, bao tới nơi là mở. Cú chạm dư của lần chọn bao (150 ms đầu) chỉ lấp lánh thôi.
+            if (!this.born) return;
+            this.scene.setPointerCapture(e.pointerId);
+            this.early = { id: e.pointerId, y: e.clientY, held: true, tap: this.early?.tap, real: performance.now() - this.born > 150 };
+            Sound.play('cham'); Motion.buzz(8); Vfx.burst(e.clientX, e.clientY, 'sao', { n: 6, power: 220 });
+            return;
+        }
         this.scene.setPointerCapture(e.pointerId);
-        this.drag = { id: e.pointerId, y: e.clientY, base: this.p || 0, moved: false, cracked: false };
+        this.hold(e.pointerId, e.clientY);
+    },
+    hold(id, y) {
+        Quay.start();
+        this.drag = { id, y, base: this.p || 0, moved: false, cracked: false };
         this.screen.classList.add('is-held');
     },
     pull(e) {
+        if (this.early?.id === e.pointerId) { this.early.y = e.clientY; return; }
         const d = this.drag; if (!d || e.pointerId !== d.id) return;
         const dy = d.y - e.clientY;
         if (Math.abs(dy) > 6) d.moved = true;
@@ -244,6 +260,7 @@ const Reveal = {
         if (p >= 0.82) { this.drag = null; this.open(); }
     },
     release(e) {
+        const early = this.early; if (early?.id === e.pointerId) { early.held = false; early.tap ||= early.real && e.type === 'pointerup'; return; }
         const d = this.drag; if (!d || e.pointerId !== d.id) return;
         this.drag = null; this.screen.classList.remove('is-held');
         if (!d.moved || this.p > 0.6) { this.open(); return; }
