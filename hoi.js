@@ -741,7 +741,7 @@ const Hoi = (() => {
         document.getElementById('hoi-back').onclick = () => { if (current === 'hub') App.showScreen('screen-home'); else open('hub'); };
         new MutationObserver(() => { if (!root.classList.contains('active') && current) { leave(); current = null; stage.innerHTML = ''; } }).observe(root, { attributes: true, attributeFilter: ['class'] });
         const wanted = new URLSearchParams(location.search).get('hoi');
-        if (wanted && !App._deepLinkRoom) { history.replaceState(null, '', location.pathname); open(wanted); }
+        if (wanted && !Moi.link) { history.replaceState(null, '', location.pathname); open(wanted); }
     }
     document.addEventListener('DOMContentLoaded', init);
     return { open, add, kit };
