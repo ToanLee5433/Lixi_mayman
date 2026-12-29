@@ -17,3 +17,5 @@ Thumbs.db
 
 # VS Code local history
 .history/
+
+__pycache__/
