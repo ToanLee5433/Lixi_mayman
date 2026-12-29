@@ -46,7 +46,7 @@ const Bai = (() => {
     // ==================== TIẾNG ====================
     const audible = () => { try { return Sound.on && Sound.init(); } catch { return false; } };
     const cu = { baidat: 'dap', bairut: 'chia', baichia: 'chia', baixoe: 'xoe', baitrang: 'xoe', chem: 'chop', heo: 'loi', dep: 'dap', tinnhan: 'nac', denluot: 'mo' }; // Tên dự phòng khi am.js chưa có tiếng thu mới
-    const play = (name, o) => { if (audible()) Sound.play(Sound.has?.(name) === false ? cu[name] || name : name, o); };
+    const play = (name, o) => { if (audible()) Sound.play(Sound.has?.(name) ?? (Sound.cues?.[name] || Sound.mix?.[name]) ? name : cu[name] || name, o); };
     const fx = (name, ...rest) => { if (!kit.calm() && typeof Vfx !== 'undefined') Vfx[name](...rest); };
     const buzz = pattern => { if (!kit.calm()) try { navigator.vibrate?.(pattern); } catch { /* Máy không rung. */ } };
 
