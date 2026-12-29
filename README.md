@@ -68,9 +68,11 @@ Chín sạp chơi ngay, không cần tài khoản: đọc theo nhịp, bầu cua
 
 ### Du xuân rước lộc
 
-Chuyến đi đêm giao thừa 3D (`?hoi=duxuan`): súc sắc súc sẻ, đong muối, qua tam quan, dâng nhang, thỉnh chuông, xin chữ, đón lộc, xin keo xóc quẻ và xin lửa ở đình, che gió rước lửa về, chia lửa cho nhà tối, xông đất, thắp bàn thờ, chúc Bà. Không có điểm công đức, không bán lễ vật.
+Chuyến đi đêm giao thừa 3D (`?hoi=duxuan`): súc sắc súc sẻ, đong muối, qua tam quan, dâng nhang, thỉnh chuông, xin chữ, đón lộc, bốc số lấy tờ xăm và xin lửa ở đình, che gió rước lửa về, chia lửa cho nhà tối, xông đất, thắp bàn thờ, chúc Bà. Không có điểm công đức, không bán lễ vật.
 
 - `xuan-core.js`: bản đồ, tìm đường, luật lửa trước gió, 36 quẻ lục bát tự viết (chỉ Thượng, Trung, Bình; mỗi ngày một quẻ), chuỗi 17 ký tự gói chỗ đứng gửi cho người khác. Thử bằng `node tests/xuan-core.cjs`.
+- Bốc số: xóc ống ra thẻ có số, tung keo hỏi lại, tìm đúng ngăn trong tủ ba mươi sáu ngăn rồi trải tờ xăm ra đọc. Ngoài sảnh có nút bốc nhanh không cần đi hết chuyến; link `?hoi=duxuan&so=23&ten=An` là lời đố bạn bè. `xuan-xam.js` giữ lời của 36 tờ (tích truyện, cả năm, bốn mùa, bảy việc, hai câu bình), cùng một số thì ai bốc cũng ra cùng một tờ; `xuan-to.js` trải tờ xăm trên màn hình và vẽ thành hình 1080x1920.
+- Cho chuyến đi khỏi trống: hoa mai rải dọc đường, mỗi nhà được thắp có một bạn xách đèn đi theo (`theo` trong `xuan.js`), kỳ ngộ đổi theo số chuyến (`C.kyNgo`), đánh trống cho lân múa lúc giao thừa. Sổ du xuân lưu trên máy người chơi (`nho.so`) và mở ba màu áo cuối (`khoaAo`).
 - `xuan-canh.js`: cảnh 3D. Cả làng tối như tranh sơn mài, lửa đi tới đâu thì màu son và vàng hiện tới đó (một ảnh 256x256 ghi chỗ đã soi, cộng tối đa tám ngọn lửa đang cháy). `xuan.js`, `xuan.css`: các chặng và giao diện.
 - Mô hình làm bằng `tools/art3d/duxuan.py` (nhân vật) và `tools/art3d/duxuan_canh.py` (làng), cần biến `FONT`: `python duxuan.py /tmp/xuan` để dựng, thêm `--goi art/3d/duxuan.bin` để đóng gói. Chỉ tải khi vào chơi.
 - Đi chung tối đa tám người qua `choiBan` (`tro` là `xuan`, ô `p` ở từng ghế), gửi vị trí khoảng ba lần một giây.

@@ -184,10 +184,10 @@ def bangcho(m):   # biển chỉ hướng xuất hành
 @art('banque', 1800, 1)
 def banque(m):   # bàn xin quẻ ở sân đình
     khuc('a'); box((0, 0, .9), (1.9, .9, .1), m['sondam'], bev=0); box((0, -.42, .68), (1.8, .05, .36), m['son'], bev=0); [box((x, y, .45), (.1, .1, .9), m['sondam'], bev=0) for x in (-.85, .85) for y in (-.35, .35)]; [cyl((x, -.45, .68), .1, .03, m['vang'], rot=(90, 0, 0), bev=0, verts=16) for x in (-.6, 0, .6)]
-    mamqua(m, -.6, .1, .95); lathe([(.02, 0), (.13, 0), (.18, .12), (.16, .2), (.02, .17)], m['ngoc'], loc=(.65, .15, .95), seg=12); box((0, .45, 1.9), (1.2, .05, .5), m['son'], bev=0); sign('XIN QUẺ', .26, (0, .41, 1.9), m['vang'], ext=.012); [tube([(x, .45, .95), (x, .45, 2.2)], .03, m['tre'], res=0) for x in (-.55, .55)]
+    mamqua(m, -.6, .1, .95); lathe([(.02, 0), (.13, 0), (.18, .12), (.16, .2), (.02, .17)], m['ngoc'], loc=(.65, .15, .95), seg=12); box((0, .45, 1.9), (1.2, .05, .5), m['son'], bev=0); sign('XIN XĂM', .26, (0, .41, 1.9), m['vang'], ext=.012); [tube([(x, .45, .95), (x, .45, 2.2)], .03, m['tre'], res=0) for x in (-.55, .55)]
 @art('ongque', 2600, .5)
 def ongque(m):   # ống quẻ cận cảnh
-    khuc('ong'); B = P('ongtre2', '#c98a3a', .4); lathe([(.02, 0), (.52, 0), (.55, .08), (.52, .16), (.52, 1.5), (.56, 1.56), (.56, 1.66), (.47, 1.66), (.45, 1.5), (.45, .2), (.02, .2)], B, seg=24); [ring((0, 0, z), .54, .035, m['vang'], n=22) for z in (.3, 1.35)]; box((0, -.53, .82), (.42, .05, .72), m['son'], bev=0); [sign(c, .22, (0, -.57, 1.0 - i * .34), m['vang'], ext=.012) for i, c in enumerate(('XIN', 'QUẺ'))]
+    khuc('ong'); B = P('ongtre2', '#c98a3a', .4); lathe([(.02, 0), (.52, 0), (.55, .08), (.52, .16), (.52, 1.5), (.56, 1.56), (.56, 1.66), (.47, 1.66), (.45, 1.5), (.45, .2), (.02, .2)], B, seg=24); [ring((0, 0, z), .54, .035, m['vang'], n=22) for z in (.3, 1.35)]; box((0, -.53, .82), (.42, .05, .72), m['son'], bev=0); [sign(c, .22, (0, -.57, 1.0 - i * .34), m['vang'], ext=.012) for i, c in enumerate(('XIN', 'XĂM'))]
     rnd = random.Random(8)
     for i in range(17): a, r = rnd.uniform(0, 6.28), .34 * math.sqrt(rnd.random()); x, y = r * math.cos(a), r * math.sin(a); q = empty((x, y, 1.45 + rnd.uniform(-.08, .1)), (rnd.uniform(-5, 5), rnd.uniform(-5, 5), rnd.uniform(0, 90))); box((0, 0, .2), (.1, .025, .9), m['tre'], q, bev=0); box((0, 0, .6), (.1, .03, .1), m['son'], q, bev=0)
 @art('thetre', 60, .5)
@@ -220,3 +220,72 @@ def cayhoa(m, mau, mau2, chauM, seed):
 def gocdao(m): cayhoa(m, 'dao', 'daonhat', 'cham', 4)
 @art('gocmai', 4200, 1)
 def gocmai(m): cayhoa(m, 'mai', 'mai', 'son', 9)
+
+# ---------- Tủ xăm, tờ xăm cuộn, hoa mai lộc và con lân ----------
+NGAN = .3   # bề rộng một ngăn; 6 x 6 ngăn, tâm lưới ở z = 1.42
+@art('tuxam', 7000, .85)
+def tuxam(m):   # tủ ba mươi sáu ngăn, mỗi ngăn giữ tờ xăm của một số
+    khuc('a'); D = m['sondam']; S = m['son']; G = m['vang']; N = P('nganto', '#8f1a12', .35)
+    box((0, 0, 1.42), (2.12, .62, 2.1), D, bev=.02); box((0, 0, .26), (2.3, .74, .22), S, bev=.02); box((0, -.375, .26), (2.2, .02, .1), G, bev=0)
+    for x in (-1.0, 1.0):
+        for y in (-.27, .27): lathe([(.02, 0), (.1, 0), (.07, .08), (.1, .16), (.02, .16)], G, loc=(x, y, 0), seg=10)
+        box((x * 1.03, -.33, 1.42), (.13, .1, 2.12), S, bev=0); box((x * 1.03, -.385, 1.42), (.05, .02, 2.0), G, bev=0)
+    for z in (.44, 2.4): box((0, -.33, z), (2.2, .1, .1), S, bev=0); box((0, -.385, z), (2.1, .02, .03), G, bev=0)
+    for i in range(6):
+        for j in range(6):
+            x, z = (i - 2.5) * NGAN, 1.42 + (j - 2.5) * NGAN; box((x, -.325, z), (NGAN - .035, .05, NGAN - .035), N, bev=.012)
+            ball((x, -.385, z - .085), (.026, .03, .026), G, seg=8)
+    for i in range(7): box(((i - 3) * NGAN, -.312, 1.42), (.012, .02, 1.82), G, bev=0); box((0, -.312, 1.42 + (i - 3) * NGAN), (1.82, .02, .012), G, bev=0)
+    box((0, -.02, 2.52), (2.34, .72, .14), S, bev=.02); mai(2.95, 1.5, 2.6, .55, m['ngoi'], 12, .6, .24, day=.07)
+    box((0, -.83, 2.72), (1.3, .05, .38), G, bev=0); box((0, -.86, 2.72), (1.21, .04, .29), S, bev=0); sign('TỦ XĂM', .23, (0, -.89, 2.715), G, ext=.012)
+    for s in (-1, 1): lantern_(m, (1.32 * s, -.62, 2.2), .17)
+@art('nganxam', 420, .85)
+def nganxam(m):   # một ngăn kéo rời: mặt trước ở y = 0, thân chạy về +y
+    khuc('a'); N = P('ngankeo', '#a82016', .35); w = NGAN - .03; T = m['tre']
+    box((0, 0, 0), (w, .05, w), N, bev=.012); ball((0, -.06, -.085), (.028, .032, .028), m['vang'], seg=10); ring((0, -.03, -.085), .04, .008, m['vang'], n=14)
+    box((0, .24, -w / 2 + .02), (w - .03, .44, .025), T, bev=0); [box((s * (w / 2 - .02), .24, -.03), (.02, .44, w - .1), T, bev=0) for s in (-1, 1)]
+@art('cuonxam', 700, .5)
+def cuonxam(m):   # tờ xăm cuộn tròn, buộc dây đỏ
+    khuc('a'); K = P('giayxam', '#ffe9b4', .7); cyl((0, 0, 0), .13, 1.0, K, rot=(0, 90, 0), bev=0, verts=22)
+    for s in (-1, 1): ring((s * .502, 0, 0), .085, .012, m['tre'], rot=(0, 90, 0), n=16); ring((s * .502, 0, 0), .045, .012, m['tre'], rot=(0, 90, 0), n=12)
+    flat([(-.42, -.02), (.42, -.02), (.42, .02), (-.42, .02)], .02, K, loc=(0, -.13, -.03), bev=0)
+    ring((0, 0, 0), .138, .03, m['son'], rot=(0, 90, 0), n=20); ball((0, -.17, 0), .05, m['vang'], seg=10)
+    for s in (-1, 1): tube([(0, -.17, 0), (.12 * s, -.2, .07), (.17 * s, -.19, 0), (.03 * s, -.17, -.01)], .018, m['son'], res=1); tube([(0, -.17, 0), (.05 * s, -.19, -.12), (.08 * s, -.18, -.24)], .018, m['son'], res=1)
+@art('hoaloc', 260, 1)
+def hoaloc(m):   # bông mai năm cánh, nhặt dọc đường
+    khuc('a'); K = P('sang_mai', '#ffc21e', .4)
+    for i in range(5): t = R(72 * i + 90); ball((.19 * math.cos(t), 0, .19 * math.sin(t)), (.155, .05, .155), K, seg=9)
+    ball((0, 0, 0), (.09, .09, .09), m['cam'], seg=8)
+    for i in range(5): t = R(72 * i + 54); ball((.1 * math.cos(t), -.06, .1 * math.sin(t)), .022, m['son'], seg=5)
+@art('lan', 7600, .7)
+def lan(m):   # con lân: đầu, hàm, thân vải, bốn chân
+    S = m['son']; G = m['vang']; W = m['trang']; K = P('longlan', '#fff4e0', .8); D = m['den']; C2 = P('lancam', '#ff8a1e', .5); X = P('lanxanh', '#0f9a6a', .45)
+    khuc('dau', (0, -1.25, 1.35))
+    blob(lambda d: V((d.x * .78, d.y * .66 - 1.62, d.z * .62 + 1.72)), '#d8181c', paint('lan', .4, .1, 0), sub=4)
+    for i in range(16): t = R(180 * i / 15); ball((.8 * math.cos(t), -1.34, 1.72 + .72 * math.sin(t)), (.15, .14, .15), K, seg=8)
+    for s in (-1, 1):
+        ball((.36 * s, -2.12, 1.92), (.24, .13, .25), W, seg=16); ball((.36 * s, -2.22, 1.92), (.15, .08, .16), D, seg=12); ball((.31 * s, -2.29, 1.98), .045, W, seg=8)
+        ring((.36 * s, -2.12, 1.92), .25, .035, G, rot=(90, 0, 0), n=18); tube([(.12 * s, -2.12, 2.18), (.36 * s, -2.12, 2.3), (.62 * s, -1.98, 2.16)], .07, K, taper=[.7, 1.2, .5], res=2)
+        ball((.6 * s, -1.98, 1.6), (.13, .08, .13), G, seg=10); q = empty((.72 * s, -1.4, 2.12), (0, 30 * s, 0)); blob(lambda d: V((d.x * .2, d.y * .09, d.z * .3 + .16)), '#ff8a1e', paint('lancam', .5, .1, 0), parent=q, sub=2)
+        tube([(.7 * s, -1.7, 1.5), (.86 * s, -1.75, 1.3), (.8 * s, -1.78, 1.08)], .06, K, taper=[1, 1, .3], res=1)
+    ball((0, -2.3, 1.68), (.2, .12, .13), G, seg=12); [ball((.08 * s, -2.4, 1.66), .035, D, seg=6) for s in (-1, 1)]
+    tube([(0, -1.7, 2.3), (0, -1.78, 2.6), (0, -1.66, 2.84)], .11, G, taper=[1.3, .9, .3], res=2); ball((0, -2.08, 2.28), (.13, .06, .13), P('guong', '#dff6ff', .1), seg=14); ring((0, -2.08, 2.28), .14, .025, G, rot=(90, 0, 0), n=16)
+    for i in range(3): tube([(-.5 + i * .5, -1.5, 2.28), (-.52 + i * .52, -1.42, 2.46)], .05, X, res=1); ball((-.52 + i * .52, -1.42, 2.5), .075, (S, G, S)[i], seg=8)
+    tube([(-.52, -2.06, 1.5), (0, -2.26, 1.48), (.52, -2.06, 1.5)], .07, K, res=2); [box((-.36 + i * .12, -2.2 + abs(i - 3) * .03, 1.41), (.09, .04, .09), W, bev=0) for i in range(7)]
+    khuc('ham', (0, -1.6, 1.34))
+    blob(lambda d: V((d.x * .56, d.y * .42 - 1.78, d.z * .13 + 1.22)), '#b01016', paint('lan', .4, .1, 0), sub=3); ball((0, -1.95, 1.3), (.26, .24, .05), P('luoilan', '#ff8f9e', .4), seg=10); tube([(-.5, -1.86, 1.28), (0, -2.2, 1.28), (.5, -1.86, 1.28)], .06, K, res=2); [box((-.3 + i * .12, -2.12 + abs(i - 2.5) * .035, 1.34), (.08, .04, .07), W, bev=0) for i in range(6)]
+    for i in range(5): tube([(-.24 + i * .12, -2.08, 1.16), (-.24 + i * .12, -2.1, .92 - .06 * (i % 2))], .045, K, taper=[1, .4], res=1)
+    khuc('than', (0, -.2, 1.2))
+    n, b = 13, 15; vs, fs = [], []   # tấm vải lưng: vòm gập nếp, viền lông
+    for i in range(n):
+        t = i / (n - 1); y = -1.35 + 2.75 * t; h = 1.42 + .2 * math.sin(t * math.pi) + .05 * (i % 2); w = .66 + .05 * math.sin(t * 3.14) - .16 * max(0, t - .8) * 5 * .5
+        for j in range(b): a = math.pi * j / (b - 1); vs.append((w * math.cos(a) * 1.04, y, .62 + (h - .62) * math.sin(a) ** .72))
+    for i in range(n - 1):
+        for j in range(b - 1): fs.append((i * b + j, i * b + j + 1, (i + 1) * b + j + 1, (i + 1) * b + j))
+    for k, mt in enumerate((S, C2, G)): luoi(vs, [f for q, f in enumerate(fs) if (q // (b - 1)) % 3 == k], mt)
+    for s in (-1, 1):
+        for i in range(n * 2 - 1): t = i / (n * 2 - 2); ball((s * (.69 + .05 * math.sin(t * 3.14)), -1.35 + 2.75 * t, .6), (.07, .08, .09), K, seg=6)
+    for i in range(1, n, 2): t = i / (n - 1); ball((0, -1.35 + 2.75 * t, 1.5 + .2 * math.sin(t * math.pi)), (.09, .09, .07), X, seg=8)
+    khuc('duoi', (0, 1.35, 1.2)); tube([(0, 1.35, 1.25), (0, 1.62, 1.45), (0, 1.7, 1.8), (0, 1.52, 2.05)], .1, S, taper=[1.2, 1, .8, .6], res=2); ball((0, 1.5, 2.12), (.17, .15, .2), K, seg=10)
+    for k, (s, y) in enumerate(((-1, -.95), (1, -.95), (-1, .95), (1, .95))):
+        khuc('c%d' % k, (.3 * s, y, .72)); tube([(.3 * s, y, .8), (.32 * s, y, .45), (.32 * s, y, .2)], .17, G, taper=[1.1, 1.15, .9], res=2); ring((.32 * s, y, .24), .17, .05, K, n=12); ball((.32 * s, y - .08, .09), (.15, .24, .1), S, seg=10)

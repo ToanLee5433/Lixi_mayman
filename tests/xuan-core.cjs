@@ -36,4 +36,12 @@ assert.equal(C.conGiap(2027), 7); assert.equal(C.conGiap(1999), 3); assert.equal
 // Chuỗi vị trí: gói rồi mở ra như cũ, chuỗi lạ thì bỏ.
 for (let i = 0; i < 500; i++) { const a = { cg: i % 12, ao: i % 6, x: rnd() * 100 - 50, z: rnd() * 180 - 85, h: rnd() * 6.2, dang: i % 5, lua: rnd(), loi: i % 6, lan: i % 36, nha: i * 8 % 4096, do: i % 16 }, p = C.dong(a), b = C.mo(p); assert.equal(p.length, 17); assert(Math.abs(a.x - b.x) < .06 && Math.abs(a.z - b.z) < .06 && Math.abs(a.lua - b.lua) < .07 && a.nha === b.nha && a.do === b.do && a.cg === b.cg); }
 for (const p of ['', null, 5, 'zzzzzzzzzzzzzzzzz', '<b>', '0'.repeat(18)]) assert.equal(C.mo(p), null);
+// Tờ xăm: đủ 36 tờ, mỗi số một tờ, đọc lại vẫn y vậy, lời không dọa ai.
+const X = require('../xuan-xam.js'); assert.equal(X.to.length, 36); assert.equal(new Set(X.to.map(t => t[0])).size, 36);
+assert.deepEqual([...Array(36).keys()].map(X.so).sort((a, b) => a - b), Array.from({ length: 36 }, (_, i) => i + 1)); for (let i = 0; i < 36; i++) assert.equal(X.tuSo(X.so(i)), i);
+for (let i = 0; i < 36; i++) { const d = X.doc(i, C.que[i][0]); assert.deepEqual(d, X.doc(i, C.que[i][0])); assert.equal(X.to[i].length, 9); assert.equal(d.viec.length, 7); assert.equal(d.mua.length, 4); assert(C.giap[d.quyNhan] && d.mau && d.thang); for (const c of [d.nam, d.chuyen, ...d.binh, ...d.mua.map(m => m[1]), ...d.viec.map(v => v[1])]) { assert(typeof c === 'string' && c.length > 3 && c.length < 190, c); assert(!/đại hạn|tai họa|xui xẻo|tang|phá sản|chết/i.test(c), c); } }
+assert.deepEqual([1, 4, 5, 10, 11, 15, 20, 21, 24, 25, 34, 36].map(X.chuSo), ['một', 'bốn', 'năm', 'mười', 'mười một', 'mười lăm', 'hai mươi', 'hai mươi mốt', 'hai mươi tư', 'hai mươi lăm', 'ba mươi tư', 'ba mươi sáu']);
+// Hoa mai rải đủ dày và luôn nằm chỗ đi tới được; câu đố có ba lựa chọn khác nhau.
+for (const n of ['tay', 'dong']) { const h = C.hoa(n, .04, .95); assert(h.length > 25 && h.length < 60, `${n} ${h.length} bông`); for (const q of h) assert(C.trong(q.x, q.z)); }
+for (const d of C.doVui) { assert.equal(new Set(d[1]).size, 3); assert(d[1][d[2]]); } assert(!C.trong(C.TU.x, C.TU.z));
 console.log('Du xuân: lối đi, lửa, quẻ, chuỗi vị trí đều đúng.');

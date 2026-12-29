@@ -1,7 +1,7 @@
 // Du xuân rước lộc: bản đồ làng, lối đi, ngọn lửa trước gió, quẻ đầu năm. Không đụng tới trang web nên chạy thử được bằng node.
 const XuanCore = (() => {
     // ---------- Bản đồ: phía bắc là +z (nhà mình), chùa ở phía nam. Đông là -x, tây là +x. ----------
-    const NHA = { x: 0, z: 84 }, QUANG = { x: 0, z: -24 };
+    const NHA = { x: 0, z: 84 }, QUANG = { x: 0, z: -24 }, TU = { x: 6.5, z: -14.7, quay: -1.5 }; // tủ xăm quay mặt vào sân đình
     const nut = {
         tay: [[0, 84], [14, 77], [29, 62], [35, 42], [31, 21], [33, 3], [24, -14], [11, -22], [0, -24]],
         dong: [[0, 84], [-14, 77], [-28, 65], [-32, 45], [-37, 25], [-31, 5], [-24, -14], [-11, -22], [0, -24]]
@@ -36,7 +36,7 @@ const XuanCore = (() => {
     for (const [x, z, r] of Object.values(san)) vung.push([x, z, x, z, r]);
     vung.push([0, 84, 0, 95, 1.15]); // cửa nhà mình
     const cuaPhai = [4.1, -29, 4.1, -42, .72], cuaTrai = [-4.1, -29, -4.1, -42, .72]; vung.push(cuaPhai, cuaTrai);
-    const can = [[0, -50, 1.35], [10.4, -57, 3.1], [-8.6, -60.4, 1.6], [-3.9, -12.4, 1.55], [3.9, -11.6, 1.35], [7.2, -19.4, 1.55], [-9.4, -46, 2.2]]; // lư hương, lầu chuông, cây đa, bồn lửa, bàn quẻ, hàng muối, ông đồ
+    const can = [[0, -50, 1.35], [10.4, -57, 3.1], [-8.6, -60.4, 1.6], [-3.9, -12.4, 1.55], [3.9, -11.6, 1.35], [7.2, -19.4, 1.55], [-9.4, -46, 2.2], [TU.x, TU.z, 1.45]]; // lư hương, lầu chuông, cây đa, bồn lửa, bàn quẻ, hàng muối, ông đồ, tủ xăm
     const kc = (v, x, z) => { const dx = v[2] - v[0], dz = v[3] - v[1], l = dx * dx + dz * dz, t = l ? Math.max(0, Math.min(1, ((x - v[0]) * dx + (z - v[1]) * dz) / l)) : 0, qx = v[0] + dx * t, qz = v[1] + dz * t; return [Math.hypot(x - qx, z - qz) - v[4], qx, qz]; };
     const trong = (x, z) => vung.some(v => kc(v, x, z)[0] <= 0) && !can.some(c => Math.hypot(x - c[0], z - c[1]) < c[2] - .01);
     /** Kéo điểm về chỗ đi được gần nhất, nhờ vậy đi sát mép thì trượt dọc mép. */
@@ -157,7 +157,7 @@ const XuanCore = (() => {
     const chuc = [['Chúc Bà sống lâu trăm tuổi, ăn cơm vẫn khen ngon.', 'Khéo nịnh! Lại đây Bà mừng tuổi.'], ['Con chúc Bà mạnh khỏe, năm nay con về thường hơn.', 'Bà chỉ cần có thế thôi con ạ.'], ['Con chúc Bà đánh tam cúc ván nào cũng ù.', 'Cái đứa này! Ngồi xuống làm một ván.']];
     const mung = ['Chúc con hay ăn chóng lớn, dù con lớn rồi.', 'Tiền lẻ thôi, thương thì nhiều.', 'Năm mới bớt thức khuya nghe con.', 'Về được là Bà vui rồi.', 'Có người yêu thì dắt về, chưa có thì về một mình cũng được.', 'Ăn Tết xong nhớ mang bánh chưng đi.'];
     const giap = [['Tý', 'Chuột', '#a8b4d6'], ['Sửu', 'Trâu', '#6d7392'], ['Dần', 'Hổ', '#f0963c'], ['Mão', 'Mèo', '#fff3e6'], ['Thìn', 'Rồng', '#1f9d78'], ['Tỵ', 'Rắn', '#6fc43c'], ['Ngọ', 'Ngựa', '#9a5a34'], ['Mùi', 'Dê', '#fffaf0'], ['Thân', 'Khỉ', '#8f5c38'], ['Dậu', 'Gà', '#fff0d8'], ['Tuất', 'Chó', '#e3a04c'], ['Hợi', 'Lợn', '#ff9fb4']];
-    const ao = [['Son', '#c81e1e'], ['Ngọc', '#0c8a5c'], ['Hoa đào', '#f0508a'], ['Chàm', '#2450b8'], ['Tím Huế', '#7a2cb0'], ['Vàng nghệ', '#e8980c']];
+    const ao = [['Son', '#c81e1e'], ['Ngọc', '#0c8a5c'], ['Hoa đào', '#f0508a'], ['Chàm', '#2450b8'], ['Tím Huế', '#7a2cb0'], ['Vàng nghệ', '#e8980c'], ['Then', '#241c22'], ['Trắng ngà', '#f2e4c6'], ['Gấm cánh sen', '#ff7f6a']]; // ba áo cuối mở dần trong Sổ du xuân
     const conGiap = nam => ((nam - 4) % 12 + 12) % 12;
 
     // ---------- Vị trí gửi cho cả làng: một chuỗi ngắn, đọc vào thì kiểm lại hết ----------
@@ -167,8 +167,22 @@ const XuanCore = (() => {
         if (typeof p !== 'string' || !/^[0-9a-z]{17}$/.test(p)) return null; const n = (a, b) => parseInt(p.slice(a, b), 36), s = { cg: n(0, 1), ao: n(1, 2), x: n(2, 5) / 10 - 60, z: n(5, 8) / 10 - 100, h: n(8, 9) / 5, dang: n(9, 10), lua: Math.min(1, n(10, 11) / 9), loi: n(11, 12), lan: n(12, 13), nha: n(13, 16) & 4095, do: n(16, 17) };
         if (s.cg > 11 || s.ao >= ao.length || Math.abs(s.x) > 60 || s.z > 100) return null; return s;
     }
+    // ---------- Hoa mai lộc rải dọc đường, kỳ ngộ mỗi chuyến ----------
+    /** Bông mai rải theo ngả đường từ t0 tới t1, uốn lượn trái phải cho đường đi đỡ thẳng đuột. */
+    function hoa(ten, t0, t1, cach = 3.1) { const n = Math.floor(dai(duong[ten]) * (t1 - t0) / cach), ra = []; for (let i = 0; i <= n; i++) { if (i % 9 > 6) continue; const p = diem(ten, t0 + (t1 - t0) * i / n), l = Math.sin(i * .62) * 1.35, x = p.x - p.dz * l, z = p.z + p.dx * l; if (trong(x, z)) ra.push({ x, z, i: ra.length }); } return ra; }
+    const doVui = [ // câu đố dân gian và câu đố Tết: [đố, ba lựa chọn, câu đúng, lời của Trâu]
+        ['Da cóc mà bọc bột lọc, bột lọc mà bọc hòn than. Là quả gì?', ['Quả nhãn', 'Quả mít', 'Quả cau'], 0, 'Đúng quả nhãn! Hòn than là cái hạt đen nhánh.'],
+        ['Sừng sững mà đứng giữa nhà, ai vào không hỏi, ai ra không chào. Là gì?', ['Cái cột nhà', 'Ông anh đang giận', 'Cái tủ lạnh'], 0, 'Cái cột nhà. Ông anh thì ít ra còn liếc.'],
+        ['Trùng trục như con bò thui, chín mắt, chín mũi, chín đuôi, chín đầu. Là con gì?', ['Con bò thui', 'Con rồng chín đầu', 'Con rết'], 0, 'Con bò thui! Thui rồi thì chỗ nào chẳng chín.'],
+        ['Áo xanh, lạt trắng, bụng vàng, ngồi trong nồi lớn suốt đêm giao thừa. Là gì?', ['Bánh chưng', 'Bánh giầy', 'Dưa hành'], 0, 'Bánh chưng. Ngủ canh nồi là vui nhất năm.'],
+        ['Cái gì người ta mong nhận hai tay, vừa quay lưng đi đã muốn mở ngay?', ['Bao lì xì', 'Thiệp cưới', 'Hóa đơn điện'], 0, 'Bao lì xì! Nhớ về nhà rồi hãy mở nghe chưa.'],
+        ['Mùa đông trơ trụi đứng run, Tết về bỗng khoác áo hồng đầy hoa. Là cây gì?', ['Cây đào', 'Cây tre', 'Cây cau'], 0, 'Cây đào. Ngoài Bắc đào, trong Nam mai.'],
+        ['Cây gì trồng chẳng cần phân, đầu năm thì dựng giữa sân, mồng Bảy hạ xuống?', ['Cây nêu', 'Cây quất', 'Cây đa'], 0, 'Cây nêu. Dựng lên cho nhà cửa yên lành.'],
+        ['Ông gì về trời hăm ba, cưỡi con cá chép thật thà kể công?', ['Ông Táo', 'Ông Địa', 'Ông đồ'], 0, 'Ông Táo. Năm nay ông kể tốt cho bạn đó.']
+    ];
+    const kyNgo = { vit: ['Vịt con về mẹ', 'Dắt một chú vịt lạc về với mẹ'], do: ['Trâu ra câu đố', 'Giải câu đố của bác Trâu'], mua: ['Mưa xuân', 'Đi trong mưa bụi, lộc nhân đôi'], doan: ['Đoàn rước lửa', 'Đủ sáu bạn cùng rước lửa về làng'] };
     const loiNoi = ['', 'Chúc mừng năm mới!', 'Cho xin tí lửa', 'Đi chung cho vui', 'Đợi mình với', 'Lộc đầy nhà!'];
 
-    return { NHA, QUANG, huong, duong, dai, diem, nha, vung, san, can, trong, giu, loi, cho, buoc, toi, nguoc, taoLua, muoi, keo, que, hang, hoi, chu, loc, sucsac, chuc, mung, giap, ao, conGiap, dong, mo, loiNoi };
+    return { NHA, QUANG, TU, huong, duong, dai, diem, nha, vung, san, can, trong, giu, loi, cho, buoc, toi, nguoc, taoLua, muoi, keo, que, hang, hoi, chu, loc, sucsac, chuc, mung, giap, ao, hoa, doVui, kyNgo, conGiap, dong, mo, loiNoi };
 })();
 if (typeof module !== 'undefined') module.exports = XuanCore;
