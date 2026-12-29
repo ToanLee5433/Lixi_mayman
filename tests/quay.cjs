@@ -90,7 +90,7 @@ const headers = Object.fromEntries(config.map(h => [h.key.toLowerCase(), h.value
         let onBag, onClaims;
         Giat.signIn = async () => 'khach';
         Giat.ref = () => ({
-            onSnapshot: next => { onBag = () => next({ exists: true, metadata: {}, data: () => bag }); onBag(); return () => { }; },
+            onSnapshot: (options, next) => { onBag = () => next({ exists: true, metadata: {}, data: () => bag }); onBag(); return () => { }; },
             collection: () => ({ orderBy: () => ({ onSnapshot: next => { onClaims = () => next({ docs: claims.map(c => ({ data: () => c })) }); onClaims(); return () => { }; } }) })
         });
         Giat.grab = async (id, name) => { bag.taken.push('khach'); claims.push({ uid: 'khach', name, amount: 45000 }); onBag(); onClaims(); return 45000; };
