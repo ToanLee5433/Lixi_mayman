@@ -505,3 +505,8 @@ body:has(dialog[open]) {overflow:hidden}
 .auth-khoi {margin-top:22px;padding-top:18px;border-top:2px solid var(--hair);text-align:center} .auth-khoi p {margin-bottom:12px;font-weight:600;line-height:1.45}
 .auth-khoi div {display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 .empty-state .btn {margin-top:16px}
+
+/* --- Hai trò mới ở ngăn Chơi --- */
+.tro-moi {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px} .tro-moi button {position:relative;display:block;border-radius:22px;color:#fff6e0;text-align:left;box-shadow:0 0 0 2px #ffcf6a,0 16px 34px #1f010380} .tro-moi img {display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:22px}
+.tro-moi span {position:absolute;inset:auto 0 0;padding:56px 20px 16px;border-radius:0 0 22px 22px;background:linear-gradient(transparent,#2a0410f0 62%)} .tro-moi strong {display:block;font:900 clamp(1.5rem,3.4vw,2.3rem)/1.15 var(--serif);color:#ffe08a} .tro-moi em {display:block;margin-top:4px;font-style:normal;font-weight:600;line-height:1.4;text-wrap:pretty}
+@media (max-width:620px) {.tro-moi {grid-template-columns:1fr;gap:16px} .tro-moi img {aspect-ratio:16/10.500}}
