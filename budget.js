@@ -144,6 +144,7 @@ const Budget = {
             }));
             appliedTotal = values.reduce((a, b) => a + b, 0);
             remove.checked = true;
+            remove.dataset.tu = 'quy'; // chọn mức có sẵn thì tự bỏ tích này, khỏi dính sang cấu hình khác
             turns.value = '1';
             presets.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', 'false'));
             App.renderPrizeList(App.defaultPrizes);

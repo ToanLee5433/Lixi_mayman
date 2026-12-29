@@ -20,9 +20,11 @@ Chủ cây đặt tên nhà, chọn mai hoặc đào và giờ nở (đúng giao
 
 ## Chuyển động, hiệu ứng và âm thanh
 
-Ba tệp dùng chung cho mọi màn, không tải thêm hình hay tệp tiếng nào:
+Ba tệp dùng chung cho mọi màn:
 
-- `am.js`: tiếng do mã dựng ra. `AmSac` tạo sóng âm (đàn tranh, đàn nguyệt, đàn bầu, sáo, trống, chiêng, chũm choẹ, xu, giấy, pháo, vỗ tay, dê kêu…), `Sound` phát, `Nhac` là một bài gốc 16 nhịp tự hoà tấu. Tiếng được dựng sẵn ở luồng phụ (chính tệp này chạy lại trong Worker) nên trang không khựng. Tiếng dài gồm nhiều hạt (vỗ tay, pháo) thì dựng vài hạt rồi rải bằng `drop`, đừng lọc lại từng hạt.
+- `am.js`: `Sound` phát tiếng, `Nhac` phát nhạc nền. Tiếng là bản thu và nhạc cụ thật, ghép sẵn trong `art/am/`: `cham.mp3` (chạm, giấy, lá bài, xu, khoảng 100 KB, tải lúc máy rảnh), `le.mp3` (pháo, trống, chiêng, vỗ tay, nhạc cụ, heo, dê, khoảng 300 KB, tải khi khách chạm trang). Nhạc nền là ba bản viết riêng (`hoi` thong thả, `dem` đêm giao thừa, `gay` đua tài), mỗi bản kèm một lớp trống nổi lên khi trò căng, chỉ tải khi có người nghe (600 đến 800 KB một bản). Nguồn và giấy phép ở `art/am/NGUON.txt`. Trang lấy các tệp này từ kho hình như hình và phông chữ.
+- Muốn đổi tiếng thì sửa `tools/am/tieng.py` (chọn đoạn, lọc, độ to) rồi chạy lại: nó dựng hai gói và ghi bảng vị trí `BANG` vào `am.js`. Muốn đổi nhạc thì sửa nốt trong `tools/am/nhac.py`. Cách cài công cụ ghi ở đầu hai tệp. Đổi tệp thì tăng `?v=` trong `am.js`.
+- Giữ tiếng mềm: tránh tiếng đanh trong dải 2 đến 5 kHz, mỗi nước đi bình thường chỉ một tiếng, tiếng to dành cho thắng lớn. Loa điện thoại gần như không phát dưới 250 Hz nên trống cần có tiếng dùi ở tầm giữa.
 - `vfx.js`: hạt vẽ bằng WebGL2. Mỗi hạt ghi xuống card đồ hoạ một lần, đường bay do card tính, nên cả nghìn hạt vẫn nhẹ. Máy không có WebGL2 thì vẽ tối đa 200 hạt bằng canvas thường.
 - `dong.css`: chuyển động của màn, ô, nút, vòng quay, bao và vé.
 
@@ -34,6 +36,7 @@ Cách gọi:
 | `Sound.note(bậc, { by: 'tranh', vol })` | Nốt ngũ cung, bậc 2 là chủ âm, cộng 5 là một quãng tám. Combo dài thì gọi bậc cao dần |
 | `Sound.out` | Nút âm lượng chung. Tiếng riêng của một trò phải nối vào đây, đừng nối `ctx.destination` |
 | `App.gameMusic('hoi' \| 'dem' \| 'gay')`, `App.gameMusic(null)`, `Nhac.level(0..3)` | Nhạc khi vào trò, rời trò, và mức căng |
+| `App.nutAm(nútTiếng)` | Biến nút trên đầu trò thành nút tắt tiếng và thêm nút tắt nhạc đứng trước nó |
 | `Vfx.burst(x, y, kiểu, { n, power, angle, spread, colour, scale })` | Toạ độ theo cửa sổ, hoặc truyền phần tử: `Vfx.burst(el, 'xu')`. Kiểu nằm trong `Vfx.kinds` |
 | `Vfx.celebrate(1..4, chỗ nổ)` | Ăn mừng theo bậc, kèm tiếng |
 | `Vfx.ring`, `glow`, `rays`, `rain`, `fly(từ, tới)`, `fireworks(n)`, `shake`, `pop`, `count`, `flash` | Từng hiệu ứng riêng |
@@ -118,8 +121,12 @@ Chuyến đi đêm giao thừa 3D (`?hoi=duxuan`): súc sắc súc sẻ, đong m
 - Chia bài kín không cần máy chủ riêng: mỗi người góp một lớp xáo ở `baiKin/{mã}`, gửi trước khi ai biết vị trí nào là lá gì. Lá bài là kết quả đi qua mọi lớp. Quy tắc dữ liệu chỉ cho mỗi người đọc đúng những ô dẫn tới bài của mình, và chỉ nhận nước đánh bằng lá thật sự nằm ở ghế đó.
 - Giới hạn cần biết: chủ bàn giữ bài của ghế máy và của người rớt mạng hoặc hết giờ quá lâu (để đánh hộ), nên một chủ bàn sửa trang có thể xem các bài đó. Quản trị viên Firebase xem được mọi dữ liệu. Hai người rủ nhau đọc bài qua điện thoại thì không trò nào chặn được. Điểm chỉ để vui.
 - Mỗi lượt 25 giây. Rớt mạng 7 giây thì chủ bàn đánh hộ, có mạng lại thì lấy lại ghế. Chủ bàn mất thì người khác tự lên thay. Người vào giữa ván ngồi thay ghế máy.
-- Hình lá bài, lưng bài và ba mặt bàn dựng bằng Blender: `pip install bpy`, `python3 tools/art3d/bai.py <thư mục>` rồi `python3 tools/art3d/bai-webp.py la|ban`. Kết quả là `art/3d/bai-*.webp` và `ban-*.webp`; mỗi trò chỉ tải một tấm chứa cả bộ (khoảng 310 đến 350 KB), và chỉ khi mở màn bài. Đổi hình thì tăng `?v=` trong `bai.css`, `bai.js`.
+- Hình lá bài, lưng bài và mặt sập gụ dựng bằng Blender: `pip install bpy`, `python3 tools/art3d/bai.py <thư mục>` rồi `python3 tools/art3d/bai-webp.py <thư mục> la|ban`. Chiếu hoa vẽ bằng `python3 tools/art3d/chieu.py`. Mỗi trò chỉ tải một tấm chứa cả bộ lá, và chỉ khi mở màn bài. Đổi hình thì tăng `?v=` trong `bai.css`, `bai.js`.
 - **Ván bài hôm nay** (`?hoi=tienlen&van=homnay`): bộ bài sinh từ ngày trên máy nên ai cũng nhận cùng bài, không cần máy chủ. Điểm lần đầu được so với Bà Nội cầm đúng bài đó. Sửa cách máy tính nước đi thì điểm của Bà Nội cũng đổi.
+- Tiến lên có hai kiểu tính điểm (`luat.c`): **Đếm lá** (mặc định, ai hết bài trước là xong ván, ăn số lá còn lại của cả bàn) và Nhất nhì ba bét. Ván hôm nay luôn dùng kiểu sau.
+- Nhắn tin tự gõ ở `baiBan/{mã}/chat/{ghế}` (tối đa 100 ký tự, chuỗi 8 số trở lên bị che). Nhân vật người chơi là `ghe/{i}/m`.
+- **Gọi thoại** (`bai-thoai.js`): WebRTC đi thẳng giữa các máy, micro chỉ bật khi người chơi bấm. Máy chủ chỉ chuyển lời hẹn ở `baiThoai/{mã}/{ghế nhận}/{ghế gửi}`. Không có máy chủ TURN nên một số cặp mạng di động sẽ không nối được.
+- **Lồng tiếng** (`bai-giong.js`): câu đọc sẵn trong `art/giong/`, sinh bằng `tools/giong/lam.py` từ giọng Piper `vi_VN-vais1000` (dữ liệu VAIS-1000, giấy phép CC BY 4.0). Sửa câu ở `tools/giong/loi.json` rồi chạy lại và tăng `?v=`.
 - Ném dép, tặng hoa đi chung ô câu nói nhanh `ghe/{i}/e`: số cuối dưới 10 là câu nói, từ 10 trở lên là `10 + món × 6 + ghế bị ném`. Không thêm quy tắc dữ liệu.
 - Lịch sử thắng thua, danh hiệu, mặt bàn và cách xếp bài chỉ lưu trên máy người chơi.
 - `node tests/bai-core.cjs` kiểm tra luật và cho máy đấu máy. `node tests/bai-emulator.cjs` cho nhiều máy khách chơi qua quy tắc thật trên Emulator và thử nhìn trộm bài; nằm trong `npm run test:rooms`.

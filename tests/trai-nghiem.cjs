@@ -48,7 +48,7 @@ const server = http.createServer((request, response) => {
         await page.locator('#screen-host-create.active').waitFor(); assert.equal(await page.locator('#pn-hen').isVisible(), true); await shot(page, 'hen-buoc-1');
         await page.locator('.pn-muc').first().click(); await page.locator('.mode-card').first().click();
         assert.equal(await page.locator('#host-open-at').isVisible(), true); assert.ok(await page.locator('#host-open-at').inputValue()); await shot(page, 'hen-buoc-3');
-        await page.evaluate(() => { App.showScreen('screen-home'); document.querySelector('input[name="gio-mo"][value="ngay"]').click(); }); await page.locator('#btn-role-host').click();
+        await page.evaluate(() => { App.showScreen('screen-home'); }); await page.locator('#btn-role-host').click();
         await page.locator('#screen-host-create.active').waitFor(); assert.equal(await page.locator('#pn-hen').isVisible(), false, 'Tạo phòng thường thì không nhắc hẹn giờ');
         assert.deepEqual(page.errors, []); await page.context().close();
         const khach = await open(); await khach.evaluate(() => { RoomService.connect = async () => { }; }); await khach.locator('[data-vao=hen]').click(); await khach.locator('#screen-auth.active').waitFor();
@@ -93,6 +93,13 @@ const server = http.createServer((request, response) => {
         await page.locator('#moi-ve').click(); await page.locator('#screen-home.active').waitFor(); assert.equal(await page.evaluate(() => location.search), '');
         await page.locator('#btn-role-player').click(); await page.locator('#player-room-code').fill('123 4567'); assert.equal(await page.locator('#player-room-code').inputValue(), '1234567');
         assert.deepEqual(page.errors, []); await page.context().close();
+    }
+    { // Chỉ xem thử bao thì chưa nhớ tên (máy dùng chung khỏi điền nhầm người); gửi thật mới nhớ.
+        const page = await open(), ten = () => page.evaluate(() => localStorage.getItem('lixi-gui-ten'));
+        await page.evaluate(() => { Object.defineProperty(navigator, 'share', { value: async () => { } }); Gui.open(); });
+        await page.locator('#gui-g').fill('Minh'); await page.locator('#gui-thu').click(); await page.waitForTimeout(300);
+        assert.equal(await ten(), null, 'xem thử đã nhớ tên');
+        await page.evaluate(() => Gui.send()); assert.equal(await ten(), 'Minh'); await page.context().close();
     }
     { // Người nhận bao: chỉ dẫn bóc và lời chúc đều hiện ra khỏi cần cuộn, bóc xong thì nút quay mặt nhường chỗ.
         const page = await open();

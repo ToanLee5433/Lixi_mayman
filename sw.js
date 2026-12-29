@@ -6,8 +6,8 @@ const KHO_ANH = ''; // kho hình trên GitHub, tools/kho-anh.cjs điền lúc đ
 const CHO_MANG = 4000; // sóng chập chờn quá lâu thì mở bản đã giữ
 
 const giuDuoc = url => url.origin === self.location.origin && url.pathname !== '/sw.js' &&
-    !/^\/(__|vendor)\//.test(url.pathname) && !/\.mp3$/.test(url.pathname);
-const laHinh = url => /^\/art\/(?:3d|anh|fonts)\/.+\.(?:webp|woff2)$/.test(url.pathname);
+    !/^\/(__|vendor)\//.test(url.pathname) && !/^\/(?!art\/am\/).*\.mp3$/.test(url.pathname);
+const laHinh = url => /^\/art\/(?:3d|anh|fonts|am)\/.+\.(?:webp|woff2|mp3)$/.test(url.pathname);
 // Hình ở kho GitHub và hình ở đây là một, nên giữ chung dưới địa chỉ ở đây.
 const veNha = dia => new URL(KHO_ANH && dia.startsWith(KHO_ANH) ? dia.slice(KHO_ANH.length) : dia, self.location.href);
 async function lay(request, url) {

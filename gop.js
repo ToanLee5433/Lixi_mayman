@@ -403,9 +403,7 @@ const Gop = (() => {
             if (event.key === 'ArrowLeft') aim = Math.max(0, aim - 12); else if (event.key === 'ArrowRight') aim = Math.min(C.W, aim + 12); else if (event.key === ' ' || event.key === 'ArrowDown') { if (!event.repeat) dropNow(); } else return;
             event.preventDefault();
         });
-        const soundBox = document.getElementById('game-sound'), soundButton = $('[data-gop=tieng]');
-        const soundLabel = () => { soundButton.textContent = soundBox.checked ? '♪' : '✕♪'; soundButton.setAttribute('aria-pressed', String(soundBox.checked)); };
-        soundLabel(); soundButton.onclick = () => { soundBox.click(); soundLabel(); };
+        App.nutAm($('[data-gop=tieng]'));
         $('[data-gop=thoat]').onclick = () => close(); $('#gop-goat').onclick = () => { eat(); canvas.focus({ preventScroll: true }); };
         root.addEventListener('click', event => { const b = event.target.closest('[data-hoilan]'); if (!b || !watching()) return; const now = performance.now(); if (now - ghostAt < 7000) { tell('Từ từ, hỏi dồn quá người ta bỏ về quê.'); return; } ghostAt = now; const q = Math.floor(Math.random() * C.questions.length); options.table.hit(b.dataset.hoilan, 1, q, options.round); tell(`Bạn hỏi ${options.table.data?.ghe?.[b.dataset.hoilan]?.n || 'họ'}: “${C.questions[q][1]}”`); });
         // Nút lùi của điện thoại thoát mâm chứ không rời trang.

@@ -1,5 +1,7 @@
 # Cảnh làng cho Du xuân rước lộc: nhà, tam quan, chùa, đình, đồ lễ. Được duxuan.py nạp, dùng chung các hàm ở đó.
 # Mặt trước quay về -Y (trong trò là +Z). Đừng đặt tên bắt đầu bằng nha hay saphoa: goi() sẽ bỏ mặt lưng.
+def sign(t, size, loc, m, *a, **k):   # chữ biển hiệu: màu kem tự sáng, giữ nguyên nét
+    o = C.sign(t, size, loc, P('sangchu', '#ffe29a', .5, emit=1), *a, **k); o['chu'] = 1; return o
 def luoi(vs, fs, mt, parent=None):
     me = bpy.data.meshes.new('luoi'); me.from_pydata(vs, [], fs); me.update(); o = bpy.data.objects.new('luoi', me); bpy.context.collection.objects.link(o); return link(o, parent, mt)
 def mai(w, d, z, h, mt, song=26, dinh=.55, cong=.55, day=.16, loc=(0, 0), nep=.05, vien=None, bac=6):
@@ -163,7 +165,7 @@ def ongdo(m):   # chiếu ông đồ, phía sau treo chữ
 @art('hangmuoi', 2600, 1)
 def hangmuoi(m):
     khuc('a'); box((0, 0, .72), (2.6, 1.1, .1), m['go'], bev=0); [box((x, y, .35), (.09, .09, .7), m['godam'], bev=0) for x in (-1.2, 1.2) for y in (-.45, .45)]; box((0, -.56, .5), (2.6, .04, .4), m['son'], bev=0); sign('MUỐI ĐẦU NĂM', .24, (0, -.6, .47), m['vang'], ext=.012)
-    lathe([(.02, 0), (.6, 0), (.75, .16), (.02, .12)], m['tre'], loc=(-.55, 0, .77), seg=18); lathe([(.02, .66), (.12, .58), (.4, .28), (.62, .1), (.02, .1)], m['trang'], loc=(-.55, 0, .77), seg=16)
+    lathe([(.02, 0), (.6, 0), (.75, .16), (.02, .12)], m['tre'], loc=(-.55, 0, .77), seg=18); lathe([(.02, .66), (.12, .58), (.4, .28), (.62, .1), (.02, .1)], P('sangmuoi', '#bfbdc9', .8, emit=1), loc=(-.55, 0, .77), seg=22)
     for i in range(7): x, y = .3 + (i % 4) * .26, -.25 + (i // 4) * .35; ball((x, y, .9), (.12, .12, .14), m['son'], seg=8); ball((x, y, 1.04), (.05, .05, .06), m['vang'], seg=6)
     [tube([(x, .5, 0), (x, .5, 2.5)], .045, m['tre'], res=0) for x in (-1.3, 1.3)]; [box((-1.3 + .44 * (i + .5) - .02, 0, 2.48), (.44, 1.9, .05), m[('son', 'kem')[i % 2]], rot=(10, 0, 0), bev=0) for i in range(6)]; lantern_(m, (1.12, -.5, 2.05), .22)
 @art('tuongda', 700, 1)
@@ -181,7 +183,7 @@ def denda(m):   # đèn đá
 def bangcho(m):   # biển chỉ hướng xuất hành
     khuc('a'); tube([(0, 0, 0), (0, 0, 2.3)], .07, m['go'], res=0)
     for s, z, a in ((-1, 1.95, 'TÀI THẦN'), (1, 1.45, 'HỶ THẦN')): flat([(0, -.2), (1.35 * s, -.2), (1.65 * s, 0), (1.35 * s, .2), (0, .2)][::s], .06, m['son'], loc=(-.15 * s, -.08, z), bev=0); sign(a, .22, (.6 * s, -.13, z), m['vang'], ext=.012)
-@art('banque', 1800, 1)
+@art('banque', 3900, 1)
 def banque(m):   # bàn xin quẻ ở sân đình
     khuc('a'); box((0, 0, .9), (1.9, .9, .1), m['sondam'], bev=0); box((0, -.42, .68), (1.8, .05, .36), m['son'], bev=0); [box((x, y, .45), (.1, .1, .9), m['sondam'], bev=0) for x in (-.85, .85) for y in (-.35, .35)]; [cyl((x, -.45, .68), .1, .03, m['vang'], rot=(90, 0, 0), bev=0, verts=16) for x in (-.6, 0, .6)]
     mamqua(m, -.6, .1, .95); lathe([(.02, 0), (.13, 0), (.18, .12), (.16, .2), (.02, .17)], m['ngoc'], loc=(.65, .15, .95), seg=12); box((0, .45, 1.9), (1.2, .05, .5), m['son'], bev=0); sign('XIN XĂM', .26, (0, .41, 1.9), m['vang'], ext=.012); [tube([(x, .45, .95), (x, .45, 2.2)], .03, m['tre'], res=0) for x in (-.55, .55)]
@@ -204,7 +206,7 @@ def vit(m): khuc('a'); ball((0, 0, .12), (.2, .34, .16), m['trang'], seg=10); ba
 def khomcay(m):   # bụi hoa ven đường
     khuc('a'); rnd = random.Random(3); [ball((rnd.uniform(-.5, .5), rnd.uniform(-.3, .3), .18), (.3, .28, .24), m['ladam' if i % 2 else 'la'], seg=12) for i in range(4)]; [ball((rnd.uniform(-.6, .6), rnd.uniform(-.42, .42), rnd.uniform(.28, .46)), .06, m[('mai', 'dao', 'son')[i % 3]], seg=5) for i in range(12)]
 # mượn mô hình của Dê chạy Tết, bớt lưới
-for n_, f_, t_ in (('caytre', C.tre, 1100), ('cayneu', C.neu, 1500), ('dongrom', C.rom, 420), ('contrau', C.trau, 1700), ('gocquat', C.quat, 1500), ('gongganh', C.ganh, 1500), ('dayden', C.daydem, 5000)):
+for n_, f_, t_ in (('caytre', C.tre, 1100), ('cayneu', C.neu, 1500), ('dongrom', C.rom, 420), ('contrau', C.trau, 1700), ('gongganh', C.ganh, 1500), ('dayden', C.daydem, 5000)):
     art(n_, t_, 1)(f_)
 def cayhoa(m, mau, mau2, chauM, seed):
     """đào, mai trồng chậu: cành xoè như bình, hoa năm cánh dẹt cho nhẹ lưới"""
@@ -216,6 +218,15 @@ def cayhoa(m, mau, mau2, chauM, seed):
             t = .3 + .72 * k / 14; q = Vector(p[1]).lerp(Vector(p[2]), (t - .5) * 2) if t > .5 else Vector(p[0]).lerp(Vector(p[1]), t * 2); q += Vector([rnd.uniform(-.16, .16) for _ in range(3)]); e = empty(tuple(q), (rnd.uniform(-70, 70), rnd.uniform(-70, 70), rnd.uniform(0, 360)), rnd.uniform(.12, .17))
             vs = [(0, 0, .12)] + [(math.cos(R(36 * j)) * (1 if j % 2 == 0 else .62), math.sin(R(36 * j)) * (1 if j % 2 == 0 else .62), .22 if j % 2 == 0 else 0) for j in range(10)]; luoi(vs + [(x, y, z - .1) for x, y, z in vs], [(0, j + 1, (j + 1) % 10 + 1) for j in range(10)] + [(11, (j + 1) % 10 + 12, j + 12) for j in range(10)], m[mau if k % 3 else mau2], e)
             if k % 4 == 1: ball(tuple(q + Vector((.06, .02, .08))), (.035, .035, .1), m['lanon'], seg=5)
+@art('gocquat', 5200, 1)
+def gocquat(m):   # cây quất trồng chậu: tán hình tháp, quả vàng cam đeo kín, vài lá non
+    khuc('a'); rnd = random.Random(21); chau(m, (0, 0, 0), .55, 'cham'); tube([(0, 0, .5), (0, 0, 1.0)], .07, m['godam'], res=0); T = [(1.12, .72, .42), (1.55, .6, .42), (1.98, .42, .4), (2.32, .24, .3)]
+    for i, (z, r, h) in enumerate(T): blob(lambda d, r=r, h=h: V((d.x * r, d.y * r, d.z * h)) * (1 + .07 * math.sin(d.x * 9 + z) * math.sin(d.y * 8) + .06 * math.sin(d.z * 11)), ('#1f7a35', '#268a3d', '#2f9a44', '#46ad50')[i], paint('la_q%d' % i, .55, .1, 0), loc=(0, 0, z), sub=3)
+    Q = P('quatchin', '#ff9a1c', .3); Q2 = P('quatuong', '#ffc02a', .3)
+    for i in range(58):
+        z, r, h = T[(0, 0, 0, 1, 1, 1, 2, 2, 3, 0)[i % 10]]; a = i * 2.39996; u = rnd.uniform(-.55, .6); q = math.sqrt(1 - u * u) * r * 1.03; e = (q * math.cos(a), q * math.sin(a), z + u * h)
+        ball(e, (.082, .082, .078), Q if i % 4 else Q2, seg=8); t = a + .9; ball((e[0] * 1.02 + .08 * math.cos(t), e[1] * 1.02 + .08 * math.sin(t), e[2] + .09), (.07, .035, .035), m['lanon'], rot=(0, 0, math.degrees(t)), seg=5)
+    box((0, -.8, 1.05), (.28, .02, .46), m['son'], rot=(-8, 0, 6), bev=0); sign('LỘC', .15, (0, -.83, 1.05), m['vang'], rot=(82, 0, 6), ext=.008)
 @art('gocdao', 4200, 1)
 def gocdao(m): cayhoa(m, 'dao', 'daonhat', 'cham', 4)
 @art('gocmai', 4200, 1)

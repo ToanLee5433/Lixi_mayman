@@ -16,8 +16,9 @@ const assets = [
     'photo.js', 'photo.css', 'art/tet-collection.js', 'art/portrait.js', 'cutout.worker.js',
     ...['', 'nho/'].flatMap(folder => fs.readdirSync(path.join(root, 'art/anh', folder))
         .filter(name => /^[a-z-]+\.webp$/.test(name)).map(name => 'art/anh/' + folder + name)),
-    'index.html', 'mau.js', 'theme.css', 'style.css', 'cho.js', 'app.js', 'tet.js', 'fair.js', 'ai.js', 'studio.js', 'studio.css', 'budget.js', 'budget.css', 'am.js', 'vfx.js', 'dong.css', 'reveal.js', 'reveal.css', 'payout.js', 'payout.css', 'deloc-brain.js', 'deloc.js', 'deloc.css', 'hoi.js', 'hoi.css', 'chu-net.js', 'chu-but.js', 'xin-chu.js', 'xin-chu.css', 'hoi-data.js', 'hoi-art.js', 'gop-core.js', 'gop-ban.js', 'gop.js', 'gop.css', 'choi-ban.js', 'chay-core.js', 'chay-canh.js', 'chay.js', 'chay.css', 'three.js', 'xuan-core.js', 'xuan-xam.js', 'xuan-to.js', 'xuan-canh.js', 'xuan.js', 'xuan.css', 'art/3d/duxuan.bin', 'vedoan.js', 'vedoan-nao.js', 'vedoan.css', 'art/3d/chay.bin', 'art/ve/nao.bin', 'bai-core.js', 'bai-ban.js', 'bai.js', 'bai.css', 'so-loc.js', 'so-loc.css', 'gui.js', 'gui.css', 'giat.js', 'giat.css', 'cay.js', 'cay.css', 'giao-thua.js', 'giao-thua.css', 'firebase-client.js', 'tv.js', 'tv.css', 'hen-gio.js', 'hen-gio.css', 'phong-nhanh.js', 'phong-nhanh.css', 'quay.js', 'quay.css', 'cai.js', 'cai.css', 'sw.js', 'lui.js', 'moi.js', 'moi.css', 'rieng-tu.js', 'dem.js', 'so-lieu.js', 'so-lieu.css',
+    'index.html', 'mau.js', 'theme.css', 'style.css', 'cho.js', 'app.js', 'tet.js', 'fair.js', 'ai.js', 'studio.js', 'studio.css', 'budget.js', 'budget.css', 'am.js', 'vfx.js', 'dong.css', 'reveal.js', 'reveal.css', 'payout.js', 'payout.css', 'deloc-brain.js', 'deloc.js', 'deloc.css', 'hoi.js', 'hoi.css', 'chu-net.js', 'chu-but.js', 'xin-chu.js', 'xin-chu.css', 'hoi-data.js', 'hoi-art.js', 'gop-core.js', 'gop-ban.js', 'gop.js', 'gop.css', 'choi-ban.js', 'chay-core.js', 'chay-canh.js', 'chay.js', 'chay.css', 'three.js', 'xuan-core.js', 'xuan-xam.js', 'xuan-to.js', 'xuan-canh.js', 'xuan.js', 'xuan.css', 'art/3d/duxuan.bin', 'vedoan.js', 'vedoan-nao.js', 'vedoan.css', 'art/3d/chay.bin', 'art/ve/nao.bin', 'bai-core.js', 'bai-ban.js', 'bai.js', 'bai.css', 'bai-thoai.js', 'bai-giong.js', 'bai-giong-moc.js', ...['ti', 'na', 'hai', 'tu'].map(who => 'art/giong/' + who + '.mp3'), 'so-loc.js', 'so-loc.css', 'gui.js', 'gui.css', 'giat.js', 'giat.css', 'cay.js', 'cay.css', 'giao-thua.js', 'giao-thua.css', 'firebase-client.js', 'tv.js', 'tv.css', 'hen-gio.js', 'hen-gio.css', 'phong-nhanh.js', 'phong-nhanh.css', 'quay.js', 'quay.css', 'cai.js', 'cai.css', 'sw.js', 'lui.js', 'moi.js', 'moi.css', 'rieng-tu.js', 'dem.js', 'so-lieu.js', 'so-lieu.css',
     'music1.mp3', 'music2.mp3', 'music3.mp3',
+    ...['cham', 'le', ...['hoi', 'dem', 'gay'].flatMap(ten => ['nhac-' + ten, 'nhac-' + ten + '-nhip'])].map(ten => 'art/am/' + ten + '.mp3'), 'art/am/NGUON.txt',
     'art/mark.svg',
     '404.html', 'manifest.webmanifest', 'art/og.jpg', 'art/icon-180.png', 'art/icon-192.png', 'art/icon-512.png',
     ...fs.readdirSync(path.join(root, 'art', '3d')).filter(name => /^[a-z0-9-]+\.webp$/.test(name)).map(name => 'art/3d/' + name),
@@ -60,7 +61,8 @@ fs.mkdirSync(output, { recursive: true });
 // Copies left by earlier builds. Anything else unexpected still stops the build.
 const oldArt = ['spring', 'de-dau', 'photo', 'ink', 'packet', 'fortune', 'card', 'challenge', 'de', 'vong', 'cao', 'boc', 'dao', 'banh', 'phao', 'canh', 'hohang', 'chiso', 've'].map(name => 'art/' + name + '.svg');
 const oldFruit = ['xoai', 'mangcau', 'thanhlong', 'buoi', 'dua', 'duahau'].map(name => 'art/3d/g-' + name + '.webp');
-for (const file of ['play.css', 'tet.css', 'art/models/selfie_segmenter.tflite', ...oldArt, ...oldFruit]) {
+const oldMats = ['coi-hoa', 'coi-vien', 'coi', 'gach-vien', 'gach'].map(name => 'art/3d/ban-' + name + '.webp'); // mặt chiếu đã thay
+for (const file of ['play.css', 'tet.css', 'art/models/selfie_segmenter.tflite', ...oldArt, ...oldFruit, ...oldMats]) {
     if (!assets.includes(file)) fs.rmSync(path.join(output, file), { force: true });
 }
 for (const file of fs.readdirSync(output, { recursive: true, withFileTypes: true })) {
@@ -87,7 +89,7 @@ for (const file of assets) {
 }
 fs.writeFileSync(path.join(output, giuList), JSON.stringify(giu));
 console.log('Prepared', assets.length, 'public files for Firebase Hosting.');
-const musicBytes = total(assets.filter(file => file.endsWith('.mp3')));
+const musicBytes = total(assets.filter(file => /(?:^music\d|\/nhac-[\w-]+)\.mp3$/.test(file)));
 const publicBytes = total(assets);
 console.log('20 full cold downloads without compression (MB):', {
     excludingMusic: (20 * (publicBytes - musicBytes) / 1e6).toFixed(2),

@@ -33,6 +33,11 @@ const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', webp:
             sum: document.querySelector('.ma-chuyen-tien').textContent.replace(/\D/g, ''), ticks: document.querySelectorAll('.ma-chuyen-luot input').length,
             codes: document.querySelectorAll('.ma-chuyen-khung canvas').length, off: document.querySelector('.ma-chuyen .btn').disabled }));
         assert.match(await open([50000]), /50\.000/);
+        // Đã trúng chưa phải đã trao: bảng chủ phòng tách hai số, đánh dấu trao rồi mới chuyển sang.
+        const tien = () => page.evaluate(() => ['stat-given', 'stat-owed'].map(id => document.getElementById(id)?.textContent.replace(/\D/g, '')));
+        assert.deepEqual(await tien(), ['0', '50000']);
+        await page.evaluate(() => { const gio = i => Date.UTC(2027, 1, 6, 3, i); App._bankInfos = [{ uid: 'u1', paid: true, time: gio(0) }]; App.renderBankInfos({ ...App.currentRoom, history: [0, 1].map(i => ({ uid: 'u1', playerName: 'Bé Na', prizeName: 'Lộc', value: [50000, 20000][i], time: gio(i) })) }); });
+        assert.deepEqual(await tien(), ['50000', '20000'], 'trúng thêm sau khi trao thì còn phải trao phần đó');
         assert.deepEqual(await state(), { amount: '50000', sum: '50000', ticks: 0, codes: 1, off: false }, 'một lượt thì không hỏi thêm');
         assert.match(await open([50000, 0, 20000, 100000]), /3 lượt trúng/);
         assert.deepEqual(await state(), { amount: '170000', sum: '170000', ticks: 3, codes: 1, off: false }, 'cộng các lượt có tiền');
