@@ -21,9 +21,26 @@ const BaiBan = (() => {
     }
 
     // ==================== CHƠI VỚI MÁY, KHÔNG CẦN MẠNG ====================
-    function solo(id, { name = 'Bạn', chong = true, rivals = 3 } = {}) {
+    // Ván bài hôm nay: ngày nào cũng một bộ bài chung cho mọi người, đấu ba họ hàng đánh hết sức.
+    const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, dayCrew = [1, 2, 3];
+    function dayOrder(key) {
+        let seed = 2166136261; for (const ch of 'tienlen' + key) seed = Math.imul(seed ^ ch.charCodeAt(0), 16777619);
+        const random = () => { seed = seed + 0x6D2B79F5 | 0; let x = Math.imul(seed ^ seed >>> 15, 1 | seed); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };
+        for (;;) {
+            const list = Array.from({ length: 52 }, (_, i) => i); for (let i = 51; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+            const hands = [[], [], [], []]; Object.entries(B.owners('tienlen', 4)).forEach(([pos, g]) => hands[g].push(list[Number(pos)]));
+            if (!hands.some(h => B.TienLen.instant(h))) return { order: list, hands }; // Tới trắng ngay thì mất vui
+        }
+    }
+    function dayPar(key) { // Bà Nội ngồi đúng ghế bạn, cầm đúng bài đó thì được mấy điểm
+        let S = B.TienLen.create({ n: 4, dau: -1 }), hands = dayOrder(key).hands;
+        for (let k = 0; S.phase !== 'het' && k < 900; k++) for (let g = 0; g < 4; g++) { const move = B.TienLen.bot(S, g, hands[g], 1); if (!move) continue; S = B.play('tienlen', S, { ...move, g }).s; hands = hands.map(h => h.filter(c => !S.used[c])); break; }
+        return { score: S.score[0], place: S.rank.indexOf(0) };
+    }
+
+    function solo(id, { name = 'Bạn', chong = true, rivals = 3, ngay = null } = {}) {
         const G = B.games[id], table = { id, local: true, me: 0, seat: 0, auto: false, hands: {}, total: [], round: 0, S: null, onMove: null, onChange: null };
-        let timers = [], closed = false, last = -1, crew = [];
+        let timers = [], closed = false, last = -1, crew = ngay ? dayCrew.map(i => relatives[i]) : [];
         const later = (fn, ms) => timers.push(setTimeout(fn, ms));
         table.seats = () => [name, ...crew.map(r => r[1])].map((n, i) => ({ n, face: i ? crew[i - 1][0] : null, bot: i > 0, off: false, total: (table.total[i] || 0) + (table.S?.phase === 'het' ? table.S.score[i] : 0) }));
         table.remaining = () => null;
@@ -33,10 +50,11 @@ const BaiBan = (() => {
             if (!crew.length) crew = B.shuffled(4).slice(0, rivals).map(i => relatives[i]);
             const n = crew.length + 1, map = B.owners(id, n);
             let order; do order = B.shuffled(G.cards); while (id === 'lacuoi' && G.badStart(order[n * G.deal]));
+            table.ngay = ngay && !table.round ? ngay : null; if (table.ngay) order = dayOrder(ngay).order;
             table.order = order; table.hands = {}; table.round++;
             Object.entries(map).forEach(([pos, g]) => { (table.hands[g] ||= []).push(order[Number(pos)]); });
             table.S = G.create({ n, dau: last >= 0 ? last : id === 'tienlen' && n === 4 ? -1 : B.below(n), chong });
-            table.onStart?.(); act(1400);
+            table.onStart?.(); act(1700);
         };
         table.push = async (g, move) => {
             const m = { ...move, g }, got = B.play(id, table.S, m); if (!got.ok || closed) return false;
@@ -48,7 +66,7 @@ const BaiBan = (() => {
         function act(wait = 0) {
             const S = table.S; if (S.phase === 'het') return;
             for (const key of Object.keys(table.hands)) {
-                const g = key === 'm' ? key : Number(key), mine = g === 0 && !table.auto, move = decide(id, S, g, table.hands[key], crew[g - 1]?.[2] ?? 1, mine);
+                const g = key === 'm' ? key : Number(key), mine = g === 0 && !table.auto, move = decide(id, S, g, table.hands[key], table.ngay ? 1 : crew[g - 1]?.[2] ?? 1, mine);
                 if (move) { later(() => { if (table.S === S) table.push(g, move); }, wait + (mine || g === 'm' ? 350 : S.phase === 'lat' ? 500 : pause())); if (S.turn === g || g === 'm') break; }
             }
             if (S.vul >= 0) { const g = [1, 2, 3, 4, 5].find(i => i < S.n && i !== S.vul && !S.dead.includes(i)); if (g && Math.random() < .55) later(() => { if (table.S === S) table.push(g, { k: 'bat', d: S.vul }); }, 750 + Math.random() * 500); }
@@ -284,6 +302,6 @@ const BaiBan = (() => {
         }
     }
     async function join(code, name) { const table = open(code, await signIn(), name); await table.join(); return table; }
-    return { solo, create, join, relatives, relative, TURN, clean: text => String(text ?? '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 6), valid: code => /^[A-HJ-NP-Z]{6}$/.test(code), open };
+    return { solo, create, join, dayKey, dayPar, relatives, relative, TURN, clean: text => String(text ?? '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 6), valid: code => /^[A-HJ-NP-Z]{6}$/.test(code), open };
 })();
 if (typeof module !== 'undefined') module.exports = BaiBan;
