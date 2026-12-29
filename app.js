@@ -1074,7 +1074,7 @@ const App = {
             if (auth.currentUser && auth.currentUser.isAnonymous) await auth.signOut();
             this.showScreen('screen-auth', true); return;
         }
-        if (!confirm('Bạn có chắc muốn đăng xuất?')) return;
+        if (!await this.ask('Bạn muốn đăng xuất thật hả?', 'Đăng xuất')) return;
         if (this.dashboardListener) { Storage.offRoomChange(this.dashboardListener); this.dashboardListener = null; }
         if (this._bankInfoListener) { Storage.offBankInfoChange(this._bankInfoListener); this._bankInfoListener = null; this._bankInfos = []; }
         this.currentRoom = null; this.currentPlayer = null; State.clear();
@@ -1609,13 +1609,24 @@ const App = {
         try { await Storage.setRoomOpen(this.currentRoom.code, next); this.currentRoom.isOpen = next; this.updateRoomStatusUI(this.currentRoom); this.showToast(next ? 'Phòng đã mở' : 'Phòng đã khoá'); Sound.play('click'); }
         catch (e) { this.showToast(e.message || 'Không đổi được trạng thái phòng.', 'error'); }
     },
+    // Hộp hỏi lại theo giao diện của trang, thay cho confirm() của trình duyệt
+    ask(message, yes) {
+        const box = document.createElement('dialog');
+        box.className = 'festival-dialog hoi-lai';
+        box.innerHTML = '<img src="art/3d/dau-soc.webp?v=net1" width="380" height="338" alt=""><p></p><form method="dialog"><button class="btn btn-outline" value="">Để sau</button><button class="btn btn-gold" value="ok"></button></form>';
+        box.querySelector('p').textContent = message;
+        box.querySelector('[value="ok"]').textContent = yes;
+        document.body.append(box);
+        box.showModal();
+        return new Promise(resolve => box.addEventListener('close', () => { box.remove(); resolve(box.returnValue === 'ok'); }, { once: true }));
+    },
     async resetRoom() {
-        if (!this.currentRoom || !confirm('Đặt lại phòng sẽ xoá các lượt chơi, người tham gia và thông tin nhận thưởng trong phòng. Tiếp tục?')) return;
+        if (!this.currentRoom || !await this.ask('Đặt lại phòng sẽ xoá các lượt chơi, người tham gia và thông tin nhận thưởng trong phòng. Tiếp tục?', 'Đặt lại')) return;
         try { await Storage.resetRoom(this.currentRoom.code); this.showToast('Đã đặt lại phòng'); Sound.play('click'); }
         catch (e) { this.showToast(e.message || 'Không thể reset phòng.', 'error'); }
     },
     async deleteRoom() {
-        if (!this.currentRoom || !confirm('Xoá phòng vĩnh viễn?')) return;
+        if (!this.currentRoom || !await this.ask('Xoá phòng vĩnh viễn? Không lấy lại được đâu.', 'Xoá phòng')) return;
         try { Storage.offRoomChange(this.currentRoom.code); this.dashboardListener = null; await Storage.deleteRoom(this.currentRoom.code); this.currentRoom = null; State.clear(); this.showScreen('screen-home'); this.showToast('Đã xoá phòng'); }
         catch (e) { this.showToast(e.message || 'Không thể xóa phòng.', 'error'); }
     },
@@ -1638,7 +1649,7 @@ const App = {
         if (!this.currentRoom) return;
         if (typeof QRCode !== 'undefined') {
             new QRCode(container, { text: this.getRoomURL(), width: 220, height: 220, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H });
-        } else { container.innerHTML = '<p class="text-muted">Không thể tạo QR. Mã phòng: ' + this.currentRoom.code + '</p>'; }
+        } else { const note = document.createElement('p'); note.className = 'text-muted'; note.style.wordBreak = 'break-all'; note.textContent = 'Chưa vẽ được mã QR. Gửi link này cho cả nhà: ' + this.getRoomURL(); container.append(note); }
         document.getElementById('qr-modal').classList.add('active'); Sound.play('click');
     },
     async shareRoom() {
@@ -2226,7 +2237,7 @@ const App = {
     async withdrawDetails() {
         const code = this.currentRoom?.code;
         const uid = auth.currentUser?.uid;
-        if (!code || !uid || !confirm('Xoá thông tin ngân hàng và ảnh QR đã gửi khỏi phòng này? Kết quả lì xì vẫn được giữ.')) return;
+        if (!code || !uid || !await this.ask('Xoá thông tin ngân hàng và ảnh QR đã gửi khỏi phòng này? Kết quả lì xì vẫn được giữ.', 'Xoá thông tin')) return;
         const button = document.getElementById('withdraw-details');
         button.disabled = true;
         try {

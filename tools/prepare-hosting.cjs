@@ -18,6 +18,7 @@ const assets = [
     'index.html', 'mau.js', 'theme.css', 'style.css', 'cho.js', 'app.js', 'tet.js', 'fair.js', 'ai.js', 'studio.js', 'studio.css', 'budget.js', 'budget.css', 'reveal.js', 'reveal.css', 'payout.js', 'payout.css', 'deloc-brain.js', 'deloc.js', 'deloc.css', 'hoi.js', 'hoi.css', 'hoi-data.js', 'hoi-art.js', 'gop-core.js', 'gop-ban.js', 'gop.js', 'gop.css', 'bai-core.js', 'bai-ban.js', 'bai.js', 'bai.css', 'firebase-client.js',
     'music1.mp3', 'music2.mp3', 'music3.mp3',
     'art/mark.svg',
+    '404.html', 'manifest.webmanifest', 'art/og.jpg', 'art/icon-180.png', 'art/icon-192.png', 'art/icon-512.png',
     ...fs.readdirSync(path.join(root, 'art', '3d')).filter(name => /^[a-z0-9-]+\.webp$/.test(name)).map(name => 'art/3d/' + name),
     ...fs.readdirSync(path.join(root, 'art', 'fonts'))
         .filter(name => /^(?:be-vietnam-pro|lora|dela-gothic-one|phudu|charm)-[a-z0-9-]+\.woff2$|^LICENSE-(?:be-vietnam-pro|lora|dela-gothic-one|phudu|charm)\.txt$/.test(name))

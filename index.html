@@ -9,9 +9,20 @@
     <meta name="recaptcha-site-key" content="6LdC90suAAAAAIUzgMLsVHzhTG4tclIe6L_pKHRh">
     <title>Lì Xì May Mắn · Tết Đinh Mùi 2027</title>
     <link rel="icon" href="art/mark.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="art/icon-180.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="vi_VN">
+    <meta property="og:title" content="Lì xì Đê! Sảnh Tết Đinh Mùi 2027">
+    <meta property="og:description" content="Tạo phòng, gửi mã, cả nhà cùng quay, bốc bao và cào thẻ. Có bài online, hội xuân và tiệm ảnh Tết.">
+    <meta property="og:url" content="https://lixi-may-man.web.app/">
+    <meta property="og:image" content="https://lixi-may-man.web.app/art/og.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="preload" href="art/fonts/phudu-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="theme.css?v=net1">
-    <link rel="stylesheet" href="style.css?v=dt2">
+    <link rel="stylesheet" href="style.css?v=hc1">
     <script src="mau.js?v=nhanh1"></script>
     <link rel="preload" as="image" type="image/webp" fetchpriority="high" href="art/3d/nen-doc.webp?v=net1" media="(max-width:700px)">
     <link rel="preload" as="image" type="image/webp" fetchpriority="high" href="art/3d/nen.webp?v=net1" media="(min-width:701px) and (max-width:1200px) and (max-resolution:1.19dppx)">
@@ -337,6 +348,13 @@
                 <span class="hc-may" aria-hidden="true"></span>
             </section>
             <button class="btn btn-sm" id="last-room" hidden><span></span></button>
+            <nav class="loi-tat" aria-label="Đi nhanh tới khu trò">
+                <button data-toi="tro-title">Chơi thử</button>
+                <button data-toi="khu-gop">Gộp quả</button>
+                <button data-toi="khu-bai">Đánh bài</button>
+                <button data-toi="games-title">Chợ Tết</button>
+                <button data-toi="khu-hoi">Hội xuân</button>
+            </nav>
             <section class="khu" aria-labelledby="tro-title">
                 <h2 id="tro-title">Thử tay trước, khỏi đăng nhập</h2>
                 <div class="day-tro">
@@ -381,7 +399,16 @@
                     <button class="sap sap-cham" data-hoi="phaohoa"><img class="sap-hinh" src="art/3d/i-phao.webp?v=net1" width="360" height="360" alt="" loading="lazy"><strong>Pháo hoa</strong><span>Bắn tẹt ga, không ai nhắc phường.</span></button>
                 </div>
             </section>
-            <footer class="chan-cho"><p>Cung chúc tân xuân, năm Mùi không ai bùi ngùi.</p></footer>
+            <footer class="chan-cho">
+                <p class="chan-cau">Cung chúc tân xuân, năm Mùi không ai bùi ngùi.</p>
+                <nav aria-label="Liên kết cuối trang">
+                    <button data-bam="btn-role-host">Tạo phòng</button>
+                    <button data-bam="btn-role-player">Vào phòng</button>
+                    <button data-panel="guide">Cách chơi</button>
+                    <button data-hoi="lich">Lịch Tết</button>
+                </nav>
+                <p class="chan-nho">Web không bao giờ hỏi mật khẩu ngân hàng hay mã OTP. Ai hỏi thì đừng đưa.</p>
+            </footer>
         </main>
         <!-- ========== SCREEN: HỘI XUÂN (hoi.js dựng nội dung) ========== -->
         <section class="screen wide" id="screen-hoi" aria-labelledby="hoi-title">
@@ -954,7 +981,7 @@
     <script defer src="firebase-client.js?v=gop1"></script>
     <script defer src="payout.js?v=tet27.9"></script>
     <script defer src="reveal.js?v=net2"></script>
-    <script defer src="app.js?v=nhanh1"></script>
+    <script defer src="app.js?v=hc1"></script>
     <script defer src="deloc-brain.js?v=cho3"></script>
     <script defer src="deloc.js?v=net2"></script>
     <script defer src="hoi-art.js?v=son1"></script>
@@ -966,7 +993,7 @@
     <script defer src="bai-core.js?v=bai2"></script>
     <script defer src="bai-ban.js?v=bai2"></script>
     <script defer src="bai.js?v=net2"></script>
-    <script defer src="cho.js?v=dt1"></script>
+    <script defer src="cho.js?v=hc1"></script>
 </body>
 
 </html>

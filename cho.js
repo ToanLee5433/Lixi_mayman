@@ -147,3 +147,15 @@ const Cho = (() => {
     calendar();
     return { calendar, bleat };
 })();
+
+// Lối tắt đầu trang và các nút ở chân trang
+document.addEventListener('click', event => {
+    const tat = event.target.closest('[data-toi]');
+    if (tat) {
+        const den = () => document.getElementById(tat.dataset.toi).closest('.khu').scrollIntoView({ block: 'start' });
+        den();
+        for (const tre of [200, 600]) setTimeout(den, tre); // các khu phía trên vừa dựng xong thì chiều cao đổi, căn lại
+    }
+    const bam = event.target.closest('[data-bam]');
+    if (bam) document.getElementById(bam.dataset.bam).click();
+});
