@@ -804,7 +804,7 @@ const App = {
         $('music-picker').onchange = e => this.changeMusic(e.target.value);
         $('play-music').onclick = () => $('musicToggle').click();
         $('light-mode').onchange = event => { this.setLite(event.target.checked); preferences.setItem('lixi-nhe', event.target.checked ? 'yes' : 'no'); };
-        $('game-sound').onchange = event => { preferences.setItem('lixi-sound', event.target.checked ? 'on' : 'off'); if (event.target.checked) Sound.play('dung'); else this.gameMusic(null); };
+        $('game-sound').onchange = event => { preferences.setItem('lixi-sound', event.target.checked ? 'on' : 'off'); if (event.target.checked) Sound.play('dung'); this.gameMusic(this._muon); };
         $('reveal-scratch').onclick = () => ScratchCard.checkReveal(true);
 
         // History
@@ -1141,20 +1141,25 @@ const App = {
     initMusic() {
         const audio = document.getElementById('bgMusic'), btn = document.getElementById('musicToggle');
         const sync = this._musicSync = () => {
-            const on = !audio.paused || this._danNhac, label = on ? 'Tắt nhạc' : 'Bật nhạc';
+            const on = !audio.paused || this._danNhac || !!this._gameTune, label = on ? 'Tắt nhạc' : 'Bật nhạc';
             btn.title = label;
             btn.setAttribute('aria-label', label);
             btn.setAttribute('aria-pressed', String(!!on));
             document.getElementById('play-music').textContent = label + ' nền';
         };
         audio.onplay = audio.onpause = sync;
-        btn.onclick = () => this.playMusic(audio.paused && !this._danNhac);
+        // Một nút tắt hết nhạc: cả bài đang nghe lẫn nhạc của trò
+        btn.onclick = () => {
+            if (this._gameTune) { this._resumeSong = false; this.playMusic(false); this.setGameMusic(false); }
+            else if (audio.paused && !this._danNhac && this._muon && Sound.on) this.setGameMusic(true);
+            else this.playMusic(audio.paused && !this._danNhac);
+        };
         const loud = document.getElementById('sound-volume'), music = document.getElementById('music-volume'), game = document.getElementById('game-music');
         loud.value = Math.round(Sound.volume * 100); music.value = Math.round(Sound.musicVolume * 100);
         loud.oninput = () => { Sound.volume = loud.value / 100; };
         loud.onchange = () => Sound.play('dung');
         music.oninput = () => { Sound.musicVolume = music.value / 100; };
-        game.onchange = () => { preferences.setItem('lixi-nhac-tro', game.checked ? 'on' : 'off'); if (!game.checked) this.gameMusic(null); };
+        game.onchange = () => this.setGameMusic(game.checked);
     },
     playMusic(on) {
         const audio = document.getElementById('bgMusic');
@@ -1166,8 +1171,8 @@ const App = {
     // Nhạc của trò chơi: vào trò thì tự lên, rời trò thì trả lại nhạc nền khách đang nghe. tune: 'hoi' | 'dem' | 'gay' | null
     gameMusic(tune) {
         const audio = document.getElementById('bgMusic');
-        if (tune) {
-            if (!document.getElementById('game-music').checked || !Sound.on) return;
+        this._muon = tune; // trò đang muốn bản nào, kể cả khi khách tắt nhạc, để bật lại là có ngay
+        if (tune && document.getElementById('game-music').checked && Sound.on) {
             if (!this._gameTune) { this._resumeSong = !audio.paused; audio.pause(); }
             this._gameTune = tune; Nhac.start(tune);
         } else if (this._gameTune) {
@@ -1175,6 +1180,31 @@ const App = {
             if (this._danNhac) Nhac.start('hoi'); else Nhac.stop();
             if (this._resumeSong) { this._resumeSong = false; audio.play().catch(() => {}); }
         }
+        this._musicSync?.();
+    },
+    setGameMusic(on) {
+        document.getElementById('game-music').checked = on;
+        preferences.setItem('lixi-nhac-tro', on ? 'on' : 'off');
+        this.gameMusic(this._muon);
+    },
+    // Hai nút trên đầu mỗi trò: tắt nhạc riêng, tắt tiếng riêng. Trò đưa nút tiếng vào, nút nhạc tự đứng ngay trước nó.
+    nutAm(tieng) {
+        const sound = document.getElementById('game-sound'), music = document.getElementById('game-music');
+        const nhac = tieng.cloneNode(false); nhac.removeAttribute('data-c'); nhac.removeAttribute('data-v'); nhac.removeAttribute('data-gop'); nhac.removeAttribute('data-b'); nhac.removeAttribute('id'); nhac.dataset.nhac = '';
+        tieng.before(nhac);
+        const icon = (path, on) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}${on ? '' : '<path d="M3 3l18 18"/>'}</svg>`;
+        const ve = () => {
+            const tiengBat = sound.checked, nhacBat = tiengBat && music.checked;
+            for (const [nut, on, path, ten] of [[tieng, tiengBat, '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 010 6M18.500 6.500a8 8 0 010 11"/>', 'tiếng'], [nhac, nhacBat, '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>', 'nhạc']]) {
+                nut.innerHTML = icon(path, on); nut.setAttribute('aria-pressed', String(on)); nut.title = (on ? 'Tắt ' : 'Bật ') + ten; nut.setAttribute('aria-label', nut.title);
+            }
+        };
+        tieng.onclick = () => { sound.click(); ve(); };
+        nhac.onclick = () => {
+            if (!sound.checked) { sound.click(); this.setGameMusic(true); } else this.setGameMusic(!music.checked);
+            ve(); this.showToast(music.checked ? 'Đã bật nhạc nền.' : 'Đã tắt nhạc nền, tiếng vẫn còn.');
+        };
+        ve(); return ve;
     },
     showScreen(id, skip) {
         if (!skip) this._roomIntent = null;

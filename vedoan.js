@@ -68,7 +68,7 @@ const VeDoan = (() => {
             if (e.key === 'Escape') { thoat(); return; } if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && e.target.tagName !== 'INPUT') { e.preventDefault(); nen.querySelector('[data-v=lui]')?.click(); return; }
             if (e.key !== 'Tab') return; const all = [...nen.querySelectorAll('button:not(:disabled),input')].filter(x => x.offsetParent !== null), mep = e.shiftKey ? all[0] : all.at(-1); if (document.activeElement === mep) { e.preventDefault(); (e.shiftKey ? all.at(-1) : all[0])?.focus(); }
         });
-        const o2 = document.getElementById('game-sound'), nut = nen.querySelector('[data-v=tieng]'), nhan = () => { nut.textContent = o2?.checked ? '♪' : '✕♪'; nut.setAttribute('aria-pressed', String(!!o2?.checked)); }; nhan(); nut.onclick = () => { o2?.click(); nhan(); };
+        App.nutAm(nen.querySelector('[data-v=tieng]'));
         nen.querySelector('[data-v=thoat]').onclick = thoat;
         const s = { nen, $: q => nen.querySelector(`[data-v=${q}]`), dong(im) { if (het) return; het = true; vv?.removeEventListener('resize', cao); vv?.removeEventListener('scroll', cao); removeEventListener('popstate', lui); s.bo?.(); nen.remove(); document.body.classList.remove('gop-dang-choi'); nhac(null); if (san === s) san = null; if (!im && chan) history.back(); } };
         return san = s;
