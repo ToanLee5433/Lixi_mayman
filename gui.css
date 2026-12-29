@@ -70,3 +70,28 @@
 .nhan-xin {font:900 1.6rem/1.25 var(--serif);color:var(--vang-nhat);overflow-wrap:anywhere}
 .nhan-canh-bao {padding:10px 14px;border:2px dashed var(--vang-nhat);border-radius:14px;font-weight:700;text-wrap:balance}
 .nhan-nho {font-size:.85rem;opacity:.9}
+
+/* --- Mẫu bao --- */
+[data-mau=vang] .bao {--son-tuoi:url(#g-tui-vang);--son-toi:#6e3a04;--nap:url(#g-nap-vang)}
+[data-mau=ngoc] .bao {--son-tuoi:url(#g-tui-ngoc);--son-toi:#033224;--nap:url(#g-nap-ngoc)}
+[data-mau=dao] .bao {--son-tuoi:url(#g-tui-dao);--son-toi:#6b0f33;--nap:url(#g-nap-dao)}
+.gui-mau {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.gui-mau button {display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 2px;border:1.5px solid #dcb27a;border-radius:14px;background:#fff;font-weight:700;font-size:.78rem}
+.gui-mau i {width:34px;height:46px;border:1.5px solid #e3ad4e;border-radius:6px;background:radial-gradient(circle at 50% 42%,#ffd263 0 7px,transparent 8px),linear-gradient(165deg,#ef2a33,#8d0710)}
+.gui-mau [data-look=vang] i {background:radial-gradient(circle at 50% 42%,#fff0b8 0 7px,transparent 8px),linear-gradient(165deg,#f0a21c,#9a4f08)}
+.gui-mau [data-look=ngoc] i {background:radial-gradient(circle at 50% 42%,#ffd263 0 7px,transparent 8px),linear-gradient(165deg,#17a070,#054331)}
+.gui-mau [data-look=dao] i {background:radial-gradient(circle at 50% 42%,#ffd263 0 7px,transparent 8px),linear-gradient(165deg,#f0648f,#8c1a45)}
+.gui-mau button[aria-pressed=true] {border-color:#8a0812;background:#ffe7c0;box-shadow:inset 0 0 0 1.5px #8a0812}
+#gui-gio-khung {margin-top:10px}
+.gui-qr {justify-self:center;padding:14px;border-radius:16px;background:#fff;text-align:center}
+.gui-qr img,.gui-qr canvas {max-width:100%;height:auto}
+.gui-cu summary {min-height:44px;align-content:center;font-weight:700;cursor:pointer}
+.gui-cu ul {list-style:none}
+.gui-cu li {display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;border-top:1px solid var(--hair);overflow-wrap:anywhere}
+.gui-cu li span {flex:1 1 100%;padding-top:8px;font-size:.92rem}
+
+/* --- Lối vào dễ thấy --- */
+.hc-nut .gui-hero {background:linear-gradient(#e5202a,#a90b15);border-color:#ffd263;color:#fff;box-shadow:0 4px 0 #5f040a,0 12px 26px #2a020480}
+.gui-tat {display:flex;width:100%;justify-content:center;align-items:center;min-height:46px;margin:0 0 12px;padding:6px 14px;border:1.5px dashed var(--vang-nhat);border-radius:99px;color:var(--tren-nen);font-weight:700;text-wrap:balance}
+@media(max-width:700px) {.hc-nut .gui-hero {flex-basis:100%}}
+@media(max-width:700px) and (min-height:761px) {.hoi-cho .hc-de {width:min(100%,430px,calc(100svh - 468px))}}

@@ -37,6 +37,7 @@
             <nav aria-label="Điều hướng chính">
                 <button data-go="home" aria-current="page"><svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="m3 10 9-7 9 7v10H14v-6h-4v6H3z"/></svg>Trang chủ</button>
                 <button id="btn-history"><svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6M12 7v5l4 2"/></svg>Lịch sử</button>
+                <button data-gui="bao"><svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="m5 6 7 5 7-5"/><circle cx="12" cy="13" r="2"/></svg>Gửi bao</button>
                 <button data-panel="guide"><svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 0 1 6 0c0 2-3 2-3 5m0 3v.1"/></svg>Hướng dẫn</button>
             </nav>
             <div class="site-tools">
@@ -52,6 +53,12 @@
         <linearGradient id="g-kim" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff0b8"/><stop offset=".45" stop-color="#ffc64a"/><stop offset="1" stop-color="#d9861c"/></linearGradient>
         <linearGradient id="g-tui" x1="0" y1="0" x2=".25" y2="1"><stop stop-color="#ef2a33"/><stop offset=".6" stop-color="#c30f1a"/><stop offset="1" stop-color="#8d0710"/></linearGradient>
         <linearGradient id="g-nap" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b40d17"/><stop offset="1" stop-color="#e4232d"/></linearGradient>
+        <linearGradient id="g-tui-vang" x1="0" y1="0" x2=".25" y2="1"><stop stop-color="#f2a81f"/><stop offset=".6" stop-color="#d07e0c"/><stop offset="1" stop-color="#8f4a06"/></linearGradient>
+        <linearGradient id="g-nap-vang" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d07e0c"/><stop offset="1" stop-color="#f2a81f"/></linearGradient>
+        <linearGradient id="g-tui-ngoc" x1="0" y1="0" x2=".25" y2="1"><stop stop-color="#1bab78"/><stop offset=".6" stop-color="#0b7a54"/><stop offset="1" stop-color="#054331"/></linearGradient>
+        <linearGradient id="g-nap-ngoc" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#0b7a54"/><stop offset="1" stop-color="#1bab78"/></linearGradient>
+        <linearGradient id="g-tui-dao" x1="0" y1="0" x2=".25" y2="1"><stop stop-color="#f4729b"/><stop offset=".6" stop-color="#d63e70"/><stop offset="1" stop-color="#8c1a45"/></linearGradient>
+        <linearGradient id="g-nap-dao" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d63e70"/><stop offset="1" stop-color="#f4729b"/></linearGradient>
         <radialGradient id="g-hoa"><stop stop-color="#ffd3df"/><stop offset="1" stop-color="#ff7ea3"/></radialGradient>
         <symbol id="hoa-mai" viewBox="-50 -50 100 100">
             <g fill="var(--canh,url(#g-kim))">
@@ -338,6 +345,7 @@
                     <div class="hc-nut">
                         <button class="btn btn-gold btn-lg" id="btn-role-host">Tạo phòng</button>
                         <button class="btn btn-lg" id="btn-role-player">Vào phòng</button>
+                        <button class="btn btn-lg gui-hero" data-gui="bao">Gửi 1 bao lì xì riêng</button>
                     </div>
                 </div>
                 <div class="hc-de">
@@ -534,6 +542,7 @@
         <!-- ========== SCREEN: HOST CREATE ========== -->
         <div class="screen" id="screen-host-create">
             <button class="back-btn" id="back-host-create">Quay lại</button>
+            <button type="button" class="gui-tat" data-gui="bao">Chỉ lì xì một người? Gửi một bao riêng →</button>
 
             <div class="brand"><img src="art/3d/dau-cool.webp?v=net1" width="380" height="338" alt="" loading="lazy"><div class="brand-thoai"><h1 class="brand-title">Tạo phòng mới</h1><p class="brand-subtitle">Rủ đông cho vui, nhớ rủ cả người hay thua.</p></div></div>
 
@@ -1033,7 +1042,7 @@
     <link rel="stylesheet" href="deloc.css?v=son1">
     <link rel="stylesheet" href="tv.css?v=tv1">
     <link rel="stylesheet" href="so-loc.css?v=so1">
-    <link rel="stylesheet" href="gui.css?v=gui2">
+    <link rel="stylesheet" href="gui.css?v=gui3">
     <link rel="stylesheet" href="giao-thua.css?v=gt1">
 
     <script defer src="tet.js?v=net2"></script>
@@ -1049,7 +1058,7 @@
     <script defer src="reveal.js?v=net2"></script>
     <script defer src="app.js?v=tv1"></script>
     <script defer src="so-loc.js?v=so1"></script>
-    <script defer src="gui.js?v=gui2"></script>
+    <script defer src="gui.js?v=gui3"></script>
     <script defer src="giao-thua.js?v=gt2"></script>
     <script defer src="deloc-brain.js?v=cho3"></script>
     <script defer src="deloc.js?v=tro1"></script>

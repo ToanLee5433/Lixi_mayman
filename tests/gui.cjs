@@ -4,12 +4,19 @@ const Gui = require('../gui.js');
 const full = { t: 'bao', g: 'Chú Ba', n: 'Bé Na', m: 'Năm mới phát tài 🧧', s: 50000, q: 'bỏ qua', c: 'do', h: 'Ai gói bánh?', d: 'Bà Nội', i: 'abcd1234' };
 const code = Gui.encode(full);
 assert.match(code, /^[A-Za-z0-9_-]+$/);
-assert.deepStrictEqual(Gui.decode(code), { ...full, q: '' });
+assert.deepStrictEqual(Gui.decode(code), { ...full, q: '', k: '', o: 0 });
+// Mẫu bao và giờ mở: chỉ nhận giá trị biết trước.
+const hen = Date.UTC(2027, 1, 5, 17) / 60000;
+assert.strictEqual(Gui.decode(Gui.encode({ g: 'A', k: 'vang', o: hen })).o, hen);
+assert.strictEqual(Gui.tidy({ g: 'A', k: 'vang' }).k, 'vang');
+for (const bad of [{ k: 'tim' }, { o: 5 }, { o: 1e12 }, { o: 1.5 }]) { const t = Gui.tidy({ g: 'A', ...bad }); assert.strictEqual(t.k, ''); assert.strictEqual(t.o, 0); }
+assert.strictEqual(Gui.left(90061000), '1 ngày 1 giờ');
+assert.strictEqual(Gui.left(61000), '1 phút 1 giây');
 
 // Link lạ, link cụt, link nhét bậy đều không làm hỏng trang.
 for (const bad of ['', '!!!', code.slice(0, 20), 'bnVsbA', Buffer.from('{"g":""}').toString('base64url'), 'a'.repeat(3001), undefined]) assert.strictEqual(Gui.decode(bad), null);
 const odd = Gui.tidy({ t: 'khac', g: 'A', s: -5, c: 'lung-tung', i: '<img>', n: 7, extra: 1 });
-assert.deepStrictEqual(odd, { t: 'bao', g: 'A', n: '', m: '', s: 0, q: '', c: '', h: '', d: '', i: '' });
+assert.deepStrictEqual(odd, { t: 'bao', g: 'A', n: '', m: '', s: 0, q: '', c: '', h: '', d: '', k: '', o: 0, i: '' });
 assert.strictEqual(Gui.tidy({ g: 'A', s: 2e9 }).s, 0);
 assert.strictEqual([...Gui.tidy({ g: 'A', m: '🧧'.repeat(500) }).m].length, 160);
 // Câu đố thiếu đáp án thì bỏ cửa ải. Đơn xin không có cửa ải.
