@@ -410,7 +410,9 @@ body:has(dialog[open]) {overflow:hidden}
 @media(max-width:700px) {
     .hoi-ticket > * {aspect-ratio:1/1.35}
     /* Đang gõ thì cất thanh điều hướng dưới, khỏi che ô nhập trên bàn phím */
-    body:has(input:not([type=checkbox],[type=radio],[type=range],[type=file]):focus,textarea:focus) .site-header nav {display:none}
+    /* Hiện lại trễ một nhịp: bấm nút ở dưới đáy làm ô nhập mất tiêu điểm, thanh mà bật lên ngay thì nuốt mất cú bấm */
+    .site-header nav {transition:visibility 0s .4s}
+    body:has(input:not([type=checkbox],[type=radio],[type=range],[type=file]):focus,textarea:focus) .site-header nav {visibility:hidden;transition-delay:0s}
 }
 @media(max-width:365px) {
     .hc-thoai {left:-44px;top:50%} .hc-tam {left:auto;right:-46px;bottom:-4px;transform:none} .hc-tam:enabled:active {transform:translateY(3px)}
