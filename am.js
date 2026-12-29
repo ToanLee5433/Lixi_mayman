@@ -170,9 +170,9 @@ const Sound = (() => {
     // Mức to nhỏ, độ vang và khoảng nghỉ tối thiểu giữa hai lần kêu (ms) của từng tiếng
     const mix = {
         tranh: [.42, .3], nguyet: [.5, .15], sao: [.26, .4], bau: [.4, .35], trong: [.8, .2], trongcon: [.5, .18], cac: [.3, .14], chieng: [.5, .4, 200], chach: [.2, .25], chuong: [.22, .4],
-        cham: [.24, .06, 30], nac: [.26, .04, 14], loi: [.36, .1, 120], giay: [.3, .08, 60], xe: [.42, .1, 90], cao: [.2, .03, 55], vut: [.3, .15, 60], lat: [.34, .1, 40],
+        cham: [.38, .06, 30], nac: [.34, .04, 14], loi: [.36, .1, 120], giay: [.3, .08, 60], xe: [.42, .1, 90], cao: [.2, .03, 55], vut: [.3, .15, 60], lat: [.34, .1, 40],
         xu: [.24, .18, 24], xuroi: [.34, .22, 300], votay: [.34, .25, 700], phao: [.48, .28, 700], rit: [.3, .25, 60], no: [.62, .4, 70], bum: [.8, .2, 80],
-        bop: [.36, .1], roi: [.4, .06, 30], hat: [.28, .08, 20], xucxac: [.34, .12, 60], bat: [.3, .22, 100], chia: [.32, .05, 20], dap: [.62, .1, 40], xoe: [.34, .06, 100], tim: [.75, 0, 300], len: [.26, .25, 400], be: [.4, .15, 160], tut: [.46, .3, 500]
+        bop: [.36, .1], roi: [.4, .06, 30], hat: [.38, .08, 20], xucxac: [.34, .12, 60], bat: [.3, .22, 100], chia: [.32, .05, 20], dap: [.62, .1, 40], xoe: [.34, .06, 100], tim: [.75, 0, 300], len: [.26, .25, 400], be: [.4, .15, 160], tut: [.46, .3, 500]
     };
     // Câu nhạc ghép từ nhiều tiếng: [tên, lúc nào, { pitch, note, vol, pan }]
     const sweep = (from, to, gap, at = 0, vol = .8) => Array.from({ length: Math.abs(to - from) + 1 }, (_, i) => ['tranh', at + i * gap, { note: from + i * Math.sign(to - from), vol: vol * (.6 + .4 * i / Math.abs(to - from)), pan: -.5 + i / Math.abs(to - from) }]);
@@ -215,7 +215,8 @@ const Sound = (() => {
         wire() {
             const c = this.ctx, press = c.createDynamicsCompressor();
             press.threshold.value = -15; press.knee.value = 14; press.ratio.value = 5; press.attack.value = .003; press.release.value = .2;
-            this.out = c.createGain(); this.out.gain.value = volume; this.out.connect(press).connect(c.destination);
+            this.out = c.createGain(); this.out.gain.value = volume; const last = c.createGain(); last.gain.value = .62; // chừa chỗ cho nhạc nền, tiếng thắng lớn khỏi chói tai
+            this.out.connect(press).connect(last).connect(c.destination);
             this.vang = c.createGain(); this.vang.gain.value = .55;
             // Tiếng vang của sân đình: nhiễu tắt dần, càng về sau càng trầm
             const length = Math.floor(c.sampleRate * 1.15), room = c.createBuffer(2, length, c.sampleRate), echo = c.createConvolver();
