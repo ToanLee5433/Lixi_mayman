@@ -233,7 +233,8 @@ const Giat = {
             const bag = this.ref(id);
             const lost = () => fail('Mất kết nối với bao. Thử lại nha.');
             this.off = [
-                bag.onSnapshot(s => {
+                bag.onSnapshot({ includeMetadataChanges: true }, s => {
+                    // Ghi của chính mình: chờ máy chủ xác nhận, lúc đó chỉ có metadata đổi nên phải nghe cả metadata.
                     if (s.metadata.hasPendingWrites) return;
                     if (!s.exists) { if (!s.metadata.fromCache) fail('Không tìm thấy bao này. Nhờ người gửi chép lại nguyên link nha.'); return; }
                     state.bag = s.data(); this.draw();

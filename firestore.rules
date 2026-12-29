@@ -225,5 +225,77 @@ service cloud.firestore {
           && request.resource.data.paid is bool;
       }
     }
+    // Cây lời chúc: names hang in tags/{uid}; the wish text stays in wishes/{uid}, readable
+    // only by its writer until the tree has bloomed. Not even the tree's owner can read it earlier.
+    // Reads check the stored `bloomed` flag, not request.time: on an open listen stream the
+    // emulator keeps the time the stream started. The flag can only be set from openAt on.
+    match /cayChuc/{id} {
+      function signed() {
+        return request.auth != null && request.auth.uid.matches('^[A-Za-z0-9_-]{1,128}$');
+      }
+      function tree() { return get(/databases/$(database)/documents/cayChuc/$(id)).data; }
+      function after() { return getAfter(/databases/$(database)/documents/cayChuc/$(id)).data; }
+      function validTree(t) {
+        return t.keys().hasOnly(['ownerId','house','flower','openAt','createdAt','hung','bloomed'])
+          && t.ownerId == request.auth.uid
+          && t.house is string && t.house.size() > 0 && t.house.size() <= 60
+          && t.flower in ['mai','dao'] && t.hung == [] && t.bloomed == false && t.createdAt == request.time
+          && t.openAt is timestamp
+          && t.openAt > request.time - duration.value(1, 'h')
+          && t.openAt < request.time + duration.value(1440, 'h');
+      }
+      // One wish per person, at most 60 per tree, and only together with the tag and the text.
+      function hang(t, next) {
+        let uid = request.auth.uid;
+        return next.diff(t).affectedKeys().hasOnly(['hung'])
+          && !(uid in t.hung) && t.hung.size() < 60
+          && next.hung == t.hung.concat([uid])
+          && request.time < t.openAt + duration.value(720, 'h')
+          && existsAfter(/databases/$(database)/documents/cayChuc/$(id)/tags/$(uid))
+          && existsAfter(/databases/$(database)/documents/cayChuc/$(id)/wishes/$(uid));
+      }
+      // Whoever is looking when the time comes unseals the tree for everyone.
+      function bloom(t, next) {
+        return next.diff(t).affectedKeys().hasOnly(['bloomed'])
+          && next.bloomed == true && request.time >= t.openAt;
+      }
+      // The owner may let the tree bloom early, never later.
+      function openEarly(t, next) {
+        return t.ownerId == request.auth.uid
+          && next.diff(t).affectedKeys().hasOnly(['openAt','bloomed'])
+          && t.openAt > request.time && next.openAt == request.time && next.bloomed == true;
+      }
+      allow get: if signed();
+      allow create: if signed() && validTree(request.resource.data);
+      allow update: if signed() && (hang(resource.data, request.resource.data)
+        || bloom(resource.data, request.resource.data) || openEarly(resource.data, request.resource.data));
+
+      match /tags/{uid} {
+        function validTag(p) {
+          return p.keys().hasOnly(['uid','name','at']) && p.uid == uid
+            && p.name is string && p.name.size() > 0 && p.name.size() <= 48 && p.at == request.time;
+        }
+        allow get, list: if signed();
+        // A new tag only in the batch that takes the place, so a removed one cannot come back.
+        allow create: if signed() && request.auth.uid == uid && validTag(request.resource.data)
+          && !(uid in tree().hung) && uid in after().hung;
+        allow update: if signed() && request.auth.uid == uid && validTag(request.resource.data)
+          && !tree().bloomed && request.time < tree().openAt;
+        allow delete: if signed() && tree().ownerId == request.auth.uid;
+      }
+      match /wishes/{uid} {
+        function validWish(w) {
+          return w.keys().hasOnly(['uid','text','at']) && w.uid == uid
+            && w.text is string && w.text.size() > 0 && w.text.size() <= 280 && w.at == request.time;
+        }
+        allow get: if signed() && (request.auth.uid == uid || tree().bloomed);
+        allow list: if signed() && tree().bloomed;
+        allow create: if signed() && request.auth.uid == uid && validWish(request.resource.data)
+          && !(uid in tree().hung) && uid in after().hung;
+        allow update: if signed() && request.auth.uid == uid && validWish(request.resource.data)
+          && !tree().bloomed && request.time < tree().openAt;
+        allow delete: if signed() && tree().ownerId == request.auth.uid;
+      }
+    }
   }
 }

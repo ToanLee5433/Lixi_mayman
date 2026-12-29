@@ -14,6 +14,10 @@ Lúc tạo phòng, chọn **Hẹn giờ** để làm phòng trước (tối đa 
 
 Chủ bao nhập tổng lộc và số phần (2 tới 20), gửi một link `#giat=…` vào nhóm, ai bấm trước giật trước mỗi người một phần ngẫu nhiên; khách không cần tài khoản. Số lộc từng phần nằm trong `baoGiat/{id}/parts`, `firestore.rules` chỉ cho người đã xí đúng chỗ đó đọc và không cho ai đổi sau khi gói. Trang không chuyển tiền và không hỏi số tài khoản; chủ bao tự trao rồi đánh dấu. Một người dùng cửa sổ ẩn danh hoặc máy khác vẫn giật thêm được. Mã ở `giat.js`, thử bằng `tests/giat.cjs` và `tests/giat-emulator.cjs`. Khi đưa lên trang thật phải deploy cả Hosting lẫn rules Firestore.
 
+## Cây lời chúc
+
+Chủ cây đặt tên nhà, chọn mai hoặc đào và giờ nở (đúng giao thừa hoặc giờ tự chọn), rồi gửi link `#cay=…`. Mỗi người treo một lời chúc, khách không cần tài khoản; cây nhận tối đa 60 lời. Trước giờ nở chỉ thấy phong bao và tên: `firestore.rules` không cho ai ngoài người viết đọc `cayChuc/{id}/wishes`, kể cả chủ cây. Tới giờ các phong bao nở thành bông, đọc từng lời hoặc chiếu toàn màn hình lên TV. Chủ cây gỡ được phong bao và cho nở sớm, không lùi giờ được. Mã ở `cay.js`, hình cây dựng bằng `tools/art3d/cay.py`, thử bằng `tests/cay.cjs` và `tests/cay-emulator.cjs`. Khi đưa lên trang thật phải deploy cả Hosting lẫn rules Firestore.
+
 ## Hội xuân
 
 Chín sạp chơi ngay, không cần tài khoản: đọc theo nhịp, bầu cua, lô tô, ô ăn quan, đố vui, bày mâm ngũ quả, xin chữ, lịch Tết và pháo hoa. Mọi thứ chạy trên máy người chơi. Điểm hạt dưa chỉ để vui, không đổi ra tiền và không liên quan tới phòng lì xì.

@@ -1,0 +1,63 @@
+/* Cây lời chúc */
+.cay-chon {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cay-chon button {display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px;border:1.5px solid #dcb27a;border-radius:16px;background:#fff;font-weight:700}
+.cay-chon img {width:100%;max-width:170px;height:auto}
+.cay-chon button[aria-pressed=true] {border-color:#8a0812;background:#ffe7c0;box-shadow:inset 0 0 0 2px #8a0812}
+#cay-gio-khung {margin-top:10px}
+
+.cay-xem {display:grid;gap:14px}
+.cay-san {position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px;border:1.5px solid #e3ad4e;border-radius:26px;background:radial-gradient(90% 70% at 50% 30%,var(--nen-1),var(--nen-3));color:#fff0d2;text-align:center;overflow:hidden}
+.cay-ten {font:900 clamp(1.5rem,6vw,2.2rem)/1.2 var(--serif);color:#ffdf9a;overflow-wrap:anywhere}
+.cay-gio {font-weight:700;font-variant-numeric:tabular-nums}
+.cay-khung {position:relative;width:min(100%,480px);aspect-ratio:1;container-type:inline-size}
+.cay-anh {width:100%;height:100%}
+.cay-bao {position:absolute;inset:0}
+.cay-treo {position:absolute;width:11cqw;min-width:30px;aspect-ratio:1;translate:-50% -20%;padding:0}
+.cay-treo::before {content:"";position:absolute;left:50%;bottom:92%;width:1.5px;height:30%;background:#ffd263}
+.cay-treo img {width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 4px #1a010399)}
+/* Chỉ hình đung đưa, chỗ bấm đứng yên cho dễ trúng. */
+.cay-treo:not(.no) img {transform-origin:50% 0;animation:cay-dua 3.4s ease-in-out var(--tre) infinite alternate}
+.cay-treo span {display:none;position:absolute;left:50%;top:94%;translate:-50% 0;max-width:22cqw;padding:0 6px;border-radius:99px;background:#fff6e6;color:var(--ink);font-size:.7rem;font-weight:700;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cay-bao.it .cay-treo {width:14cqw}
+.cay-bao.it .cay-treo span {display:block}
+.cay-treo.minh img {filter:drop-shadow(0 0 6px #ffe28a) drop-shadow(0 0 12px #ffc247)}
+.cay-treo.no {width:13cqw;translate:-50% -50%;animation:cay-no .8s cubic-bezier(.3,1.6,.5,1) var(--tre) backwards}
+.cay-treo.no::before {display:none}
+.cay-treo.dang {z-index:2;scale:1.7}
+.cay-treo.dang span {display:block}
+@keyframes cay-dua {from {rotate:-7deg} to {rotate:7deg}}
+@keyframes cay-no {from {scale:0;rotate:-140deg} to {scale:1;rotate:0deg}}
+.cay-dem {position:absolute;inset:0;display:grid;place-content:center;font:900 42cqw/1 var(--serif);color:#ffe9a8;text-shadow:0 6px 0 #5a0408,0 0 40px #1f0103}
+.cay-the {position:relative;width:min(100%,520px);margin-top:-12%;padding:18px 40px 14px;border:1.5px solid #e3ad4e;border-radius:20px;background:#fff6e6;color:var(--ink);box-shadow:0 14px 30px #1f0103aa;z-index:3}
+.cay-the.hien {animation:cay-hien .45s ease-out}
+@keyframes cay-hien {from {opacity:0;translate:0 18px}}
+.cay-the-loi {font-size:1.15rem;font-weight:700;line-height:1.55;text-wrap:balance;overflow-wrap:anywhere}
+.cay-the-ai {margin-top:4px;font-weight:700;color:var(--accent);overflow-wrap:anywhere}
+.cay-dong {position:absolute;top:0;right:0;width:44px;height:44px;font-size:1.5rem;line-height:1;color:var(--deep)}
+.cay-nut {display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.cay-nut:empty,.cay-lam:empty,.cay-ds:empty {display:none}
+.cay-lam {display:grid;gap:8px;text-align:center}
+.cay-lam .gui-form {text-align:left}
+.cay-lam .text-button {justify-self:center}
+.cay-lam > .text-button {color:var(--vang-nhat)}
+.cay-ds {display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+.cay-ds li {display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;max-width:100%;min-height:44px;padding:6px 14px;border-radius:16px;background:#fff6e6;color:var(--ink);overflow-wrap:anywhere}
+.cay-ds li p {flex-basis:100%;order:1;font-size:.92rem;line-height:1.5}
+.cay-ds li:has(p) {flex-basis:100%}
+.cay-ds li b {min-width:0}
+.cay-ds .text-button {margin-left:auto}
+.cay-moi {display:grid;gap:10px}
+.cay-moi .text-button {justify-self:center;color:var(--tren-nen)}
+.cay-qr {position:absolute;right:2vw;bottom:2vw;padding:12px;border-radius:16px;background:#fff;color:#3a0d0a;font-weight:700;text-align:center}
+.cay-qr-hinh img,.cay-qr-hinh canvas {width:min(18vw,220px);height:auto}
+
+/* Toàn màn hình (TV): cây cao gần hết màn, lời chúc nằm đè dưới chân. */
+.cay-san:fullscreen {justify-content:center;border:0;border-radius:0;padding:2vh 2vw}
+.cay-san:fullscreen .cay-khung {width:min(96vw,78vh)}
+.cay-san:fullscreen .cay-ten {font-size:6vh}
+.cay-san:fullscreen .cay-gio {font-size:3vh}
+.cay-san:fullscreen .cay-treo span {font-size:1.8vh}
+.cay-san:fullscreen .cay-the {position:absolute;left:50%;bottom:3vh;translate:-50% 0;width:min(62vw,900px);margin:0}
+.cay-san:fullscreen .cay-the-loi {font-size:4.2vh}
+.cay-san:fullscreen .cay-the-ai {font-size:3vh}
+@media(prefers-reduced-motion:reduce) {.cay-treo img,.cay-treo.no,.cay-the.hien {animation:none!important}}

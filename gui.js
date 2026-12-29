@@ -255,8 +255,7 @@ const Gui = {
         }));
     },
     // Cùng thư viện vẽ QR với phòng lì xì, chỉ tải khi cần.
-    async qr(url) {
-        const box = this.el('gui-qr-hinh');
+    async qr(url, box = this.el('gui-qr-hinh')) {
         box.hidden = false; box.textContent = 'Đang vẽ mã…';
         if (typeof QRCode === 'undefined') {
             await new Promise(done => {
@@ -269,7 +268,8 @@ const Gui = {
                 document.head.append(script);
             });
         }
-        if (url !== this.el('gui-url').value) return;
+        // Trên màn soạn, link đổi trong lúc tải thư viện thì thôi vẽ.
+        if (box.id === 'gui-qr-hinh' && url !== this.el('gui-url').value) return;
         box.textContent = '';
         try { new QRCode(box, { text: url, width: 260, height: 260, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.L }); }
         catch { box.textContent = 'Chưa vẽ được mã QR. Sao chép link gửi vậy nha.'; }
