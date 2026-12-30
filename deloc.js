@@ -329,17 +329,20 @@ const DeLoc = (() => {
         const row = make('div', 'dl-hang'), send = button('Khoe với bạn bè', 'btn', () => share('Mình được ' + average + ' điểm Đấu trí họ hàng, danh hiệu “' + title + '”. Chan đê bạn đỡ được 5 câu hỏi xoáy của cô dì chú bác! ' + location.origin, send));
         row.append(button('Chơi ván nữa', 'btn btn-red', startScreen), send);
         const head = make('h3', 'dl-danh', title); head.tabIndex = -1;
-        box.replaceChildren(scores, make('p', 'dl-nho dl-mach', 'Chạm vào một điểm để xem lại câu đó.'), detail2, line, head, make('p', 'dl-lon', 'Điểm trung bình ' + average + '. ' + detail),
-            make('p', 'dl-nho', record && old ? 'Phá kỷ lục cũ ' + old + ' điểm!' : 'Kỷ lục trên máy này: ' + Math.max(old, average) + ' điểm'), row);
+        // Danh hiệu trước, rồi mới tới phần xem lại đang mở sẵn
+        box.replaceChildren(line, head, make('p', 'dl-lon', 'Điểm trung bình ' + average + '. ' + detail),
+            make('p', 'dl-nho', record && old ? 'Phá kỷ lục cũ ' + old + ' điểm!' : 'Kỷ lục trên máy này: ' + Math.max(old, average) + ' điểm'), row,
+            scores, make('p', 'dl-nho dl-mach', 'Đang mở câu thấp điểm nhất. Chạm câu khác để xem lại.'), detail2);
         dialog.scrollTop = 0; head.focus({ preventScroll: true });
     }
 
-    // Năm ô điểm: chạm ô nào đọc lại câu đó, câu mình đáp và một câu Dê mớm
+    // Năm ô điểm: chạm ô nào đọc lại câu đó, câu mình đáp và một câu Dê mớm. Mở sẵn câu thấp điểm nhất.
     function review(log) {
         const row = make('div', 'dl-vong dl-xem'), panel = make('div', 'dl-xem-cau');
         panel.hidden = true; panel.setAttribute('role', 'status');
+        const yeu = log.reduce((min, item, i) => item.result.score < log[min].result.score ? i : min, 0);
         log.forEach((item, i) => {
-            const cell = button(String(item.result.score), '', () => {
+            const cell = button('', '', () => {
                 const opened = cell.getAttribute('aria-expanded') !== 'true';
                 [...row.children].forEach(b => b.setAttribute('aria-expanded', 'false'));
                 cell.setAttribute('aria-expanded', String(opened));
@@ -348,12 +351,15 @@ const DeLoc = (() => {
                 const part = (label, text) => { const p = make('p'); p.append(make('b', '', label + ': '), text); return p; };
                 panel.replaceChildren(part(item.ten + ' hỏi', item.hoi), part('Bạn đáp', item.dap), part('Dê chấm ' + item.result.score, item.result.line),
                     ...(item.result.flags.length ? [part('Ghi nhận', item.result.flags.join(', '))] : []), part('Lần sau thử', '“' + item.mom + '”'));
-                panel.scrollIntoView({ block: 'nearest' });
+                if (cell.isConnected) panel.scrollIntoView({ block: 'nearest' });
             });
+            cell.append(make('small', '', 'Câu ' + (i + 1)), make('span', '', item.result.score));
             cell.setAttribute('aria-label', 'Câu ' + (i + 1) + ', ' + item.result.score + ' điểm, xem lại');
             cell.setAttribute('aria-expanded', 'false');
             row.append(cell);
         });
+        // Chưa gắn vào trang nên bấm ở đây không làm cuộn màn kết quả
+        row.children[yeu].click();
         return [row, panel];
     }
 

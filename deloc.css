@@ -46,6 +46,7 @@
 .dl-vong .dang {background:var(--accent)}
 .dl-xem button {min-height:46px;border:1.5px solid #d9a045;border-radius:8px;background:var(--mai);font-weight:700;font-size:1.05rem;color:var(--ink)}
 .dl-xem button[aria-expanded=true] {background:var(--accent);color:#fff}
+.dl-xem button small {display:block;font-size:.7rem;font-weight:600;line-height:1.2}
 .dl-mach {margin-top:-12px;text-align:center}
 .dl-xem-cau:not([hidden]) {display:grid;gap:6px;padding:12px 14px;border:var(--vien);border-radius:14px;background:var(--soft);line-height:1.5;overflow-wrap:anywhere}
 .dl-canh {display:grid;grid-template-columns:minmax(104px,34%) 1fr;align-items:end;gap:18px;border-bottom:var(--vien)}
