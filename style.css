@@ -554,6 +554,13 @@ body:has(dialog[open]) {overflow:hidden}
 @media(max-width:380px) {.hom-nay {min-height:76px}}
 /* Máy thấp hẳn (360×640): chú dê nhỏ thêm chút để hàng "Hôm nay" không chui dưới thanh dưới. */
 @media(max-width:700px) and (max-height:660px) {.hoi-cho .hc-de {width:min(100%,430px,max(208px,calc(100svh - 470px)))}}
+/* Máy thấp (tới 760px cao): ép khoảng cách, thu dê một chút để vừa mở trang đã thấy ba ô Lì xì / Chơi / Đồ Tết. */
+@media(max-width:700px) and (max-height:760px) and (orientation:portrait) {
+    .hoi-cho .hc-nut {margin-top:30px} .hoi-cho .hc-de {margin-top:0}
+    .hom-nay {margin-top:6px;min-height:64px} .hn-viec {min-height:52px;padding:4px 8px} .hn-viec b {font-size:.92rem} .hn-viec span {font-size:.82rem}
+    .ngan-chon {margin-top:8px} .ngan-chon button {min-height:46px}
+}
+@media(max-width:700px) and (max-height:700px) and (orientation:portrait) {.hoi-cho .hc-de {width:min(100%,430px,max(190px,calc(100svh - 462px)))} .hoi-cho .hc-thoai {left:-44px;top:50%;width:max-content;max-width:136px}}
 
 .tho-hep {display:none} @media(max-width:700px) {.tho-hep {display:inline} .tho-rong {display:none}}
 

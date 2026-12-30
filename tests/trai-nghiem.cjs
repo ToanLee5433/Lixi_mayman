@@ -131,6 +131,13 @@ const server = http.createServer((request, response) => {
         const page = await open(); await page.goto(url + '?hoi=tienlen&ban=ABCD'); await page.locator('#screen-hoi.active').waitFor({ timeout: 5000 }); await page.waitForTimeout(300);
         assert.equal(await page.evaluate(() => [location.search, document.getElementById('screen-hoi').dataset.view].join('|')), '|tienlen'); assert.deepEqual(page.errors, []); await page.context().close();
     }
+    for (const [width, height] of [[360, 640], [375, 667], [390, 664], [412, 732], [360, 740], [390, 844]]) { // Vừa mở trang là thấy ba ô Lì xì / Chơi / Đồ Tết, không nấp sau thanh dưới.
+        const page = await open({ width, height }); await page.waitForTimeout(1200);
+        const [o, thanh, de] = await page.evaluate(() => [document.querySelector('.ngan-chon').getBoundingClientRect().bottom, document.querySelector('.site-header nav').getBoundingClientRect().top, document.querySelector('.hc-de').getBoundingClientRect().width]);
+        assert.ok(o <= thanh, `ba ô trang chủ khuất sau thanh dưới ở ${width}x${height}: ${Math.round(o)} > ${Math.round(thanh)}`);
+        assert.ok(de >= 140, `chú dê bị thu quá nhỏ ở ${width}x${height}: ${Math.round(de)}`);
+        await shot(page, `nha-${width}x${height}`); await page.context().close();
+    }
     for (const [width, height] of [[360, 640], [390, 844]]) { // Bấm ô Chơi, Đồ Tết thì phải thấy ngay thứ trong ô, không phải tự cuộn mới biết đã đổi.
         const page = await open({ width, height });
         for (const [tab, ngan] of [['#tab-choi', '#ngan-choi'], ['#tab-do', '#ngan-do']]) {
