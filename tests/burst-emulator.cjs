@@ -73,11 +73,16 @@ async function main() {
     const at=Date.now();
     const results=await Promise.allSettled(users.map(async u=>{
         // A connection that stays silent too long is reported as lost and the ticket is kept: the
-        // player presses again. On a slow machine the emulator can leave one client that way.
-        const out=await u.draw().catch(error=>{
-            if(error.message!==u.lost)throw error;
-            u.pressedAgain=true; u.reconnect(); return u.draw();
-        });
+        // player presses again, as often as a real one would. A slow machine has left one emulator
+        // client silent for over half a minute.
+        let out;
+        for(let press=1;!out;press++){
+            try{out=await u.draw();}
+            catch(error){
+                if(error.message!==u.lost||press>=5)throw error;
+                u.pressedAgain=true; u.reconnect();
+            }
+        }
         assert.ok(out.room.history.some(e=>e.uid===u.uid&&e.requestId===u.ticket&&e.prizeValue===out.prize.value));
         return { elapsed:Date.now()-at, value:out.prize.value };
     }));
