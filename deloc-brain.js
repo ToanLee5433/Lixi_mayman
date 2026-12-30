@@ -203,7 +203,12 @@ const DeLocBrain = (() => {
         if (key === 'nhiemvu') return { text: 'Ting! Nhiệm vụ hệ thống: ' + fresh(key, nhiemVu), mood: 'soc', again: 'Đổi nhiệm vụ' };
         if (key === 'viet') {
             state.raw = raw || state.raw;
-            const draft = TetAI.generate(state.raw, { kind: 'wish', choice: 0, tone: 1 });
+            // Gửi người lớn thì chúc ấm áp, chỉ đùa khi người dùng muốn vui.
+            const t = String(state.raw).normalize('NFC').toLowerCase();
+            const co = re => new RegExp('(^|[^\\p{L}])(' + re + ')(?![\\p{L}])', 'u').test(t);
+            const choice = co('ông|bà') ? 1 : co('bố|mẹ|ba má|cha|má') ? 2 : co('thầy|cô giáo') ? 6 : 0;
+            const tone = co('vui|hài|hước|dí dỏm|lầy') || !(choice || co('sếp|bác|chú|cô|dì|cậu|mợ|thím')) ? 1 : 0;
+            const draft = TetAI.generate(state.raw, { kind: 'wish', choice, tone });
             return { text: draft.text, mood: 'vui', draft, again: 'Viết câu khác' };
         }
         if (key.startsWith('ho:')) {
