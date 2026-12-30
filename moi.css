@@ -1,6 +1,4 @@
 /* Thẻ mời: vừa một màn điện thoại, nút vào luôn thấy mà không cần cuộn (kể cả 320 × 568). */
-.cho-link #screen-home {visibility:hidden}
-.cho-link main::before {content:'Đang mở lời mời…';position:fixed;inset:45% 0 auto;text-align:center;font-weight:700;color:var(--tren-nen)}
 #screen-moi {max-width:440px;text-align:center}
 #screen-moi > .back-btn {display:flex;width:max-content}
 .moi-the {display:grid;gap:6px;justify-items:center;padding:clamp(14px,3.5vw,28px)}

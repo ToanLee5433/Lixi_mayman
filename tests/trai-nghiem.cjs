@@ -112,12 +112,20 @@ const server = http.createServer((request, response) => {
         const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'vi-VN', serviceWorkers: 'block' });
         await context.route(u => u.hostname !== '127.0.0.1', route => route.abort());
         await context.route('**/moi.js*', async route => { await new Promise(done => setTimeout(done, 9000)); await route.continue(); });
+        await context.route('**/moi.css*', async route => { await new Promise(done => setTimeout(done, 5000)); await route.continue(); }); // tệp kiểu cuối trang cũng tới muộn
         const page = await context.newPage(); await page.goto(url + '?hoi=tienlen&ban=ABCDEF', { waitUntil: 'commit' });
-        await page.locator('#screen-home').waitFor({ state: 'attached' }); await page.waitForTimeout(7500);
+        await page.locator('#screen-home').waitFor({ state: 'attached' }); await page.waitForTimeout(2000);
+        const luc2s = await page.evaluate(() => { const nha = document.getElementById('screen-home'); return [getComputedStyle(nha).visibility, getComputedStyle(nha, '::before').visibility, getComputedStyle(nha, '::before').content]; });
+        assert.equal(luc2s[0], 'hidden', 'trang chủ loé ra trước thẻ mời'); assert.equal(luc2s[1], 'visible', 'dòng đang mở lời mời bị giấu theo trang chủ'); assert.match(luc2s[2], /Đang mở lời mời/);
+        await page.waitForTimeout(5500);
         assert.equal(await page.locator('#screen-home').isVisible(), false, 'mạng chậm: trang chủ hiện ra dưới link bàn');
         assert.match(await page.evaluate(() => getComputedStyle(document.querySelector('main'), '::before').content), /Đang mở lời mời/);
         await page.locator('#screen-moi.active #moi-vao').waitFor(); assert.equal(await page.locator('html.cho-link').count(), 0);
         await context.close();
+    }
+    for (const cut of ['?ban=ABCDEF', '?room=12']) { // Địa chỉ cụt: không mở được gì thì cũng đừng để nó nằm trên trang chủ
+        const page = await open(); await page.goto(url + cut); await page.waitForFunction(() => typeof Moi !== 'undefined' && !document.documentElement.classList.contains('cho-link')); await page.waitForTimeout(300);
+        assert.equal(await page.evaluate(() => location.search), '', 'trang chủ còn địa chỉ cụt ' + cut); assert.deepEqual(page.errors, []); await page.context().close();
     }
     for (const [width, height] of [[320, 568], [360, 640]]) { // Màn Vào phòng trên máy thấp: nút vào nằm trọn trên thanh dưới.
         const page = await open({ width, height }); await page.locator('#btn-role-player').click(); await page.locator('#screen-player-join.active').waitFor(); await page.waitForTimeout(600);
