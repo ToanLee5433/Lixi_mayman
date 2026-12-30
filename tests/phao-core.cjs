@@ -65,6 +65,20 @@ for (const [le, xao] of [['vang', true], ['gio', false]]) { let T = vong('loc', 
 { let T = vong('tep'); assert.strictEqual(T.ong, 6); T = P.di(T, { k: 'up', g: 0, c: [0, 1, 2], dau: true }).s; assert.strictEqual(T.day, 6); assert.strictEqual(P.nguyCo(0, P.daiDay(T), T.ong), 1); }
 assert(!P.di(P.tao(3, { che: 'loc' }), { k: 'chia', mon: 0, dau: 0 }).ok, 'lộc trời phải có biến cố');
 
+// Thẻ tên: dù máy quay dồn cả bàn vào một góc cũng không cái nào đè cái nào hay chui lên trên thanh.
+for (let lan = 0; lan < 3000; lan++) {
+    const W = lan % 2 ? 320 : 360, khung = { rong: W, tren: 56, duoi: 300 }, gon = () => Math.random() * 40;
+    const tam = [Math.random() * W, 60 + Math.random() * 120], don = lan % 3 === 0; // cứ ba lần một lần cả năm đầu dồn một chỗ
+    const ds = Array.from({ length: 5 }, (_, i) => ({ id: i, x: don ? tam[0] + gon() : Math.random() * (W + 200) - 100, y: don ? tam[1] + gon() : Math.random() * 260, rong: 50 + Math.random() * 30, cao: 36 + Math.random() * 8, uuTien: i === 2 ? 1 : 0, truoc: lan % 5 ? [gon() - 20, gon() - 20] : null }));
+    const ra = P.xepThe(ds, khung);
+    assert.strictEqual(ra.length, 5);
+    ra.forEach((a, i) => {
+        assert(a.x - a.rong / 2 >= 0 && a.x + a.rong / 2 <= W && a.y - a.cao >= khung.tren - .01 && a.y <= khung.duoi, 'thẻ ra ngoài khung');
+        for (const b of ra.slice(i + 1)) assert(Math.abs(a.x - b.x) >= (a.rong + b.rong) / 2 || a.y - a.cao >= b.y || b.y - b.cao >= a.y, `lần ${lan}: hai thẻ đè nhau`);
+    });
+}
+{ const [a] = P.xepThe([{ x: 100, y: 150, rong: 60, cao: 40 }], { rong: 320, tren: 56, duoi: 300 }); assert.deepStrictEqual([a.x, a.y], [100, 150], 'không vướng ai thì đứng đúng đầu người'); }
+
 // Nước sai bị từ chối, trạng thái giữ nguyên.
 let S = P.tao(3, { kieu: 'bai' });
 assert(!P.di(S, { k: 'up', g: 0, c: [0] }).ok, 'chưa chia mà úp được');

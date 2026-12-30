@@ -159,7 +159,8 @@ const Phao = (() => {
             const hai = (s?.che || table.data?.luat?.c) === 'phe';
             const khoaThe = ds.map(x => x.n + x.face).join('|') + minh + (s ? '' : 'cho') + hai;
             if (h.dataset.k !== khoaThe) { h.dataset.k = khoaThe; h.innerHTML = ds.map((x, g) => g === minh ? '' : `<div class="phao-the" data-g="${g}"><q hidden></q><span class="phao-ten"><b>${esc(x.n)}</b><em></em></span><span class="phao-ong" role="img"></span></div>`).join(''); }
-            h.classList.toggle('gon', ds.length > 4 && (ve.clientWidth < 350 || ve.clientHeight < 400)); // bàn đông, mâm hẹp: thẻ tên xếp gọn
+            h.classList.toggle('gon', ds.length > 4 && (ve.clientWidth < 400 || ve.clientHeight < 400)); // bàn đông, mâm hẹp: thẻ tên xếp gọn
+            const thanh = nen.querySelector('.phao-tren'); if (thanh) mepTren = thanh.getBoundingClientRect().bottom - ve.getBoundingClientRect().top + 4; // cộng cả nhịp nảy của thẻ đang tới lượt
             ds.forEach((x, g) => {
                 const t = h.querySelector(`[data-g="${g}"]`); if (!t) return;
                 const tong = s?.ong || P.ONG, con = s ? tong - s.dot[g] : tong, chet = s && !s.song[g];
@@ -170,17 +171,19 @@ const Phao = (() => {
                 const ten_ = t.querySelector('.phao-ten'), ong_ = t.querySelector('.phao-ong'); t.dataset.w = Math.max(ten_.offsetWidth, ong_.offsetWidth); t.dataset.h = ten_.offsetHeight + ong_.offsetHeight + 3;
             });
         }
-        const TREN_THE = 54; // thẻ tên không leo lên quá mép này, kẻo chui dưới biển trên cùng
+        let mepTren = 56; // đáy của thanh trên cùng, tính trong khung mâm; thẻ tên không leo quá mép này
         const ong = (con, tong) => Array.from({ length: tong }, (_, i) => `<i class="${i < con ? 'con' : ''}"></i>`).join('');
         function theoNguoi() { // thẻ tên đi theo đầu nhân vật khi máy quay lia
             if (closed) return; khung = requestAnimationFrame(theoNguoi);
             if (!canh) return;
-            const w = ve.clientWidth, ds = [], dat = [];
-            for (const t of $('the').children) { const p = canh.viTri(Number(t.dataset.g)); if (!p) continue; const rong = Number(t.dataset.w) || 90, le = rong / 2 + 4; ds.push({ t, rong, cao: Number(t.dataset.h) || 34, x: Math.round(Math.max(le, Math.min(w - le, p.x))), y: Math.round(Math.max(96, p.y)) }); }
-            // Bàn đông trên máy hẹp: thẻ nào đè thẻ đã đặt thì nhích lên một nấc
-            for (const a of ds.sort((m, n) => n.y - m.y)) {
-                for (let lan = 0; lan < ds.length; lan++) { const de = dat.find(b => Math.abs(a.x - b.x) < (a.rong + b.rong) / 2 && a.y - a.cao < b.y && b.y - b.cao < a.y); if (!de || de.y - de.cao - a.cao < TREN_THE) break; a.y = de.y - de.cao - 1; }
-                dat.push(a); const k = a.x + ',' + a.y; if (a.t.dataset.p !== k) { a.t.dataset.p = k; a.t.style.transform = `translate(${a.x}px,${a.y}px) translate(-50%,-100%)`; keoVao(a.t); }
+            const w = ve.clientWidth, s = S(), lam = s?.pha === 'dot' ? s.thua : s?.pha === 'choi' ? s.luot : -1, ds = [];
+            for (const t of $('the').children) {
+                const g = Number(t.dataset.g), p = canh.viTri(g); if (!p) continue;
+                ds.push({ t, x: p.x, y: Math.max(96, p.y), rong: Number(t.dataset.w) || 90, cao: Number(t.dataset.h) || 34, uuTien: g === lam ? 1 : 0, truoc: t.dataset.l ? t.dataset.l.split(',').map(Number) : null });
+            }
+            for (const a of P.xepThe(ds, { rong: w, tren: mepTren, duoi: ve.clientHeight - 40 })) {
+                const x = Math.round(a.x), y = Math.round(a.y), k = x + ',' + y; a.t.dataset.l = a.lech.map(Math.round).join();
+                if (a.t.dataset.p !== k) { a.t.dataset.p = k; a.t.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`; keoVao(a.t); }
             }
         }
 
