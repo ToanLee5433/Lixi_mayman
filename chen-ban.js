@@ -91,7 +91,7 @@ const ChenBan = (() => {
         table.seats = () => {
             const list = seatsOfGame();
             if (!list.length) return [];
-            return list.map(a => { const i = a.g === 'x' ? -1 : Number(a.g), s = i >= 0 ? ghe(i) : null; return { n: a.n, nv: a.nv, bot: a.g === 'x', off: a.g !== 'x' && off(i), lobby: i }; });
+            return list.map(a => { const i = a.g === 'x' ? -1 : Number(a.g), s = i >= 0 ? ghe(i) : null; return { n: a.n, nv: a.nv, bot: a.g === 'x', off: a.g !== 'x' && off(i), noi: s?.on === false, lobby: i }; });
         };
         const mySeat = () => { const list = seatsOfGame(); return list.findIndex(a => a.g === String(table.seat)); };
         table.chosen = g => !!(table.S && flags(table.S.r)[g]);
@@ -193,6 +193,9 @@ const ChenBan = (() => {
             // cho: ghế trong ván -> ghế ở bàn, để bảng nói chuyện biết thắp sáng mặt ai
             await ref.child('van').set({ b: stamp(), id, ma: String(id), hat: hatMoi(), vong, doi: !!doi && people.length === 4, so: people.length, ai: Object.fromEntries(people.map((p, i) => [i, p])), cho: Object.fromEntries(people.flatMap((p, i) => p.g === 'x' ? [] : [[i, Number(p.g)]])) });
         };
+        // Hết ván: khách báo muốn chơi tiếp bằng số ván vừa xong
+        table.ready = () => ref.child(`ghe/${table.seat}/san`).set(van().id).catch(() => App.showToast('Chưa gửi được. Kiểm tra mạng rồi bấm lại nhé.', 'error'));
+        table.sanSang = () => [0, 1, 2, 3].filter(i => ghe(i) && ghe(i).on !== false).map(i => ({ i, san: table.data.lai === String(i) || ghe(i).san === van()?.id }));
         table.chat = text => { const s = tidy(text); if (!s || table.seat < 0) return Promise.resolve(); table.onChat?.(table.seat, s); return ref.child('chat/' + table.seat).set({ t: stamp(), s }).catch(() => {}); };
         table.setChar = next => { nv = next; return table.seat >= 0 ? ref.child(`ghe/${table.seat}/nv`).set(next).catch(() => {}) : Promise.resolve(); };
         table.mail = () => db.ref('chenThoai/' + code);

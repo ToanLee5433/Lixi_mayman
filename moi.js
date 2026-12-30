@@ -119,7 +119,15 @@ const Moi = (() => {
                 if (chu?.n && chu.u !== auth.currentUser?.uid) $('moi-ai').textContent = 'Bạn được mời vào ' + (TRO[the.k].loai || 'bàn') + ' của ' + String(chu.n).slice(0, 20);
                 nguoi(Object.values(all).filter(s => s?.n && s.on !== false && s.u !== auth.currentUser?.uid).map(s => String(s.n).slice(0, 20)), TRO[the.k]);
             };
-            ghe.on('value', nghe, () => {}); tat = () => { ghe.off('value', nghe); nha(); tat = null; };
+            ghe.on('value', nghe, () => {});
+            // Đang cầm thẻ mà chủ bàn đổi giữa Tiến lên và Lá Cuối: thẻ đổi theo ngay.
+            const tro = o.goc === 'baiBan' ? ref.child('luat/g') : null, doi = snap => {
+                const moi = snap.val(); if (!con() || the.dang || moi === the.k || TRO[moi]?.goc !== 'baiBan') return;
+                const ten = $('moi-ten').value; the.k = moi; ve(); $('moi-ten').value = ten; $('moi-ghi').textContent = `Chủ bàn vừa đổi sang ${TRO[moi].ten}.`; diaChi('?' + new URLSearchParams({ hoi: moi, ban: ma }));
+                ghe.once('value').then(nghe, () => {});
+            };
+            tro?.on('value', doi, () => {});
+            tat = () => { ghe.off('value', nghe); tro?.off('value', doi); nha(); tat = null; };
         } catch (error) {
             if (con() && !the.dang && /permission/i.test(error?.code || error?.message || '')) het('Bàn này mở đã hơn một ngày nên đóng rồi. Bạn mở bàn mới nhé.');
             // Mạng chập chờn thì thôi, khách vẫn điền tên được; bấm vào sẽ báo rõ.

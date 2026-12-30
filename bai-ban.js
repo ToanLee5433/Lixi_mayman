@@ -7,6 +7,12 @@ const BaiBan = (() => {
     const relatives = [['co', 'Cô Út', .5], ['chu', 'Chú Ba', .7], ['bac', 'Bác Cả', .85], ['ba', 'Bà Nội', 1], ['di', 'Dì Sáu', .6]]; // thêm người thì thêm cuối, ván hôm nay gọi theo số thứ tự
     const relative = name => relatives.find(r => r[1] === name);
     const faces = ['ti', 'na', 'hai', 'tu'], faceAt = m => faces[m] || null; // Nhân vật người chơi tự chọn
+    // Hai người trùng tên thì gắn số ghế vào sau, cả bàn thấy giống nhau dù mỗi máy xoay bàn một kiểu.
+    function labels(people) { // [[ghế, tên], …] → tên để hiện, cùng thứ tự
+        const key = n => String(n).toLocaleLowerCase('vi'), seen = {};
+        people.forEach(([, n]) => { seen[key(n)] = (seen[key(n)] || 0) + 1; });
+        return people.map(([i, n]) => seen[key(n)] > 1 ? `${[...String(n)].slice(0, 10).join('').trim()} · ghế ${Number(i) + 1}` : n);
+    }
     const denied = error => /permission/i.test(error?.code || error?.message || '');
     const stamp = () => firebase.database.ServerValue.TIMESTAMP;
     // Dãy số dài bị che để không ai lỡ gửi số tài khoản, số điện thoại vào bàn.
@@ -45,7 +51,7 @@ const BaiBan = (() => {
         const G = B.games[id], table = { id, local: true, me: 0, seat: 0, auto: false, hands: {}, total: [], round: 0, S: null, onMove: null, onChange: null };
         let timers = [], closed = false, last = -1, crew = ngay ? dayCrew.map(i => relatives[i]) : [];
         const later = (fn, ms) => timers.push(setTimeout(fn, ms));
-        table.seats = () => [name, ...crew.map(r => r[1])].map((n, i) => ({ n, face: i ? crew[i - 1][0] : faceAt(mat), bot: i > 0, off: false, total: (table.total[i] || 0) + (table.S?.phase === 'het' ? table.S.score[i] : 0) }));
+        table.seats = () => labels([name, ...crew.map(r => r[1])].map((n, i) => [i, n])).map((n, i) => ({ n, face: i ? crew[i - 1][0] : faceAt(mat), bot: i > 0, off: false, total: (table.total[i] || 0) + (table.S?.phase === 'het' ? table.S.score[i] : 0) }));
         table.remaining = () => null;
         table.start = () => {
             timers.forEach(clearTimeout); timers = [];
@@ -291,7 +297,7 @@ const BaiBan = (() => {
             },
             setRule: rule => ref.child('luat').set({ ...table.data.luat, ...rule }),
             remaining: () => { const v = V(); return v?.xong && table.S && !['het', 'lat'].includes(table.S.phase) ? Math.max(0, v.moc.t + TURN - now()) : null; },
-            seats: () => { const v = V(); return !v ? [] : Array.from({ length: v.n }, (_, s) => { const i = v.cho[s], here = ghe(i), bot = !here && relative(v.ten[s]); return { n: here?.n || v.ten[s], face: bot ? bot[0] : faceAt(here?.m), bot: !here, off: !!here && here.on === false, auto: !!here && v.quyen[s] !== here.u, e: here?.e, total: (v.d?.[s] || 0) + (table.S?.phase === 'het' ? table.S.score[s] : 0) }; }); },
+            seats: () => { const v = V(); if (!v) return []; const names = labels(Array.from({ length: v.n }, (_, s) => [v.cho[s], ghe(v.cho[s])?.n || v.ten[s]])); return Array.from({ length: v.n }, (_, s) => { const i = v.cho[s], here = ghe(i), bot = !here && relative(v.ten[s]); return { n: names[s], face: bot ? bot[0] : faceAt(here?.m), bot: !here, off: !!here && here.on === false, auto: !!here && v.quyen[s] !== here.u, e: here?.e, total: (v.d?.[s] || 0) + (table.S?.phase === 'het' ? table.S.score[s] : 0) }; }); },
             setAuto(on) { table.auto = on; misses = 0; if (!on && table.me >= 0 && !mine(table.me)) { reclaim = true; sync(); } for (const [key, id] of timers) if (key !== 'gio') { clearTimeout(id); timers.delete(key); } act(); table.onChange?.(); },
             resume() { misses = 0; if (table.auto) table.setAuto(false); },
             say: index => { const e = ((Math.floor((ghe(table.seat)?.e || 0) / 100) + 1) % 90000) * 100 + index; return ref.child(`ghe/${table.seat}`).update({ e }).catch(() => {}); },
@@ -322,6 +328,6 @@ const BaiBan = (() => {
         }
     }
     async function join(code, name, mat) { const table = open(code, await signIn(), name, mat); return seatAt(table, () => table.join()); }
-    return { solo, create, join, tidy, faces, dayKey, dayPar, relatives, relative, TURN, clean: text => String(text ?? '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 6), valid: code => /^[A-HJ-NP-Z]{6}$/.test(code), open };
+    return { solo, create, join, tidy, labels, faces, dayKey, dayPar, relatives, relative, TURN, clean: text => String(text ?? '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 6), valid: code => /^[A-HJ-NP-Z]{6}$/.test(code), open };
 })();
 if (typeof module !== 'undefined') module.exports = BaiBan;
