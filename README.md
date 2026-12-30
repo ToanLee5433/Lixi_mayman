@@ -294,7 +294,7 @@ Mở từ bất kỳ nút nào có `data-deloc="chat"`, `"hohang"`, `"chiso"` ho
 
 `ai-may.js` gọi Worker trong `may-chu/` (gói Free, mô hình `@cf/google/gemma-4-26b-a4b-it`). Worker chỉ nhận yêu cầu từ đúng trang, có mã App Check hợp lệ, giới hạn 20 câu một phút mỗi địa chỉ mạng; mỗi máy tối đa 30 câu một ngày. Hết hạn mức miễn phí hoặc lỗi thì web dùng AI trên máy. Lời có dấu hiệu tự hại hoặc bạo hành, chuỗi số dài, email, mật khẩu và mã OTP không được gửi đi.
 
-Đưa Worker lên: `npx wrangler login` rồi `npx wrangler deploy -c may-chu/wrangler.toml`, ghi địa chỉ nhận được vào `url` trong `ai-may.js` và thêm vào `connect-src` trong `firebase.json`.
+Đưa Worker lên: `npx wrangler login` rồi `npx wrangler deploy -c may-chu/wrangler.toml`, địa chỉ hiện tại là `https://lixi-ai.lixi-may-man.workers.dev` (ghi trong `ai-may.js` và `connect-src` của `firebase.json`). Sửa `may-chu/` thì phải đưa Worker lên lại.
 
 Không dùng Gemini cho người chơi vì [điều khoản Gemini](https://ai.google.dev/gemini-api/terms) cấm trang mà người dưới 18 tuổi có khả năng truy cập.
 

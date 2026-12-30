@@ -1,7 +1,7 @@
 // AI mạnh trên máy chủ (may-chu/worker.mjs). Lỗi, hết lượt hay chưa cấu hình thì nơi gọi nhận null và dùng AI trên máy.
 const AiMay = (() => {
-    // Địa chỉ Worker. Để trống thì tắt hẳn, web chạy y như cũ.
-    let url = '';
+    // Địa chỉ Worker. Để trống thì tắt hẳn AI đám mây.
+    let url = 'https://lixi-ai.lixi-may-man.workers.dev';
     const CHO = 12000, TRAN_NGAY = 30, NGHI = 5 * 60000;
     let nghiDen = 0;
     const local = typeof location === 'object' && ['localhost', '127.0.0.1'].includes(location.hostname);

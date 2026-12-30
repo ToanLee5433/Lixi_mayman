@@ -36,6 +36,7 @@ const assert = require('node:assert/strict'), fs = require('node:fs'), vm = requ
     const ctx = { location: { hostname: 'localhost' }, localStorage: { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) },
         fetch: async () => { calls++; return { ok: status === 200, status, json: async () => ({ traLoi: 'ổn' }) }; }, AbortController, setTimeout, clearTimeout, Date };
     const AiMay = vm.runInNewContext(fs.readFileSync(__dirname + '/../ai-may.js', 'utf8') + ';AiMay', ctx);
+    AiMay.datUrl('');
     assert.equal(await AiMay.hoi('de', tin), null, 'chưa có địa chỉ thì không gọi');
     assert.equal(calls, 0);
     AiMay.datUrl('https://x.test');
