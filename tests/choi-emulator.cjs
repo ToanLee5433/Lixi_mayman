@@ -22,6 +22,13 @@ const doi = ms => new Promise(r => setTimeout(r, ms));
     await denied(set(an.at(T), { ...moi(an), tao: 5 }), 'fake creation time'); await denied(set(an.at(T), moi(binh)), 'create for another person');
     await denied(set(an.at(T), moi(an, 'khac')), 'unknown game'); await denied(set(an.at(T), { ...moi(an), rac: 'x' }), 'unknown field');
     await denied(set(an.at(T), { ...moi(an), luot: { k: 100, g: 0, h: 'a'.repeat(64), d: '3', b: serverTimestamp() } }), 'turn planted at creation');
+    // bàn chung của bốn sạp Hội xuân (chung.js)
+    for (const [i, tro] of ['loto', 'baucua', 'oanquan', 'dovui'].entries()) {
+        const B2 = 'choiBan/SAPSA' + 'ABCD'[i];
+        await admin(B2, null); await set(an.at(B2), moi(an, tro)); await set(binh.at(B2 + '/ghe/1'), seat(binh, { p: '00100000000000000', r: 1, h: 216, s: 999999 }));
+        if (tro === 'oanquan') await set(binh.at(B2 + '/doan/1'), { k: 1101, t: '05'.repeat(12) + '3' + 'i0i0' + '10' + '2p', n: 2 });
+        await admin(B2, null);
+    }
     await set(an.at(T), moi(an));
     await denied(get(an.at('choiBan')), 'list every table'); await denied(get(khach.at(T)), 'signed-out read'); await denied(set(binh.at(T), moi(binh)), 'take over a fresh table'); await denied(set(an.at(T + '/tro'), 'chay'), 'switch game');
     await denied(set(binh.at(T + '/ghe/0'), seat(binh)), 'taken seat'); await denied(set(binh.at(T + '/ghe/8'), seat(binh)), 'ninth seat'); await denied(set(binh.at(T + '/ghe/1'), seat(binh, { n: 'x'.repeat(21) })), 'long name'); await denied(set(binh.at(T + '/ghe/1'), seat(binh, { la: 1 })), 'unknown seat field');

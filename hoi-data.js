@@ -8,9 +8,9 @@ const HoiData = (() => {
         do crypto.getRandomValues(box); while (box[0] >= limit);
         return box[0] % n;
     };
-    const shuffle = list => {
+    const shuffle = (list, r = random) => { // r(n): số ngẫu nhiên từ 0 tới n-1; bàn chung truyền bộ có hạt giống để mọi máy ra giống nhau
         const out = [...list];
-        for (let i = out.length - 1; i > 0; i--) { const j = random(i + 1); [out[i], out[j]] = [out[j], out[i]]; }
+        for (let i = out.length - 1; i > 0; i--) { const j = r(i + 1); [out[i], out[j]] = [out[j], out[i]]; }
         return out;
     };
     const pick = list => list[random(list.length)];
@@ -95,12 +95,12 @@ const HoiData = (() => {
 
     // ---------- Lô tô ----------
     // Tờ 9 × 9, mỗi hàng và mỗi cột có đúng 5 số. Cột đầu 1–9, cột cuối 80–90.
-    function ticket() {
-        const rows = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]), cols = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+    function ticket(r = random) {
+        const rows = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8], r), cols = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8], r);
         const grid = Array.from({ length: 9 }, () => Array(9).fill(0));
         for (let c = 0; c < 9; c++) {
             const low = c ? c * 10 : 1, high = c === 8 ? 90 : c * 10 + 9;
-            const numbers = shuffle(Array.from({ length: high - low + 1 }, (_, i) => low + i)).slice(0, 5).sort((a, b) => a - b);
+            const numbers = shuffle(Array.from({ length: high - low + 1 }, (_, i) => low + i), r).slice(0, 5).sort((a, b) => a - b);
             for (let r = 0; r < 9; r++) if ([0, 1, 2, 4, 7].includes((rows[r] + cols[c]) % 9)) grid[r][c] = numbers.shift();
         }
         return grid;
@@ -279,5 +279,8 @@ const HoiData = (() => {
         return shuffle(row);
     }
 
-    return { random, shuffle, pick, faces, settle, newBoard, play, moves, think, worth, quanCell, ticket, fullRow, verses, spell, fruits, regions, judgeTray, words, newYear, calendar, customs, yearName, firstFoot, quiz, quizRanks, decks, rounds, beatRow };
+    // Bộ số có hạt giống (mulberry32), dùng cho bàn chung.
+    const seeded = seed => { let s = seed >>> 0; return n => { s = s + 0x6d2b79f5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return Math.floor(((t ^ t >>> 14) >>> 0) / 4294967296 * n); }; };
+
+    return { seeded, random, shuffle, pick, faces, settle, newBoard, play, moves, think, worth, quanCell, ticket, fullRow, verses, spell, fruits, regions, judgeTray, words, newYear, calendar, customs, yearName, firstFoot, quiz, quizRanks, decks, rounds, beatRow };
 })();
