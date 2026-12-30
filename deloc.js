@@ -139,7 +139,7 @@ const DeLoc = (() => {
         if (!chu) return say(local, true);
         lich.push({ vai: 'user', chu: text.slice(0, 600) }, { vai: 'model', chu });
         lich.splice(0, lich.length - 12);
-        const reply = { text: chu, mood: ai.net, open: local.open, game: local.game, name: local.name, again: 'Nói thêm đi' };
+        const reply = { text: chu, mood: ai.net, open: local.open, name: local.name, again: 'Nói thêm đi' };
         // Bài viết để đưa vào thiệp thì phải đủ ngắn
         if (local.draft && chu.length <= 136) reply.draft = { ...local.draft, text: chu };
         say(reply, true);

@@ -12,7 +12,7 @@ const AiMay = (() => {
     // Số tài khoản, số điện thoại, mã OTP, email hay mật khẩu thì không bao giờ gửi đi.
     function riengTu(text) {
         const t = String(text).normalize('NFC').toLowerCase();
-        return /\d(?:[\s.\-]?\d){5,}(?!\s*(?:đ|đồng|k|nghìn|ngàn|triệu))/u.test(t) || /[\w.+-]+@[\w-]+\.\w/.test(t) ||
+        return /\d(?:[\s.,\/\-]?\d){5,}(?!\s*(?:đ|đồng|k|nghìn|ngàn|triệu))/u.test(t) || /[\w.+-]+@[\w-]+\.\w/.test(t) ||
             /(^|[^\p{L}])(otp|cvv|mật khẩu|mat khau|password|mã pin|ma pin|cccd|căn cước|số tài khoản|stk)(?!\p{L})/u.test(t);
     }
     // Chia đều lượt miễn phí cho mọi người.

@@ -41,7 +41,7 @@ const assert = require('node:assert/strict'), fs = require('node:fs'), vm = requ
     assert.equal(calls, 0);
     AiMay.datUrl('https://x.test');
     assert.equal((await AiMay.hoi('de', tin)).traLoi, 'ổn');
-    for (const t of ['số tài khoản 0123456789', 'mã otp của mình', 'a@b.com']) assert.equal(AiMay.riengTu(t), true, t);
+    for (const t of ['số tài khoản 0123456789', 'mã otp của mình', 'a@b.com', '0123/456/789', '0123,456,789']) assert.equal(AiMay.riengTu(t), true, t);
     for (const t of ['chúc bà 80 tuổi', 'lì xì 500.000đ được không']) assert.equal(AiMay.riengTu(t), false, t);
     status = 502;
     assert.equal(await AiMay.hoi('de', tin), null);
