@@ -186,6 +186,11 @@
 .bai-chieu.co-sac::after {content:"";position:absolute;inset:0;z-index:0;pointer-events:none;border:6px solid var(--m1);box-shadow:inset 0 0 26px var(--m1);border-radius:inherit}
 [data-ban=ni] .bai-chieu.co-sac::after {border-radius:19px}
 .mau .sac {white-space:nowrap;display:grid;justify-items:center;min-width:74px;padding:4px 6px;border-radius:12px;background:var(--m2);color:var(--chu);box-shadow:0 0 0 2px #ffe3a8;font-size:.72rem;font-weight:600} .mau .sac b {font:900 1.3rem/1.15 var(--serif)} .mau .sac small {font-size:.72rem}
-.doi-thanh {grid-area:1/1;z-index:3;align-self:center;justify-self:center;display:grid;justify-items:center;width:calc(var(--w)*1.3);padding:6px 2px;border-radius:14px;background:var(--m2);color:var(--chu);box-shadow:0 0 0 3px #fff,0 6px 14px #1f010399;line-height:1.15;pointer-events:none;animation:doi-thanh .35s cubic-bezier(.2,.9,.3,1.3)} .doi-thanh svg {width:calc(var(--w)*.42);height:auto;fill:currentColor} .doi-thanh b {font:900 1.25rem/1.15 var(--serif)} .doi-thanh small {font-size:.72rem;font-weight:700}
-@keyframes doi-thanh {from {scale:.4;opacity:0}} [data-motion=reduce] .doi-thanh {animation:none}
-.doi-thanh i {position:absolute;top:-10px;right:-8px;padding:2px 8px;border-radius:99px;background:#fff;color:#26040a;font:900 .95rem/1.2 var(--serif);box-shadow:0 2px 6px #1f010380}
+/* Lá đổi màu nằm trên chiếu: viền đúng màu đang đánh quanh lá, mặt lá vẫn thấy để biết là +4 hay đổi gió */
+.bai-chieu.mau-0 {--sac:#d0276a} .bai-chieu.mau-1 {--sac:#f0a011} .bai-chieu.mau-2 {--sac:#0f8a5c} .bai-chieu.mau-3 {--sac:#2257c9}
+.bai-chieu.co-sac .bo:not(.cu) .la-lc.mau-x {box-shadow:0 0 0 5px var(--sac),0 0 0 7px #fff,0 0 20px 9px var(--sac)}
+.bai-khach li.ho .diem {display:block!important;font-size:.68rem}
+.bai-ket.con-nua .bai-ketnut::before {content:"Kéo lên để xem hết";display:block;grid-column:1/-1;font-size:.78rem;font-weight:700;color:var(--text-muted)}
+@media (max-width:340px) {.bai-ket .du:not(.to) {--w:18px}}
+.bai-cho.khach #b-gui,.bai-cho.khach .gop-qr {display:none} .bai-cho.khach.mo-ma #b-gui {display:block} .bai-cho.khach.mo-ma .gop-qr:not([hidden]) {display:flex}
+.ngang .bai-khach[data-n="1"] li :is(b,.diem),.ngang .bai-khach[data-n="3"] li:nth-child(2) :is(b,.diem),.ngang .bai-khach[data-n="5"] li:nth-child(3) :is(b,.diem) {margin-left:14px}
