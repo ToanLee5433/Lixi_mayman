@@ -483,6 +483,23 @@ body:has(dialog[open]) {overflow:hidden}
 .hoi-lai img {width:96px;height:auto;margin:-6px auto 6px}
 .hoi-lai p {margin-bottom:20px;font-size:1.05rem;line-height:1.5;text-wrap:pretty}
 .hoi-lai form {display:flex;gap:10px} .hoi-lai .btn {flex:1;min-width:0}
+/* Mẫu màn chiếu TV ở màn đăng nhập: khung tivi vẽ bằng CSS */
+.tv-mau {max-width:420px;margin:0 auto 14px;text-align:center}
+.tv-mau[hidden] {display:none}
+.tv-mau>div {display:flex;align-items:center;justify-content:space-around;gap:10px;aspect-ratio:16/9;padding:10px;border:7px solid #1c1210;border-radius:12px;background:radial-gradient(circle at 40% 0,#d81a24,#6d050d 75%);color:#ffe9c2}
+.tv-mau p {display:grid;justify-items:center;margin:0;line-height:1.3}
+.tv-mau b {font:900 clamp(1.8rem,9vw,2.6rem)/1.15 var(--serif);color:#ffd76a}
+.tv-mau span {font-weight:700}
+.tv-mau-qr i {width:64px;height:64px;margin-bottom:4px;border:5px solid #fff;border-radius:6px;background:conic-gradient(#1c1210 25%,#fff 0 50%,#1c1210 0 75%,#fff 0) 0 0/18px 18px}
+.tv-mau figcaption {margin-top:8px;color:var(--tren-nen);font-size:.9rem;font-weight:600;line-height:1.5;text-wrap:balance}
+.qr-hen {margin:-8px 0 14px;text-align:center;font-weight:700}
+/* Xem ảnh lớn (thẻ Chỉ số Tết, thiệp): kín màn hình, chạm ảnh phóng to rồi kéo */
+#card-preview {cursor:zoom-in}
+.xem-lon[open] {display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;max-width:none;height:100dvh;max-height:none;margin:0;padding:10px;border:0;background:#1c0205f7;color:#ffe9c2}
+.xem-lon-khung {display:flex;flex:1;min-height:0;width:100%;overflow:auto}
+.xem-lon img {max-width:100%;max-height:100%;margin:auto;border-radius:8px;cursor:zoom-in}
+.xem-lon.to img {max-width:none;max-height:none;width:240%;cursor:zoom-out}
+.xem-lon p {font-size:.85rem;color:inherit} .xem-lon .btn {min-width:180px}
 @media(max-width:700px) {.chan-cho nav {margin-inline:-72px} .loi-tat {gap:8px;margin-top:18px} .loi-tat button {padding:8px 14px;font-size:.92rem}}
 
 /* --- Trang chủ: dải Hôm nay, ba ngăn, nhãn Mới --- */

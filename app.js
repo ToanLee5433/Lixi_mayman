@@ -966,8 +966,9 @@ const App = {
         });
     },
     // hen: tới màn Tạo phòng với giờ hẹn bật sẵn. loi: lời nhắn riêng ở màn đăng nhập.
-    async requireAccount(destination, { hen = false, loi = '' } = {}) {
+    async requireAccount(destination, { hen = false, tv = false, loi = '' } = {}) {
         this._moHen = hen;
+        document.getElementById('auth-tv-mau').hidden = !tv; // muốn chiếu TV thì cho xem mẫu trước khi đăng nhập
         const intent = this._roomIntent = Symbol();
         const screen = document.querySelector('.screen.active');
         const active = () => this._roomIntent === intent && screen?.classList.contains('active') && !document.querySelector('dialog[open]');
@@ -1736,6 +1737,20 @@ const App = {
         box.showModal();
         return new Promise(resolve => box.addEventListener('close', () => { box.remove(); resolve(box.returnValue === 'ok'); }, { once: true }));
     },
+    // Chạm ảnh nhỏ để xem lớn; chạm lần nữa phóng gấp đôi rồi kéo xem
+    zoom(canvas, title) {
+        const box = document.createElement('dialog');
+        box.className = 'xem-lon';
+        box.setAttribute('aria-label', title);
+        box.innerHTML = '<div class="xem-lon-khung"><img alt=""></div><p>Chạm ảnh để phóng to hoặc thu lại</p><button type="button" class="btn btn-gold">Đóng</button>';
+        const img = box.querySelector('img');
+        img.src = canvas.toDataURL('image/png'); img.alt = canvas.getAttribute('aria-label') || title;
+        img.onclick = () => box.classList.toggle('to');
+        box.querySelector('button').onclick = () => box.close();
+        box.addEventListener('close', () => box.remove());
+        document.body.append(box);
+        box.showModal();
+    },
     async resetRoom() {
         if (!this.currentRoom || !await this.ask('Đặt lại phòng sẽ xoá các lượt chơi, người tham gia và thông tin nhận thưởng trong phòng. Tiếp tục?', 'Đặt lại')) return;
         try { await Storage.resetRoom(this.currentRoom.code); this.showToast('Đã đặt lại phòng'); Sound.play('click'); }
@@ -1762,6 +1777,8 @@ const App = {
     },
     async showQRCode() {
         if (!this.currentRoom) return;
+        const hen = document.getElementById('qr-hen'); hen.hidden = !window.HenGio.pending(this.currentRoom);
+        hen.textContent = hen.hidden ? '' : 'Mở bao lúc ' + window.HenGio.when(this.currentRoom.openAtMs);
         const container = document.getElementById('qr-code'); container.innerHTML = '';
         await this.loadQR();
         if (!this.currentRoom) return;
@@ -2443,7 +2460,7 @@ const App = {
         // Show bank info section for monetary prizes
         this.showPayoutForm(r, prize);
         const look = {
-            player: this.currentPlayer, from, auto: view.auto, still: restored,
+            player: this.currentPlayer, thu: !!r.preview, from, auto: view.auto, still: restored,
             onOpen: () => { if (noPrizes && !restored) this.showToast('Phòng đã hết giải thưởng!'); }
         };
         Reveal.dress(prize, look);

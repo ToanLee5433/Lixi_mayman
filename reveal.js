@@ -120,7 +120,7 @@ const Reveal = {
         this.opts = opts; this.prize = prize; this.kind = PrizeLook.kind(prize);
         this.p = 0; this.drag = null; this.busy = false; this.opened = false; this.ready = false; this.early = null; this.born = 0;
         this.el.card.className = 'thiep tint-' + PrizeLook.tint(prize);
-        this.el.card.innerHTML = this.cardHTML(prize, opts.player);
+        this.el.card.innerHTML = this.cardHTML(prize, opts.player, opts.thu);
         this.screen.classList.remove('is-open', 'is-big', 'is-waiting');
         this.screen.classList.add('is-sealed');
         this.rays(); this.light(0);
@@ -156,13 +156,14 @@ const Reveal = {
     // Bậc ăn mừng: 1 chúc may mắn, 2 có lộc, 3 trúng lớn, 4 giải cao nhất
     level() { const n = PrizeLook.money(this.prize); return this.kind === 'luck' ? 1 : n >= 500000 ? 4 : this.kind === 'big' ? 3 : 2; },
 
-    cardHTML(prize, player) {
+    cardHTML(prize, player, thu) {
         const esc = t => { const d = document.createElement('div'); d.textContent = t; return d.innerHTML; };
         return '<svg class="thiep-hoa" viewBox="0 0 200 200" aria-hidden="true">' + this.guilloche() + '</svg>' +
             '<img class="thiep-de" src="art/3d/dau-vui.webp?v=gam1" width="300" height="267" alt="">' +
             '<div class="thiep-chu"><p class="thiep-gui' + ([...String(player || '')].length > 12 ? ' dai' : '') + '">Gửi ' + esc(player || 'bạn') + '</p>' +
             '<p class="thiep-so" id="result-prize"><span>' + esc(PrizeLook.label(prize)) + '</span></p>' +
-            '<p class="thiep-xuan">Xuân ' + this.lunarYear(new Date()) + '</p></div>' +
+            // Ảnh chụp riêng tấm thiệp lúc chơi thử cũng phải thấy ngay đó không phải tiền thật
+            (thu ? '<p class="thiep-xuan thu">Tiền chơi thử</p>' : '<p class="thiep-xuan">Xuân ' + this.lunarYear(new Date()) + '</p>') + '</div>' +
             '<svg class="thiep-mai" viewBox="0 0 120 120" aria-hidden="true"><use href="#canh-mai"></use></svg>';
     },
     // Từ tháng 9 trở đi tính cho Tết sắp tới

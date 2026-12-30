@@ -110,6 +110,7 @@ const Giat = {
                 <label id="giat-gio-khung" hidden>Ngày giờ mở bao<input class="input-field" type="datetime-local" id="giat-gio" min="2026-12-01T00:00" max="2029-12-31T23:59"></label>
             </fieldset>
             <p class="gui-loi" id="giat-bao-loi" role="alert"></p>
+            <p class="giat-cach" id="giat-cach">Lộc chia ngẫu nhiên, mỗi phần một số. Giật được ngay.</p>
             <button type="submit" class="btn btn-red btn-lg btn-block" id="giat-goi">Gói bao</button>
             <p class="gui-nho">Trang chỉ chia số, không chuyển tiền và không hỏi số tài khoản. Bạn tự trao lộc rồi đánh dấu “đã trao”.</p>
             <details class="gui-cu" id="giat-cu" hidden><summary></summary><ul></ul></details>
@@ -122,6 +123,7 @@ const Giat = {
                 this.when = button.dataset.when;
                 for (const b of this.form.querySelectorAll('[data-when]')) b.setAttribute('aria-pressed', String(b === button));
                 this.el('giat-gio-khung').hidden = this.when !== 'chon';
+                this.el('giat-cach').textContent = 'Lộc chia ngẫu nhiên, mỗi phần một số. ' + { '': 'Giật được ngay.', giaothua: 'Đúng giao thừa mới giật được.', chon: 'Tới giờ bạn chọn mới giật được.' }[this.when];
             }
         };
         this.form.oninput = () => { this.el('giat-bao-loi').textContent = ''; };
@@ -259,7 +261,7 @@ const Giat = {
         q('ai').textContent = owner ? 'Bao bạn gói cho cả nhóm' : Gui.clean(bag.ownerName, 24) + ' thả một bao vô nhóm';
         q('loi').textContent = Gui.clean(bag.message, 120);
         q('tong').textContent = this.money(bag.total);
-        q('con').textContent = left ? 'Còn ' + left + '/' + bag.count + ' phần' : 'Đã giật sạch ' + bag.count + ' phần';
+        q('con').textContent = left ? 'Còn ' + left + '/' + bag.count + ' phần' : 'Đã hết phần (' + bag.count + '/' + bag.count + ' đã giật)';
         this.board(q('bang'), owner);
         this.action(q('lam'), { owner, mine, left });
         const invite = q('moi');
@@ -290,7 +292,7 @@ const Giat = {
                 // Vừa giật xong thì số chạy từ 0 lên; mở lại trang thì hiện luôn
                 if (this.grabbing) { this.grabbing = false; Vfx.pop(win, 1.08, 520); Vfx.count(win.querySelector('b'), 0, mine.amount, { ms: 1000, show: n => this.money(Math.round(n / 100) * 100), tick: i => Sound.play('hat', { pitch: 1 + i * .06 }) }).then(() => { win.querySelector('b').textContent = this.money(mine.amount); }); }
             } else if (kind === 'chu') box.replaceChildren(line('Gửi link vô nhóm rồi ngồi coi ai nhanh tay. Trao lộc xong nhớ đánh dấu.'));
-            else if (kind === 'het') box.replaceChildren(line('Chậm tay rồi, bao đã bị giật sạch!'), this.button('Gói bao của bạn', 'btn btn-gold btn-block', () => this.open()));
+            else if (kind === 'het') box.replaceChildren(line('Đã hết phần. Chậm tay mất rồi!'), this.button('Gói bao của bạn', 'btn btn-gold btn-block', () => this.open()));
             else if (kind === 'cho') box.replaceChildren(line(''), line('Hẹn mở lúc ' + Gui.whenText(bag.openAt.toMillis() / 60000) + '.'));
             else {
                 const form = this.node(`<form class="khung gui-form" novalidate><label>Tên bạn<input class="input-field" id="giat-nguoi" maxlength="24" placeholder="Bé Na" autocomplete="nickname"></label>
@@ -318,6 +320,8 @@ const Giat = {
         this.remember('lixi-gui-ten', name);
         button.disabled = true; button.textContent = 'Đang giật…'; error.textContent = ''; this.grabbing = true; Sound.play('drum', { vol: .8 }); Vfx.burst(button, 'lixi', { n: 6, power: 520 });
         Quay.start();
+        // Mạng chậm thì nói rõ là chưa có kết quả, đừng để người chơi tưởng đã hụt
+        const slow = setTimeout(() => { if (run === this.run) error.textContent = 'Mạng đang chậm, chưa có kết quả. Giữ nguyên trang nhé.'; }, 4000);
         try {
             const amount = await this.grab(this.state.id, name);
             if (run !== this.run) return;
@@ -331,7 +335,7 @@ const Giat = {
             error.textContent = e.code ? 'Chưa giật được. Kiểm tra mạng rồi bấm lại, chỗ đã xí vẫn là của bạn.' : e.message;
             Sound.play('error');
             button.disabled = false; button.textContent = 'Giật lộc!';
-        }
+        } finally { clearTimeout(slow); }
     },
     board(list, owner) {
         const { claims, uid, bag, id } = this.state, rank = this.rank(claims), all = claims.length === bag.count;

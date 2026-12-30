@@ -230,6 +230,7 @@ const Tet = (() => {
             wish = (wish + 1) % wishes.length;
             el('card-message').value = wishes[wish]; renderCard();
         };
+        el('card-zoom').onclick = el('card-preview').onclick = () => App.zoom(el('card-preview'), 'Thiệp chúc Tết');
         el('save-card').onclick = () => saveCard(false);
         el('share-card').onclick = () => saveCard(true);
         function network() { el('offline-note').hidden = navigator.onLine; }

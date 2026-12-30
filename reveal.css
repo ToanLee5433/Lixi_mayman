@@ -200,6 +200,12 @@ body.reveal-lock {
     font-weight: 500;
 }
 
+.thiep-xuan.thu {
+    font-weight: 800;
+    color: #b40d17;
+    text-transform: uppercase;
+}
+
 .thiep-mai {
     --nhuy: #c8360e;
     right: 0;

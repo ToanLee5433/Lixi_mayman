@@ -233,6 +233,7 @@
         </section>
         <section id="panel-card" data-heading="Thiệp chúc Tết" hidden>
             <canvas id="card-preview" width="1080" height="810" aria-label="Xem trước thiệp Tết"></canvas>
+            <button type="button" class="text-button" id="card-zoom">Chạm thiệp để xem lớn</button>
             <div class="card-fields">
                 <label>Gửi đến<input class="input-field" id="card-recipient" maxlength="32" placeholder="Ông bà"></label>
                 <label>Người gửi<input class="input-field" id="card-from" maxlength="28" placeholder="Tên của bạn"></label>
@@ -260,6 +261,7 @@
         <div class="modal-content glass-card qr-modal-box">
             <h3 class="section-title" style="justify-content:center;margin-bottom:4px">Chia sẻ phòng</h3>
             <p class="text-muted text-center" style="font-size:0.82rem;margin-bottom:16px">Quét mã QR để vào phòng ngay</p>
+            <p class="qr-hen" id="qr-hen" hidden></p>
             <div class="qr-code-frame">
                 <div id="qr-code"></div>
             </div>
@@ -277,6 +279,11 @@
         <div class="screen" id="screen-auth">
             <button class="back-btn" data-go="home">Về trang chủ</button>
             <div class="brand"><img src="art/3d/dau-cool.webp?v=gam1" width="380" height="338" alt="" loading="lazy"><div class="brand-thoai"><h1 class="brand-title">Vào nhà đi bạn!</h1><p class="brand-subtitle" id="auth-message">Đăng nhập để quản lý phòng và lưu các lượt chơi.</p></div></div>
+
+            <figure class="tv-mau" id="auth-tv-mau" hidden>
+                <div aria-hidden="true"><p><small>Nhà Bà Nội</small><b>Bé Na</b><span>trúng 50.000₫</span></p><p class="tv-mau-qr"><i></i><small>Quét để vào</small></p></div>
+                <figcaption>Màn chiếu trông thế này: ai trúng hiện to giữa nhà, góc có mã để cả nhà quét.</figcaption>
+            </figure>
 
             <div class="glass-card">
                 <button class="btn btn-google btn-block" id="btn-google">

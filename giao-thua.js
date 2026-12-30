@@ -32,6 +32,7 @@ const GiaoThua = {
             <h1 id="gt-tieu">Đón giao thừa</h1>
             <div class="gt-troi" id="gt-troi">
                 <canvas id="gt-canvas" aria-hidden="true"></canvas>
+                <p class="gt-nhan" id="gt-nhan" hidden>Đang tập dượt</p>
                 <div class="gt-giua">
                     <p class="gt-loi" id="gt-loi" aria-live="polite"></p>
                     <div class="gt-dong-ho" id="gt-dong-ho" role="timer"></div>
@@ -115,6 +116,7 @@ const GiaoThua = {
     go(target = this.MOC, rehearsal = false) {
         this.stop();
         this.target = target; this.rehearsal = rehearsal;
+        this.el('gt-nhan').hidden = !rehearsal;
         this.el('gt-tap').textContent = rehearsal ? 'Thôi tập, xem giờ thật' : 'Tập dượt 10 giây';
         this.el('gt-sau').hidden = true;
         this.tick();

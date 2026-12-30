@@ -30,7 +30,7 @@
 #studio-editor[disabled] button:not(#studio-generate) {opacity:.6}
 #studio-dialog [aria-pressed=true]:is(#studio-library,#studio-save) svg {fill:currentColor}
 #studio-dialog :is(#studio-library,#studio-save)[aria-pressed=true] {background:var(--soft);color:var(--accent)}
-.studio-kinds,.studio-settings,.studio-tones,.studio-create {
+.studio-kinds,.studio-tones,.studio-create {
     display:grid;
     gap:8px;
     grid-template-columns:repeat(4,minmax(0,1fr));
@@ -50,8 +50,11 @@
     color:var(--accent);
     box-shadow:inset 0 0 0 .5px var(--accent);
 }
-.studio-settings {grid-template-columns:minmax(138px,1fr) minmax(0,2.2fr);gap:15px;margin:20px 0 16px}
-.studio-settings :is(#studio-style,#studio-subject) {display:block;font-size:.83rem;font-weight:600;margin-bottom:7px}
+.studio-who {display:flex;align-items:center;gap:10px;margin:14px 0 12px}
+#studio-subject {flex:none;font-size:.95rem;font-weight:700;white-space:nowrap}
+.studio-more {display:grid;gap:10px;margin-top:8px;padding-top:12px;border-top:var(--vien)}
+#studio-style {display:block;margin-bottom:-3px;font-size:.86rem;font-weight:600}
+.studio-more .studio-idea {margin-top:0}
 #studio-choice {
     border:1px solid var(--line);
     width:100%;
@@ -79,7 +82,7 @@
 #studio-generate svg {color:#ffe5a6}
 #studio-editor[disabled] #studio-generate svg {animation:studio-light 1.15s ease-in-out infinite alternate}
 @keyframes studio-light {to {opacity:.45;transform:scale(.8)}}
-#studio-privacy {text-align:center;text-wrap:balance;color:var(--text-muted);font-size:.77rem;line-height:1.55;margin:9px 0 16px}
+#studio-privacy {text-align:center;text-wrap:balance;color:var(--text-muted);font-size:.77rem;line-height:1.55;margin:0}
 .studio-paper {
     display:flex;
     flex-direction:column;
@@ -168,14 +171,11 @@
     .studio-kinds {gap:5px}
     #studio-dialog [data-studio-kind] {font-size:.76rem;min-height:65px;gap:5px;padding:8px 2px;border-radius:12px}
     #studio-dialog [data-studio-kind] svg {width:21px;height:21px}
-    .studio-settings {grid-template-columns:1fr;gap:10px;margin:13px 0}
-    .studio-settings label {display:flex;gap:10px;align-items:center}
-    .studio-settings #studio-subject {white-space:nowrap;margin:0}
+    .studio-who {margin:11px 0 10px}
     #studio-choice {height:42px}
     .studio-paper {padding:22px 19px 20px;min-height:144px}
     #studio-dialog .studio-actions button {font-size:.78rem;gap:4px}
     #studio-dialog .studio-create button,#studio-dialog #studio-apply {font-size:.88rem;gap:6px}
-    #studio-privacy {margin-bottom:12px}
 }
 @media(max-width:365px) {
     #studio-dialog {padding:14px;width:calc(100% - 16px)}
@@ -189,8 +189,8 @@
     #studio-dialog {max-height:calc(100dvh - 20px);padding-block:14px}
     #studio-dialog .dialog-heading {margin-bottom:10px}
     #studio-dialog [data-studio-kind] {min-height:58px;padding:6px 1px;gap:4px}
-    .studio-settings {margin:10px 0;gap:7px}
-    #studio-privacy {margin:7px 0 10px}
+    .studio-who {margin:9px 0 8px}
+    .studio-more {gap:7px;padding-top:9px}
     .studio-paper {min-height:128px;padding-block:19px;gap:7px}
     .studio-actions {margin-top:4px}
     #studio-dialog #studio-apply {margin-top:5px}
@@ -205,7 +205,6 @@
 .studio-idea {display:block;font-size:.86rem;font-weight:600;line-height:1.5;margin-top:14px}
 .studio-idea span {font-weight:400;color:var(--text-muted)}
 #studio-dialog #studio-idea {display:block;width:100%;min-height:42px;margin-top:5px;padding:8px 12px;font-size:1rem}
-#studio-dialog .studio-settings {margin-top:10px}
 #studio-dialog #studio-idea::placeholder {font-size:.84rem}
 @media(max-width:365px){#studio-dialog #studio-idea::placeholder {font-size:.77rem}}
 

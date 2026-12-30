@@ -97,6 +97,7 @@ const CayChuc = {
                 <label id="cay-gio-khung" hidden>Ngày giờ nở<input class="input-field" type="datetime-local" id="cay-gio" min="2026-12-01T00:00" max="2029-12-31T23:59"></label>
             </fieldset>
             <p class="gui-loi" id="cay-loi-tao" role="alert"></p>
+            <p class="cay-tom" id="cay-tom">Treo được tối đa ${this.MAX} lời chúc. Đúng giao thừa thì nở cho cả nhà đọc.</p>
             <button type="submit" class="btn btn-red btn-lg btn-block" id="cay-trong">Trồng cây</button>
             <p class="gui-nho">Trước giờ nở, cả nhà chỉ thấy phong bao và tên, không ai đọc trộm được, kể cả bạn. Tới giờ thì ai có link đều đọc được.</p>
             <details class="gui-cu" id="cay-cu" hidden><summary></summary><ul></ul></details>
@@ -110,6 +111,7 @@ const CayChuc = {
                 for (const b of this.form.querySelectorAll('[data-' + attr + ']')) b.setAttribute('aria-pressed', String(b === button));
             }
             this.el('cay-gio-khung').hidden = this.when !== 'chon';
+            this.el('cay-tom').textContent = 'Treo được tối đa ' + this.MAX + ' lời chúc. ' + (this.when === 'chon' ? 'Tới giờ bạn chọn thì nở cho cả nhà đọc.' : 'Đúng giao thừa thì nở cho cả nhà đọc.');
         };
         this.form.oninput = () => { this.el('cay-loi-tao').textContent = ''; };
         this.form.onsubmit = event => { event.preventDefault(); this.plant(); };

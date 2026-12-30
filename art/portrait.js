@@ -192,7 +192,7 @@ const PortraitArt = (() => {
         c.restore();
     }
     // ready: { back, front } là hai lớp cảnh; people đã có .art và chỗ đứng.
-    function paint(target, layers, people, look, text, active) {
+    function paint(target, layers, people, look, text, active, numbers) {
         const c = target.getContext('2d'), ratio = target.width / WIDTH;
         c.setTransform(ratio, 0, 0, ratio, 0, 0); c.imageSmoothingQuality = 'high';
         c.clearRect(0, 0, WIDTH, HEIGHT);
@@ -215,6 +215,14 @@ const PortraitArt = (() => {
         plaque(c, text.note, text.signature);
         c.strokeStyle = '#e9b455'; c.lineWidth = 5; c.strokeRect(17, 17, WIDTH - 34, HEIGHT - 34);
         c.strokeStyle = 'rgba(255,226,160,.7)'; c.lineWidth = 1.5; c.strokeRect(27, 27, WIDTH - 54, HEIGHT - 54);
+        // Số trên ngực khớp với nút ảnh nhỏ bên dưới. Chỉ vẽ ở bản xem, ảnh tải về không có.
+        if (numbers && people.length > 1) people.forEach((person, i) => {
+            const x = person.x + person.dx, y = person.y + person.dy + 2.3 * person.scale;
+            c.beginPath(); c.arc(x, y, 28, 0, 7); c.fillStyle = person === active ? '#ffd76a' : '#fff8ea'; c.fill();
+            c.lineWidth = 5; c.strokeStyle = '#8d0912'; c.stroke();
+            c.fillStyle = '#3a0d0a'; c.font = '700 34px "Be Vietnam Pro", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(i + 1, x, y + 2);
+            c.textBaseline = 'alphabetic';
+        });
     }
     // Người ở gần nhất tại điểm chạm
     function hit(people, x, y) {

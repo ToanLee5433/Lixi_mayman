@@ -106,13 +106,19 @@ const Moi = (() => {
             const nha = await RoomService.hold(); if (!con()) return nha();
             tat = () => { nha(); tat = null; }; // đóng thẻ là nhả chỗ nối, kể cả khi bàn không còn
             const o = TRO[the.k], ref = db.ref(o.goc + '/' + ma);
-            const [tao, loai] = await Promise.all([ref.child('tao').get(), ref.child(o.goc === 'baiBan' ? 'luat/g' : 'tro').get()]);
+            // Bàn bài, mâm pháo, sạp chợ ghi ghế chủ ở ô `lai`; bàn khác thì ghế nhỏ số nhất là chủ.
+            const [tao, loai, lai] = await Promise.all([ref.child('tao').get(), ref.child(o.goc === 'baiBan' ? 'luat/g' : 'tro').get(), ref.child('lai').get().then(s => s.val(), () => null)]);
             if (!con() || the.dang) return;
             if (!tao.val()) return het('Bàn này đã dọn, hoặc link bị cụt mất chữ. Bạn mở bàn khác rồi rủ lại cả nhóm nhé.');
             // Link cũ có thể ghi sai trò, hoặc chủ bàn vừa đổi trò: tin theo dữ liệu của bàn.
             const that = Object.keys(TRO).find(k => TRO[k].goc === o.goc && (k === loai.val() || TRO[k].ma === loai.val()));
             if (that && that !== the.k) { const ten = $('moi-ten').value; the.k = that; ve(); if (ten) $('moi-ten').value = ten; diaChi('?' + new URLSearchParams({ hoi: that, ban: ma })); }
-            const ghe = ref.child('ghe'), nghe = snap => { if (con() && $('moi-ngoi')) nguoi(Object.values(snap.val() || {}).filter(s => s?.n && s.on !== false && s.u !== auth.currentUser?.uid).map(s => String(s.n).slice(0, 20)), TRO[the.k]); };
+            const ghe = ref.child('ghe'), nghe = snap => {
+                if (!con() || !$('moi-ngoi')) return;
+                const all = snap.val() || {}, chu = all[lai ?? Math.min(...Object.keys(all).map(Number))];
+                if (chu?.n && chu.u !== auth.currentUser?.uid) $('moi-ai').textContent = 'Bạn được mời vào ' + (TRO[the.k].loai || 'bàn') + ' của ' + String(chu.n).slice(0, 20);
+                nguoi(Object.values(all).filter(s => s?.n && s.on !== false && s.u !== auth.currentUser?.uid).map(s => String(s.n).slice(0, 20)), TRO[the.k]);
+            };
             ghe.on('value', nghe, () => {}); tat = () => { ghe.off('value', nghe); nha(); tat = null; };
         } catch (error) {
             if (con() && !the.dang && /permission/i.test(error?.code || error?.message || '')) het('Bàn này mở đã hơn một ngày nên đóng rồi. Bạn mở bàn mới nhé.');

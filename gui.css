@@ -1,4 +1,6 @@
 /* Gửi bao và đòi lì xì qua link */
+.gui-mo,.gui-doc {margin:0 0 -4px;text-align:center;font-size:.9rem;font-weight:700;line-height:1.5;text-wrap:balance;overflow-wrap:anywhere}
+.gui-doc {margin:-4px 0 0;color:var(--accent)}
 
 /* --- Dải mời ở trang chủ --- */
 .gui-nha {display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,36px);padding:18px clamp(14px,3vw,30px);border:var(--vien);border-radius:28px;background:linear-gradient(150deg,#fff6e6,#ffdf9e);color:var(--ink);box-shadow:var(--bong)}

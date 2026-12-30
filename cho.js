@@ -204,7 +204,7 @@ const Cho = (() => {
         if (vao === 'tv') {
             if (App.currentRoom && !App.currentRoom.preview && App.currentUser?.uid === App.currentRoom.ownerId) { App.showDashboard(); document.getElementById('btn-tv').click(); }
             else if (App.currentUser && !App.currentUser.isAnonymous) { App.showScreen('screen-history'); App.showToast('Mở một phòng bạn đã tạo rồi bấm “Chiếu lên TV”.'); }
-            else App.requireAccount('screen-history', { loi: 'Đăng nhập, mở phòng bạn đã tạo rồi bấm “Chiếu lên TV”.' });
+            else App.requireAccount('screen-history', { tv: true, loi: 'Đăng nhập, mở phòng bạn đã tạo rồi bấm “Chiếu lên TV”.' });
         }
     });
 })();
