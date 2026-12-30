@@ -320,6 +320,10 @@ body.dang-to {overflow:hidden}
 .chung .hoi-caller .chung-bang .hoi-ninety {justify-items:center}
 @media (max-width:360px) {.hoi-loto .hoi-paper {padding:10px 6px}}
 .hoi-to .hoi-recent {justify-content:center}
+/* Ô ăn quan xoay ngang (xoay.js): bàn trải dài, nút Thu nhỏ nằm góc trên bên phải theo người cầm máy */
+#hoi-stage.ngang.hoi-to {padding:8px 128px 8px 12px} #hoi-stage.ngang.hoi-to > * {width:min(100%,680px)}
+.hoi-to.ngang .hoi-board {gap:4px;padding:4px} .hoi-to.ngang .hoi-board .dan {aspect-ratio:1/1.12} .hoi-to.ngang .hoi-mc {margin-block:2px 6px} .hoi-to.ngang .hoi-quan {padding:10px 14px}
+.xoay-ngang .hoi-thu {width:112px;padding-inline:6px;white-space:nowrap;top:auto;right:-26px;bottom:44px;rotate:90deg}
 @media (orientation:landscape) and (min-width:600px) {
     #hoi-stage.hoi-to > .hoi-table,#hoi-stage.hoi-to > .chung {width:min(100%,900px)}
     .hoi-to .hoi-table {grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:start}

@@ -58,26 +58,29 @@ html.dang-chieu {overflow:hidden}
 .tv-duoi li {max-width:12em;padding:.4em .9em;border:1px solid #f0b64a80;border-radius:14px;background:#2a020680}
 .tv-duoi li :is(span,strong) {display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .tv-duoi li strong {color:var(--vang-nhat)}
-/* Điện thoại cầm dọc: xếp chồng, nên xoay ngang khi chiếu */
+/* Điện thoại cầm dọc: xếp chồng. Bấm "Ngang" (xoay.js) hoặc xoay máy thì về bố cục TV */
 @media(orientation:portrait) {
     /* Ô giữa cao đúng bằng thứ nó chứa, bảng lộc nhận phần còn lại: kẻo câu mời bị cắt mất dòng dưới */
-    #man-tv {--u:2.4vw;grid-template:"dau" auto "san" auto "bang" minmax(0,1fr) "duoi" auto / minmax(0,1fr)}
-    .tv-qr-to :is(img,canvas) {width:min(calc(var(--u)*23),24vh)!important;height:min(calc(var(--u)*23),24vh)!important}
+    #man-tv:not(.xoay) {--u:2.4vw;grid-template:"dau" auto "san" auto "bang" minmax(0,1fr) "duoi" auto / minmax(0,1fr)}
+    #man-tv:not(.xoay) .tv-qr-to :is(img,canvas) {width:min(calc(var(--u)*23),24vh)!important;height:min(calc(var(--u)*23),24vh)!important}
     /* Ba bậc vinh danh chia đều bề ngang */
-    .tv-vinh h3 {font-size:2.4em} .tv-buc {gap:6px} .tv-buc > div {flex:1 1 0;padding:.7em .25em} .tv-buc b {font-size:1.8em} .tv-buc span {font-size:1em} .tv-buc strong {font-size:.95em}
-    .tv-dau {flex-wrap:wrap} .tv-nut .btn {padding-inline:12px} .tv-de {height:calc(var(--u)*12)} .tv-hoi,.tv-trung {font-size:1.25em} .tv-qua {font-size:2.6em} .tv-trung.dam .tv-qua {font-size:3em} .tv-cho {flex-direction:column;gap:1em} .tv-ma {font-size:3.6em} .tv-duoi {min-height:0} .tv-duoi ul {display:none}
+    #man-tv:not(.xoay) .tv-vinh h3 {font-size:2.4em} #man-tv:not(.xoay) .tv-buc {gap:6px} #man-tv:not(.xoay) .tv-buc > div {flex:1 1 0;padding:.7em .25em} #man-tv:not(.xoay) .tv-buc b {font-size:1.8em} #man-tv:not(.xoay) .tv-buc span {font-size:1em} #man-tv:not(.xoay) .tv-buc strong {font-size:.95em}
+    #man-tv:not(.xoay) .tv-dau {flex-wrap:wrap} #man-tv:not(.xoay) .tv-nut .btn {padding-inline:12px} #man-tv:not(.xoay) .tv-de {height:calc(var(--u)*12)} #man-tv:not(.xoay) :is(.tv-hoi,.tv-trung) {font-size:1.25em} #man-tv:not(.xoay) .tv-qua {font-size:2.6em} #man-tv:not(.xoay) .tv-trung.dam .tv-qua {font-size:3em} #man-tv:not(.xoay) .tv-cho {flex-direction:column;gap:1em} #man-tv:not(.xoay) .tv-ma {font-size:3.6em} #man-tv:not(.xoay) .tv-duoi {min-height:0} #man-tv:not(.xoay) .tv-duoi ul {display:none}
 }
-@media(max-height:500px) {
-    #man-tv {padding:10px;gap:8px;font-size:13px;grid-template-columns:minmax(0,1fr) calc(var(--u)*36)} .tv-nut .btn {min-height:44px} .tv-duoi {display:none}
-}
-/* Điện thoại xoay ngang: thu mã QR và mã phòng lại cho đủ chỗ cạnh bảng lộc */
-@media(max-height:500px) and (orientation:landscape) {
-    #man-tv {grid-template-columns:minmax(0,1fr) calc(var(--u)*31)}
-    .tv-cho {gap:calc(var(--u)*2.5)} .tv-qr-to :is(img,canvas) {width:calc(var(--u)*18)!important;height:calc(var(--u)*18)!important} .tv-ma {font-size:4em} .tv-loi {font-size:1.3em}
+/* Điện thoại dọc đã có nút "Ngang" (bấm là toàn màn hình luôn): giấu "Toàn màn hình" để ba nút còn lại đủ một hàng */
+@media(orientation:portrait) and (max-width:599px) {
+    #man-tv:not(.xoay) [data-xoay]:not([hidden]) ~ [data-tv=toan] {display:none}
+    #man-tv:not(.xoay) .tv-nut .btn {min-height:44px}
 }
 /* Điện thoại dọc loại thấp: mã QR nhỏ bớt, ba con số dồn một hàng để bảng lộc đủ chỗ */
 @media(orientation:portrait) and (max-height:720px) {
-    #man-tv {padding:12px;gap:8px}
-    .tv-qr-to :is(img,canvas) {width:19vh!important;height:19vh!important} .tv-ma {font-size:3em} .tv-loi {font-size:1.2em} .tv-cho {gap:.5em}
-    .tv-bang {padding:10px} .tv-bang h3 {font-size:1.4em} .tv-bang dl {grid-template-columns:repeat(3,1fr);padding-top:.5em} .tv-bang dl div:last-child {grid-column:auto} .tv-bang dd {font-size:1.3em}
+    #man-tv:not(.xoay) {padding:12px;gap:8px}
+    #man-tv:not(.xoay) .tv-qr-to :is(img,canvas) {width:19vh!important;height:19vh!important} #man-tv:not(.xoay) .tv-ma {font-size:3em} #man-tv:not(.xoay) .tv-loi {font-size:1.2em} #man-tv:not(.xoay) .tv-cho {gap:.5em}
+    #man-tv:not(.xoay) .tv-bang {padding:10px} #man-tv:not(.xoay) .tv-bang h3 {font-size:1.4em} #man-tv:not(.xoay) .tv-bang dl {grid-template-columns:repeat(3,1fr);padding-top:.5em} #man-tv:not(.xoay) .tv-bang dl div:last-child {grid-column:auto} #man-tv:not(.xoay) .tv-bang dd {font-size:1.3em}
 }
+/* Điện thoại nằm ngang: thu nút, mã QR và mã phòng lại cho đủ chỗ cạnh bảng lộc */
+#man-tv.xoay {--u:min(calc(var(--xh)*.01),calc(var(--xw)*.0178))}
+#man-tv.ngang {padding:10px;gap:8px;font-size:13px;grid-template-columns:minmax(0,1fr) calc(var(--u)*31)} #man-tv.ngang .tv-nut .btn {min-height:44px;padding-inline:12px} #man-tv.ngang .tv-duoi {display:none}
+#man-tv.ngang .tv-cho {gap:calc(var(--u)*2.5)} #man-tv.ngang .tv-qr-to :is(img,canvas) {width:calc(var(--u)*18)!important;height:calc(var(--u)*18)!important} #man-tv.ngang .tv-ma {font-size:4em} #man-tv.ngang .tv-loi {font-size:1.3em}
+#man-tv.xoay {padding:max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-top))}
+#man-tv [data-xoay] {display:flex;align-items:center;gap:6px}

@@ -5,6 +5,9 @@
    Vfx là bộ gọi dùng chung cho mọi màn. Cách dùng ở README, mục "Chuyển động, hiệu ứng và âm thanh".
    ============================================ */
 
+// Cỡ khung nhìn của khách: khi một màn trò đang quay ngang (xoay.js) thì rộng và cao đổi chỗ.
+const khungRong = () => window.Xoay ? Xoay.rong() : innerWidth, khungCao = () => window.Xoay ? Xoay.cao() : innerHeight;
+
 // Bảng hình hạt 8 × 4 ô, vẽ một lần bằng mã. Hình trắng thì tô được màu bất kỳ.
 const HatHinh = (() => {
     const CELL = 128, COLS = 8, ROWS = 4;
@@ -82,7 +85,7 @@ class KhungHat {
         this.data = new Float32Array(max * 24);
         this.loop = now => this.draw(now);
         this.resize = () => { if (this.frame) this.size(); };
-        addEventListener('resize', this.resize);
+        addEventListener('resize', this.resize); addEventListener('xoay:doi', this.resize);
         canvas.addEventListener('webglcontextlost', event => { event.preventDefault(); this.gl = null; this.clear(); });
         canvas.addEventListener('webglcontextrestored', () => { this.setup(); });
         this.made = false;
@@ -143,7 +146,7 @@ class KhungHat {
         this.gl = gl;
     }
     size() {
-        const w = this.cover ? innerWidth : this.canvas.clientWidth, h = this.cover ? innerHeight : this.canvas.clientHeight; if (!w || !h) return;
+        const w = this.cover ? khungRong() : this.canvas.clientWidth, h = this.cover ? khungCao() : this.canvas.clientHeight; if (!w || !h) return;
         // Chừng 2,2 triệu điểm ảnh là đủ nét cho hạt đang bay; máy đuối thì hạ tiếp
         const k = Math.min(devicePixelRatio || 1, this.sharp, Math.sqrt(this.dots / (w * h))) * (this.slow ? .62 : 1);
         this.w = w; this.h = h; this.k = k; this.canvas.width = Math.round(w * k); this.canvas.height = Math.round(h * k);
@@ -181,7 +184,7 @@ class KhungHat {
         this.onRest?.();
     }
     // Trả lại card đồ hoạ khi bỏ khung vẽ riêng, vì trình duyệt chỉ cho mở chừng chục khung cùng lúc
-    close() { this.clear(); removeEventListener('resize', this.resize); const gl = this.gl; this.gl = null; gl?.getExtension('WEBGL_lose_context')?.loseContext(); }
+    close() { this.clear(); removeEventListener('resize', this.resize); removeEventListener('xoay:doi', this.resize); const gl = this.gl; this.gl = null; gl?.getExtension('WEBGL_lose_context')?.loseContext(); }
     draw(stamp) {
         const now = (stamp - this.epoch) / 1000;
         if (now > this.ends + .05 || document.hidden) return this.clear();
@@ -223,7 +226,7 @@ const Vfx = (() => {
     const warm = () => { if (!quiet() && !san?.made) idle(() => { HatHinh.sheet; idle(() => { if (!stage().made) stage().setup(); }); }); };
     addEventListener('pointerdown', warm, { once: true, passive: true });
     // Điểm: { x, y } theo cửa sổ, hoặc một phần tử (lấy giữa phần tử)
-    const point = at => { if (!at) return { x: innerWidth / 2, y: innerHeight / 2 }; if (!at.getBoundingClientRect) return at; const b = at.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, w: b.width, h: b.height }; };
+    const point = at => { if (at?.trong) return at; if (!at) return { x: khungRong() / 2, y: khungCao() / 2, trong: true }; if (!at.getBoundingClientRect) { const [x, y] = window.Xoay ? Xoay.diem(at.x, at.y) : [at.x, at.y]; return { ...at, x, y, trong: true }; } const b = window.Xoay ? Xoay.hop(at) : at.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, w: b.width, h: b.height, trong: true }; };
     const spray = (n, make) => Array.from({ length: Math.max(1, Math.round(n)) }, (_, i) => make(i));
     const fan = (angle, spread) => angle + (R() - .5) * spread;
 
@@ -249,7 +252,7 @@ const Vfx = (() => {
     const old = { xu: 'xu', mai: 'hoa', dao: 'hoa', canhMai: 'hoa', canhDao: 'hoa', nhu: 'nhu' };
 
     // Pháo hoa: mọi nấc (bay lên, nở, tàn, nổ lép bép) tính sẵn từ lúc châm ngòi nên máy không phải làm gì thêm giữa chừng.
-    function shell(x, y, { from = null, size = 1, colour = pick(paints), type = pick(['cuc', 'cuc', 'doi', 'lieu', 'vong', 'no']), wait = 0, floor = innerHeight, rich = 1 } = {}) {
+    function shell(x, y, { from = null, size = 1, colour = pick(paints), type = pick(['cuc', 'cuc', 'doi', 'lieu', 'vong', 'no']), wait = 0, floor = khungCao(), rich = 1 } = {}) {
         const main = hex(colour), second = pick(paints), out = [], rise = from === false ? 0 : .62 + R() * .25, start = from || { x: x + (R() - .5) * 90, y: floor };
         if (rise) {
             out.push({ hinh: 'dom', x: start.x, y: start.y, toi: { x, y }, cong: { x: (x - start.x) * .5, y: (y - start.y) * .82 }, life: rise + .04, size: 13 * size, to: 7 * size, mau: cream, sang: 1, wait });
@@ -275,14 +278,14 @@ const Vfx = (() => {
         add(list) { if (!quiet() && !document.hidden) stage().add(list); },
         // Vfx.burst(x, y, 'xu', { n, power, angle, spread, colour, scale }) hoặc Vfx.burst(phần tử, 'xu', {...})
         burst(x, y, kind, o) {
-            if (typeof x === 'object') { [kind, o] = [y, kind]; ({ x, y } = point(x)); }
+            if (typeof x === 'object') { [kind, o] = [y, kind]; ({ x, y } = point(x)); } else ({ x, y } = point({ x, y }));
             const make = kinds[kind]; if (!make || quiet() || document.hidden) return;
             o = { scale: 1, ...o }; o.n = (o.n ?? undefined); const list = make(x, y, o); stage().add(small.matches && list.length > 60 ? list.filter((_, i) => i % 4) : list);
         },
         ring(at, { size = 260, colour = '#ffe2a0', life = .55, wait = 0, mo = .9 } = {}) { const p = point(at); this.add([{ hinh: RING, x: p.x, y: p.y, size: size * .15, to: size * 1.25, life, mau: hex(colour), sang: 1, wait, mo }]); },
         glow(at, { size = 300, colour = '#ffcf6a', life = .7, mo = .7, wait = 0 } = {}) { const p = point(at); this.add([{ hinh: 'nen', x: p.x, y: p.y, size, to: size * 1.5, life, mau: hex(colour), sang: 1, mo, wait }]); },
         rays(at, { size = 620, colour = '#ffd98a', life = 2.2, mo = .5, wait = 0 } = {}) { const p = point(at); this.add([1, -1].map(way => ({ hinh: RAYS, x: p.x, y: p.y, size: size * .7, to: size * 1.1, life, mau: hex(colour), sang: 1, spin: way * .28, rot: R() * 6, mo: mo * (way > 0 ? 1 : .6), wait }))); },
-        rain(kind = 'hoa', n = 60, seconds = 1.6) { if (quiet()) return; this.add(spray(small.matches ? n * .7 : n, i => { const coin = kind === 'xu', leaf = i % 3; return { hinh: coin ? pick(['xu', 'xu2']) : kind === 'hoa' ? (leaf ? pick(['canhMai', 'canhDao']) : pick(['mai', 'dao'])) : kind, x: R() * innerWidth, y: -40, vx: (R() - .5) * 60, vy: coin ? 120 + R() * 160 : 50 + R() * 60, g: coin ? 900 : 110, drag: coin ? .5 : 1.2, size: coin ? 20 + R() * 18 : 14 + R() * 18, life: coin ? 2.2 : 6, wait: R() * seconds, sway: coin ? 0 : 24, swing: 1.4 + R() * 2, rot: R() * 6, spin: (R() - .5) * 4, flip: coin ? 8 + R() * 8 : 2 + R() * 3 }; })); },
+        rain(kind = 'hoa', n = 60, seconds = 1.6) { if (quiet()) return; this.add(spray(small.matches ? n * .7 : n, i => { const coin = kind === 'xu', leaf = i % 3; return { hinh: coin ? pick(['xu', 'xu2']) : kind === 'hoa' ? (leaf ? pick(['canhMai', 'canhDao']) : pick(['mai', 'dao'])) : kind, x: R() * khungRong(), y: -40, vx: (R() - .5) * 60, vy: coin ? 120 + R() * 160 : 50 + R() * 60, g: coin ? 900 : 110, drag: coin ? .5 : 1.2, size: coin ? 20 + R() * 18 : 14 + R() * 18, life: coin ? 2.2 : 6, wait: R() * seconds, sway: coin ? 0 : 24, swing: 1.4 + R() * 2, rot: R() * 6, spin: (R() - .5) * 4, flip: coin ? 8 + R() * 8 : 2 + R() * 3 }; })); },
         // Bay từng hạt từ chỗ này tới chỗ kia, tới nơi thì gọi `each`. Trả về Promise khi hạt cuối tới.
         fly(from, to, { n = 8, kind = 'xu', size = 26, time = .75, gap = .05, each } = {}) {
             const a = point(from), b = point(to); if (quiet() || document.hidden) { for (let i = 0; i < n; i++) each?.(i); return Promise.resolve(); }
@@ -292,7 +295,7 @@ const Vfx = (() => {
         // Pháo hoa phủ trang: Vfx.fireworks(5, { over: 2 })
         fireworks(n = 3, { over = n * .35, sound = true, area = [.12, .88, .12, .5], size = 1 } = {}) {
             if (quiet()) return;
-            for (let i = 0; i < n; i++) { const x = area[0] + R() * (area[1] - area[0]), wait = i / Math.max(1, n) * over, { parts, pop } = shell(x * innerWidth, (area[2] + R() * (area[3] - area[2])) * innerHeight, { wait, size: size * (small.matches ? .74 : 1), rich: small.matches ? .7 : 1 }); this.add(parts); if (sound && i < 7) Sound.play('no', { delay: pop, pan: x * 1.6 - .8, vol: .5 + R() * .4, pitch: .85 + R() * .35 }); }
+            for (let i = 0; i < n; i++) { const x = area[0] + R() * (area[1] - area[0]), wait = i / Math.max(1, n) * over, { parts, pop } = shell(x * khungRong(), (area[2] + R() * (area[3] - area[2])) * khungCao(), { wait, size: size * (small.matches ? .74 : 1), rich: small.matches ? .7 : 1 }); this.add(parts); if (sound && i < 7) Sound.play('no', { delay: pop, pan: x * 1.6 - .8, vol: .5 + R() * .4, pitch: .85 + R() * .35 }); }
         },
         // Pháo hoa trong một khung trời riêng của màn: Vfx.volley(khung, 5, { over: 2, loud: .6 }). Tiếng nổ canh đúng lúc quả nở.
         volley(sky, n = 1, { over = n * .3, wait = 0, area = [.1, .9, .12, .46], size = 1, type, colours, loud = 0, rich, rise = true } = {}) {
@@ -341,12 +344,12 @@ const Vfx = (() => {
         // Ăn mừng theo bậc: 1 vui, 2 trúng, 3 trúng lớn, 4 nổ hũ. at: chỗ nổ (phần tử hoặc {x, y})
         celebrate(level = 2, at, { sound = true } = {}) {
             const p = point(at); if (sound) Sound.play(['ankhach', 'dung', 'win', 'bigwin', 'nohu'][level] || 'win');
-            if (quiet()) return; const wide = Math.min(innerWidth, 900);
+            if (quiet()) return; const wide = Math.min(khungRong(), 900);
             this.glow(p, { size: 180 + level * 60, mo: .42 }); if (level >= 2) this.ring(p, { size: wide * (.4 + level * .12), mo: .7 });
-            this.burst(p.x, p.y, 'hoa', { n: 12 + level * 14 }); this.burst(p.x, p.y, 'sao', { n: 8 + level * 7, power: 220 + level * 90 });
-            if (level >= 2) this.burst(p.x, p.y, 'xu', { n: 8 + level * 9, power: 560 + level * 110 });
-            if (level >= 3) { this.flash('#ffe9ae', .32); this.rays(p, { size: wide * 1.25, mo: .34 }); this.burst(p.x, p.y, 'tia', { n: 40, power: 1100 }); this.rain('xu', 34, 1.4); for (const side of [0, 1]) this.burst(side * innerWidth, innerHeight * .92, 'giay', { angle: side ? -2.1 : -1.04, spread: .7, power: 1500, n: 34 }); this.fireworks(level === 4 ? 9 : 4, { over: level === 4 ? 4 : 1.8, area: [.1, .9, .1, .42] }); }
-            if (level >= 4) { setTimeout(() => { this.ring(p, { size: wide * 1.5, life: .8, mo: .55 }); this.rain('xu', 90, 2.6); this.burst(p.x, p.y, 'lixi', { n: 16 }); }, 700); this.rain('hoa', 60, 3); }
+            this.burst(p, 'hoa', { n: 12 + level * 14 }); this.burst(p, 'sao', { n: 8 + level * 7, power: 220 + level * 90 });
+            if (level >= 2) this.burst(p, 'xu', { n: 8 + level * 9, power: 560 + level * 110 });
+            if (level >= 3) { this.flash('#ffe9ae', .32); this.rays(p, { size: wide * 1.25, mo: .34 }); this.burst(p, 'tia', { n: 40, power: 1100 }); this.rain('xu', 34, 1.4); for (const side of [0, 1]) this.burst({ x: side * khungRong(), y: khungCao() * .92, trong: true }, 'giay', { angle: side ? -2.1 : -1.04, spread: .7, power: 1500, n: 34 }); this.fireworks(level === 4 ? 9 : 4, { over: level === 4 ? 4 : 1.8, area: [.1, .9, .1, .42] }); }
+            if (level >= 4) { setTimeout(() => { this.ring(p, { size: wide * 1.5, life: .8, mo: .55 }); this.rain('xu', 90, 2.6); this.burst(p, 'lixi', { n: 16 }); }, 700); this.rain('hoa', 60, 3); }
         }
     };
     return V;
