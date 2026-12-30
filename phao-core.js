@@ -266,6 +266,35 @@ const PhaoCore = (() => {
         return s;
     }
 
+    // ---------- Xếp thẻ tên trên đầu người (chỉ là hình học, để đây cho kiểm được bằng node) ----------
+    /**
+     * Mỗi thẻ: x giữa, y đáy, rong, cao; uuTien thì được đứng đúng chỗ; truoc = độ lệch đang dùng.
+     * Trả về chỗ đặt không cái nào đè cái nào, gần đầu người nhất, nằm trong khung { rong, tren, duoi }.
+     */
+    function xepThe(ds, { rong: W, tren, duoi }) {
+        const dat = [], kep = (v, a, b) => Math.max(a, Math.min(b, v));
+        const cham = (a, x, y) => dat.some(b => Math.abs(x - b.x) < (a.rong + b.rong) / 2 + 1 && y - a.cao < b.y + 1 && b.y - b.cao < y + 1);
+        for (const a of [...ds].sort((m, n) => (n.uuTien || 0) - (m.uuTien || 0) || n.y - m.y)) {
+            const trai = a.rong / 2 + 2, phai = W - a.rong / 2 - 2, cao = tren + a.cao;
+            const x0 = kep(a.x, trai, phai), y0 = kep(a.y, cao, duoi);
+            let x = x0, y = y0;
+            if (cham(a, x0, y0)) { // thử sát bốn phía các thẻ đã đặt, lấy chỗ trống gần nhất
+                const xs = [x0, trai, phai], ys = [y0, cao], cu = a.truoc;
+                for (const b of dat) { const ke = (a.rong + b.rong) / 2 + 2; xs.push(b.x - ke, b.x + ke); ys.push(b.y - b.cao - 2, b.y + a.cao + 2); }
+                if (cu) { xs.push(x0 + cu[0]); ys.push(y0 + cu[1]); }
+                let tot = Infinity;
+                for (const cx of xs) for (const cy of ys) {
+                    if (cx < trai || cx > phai || cy < cao || cy > duoi || cham(a, cx, cy)) continue;
+                    let gia = Math.abs(cx - x0) + Math.abs(cy - y0) * (cy > y0 ? 1.6 : 1); // đẩy xuống thì che mặt, nên đắt hơn
+                    if (cu && Math.abs(cx - x0 - cu[0]) < 4 && Math.abs(cy - y0 - cu[1]) < 4) gia -= 24; // đang ở đâu thì ưu tiên ở yên
+                    if (gia < tot) { tot = gia; x = cx; y = cy; }
+                }
+            }
+            dat.push({ ...a, x, y, lech: [x - x0, y - y0] });
+        }
+        return dat;
+    }
+
     // ---------- Xác suất ----------
     /** Cơ nổ (0..1) khi châm một dây dài `day` mà người đó đã đốt `dot` quả trong ống `ong` quả. */
     const nguyCo = (dot, day, ong = ONG) => Math.min(1, Math.max(0, day) / Math.max(1, ong - dot));
@@ -383,6 +412,6 @@ const PhaoCore = (() => {
         return { k: 'keu', g, so: chon.so, con: chon.con, mat: vanMat(ai, xao, random), dau };
     }
 
-    return { ONG, ONG_TEP, TAY, TOI_DA, MOI, DAU, DE, MON, CON, HINH_CON, MAT, VAN_GIAO_THUA, CHE, BIEN_CO, phe, dungLa, conLoc, coTheDo, mayDo, bo, bam, tiLe, tron, chia, tao, di, soKet, soKetXuc, daiDay, nguyCo, thieuLa, duCon, demCon, caoHon, thapNhat, tongVien, may, vanMat, HO_HANG, nguoiSong, ke };
+    return { xepThe, ONG, ONG_TEP, TAY, TOI_DA, MOI, DAU, DE, MON, CON, HINH_CON, MAT, VAN_GIAO_THUA, CHE, BIEN_CO, phe, dungLa, conLoc, coTheDo, mayDo, bo, bam, tiLe, tron, chia, tao, di, soKet, soKetXuc, daiDay, nguyCo, thieuLa, duCon, demCon, caoHon, thapNhat, tongVien, may, vanMat, HO_HANG, nguoiSong, ke };
 })();
 if (typeof module !== 'undefined') module.exports = PhaoCore;
