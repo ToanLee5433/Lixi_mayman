@@ -103,6 +103,11 @@ async function fullGames() { // Hai người hai máy, trọn ván, rồi chủ 
         await a.begin({ vong: 8, them: 2 });
         await until(() => tables.every(t => t.data.van.id === game && t.S?.het), 'hết ván ' + game, 120000);
         assert.deepEqual(a.S, b.S, 'mọi máy tính ra cùng kết quả'); assert.equal(a.S.r, 8);
+        if (game === 1) { // khách báo chơi tiếp, chủ bàn thấy đủ người
+            assert.equal(a.sanSang().filter(x => x.san).length, 1);
+            await b.ready();
+            await until(() => a.sanSang().length === 2 && a.sanSang().every(x => x.san), 'khách báo sẵn sàng');
+        }
     }
     stop();
     await a.leave();

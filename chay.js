@@ -134,7 +134,7 @@ const Chay = (() => {
         }
 
         // ---------- Hết lượt ----------
-        function bangKet(html, gan) { const h = $('ket'); h.innerHTML = `<div class="khung chay-bangket">${html}</div>`; h.hidden = false; gan(s => h.querySelector(`[data-k=${s}]`)); h.querySelector('.btn')?.focus({ preventScroll: true }); }
+        function bangKet(html, gan) { const h = $('ket'); $('dua').hidden = true; $('hien').classList.remove('bat'); h.innerHTML = `<div class="khung chay-bangket">${html}</div>`; h.hidden = false; gan(s => h.querySelector(`[data-k=${s}]`)); h.querySelector('.btn')?.focus({ preventScroll: true }); }
         function tongKet() {
             che = 'ket'; const met = Math.floor(g.d), diem = Math.floor(g.diem), ngay = o.kieu === 'ngay', kyCu = ngay ? homNay().cao : nho.ky, moiKy = diem > kyCu, vuot = o.moc && diem > o.moc.diem; const cuu = !g.cuuRoi && kit.seeds >= 50;
             const cau = g.boi?.hoi !== undefined ? C.hoi[g.boi.hoi] : C.hoi[Math.floor(Math.random() * C.hoi.length)];
@@ -165,7 +165,7 @@ const Chay = (() => {
         }
         function bangDua() {
             if (dongRoi || !g.ms) return; const ds = [[o.ban.ghe, { n: 'Bạn', s: g.ms, o: 2, h: dua }, 1], ...banGhe()].sort((a, b) => (b[1].o === 2) - (a[1].o === 2) || (a[1].o === 2 ? a[1].s - b[1].s : b[1].h - a[1].h)), hang = ds.findIndex(q => q[2]), chuBan = o.ban.chu() === o.ban.ghe, conChay = ds.some(q => q[1].o !== 2), lanDau = $('ket').hidden;
-            bangKet(`<h2>${hang === 0 ? 'Bạn về nhất!' : `Bạn hạng ${hang + 1}`}</h2><ol class="gop-hang">${ds.map(([i, s], k) => `<li class="${k === hang ? 'toi' : ''}"><i class="chay-cham" style="--m:${mauGhe[i]}"></i><b>${esc(s.n)}</b><i>${s.o === 2 ? giay(s.s) : `${s.h} m`}</i></li>`).join('')}</ol><div class="gop-nut">${chuBan ? `<button class="btn btn-gold btn-lg" data-k="nua" ${conChay ? 'disabled' : ''}>${conChay ? 'Chờ mọi người về đích' : 'Đua ván nữa'}</button>` : '<p>Chờ chủ bàn mở ván nữa.</p>'}<button class="text-button" data-k="ra">Về bàn</button></div>`, q => {
+            bangKet(`<h2>${hang === 0 ? 'Bạn về nhất!' : `Bạn hạng ${hang + 1}`}</h2><ol class="gop-hang">${ds.map(([i, s], k) => `<li class="${k === hang ? 'toi' : ''}"><i class="chay-cham" style="--m:${mauGhe[i]}"></i><b>${esc(s.n)}</b><i>${s.o === 2 ? (ds.some(([j, q]) => j !== i && q.o === 2 && giay(q.s) === giay(s.s)) ? `${(s.s / 1000).toFixed(3).replace('.', ',')} giây` : giay(s.s)) : `${s.h} m`}</i></li>`).join('')}</ol><div class="gop-nut">${chuBan ? `<button class="btn btn-gold btn-lg" data-k="nua" ${conChay ? 'disabled' : ''}>${conChay ? 'Chờ mọi người về đích' : 'Đua ván nữa'}</button>` : '<p>Chờ chủ bàn mở ván nữa.</p>'}<button class="text-button" data-k="ra">Về bàn</button></div>`, q => {
                 if (chuBan) q('nua').onclick = e => { e.currentTarget.disabled = true; o.ban.batDau().catch(() => { App.showToast('Chờ vài giây rồi bấm lại nhé.', 'error'); bangDua(); }); }; q('ra').onclick = () => dong2();
             }); if (lanDau) { kit.earn(hang === 0 ? 40 : 15); try { Vfx.celebrate(hang === 0 ? 3 : 1, nen.querySelector('h2')); } catch { /* không có hiệu ứng */ } }
         }
