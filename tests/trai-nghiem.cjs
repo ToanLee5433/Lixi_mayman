@@ -200,9 +200,11 @@ const server = http.createServer((request, response) => {
         const khac = await page.evaluate(() => {
             const hop = document.createElement('div'); hop.className = 'bai-nut'; hop.innerHTML = '<button class="btn">Bỏ trước</button><button class="btn" aria-pressed="true">Sẽ bỏ</button><button class="btn btn-red">Hô</button><button class="btn btn-red len" aria-pressed="true">Sẽ hô</button>'; document.body.append(hop);
             const m = [...hop.children].map(b => { const s = getComputedStyle(b); return s.borderImageSource + s.backgroundColor + s.boxShadow + s.filter; });
-            return [m[0] !== m[1], m[2] !== m[3]];
+            hop.className = 'bai-tren'; hop.innerHTML = '<button class="bai-nho" aria-expanded="false">…</button><button class="bai-nho" aria-expanded="true">…</button>';
+            const n = [...hop.children].map(b => getComputedStyle(b).borderImageSource + getComputedStyle(b).backgroundColor);
+            return [m[0] !== m[1], m[2] !== m[3], n[0] !== n[1]];
         });
-        assert.deepEqual(khac, [true, true], 'nút đã bấm chờ ở bàn bài trông y như chưa bấm'); assert.deepEqual(page.errors, []); await page.context().close();
+        assert.deepEqual(khac, [true, true, true], 'nút đã bấm chờ ở bàn bài trông y như chưa bấm'); assert.deepEqual(page.errors, []); await page.context().close();
     }
     await browser.close(); server.close(); console.log('trai-nghiem: ok');
 })().catch(error => { console.error(error); process.exit(1); });
