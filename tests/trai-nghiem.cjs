@@ -189,5 +189,20 @@ const server = http.createServer((request, response) => {
         assert.deepEqual(buc, [], `bục vinh danh ${width}x${height} bị cắt`);
         assert.equal(await page.locator('.tv-moi').isVisible(), false, 'phòng đã xong thì thôi mời quét vào'); assert.deepEqual(page.errors, []); await page.context().close();
     }
+    { // Nút đang mang trạng thái phải nhìn ra ngay: đáp án đúng, sai của Đố vui; nút đã bấm chờ ở bàn bài.
+        const page = await open({ width: 360, height: 640 }); await page.evaluate(() => Hoi.open('dovui')); await page.locator('.hoi-answers button').first().waitFor();
+        await page.evaluate(() => { const dung = [...document.querySelectorAll('.hoi-answers button')], cau = document.querySelector('.hoi-quiz h2').textContent, that = HoiData.quiz.find(q => q[0] === cau)[1][0]; dung.find(b => b.textContent !== that).click(); });
+        await page.waitForTimeout(400); await shot(page, 'do-vui');
+        const mat = css => page.locator(css).first().evaluate(b => { const s = getComputedStyle(b); return { nen: s.backgroundColor, bien: s.borderImageSource, chu: s.color }; });
+        const [dung, sai, thuong] = [await mat('.hoi-answers .ok'), await mat('.hoi-answers .no'), await mat('.hoi-answers button:not(.ok):not(.no)')];
+        for (const [ten, o] of [['đúng', dung], ['sai', sai]]) assert.notEqual(o.nen + o.bien, thuong.nen + thuong.bien, `đáp án ${ten} trông y như đáp án thường`);
+        assert.notEqual(dung.nen + dung.bien, sai.nen + sai.bien, 'đúng với sai trông như nhau');
+        const khac = await page.evaluate(() => {
+            const hop = document.createElement('div'); hop.className = 'bai-nut'; hop.innerHTML = '<button class="btn">Bỏ trước</button><button class="btn" aria-pressed="true">Sẽ bỏ</button><button class="btn btn-red">Hô</button><button class="btn btn-red len" aria-pressed="true">Sẽ hô</button>'; document.body.append(hop);
+            const m = [...hop.children].map(b => { const s = getComputedStyle(b); return s.borderImageSource + s.backgroundColor + s.boxShadow + s.filter; });
+            return [m[0] !== m[1], m[2] !== m[3]];
+        });
+        assert.deepEqual(khac, [true, true], 'nút đã bấm chờ ở bàn bài trông y như chưa bấm'); assert.deepEqual(page.errors, []); await page.context().close();
+    }
     await browser.close(); server.close(); console.log('trai-nghiem: ok');
 })().catch(error => { console.error(error); process.exit(1); });
