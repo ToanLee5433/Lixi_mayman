@@ -1,0 +1,56 @@
+// AI mạnh trên máy chủ (may-chu/worker.mjs). Lỗi, hết lượt hay chưa cấu hình thì nơi gọi nhận null và dùng AI trên máy.
+const AiMay = (() => {
+    const CHO = 12000, TRAN_NGAY = 30, NGHI = 5 * 60000;
+    let nghiDen = 0;
+    const local = typeof location === 'object' && ['localhost', '127.0.0.1'].includes(location.hostname);
+    // Máy chủ chỉ nhận trang thật, nên chạy thử trên máy thì để tắt.
+    let url = local ? '' : 'https://lixi-ai.lixi-may-man.workers.dev';
+    const doc = k => { try { return localStorage.getItem(k); } catch { return null; } };
+    const ghi = (k, v) => { try { localStorage.setItem(k, v); } catch { /* máy chặn lưu trữ thì thôi */ } };
+    const bat = () => url !== '';
+
+    // Số tài khoản, số điện thoại, mã OTP, email hay mật khẩu thì không bao giờ gửi đi.
+    function riengTu(text) {
+        const t = String(text).normalize('NFC').toLowerCase();
+        return /\d(?:[\s.\-]?\d){5,}(?!\s*(?:đ|đồng|k|nghìn|ngàn|triệu))/u.test(t) || /[\w.+-]+@[\w-]+\.\w/.test(t) ||
+            /(^|[^\p{L}])(otp|cvv|mật khẩu|mat khau|password|mã pin|ma pin|cccd|căn cước|số tài khoản|stk)(?!\p{L})/u.test(t);
+    }
+    // Chia đều lượt miễn phí cho mọi người.
+    function conLuot() {
+        const nay = new Date().toISOString().slice(0, 10), [ngay, n] = (doc('lixi-ai-luot') || '').split(':');
+        const da = ngay === nay ? Number(n) || 0 : 0;
+        if (da >= TRAN_NGAY) return false;
+        ghi('lixi-ai-luot', nay + ':' + (da + 1));
+        return true;
+    }
+    /** viec: 'de' | 'cham' | 'viet'; tin: [{vai:'user'|'model', chu}]. Trả về đối tượng hoặc null. */
+    async function hoi(viec, tin, thamSo) {
+        if (!bat() || nghiDen > Date.now() || !conLuot()) return null;
+        const control = new AbortController();
+        let timer;
+        const het = new Promise((_, loi) => { timer = setTimeout(() => { control.abort(); loi(new Error('quá lâu')); }, CHO); });
+        const chay = async () => {
+            const headers = { 'content-type': 'application/json' };
+            if (!local) {
+                await RoomService.connect();
+                headers['x-firebase-appcheck'] = (await firebase.appCheck().getToken()).token;
+            }
+            const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify({ viec, tin, thamSo }), signal: control.signal, credentials: 'omit' });
+            if (!res.ok) {
+                if (res.status !== 400 && res.status !== 413) nghiDen = Date.now() + NGHI;
+                return null;
+            }
+            return res.json();
+        };
+        try { return await Promise.race([chay(), het]); }
+        catch { return null; }
+        finally { clearTimeout(timer); }
+    }
+    /** Dòng báo cạnh ô gõ. Chỉ báo, không chặn. */
+    function dong(chuTat) {
+        const p = document.createElement('p');
+        p.textContent = bat() ? 'Chữ bạn gõ được gửi tới dịch vụ AI, đừng gõ thông tin riêng.' : chuTat;
+        return p;
+    }
+    return { bat, hoi, dong, riengTu, datUrl: v => { url = v; nghiDen = 0; } };
+})();

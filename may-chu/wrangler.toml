@@ -1,0 +1,14 @@
+# Máy chủ AI của web (Cloudflare Workers, gói Free). Đưa lên: npx wrangler deploy -c may-chu/wrangler.toml
+name = "lixi-ai"
+main = "worker.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[ai]
+binding = "AI"
+
+# Mỗi địa chỉ mạng tối đa 20 câu một phút.
+[[ratelimits]]
+name = "NHIP"
+namespace_id = "2027"
+simple = { limit = 20, period = 60 }

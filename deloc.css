@@ -11,6 +11,7 @@
 .dl-tab [aria-current] {border-color:#e9b557;color:var(--ink);background:var(--surface);position:relative}
 .dl-tab [aria-current]::after {content:"";position:absolute;inset:auto 0 -3px;height:4px;background:var(--surface)}
 .dl-hop section:not([hidden]) {flex:1;min-height:0}
+.dl-vanlai {margin-top:6px;font-weight:600}
 .dl-nho {font-size:.82rem;line-height:1.45;color:var(--text-muted)}
 .dl-lon {font-size:1.12rem;font-weight:600;line-height:1.5;text-wrap:balance}
 

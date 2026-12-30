@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const scripts = ['ai.js', 'studio.js'].map(filename => new vm.Script(
+const scripts = ['ai.js', 'ai-may.js', 'studio.js'].map(filename => new vm.Script(
     fs.readFileSync(path.join(__dirname, '..', filename), 'utf8'), { filename }
 ));
 
@@ -15,7 +15,7 @@ function session(collection) {
             classList: { toggle() {} },
             querySelectorAll: () => [],
             getBoundingClientRect: () => ({ bottom: 250 }),
-            replaceChildren() {}, setAttribute() {}, showModal() {}, focus() {}, setSelectionRange() {}
+            replaceChildren() {}, replaceWith() {}, setAttribute() {}, showModal() {}, focus() {}, setSelectionRange() {}
         };
     }
     const getElementById = id => {
@@ -27,14 +27,15 @@ function session(collection) {
     const storage = new Map();
     const page = vm.createContext({
         document: { getElementById, createElement: createDialog, body: { append() {} } },
-        window: { innerHeight: 800 }, navigator: {}, Option: function Option() {},
+        window: { innerHeight: 800 }, navigator: {}, location: { hostname: 'localhost' }, Option: function Option() {},
         localStorage: { getItem: k => storage.get(k), setItem: (k, v) => storage.set(k, v) }
     });
     scripts[0].runInContext(page);
+    scripts[1].runInContext(page);
     if (collection !== undefined) {
         vm.runInContext('const TetCollection = ' + JSON.stringify(collection), page);
     }
-    scripts[1].runInContext(page);
+    scripts[2].runInContext(page);
     const studio = vm.runInContext('Studio', page);
     const field = id => getElementById('studio-' + id);
     studio.open();

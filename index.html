@@ -167,7 +167,7 @@
         <section id="panel-riengtu" data-heading="Thông tin của bạn" class="rieng-tu" hidden>
             <p>Web không có quảng cáo, không bán dữ liệu và không giữ tiền của ai.</p>
             <h3>Chỉ nằm trên máy bạn</h3>
-            <p>Ảnh trong Tiệm ảnh Tết, video quay mặt lúc bóc, điểm và sổ đi chợ của các trò Hội xuân, tin nhắn với Dê Lộc, Sổ lộc tự ghi. Bao gửi qua link nằm trọn trong đường link, ai cầm link thì đọc được.</p>
+            <p>Ảnh trong Tiệm ảnh Tết, video quay mặt lúc bóc, điểm và sổ đi chợ của các trò Hội xuân, Sổ lộc tự ghi, và tin nhắn với Dê Lộc khi AI đám mây chưa dùng được. Bao gửi qua link nằm trọn trong đường link, ai cầm link thì đọc được.</p>
             <h3>Lưu trên Google Firebase</h3>
             <ul>
                 <li><b>Tài khoản:</b> tên và email, nếu bạn đăng ký.</li>
@@ -177,6 +177,8 @@
                 <li><b>Nhắn và nói ở bàn bài, bàn Chen Chợ Tết, mâm Nổ Như Pháo:</b> tin cuối của mỗi người nằm cùng bàn trên Firebase, ai có mã bàn xem được. Cả bàn rời đi thì bàn chợ và mâm pháo được dọn, còn bàn bài chưa tự xoá. Tiếng nói đi thẳng giữa các máy; mạng khó nối thì có thể đi vòng qua máy chủ chuyển tiếp của ExpressTURN hoặc Metered, vẫn mã hoá. Trang không ghi âm. Khi bật micro, người cùng nói có thể thấy địa chỉ mạng của bạn; máy chủ của Google, Cloudflare, ExpressTURN và Metered cũng nhận địa chỉ đó để giúp nối máy.</li>
             </ul>
             <p>Người quản trị trang có thể truy cập kho Firebase này. Khi bạn vào phòng, Google reCAPTCHA kiểm tra để chặn máy tự động.</p>
+            <h3>Khi dùng AI</h3>
+            <p>Chữ bạn gõ cho Dê Lộc, Đấu trí họ hàng và Trợ lý viết Tết có thể được gửi tới máy chủ AI của web (chạy trên Cloudflare) để soạn câu trả lời. Web không lưu lại, và Cloudflare cho biết không dùng nó để huấn luyện AI. Đừng gõ thông tin riêng.</p>
             <h3>Đếm số người vào</h3>
             <p>Mỗi ngày trang cộng thêm một vào các ô đếm chung: có thêm một máy vào, mở phần nào, gặp lỗi ở đâu. Không kèm tên, tài khoản hay mã máy, nên không biết đó là bạn. Trình duyệt bật "Không theo dõi" thì trang không đếm.</p>
             <button class="text-button" type="button" data-so-lieu>Xem các con số này</button>
@@ -491,7 +493,7 @@
                     <button class="sap sap-son" data-cay data-moi="cay"><img class="sap-hinh" src="art/3d/i-cay.webp?v=gam1" width="360" height="360" alt="" loading="lazy"><strong>Cây lời chúc</strong><span>Cả nhà treo, giao thừa nở ra đọc chung.</span></button>
                     <button class="sap sap-cham fun-photo" id="open-photo"><img class="sap-hinh" src="art/3d/i-anh.webp?v=gam1" width="360" height="360" alt="" loading="lazy"><strong>Tiệm ảnh Tết</strong><span>Ghép mặt cả nhà vào áo dài, áo vest.</span></button>
                     <button class="sap sap-dong fun-fortune" data-panel="fortune"><img class="sap-hinh" src="art/3d/i-que.webp?v=gam1" width="360" height="360" alt="" loading="lazy"><strong>Gieo quẻ</strong><span>Quẻ nhanh mỗi ngày, xin nhiều dê dỗi.</span></button>
-                    <button class="sap sap-son" data-deloc="chat"><img class="sap-hinh" src="art/3d/i-tam.webp?v=gam1" width="360" height="360" alt="" loading="lazy"><strong>Tám với Dê Lộc</strong><span>Hỏi xoáy đáp xoay, ngay trên máy bạn.</span></button>
+                    <button class="sap sap-son" data-deloc="chat"><img class="sap-hinh" src="art/3d/i-tam.webp?v=gam1" width="360" height="360" alt="" loading="lazy"><strong>Tám với Dê Lộc</strong><span>Hỏi xoáy đáp xoay với chú dê.</span></button>
                 </div>
             </section>
             <section class="khu" aria-labelledby="khu-chu">
@@ -1218,7 +1220,7 @@
     <link rel="stylesheet" href="bai.css?v=gy1xoay">
     <link rel="stylesheet" href="chen.css?v=chen13">
     <link rel="stylesheet" href="phao.css?v=6">
-    <link rel="stylesheet" href="deloc.css?v=gy30">
+    <link rel="stylesheet" href="deloc.css?v=gm1">
     <link rel="stylesheet" href="tv.css?v=xoay1">
     <link rel="stylesheet" href="so-loc.css?v=gy30">
     <link rel="stylesheet" href="gui.css?v=gy30">
@@ -1237,8 +1239,9 @@
     <script defer src="tet.js?v=gy30"></script>
     <script defer src="fair.js?v=sap1"></script>
     <script defer src="ai.js?v=tet27.10"></script>
+    <script defer src="ai-may.js?v=gm4"></script>
     <script async src="art/tet-collection.js?v=tet27.6"></script>
-    <script defer src="studio.js?v=gy30"></script>
+    <script defer src="studio.js?v=gm1"></script>
     <script defer src="budget.js?v=quy1"></script>
     <script defer src="art/portrait.js?v=gy30"></script>
     <script defer src="photo.js?v=gy30"></script>
@@ -1260,8 +1263,8 @@
     <script defer src="giat.js?v=gy30"></script>
     <script defer src="cay.js?v=gy30"></script>
     <script defer src="giao-thua.js?v=gy30"></script>
-    <script defer src="deloc-brain.js?v=cho3"></script>
-    <script defer src="deloc.js?v=gy30"></script>
+    <script defer src="deloc-brain.js?v=gm1"></script>
+    <script defer src="deloc.js?v=gm1"></script>
     <script defer src="hoi-art.js?v=tro8"></script>
     <script defer src="hoi-data.js?v=chung1"></script>
     <script defer src="hoi.js?v=gy30"></script>
@@ -1276,7 +1279,7 @@
     <script defer src="gop-ban.js?v=cho4"></script>
     <script defer src="gop.js?v=gy30"></script>
     <script defer src="choi-ban.js?v=chung1"></script>
-    <script defer src="chung.js?v=gy1xoay"></script>
+    <script defer src="chung.js?v=gy2"></script>
     <script defer src="xuan-core.js?v=xuan3"></script>
     <script defer src="xuan-xam.js?v=xuan3"></script>
     <script defer src="xuan-to.js?v=xuan3"></script>
