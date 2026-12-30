@@ -303,8 +303,13 @@ const BaiBan = (() => {
             // Rời bàn thì ngắt kết nối, vì gói miễn phí giới hạn số kết nối cùng lúc.
             async leave() {
                 if (closed) return; table.onGone?.(); closed = true; clearInterval(ticker); timers.forEach(clearTimeout); ref.off('value', listen); online.off('value', back); drift.off();
-                const spot = ref.child('ghe/' + table.seat), others = Object.entries(table.data?.ghe || {}).some(([, s]) => s.u !== uid && s.on !== false);
-                try { await spot.onDisconnect().cancel(); if (others) await spot.remove(); else await db.ref().update({ ['baiBan/' + code]: null, ['baiKin/' + code]: null, ['baiThoai/' + code]: null }).catch(() => spot.remove()); } catch { /* Máy chủ tự ghi nhận vắng mặt khi mất kết nối. */ }
+                const spot = ref.child('ghe/' + table.seat);
+                // Rời ghế trước rồi mới hỏi máy chủ còn ai: mấy người rời sát nhau thì bản trên máy chưa kịp biết nhau đã đi.
+                try {
+                    await spot.onDisconnect().cancel(); await spot.remove();
+                    const left = Object.values((await ref.child('ghe').get()).val() || {}).some(s => s.u !== uid && s.on !== false);
+                    if (!left) await db.ref().update({ ['baiBan/' + code]: null, ['baiKin/' + code]: null, ['baiThoai/' + code]: null });
+                } catch { /* Máy chủ tự ghi nhận vắng mặt khi mất kết nối. */ }
                 table.release?.();
             }
         });
