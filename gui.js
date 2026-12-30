@@ -107,7 +107,7 @@ const Gui = {
     buildForm() {
         this.el('screen-gui').innerHTML = `
             <button class="back-btn" type="button" id="gui-back">Quay lại</button>
-            <div class="brand"><img src="art/3d/dau-cool.webp?v=gam1" width="380" height="338" alt=""><div class="brand-thoai"><h1 class="brand-title">Gửi lộc qua link</h1><p class="brand-subtitle">Khỏi đăng nhập, gửi Zalo là xong.</p></div></div>
+            <div class="brand"><img src="art/3d/dau-cool.webp?v=gam1" width="380" height="338" alt=""><div class="brand-thoai"><h1 class="brand-title" id="gui-tieu">Gửi lộc qua link</h1><p class="brand-subtitle" id="gui-phu">Khỏi đăng nhập, gửi Zalo là xong.</p></div></div>
             <form class="khung gui-form" id="gui-form" novalidate>
                 <div class="tabs gui-tabs"><button type="button" class="tab" data-tab="bao">Gửi bao</button><button type="button" class="tab" data-tab="xin">Đòi lì xì</button></div>
                 <div class="gui-doi">
@@ -185,6 +185,8 @@ const Gui = {
         this.el('gui-loc-nhan').textContent = xin ? 'Muốn xin' : 'Lộc trong bao';
         for (const id of ['gui-ai', 'gui-mau', 'gui-luc']) this.el(id).hidden = xin;
         this.el('gui-gui').textContent = xin ? 'Gửi đơn xin lộc' : 'Gửi bao đi';
+        this.el('gui-tieu').textContent = xin ? 'Đòi lì xì' : 'Gửi lộc qua link';
+        this.el('gui-phu').textContent = xin ? 'Viết lá đơn thật dễ thương, gửi cho người hay cho.' : 'Khỏi đăng nhập, gửi Zalo là xong.';
         if (fresh) this.suggest();
         this.changed();
     },

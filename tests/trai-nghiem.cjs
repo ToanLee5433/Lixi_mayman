@@ -132,5 +132,62 @@ const server = http.createServer((request, response) => {
             await page.context().close();
         }
     }
+    { // Trong Zalo, khách đi từ link mời mà phải đăng nhập Google: chép địa chỉ để mở ngoài thì phải còn nguyên mã phòng.
+        const ua = 'Mozilla/5.0 (Linux; Android 14; SM-A546E) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/126.0 Mobile Safari/537.36 Zalo/24.08';
+        const page = await open({ ua, before: () => { window.daChep = []; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async chu => { window.daChep.push(chu); } } }); } });
+        const chep = async () => { await page.evaluate(() => App.loginGoogle()); await page.locator('dialog.cai-hop [data-chep]').click(); await page.locator('dialog.cai-hop').getByRole('button', { name: 'Đã hiểu' }).click(); return page.evaluate(() => window.daChep.pop()); };
+        assert.equal(await chep(), url, 'ở trang chủ thì chép địa chỉ trang');
+        await page.goto(url + '?room=1234567'); await page.locator('#screen-moi.active').waitFor();
+        assert.equal(await chep(), url + '?room=1234567', 'chép mất mã phòng của link mời');
+        await page.context().close();
+    }
+    { // Sổ lộc còn trống: ô ghi bao đầu tiên nằm ngay trong màn đầu, không phải lội qua tấm ảnh trắng. Có dòng rồi thì ảnh hiện ra.
+        const page = await open({ width: 360, height: 640 }); await page.locator('[data-moi=so]').click(); await page.locator('#screen-so-loc.active').waitFor(); await page.waitForTimeout(500);
+        const o = await page.locator('#so-ai').boundingBox();
+        assert.ok(o && o.y + o.height <= 640 - 64, 'ô ghi bao đầu tiên bị khuất: ' + JSON.stringify(o));
+        assert.equal(await page.locator('#so-khoe').isVisible(), false, 'sổ trống thì chưa có gì để khoe');
+        await page.locator('#so-ai').fill('Bé Na'); await page.locator('#so-gi').fill('50k'); await page.locator('#so-form button[type=submit]').click(); await page.waitForTimeout(500);
+        assert.equal(await page.locator('#so-khoe').isVisible(), true); assert.equal(await page.locator('#so-anh').isVisible(), true); assert.deepEqual(page.errors, []); await page.context().close();
+    }
+    { // Đòi lì xì là việc khác gửi bao: đầu trang nói đúng việc đang làm.
+        const page = await open(); await page.locator('[data-moi=gui]').click(); await page.locator('#screen-gui.active').waitFor();
+        const tieu = () => page.locator('#screen-gui .brand-title').textContent();
+        assert.equal(await tieu(), 'Gửi lộc qua link'); await page.locator('#screen-gui [data-tab=xin]').click(); assert.equal(await tieu(), 'Đòi lì xì');
+        await page.locator('#screen-gui [data-tab=bao]').click(); assert.equal(await tieu(), 'Gửi lộc qua link'); await page.context().close();
+    }
+    // Màn chiếu: mã QR, mã phòng, câu mời và bảng lộc nằm trọn trên màn, kể cả điện thoại cầm dọc hay xoay ngang để chiếu lên TV.
+    for (const [width, height] of [[390, 844], [360, 640], [640, 360], [844, 390], [1280, 720], [1024, 768]]) {
+        const page = await open({ width, height });
+        await page.evaluate(() => {
+            window.QRCode = class { constructor(box, o) { const c = document.createElement('canvas'); c.width = o.width; c.height = o.height; box.append(c); } }; QRCode.CorrectLevel = { M: 0 };
+            window.auth = { currentUser: { uid: 'u1' } };
+            App.currentRoom = { ownerId: 'u1', code: '7784445', name: 'Lì xì gia đình', mode: 'wheel', isOpen: true, expiresAtMs: Date.now() + 864e5, prizes: [{ name: '10K', value: 10000, weight: 100 }], history: [], players: [] };
+            document.getElementById('btn-tv').click();
+        });
+        await page.locator('.tv-ma').waitFor(); await page.waitForTimeout(800);
+        const lot = await page.evaluate(() => {
+            const san = document.querySelector('.tv-san').getBoundingClientRect(), ra = [];
+            const trong = (ten, o) => { const r = document.querySelector(ten)?.getBoundingClientRect(); if (!r || !r.width || r.left < o.left - 1 || r.right > o.right + 1 || r.top < o.top - 1 || r.bottom > o.bottom + 1) ra.push(ten + ' ' + (r ? [r.left, r.top, r.right, r.bottom].map(Math.round) : 'mất')); };
+            for (const ten of ['.tv-qr-to canvas', '.tv-ma', '.tv-loi']) trong(ten, san);
+            for (const ten of ['.tv-bang', '.tv-bang dl']) trong(ten, { left: 0, top: 0, right: innerWidth, bottom: innerHeight });
+            const ma = document.querySelector('.tv-ma'); if (ma.scrollWidth > ma.clientWidth + 1) ra.push('mã phòng tràn chữ');
+            return ra;
+        });
+        await shot(page, `chieu-${width}x${height}`);
+        assert.deepEqual(lot, [], `màn chiếu ${width}x${height} bị cắt`);
+        // Phòng đã xong: ba bậc vinh danh cũng phải đứng trọn trong màn.
+        const buc = await page.evaluate(() => {
+            const luot = (uid, playerName, value) => ({ uid, playerName, value, prizeName: value / 1000 + 'K' });
+            Tv.close(); App.currentRoom = Object.assign(App.currentRoom, { isOpen: false, history: [luot('a', 'Nguyễn Hoàng Bảo Trâm', 500000), luot('b', 'Út Mén nhà bà Tư', 200000), luot('c', 'Chú Ba', 100000)] });
+            document.getElementById('btn-tv').click();
+            return new Promise(done => setTimeout(() => {
+                const san = document.querySelector('.tv-san').getBoundingClientRect();
+                done([...document.querySelectorAll('.tv-buc > div')].map(d => d.getBoundingClientRect()).filter(r => r.left < san.left - 1 || r.right > san.right + 1 || r.top < san.top - 1 || r.bottom > san.bottom + 1).map(r => [r.left, r.top, r.right, r.bottom].map(Math.round)).concat(document.querySelectorAll('.tv-buc > div').length === 3 ? [] : ['thiếu bậc']));
+            }, 2600));
+        });
+        await shot(page, `vinh-${width}x${height}`);
+        assert.deepEqual(buc, [], `bục vinh danh ${width}x${height} bị cắt`);
+        assert.equal(await page.locator('.tv-moi').isVisible(), false, 'phòng đã xong thì thôi mời quét vào'); assert.deepEqual(page.errors, []); await page.context().close();
+    }
     await browser.close(); server.close(); console.log('trai-nghiem: ok');
 })().catch(error => { console.error(error); process.exit(1); });

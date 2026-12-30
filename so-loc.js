@@ -134,6 +134,10 @@ const SoLoc = {
         }
         this.el('so-ai-nhan').textContent = mine ? 'Ai lì xì cho mình' : 'Ai nhận';
         this.el('so-ai').placeholder = mine ? 'Bà Nội' : 'Bé Na';
+        // Sổ trống thì đưa ô ghi lên đầu, đừng bắt lội qua một tấm ảnh trắng. Đang tải phòng thì chưa vội đổi chỗ.
+        const trong = this.state !== 'loading' && !this.rows().length;
+        this.el('screen-so-loc').classList.toggle('so-trong', trong);
+        this.el('so-tay-ten').textContent = trong ? 'Ghi bao đầu tiên' : 'Ghi thêm bao ngoài đời';
         const status = this.el('so-trang-thai'), button = this.el('so-lay');
         const user = App.currentUser, guest = !user || user.isAnonymous;
         const rooms = this.sources();

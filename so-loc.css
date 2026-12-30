@@ -14,3 +14,11 @@
 .so-rieng {margin-top:12px;font-size:.85rem;color:var(--text-muted)}
 .so-mo {margin-bottom:16px}
 @media(max-width:420px) {#so-form {grid-template-columns:1fr}}
+.so-moi-ghi {display:none;margin-bottom:12px}
+.so-trong .so-moi-ghi {display:block}
+#screen-so-loc.active.so-trong {display:flex;flex-direction:column}
+.so-trong .back-btn {align-self:flex-start}
+.so-trong .so-anh-khung {display:none}
+.so-trong .so-khoi-tay {order:1}
+.so-trong .so-khoi-phong {order:2}
+.so-trong .so-khoi-ten {display:none}

@@ -25,9 +25,10 @@ html.dang-chieu {overflow:hidden}
 .tv-de {height:calc(var(--u)*12);width:auto;margin:0 auto}
 .tv-qua {font:900 3.2em/1.15 var(--serif);padding:.04em .1em}
 .tv-trung.dam .tv-qua {font-size:4em}
+.tv-vinh {width:100%}
 .tv-vinh h3 {font-size:4em;color:var(--vang-nhat)}
 .tv-buc {display:flex;align-items:flex-end;justify-content:center;gap:calc(var(--u)*1.2);margin-top:calc(var(--u)*2)}
-.tv-buc > div {display:flex;flex-direction:column;justify-content:center;width:calc(var(--u)*18);min-height:calc(var(--u)*14);padding:1em .6em;border:var(--vien);border-radius:var(--bo);background:var(--surface);color:var(--ink);overflow-wrap:anywhere}
+.tv-buc > div {display:flex;flex-direction:column;justify-content:center;flex:0 1 calc(var(--u)*18);min-width:0;min-height:calc(var(--u)*14);padding:1em .6em;border:var(--vien);border-radius:var(--bo);background:var(--surface);color:var(--ink);overflow-wrap:anywhere}
 /* Bục vinh danh: hạng ba, hạng nhì rồi mới tới hạng nhất */
 .tv-buc > div {animation:tv-buc .7s cubic-bezier(.25,1.3,.4,1) backwards} .tv-buc .hang-3 {animation-delay:.3s} .tv-buc .hang-2 {animation-delay:.9s} .tv-buc .hang-1 {animation-delay:1.6s}
 @keyframes tv-buc {from {opacity:0;translate:0 60%;scale:.8}}
@@ -52,16 +53,31 @@ html.dang-chieu {overflow:hidden}
 .tv-duoi {grid-area:duoi;position:relative;display:flex;align-items:center;gap:calc(var(--u)*1.6);min-width:0;min-height:calc(var(--u)*10)}
 .tv-moi {display:flex;align-items:center;gap:.7em;text-align:left}
 .tv-moi strong {display:block;font:900 2em var(--serif);color:var(--vang-nhat)}
-.dang-moi .tv-moi {display:none}
+.dang-moi .tv-moi,.da-xong .tv-moi {display:none}
 .tv-duoi ul {display:flex;flex:1;justify-content:flex-end;gap:.6em;min-width:0;list-style:none;overflow:hidden}
 .tv-duoi li {max-width:12em;padding:.4em .9em;border:1px solid #f0b64a80;border-radius:14px;background:#2a020680}
 .tv-duoi li :is(span,strong) {display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .tv-duoi li strong {color:var(--vang-nhat)}
 /* Điện thoại cầm dọc: xếp chồng, nên xoay ngang khi chiếu */
 @media(orientation:portrait) {
-    #man-tv {--u:2.4vw;grid-template:"dau" auto "san" minmax(0,1.3fr) "bang" minmax(0,1fr) "duoi" auto / minmax(0,1fr)}
+    /* Ô giữa cao đúng bằng thứ nó chứa, bảng lộc nhận phần còn lại: kẻo câu mời bị cắt mất dòng dưới */
+    #man-tv {--u:2.4vw;grid-template:"dau" auto "san" auto "bang" minmax(0,1fr) "duoi" auto / minmax(0,1fr)}
+    .tv-qr-to :is(img,canvas) {width:min(calc(var(--u)*23),24vh)!important;height:min(calc(var(--u)*23),24vh)!important}
+    /* Ba bậc vinh danh chia đều bề ngang */
+    .tv-vinh h3 {font-size:2.4em} .tv-buc {gap:6px} .tv-buc > div {flex:1 1 0;padding:.7em .25em} .tv-buc b {font-size:1.8em} .tv-buc span {font-size:1em} .tv-buc strong {font-size:.95em}
     .tv-dau {flex-wrap:wrap} .tv-nut .btn {padding-inline:12px} .tv-de {height:calc(var(--u)*12)} .tv-hoi,.tv-trung {font-size:1.25em} .tv-qua {font-size:2.6em} .tv-trung.dam .tv-qua {font-size:3em} .tv-cho {flex-direction:column;gap:1em} .tv-ma {font-size:3.6em} .tv-duoi {min-height:0} .tv-duoi ul {display:none}
 }
 @media(max-height:500px) {
     #man-tv {padding:10px;gap:8px;font-size:13px;grid-template-columns:minmax(0,1fr) calc(var(--u)*36)} .tv-nut .btn {min-height:44px} .tv-duoi {display:none}
+}
+/* Điện thoại xoay ngang: thu mã QR và mã phòng lại cho đủ chỗ cạnh bảng lộc */
+@media(max-height:500px) and (orientation:landscape) {
+    #man-tv {grid-template-columns:minmax(0,1fr) calc(var(--u)*31)}
+    .tv-cho {gap:calc(var(--u)*2.5)} .tv-qr-to :is(img,canvas) {width:calc(var(--u)*18)!important;height:calc(var(--u)*18)!important} .tv-ma {font-size:4em} .tv-loi {font-size:1.3em}
+}
+/* Điện thoại dọc loại thấp: mã QR nhỏ bớt, ba con số dồn một hàng để bảng lộc đủ chỗ */
+@media(orientation:portrait) and (max-height:720px) {
+    #man-tv {padding:12px;gap:8px}
+    .tv-qr-to :is(img,canvas) {width:19vh!important;height:19vh!important} .tv-ma {font-size:3em} .tv-loi {font-size:1.2em} .tv-cho {gap:.5em}
+    .tv-bang {padding:10px} .tv-bang h3 {font-size:1.4em} .tv-bang dl {grid-template-columns:repeat(3,1fr);padding-top:.5em} .tv-bang dl div:last-child {grid-column:auto} .tv-bang dd {font-size:1.3em}
 }

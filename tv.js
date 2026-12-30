@@ -90,6 +90,7 @@ window.Tv = (() => {
         const waiting = !done && HenGio.pending(room);
         const next = done ? 'xong:' + top.slice(0, 3).map(r => r.uid + r.total).join() : waiting ? 'hen:' + room.openAtMs : 'moi';
         root.classList.toggle('dang-moi', !done);
+        root.classList.toggle('da-xong', done); // phòng đã xong thì thôi mời quét vào
         if (next === scene) return;
         scene = next;
         if (!done) {

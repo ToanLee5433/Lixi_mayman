@@ -58,7 +58,8 @@
         box.querySelector('ol').append(...buoc.map(chu => Object.assign(document.createElement('li'), { textContent: chu })));
         const nutChep = box.querySelector('[data-chep]');
         if (nutChep) nutChep.onclick = () => {
-            const dia = location.origin + '/';
+            // Đang đứng ở link mời hay link quà mà chép mỗi trang chủ thì ra trình duyệt ngoài là mất dấu.
+            const dia = google && (location.search || /^#(bao|giat|cay|nha)=/.test(location.hash)) ? location.href : location.origin + '/';
             (navigator.clipboard ? navigator.clipboard.writeText(dia) : Promise.reject())
                 .then(() => { nutChep.textContent = 'Đã sao chép'; })
                 .catch(() => { nutChep.textContent = dia; });
