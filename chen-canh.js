@@ -8,20 +8,22 @@ const em = (dt, k) => 1 - Math.exp(-dt * k);
 const ngau = (a, b) => a + Math.random() * (b - a);
 const nhun = t => { const c = 1.9; return 1 + (c + 1) * (t - 1) ** 3 + c * (t - 1) ** 2; };
 const COT = 2.25; // khoảng cách giữa hai ô
+const CO_BIEN = 1.56; // bề ngang biển hàng
 const NGUOI = { // theo bộ hình họ hàng của trang
     ba: { toc: '#e9e4de', ao: '#7b2fa8', quan: '#2b1540', non: 'khan' }, bac: { toc: '#d8d8d4', ao: '#1f56b8', quan: '#1c2333', non: 'xep' },
     chu: { toc: '#24140e', ao: '#0f8a55', quan: '#22302a', non: 'mu' }, co: { toc: '#2b140c', ao: '#ff5f90', quan: '#3a2030', non: 'la' },
     ti: { toc: '#22130d', ao: '#f4a51c', quan: '#31406a', non: 'chom' }, na: { toc: '#2a130b', ao: '#e23a34', quan: '#4a2230', non: 'bui' },
     hai: { toc: '#1d1512', ao: '#e5661a', quan: '#24324a', non: 'mu' }, tu: { toc: '#20110c', ao: '#12979c', quan: '#173438', non: 'la' }
 };
-const BAT = { hoa: '#e0487a', qua: '#1f8a4c', banh: '#b0701f', tap: '#c3201f' }; // màu bạt theo loại sạp
+const BAT = { hoa: '#e8337c', qua: '#13924a', banh: '#c9780f', tap: '#d81f1b' }; // màu viền ô theo loại hàng
+const MAT_O = '#fff3d6'; // mặt ô màu kem, nổi hẳn trên nền gạch tối
 // Trời theo giờ chợ: nền, nắng, độ nắng, trời hắt, đất hắt, độ hắt, đèn sáng cỡ nào
 const GIO = [
     ['#f2a27a', '#ffe0b8', 1.9, '#ffe9d6', '#8a3a2a', 1.35, .12],
     ['#e8b46a', '#fff1d0', 2.2, '#fff6e2', '#8a4a2a', 1.35, 0],
     ['#c95a46', '#ffb56a', 2.1, '#ffd2a8', '#6a2a2a', 1.2, .35],
-    ['#2a1446', '#9fb0ff', .9, '#6a5ab8', '#3a1420', 1.15, .9],
-    ['#0e0826', '#8f9cff', .75, '#4c3f96', '#2a0c18', 1.05, 1]
+    ['#2a1446', '#d4dcff', 1.6, '#cfc4ff', '#7a4038', 1.9, .9],
+    ['#0e0826', '#d0d6ff', 1.55, '#c4b8ff', '#6e3438', 1.85, 1]
 ];
 
 // ---------- Hình khối ----------
@@ -119,7 +121,7 @@ function tranh(w, h, ve) {
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.userData.lai = () => { x.clearRect(0, 0, w, h); ve(x, w, h); t.needsUpdate = true; }; return t;
 }
 
-export function dungCho(canvas, { nhe = false, calm = false, nha, o: CAC_O, ke: KE, mauGhe = ['#ff4d3d', '#ffc02e', '#22c58a', '#4f8dff'], doi = () => {}, anhNghi = 'Nghỉ' } = {}) {
+export function dungCho(canvas, { nhe = false, calm = false, nha, o: CAC_O, ke: KE, mauGhe = ['#ff4d3d', '#ffc02e', '#22c58a', '#4f8dff'], doi = () => {} } = {}) {
     const SO_O = CAC_O.length, RONG = Math.max(...CAC_O.map(o => o.x)) + 1, CAO = Math.max(...CAC_O.map(o => o.y)) + 1, GX = (RONG - 1) / 2, GY = (CAO - 1) / 2;
     const may = new T.WebGLRenderer({ canvas, antialias: !nhe, powerPreference: 'high-performance' });
     may.outputColorSpace = T.SRGBColorSpace; may.toneMapping = T.NeutralToneMapping; may.toneMappingExposure = 1.02;
@@ -137,13 +139,22 @@ export function dungCho(canvas, { nhe = false, calm = false, nha, o: CAC_O, ke: 
     const vet = tranh(64, 64, c => { const g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(255,255,255,.45)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); });
     const hinhTron = tranh(64, 64, c => { const g = c.createRadialGradient(32, 32, 4, 32, 32, 32); g.addColorStop(0, 'rgba(20,4,6,.55)'); g.addColorStop(1, 'rgba(20,4,6,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); });
     function quang(cha, x, y, z, mau, co, o = .5, cong = true) { const m = new T.Sprite(new T.SpriteMaterial({ map: vet, color: mau, transparent: true, opacity: o, depthWrite: false, fog: false, ...(cong ? { blending: T.AdditiveBlending } : {}) })); m.position.set(x, y, z); m.scale.setScalar(co); cha.add(m); return m; }
-    const anhKho = new Map();
-    function anh(url) { // hình nặn 3D có sẵn của trang, đưa lên làm tấm dựng
-        let t = anhKho.get(url);
-        if (!t) { const img = new Image(); t = tranh(256, 256, c => { if (img.complete && img.naturalWidth) { const k = Math.min(248 / img.naturalWidth, 248 / img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k; c.drawImage(img, 128 - w / 2, 128 - h / 2, w, h); } }); img.onload = () => { t.userData.lai(); ban = true; }; img.src = url; anhKho.set(url, t); }
+    const bienKho = new Map();
+    function bienHang(url, vien) { // đĩa nền kem viền màu, hình to ở giữa: nhìn một cái là biết ô bán gì
+        const khoa = url + vien; let t = bienKho.get(khoa);
+        if (!t) {
+            const img = new Image();
+            t = tranh(256, 256, c => {
+                c.fillStyle = 'rgba(30,6,6,.35)'; c.beginPath(); c.arc(128, 136, 118, 0, TAU); c.fill();
+                c.fillStyle = MAT_O; c.beginPath(); c.arc(128, 126, 112, 0, TAU); c.fill();
+                c.strokeStyle = vien; c.lineWidth = 20; c.stroke();
+                if (img.complete && img.naturalWidth) { const k = Math.min(178 / img.naturalWidth, 178 / img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k; c.drawImage(img, 128 - w / 2, 126 - h / 2, w, h); }
+            });
+            img.onload = () => { t.userData.lai(); ban = true; }; img.src = url; bienKho.set(khoa, t);
+        }
         return t;
     }
-    const tam = (url, co) => { const s = new T.Sprite(new T.SpriteMaterial({ map: anh(url), transparent: true, depthWrite: false, fog: false })); s.scale.setScalar(co); return s; };
+    const tam = (url, co, vien) => { const s = new T.Sprite(new T.SpriteMaterial({ map: bienHang(url, vien), transparent: true, depthWrite: false, fog: false, toneMapped: false })); s.scale.setScalar(co); return s; };
     function chu(noi, { w = 256, h = 96, nen = '#b80d15', mau = '#ffdf7a', co = 56, vien = '#ffd25a' } = {}) {
         const t = tranh(w, h, c => { c.fillStyle = nen; c.beginPath(); c.roundRect(3, 3, w - 6, h - 6, 14); c.fill(); c.strokeStyle = vien; c.lineWidth = 6; c.stroke(); c.fillStyle = mau; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `900 ${co}px Phudu, "Be Vietnam Pro", sans-serif`; c.fillText(noi, w / 2, h / 2 + 3, w - 24); });
         document.fonts?.load(`900 ${co}px Phudu`).then(() => { t.userData.lai(); ban = true; }).catch(() => {});
@@ -167,23 +178,18 @@ export function dungCho(canvas, { nhe = false, calm = false, nha, o: CAC_O, ke: 
         else g.tru(.18 * s, .07 * s, ao, [x, y + .82 * s, z]);
     }
 
+    function matO(g, vien, mat = MAT_O) { // nền một ô cờ: viền màu đậm, mặt sáng
+        g.hop(1.96, .1, 1.74, vien, [0, .05, 0]); g.hop(1.64, .12, 1.42, mat, [0, .07, 0]);
+    }
     function sapHang(g, i, loai) {
         const mau = BAT[loai];
-        g.hop(1.86, .08, 1.62, '#d9b27a', [0, .04, 0]);
-        g.hop(1.5, .46, .6, '#8a4a22', [0, .31, .18]);
-        g.hop(1.62, .07, .74, '#c98a48', [0, .57, .18]);
-        g.hop(1.44, .34, .03, mau, [0, .33, .5]);
-        for (let k = 0; k < 7; k++) g.cau(.08, k % 2 ? '#fff0d0' : mau, [-.62 + k * .207, .17, .5], [1.2, 1, .25]);
-        for (const x of [-.78, .78]) { g.tru(.055, 1.55, '#6a2f14', [x, .82, -.6]); g.cau(.085, '#e3ad4e', [x, 1.62, -.6]); }
-        for (let k = 0; k < 7; k++) { // mái bạt sọc, chỉ che phía sau để khỏi khuất hàng
-            const c = k % 2 ? '#fff0d0' : mau, x = -.78 + k * .26;
-            g.hop(.262, .06, .78, c, [x, 1.55, -.46], [.42, 0, 0], .02);
-            g.cau(.13, c, [x, 1.37, -.11], [1, .8, .3]);
+        matO(g, mau);
+        g.hop(1.3, .26, .3, '#8a4a22', [0, .26, -.48]); g.hop(1.42, .06, .4, '#c98a48', [0, .42, -.48]);
+        for (const x of [-.72, .72]) { g.tru(.045, .9, '#6a2f14', [x, .55, -.66]); g.cau(.07, '#e3ad4e', [x, 1.02, -.66]); }
+        for (let k = 0; k < 7; k++) { // mái bạt ngắn, không che hàng
+            const c = k % 2 ? '#fff0d0' : mau, x = -.72 + k * .24;
+            g.hop(.242, .05, .3, c, [x, .98, -.6], [.5, 0, 0], .02); g.cau(.11, c, [x, .89, -.45], [1, .7, .3]);
         }
-        if (loai === 'hoa') for (const [x, c] of [[-.56, '#ff86ac'], [.56, '#ffcc33']]) { g.them(xoay([[0, 0], [.1, 0], [.15, .18], [.11, .2], [0, .2]]), '#1f56b8', [x, .6, .16]); g.them(ong([[x, .76, .16], [x + .04, 1.02, .14], [x - .08, 1.18, .12]], .018), '#4a2414'); for (let k = 0; k < 14; k++) g.cau(.045, c, [x + Math.sin(k * 2.3) * .14, .94 + (k % 5) * .065, .15 + Math.cos(k * 1.7) * .1]); }
-        else if (loai === 'qua') { for (let k = 0; k < 6; k++) { const x = (k < 3 ? -.56 : .56) + (k % 3 - 1) * .12; g.cau(.1, ['#8fbf3a', '#2f8a34', '#ffb21f', '#ff8c1a', '#c9d94a', '#5aa33a'][k], [x, .69 + (k % 3 === 1 ? .1 : 0), .18 + (k % 2) * .08]); } }
-        else if (loai === 'banh') { for (const [x, y] of [[-.56, .68], [-.56, .83], [.57, .68]]) { g.hop(.27, .14, .27, '#2f7d2a', [x, y, .2]); g.hop(.04, .15, .28, '#e7d394', [x, y, .2]); g.hop(.28, .15, .04, '#e7d394', [x, y, .2]); } g.cau(.17, '#f4ead2', [.6, .72, .0], [1, 1.2, 1]); g.tru(.06, .06, '#c89a50', [.6, .93, .0]); }
-        else { for (let k = 0; k < 6; k++) g.hop(.26, .025, .17, k % 2 ? '#e3161d' : '#ff3b30', [-.55 + (k % 2) * .03, .63 + k * .028, .2], [0, (k % 3 - 1) * .18, 0], .008); g.cau(.15, '#f4f0e6', [.56, .74, .14], [1.2, 1, 1]); g.cau(.09, '#f4f0e6', [.67, .9, .14]); g.cau(.035, '#e3161d', [.67, 1.0, .14], [1.4, 1, .6]); g.non(.045, .1, '#ffb21f', [.76, .89, .14], [0, 0, -PI / 2]); g.non(.12, .22, '#8a1c10', [.4, .84, .14], [0, 0, .9]); }
     }
     function nhaNgoi(g, gh) {
         const c = gh >= 0 ? mauGhe[gh] : '#c98a48';
@@ -209,27 +215,8 @@ export function dungCho(canvas, { nhe = false, calm = false, nha, o: CAC_O, ke: 
         gs.cau(.11, '#ffc445', [0, 2.12, -.14]);
         gs.them(xoay([[0, 0], [.1, 0], [.2, .14], [.16, .26], [.2, .3], [0, .3]]), '#d8a23a', [0, .22, .5]);
     }
-    function ongDo(g) {
-        g.hop(1.86, .08, 1.62, '#e9d5a4', [0, .04, 0]); for (const x of [-.86, .86]) g.hop(.1, .085, 1.62, '#b3302b', [x, .045, 0]);
-        g.hop(1.0, .3, .5, '#6a2f14', [0, .23, .22]); g.hop(.7, .02, .36, '#d8141b', [-.06, .39, .22]); g.cau(.08, '#1c1410', [.38, .41, .2], [1, .5, 1]);
-        g.them(ong([[.2, .42, .36], [.34, .62, .2]], .018), '#3a1708');
-        nguoiNho(g, 0, .08, -.22, '#2a1d52', 'khan', '#e9e4de', 1.15);
-        for (const x of [-.74, .74]) { g.tru(.035, 1.3, '#6a2f14', [x, .7, -.55]); g.hop(.3, .9, .04, '#c8141b', [x, .86, -.52]); for (let k = 0; k < 4; k++) g.hop(.14, .12, .02, '#ffd25a', [x, 1.16 - k * .2, -.495]); }
-        g.tru(.02, 1.5, '#6a2f14', [0, 1.33, -.55], [0, 0, PI / 2]);
-    }
-    function quayPhao(g) {
-        g.hop(1.86, .08, 1.62, '#c9a070', [0, .04, 0]); g.hop(1.3, .5, .55, '#8a1016', [0, .33, .2]); g.hop(1.42, .06, .66, '#e3ad4e', [0, .6, .2]);
-        for (const x of [-.8, .8]) g.tru(.05, 1.75, '#6a2f14', [x, .9, -.5]); g.tru(.04, 1.7, '#6a2f14', [0, 1.74, -.5], [0, 0, PI / 2]);
-        for (let c = 0; c < 4; c++) for (let k = 0; k < 9; k++) { const x = -.54 + c * .36; g.tru(.045, .17, k % 4 === 3 ? '#ffd25a' : '#e3161d', [x + (k % 2 ? .06 : -.06), 1.62 - k * .085, -.5], [0, 0, k % 2 ? .9 : -.9]); }
-        for (let k = 0; k < 7; k++) g.tru(.055, .26, '#e3161d', [-.45 + k * .15, .75, .2 + (k % 2) * .08]);
-    }
-    function sapBauCua(g) {
-        g.hop(1.86, .08, 1.62, '#e9d5a4', [0, .04, 0]); g.hop(1.5, .02, 1.1, '#b3121a', [0, .1, .06]);
-        for (let x = 0; x < 3; x++) for (let z = 0; z < 2; z++) g.hop(.42, .022, .42, ['#ffd25a', '#fff0d0'][(x + z) % 2], [-.47 + x * .47, .115, -.2 + z * .47]);
-        const cham = ['#e3161d', '#1f8a4c', '#1f56b8'];
-        for (const [x, y, z, q, k] of [[-.3, .32, .1, .5, 0], [.2, .32, .25, -.3, 1], [-.02, .66, .08, .15, 2]]) { g.hop(.36, .36, .36, '#fff8ea', [x, y, z], [0, q, 0], .08); g.cau(.09, cham[k], [x + Math.sin(q) * .17, y, z + Math.cos(q) * .17], [1, 1, .35]); g.cau(.08, cham[(k + 1) % 3], [x, y + .175, z], [1, .3, 1]); }
-        for (const x of [-.72, .72]) nguoiNho(g, x, .08, -.45, x < 0 ? '#e5661a' : '#12979c', x < 0 ? 'khan' : 'la', '#1d1512', .95);
-    }
+    const choRieng = g => matO(g, '#ffc445', '#b3121a'); // ông đồ, quầy pháo, bầu cua: ô đỏ viền vàng
+    const HINH_O = { do: 'art/3d/i-chu.webp?v=gam1', phao: 'art/3d/i-phao.webp?v=gam1', baucua: 'art/3d/h-bau.webp?v=tro7' };
 
     function cayDao(g, x, z, s, mauHoa = ['#ff86ac', '#ffa8c4']) {
         g.tai(x, 0, z, x, s);
@@ -258,26 +245,26 @@ export function dungCho(canvas, { nhe = false, calm = false, nha, o: CAC_O, ke: 
     }
 
     // Bốn khoảng đất nằm giữa các phố: toạ độ tâm trên bản đồ
-    const KHU = [[1.5, 2.5, '#6f8f3c', 'PHỐ HOA'], [4.5, 2.5, '#7c8a34', 'PHỐ QUẢ'], [1.5, 7.5, '#a5622e', 'XÓM BÁNH'], [4.5, 7.5, '#b8452f', 'SÂN HỘI']];
+    const KHU = [[1.5, 2.5, '#486030', 'PHỐ HOA'], [4.5, 2.5, '#55602c', 'PHỐ QUẢ'], [1.5, 7.5, '#704426', 'XÓM BÁNH'], [4.5, 7.5, '#7c3426', 'SÂN HỘI']];
     function nenDat() { // gạch, phố lát đá nối các ô, bốn vườn giữa phố, sông hoa phía sau
         const W = 56, PX = nhe ? 1024 : 2048, k = PX / W, [hx, hz] = nua();
         const t = tranh(PX, PX, c => {
             const X = x => (x + W / 2) * k, Z = z => (z + W / 2) * k;
             const o = (x, z, w, d, r, mau) => { c.fillStyle = mau; c.beginPath(); c.roundRect(X(x - w / 2), Z(z - d / 2), w * k, d * k, r * k); c.fill(); };
-            c.fillStyle = '#7d3326'; c.fillRect(0, 0, PX, PX);
+            c.fillStyle = '#42201c'; c.fillRect(0, 0, PX, PX);
             const gach = PX / 40;
-            for (let y = 0; y < PX; y += gach) for (let x = -gach * 2; x < PX; x += gach * 2) { const s = Math.abs((Math.round(x) * 7 + Math.round(y) * 13) % 29); c.fillStyle = `rgb(${132 + s},${58 + s / 2},${42 + s / 3})`; c.beginPath(); c.roundRect(x + (Math.round(y / gach) % 2) * gach + 2, y + 2, gach * 2 - 4, gach - 4, 4); c.fill(); }
-            o(0, 0, hx * 2 + 3.2, hz * 2 + 3.2, 1.6, '#e3ad4e'); o(0, 0, hx * 2 + 2.9, hz * 2 + 2.9, 1.45, '#8f2f22');
+            for (let y = 0; y < PX; y += gach) for (let x = -gach * 2; x < PX; x += gach * 2) { const s = Math.abs((Math.round(x) * 7 + Math.round(y) * 13) % 13); c.fillStyle = `rgb(${82 + s},${38 + s / 2},${31 + s / 3})`; c.beginPath(); c.roundRect(x + (Math.round(y / gach) % 2) * gach + 2, y + 2, gach * 2 - 4, gach - 4, 4); c.fill(); }
+            o(0, 0, hx * 2 + 3.2, hz * 2 + 3.2, 1.6, '#e3ad4e'); o(0, 0, hx * 2 + 2.9, hz * 2 + 2.9, 1.45, '#4a1f1a');
             for (const [gx, gy, mau] of KHU) { // vườn giữa phố
                 const [x, z] = G(gx, gy), w = (ngang ? 4 : 2) * COT - 1.2, d = (ngang ? 2 : 4) * COT - 1.2;
                 o(x, z, w + .3, d + .3, .9, '#f1d9a4'); o(x, z, w, d, .8, mau);
-                for (let i = 0; i < 260; i++) { const u = ((i * 67) % 101) / 101 - .5, v = ((i * 41) % 97) / 97 - .5; c.fillStyle = i % 2 ? 'rgba(255,240,190,.14)' : 'rgba(40,20,0,.14)'; c.beginPath(); c.arc(X(x + u * (w - .3)), Z(z + v * (d - .3)), (.05 + (i % 3) * .03) * k, 0, TAU); c.fill(); }
+                for (let i = 0; i < 70; i++) { const u = ((i * 67) % 101) / 101 - .5, v = ((i * 41) % 97) / 97 - .5; c.fillStyle = i % 2 ? 'rgba(255,240,190,.14)' : 'rgba(40,20,0,.14)'; c.beginPath(); c.arc(X(x + u * (w - .3)), Z(z + v * (d - .3)), (.05 + (i % 3) * .03) * k, 0, TAU); c.fill(); }
                 c.strokeStyle = 'rgba(255,208,110,.75)'; c.lineWidth = .08 * k; c.beginPath(); c.roundRect(X(x - w / 2 + .22), Z(z - d / 2 + .22), (w - .44) * k, (d - .44) * k, .6 * k); c.stroke();
             }
             const canh_ = KE.flatMap((ke, i) => ke.filter(j => j > i).map(j => [toaDo(i), toaDo(j)]));
-            for (const [rong, mau] of [[1.34, '#6a1c14'], [1.14, '#f1d9a4'], [.96, '#e2c184']]) { c.strokeStyle = mau; c.lineWidth = rong * k; c.lineCap = 'round'; for (const [a, b] of canh_) { c.beginPath(); c.moveTo(X(a[0]), Z(a[1])); c.lineTo(X(b[0]), Z(b[1])); c.stroke(); } }
+            for (const [rong, mau] of [[1.3, '#1e0907'], [1.06, '#ffe9b8'], [.86, '#f6d488']]) { c.strokeStyle = mau; c.lineWidth = rong * k; c.lineCap = 'round'; for (const [a, b] of canh_) { c.beginPath(); c.moveTo(X(a[0]), Z(a[1])); c.lineTo(X(b[0]), Z(b[1])); c.stroke(); } }
             c.fillStyle = 'rgba(150,80,30,.35)'; for (const [a, b] of canh_) for (let q = 1; q < 6; q++) { c.beginPath(); c.arc(X(a[0] + (b[0] - a[0]) * q / 6), Z(a[1] + (b[1] - a[1]) * q / 6), .07 * k, 0, TAU); c.fill(); }
-            for (let i = 0; i < SO_O; i++) { const [x, z] = toaDo(i); o(x, z + .1, 2.08, 1.86, .5, '#6a1c14'); o(x, z + .1, 1.96, 1.74, .45, '#f1d9a4'); }
+            for (let i = 0; i < SO_O; i++) { const [x, z] = toaDo(i); o(x, z + .06, 2.14, 1.92, .4, '#1e0907'); }
             // mặt trống đồng trước đình
             const dinh = CAC_O.findIndex(o => o.k === 'dinh'); if (dinh >= 0) { const [x, z] = toaDo(dinh), R = 1.35, cx = X(x), cz = Z(z + .1); c.strokeStyle = c.fillStyle = 'rgba(179,48,43,.85)'; for (const [r, l] of [[1, .09], [.82, .04], [.5, .05]]) { c.lineWidth = l * k; c.beginPath(); c.arc(cx, cz, R * r * k, 0, TAU); c.stroke(); } c.beginPath(); for (let i = 0; i <= 28; i++) { const a = i / 28 * TAU, r = (i % 2 ? .18 : .46) * R * k; c[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * r, cz + Math.sin(a) * r); } c.fill(); }
             // sông
@@ -340,9 +327,7 @@ export function dungCho(canvas, { nhe = false, calm = false, nha, o: CAC_O, ke: 
             if (o.k === 'sap') sapHang(g, i, o.loai);
             else if (o.k === 'nha') nhaNgoi(g, nha.indexOf(i));
             else if (o.k === 'dinh') dinhLang(g, gg);
-            else if (o.k === 'do') ongDo(g);
-            else if (o.k === 'phao') quayPhao(g);
-            else sapBauCua(g);
+            else { choRieng(g); const b = tam(HINH_O[o.k], 1.5, '#ffc445'); b.position.set(x, .9, z); the.add(b); }
             g.tai(); gg.tai();
         }
         // ----- Bốn vườn giữa phố. a, b chạy -1..1 theo bề ngang, bề sâu của vườn
@@ -401,20 +386,17 @@ export function dungCho(canvas, { nhe = false, calm = false, nha, o: CAC_O, ke: 
             if (o.k !== 'sap') return null;
             const [x, z] = toaDo(i), nhom = new T.Group(); nhom.position.set(x, 0, z); the.add(nhom);
             const mo = new T.Group(), nghi = new T.Group(); nhom.add(mo, nghi);
-            const g = Gom(); nguoiNho(g, 0, .08, -.34, ['#7b2fa8', '#1f56b8', '#0f8a55', '#e23a34'][i % 4], i % 3 ? 'la' : 'khan', i % 2 ? '#d8d8d4' : '#1d1512', 1.18); const nguoi = g.luoi(chat, { bong: false }); mo.add(nguoi);
-            const d = Gom(); for (let k = 0; k < 6; k++) d.hop(.25, .84, .08, k % 2 ? '#7a3d18' : '#8f4a20', [-.64 + k * .256, .98, .1]); for (const y of [.74, 1.2]) d.hop(1.56, .09, .11, '#5a2a10', [0, y, .11]); nghi.add(d.luoi(chat, { bong: false }));
-            const bien = new T.Sprite(new T.SpriteMaterial({ map: chu(anhNghi, { w: 192, h: 88, co: 52, nen: '#3a1708' }), transparent: true, depthWrite: false })); bien.position.set(0, 1.06, .32); bien.scale.set(.9, .41, 1); nghi.add(bien);
-            const vang = quang(mo, 0, 1.12, .22, '#ffd27a', 1.5, .42, false);
-            const xu = Gom(); for (let k = 0; k < 9; k++) xu.tru(.1, .035, '#ffc445', [.5 + (k % 3) * .09 - .09, .63 + Math.floor(k / 3) * .04, .38 - (k % 2) * .07]); const tien = xu.luoi(bong, { bong: false }); tien.visible = false; mo.add(tien);
+            const d = Gom(); d.hop(1.66, .08, 1.44, '#8f7360', [0, .11, 0]); d.tru(.13, 1.24, '#5d4536', [0, .26, -.05], [0, 0, PI / 2]); for (const x of [-.36, .36]) d.tru(.142, .09, '#caa878', [x, .26, -.05], [0, 0, PI / 2]); nghi.add(d.luoi(chat, { bong: false })); // bạt cuộn: sạp đang nghỉ
+            const xu = Gom(); for (let k = 0; k < 9; k++) xu.tru(.1, .035, '#ffc445', [.56 + (k % 3) * .09 - .09, .17 + Math.floor(k / 3) * .04, .5 - (k % 2) * .07]); const tien = xu.luoi(bong, { bong: false }); tien.visible = false; mo.add(tien);
             mo.visible = false;
-            return { nhom, mo, nghi, hang: null, tien, vang, url: '', bay: ngau(0, 6) };
+            return { nhom, mo, nghi, hang: null, tien, url: '', bay: ngau(0, 6) };
         });
     }
 
     // ----- Người đi chợ, khói nồi bánh, lân -----
     let noi = [0, 1, 0], lan = { m: null, i: -1 };
     function dungDong() {
-        dong = ['#e23a34', '#1f56b8', '#0f8a55', '#ff5f90', '#f4a51c', '#7b2fa8', '#e5661a', '#12979c'].slice(0, nhe ? 4 : 8).map((ao, i) => {
+        dong = ['#e23a34', '#1f56b8', '#0f8a55', '#ff5f90'].slice(0, nhe ? 0 : 2).map((ao, i) => {
             const g = Gom(); nguoiNho(g, 0, 0, 0, ao, i % 2 ? 'la' : 'khan', i % 3 ? '#1d1512' : '#d8d8d4', i % 3 === 2 ? .72 : .95);
             g.cau(.09, i % 2 ? '#2f7d2a' : '#d8141b', [.24, .28, .06]); // tay xách đồ Tết
             const m = g.luoi(chat, { bong: false }); the.add(m);
@@ -469,13 +451,15 @@ export function dungCho(canvas, { nhe = false, calm = false, nha, o: CAC_O, ke: 
         else if (d.non === 'bui') { for (const s of [-1, 1]) { r.cau(.13, d.toc, [dx - .06, dy + .28, s * .22]); r.cau(.055, '#e3161d', [dx, dy + .24, s * .27]); } }
         else { r.cau(.12, d.toc, [dx + .06, dy + .31, 0], [1, 1.2, 1]); r.tru(.295, .055, '#e3161d', [dx - .02, dy + .14, 0]); }
         const nguoi = r.luoi(chat, { bong: false }); than.add(nguoi);
-        goc.scale.setScalar(.95);
+        goc.scale.setScalar(TO_NGUA);
         const bong_ = new T.Mesh(new T.PlaneGeometry(1.7, 1.0), new T.MeshBasicMaterial({ map: hinhTron, transparent: true, depthWrite: false })); bong_.rotation.x = -PI / 2; bong_.position.y = .03; goc.add(bong_);
-        const vongGhe = new T.Mesh(new T.RingGeometry(.52, .66, 28), new T.MeshBasicMaterial({ color: mau, transparent: true, opacity: .95, depthWrite: false })); vongGhe.rotation.x = -PI / 2; vongGhe.position.y = .045; goc.add(vongGhe);
+        const vienTrang = new T.Mesh(new T.RingGeometry(.8, .88, 32), new T.MeshBasicMaterial({ color: '#fff8ea', transparent: true, depthWrite: false, fog: false })); vienTrang.rotation.x = -PI / 2; vienTrang.position.y = .15; goc.add(vienTrang);
+        const vongGhe = new T.Mesh(new T.RingGeometry(.56, .8, 32), new T.MeshBasicMaterial({ color: mau, transparent: true, opacity: .95, depthWrite: false })); vongGhe.rotation.x = -PI / 2; vongGhe.position.y = .15; goc.add(vongGhe);
         const moc = new T.Mesh(NON, new T.MeshBasicMaterial({ color: '#ffd23a', fog: false })); moc.scale.set(.2, .34, .2); moc.rotation.x = PI; moc.position.set(0, 2.55, 0); moc.visible = false; goc.add(moc);
         the.add(goc);
         return { goc, than, chan, moc, nguoi, gh, nv, pha: ngau(0, 6), dang: null, ruoi: 0, xuoi: gh % 2 ? -1 : 1 };
     }
+    const TO_NGUA = 1.1, TO_DONG = .9;
     const CHO = [[[0, 0]], [[-.48, 0], [.48, 0]], [[-.62, -.05], [.62, -.05], [0, .5]], [[-.55, -.15], [.55, -.15], [-.55, .52], [.55, .52]]];
     function choDung(i, g, o) { // đứng trước sạp, đông thì dàn ra
         const k = Math.max(0, o.indexOf(g)), [dx, dz] = CHO[Math.max(0, o.length - 1)][k], [x, z] = toaDo(i);
@@ -490,7 +474,7 @@ export function dungCho(canvas, { nhe = false, calm = false, nha, o: CAC_O, ke: 
             const c = conNgua[g], o = conNgua.map((_, i) => i).filter(i => conNgua[i].pos === c.pos);
             d.moc.visible = !!c.minh;
             if (d.dang) return;
-            d.goc.position.copy(choDung(c.pos, g, o)); d.goc.scale.setScalar(o.length > 2 ? .78 : .95);
+            d.goc.position.copy(choDung(c.pos, g, o)); d.goc.scale.setScalar(o.length > 2 ? TO_DONG : TO_NGUA);
             d.goc.rotation.y = d.xuoi > 0 ? -.35 : PI + .35;
         });
         ban = true;
@@ -498,7 +482,7 @@ export function dungCho(canvas, { nhe = false, calm = false, nha, o: CAC_O, ke: 
 
     // ==================== VÒNG SÁNG Ô ĐI TỚI ====================
     let vongSang = [], dsSang = [];
-    const hinhVong = tranh(128, 128, c => { c.strokeStyle = '#fff'; c.lineWidth = 10; c.beginPath(); c.roundRect(8, 8, 112, 112, 22); c.stroke(); const g = c.createRadialGradient(64, 64, 20, 64, 64, 72); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,255,255,.55)'); c.fillStyle = g; c.fill(); });
+    const hinhVong = tranh(128, 128, c => { c.strokeStyle = '#fff'; c.lineWidth = 16; c.beginPath(); c.roundRect(9, 9, 110, 110, 22); c.stroke(); const g = c.createRadialGradient(64, 64, 20, 64, 64, 72); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,255,255,.55)'); c.fillStyle = g; c.fill(); });
     function datSang() {
         if (!the) return;
         vongSang.forEach(m => { m.visible = false; });
@@ -578,11 +562,11 @@ export function dungCho(canvas, { nhe = false, calm = false, nha, o: CAC_O, ke: 
         cam.position.copy(giu.p); cam.quaternion.copy(giu.q); cam.updateMatrixWorld();
         return c;
     }
-    const goc = (x, z) => [[x - .98, 0, z - .8], [x + .98, 0, z - .8], [x - .98, 0, z + 1.05], [x + .98, 0, z + 1.05], [x, 1.75, z - .5]];
+    const goc = (x, z) => [[x - 1.02, 0, z - .8], [x + 1.02, 0, z - .8], [x - 1.02, 0, z + 1.75], [x + 1.02, 0, z + 1.75], [x, 1.75, z - .5]];
     function tinhToan() {
         const ds = []; for (let i = 0; i < SO_O; i++) ds.push(...goc(...toaDo(i)));
         Object.assign(toan, vua(ds, khung));
-        canh.fog.near = toan.d * 1.12; canh.fog.far = toan.d * 2.3;
+        canh.fog.near = toan.d * 1.4; canh.fog.far = toan.d * 2.8; // sương chỉ phủ cảnh xa ngoài chợ, không làm tối bàn cờ
     }
     /** tren: tấm chữ đang che bao nhiêu px phía trên, chừa ra cho khỏi khuất chỗ cần xem. */
     const nhinO = (ds, sat = 2.8, tren = 0) => { const y = Math.max(khung.y, Math.min(tren, H * .45)); return vua(ds.flatMap(i => goc(...toaDo(i))), { ...khung, y, h: khung.y + khung.h - y }, toan.d / sat); };
@@ -616,7 +600,7 @@ export function dungCho(canvas, { nhe = false, calm = false, nha, o: CAC_O, ke: 
         const chay = di.map(({ g, c, tu, to, qua }) => {
             const o = di.filter(x => x.to === to).map(x => x.g), duong = qua;
             const diem = duong.map((i, k) => choDung(i, g, k === c ? o : k === 0 ? di.filter(x => x.tu === tu).map(x => x.g) : [g]));
-            const n = dan[g]; if (!n) return null; n.dang = 'phi'; n.goc.scale.setScalar(.95);
+            const n = dan[g]; if (!n) return null; n.dang = 'phi'; n.goc.scale.setScalar(TO_NGUA);
             return { n, diem, c, o, buoc: -1 };
         }).filter(Boolean);
         const dai = Math.max(1, ...chay.map(x => x.c)); let lanNhin = 0;
@@ -636,7 +620,7 @@ export function dungCho(canvas, { nhe = false, calm = false, nha, o: CAC_O, ke: 
         for (const x of chay) {
             x.n.dang = null; x.n.than.rotation.z = 0; x.n.chan.forEach(m => { m.rotation.z = 0; });
             x.n.xuoi = Math.cos(x.n.goc.rotation.y) >= 0 ? 1 : -1; x.n.goc.rotation.y = x.n.xuoi > 0 ? -.35 : PI + .35; x.n.goc.position.y = 0;
-            x.n.goc.scale.setScalar(x.o.length > 2 ? .78 : .95);
+            x.n.goc.scale.setScalar(x.o.length > 2 ? TO_DONG : TO_NGUA);
             if (conNgua[x.n.gh]) conNgua[x.n.gh].pos = di.find(q => q.g === x.n.gh).to;
         }
         datNgua();
@@ -669,10 +653,11 @@ export function dungCho(canvas, { nhe = false, calm = false, nha, o: CAC_O, ke: 
         if (!vang) {
             const nhom = new T.Group(), thoi = Gom();
             thoi.cau(.24, '#ffc92e', [0, 0, 0], [1.5, .62, .8]); thoi.cau(.15, '#ffe98a', [0, .12, 0], [1, .9, 1]); for (const s of [-1, 1]) thoi.cau(.13, '#ffb000', [s * .33, .1, 0], [.8, 1, .9]);
-            const m = thoi.luoi(bong, { bong: false }); m.position.y = 2.75; nhom.add(m);
-            const cot = new T.Mesh(new T.CylinderGeometry(.55, .95, 5.2, 20, 1, true), new T.MeshBasicMaterial({ map: tranh(8, 128, c => { const g = c.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, 'rgba(255,215,90,0)'); g.addColorStop(1, 'rgba(255,215,90,.55)'); c.fillStyle = g; c.fillRect(0, 0, 8, 128); }), transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, fog: false })); cot.position.y = 2.6; nhom.add(cot);
-            quang(nhom, 0, 2.75, 0, '#ffd23a', 2.2, .55);
-            const bien = new T.Sprite(new T.SpriteMaterial({ map: chu('VÀNG +4', { w: 256, h: 90, co: 50, nen: '#8a5a00', mau: '#fff6c8' }), transparent: true, depthTest: false, fog: false })); bien.position.y = 3.55; bien.scale.set(1.7, .6, 1); bien.renderOrder = 6; nhom.add(bien);
+            const m = thoi.luoi(bong, { bong: false }); m.position.y = 2.6; m.scale.setScalar(.8); nhom.add(m);
+            const cot = new T.Mesh(new T.CylinderGeometry(.45, .8, 3.4, 20, 1, true), new T.MeshBasicMaterial({ map: tranh(8, 128, c => { const g = c.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, 'rgba(255,215,90,0)'); g.addColorStop(1, 'rgba(255,215,90,.55)'); c.fillStyle = g; c.fillRect(0, 0, 8, 128); }), transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, fog: false })); cot.position.y = 1.7; nhom.add(cot);
+            const vien = new T.Mesh(new T.RingGeometry(.84, 1.06, 40), new T.MeshBasicMaterial({ color: '#ffd23a', transparent: true, depthTest: false, depthWrite: false, fog: false })); vien.position.set(0, .9, .06); vien.rotation.x = -.5; nhom.add(vien);
+            quang(nhom, 0, 2.6, 0, '#ffd23a', 1.3, .4);
+            const bien = new T.Sprite(new T.SpriteMaterial({ map: chu('VÀNG +4', { w: 256, h: 90, co: 50, nen: '#8a5a00', mau: '#fff6c8' }), transparent: true, depthTest: false, fog: false })); bien.position.y = 1.95; bien.scale.set(1.6, .56, 1); bien.renderOrder = 6; nhom.add(bien);
             vang = { nhom, thoi: m };
         }
         if (vang.nhom.parent !== the) the.add(vang.nhom);
@@ -701,9 +686,9 @@ export function dungCho(canvas, { nhe = false, calm = false, nha, o: CAC_O, ke: 
         if (q.url !== (s.hinh || '')) {
             if (q.hang) { q.mo.remove(q.hang); q.hang.material.dispose(); q.hang = null; }
             q.url = s.hinh || '';
-            if (s.hinh) { q.hang = tam(s.hinh, 1.12); q.hang.position.set(0, 1.12, .3); q.mo.add(q.hang); q.moi = 0; }
+            if (s.hinh) { q.hang = tam(s.hinh, CO_BIEN, BAT[CAC_O[i].loai]); q.hang.position.set(0, .9, .08); q.mo.add(q.hang); q.moi = 0; }
         }
-        q.vang.visible = mo; q.tien.visible = mo && s.them > 0; ban = true;
+        q.tien.visible = mo && s.them > 0; ban = true;
     }
 
     // ==================== VÒNG VẼ ====================
@@ -734,7 +719,7 @@ export function dungCho(canvas, { nhe = false, calm = false, nha, o: CAC_O, ke: 
         rung = Math.max(0, rung - b * .5);
         if (doGio < 1) { doGio = Math.min(1, doGio + b / 1.6); troiGio(gioDich); if (doGio >= 1) { gioHien = GIO[gioDich]; may.shadowMap.needsUpdate = true; } }
         if (!calm) {
-            for (const q of sap) if (q?.hang) { q.moi = Math.min(1, (q.moi ?? 1) + b * 2.4); const s = 1.12 * (q.moi < 1 ? nhun(q.moi) : 1); q.hang.scale.setScalar(s); q.hang.position.y = 1.12 + Math.sin(T0 * 2.2 + q.bay) * .06; }
+            for (const q of sap) if (q?.hang) { q.moi = Math.min(1, (q.moi ?? 1) + b * 2.4); const s = CO_BIEN * (q.moi < 1 ? nhun(q.moi) : 1); q.hang.scale.setScalar(s); q.hang.position.y = .9 + Math.sin(T0 * 2.2 + q.bay) * .025; }
             for (const d of dong) { d.a += d.v * b; const x = d.cx + Math.cos(d.a) * d.rx, z = d.cz + Math.sin(d.a) * d.rz; d.m.rotation.y = Math.atan2(-Math.sin(d.a) * d.rx * Math.sign(d.v), Math.cos(d.a) * d.rz * Math.sign(d.v)); d.m.position.set(x, Math.abs(Math.sin(T0 * 6 + d.pha)) * .06, z); }
             for (const n of dan) if (!n.dang) { n.than.position.y = Math.sin(T0 * 2.6 + n.pha) * .025; n.nguoi.rotation.z = Math.sin(T0 * 1.7 + n.pha) * .012; }
             for (const n of dan) if (n.moc.visible) { n.moc.position.y = 2.55 + Math.sin(T0 * 5) * .14; n.moc.rotation.y += b * 3; }
@@ -744,7 +729,7 @@ export function dungCho(canvas, { nhe = false, calm = false, nha, o: CAC_O, ke: 
             if (gioDich === 4 && (hoaCho -= b) <= 0) { hoaCho = ngau(.8, 2); phaoHoa(1); }
         }
         vongSang.forEach(m => { if (!m.visible) return; const s = 1 + (m.userData.k === 'chon' ? .06 : .035) * Math.sin(T0 * 7); m.scale.set(s, s, 1); m.material.opacity = m.userData.k === 'toi' ? .75 + .25 * Math.sin(T0 * 7) : 1; m.userData.mui.position.z = 2.45 + Math.abs(Math.sin(T0 * 5)) * .3; });
-        if (vang?.nhom.visible && !calm) { vang.thoi.rotation.y += b * 2.2; vang.thoi.position.y = 2.75 + Math.sin(T0 * 3) * .14; }
+        if (vang?.nhom.visible && !calm) { vang.thoi.rotation.y += b * 2.2; vang.thoi.position.y = 2.6 + Math.sin(T0 * 3) * .1; }
         chan_.forEach((m, i) => { if (m.visible) m.material.opacity = calm ? .9 : .45 + .5 * Math.max(0, Math.sin(T0 * 6 - i * .5)); });
         denQuang.forEach((q, i) => { q.material.opacity = denSang * (.5 + .08 * Math.sin(T0 * 3 + i)); });
         lua.chay(b); giay.chay(b);
@@ -774,7 +759,7 @@ export function dungCho(canvas, { nhe = false, calm = false, nha, o: CAC_O, ke: 
         sang(ds) { dsSang = ds; datSang(); },
         phi,
         /** Đưa máy tới mấy ô này; không đưa gì thì về toàn cảnh. */
-        nhin(ds, sat, tren) { ve_(ds?.length ? nhinO(ds, sat, tren) : toan); },
+        nhin(ds, sat, tren) { ve_(ds?.length ? nhinO(ds, sat, tren) : tren ? nhinO(CAC_O.map((_, i) => i), 1, tren) : toan); },
         get tuDo() { return tay; },
         keo, phong,
         gio: datGio,
