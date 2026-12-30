@@ -818,7 +818,7 @@ const App = {
         $('music-picker').onchange = e => this.changeMusic(e.target.value);
         $('play-music').onclick = () => $('musicToggle').click();
         $('light-mode').onchange = event => { this.setLite(event.target.checked); preferences.setItem('lixi-nhe', event.target.checked ? 'yes' : 'no'); };
-        $('game-sound').onchange = event => { preferences.setItem('lixi-sound', event.target.checked ? 'on' : 'off'); if (event.target.checked) Sound.play('dung'); this.gameMusic(this._muon); };
+        $('game-sound').onchange = event => { preferences.setItem('lixi-sound', event.target.checked ? 'on' : 'off'); if (event.target.checked) Sound.play('dung'); this.gameMusic(this._muon); this.volumeRow(); };
         $('reveal-scratch').onclick = () => ScratchCard.checkReveal(true);
 
         // History
@@ -888,6 +888,7 @@ const App = {
         on('spinBtn', () => this.spinWheel());
         on('wheelCenterBtn', () => this.spinWheel());
         on('btn-play-again', () => this.playAgain());
+        on('btn-result-create', () => { this.leaveGame(); document.getElementById('btn-role-host').click(); });
         on('btn-share-result', () => this.shareResultCard());
         on('btn-leave-result', () => this.leaveGame());
         on('btn-send-bank-info', () => this.sendBankInfo());
@@ -1153,10 +1154,17 @@ const App = {
         this.applyTheme(preferences.getItem('lixi-theme') || 'classic');
         this.changeMusic(preferences.getItem('lixi-music') || 'music1.mp3');
         document.getElementById('game-sound').checked = preferences.getItem('lixi-sound') !== 'off';
+        this.volumeRow();
         document.getElementById('game-music').checked = preferences.getItem('lixi-nhac-tro') !== 'off';
         // Chỉ bật khi người dùng tự chọn. Khoá cũ 'lixi-lite' từng tự ghi 'yes' trên máy 4 nhân nên không đọc nữa;
         // máy yếu nay được cho.js đo nhịp khung hình rồi bớt cảnh nền.
         this.setLite(preferences.getItem('lixi-nhe') === 'yes');
+    },
+
+    // Tắt tiếng rồi thì thanh độ to mờ đi, vẫn kéo được để chọn sẵn mức cho lần bật lại.
+    volumeRow() {
+        const off = !document.getElementById('game-sound').checked, row = document.getElementById('sound-volume-row');
+        row.classList.toggle('tat', off); row.querySelector('small').hidden = !off;
     },
 
     // ==================== STATE ====================
@@ -2447,10 +2455,11 @@ const App = {
         if (tl > 0 && !noPrizes && r.isOpen && !this.isRoomExpired(r) && !(r.events?.length >= 400)) { btn.style.display = 'inline-flex'; btn.textContent = 'Chơi tiếp (còn ' + tl + ' lượt)'; } else btn.style.display = 'none';
         $('result-code').textContent = r.preview ? 'Chơi thử · Không có giá trị nhận thưởng' : 'Mã người chơi #' + this.currentUser.uid.slice(-6);
         $('btn-share-result').hidden = !!r.preview;
+        $('btn-result-create').hidden = !r.preview;
         this.showReceipt(r);
         this.traoLine(r, prize.value);
         if (r.preview) {
-            $('result-message').textContent = 'Đây là chơi thử. Tạo phòng để mời người thân chơi thật nhé!';
+            $('result-message').textContent = 'Thích rồi thì mở phòng cho cả nhà cùng bốc.';
             btn.textContent = 'Chơi thử lại';
         } else if (r.fair && prize.value === 0 && !luck) {
             $('result-message').textContent = 'Quà phi tiền mặt · Không có tiền thưởng.';

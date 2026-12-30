@@ -337,17 +337,21 @@ body:has(dialog[open]) {overflow:hidden}
 .festival-dialog[open] {animation:bat-len .22s cubic-bezier(.3,1.4,.5,1)}
 .festival-dialog::backdrop {background:#1f0103e0}
 .dialog-heading {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+#festival-dialog > .dialog-heading {position:sticky;top:-26px;z-index:3;margin:-26px -26px 10px;padding:26px 26px 8px;border-radius:26px 26px 0 0;background:var(--surface);box-shadow:inset 0 4px #fffaf0,inset 0 5px #e9bf7680,inset 4px 0 #fffaf0,inset 5px 0 #e9bf7680,inset -4px 0 #fffaf0,inset -5px 0 #e9bf7680}
 .dialog-heading h2 {font-size:1.9rem;color:var(--deep)}
 .festival-dialog section {display:grid;gap:14px}
 .festival-dialog .text-button {justify-self:center}
 #panel-guide .section-title {margin-top:22px}
 #panel-guide h3 + p {margin:6px 0 10px;font-size:.96rem}
-#guide-tro {margin-bottom:10px}
+.guide-chon {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.guide-chon .btn {padding-inline:8px;text-wrap:balance}
 .guide-steps {display:grid;gap:16px;margin:0;padding:0;list-style:none;counter-reset:buoc}
 .guide-steps li {position:relative;padding-left:56px;min-height:42px;font-size:.96rem;counter-increment:buoc}
 .guide-steps li::before {content:counter(buoc);position:absolute;left:0;top:2px;display:grid;place-items:center;width:40px;height:40px;border:var(--vien);border-radius:50%;background:var(--kim);color:#6d040b;font:900 1.15rem/1 var(--serif)}
 .guide-steps strong {display:block;font-size:1.03rem}
 .preference-row {justify-content:space-between} .preference-row select {max-width:54%}
+.preference-row small {display:block;font-weight:400;font-size:.82rem;opacity:.75}
+#sound-volume-row.tat input {opacity:.4;filter:grayscale(1)}
 .user-bar {display:flex;align-items:center;gap:14px;overflow-wrap:anywhere}
 .user-avatar {display:grid;place-items:center;flex:none;width:54px;height:54px;border:var(--vien);border-radius:50%;background:var(--kim);color:#6d040b;font:900 1.4rem/1 var(--serif)}
 .card-fields,.challenge-types {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
@@ -410,6 +414,9 @@ body:has(dialog[open]) {overflow:hidden}
     #screen-host-dashboard .tabs {display:grid;grid-template-columns:repeat(6,minmax(0,1fr))} #screen-host-dashboard .tab {grid-column:span 2} #screen-host-dashboard .tab:nth-child(n+4) {grid-column:span 3} /* ba ô trên, hai ô dưới, kín hàng */
     .data-table {font-size:.9rem} .data-table td,.data-table th {padding-inline:7px}
     .festival-dialog {padding:18px}
+    .card-fields .input-field,.preference-row select {padding-inline:10px}
+    .preference-row select {max-width:60%}
+    #festival-dialog > .dialog-heading {top:-18px;margin:-18px -18px 10px;padding:18px 18px 8px}
     .lucky-stage {width:min(94%,430px,max(270px,calc(100svh - 340px)));margin-top:44px}
     .cay-lixi > img {top:-30px;right:-12%} .packet-grid {--ngon:clamp(80px,calc(100svh - 740px),112px);padding-top:var(--ngon);gap:18px 16px;width:min(100%,max(228px,calc((100svh - 261px - var(--ngon)) / 1.48 + 32px)))} /* chín bao nằm trọn một màn, khỏi cuộn mới chọn được */
     .packet-grid .packet {--day:24px} .packet-grid .packet::before {height:24px} .packet-grid .packet:nth-child(-n+3) {--day:calc(var(--ngon) - 54px)} .packet-grid .packet:nth-child(-n+3)::before {height:calc(var(--ngon) - 54px)}

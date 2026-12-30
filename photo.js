@@ -32,6 +32,8 @@ const Photo = (() => {
     // --- Nạp hình theo cảnh và trang phục đang chọn ---
     async function refresh() {
         const ticket = wanted = {};
+        // Trong lúc tải hình thì giữ ảnh cũ (nếu có) và báo đang dựng, không để một khoảng đỏ trống.
+        canvas.parentElement.classList.add('dang-dung');
         PortraitArt.arrange(people);
         controls();
         try {
@@ -41,8 +43,11 @@ const Photo = (() => {
             layers = { back, front };
             people.forEach((person, i) => { person.art = kits[i]; person.key = null; });
             schedule();
+            canvas.parentElement.classList.remove('dang-dung');
         } catch {
-            if (ticket === wanted && dialog.open) status('Chưa tải được hình trang trí. Kiểm tra mạng rồi chọn lại phông cảnh.');
+            if (ticket !== wanted || !dialog.open) return;
+            canvas.parentElement.classList.remove('dang-dung');
+            status('Chưa tải được hình trang trí. Kiểm tra mạng rồi chọn lại phông cảnh.');
         }
     }
 
@@ -428,6 +433,7 @@ const Photo = (() => {
         $('layers').replaceChildren();
         $('note').value = $('signature').value = $('input').value = '';
         canvas.width = canvas.width;
+        canvas.parentElement.classList.remove('dang-dung');
     }
     const point = e => {
         const box = canvas.getBoundingClientRect(), k = PortraitArt.WIDTH / box.width;

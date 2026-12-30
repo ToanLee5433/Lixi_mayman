@@ -106,3 +106,9 @@
 @media(max-height:500px) and (orientation:landscape) {
     .lb-trai {position:static}
 }
+
+@media (max-width:360px) {
+    .lb-gay {padding:0 12px}
+    .lb-gay p {font-size:.98rem}
+    .lb-gay i {width:14px;height:14px}
+}
