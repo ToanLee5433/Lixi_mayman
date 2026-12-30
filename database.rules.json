@@ -649,7 +649,7 @@
     },
     "baiThoai": {
       "$ban": {
-        ".write": "auth != null && !newData.exists() && !root.child('baiBan').child($ban).exists()",
+        ".write": "auth != null && !newData.exists() && !newData.parent().parent().child('baiBan').child($ban).exists()",
         "$to": {
           ".read": "auth != null && root.child('baiBan').child($ban).child('ghe').child($to).child('u').val() == auth.uid",
           "$from": {
