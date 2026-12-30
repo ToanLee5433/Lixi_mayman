@@ -198,7 +198,7 @@ const Chung = (() => {
         const nguoiLam = v => dsGhe().filter(([, q]) => q.r === v.r);
         const daLam = ([i, q], c) => (i === ban.ghe ? lam : q.h) > c;
         // Mỗi câu kết thúc sớm được bao lâu (đơn vị 0,1 giây) do chủ bàn ghi vào mục "đoán", máy nào cũng đọc chung.
-        const docSom = v => { const o = []; for (const q of Object.values(ban.data.doan || {})) if (Math.floor(q.k / 1000) === v.r) String(q.t).split('.').forEach((x, i) => { o[i] = Math.max(o[i] || 0, parseInt(x, 36) || 0); }); return o; };
+        const docSom = v => { const q = ban.data.doan?.[ban.chu()]; return q && Math.floor(q.k / 1000) === v.r ? String(q.t).split('.').map(x => parseInt(x, 36) || 0) : []; };
         function lich(t) {
             let dau = 0;
             for (let i = 0; i < SO_CAU; i++) {
