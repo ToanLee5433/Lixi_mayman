@@ -28,10 +28,10 @@ const Hoi = (() => {
 
     const stalls = [
         ['nhip', 'nhip', 'dao', 'Đọc theo nhịp', 'Trống dồn, hình tới, líu lưỡi là uống nước.'],
-        ['baucua', 'batlac', 'son', 'Bầu cua', 'Đặt hạt dưa, lắc bát, hồi hộp mở.'],
-        ['loto', 'loto', 'mai', 'Lô tô', 'Có người rao thơ, đủ hàng thì hô Kinh.'],
-        ['oanquan', 'banquan', 'dong', 'Ô ăn quan', 'Đấu với máy hoặc với đứa em láu cá.'],
-        ['dovui', 'dovui', 'cham', 'Đố vui Tết', 'Tám câu, có một đáp án rất đáng ngờ.'],
+        ['baucua', 'batlac', 'son', 'Bầu cua', 'Lắc bát chơi một mình, hoặc mỗi người một máy.'],
+        ['loto', 'loto', 'mai', 'Lô tô', 'Mỗi người một vé trên máy mình, ai Kinh trước ăn.'],
+        ['oanquan', 'banquan', 'dong', 'Ô ăn quan', 'Đấu với máy, hoặc với người ở máy khác.'],
+        ['dovui', 'dovui', 'cham', 'Đố vui Tết', 'Tám câu, cả bàn thi xem ai nhanh.'],
         ['nguqua', 'nguqua', 'mai', 'Bày mâm ngũ quả', 'Ba miền ba kiểu, chụp gửi nhóm nhà.'],
         ['xinchu', 'but', 'son', 'Xin chữ ông đồ', 'Thầy viết từng nét, bạn cũng tự tô được.'],
         ['lich', 'neu', 'dong', 'Lịch Tết', 'Đếm ngược, việc cần làm, tuổi xông đất.'],
@@ -408,19 +408,21 @@ const Hoi = (() => {
     }
 
     // ---------- Ô ăn quan ----------
-    function oanquan() {
-        let board = D.newBoard(), rival = '2', chosen = null, busy = false, speed = 190;
+    // net: bàn chung hai máy (chung.js): { ghe: 0 đi trước, 1, -1 là người coi; ten: [hai tên]; di(nước, thế cờ); het() }
+    function oanquan(box = stage, net = null) {
+        let cho = null;
+        let board = D.newBoard(), rival = net ? 'x' : '2', chosen = null, busy = false, speed = 190;
         const taunt = { gain: ['Ăn đậm! Đối thủ ngồi thẳng lưng lên rồi.', 'Quơ một mẻ, tay nhanh hơn mắt.', 'Nước này bà ngoại cũng phải gật gù.'], none: ['Rải cho vui cửa vui nhà.', 'Nước này gọi là chiến thuật dài hơi.', 'Chưa ăn được gì, nhưng thần thái ổn.'] };
         const spots = Array.from({ length: 24 }, (_, i) => { const a = i * 2.4, r = 5 + 6.1 * Math.sqrt(i); return [50 + r * Math.cos(a), 50 + r * Math.sin(a)]; });
-        stage.innerHTML = `<div class="khung hoi-quan">
+        box.innerHTML = `<div class="khung hoi-quan">
             <p class="hoi-mc" id="hoi-say" role="status"></p>
             <div class="hoi-score"><div data-score="1"><span></span><b></b></div><div data-score="0"><span></span><b></b></div></div>
             <svg class="hoi-soi" aria-hidden="true"><defs><radialGradient id="hoi-soi" cx=".34" cy=".3" r=".8"><stop stop-color="#fffdf4"/><stop offset=".5" stop-color="#f6e2b8"/><stop offset="1" stop-color="#b07a36"/></radialGradient><radialGradient id="hoi-soi-to" cx=".36" cy=".28" r=".85"><stop stop-color="#ff8a70"/><stop offset=".45" stop-color="#d3121b"/><stop offset="1" stop-color="#5e040a"/></radialGradient></defs></svg><div class="hoi-board" id="hoi-board">${Array.from({ length: 12 }, (_, i) => `<button class="${D.quanCell(i) ? 'quan' : 'dan'}" data-cell="${i}" style="grid-area:c${i}"></button>`).join('')}<span class="hoi-tay" id="hoi-tay" hidden aria-hidden="true"></span></div>
             <div class="hoi-way" id="hoi-way" hidden><button class="btn" data-way="-1">← Rải sang trái</button><button class="btn" data-way="1">Rải sang phải →</button></div>
             <div class="hoi-quan-tools">${segmented('rival', 'Đối thủ', [['0', 'Máy dễ'], ['2', 'Máy vừa'], ['5', 'Máy khó'], ['x', 'Hai người']], rival)}<button class="btn btn-sm" id="hoi-new">Ván mới</button></div>
             <details class="hoi-rules"><summary>Luật chơi</summary><ul><li>Mỗi ô dân có 5 quân, mỗi quan tính 10. Chọn một ô bên mình, bốc hết và rải từng quân theo một chiều.</li><li>Rải xong mà ô kế tiếp có dân thì bốc lên rải tiếp.</li><li>Ô kế tiếp trống, ô sau nó có quân thì ăn ô đó. Cứ cách một ô trống lại ăn tiếp.</li><li>Gặp hai ô trống liền nhau, hoặc gặp ô quan còn quân, thì mất lượt.</li><li>Hết dân trên sân mình thì lấy 5 quân đã ăn rải lại, thiếu thì vay đối thủ.</li><li>Hai ô quan đều hết thì ván kết thúc, dân còn lại bên nào thuộc bên đó. Đây là luật phổ biến, mỗi nơi có thể hơi khác.</li></ul></details></div>`;
-        const people = () => (rival === 'x' ? ['Người dưới', 'Người trên'] : ['Bạn', ['Máy dễ', 'Máy vừa', 'Máy khó'][['0', '2', '5'].indexOf(rival)]]);
-        const canPlay = i => !busy && !board.over && !D.quanCell(i) && (i < 6 ? 0 : 1) === board.turn && board.dan[i] > 0 && (rival === 'x' || board.turn === 0);
+        const people = () => net ? net.ten : (rival === 'x' ? ['Người dưới', 'Người trên'] : ['Bạn', ['Máy dễ', 'Máy vừa', 'Máy khó'][['0', '2', '5'].indexOf(rival)]]);
+        const canPlay = i => !busy && !board.over && !D.quanCell(i) && (i < 6 ? 0 : 1) === board.turn && board.dan[i] > 0 && (net ? board.turn === net.ghe : rival === 'x' || board.turn === 0);
         function paintCell(i, dan, quan, extra = '') {
             const cell = $(`[data-cell="${i}"]`), count = dan[i], big = D.quanCell(i) && quan[i / 6], k = count < 8 ? 1.55 : count < 15 ? 1.2 : 1;
             cell.innerHTML = `<svg viewBox="0 0 100 ${D.quanCell(i) ? 170 : 100}" aria-hidden="true"><g transform="translate(0 ${D.quanCell(i) ? 35 : 0})">${big ? '<ellipse cx="50" cy="50" rx="33" ry="44" class="big"/>' : ''}${spots.slice(0, Math.min(24, count)).map(([x, y]) => `<circle cx="${(50 + (x - 50) * k).toFixed(1)}" cy="${(50 + (y - 50) * k).toFixed(1)}" r="${7.5 * k}"/>`).join('')}</g></svg><b>${count + (big ? 10 : 0) || ''}</b>`;
@@ -437,7 +439,7 @@ const Hoi = (() => {
             });
             $('#hoi-way').hidden = chosen === null;
             // Bên trên ngồi đối diện nên trái phải trên màn hình bị đảo so với chiều đi.
-            $('#hoi-way').classList.toggle('top', chosen !== null && chosen > 6);
+            $('#hoi-way').classList.toggle('top', chosen !== null && (net?.ghe === 1 ? chosen < 6 : chosen > 6));
         }
         function ended() {
             const [a, b] = board.score, names = people(); seal('oanquan');
@@ -447,9 +449,10 @@ const Hoi = (() => {
             if (a === b) sound('ankhach'); else if (a > b || rival === 'x') Vfx.celebrate(rival === '5' ? 4 : 3, $('#hoi-board')); else sound('thua');
         }
         let game = 0;
-        async function go(cell, dir) {
+        async function go(cell, dir, tuXa) {
             const mine = game, mover = board.turn, result = D.play(board, cell, dir);
             if (!result) return;
+            if (net && !tuXa) net.di(`${cell.toString(36)}${dir > 0 ? 'p' : 't'}`, result.board);
             busy = true; chosen = null; $('#hoi-way').hidden = true;
             const dan = [...board.dan], quan = [...board.quan], score = [...board.score];
             let gained = 0, before = -1, held = 0, count = 0, meals = 0;
@@ -479,9 +482,10 @@ const Hoi = (() => {
             }
             hold(0);
             board = result.board; busy = false; paint();
-            if (board.over) return ended();
+            if (cho) { const [n, c] = cho; cho = null; return nhan(n, c); }
+            if (board.over) { ended(); return net?.het(); }
             const who = people()[mover];
-            $('#hoi-say').textContent = (gained ? `${who} ăn ${gained} điểm. ${D.pick(taunt.gain)}` : `${who} không ăn được quân nào. ${D.pick(taunt.none)}`) + (rival === 'x' ? ` Tới ${people()[board.turn].toLowerCase()}.` : '');
+            $('#hoi-say').textContent = (gained ? `${who} ăn ${gained} điểm. ${D.pick(taunt.gain)}` : `${who} không ăn được quân nào. ${D.pick(taunt.none)}`) + (net ? (board.turn === net.ghe ? ' Tới lượt bạn.' : ` Tới lượt ${net.ten[board.turn]}.`) : rival === 'x' ? ` Tới ${people()[board.turn].toLowerCase()}.` : '');
             if (rival !== 'x' && board.turn === 1) {
                 busy = true; paint(); await wait(750); if (mine !== game) return;
                 const move = D.think(board, Number(rival)); busy = false; go(...move);
@@ -494,6 +498,19 @@ const Hoi = (() => {
         $('#hoi-new').onclick = restart;
         onSegment('rival', value => { rival = value; restart(); });
         restart();
+        if (!net) return;
+        $('.hoi-quan-tools').hidden = true;
+        $('#hoi-board').classList.toggle('lat', net.ghe === 1); // người ngồi ghế hai thấy hàng của mình ở dưới
+        $('#hoi-say').textContent = net.ghe < 0 ? `Bạn đang coi ${net.ten[0]} đấu với ${net.ten[1]}.` : net.ghe === 0 ? 'Bạn đi trước. Chọn một ô ở hàng dưới.' : `${net.ten[0]} đi trước. Hàng dưới là của bạn.`;
+        // Nước của máy kia: đi lại được từ thế cờ đang thấy thì diễn, không thì đặt thẳng thế cờ mới.
+        function nhan(nuoc, moi) {
+            if (busy) { cho = [nuoc, moi]; return; }
+            const cell = parseInt(nuoc[0], 36), dir = nuoc[1] === 'p' ? 1 : -1, thu = D.play(board, cell, dir);
+            if (thu && JSON.stringify(thu.board) === JSON.stringify(moi)) return go(cell, dir, true);
+            game++; busy = false; chosen = null; $('#hoi-tay').hidden = true; board = moi; paint();
+            if (board.over) { ended(); net.het(); }
+        }
+        return { nhan, dong() { game++; } };
     }
 
     // ---------- Đố vui ----------
@@ -678,7 +695,8 @@ const Hoi = (() => {
         root.dataset.view = id;
         document.getElementById('hoi-title').textContent = id === 'hub' ? 'Hội xuân Đinh Mùi' : titleOf(id);
         document.getElementById('hoi-back').textContent = id === 'hub' ? 'Trang chủ' : 'Các sạp khác';
-        views[id]();
+        const chung = typeof Chung !== 'undefined' ? Chung : null; // bàn chung nhiều máy (chung.js)
+        if (!chung?.chiem(id, stage)) { views[id](); chung?.gan(id, stage); }
         document.dispatchEvent(new CustomEvent('hoi:mo', { detail: id }));
     }
     // Cho trò lớn nằm ở tệp riêng: thêm màn mới và dùng chung hạt dưa, âm thanh, hẹn giờ.
@@ -706,5 +724,5 @@ const Hoi = (() => {
         if (wanted && !Moi.link) { history.replaceState(null, '', location.pathname); open(wanted); }
     }
     document.addEventListener('DOMContentLoaded', init);
-    return { open, add, kit };
+    return { open, add, kit, ten: titleOf, quan: (box, net) => oanquan(box, net) };
 })();

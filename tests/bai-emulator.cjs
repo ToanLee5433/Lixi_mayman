@@ -77,6 +77,10 @@ async function nhatBet() { // Kiểu nhất nhì ba bét (tắt đếm lá): cá
     await tables[0].start(); await until(() => tables.every(t => t.round === 1 && t.stage === 'choi'), 'vào ván'); tables.forEach(t => t.setAuto(true)); await ended(tables);
     assert.deepEqual(tables[0].S, tables[1].S); assert.ok(!tables[0].S.dem); assert.equal(tables[0].seats().reduce((n, s) => n + s.total, 0), 0); for (const t of tables) await t.leave();
 }
+async function bonGhe() { // Chủ bàn Lá Cuối chọn bàn bốn thì máy chỉ ngồi bù tới bốn; số ghế khác bị chặn
+    const people = [await client('Bốn')], [t] = await gather(people, rule('lacuoi')); await denied(D.set(people[0].at(`baiBan/${t.code}/luat/s`), 5), 'bàn năm ghế');
+    await t.setRule({ s: 4 }); await until(() => t.data.luat.s === 4, 'đổi số ghế'); await t.start(); await until(() => t.round === 1 && t.S, 'chia bài'); assert.equal(t.seats().length, 4); await t.leave(); await deleteAll(people);
+}
 async function deleteAll(people) { people.forEach(p => p.db.goOffline()); }
 async function full(game, names, m) { // Cả ván do máy khách tự đánh, hai ván liền
     const people = await Promise.all(names.map(n => client(n + game))), tables = await gather(people, rule(game, m));
@@ -84,6 +88,7 @@ async function full(game, names, m) { // Cả ván do máy khách tự đánh, h
         await tables[0].start(); await until(() => tables.every(t => t.round === round && t.stage === 'choi' && t.S.phase !== 'mo'), 'vào ván ' + round); tables.forEach(t => t.setAuto(true)); await ended(tables);
         for (const t of tables) { assert.deepEqual(t.S, tables[0].S, 'mọi máy tính ra cùng kết quả'); assert.deepEqual(t.S.dead, []); assert.equal(t.bad, 0); assert.deepEqual(t.lost, []); }
     }
+    if (m) assert.equal(tables[0].seats().length, game === 'lacuoi' ? 6 : 4, 'máy ngồi bù cho đủ bàn');
     assert.equal(tables[0].seats().reduce((a, s) => a + s.total, 0), 0); const code = tables[0].code, moves = tables[0].data.van.moc.n;
     for (const t of tables) await t.leave(); return [game, names.length, moves, code];
 }
@@ -107,7 +112,7 @@ async function idle() { // Người ngồi đó mà không bấm: hết 25 giây
     let acted = false; t.onMove = ({ m }) => { if (m.g === t.me && ['danh', 'bo'].includes(m.k)) acted = true; }; await until(() => acted || t.S.phase === 'het', 'hết giờ tự đi', 90000); await late.leave(); await t.leave();
 }
 (async () => {
-    const jobs = { secrets, talk, 'nhất bét': nhatBet, 'tienlen 4': () => full('tienlen', ['A', 'B', 'C', 'D'], false), 'tienlen 2 + may': () => full('tienlen', ['E', 'F'], true), 'lacuoi 6': () => full('lacuoi', ['G', 'H', 'I', 'K', 'L', 'M'], false), 'lacuoi 3 + may': () => full('lacuoi', ['N', 'O', 'P'], true), dropout, idle, 'lat lai': reopen };
+    const jobs = { secrets, talk, 'nhất bét': nhatBet, 'bốn ghế': bonGhe, 'tienlen 4': () => full('tienlen', ['A', 'B', 'C', 'D'], false), 'tienlen 2 + may': () => full('tienlen', ['E', 'F'], true), 'lacuoi 6': () => full('lacuoi', ['G', 'H', 'I', 'K', 'L', 'M'], false), 'lacuoi 3 + may': () => full('lacuoi', ['N', 'O', 'P'], true), dropout, idle, 'lat lai': reopen };
     const wanted = process.argv.slice(2), list = Object.entries(jobs).filter(([k]) => !wanted.length || wanted.includes(k));
     const got = await Promise.allSettled(list.map(async ([k, job]) => { const begin = Date.now(), extra = await job(); console.log('ok', k, Date.now() - begin, 'ms', extra || ''); }));
     got.forEach((r, i) => { if (r.status === 'rejected') console.error('HỎNG', list[i][0], r.reason); });

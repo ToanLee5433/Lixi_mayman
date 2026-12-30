@@ -1,13 +1,29 @@
-// Nói chuyện bằng giọng trong bàn bài. Tiếng đi thẳng giữa các điện thoại (WebRTC), không qua máy chủ, không tốn tiền.
+// Nói chuyện bằng giọng trong bàn bài. Tiếng đi thẳng giữa các điện thoại (WebRTC), không tốn tiền.
 // Máy chủ chỉ chuyển lời hẹn kết nối ở baiThoai/{mã}/{ghế nhận}/{ghế gửi}, mỗi người chỉ đọc được ô của mình.
-// Không có máy chủ chuyển tiếp (TURN) nên vài cặp mạng di động sẽ không nối được, bảng này nói thẳng khi gặp.
+// Cặp mạng nào không nối thẳng được thì đi vòng qua trạm chuyển tiếp (TURN, gói miễn phí của Metered), vẫn mã hoá.
+// Địa chỉ xin khoá trạm nằm ở cauHinh/turn trong Realtime Database, người quản trị đặt, không để trong kho mã công khai:
+//   { "url": "https://<tên>.metered.live/api/v1/turn/credentials?apiKey=<khoá của TURN credential, KHÔNG phải Secret key>" }
+// Chưa đặt, hết dung lượng hay lỗi gì thì vẫn gọi thẳng như cũ.
 const BaiThoai = (() => {
-    const ice = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
+    const STUN = { urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] };
+    let ice = [STUN], fetching = null, turn = 0; // turn đổi mỗi lần tắt, để lần bật đang dở biết mà thôi
     let table = null, hooks = null, mine = 0, mic = null, muted = false, inbox = null, onMail = null, timer = 0, box = null, audio = null, meters = new Map();
     const peers = new Map(); // ghế -> { pc, v, el, state, since, tries }
     const on = () => !!mine;
     const esc = text => String(text ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
     const others = () => Object.entries(table?.data?.ghe || {}).map(([i, s]) => [Number(i), s]).filter(([i, s]) => i !== table.seat && s.on !== false);
+
+    function relays() { // Lấy được thì giữ cho cả lần mở trang; hỏng thì lần bật sau thử lại
+        return fetching ||= (async () => {
+            const url = (await RoomService.rest('cauHinh/turn'))?.url;
+            if (!/^https:\/\/[a-z0-9-]+\.metered\.live\/api\/v1\/turn\/credentials\?apiKey=[\w-]+$/.test(url)) return [];
+            const control = new AbortController(), limit = setTimeout(() => control.abort(), 5000);
+            try {
+                const response = await fetch(url, { credentials: 'omit', signal: control.signal }), list = response.ok ? await response.json() : [];
+                return (Array.isArray(list) ? list : []).filter(s => s?.urls && s.username && s.credential);
+            } finally { clearTimeout(limit); }
+        })().catch(() => []).then(list => { if (!list.length) fetching = null; return list; });
+    }
 
     function meter(key, stream) { // Ai đang nói thì viền mặt người đó sáng lên
         try { audio ||= new (window.AudioContext || window.webkitAudioContext)(); audio.resume?.(); const node = audio.createAnalyser(); node.fftSize = 256; audio.createMediaStreamSource(stream).connect(node); meters.set(key, { node, data: new Uint8Array(node.fftSize), lit: 0 }); } catch { /* Không đo được thì thôi. */ }
@@ -28,10 +44,14 @@ const BaiThoai = (() => {
         pc.onconnectionstatechange = () => { if (peers.get(seat) !== peer) return; peer.state = pc.connectionState === 'connected' ? 'xong' : ['failed', 'closed'].includes(pc.connectionState) ? 'hong' : 'noi'; paint(); };
         return peer;
     }
-    // Gửi một lần cả lời hẹn lẫn đường đi (đợi gom đủ, tối đa 2,5 giây) cho đỡ tốn lượt ghi.
+    // Gửi một lần cả lời hẹn lẫn đường đi (đợi gom đủ, tối đa 2,5 giây, có trạm chuyển tiếp thì 4 giây) cho đỡ tốn lượt ghi.
     async function describe(pc, make) {
         await pc.setLocalDescription(await make.call(pc));
-        if (pc.iceGatheringState !== 'complete') await new Promise(done => { const end = setTimeout(done, 2500); pc.onicegatheringstatechange = () => { if (pc.iceGatheringState === 'complete') { clearTimeout(end); done(); } }; });
+        if (pc.iceGatheringState !== 'complete') await new Promise(done => {
+            let soon; const finish = () => { clearTimeout(end); clearTimeout(soon); done(); }, end = setTimeout(finish, ice.length > 1 ? 4000 : 2500);
+            pc.onicegatheringstatechange = () => { if (pc.iceGatheringState === 'complete') finish(); };
+            pc.onicecandidate = event => { if (event.candidate?.type === 'relay') { clearTimeout(soon); soon = setTimeout(finish, 500); } }; // có đường qua trạm rồi thì khỏi đợi nốt các cổng còn lại
+        });
         return pc.localDescription.sdp;
     }
     const send = (to, k, v, s) => inbox.child(`${to}/${table.seat}`).set({ k, a: mine, b: v, s }).catch(() => { const p = peers.get(to); if (p) { p.state = 'hong'; paint(); } });
@@ -61,17 +81,21 @@ const BaiThoai = (() => {
 
     async function start() {
         if (mine || !table) return;
+        const ticket = turn;
         if (!navigator.mediaDevices?.getUserMedia || typeof RTCPeerConnection === 'undefined') { App.showToast('Trình duyệt này không gọi được. Mở bằng Chrome hoặc Safari nhé.', 'error'); return; }
+        const relaying = relays(); // xin trạm song song với lúc hỏi quyền micro
         let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
         catch { App.showToast('Chưa được dùng micro. Cho phép micro trong cài đặt trình duyệt rồi bấm lại.', 'error'); return; }
-        if (!table || mine) { stream.getTracks().forEach(t => t.stop()); return; }
+        const found = await Promise.race([relaying, new Promise(done => setTimeout(done, 4000, []))]); // chậm quá thì gọi thẳng
+        if (!table || mine || ticket !== turn) { stream.getTracks().forEach(t => t.stop()); return; }
+        ice = [STUN, ...found];
         mic = stream; muted = false; mine = 1 + Math.floor(Math.random() * 999999998); meter(table.seat, stream);
         inbox = table.mail(); onMail = snap => mail(snap.val()); inbox.child(String(table.seat)).on('value', onMail);
         try { await table.voice(mine); } catch { stop(); App.showToast('Chưa bật được. Kiểm tra mạng rồi thử lại nhé.', 'error'); return; }
         timer = setInterval(step, 500); step(); paint();
     }
     function stop() {
-        clearInterval(timer); if (inbox && onMail) { inbox.child(String(table.seat)).off('value', onMail); inbox.child(String(table.seat)).remove().catch(() => {}); }
+        turn++; clearInterval(timer); if (inbox && onMail) { inbox.child(String(table.seat)).off('value', onMail); inbox.child(String(table.seat)).remove().catch(() => {}); }
         if (mine) table?.voice(0).catch(() => {}); mine = 0; [...peers.keys()].forEach(drop); mic?.getTracks().forEach(t => t.stop()); mic = null; onMail = null; meters.clear();
         hooks?.root.querySelectorAll('.dang-noi').forEach(el => el.classList.remove('dang-noi')); paint();
     }
@@ -83,7 +107,7 @@ const BaiThoai = (() => {
         const html = `<p>Nói chuyện với cả bàn</p>${on() ? `<div class="bai-thoai-nut"><button class="btn ${muted ? '' : 'btn-gold'}" data-th="tat" aria-pressed="${muted}">${muted ? 'Mở micro' : 'Tắt micro'}</button><button class="btn" data-th="roi">Thôi nói</button></div>` : '<button class="btn btn-gold btn-block" data-th="vao">Bật micro</button>'}
             <ul>${list.length ? list.map(([seat, s]) => `<li><b>${esc(s.n)}</b><span class="${peers.get(seat)?.state === 'hong' ? 'mat-mang' : ''}">${s.v > 0 ? label(seat) : 'Chưa bật'}</span></li>`).join('') : '<li><span>Chưa có ai khác trong bàn.</span></li>'}</ul>
             ${[...peers.values()].some(p => p.blocked) ? '<button class="btn btn-block" data-th="nghe">Bấm để nghe</button>' : ''}
-            ${[...peers.values()].some(p => p.state === 'hong') ? '<small>Có cặp mạng không nối thẳng được (hay gặp khi một bên dùng 4G). Đổi sang Wi-Fi rồi bật lại, hoặc nhắn tin nhé.</small>' : `<small>${talking.length && !on() ? 'Có người đang chờ nói chuyện. ' : ''}Tiếng đi thẳng giữa các máy, không ghi lại. Người cùng nói có thể thấy địa chỉ mạng của nhau, nên chỉ bật khi ngồi với người quen.</small>`}`;
+            ${[...peers.values()].some(p => p.state === 'hong') ? '<small>Có cặp mạng chưa nối được. Đổi mạng (4G sang Wi-Fi hoặc ngược lại) rồi bật lại, hoặc nhắn tin nhé.</small>' : `<small>${talking.length && !on() ? 'Có người đang chờ nói chuyện. ' : ''}Tiếng không được ghi lại. Người cùng nói có thể thấy địa chỉ mạng của nhau, nên chỉ bật khi ngồi với người quen.</small>`}`;
         if (box.dataset.html !== html) { box.dataset.html = html; box.innerHTML = html; }
     }
     function click(event) {

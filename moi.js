@@ -11,6 +11,10 @@ const Moi = (() => {
         dechay: { ten: 'Dê chạy Tết', goc: 'choiBan', ma: 'chay', ghe: 8, hinh: 'art/3d/chay-bia.webp?v=chay1', co: [960, 720], bia: true },
         vedoan: { ten: 'Vẽ đoán Tết', goc: 'choiBan', ma: 've', ghe: 8, hinh: 'art/3d/ve-bia.webp?v=ve1', co: [960, 720], bia: true },
         duxuan: { ten: 'Du xuân rước lộc', goc: 'choiBan', ma: 'xuan', ghe: 8, hinh: 'art/3d/xuan-bia.webp?v=xuan3', co: [960, 720], bia: true, loai: 'làng' },
+        loto: { ten: 'Lô tô', goc: 'choiBan', ma: 'loto', ghe: 8, hinh: 'art/3d/i-loto.webp?v=gam1', co: [360, 360] },
+        baucua: { ten: 'Bầu cua', goc: 'choiBan', ma: 'baucua', ghe: 8, hinh: 'art/3d/i-batlac.webp?v=gam1', co: [360, 360] },
+        oanquan: { ten: 'Ô ăn quan', goc: 'choiBan', ma: 'oanquan', ghe: 8, hinh: 'art/3d/i-banquan.webp?v=gam1', co: [360, 360] },
+        dovui: { ten: 'Đố vui Tết', goc: 'choiBan', ma: 'dovui', ghe: 8, hinh: 'art/3d/i-dovui.webp?v=gam1', co: [360, 360] },
         chencho: { ten: 'Chen Chợ Tết', goc: 'chenBan', ghe: 4, hinh: 'art/3d/cc-bia.webp?v=chen1', co: [960, 720], bia: true }
     };
     const PHONG = { ten: 'Phòng lì xì', hinh: 'art/3d/i-boc.webp?v=gam1', co: [360, 360], loai: 'phòng' };

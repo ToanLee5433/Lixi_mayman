@@ -235,7 +235,7 @@ const Chen = (() => {
             <header class="cc-dau"><button type="button" class="cc-nut" data-c="thoat" aria-label="Thoát">${icon('back')}</button>
                 <p class="cc-phien"><b id="cc-phien"></b><span id="cc-gio"></span></p>
                 ${t.local ? '' : `<button type="button" class="cc-nut" data-c="tin" aria-label="Nhắn tin">${icon('chat')}<i class="cc-cham" hidden></i></button><button type="button" class="cc-nut" data-c="thoai" data-b="thoai" aria-label="Nói chuyện bằng giọng">${icon('mic')}</button>`}
-                <button type="button" class="cc-nut" data-c="luat" aria-label="Luật chơi">${icon('help')}</button><button type="button" class="cc-nut" data-c="tieng"></button></header>
+                <button type="button" class="cc-nut cc-to-man" data-c="to" aria-label="Phóng to màn hình" ${document.documentElement.requestFullscreen ? '' : 'hidden'}>⛶</button><button type="button" class="cc-nut" data-c="luat" aria-label="Luật chơi">${icon('help')}</button><button type="button" class="cc-nut" data-c="tieng"></button></header>
             <ol class="cc-ghe" id="cc-ghe"></ol>
             <div class="cc-vong" id="cc-vong"><div class="cc-ban" id="cc-ban">${C.TILES.map((tile, i) => tileHTML(tile, i)).join('')}<div class="cc-giua" id="cc-giua" aria-live="polite"></div><div class="cc-ngua" aria-hidden="true"></div></div></div>
             <footer class="cc-duoi"><button type="button" class="cc-mam" id="cc-mam" data-c="mam" aria-label="Xem giỏ hàng và cách tính lộc"></button><div class="cc-tay" id="cc-tay" role="group" aria-label="Lá bước của bạn"></div><button type="button" class="btn btn-gold cc-chot" id="cc-chot"></button></footer>
@@ -621,7 +621,7 @@ const Chen = (() => {
             if (S.het) { await wait(700); if (!closed && my === run) final(); return; }
             if (S.su) { play('trong'); if (S.su === 'giaothua') { Vfx.fireworks(4, { area: [.08, .92, .08, .4] }); } Vfx.pop(center.querySelector('.cc-su'), 1.15); }
             else play('denluot', { vol: .5 });
-            if (t.kind === 'chuyen') cover(t.pending()[0] ?? 0);
+            if (t.kind === 'chuyen') { await wait(1200); if (!closed && my === run) cover(t.pending()[0] ?? 0); } // đợi chữ cộng lộc bay xong rồi mới che
         }
 
         // ---------- Tan chợ ----------
@@ -680,6 +680,7 @@ const Chen = (() => {
             if (c === 'thoat') ask();
             if (c === 'phao') { if (!canPick()) return; if (trap >= 0) { trap = -1; trapping = false; } else { trapping = !trapping; if (trapping) { card = 0; sel = null; } } play('nac'); draw(); }
             if (c === 'mam') sheet('gio');
+            if (c === 'to') { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else document.documentElement.requestFullscreen().catch(() => {}); }
             if (c === 'luat') sheet('luat');
             if (c === 'tin') { $('#cc-xem').hidden = true; voice.hidden = true; chat.toggle(); $('.cc-cham').hidden = true; }
             if (c === 'thoai') { $('#cc-xem').hidden = true; chat.toggle(false); voice.hidden = !voice.hidden; if (!voice.hidden && typeof BaiThoai !== 'undefined') BaiThoai.open(voice, t); }
@@ -712,6 +713,7 @@ const Chen = (() => {
             t.onRound = null; if (t.local) t.leave(); else { t.onChange = null; if (typeof BaiThoai !== 'undefined' && silent) BaiThoai.stop(); }
             if (typeof App !== 'undefined') App.gameMusic(null);
             root.remove();
+            if (!silent && document.fullscreenElement) document.exitFullscreen().catch(() => {});
             if (view === api) { view = null; document.body.classList.remove('gop-dang-choi'); if (silent) return; if (guarded) { guarded = false; history.back(); } onClose?.(); }
         }
         const api = { table: t, close, restart }; view = api;
