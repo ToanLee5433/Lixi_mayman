@@ -705,6 +705,8 @@ const Hoi = (() => {
         const chung = typeof Chung !== 'undefined' ? Chung : null; // bàn chung nhiều máy (chung.js)
         if (!chung?.chiem(id, stage)) { views[id](); chung?.gan(id, stage); }
         document.dispatchEvent(new CustomEvent('hoi:mo', { detail: id }));
+        // Địa chỉ nhớ đang xem trò nào, để điện thoại tự tải lại (qua Zalo rồi quay về) vẫn đúng chỗ. Ra khỏi trò thì moi.js dọn.
+        if (new URLSearchParams(location.search).get('hoi') !== id) history.replaceState(history.state, '', location.pathname + '?hoi=' + id);
     }
     // Cho trò lớn nằm ở tệp riêng: thêm màn mới và dùng chung hạt dưa, âm thanh, hẹn giờ.
     function add(id, title, view, banner) { extra[id] = { title, banner }; views[id] = () => view(stage); }
@@ -728,7 +730,7 @@ const Hoi = (() => {
         document.getElementById('hoi-back').onclick = () => { if (current === 'hub') App.showScreen('screen-home'); else open('hub'); };
         new MutationObserver(() => { if (!root.classList.contains('active') && current) { leave(); current = null; stage.innerHTML = ''; } }).observe(root, { attributes: true, attributeFilter: ['class'] });
         const wanted = new URLSearchParams(location.search).get('hoi');
-        if (wanted && !Moi.link) { history.replaceState(null, '', location.pathname); open(wanted); }
+        if (wanted && !Moi.link) open(wanted);
     }
     document.addEventListener('DOMContentLoaded', init);
     return { open, add, kit, ten: titleOf, quan: (box, net) => oanquan(box, net) };

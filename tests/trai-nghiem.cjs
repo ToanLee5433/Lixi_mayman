@@ -163,6 +163,29 @@ const server = http.createServer((request, response) => {
     { // Số tiền in chữ lớn: phông tiêu đề chỉ có chữ hoa nên "đ" thành "Đ"; dùng ký hiệu ₫ như mọi chỗ khác.
         const page = await open(); assert.deepEqual(await page.evaluate(() => [PrizeLook.label({ name: 'x', value: 20000 }), Giat.money(56000), Gui.money({ s: 50000 }), App.formatMoney(10000)]), ['20.000 ₫', '56.000 ₫', '50.000 ₫', '10.000 ₫']); await page.context().close();
     }
+    { // Đang xem trò nào thì địa chỉ nhớ trò đó: điện thoại tự tải lại (qua Zalo rồi quay về) vẫn đúng chỗ. Ra khỏi trò thì địa chỉ sạch.
+        const page = await open(), o = () => page.evaluate(() => [document.querySelector('.screen.active').id, document.getElementById('screen-hoi').dataset.view, location.search]);
+        const toi = async () => { await page.waitForFunction(() => typeof App !== 'undefined' && window.Dem); await page.waitForTimeout(600); };
+        for (const tro of ['duxuan', 'dechay', 'gopqua', 'loto']) {
+            await page.goto(url + '?hoi=' + tro); await toi(); assert.deepEqual(await o(), ['screen-hoi', tro, '?hoi=' + tro], 'mở link ' + tro);
+            await page.reload(); await toi(); assert.deepEqual(await o(), ['screen-hoi', tro, '?hoi=' + tro], 'tải lại ở ' + tro);
+        }
+        await page.locator('#hoi-back').click(); await page.waitForTimeout(300); assert.deepEqual(await o(), ['screen-hoi', 'hub', '?hoi=hub']);
+        await page.locator('#hoi-back').click(); await page.waitForTimeout(300); assert.equal(await page.evaluate(() => location.search), '', 'về trang chủ thì bỏ tên trò');
+        await page.reload(); await toi(); assert.equal((await o())[0], 'screen-home');
+        await page.evaluate(() => Hoi.open('dechay')); await page.waitForTimeout(300); assert.equal((await o())[2], '?hoi=dechay', 'vào trò từ trang chủ cũng nhớ');
+        await page.locator('.site-header [data-go="home"]').first().click(); await page.waitForTimeout(300); assert.equal((await o())[2], '', 'bấm logo ra ngoài cũng sạch');
+        await page.goBack(); await page.waitForTimeout(600); assert.equal((await o())[2], '', 'lùi về mục cũ cũng không hiện lại link');
+        await page.goto(url + '?hoi=dechay&moc=300&ten=An'); await toi(); assert.equal((await o())[2], '?hoi=dechay&moc=300&ten=An', 'link thách đấu giữ nguyên lời thách');
+        assert.deepEqual(page.errors, []); await page.context().close();
+    }
+    for (const width of [320, 390]) { // Quản lý phòng: hai hàng ô đều nhau, kín bề ngang. Thẻ trả thưởng không in một số tiền hai lần.
+        const page = await open({ width, height: 800 }); await page.evaluate(() => { document.querySelector('.screen.active').classList.remove('active'); document.getElementById('screen-host-dashboard').classList.add('active'); });
+        const hang = await page.evaluate(() => { const khung = document.querySelector('#screen-host-dashboard .tabs').getBoundingClientRect(), ra = {}; for (const t of document.querySelectorAll('#screen-host-dashboard .tabs .tab')) { const r = t.getBoundingClientRect(); (ra[Math.round(r.top)] ||= []).push([Math.round(r.left - khung.left), Math.round(khung.right - r.right), Math.round(r.width)]); } return Object.values(ra); });
+        assert.equal(hang.length, 2, JSON.stringify(hang)); for (const h of hang) assert.ok(h[0][0] <= 6 && h.at(-1)[1] <= 6 && Math.max(...h.map(o => o[2])) - Math.min(...h.map(o => o[2])) <= 1, `ô quản lý phòng lệch ở ${width}px: ${JSON.stringify(hang)}`);
+        assert.deepEqual(await page.evaluate(() => [[{ prizeName: '10.000đ', value: 10000 }], [{ prizeName: '10.000đ', value: 10000 }, { prizeName: '20.000 ₫', value: 20000 }], [{ prizeName: 'Trà sữa', value: 30000 }, { prizeName: '10.000đ', value: 10000 }]].map(l => App.prizeNames(l))), ['Tiền lộc', '2 lượt trúng', 'Trà sữa, 10.000đ']);
+        await shot(page, 'quan-ly-' + width); await page.context().close();
+    }
     for (const width of [320, 390]) { // Ô chọn nhanh xếp thành hàng đều nhau, không hàng ba hàng một.
         const page = await open({ width, height: 800 });
         for (const mo of ['Gui.open("bao")', 'Giat.open()']) {
@@ -170,6 +193,8 @@ const server = http.createServer((request, response) => {
             const nhom = await page.evaluate(() => [...document.querySelectorAll('.screen.active .gui-chips')].filter(g => g.offsetParent).map(g => { const hang = {}; for (const b of g.children) { const r = b.getBoundingClientRect(); (hang[Math.round(r.top)] ||= []).push(Math.round(r.width)); } return Object.values(hang); }));
             assert.ok(nhom.length >= 2, `không thấy các ô chọn ở ${mo}`);
             for (const hang of nhom) assert.ok(new Set(hang.map(h => h.length)).size === 1 && Math.max(...hang.flat()) - Math.min(...hang.flat()) <= 1, `ô chọn lệch hàng ở ${width}px, ${mo}: ${JSON.stringify(hang)}`);
+            const chat = await page.evaluate(() => [...document.querySelectorAll('.screen.active .gui-chips button')].filter(b => b.offsetParent).filter(b => { const r = document.createRange(); r.selectNodeContents(b); const chu = r.getBoundingClientRect(), o = b.getBoundingClientRect(); return chu.left < o.left + 4 || chu.right > o.right - 4; }).map(b => b.textContent));
+            assert.deepEqual(chat, [], `chữ chạm viền ở ${width}px`);
             await shot(page, `o-chon-${width}-${mo.slice(0, 3)}`);
         }
         await page.context().close();

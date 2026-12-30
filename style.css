@@ -402,7 +402,7 @@ body:has(dialog[open]) {overflow:hidden}
     .tro-quay img {width:min(70%,250px)} .tro:not(.tro-quay) img {width:112%;margin-top:-24px}
     .day-sap {grid-template-columns:repeat(2,minmax(0,1fr));gap:44px 14px} .sap strong {font-size:1.16rem}
     .tabs {overflow-x:auto;scrollbar-width:none} .tab {font-size:.88rem;padding:6px 9px}
-    #screen-host-dashboard .tabs {flex-wrap:wrap}
+    #screen-host-dashboard .tabs {display:grid;grid-template-columns:repeat(6,minmax(0,1fr))} #screen-host-dashboard .tab {grid-column:span 2} #screen-host-dashboard .tab:nth-child(n+4) {grid-column:span 3} /* ba ô trên, hai ô dưới, kín hàng */
     .data-table {font-size:.9rem} .data-table td,.data-table th {padding-inline:7px}
     .festival-dialog {padding:18px}
     .lucky-stage {width:min(94%,430px,max(270px,calc(100svh - 340px)));margin-top:44px}

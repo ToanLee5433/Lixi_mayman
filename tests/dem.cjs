@@ -52,6 +52,7 @@ const nay = Math.floor((Date.now() + 25200000) / 86400000);
         await page.waitForTimeout(3000); assert.deepEqual(boxes(sent), ['loi:fair_77_TypeError', 'loi:hong-tao-phong_0_permission-denied', 'loi:tai-khong-co_0_KhongTai']);
         for (const { body } of sent) for (const [ngan, value] of Object.entries(body)) { assert.match(ngan, /^o\d{1,2}$/); assert.deepEqual(value, { ma: value.ma, n: { '.sv': { increment: 1 } } }); }
         assert.doesNotMatch(JSON.stringify(sent), /Na|0912/);
+        await page.evaluate(() => App.showScreen('screen-home')); // đang ở trong trò mà tải lại thì trang mở lại đúng trò đó và đếm một lượt xem trò
         sent.length = 0; await page.reload(); await page.waitForTimeout(3000); assert.deepEqual(sent, [], 'cùng ngày không cộng lại');
         await page.evaluate(d => localStorage.setItem('lixi-dem', JSON.stringify({ ngay: d - 1, da: ['nnguoi'] })), nay); await page.reload(); await page.waitForTimeout(3000);
         assert.deepEqual(boxes(sent), ['ngay:nguoi'], 'hôm sau cộng một người, không phải khách mới'); assert.deepEqual(errors.filter(e => !/Bé Na|^x$/.test(e)), []); await context.close();

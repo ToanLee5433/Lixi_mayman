@@ -53,6 +53,7 @@ const Moi = (() => {
      *  Rời bằng lối nào cũng vậy: logo, thanh trên, nút lùi về mục lịch sử cũ còn chép link. */
     function soat() {
         const q = new URLSearchParams(location.search), ma = q.get('room') || q.get('ban'), man = document.body.dataset.screen;
+        if (!ma && !the && q.has('hoi') && man && man !== 'screen-hoi') return diaChi(''); // đã ra khỏi trò thì bỏ tên trò
         if (!ma || the?.dang) return; // đang vào thì vao() tự lo
         if (the && (man === 'screen-moi' || man === 'screen-auth')) return;
         if (the) return dong();

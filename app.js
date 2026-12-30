@@ -1001,6 +1001,11 @@ const App = {
         this._joinTip = name ? 'Bạn đang chơi với tài khoản ' + name + '.' : 'Bạn có thể vào phòng với tư cách khách.';
         if (!this._joinFail) document.getElementById('join-help').textContent = this._joinTip;
     },
+    /** Tên các giải trên thẻ trả thưởng. Giải toàn là tiền thì số đã in bên cạnh, khỏi in hai lần. */
+    prizeNames(list) {
+        const chiLaTien = h => h.value > 0 && String(h.prizeName).replace(/\D/g, '') === String(h.value);
+        return list.every(chiLaTien) ? (list.length > 1 ? list.length + ' lượt trúng' : 'Tiền lộc') : list.map(h => h.prizeName).join(', ');
+    },
     /** Lời dưới nút Vào phòng: bình thường là lời dặn, hỏng thì báo ngay tại đó chứ không để miếng nổi che tên màn. */
     joinNote(error, field) {
         const el = document.getElementById('join-help');
@@ -1899,7 +1904,7 @@ const App = {
             const playerPrizes = awards.get(uid);
             const playerName = playerPrizes[0].playerName;
             const totalValue = playerPrizes.reduce((s, h) => s + (h.value || 0), 0);
-            const prizeNames = playerPrizes.map(h => this.esc(h.prizeName)).join(', ');
+            const prizeNames = this.esc(this.prizeNames(playerPrizes));
             const mark = fair ? `<button class="btn btn-sm btn-outline btn-block" data-trao="${this.escAttr(uid)}">${info ? 'Đã trao, xoá số tài khoản' : 'Đánh dấu đã trao'}</button>` : '';
 
             if (info?.paid) {
