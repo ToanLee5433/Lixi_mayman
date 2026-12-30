@@ -309,6 +309,7 @@ body.dang-to {overflow:hidden}
 .hoi-thu {position:fixed;z-index:61;top:max(8px,env(safe-area-inset-top));right:10px;min-height:44px}
 .hoi-to .chung-len,.hoi-to .chung-mo,.hoi-to .chung-dau,.hoi-to .hoi-options,.hoi-to .hoi-rules,.hoi-to .hoi-quan-tools,.hoi-to .hoi-note {display:none}
 .hoi-to .hoi-caller {position:static}
+.hoi-to .hoi-caller .hoi-recent {position:static;grid-column:1/-1;justify-content:center}
 .chung .hoi-caller .chung-bang {grid-column:1/-1;margin:0;text-align:left}
 .chung .hoi-caller:has(.chung-bang[open]) {position:static}
 .chung .hoi-caller .hoi-recent {position:static;grid-column:1/-1;justify-content:center}
