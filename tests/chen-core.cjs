@@ -113,4 +113,6 @@ const kinds = ev => ev.map(e => e.t);
     assert.equal(ChenBan.par('2027-01-01', 'ti'), ChenBan.par('2027-01-01', 'ti'));
     assert.ok(!/\d{7}/.test(ChenBan.tidy('gọi 0901 234 567 nha <b>')) && !ChenBan.tidy('<b>').includes('<'));
 }
+// Tên người chơi tới từ máy khác: phần sau " · ghế " cũng phải thoát trước khi ghép vào trang.
+assert.ok(!readFileSync(join(__dirname, '../chen.js'), 'utf8').includes('` · ghế ${ghe}`'), 'hậu tố ghế trong tên chưa được thoát');
 console.log('Chen core: ok');
