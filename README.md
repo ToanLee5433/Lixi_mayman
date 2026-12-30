@@ -123,6 +123,7 @@ Chuyến đi đêm giao thừa 3D (`?hoi=duxuan`): súc sắc súc sẻ, đong m
 - Mỗi lượt 25 giây. Rớt mạng 7 giây thì chủ bàn đánh hộ, có mạng lại thì lấy lại ghế. Chủ bàn mất thì người khác tự lên thay. Người vào giữa ván ngồi thay ghế máy.
 - Hình lá bài, lưng bài và mặt sập gụ dựng bằng Blender: `pip install bpy`, `python3 tools/art3d/bai.py <thư mục>` rồi `python3 tools/art3d/bai-webp.py <thư mục> la|ban`. Chiếu hoa vẽ bằng `python3 tools/art3d/chieu.py`. Mỗi trò chỉ tải một tấm chứa cả bộ lá, và chỉ khi mở màn bài. Đổi hình thì tăng `?v=` trong `bai.css`, `bai.js`.
 - **Ván bài hôm nay** (`?hoi=tienlen&van=homnay`): bộ bài sinh từ ngày trên máy nên ai cũng nhận cùng bài, không cần máy chủ. Điểm lần đầu được so với Bà Nội cầm đúng bài đó. Sửa cách máy tính nước đi thì điểm của Bà Nội cũng đổi.
+- Lá Cuối ngồi tối đa 6 (chơi với máy 1 đến 5 họ hàng; bàn mời bạn `luat.s` là 6 hoặc 4 ghế khi cho máy ngồi bù). Tiến lên tối đa 4.
 - Tiến lên có hai kiểu tính điểm (`luat.c`): **Đếm lá** (mặc định, ai hết bài trước là xong ván, ăn số lá còn lại của cả bàn) và Nhất nhì ba bét. Ván hôm nay luôn dùng kiểu sau.
 - Nhắn tin tự gõ ở `baiBan/{mã}/chat/{ghế}` (tối đa 100 ký tự, chuỗi 8 số trở lên bị che). Nhân vật người chơi là `ghe/{i}/m`.
 - **Gọi thoại** (`bai-thoai.js`): WebRTC đi thẳng giữa các máy, micro chỉ bật khi người chơi bấm. Máy chủ chỉ chuyển lời hẹn ở `baiThoai/{mã}/{ghế nhận}/{ghế gửi}`. Không có máy chủ TURN nên một số cặp mạng di động sẽ không nối được.

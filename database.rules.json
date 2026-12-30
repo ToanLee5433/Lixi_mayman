@@ -461,6 +461,9 @@
           "c": {
             ".validate": "newData.isBoolean()"
           },
+          "s": {
+            ".validate": "newData.val() == 4 || newData.val() == 6"
+          },
           "$other": {
             ".validate": false
           }
