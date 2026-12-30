@@ -131,6 +131,10 @@ Chuyến đi đêm giao thừa 3D (`?hoi=duxuan`): súc sắc súc sẻ, đong m
 - Lịch sử thắng thua, danh hiệu, mặt bàn và cách xếp bài chỉ lưu trên máy người chơi.
 - `node tests/bai-core.cjs` kiểm tra luật và cho máy đấu máy. `node tests/bai-emulator.cjs` cho nhiều máy khách chơi qua quy tắc thật trên Emulator và thử nhìn trộm bài; nằm trong `npm run test:rooms`.
 
+### Chơi chung nhiều máy và phóng to (`chung.js`)
+
+Lô tô, Bầu cua, Ô ăn quan và Đố vui mở được bàn chung tối đa 8 máy, mời bằng link, mã hoặc QR (dùng bàn `choiBan`, giá trị `tro` mới phải có trong `database.rules.json`, nên phát hành luật trước Hosting). Vé lô tô, lồng số và đề đố sinh từ hạt giống của ván; ô ăn quan truyền thế cờ qua mục `doan` của ghế. Điểm và hạt dưa do máy khách gửi, chỉ để vui. Nút "Phóng to màn hình" (thêm cả Đọc theo nhịp) dành cho cả nhà nhìn chung một máy.
+
 ## Thông tin của bạn và xoá tài khoản
 
 Hộp **Thông tin của bạn** (chân trang, Hướng dẫn, Tài khoản) ghi web giữ gì, ở đâu, ai xem được. Sửa tính năng có lưu dữ liệu thì sửa cả hộp này. **Xoá tài khoản của tôi** gỡ số tài khoản ngân hàng ở các phòng trong lịch sử (tối đa 50 phòng gần nhất), xoá lịch sử rồi xoá tài khoản; tên và kết quả trong phòng ở lại. Mã ở `rieng-tu.js`.
