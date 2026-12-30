@@ -131,7 +131,7 @@ const Hoi = (() => {
         cleanup.push(stop);
         const cheers = ['Ngon! Trống nhanh hơn nhé.', 'Chưa líu à? Bá khí đấy.', 'Hàng xóm bắt đầu ngó sang.', 'Cô MC hội chợ vừa xin số bạn.', 'Vòng cuối. Hít một hơi thật sâu.'];
         function finish(cleared) {
-            playing = false; stop();
+            playing = false; stop(); $('#hoi-row').closest('.khung').classList.remove('dang-nhip');
             if (!$('#hoi-slow').checked) store.beat = Math.max(store.beat || 0, cleared);
             $('#hoi-slow').disabled = false; save(); seal('nhip');
             const rank = beatRanks.find(r => cleared >= r[0])[1];
@@ -153,6 +153,7 @@ const Hoi = (() => {
             music?.pause();
             $('#hoi-go').hidden = true; $('#hoi-oops').hidden = false; if ($('#hoi-brag')) $('#hoi-brag').hidden = true;
             $$('[data-deck]').forEach(b => { b.disabled = true; }); $('#hoi-slow').disabled = true;
+            const khung = $('#hoi-row').closest('.khung'); khung.classList.add('dang-nhip'); khung.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });
             while (mine.live && level < D.rounds.length) {
                 show(D.beatRow(deck, level));
                 const ok = await measure(D.rounds[level][0] * ($('#hoi-slow').checked ? .7 : 1), null, mine);
@@ -399,7 +400,10 @@ const Hoi = (() => {
             if (live) { live = false; clearTimeout(timer); $('#hoi-start').textContent = 'Rao tiếp'; return; }
             if (winner || !bag.length) reset();
             live = true; song('hoi', 0); $('#hoi-start').textContent = 'Tạm dừng'; $('#hoi-next').hidden = mode !== 'call';
+            const vanMoi = !called.size;
             draw();
+            // Cuộn sau khi câu rao đã vẽ xong, không thì đang cuộn lại bị khựng nửa chừng.
+            if (vanMoi && !document.body.classList.contains('dang-to')) later(() => $('.hoi-loto').scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' }), 120);
         };
         $('#hoi-next').onclick = () => { if (live) draw(); };
         $('#hoi-fast').onchange = event => { speed = event.target.checked ? 2400 : 4200; };
@@ -418,7 +422,7 @@ const Hoi = (() => {
             <p class="hoi-mc" id="hoi-say" role="status"></p>
             <div class="hoi-score"><div data-score="1"><span></span><b></b></div><div data-score="0"><span></span><b></b></div></div>
             <svg class="hoi-soi" aria-hidden="true"><defs><radialGradient id="hoi-soi" cx=".34" cy=".3" r=".8"><stop stop-color="#fffdf4"/><stop offset=".5" stop-color="#f6e2b8"/><stop offset="1" stop-color="#b07a36"/></radialGradient><radialGradient id="hoi-soi-to" cx=".36" cy=".28" r=".85"><stop stop-color="#ff8a70"/><stop offset=".45" stop-color="#d3121b"/><stop offset="1" stop-color="#5e040a"/></radialGradient></defs></svg><div class="hoi-board" id="hoi-board">${Array.from({ length: 12 }, (_, i) => `<button class="${D.quanCell(i) ? 'quan' : 'dan'}" data-cell="${i}" style="grid-area:c${i}"></button>`).join('')}<span class="hoi-tay" id="hoi-tay" hidden aria-hidden="true"></span></div>
-            <div class="hoi-way" id="hoi-way" hidden><button class="btn" data-way="-1">← Rải sang trái</button><button class="btn" data-way="1">Rải sang phải →</button></div>
+            <div class="hoi-way" id="hoi-way" hidden><button class="btn" data-way="-1">← Sang trái</button><button class="btn" data-way="1">Sang phải →</button></div>
             <div class="hoi-quan-tools">${segmented('rival', 'Đối thủ', [['0', 'Máy dễ'], ['2', 'Máy vừa'], ['5', 'Máy khó'], ['x', 'Hai người']], rival)}<button class="btn btn-sm" id="hoi-new">Ván mới</button></div>
             <details class="hoi-rules"><summary>Luật chơi</summary><ul><li>Mỗi ô dân có 5 quân, mỗi quan tính 10. Chọn một ô bên mình, bốc hết và rải từng quân theo một chiều.</li><li>Rải xong mà ô kế tiếp có dân thì bốc lên rải tiếp.</li><li>Ô kế tiếp trống, ô sau nó có quân thì ăn ô đó. Cứ cách một ô trống lại ăn tiếp.</li><li>Gặp hai ô trống liền nhau, hoặc gặp ô quan còn quân, thì mất lượt.</li><li>Hết dân trên sân mình thì lấy 5 quân đã ăn rải lại, thiếu thì vay đối thủ.</li><li>Hai ô quan đều hết thì ván kết thúc, dân còn lại bên nào thuộc bên đó. Đây là luật phổ biến, mỗi nơi có thể hơi khác.</li></ul></details></div>`;
         const people = () => net ? net.ten : (rival === 'x' ? ['Người dưới', 'Người trên'] : ['Bạn', ['Máy dễ', 'Máy vừa', 'Máy khó'][['0', '2', '5'].indexOf(rival)]]);
@@ -492,7 +496,7 @@ const Hoi = (() => {
             }
         }
         function restart() { game++; busy = false; $('#hoi-tay').hidden = true; chosen = null; board = D.newBoard(); $('#hoi-say').textContent = rival === 'x' ? 'Oẳn tù tì chọn người đi trước, người đó ngồi phía dưới.' : 'Bạn đi trước. Chọn một ô ở hàng dưới.'; paint(); }
-        $$('[data-cell]').forEach(button => { button.onclick = () => { const i = Number(button.dataset.cell); if (!canPlay(i)) return; chosen = chosen === i ? null : i; song('hoi', 0); sound('hat', { pitch: chosen === null ? .8 : 1.1 }); note(5, { vol: .5 }); paint(); }; });
+        $$('[data-cell]').forEach(button => { button.onclick = () => { const i = Number(button.dataset.cell); if (!canPlay(i)) return; chosen = chosen === i ? null : i; if (chosen !== null) requestAnimationFrame(() => $('#hoi-way button')?.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' })); song('hoi', 0); sound('hat', { pitch: chosen === null ? .8 : 1.1 }); note(5, { vol: .5 }); paint(); }; });
         $$('[data-way]').forEach(button => { button.onclick = () => { if (chosen === null) return; const way = Number(button.dataset.way); go(chosen, chosen > 6 ? -way : way); }; });
         cleanup.push(() => { game++; });
         $('#hoi-new').onclick = restart;
@@ -586,6 +590,9 @@ const Hoi = (() => {
             $$('.qua-nut').forEach(n => { n.onclick = () => doiCho(n.dataset.qua); });
             $$('[data-fruit]').forEach(b => b.setAttribute('aria-pressed', String(tray.includes(b.dataset.fruit))));
             $('#hoi-say').textContent = message || D.regions[region].note + ' Chọn năm loại quả.';
+            const altar = $('.hoi-altar'), vuaDu = tray.length === 5 && !altar.classList.contains('mam-du');
+            altar.classList.toggle('mam-du', tray.length === 5);
+            if (vuaDu) later(() => altar.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' }), 120);
             if (tray.length < 5) { $('#hoi-judge').innerHTML = `<p>Đã bày ${tray.length} trên 5 quả.${tray.length > 1 ? ' Chạm hai quả trên mâm để đổi chỗ.' : ''}</p>`; return; }
             const [title, text] = D.judgeTray(region, tray); seal('nguqua');
             $('#hoi-judge').innerHTML = `<h2>${title}</h2><p>${text}</p><button class="btn btn-gold" id="hoi-photo">Tải ảnh mâm quả</button>`;
