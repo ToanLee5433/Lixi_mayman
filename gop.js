@@ -111,7 +111,7 @@ const Gop = (() => {
     }
 
     // ---------- Một mâm đang chơi ----------
-    let match = null, guarded = false; // guarded: đã thêm một mốc lịch sử để nút lùi chỉ đóng mâm
+    let match = null;
     function play(options) {
         // options: mode dai | ngay | hohang | ban, target {score, name}, rival, table, round, seconds
         match?.close(true);
@@ -406,15 +406,19 @@ const Gop = (() => {
         App.nutAm($('[data-gop=tieng]'));
         $('[data-gop=thoat]').onclick = () => close(); $('#gop-goat').onclick = () => { eat(); canvas.focus({ preventScroll: true }); };
         root.addEventListener('click', event => { const b = event.target.closest('[data-hoilan]'); if (!b || !watching()) return; const now = performance.now(); if (now - ghostAt < 7000) { tell('Từ từ, hỏi dồn quá người ta bỏ về quê.'); return; } ghostAt = now; const q = Math.floor(Math.random() * C.questions.length); options.table.hit(b.dataset.hoilan, 1, q, options.round); tell(`Bạn hỏi ${options.table.data?.ghe?.[b.dataset.hoilan]?.n || 'họ'}: “${C.questions[q][1]}”`); });
-        // Nút lùi của điện thoại thoát mâm chứ không rời trang.
-        const popped = () => { guarded = false; close(); };
-        if (!guarded) { history.pushState({ gop: true }, ''); guarded = true; }
-        addEventListener('popstate', popped);
+        // Vuốt lùi giữa mâm dễ lỡ tay nên hỏi lại, đang chơi một mình thì dừng đồng hồ trong lúc hỏi.
+        window.Lui?.lop(root, async () => {
+            if (state !== 'choi' && state !== 'dem') return close();
+            const dung = state === 'choi' && !versus, luc = performance.now(); if (dung) state = 'hoi';
+            const ok = await App.ask(versus ? 'Đang đấu dở, thoát là tính thua. Thoát hả?' : 'Mâm đang gộp dở sẽ bỏ luôn. Thoát hả?', 'Thoát');
+            if (ok) return close();
+            if (dung && state === 'hoi') { state = 'choi'; began += performance.now() - luc; last = performance.now(); }
+        });
 
         function close(silent) {
-            if (closed) return; closed = true; cancelAnimationFrame(frame); watch.disconnect(); removeEventListener('popstate', popped);
+            if (closed) return; closed = true; cancelAnimationFrame(frame); watch.disconnect();
             if (options.table && state !== 'bang') { g.over = true; status(true); }
-            root.remove(); if (match === api) { match = null; document.body.classList.remove('gop-dang-choi'); if (silent) return; App.gameMusic(null); if (guarded) { guarded = false; history.back(); } options.onClose ? options.onClose() : Hoi.open('gopqua'); }
+            root.remove(); if (match === api) { match = null; document.body.classList.remove('gop-dang-choi'); if (silent) return; App.gameMusic(null); options.onClose ? options.onClose() : Hoi.open('gopqua'); }
         }
         const api = { close, onTable, round: options.round, mode, g, get state() { return state; }, rival, receive, get rows() { return options.table?.data?.ghe; } };
         match = api; size(); frame = requestAnimationFrame(loop); countdown(); if (options.table) people();

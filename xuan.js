@@ -51,9 +51,9 @@ const Xuan = (() => {
     function bocPhang() {
         van?.dong(true); const nen = document.createElement('div'); nen.className = 'xuan-san xuan-phang'; nen.setAttribute('role', 'dialog'); nen.setAttribute('aria-modal', 'true'); nen.setAttribute('aria-label', 'Bốc số đầu năm');
         nen.innerHTML = '<div class="xuan-tren"><button class="gop-nho" data-c="thoat" aria-label="Về sạp">✕</button></div><div class="phang-than" data-c="than"></div>'; document.body.append(nen); document.body.classList.add('gop-dang-choi');
-        const than = nen.querySelector('[data-c=than]'), $ = s => than.querySelector(`[data-v=${s}]`), cho = ms => new Promise(r => setTimeout(r, kit.calm() ? ms * .4 : ms)); let dongRoi = false, chan = true;
-        const dong = im => { if (dongRoi) return; dongRoi = true; removeEventListener('popstate', lui); nen.remove(); if (van === api) van = null; document.body.classList.remove('gop-dang-choi'); if (im) return; if (chan) history.back(); Hoi.open('duxuan'); }, lui = () => { chan = false; dong(); }, api = { dong }; van = api;
-        if (!history.state?.chay) history.pushState({ chay: true }, ''); addEventListener('popstate', lui); nen.querySelector('[data-c=thoat]').onclick = () => dong(); nen.addEventListener('keydown', e => { if (e.key === 'Escape') dong(); });
+        const than = nen.querySelector('[data-c=than]'), $ = s => than.querySelector(`[data-v=${s}]`), cho = ms => new Promise(r => setTimeout(r, kit.calm() ? ms * .4 : ms)); let dongRoi = false;
+        const dong = im => { if (dongRoi) return; dongRoi = true; nen.remove(); if (van === api) van = null; document.body.classList.remove('gop-dang-choi'); if (im) return; Hoi.open('duxuan'); }, api = { dong }; van = api;
+        window.Lui?.lop(nen, () => dong()); nen.querySelector('[data-c=thoat]').onclick = () => dong(); nen.addEventListener('keydown', e => { if (e.key === 'Escape') dong(); });
         const ve = html => { than.innerHTML = html; than.querySelector('button')?.focus({ preventScroll: true }); }, bam = n => new Promise(r => { n.onclick = r; });
         (async () => {
             ve(`<h2>Bạn muốn hỏi chuyện gì?</h2><p>Khấn một việc cho rõ, đừng hỏi gộp.</p><div class="xuan-luoi xuan-hoi">${X.viec.map(h => `<button>${h[0]}</button>`).join('')}</div>`);
@@ -82,7 +82,7 @@ const Xuan = (() => {
             <div class="chay-tai xuan-tai" data-c="tai"><img src="art/3d/dau-cool.webp?v=net1" alt=""><b>Đang dựng làng đêm ba mươi…</b><i><u data-c="thanh"></u></i></div>`;
         document.body.append(nen); document.body.classList.add('gop-dang-choi');
         const $ = s => nen.querySelector(`[data-c=${s}]`), ve = nen.querySelector('canvas'), viec = $('viec');
-        let nutChe = null, timBan = null, timLuc = 0, conLuc = -9, tayChu = null, canh = null, dongRoi = false, chan = false, khung = 0, truoc = 0, t = 0, dan = null, cam = null, buoc = '', nga = 'tay', lua = null, che = false, tb = 16, chat = 1, demKhung = 0, sangXong = false, bungLuc = 0, dangViec = false, tatRoi = false, ban = o.ban || null, guiCu = '', guiLuc = 0, loiNoi = 0, lanNoi = 0, dai = 0, songSang = null, ngung = false, chuongLan = 0;
+        let nutChe = null, timBan = null, timLuc = 0, conLuc = -9, tayChu = null, canh = null, dongRoi = false, khung = 0, truoc = 0, t = 0, dan = null, cam = null, buoc = '', nga = 'tay', lua = null, che = false, tb = 16, chat = 1, demKhung = 0, sangXong = false, bungLuc = 0, dangViec = false, tatRoi = false, ban = o.ban || null, guiCu = '', guiLuc = 0, loiNoi = 0, lanNoi = 0, dai = 0, songSang = null, ngung = false, chuongLan = 0;
         const p = { x: 0, z: 84, h: Math.PI, v: 0, tay: 'longden', dang: '', deo: new Set(), lua: 0, bung: 0 }, phim = new Set(), S = { nhang: 0, tho: false, xuan: 0, phao: false, sucsac: null, nhip: false, keo: null, ong: null, the: null, bao: null, tui: null, may: null, anToi: false, ba: '', tu: null, cuon: null, hoa: [], vit: null, trau: null, mua: false, lan: null }, daThap = new Set(), khachNoi = {};
         const kq = { nhip: 0, chu: '', loc: '', que: null, hoiGi: 0, chuc: 0, hoa: 0, ky: [], doan: 0 }, theo = [], vet = []; let chuoi = 0, chuoiLuc = 0, chamDoan = 0;
         const cho = ms => new Promise(r => setTimeout(r, ms)), het = () => { if (dongRoi) throw new Error('dong'); };
@@ -382,9 +382,18 @@ const Xuan = (() => {
         nutChe = nutGiu($('che'), x => { che = x; }, { nhaLai: true, coVong: false }); $('lam2').onclick = () => { const n = nhaGan(); if (n) chiaLua(n); ve.focus({ preventScroll: true }); };
         const danDuong = () => { if (dan) { dan = null; tuDi = false; return; } tuDi = true; const d = dich(); if (!d) return; dan = timDuong(d); ve.focus({ preventScroll: true }); }; $('di').onclick = danDuong; $('lang').onclick = moLang;
         App.nutAm($('tieng'));
-        $('thoat').onclick = () => dong2(); const lui = () => { chan = false; dong2(); }; if (!history.state?.chay) history.pushState({ chay: true }, ''); chan = true; addEventListener('popstate', lui);
+        $('thoat').onclick = () => dong2();
+        // Nút lùi: đóng bảng rủ bạn trước; đang đi dở thì dừng lại hỏi, vuốt trên cảnh rất dễ thành "lùi".
+        window.Lui?.lop(nen, async () => {
+            const thoi = $('ket').querySelector('.xuan-ru [data-v=thoi]');
+            if (thoi && !$('ket').hidden) return thoi.click();
+            if (!canh || buoc === 'het') return dong2();
+            ngung = true;
+            if (await App.ask(o.boc ? 'Đang bốc số dở. Về sạp hả?' : 'Đường đang đi được giữ lại, lát vào đi tiếp. Về sạp hả?', 'Về sạp')) return dong2();
+            ngung = false; truoc = performance.now();
+        });
         const an = () => { if (document.hidden) boPhim(); truoc = performance.now(); }; document.addEventListener('visibilitychange', an); const dong2 = () => dong();
-        function dong(im) { if (dongRoi) return; dongRoi = true; cancelAnimationFrame(khung); tayChu?.huy(); kichThuoc.disconnect(); removeEventListener('blur', boPhim); removeEventListener('popstate', lui); document.removeEventListener('visibilitychange', an); clearTimeout(hienHen); canh?.bo(); try { App.gameMusic(null); } catch { /* không có nhạc */ } ban?.roi(); nen.remove(); if (van === api) van = null; document.body.classList.remove('gop-dang-choi'); if (im) return; if (chan) history.back(); Hoi.open('duxuan'); }
+        function dong(im) { if (dongRoi) return; dongRoi = true; cancelAnimationFrame(khung); tayChu?.huy(); kichThuoc.disconnect(); removeEventListener('blur', boPhim); document.removeEventListener('visibilitychange', an); clearTimeout(hienHen); canh?.bo(); try { App.gameMusic(null); } catch { /* không có nhạc */ } ban?.roi(); nen.remove(); if (van === api) van = null; document.body.classList.remove('gop-dang-choi'); if (im) return; Hoi.open('duxuan'); }
         const api = { dong, p, S, get canh() { return canh; }, get buoc() { return buoc; }, get lua() { return lua; }, get ban() { return ban; }, get viec() { return dangViec; }, get daThap() { return daThap; }, theo, batDau, dan: danDuong, kq }; van = api;
 
         (async () => {
@@ -408,10 +417,10 @@ const Xuan = (() => {
         mo({ i, h = -1, cha = document.body, nutChu = '', moi: vua, xong, di }) {
             const q = C.que[i], n = X.so(i), h2 = document.createElement('div'); h2.className = 'xuan-mo'; h2.setAttribute('role', 'dialog'); h2.setAttribute('aria-modal', 'true'); h2.setAttribute('aria-label', `Tờ xăm số ${n}`);
             h2.innerHTML = `<div class="xuan-cuon" tabindex="0">${XuanTo.html(i, h)}</div><div class="xuan-mo-nut">${nutChu ? `<button class="btn btn-gold btn-lg" data-t="xong">${nutChu}</button><button class="btn" data-t="luu">Lưu hình</button>` : `<button class="btn btn-gold btn-lg" data-t="ru">Đố bạn bốc số</button><button class="btn" data-t="luu">Lưu hình</button>${di ? '<button class="btn" data-t="di">Đi du xuân</button>' : ''}<button class="text-button" data-t="xong">Đóng</button>`}</div>`;
-            const truoc = document.activeElement, $ = s => h2.querySelector(`[data-t=${s}]`), chan = !cha.classList?.contains('xuan-san'); if (vua) { h2.classList.add('vua'); keu(q[0] === 0 ? 'bigwin' : 'win', { vol: .75 }); if (q[0] === 0) setTimeout(() => { try { Vfx.celebrate(2, h2.querySelector('h2')); } catch { /* không có hiệu ứng */ } }, 650); } else keu('giay', { vol: .7 }); cha.append(h2);
-            const lui = () => dong(true), dong = tuLui => { if (chan) { removeEventListener('popstate', lui); if (!tuLui) history.back(); } h2.remove(); truoc?.focus?.({ preventScroll: true }); xong?.(); }; if (chan) { history.pushState({ xam: true }, ''); addEventListener('popstate', lui); }
+            const truoc = document.activeElement, $ = s => h2.querySelector(`[data-t=${s}]`); if (vua) { h2.classList.add('vua'); keu(q[0] === 0 ? 'bigwin' : 'win', { vol: .75 }); if (q[0] === 0) setTimeout(() => { try { Vfx.celebrate(2, h2.querySelector('h2')); } catch { /* không có hiệu ứng */ } }, 650); } else keu('giay', { vol: .7 }); cha.append(h2);
+            const dong = () => { h2.remove(); truoc?.focus?.({ preventScroll: true }); xong?.(); }; window.Lui?.lop(h2, dong);
             h2.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') dong(); if (e.key === 'Tab') { const ds = [...h2.querySelectorAll('button,[tabindex="0"]')], cuoi = e.shiftKey ? ds[0] : ds.at(-1); if (document.activeElement === cuoi) { e.preventDefault(); (e.shiftKey ? ds.at(-1) : ds[0]).focus(); } } });
-            $('xong').onclick = () => dong(); if ($('di')) $('di').onclick = () => { if (chan) { removeEventListener('popstate', lui); history.replaceState({ chay: true }, ''); } h2.remove(); di(); }; $('luu').onclick = async e => { const b = e.currentTarget; b.disabled = true; try { kit.savePng(await XuanTo.hinh(i, h, nho.ten), `xam-so-${n}.png`); keu('dung', { vol: .5 }); } finally { b.disabled = false; } };
+            $('xong').onclick = () => dong(); if ($('di')) $('di').onclick = () => { h2.remove(); di(); }; $('luu').onclick = async e => { const b = e.currentTarget; b.disabled = true; try { kit.savePng(await XuanTo.hinh(i, h, nho.ten), `xam-so-${n}.png`); keu('dung', { vol: .5 }); } finally { b.disabled = false; } };
             if ($('ru')) $('ru').onclick = e => B.gui(`Mình bốc được xăm số ${n}`, `${nho.ten || 'Mình'} bốc được xăm số ${n}, quẻ ${C.hang[q[0]]}: “${q[1]}”. Bạn bốc được số mấy?`, B.link({ hoi: 'duxuan', so: n, ...(nho.ten ? { ten: nho.ten } : {}) }), e.currentTarget);
             { const c = h2.querySelector('.xuan-cuon'); let cu = 0; c.addEventListener('scroll', () => { const y = c.scrollTop, cuoi = y + c.clientHeight > c.scrollHeight - 60; if (Math.abs(y - cu) < 6 && !cuoi) return; h2.classList.toggle('doc', y > cu && y > 40 && !cuoi); cu = y; }, { passive: true }); }
             h2.querySelector('.xuan-cuon').focus({ preventScroll: true });

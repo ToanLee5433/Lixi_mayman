@@ -660,22 +660,20 @@ const Phao = (() => {
             if (!dang) return dong();
             App.ask(table.local ? 'Bỏ ván đang chơi?' : 'Rời bàn giữa ván? Người máy sẽ đánh giúp bạn.', 'Rời bàn').then(ok => { if (ok) dong(); });
         }
-        const popped = () => { if (closed) return; history.pushState({ phao: true }, ''); hoiRoi(); };
         function dong(im) {
             if (closed) return; closed = true; van = null;
-            cancelAnimationFrame(khung); clearInterval(dongHo); thap.removeEventListener('change', doiCo); Object.values(bongHen).forEach(clearTimeout); removeEventListener('popstate', popped); removeEventListener('keydown', phim);
+            cancelAnimationFrame(khung); clearInterval(dongHo); thap.removeEventListener('change', doiCo); Object.values(bongHen).forEach(clearTimeout); removeEventListener('keydown', phim);
             if (!table.local && typeof BaiThoai !== 'undefined') BaiThoai.stop();
             try { PhaoGiong.stop(); } catch { /* Không có giọng. */ }
             table.onEvent = table.onChange = table.onLost = null; table.leave(); if (!table.local) Moi.roi(table.code);
             canh?.huy(); canh = null; nen.remove(); document.body.classList.remove('gop-dang-choi'); nhac(null);
-            if (history.state?.phao) history.back();
             if (!im && document.getElementById('screen-hoi').classList.contains('active')) Hoi.open('phao');
         }
         const doiCo = () => { if (!closed && !dien) veDuoi(); };
         thap.addEventListener('change', doiCo);
         const phim = e => { if (e.key === 'Escape') { if (!$('bang').hidden) $('bang').hidden = true; else hoiRoi(); } };
         $('thoat').onclick = hoiRoi; addEventListener('keydown', phim);
-        history.pushState({ phao: true }, ''); addEventListener('popstate', popped);
+        window.Lui?.lop(nen, () => { if (!$('bang').hidden) $('bang').hidden = true; else if (!$('bthoai').hidden) $('bthoai').hidden = true; else hoiRoi(); });
         App.nutAm($('tieng')); nhac('dem'); muc(1);
         if (hep.matches || !table.local) { $('am').append(nen.querySelector('[data-nhac]')); $('am').hidden = false; } // hết chỗ: nút nhạc dời vào bảng tin nhắn cho biển món đọc được
         van = { dong, table };
