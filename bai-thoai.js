@@ -1,4 +1,6 @@
 // Nói chuyện bằng giọng trong bàn bài. Tiếng đi thẳng giữa các điện thoại (WebRTC), không tốn tiền.
+// Một người bật micro là cả bàn nghe được. Người chưa bật tự nhận tiếng, không bị hỏi quyền micro, và chỉ đi qua trạm
+// chuyển tiếp nên không lộ địa chỉ mạng. Lời hẹn: a = lượt micro người gửi, b = lượt micro người nhận (0 = đang chỉ nghe).
 // Máy chủ chỉ chuyển lời hẹn kết nối ở baiThoai/{mã}/{ghế nhận}/{ghế gửi}, mỗi người chỉ đọc được ô của mình.
 // Cặp mạng nào không nối thẳng được thì đi vòng qua trạm chuyển tiếp (TURN, gói miễn phí), vẫn mã hoá.
 // Trạm khai ở cauHinh/turn trong Realtime Database, người quản trị đặt, không để trong kho mã công khai. Có một hoặc cả hai:
@@ -8,14 +10,17 @@
 const BaiThoai = (() => {
     const STUN = { urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] };
     let ice = [STUN], fetching = null, turn = 0; // turn đổi mỗi lần tắt, để lần bật đang dở biết mà thôi
-    let table = null, hooks = null, mine = 0, mic = null, muted = false, inbox = null, onMail = null, timer = 0, box = null, audio = null, meters = new Map();
+    let table = null, hooks = null, mine = 0, mic = null, muted = false, deaf = false, inbox = null, onMail = null, timer = 0, box = null, audio = null, meters = new Map(); // muted: tắt micro mình, deaf: tắt tiếng bàn
     const peers = new Map(); // ghế -> { pc, v, el, state, since, wait, tries, away }
     const heard = new Map(); // ghế gửi -> lời hẹn đã nhận, để không xử lý hai lần
+    const told = new Set(); // "ghế:lượt micro" đã báo là đang nói
     const TRIES = 3; // nối hỏng liền thì thử lại chừng này lần; nối được một lần là đếm lại
-    let at = 0, flagged = 0; // ghế đang nghe hộp thư, lần cuối ghi lại cờ micro
+    let at = -1, flagged = 0; // ghế đang nghe hộp thư, lần cuối ghi lại cờ micro
     const on = () => !!mine;
     const esc = text => String(text ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
     const others = () => Object.entries(table?.data?.ghe || {}).map(([i, s]) => [Number(i), s]).filter(([i, s]) => i !== table.seat && s.on !== false);
+    const nameOf = seat => { const list = Object.entries(table?.data?.ghe || {}).map(([i, s]) => [i, s.n]), k = list.findIndex(([i]) => Number(i) === seat); return (typeof BaiBan !== 'undefined' && BaiBan.labels(list)[k]) || list[k]?.[1] || 'Bạn chơi'; };
+    const noMic = plain => /zalo/i.test(navigator.userAgent || '') ? 'Trong Zalo chưa dùng được micro. Mở trang bằng Chrome hoặc Safari rồi bật nhé.' : plain;
 
     const usable = s => s?.username && s.credential && [].concat(s.urls || []).length && [].concat(s.urls).every(u => /^turns?:/.test(u));
     async function metered(url) {
@@ -44,14 +49,26 @@ const BaiThoai = (() => {
         }
     }
     function drop(seat) { const p = peers.get(seat); if (!p) return; p.pc.onconnectionstatechange = null; p.pc.close(); p.el?.remove(); peers.delete(seat); meters.delete(seat); }
+    function play(seat, peer) {
+        peer.el?.play?.().then(() => { if (peer.blocked) { peer.blocked = false; paint(); } }).catch(() => { peer.blocked = true; announce(seat, peer); paint(); });
+    }
+    // iPhone và vài trình duyệt chỉ cho phát tiếng sau khi người dùng chạm vào trang.
+    function unlock() { audio?.resume?.(); peers.forEach((peer, seat) => { if (peer.blocked) play(seat, peer); }); }
+    ['pointerup', 'touchend', 'click'].forEach(type => document.addEventListener?.(type, unlock, true));
+    // Người chưa bật micro được báo ai đang nói, mỗi lượt micro một lần.
+    function announce(seat, peer) {
+        if (mine || !peer.v || deaf || told.has(seat + ':' + peer.v) || (!peer.blocked && peer.state !== 'xong')) return;
+        told.add(seat + ':' + peer.v);
+        App.showToast(peer.blocked ? `${nameOf(seat)} đang nói. Chạm vào màn hình để nghe.` : `${nameOf(seat)} đang nói, bạn nghe được. Bấm nút micro nếu muốn trả lời.`);
+    }
     function connect(seat, v, tries = 0) {
         drop(seat);
-        const pc = new RTCPeerConnection({ iceServers: ice }), peer = { pc, v, el: null, state: 'noi', since: Date.now(), wait: 20000, tries, away: 0 }; peers.set(seat, peer);
-        mic.getTracks().forEach(t => pc.addTrack(t, mic));
-        pc.ontrack = event => { const el = peer.el ||= document.body.appendChild(Object.assign(document.createElement('audio'), { autoplay: true })); el.srcObject = event.streams[0]; el.play?.().catch(() => { peer.blocked = true; paint(); }); meter(seat, event.streams[0]); };
+        const pc = new RTCPeerConnection(mine ? { iceServers: ice } : { iceServers: ice.filter(s => s !== STUN), iceTransportPolicy: 'relay' }), peer = { pc, v, el: null, state: 'noi', since: Date.now(), wait: 20000, tries, away: 0 }; peers.set(seat, peer);
+        mic?.getTracks().forEach(t => pc.addTrack(t, mic));
+        pc.ontrack = event => { const el = peer.el ||= document.body.appendChild(Object.assign(document.createElement('audio'), { autoplay: true })); el.srcObject = event.streams[0]; el.muted = deaf; play(seat, peer); meter(seat, event.streams[0]); };
         pc.onconnectionstatechange = () => {
             if (peers.get(seat) !== peer) return; const now = pc.connectionState;
-            if (now === 'connected') Object.assign(peer, { state: 'xong', tries: 0 });
+            if (now === 'connected') { Object.assign(peer, { state: 'xong', tries: 0 }); announce(seat, peer); }
             else if (now === 'disconnected') Object.assign(peer, { state: 'noi', since: Date.now(), wait: 8000 }); // thường tự nối lại, đợi 8 giây rồi mới làm đường mới
             else if (now === 'failed' || now === 'closed') fail(peer);
             else peer.state = 'noi';
@@ -73,41 +90,59 @@ const BaiThoai = (() => {
     const send = (to, k, v, s) => inbox.child(`${to}/${table.seat}`).set({ k, a: mine, b: v, s }).catch(() => { const p = peers.get(to); if (p) { fail(p); paint(); } });
     async function call(seat, v, tries) { const peer = connect(seat, v, tries); try { const s = await describe(peer.pc, peer.pc.createOffer); if (peers.get(seat) === peer && mine) await send(seat, 'offer', v, s); } catch { fail(peer); paint(); } }
     async function answer(seat, m) {
-        let peer = peers.get(seat);
+        let peer = peers.get(seat); const ticket = turn;
         try {
-            if (m.k === 'offer') { peer = connect(seat, m.a); await peer.pc.setRemoteDescription({ type: 'offer', sdp: m.s }); const s = await describe(peer.pc, peer.pc.createAnswer); if (peers.get(seat) === peer) await send(seat, 'answer', m.a, s); }
+            if (m.k === 'offer') {
+                if (!mine) { // chỉ nghe: phải có trạm chuyển tiếp, không có thì thôi chứ không để lộ địa chỉ mạng
+                    const found = await relays();
+                    if (ticket !== turn || mine || heard.get(seat) !== m.s || !found.length) return;
+                    ice = [STUN, ...found];
+                }
+                peer = connect(seat, m.a); await peer.pc.setRemoteDescription({ type: 'offer', sdp: m.s }); const s = await describe(peer.pc, peer.pc.createAnswer); if (peers.get(seat) === peer) await send(seat, 'answer', m.a, s);
+            }
             else if (peer && peer.v === m.a && peer.pc.signalingState === 'have-local-offer') await peer.pc.setRemoteDescription({ type: 'answer', sdp: m.s });
         } catch { if (peer && peers.get(seat) === peer) fail(peer); }
         paint();
     }
     function mail(all) {
-        if (!mine) return;
         for (const [from, m] of Object.entries(all || {})) {
-            const seat = Number(from); if (!m || m.b !== mine || heard.get(seat) === m.s) continue;
+            const seat = Number(from);
+            if (mine && m?.b === 0) { inbox.child(`${at}/${from}`).remove().catch(() => {}); continue; } // lời mời nghe tới trễ, mình đã bật micro
+            if (!m || m.b !== mine || heard.get(seat) === m.s || (!mine && m.k !== 'offer')) continue;
             heard.set(seat, m.s); // xoá là hộp thư báo lại ngay tại máy, đánh dấu trước đã
             inbox.child(`${at}/${from}`).remove().catch(() => {});
             answer(seat, m); // không đợi: bàn đông thì trả lời cùng lúc, người sau khỏi chờ người trước
         }
     }
-    const listen = seat => { at = seat; inbox.child(String(at)).on('value', onMail); };
+    function listen() { // hộp thư của ghế đang ngồi
+        if (onMail) inbox.child(String(at)).off('value', onMail);
+        at = table.seat; onMail = null;
+        if (!(at >= 0)) return;
+        inbox ||= table.mail(); onMail = snap => mail(snap.val()); inbox.child(String(at)).on('value', onMail);
+    }
+    // Ngồi vào bàn là nghe hộp thư luôn, để ai nói thì nghe được ngay.
+    function join() { if (timer || !table?.mail) return; timer = setInterval(step, 500); listen(); }
     function step() {
-        if (!mine) return;
+        if (!table) return;
         if (table.seat !== at) { // rớt mạng lâu, ngồi lại sang ghế khác
-            inbox.child(String(at)).off('value', onMail); [...peers.keys()].forEach(drop); meters.delete(at); meter(table.seat, mic); listen(table.seat);
+            [...peers.keys()].forEach(drop); meters.delete(at); if (mic) meter(table.seat, mic); listen();
         }
         const ghe = table.data?.ghe || {}, now = Date.now();
         // Nối lại sau khi rớt mạng thì bàn ghi lại ghế và cờ micro mất theo: ghi lại, kẻo bạn chơi tưởng mình đã tắt.
-        if (table.connected && ghe[table.seat] && ghe[table.seat].v !== mine && now - flagged > 3000) { flagged = now; table.voice(mine).catch(() => {}); }
+        if (mine && table.connected && ghe[table.seat] && ghe[table.seat].v !== mine && now - flagged > 3000) { flagged = now; table.voice(mine).catch(() => {}); }
         for (const [seat, peer] of peers) {
             const s = ghe[seat];
-            if (s && s.on !== false && s.v === peer.v) { peer.away = 0; continue; }
+            if (s && s.on !== false && (s.v || 0) === peer.v) { peer.away = 0; continue; }
             // Tắt micro, rời bàn hay bật lại thì bỏ ngay. Chỉ báo vắng hay mất cờ (mạng chớp) thì giữ tiếng thêm 10 giây.
-            if (!s || s.v === 0 || (s.v && s.v !== peer.v) || now - (peer.away ||= now) > 10000) drop(seat);
+            const changed = !s || (peer.v ? s.v === 0 || (s.v && s.v !== peer.v) : s.v > 0);
+            if (changed || now - (peer.away ||= now) > 10000) drop(seat);
         }
-        for (const [seat, s] of others().filter(([, s]) => s.v > 0)) {
-            const peer = peers.get(seat);
-            if (peer?.state === 'noi' && now - peer.since > peer.wait) { peer.state = 'hong'; paint(); }
-            if (table.seat < seat && (!peer || peer.state === 'hong' && peer.tries < TRIES && now - peer.since > 6000)) call(seat, s.v, peer ? peer.tries + 1 : 0); // Ghế số nhỏ gọi trước để hai bên khỏi giành nhau
+        for (const [seat, s] of others()) {
+            const v = s.v || 0, peer = peers.get(seat);
+            if (!mine && !v) continue;
+            if (peer?.state === 'noi' && now - peer.since > peer.wait) peer.state = 'hong';
+            // Người nói gọi người đang nghe; hai người cùng nói thì ghế số nhỏ gọi trước để khỏi giành nhau.
+            if (mine && (!v || table.seat < seat) && (!peer || peer.state === 'hong' && peer.tries < TRIES && now - peer.since > 6000)) call(seat, v, peer ? peer.tries + 1 : 0);
         }
         lights(); paint();
     }
@@ -115,43 +150,60 @@ const BaiThoai = (() => {
     async function start() {
         if (mine || !table) return;
         const ticket = turn;
-        if (!navigator.mediaDevices?.getUserMedia || typeof RTCPeerConnection === 'undefined') { App.showToast('Trình duyệt này không gọi được. Mở bằng Chrome hoặc Safari nhé.', 'error'); return; }
+        if (!navigator.mediaDevices?.getUserMedia || typeof RTCPeerConnection === 'undefined') { App.showToast(noMic('Trình duyệt này không gọi được. Mở bằng Chrome hoặc Safari nhé.'), 'error'); return; }
         const relaying = relays(); // xin trạm song song với lúc hỏi quyền micro
         let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
-        catch { App.showToast('Chưa được dùng micro. Cho phép micro trong cài đặt trình duyệt rồi bấm lại.', 'error'); return; }
+        catch { App.showToast(noMic('Chưa được dùng micro. Cho phép micro trong cài đặt trình duyệt rồi bấm lại.'), 'error'); return; }
         const found = await Promise.race([relaying, new Promise(done => setTimeout(done, 4000, []))]); // chậm quá thì gọi thẳng
         if (!table || mine || ticket !== turn) { stream.getTracks().forEach(t => t.stop()); return; }
         ice = [STUN, ...found];
+        join(); [...peers.keys()].forEach(drop); // đường chỉ nghe không mang tiếng của mình: làm lại
         mic = stream; muted = false; mine = 1 + Math.floor(Math.random() * 999999998); meter(table.seat, stream);
         RoomService.keep?.('thoai'); // đang nói thì tab ẩn lâu cũng không bị ngắt khỏi bàn
-        inbox = table.mail(); onMail = snap => mail(snap.val()); listen(table.seat);
-        try { await table.voice(mine); } catch { stop(); App.showToast('Chưa bật được. Kiểm tra mạng rồi thử lại nhé.', 'error'); return; }
-        timer = setInterval(step, 500); step(); paint();
+        try { await table.voice(mine); } catch { hush(); App.showToast('Chưa bật được. Kiểm tra mạng rồi thử lại nhé.', 'error'); return; }
+        step();
     }
-    function stop() {
-        turn++; clearInterval(timer); if (inbox && onMail) { inbox.child(String(at)).off('value', onMail); inbox.child(String(at)).remove().catch(() => {}); }
-        if (mine) { table?.voice(0).catch(() => {}); RoomService.drop?.('thoai'); } mine = 0; heard.clear(); flagged = 0; [...peers.keys()].forEach(drop); mic?.getTracks().forEach(t => t.stop()); mic = null; onMail = null; meters.clear();
+    function hush() { // Thôi nói: tắt micro nhưng vẫn ngồi nghe
+        turn++;
+        if (mine) { table?.voice(0).catch(() => {}); RoomService.drop?.('thoai'); } mine = 0; flagged = 0; [...peers.keys()].forEach(drop); mic?.getTracks().forEach(t => t.stop()); mic = null; meters.clear();
         hooks?.root.querySelectorAll('.dang-noi').forEach(el => el.classList.remove('dang-noi')); paint();
     }
+    function stop() { // Rời bàn
+        clearInterval(timer); timer = 0;
+        if (onMail) { inbox.child(String(at)).off('value', onMail); inbox.child(String(at)).remove().catch(() => {}); } onMail = null; inbox = null; at = -1; heard.clear(); told.clear();
+        hush();
+    }
     function paint() {
-        const button = hooks?.root.querySelector('[data-b=thoai]'); button?.classList.toggle('bat', on() && !muted);
+        const button = hooks?.root.querySelector('[data-b=thoai]'), talking = others().filter(([, s]) => s.v > 0);
+        button?.classList.toggle('bat', on() && !muted); button?.classList.toggle('co-tieng', !on() && talking.length > 0);
         if (!box?.isConnected || box.hidden || !table) return;
-        const list = others(), talking = list.filter(([, s]) => s.v > 0);
-        const label = seat => !on() ? 'Đang nói chuyện' : { xong: 'Đã nối', hong: 'Không nối được', noi: 'Đang nối…' }[peers.get(seat)?.state || 'noi'];
-        const html = `<p>Nói chuyện với cả bàn</p>${on() ? `<div class="bai-thoai-nut"><button class="btn ${muted ? '' : 'btn-gold'}" data-th="tat" aria-pressed="${muted}">${muted ? 'Mở micro' : 'Tắt micro'}</button><button class="btn" data-th="roi">Thôi nói</button></div>` : '<button class="btn btn-gold btn-block" data-th="vao">Bật micro</button>'}
-            <ul>${list.length ? list.map(([seat, s]) => `<li><b>${esc(BaiBan.labels(Object.entries(table.data.ghe).map(([i, x]) => [i, x.n]))[Object.keys(table.data.ghe).indexOf(String(seat))] || s.n)}</b><span class="${peers.get(seat)?.state === 'hong' ? 'mat-mang' : ''}">${s.v > 0 ? label(seat) : 'Chưa bật'}</span></li>`).join('') : '<li><span>Chưa có ai khác trong bàn.</span></li>'}</ul>
-            ${[...peers.values()].some(p => p.blocked) ? '<button class="btn btn-block" data-th="nghe">Bấm để nghe</button>' : ''}
-            ${[...peers.values()].some(p => p.state === 'hong') ? '<small>Có cặp mạng chưa nối được. Đổi mạng (4G sang Wi-Fi hoặc ngược lại) rồi bật lại, hoặc nhắn tin nhé.</small>' : `<small>${talking.length && !on() ? 'Có người đang chờ nói chuyện. ' : ''}Tiếng không được ghi lại. Người cùng nói có thể thấy địa chỉ mạng của nhau, nên chỉ bật khi ngồi với người quen.</small>`}`;
+        const list = others(), all = [...peers.values()], failed = all.some(p => p.state === 'hong');
+        const label = (seat, v) => {
+            const peer = peers.get(seat);
+            if (!on() && !v) return 'Chưa bật micro';
+            if (!peer) return on() ? 'Đang nối…' : 'Đang nói';
+            if (peer.state === 'hong') return v ? 'Không nối được' : 'Chưa nghe được bạn';
+            if (peer.state !== 'xong') return 'Đang nối…';
+            if (!v) return 'Đang nghe bạn';
+            return on() ? 'Nghe và nói được' : deaf ? 'Đang nói' : peer.blocked ? 'Đang nói, chạm để nghe' : 'Đang nói, bạn nghe được';
+        };
+        const html = `${box.dataset.dong ? '<button type="button" class="bai-thoai-dong" data-th="dong" aria-label="Đóng">×</button>' : ''}<p>Nói chuyện với cả bàn</p>${on() ? `<div class="bai-thoai-nut"><button class="btn ${muted ? '' : 'btn-gold'}" data-th="tat" aria-pressed="${muted}">${muted ? 'Mở micro' : 'Tắt micro'}</button><button class="btn" data-th="roi">Thôi nói</button></div>` : `<button class="btn btn-gold btn-block" data-th="vao">${talking.length ? 'Bật micro để trả lời' : 'Bật micro'}</button>`}
+            <ul>${list.length ? list.map(([seat, s]) => `<li><b>${esc(nameOf(seat))}</b><span class="${peers.get(seat)?.state === 'hong' ? 'mat-mang' : ''}">${label(seat, s.v || 0)}</span></li>`).join('') : '<li><span>Chưa có ai khác trong bàn.</span></li>'}</ul>
+            ${all.some(p => p.blocked) ? '<button class="btn btn-block" data-th="nghe">Bấm để nghe</button>' : ''}
+            ${all.some(p => p.el) ? `<button class="btn btn-block" data-th="im" aria-pressed="${deaf}">${deaf ? 'Mở tiếng bàn' : 'Tắt tiếng bàn'}</button>` : ''}
+            ${failed ? '<small>Có máy chưa nối được. Đổi mạng (4G sang Wi-Fi hoặc ngược lại) rồi bật lại, hoặc nhắn tin nhé.</small>' : '<small>Một người bật micro là cả bàn nghe được. Không ghi âm. Bật micro thì người cùng bàn có thể thấy địa chỉ mạng của bạn, nên chỉ bật khi ngồi với người quen.</small>'}`;
         if (box.dataset.html !== html) { box.dataset.html = html; box.innerHTML = html; }
     }
     function click(event) {
         const act = event.target.closest('[data-th]')?.dataset.th; if (!act) return; event.stopPropagation();
-        if (act === 'vao') start(); if (act === 'roi') stop();
+        if (act === 'vao') start(); if (act === 'roi') hush();
         if (act === 'tat') { muted = !muted; mic?.getAudioTracks().forEach(t => { t.enabled = !muted; }); paint(); }
-        if (act === 'nghe') peers.forEach(p => { p.el?.play().then(() => { p.blocked = false; paint(); }).catch(() => {}); });
+        if (act === 'im') { deaf = !deaf; peers.forEach((p, seat) => { if (p.el) { p.el.muted = deaf; if (!deaf) play(seat, p); } }); paint(); }
+        if (act === 'nghe') unlock();
+        if (act === 'dong') box.hidden = true;
     }
     return {
-        attach(t, h) { if (table && table !== t) stop(); table = t; hooks = h; t.onGone = () => { stop(); table = null; }; },
+        attach(t, h) { if (table && table !== t) stop(); table = t; hooks = h; t.onGone = () => { stop(); table = null; }; join(); paint(); },
         open(el, t) { if (box !== el) { box = el; el.addEventListener('click', click); } table = t; delete box.dataset.html; paint(); },
         stop, get on() { return on(); }
     };
