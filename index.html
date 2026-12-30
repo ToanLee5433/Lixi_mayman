@@ -23,7 +23,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <link rel="preload" href="art/fonts/phudu-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="theme.css?v=20261230-moi">
-    <link rel="stylesheet" href="style.css?v=sap1">
+    <link rel="stylesheet" href="style.css?v=boc1">
     <script src="mau.js?v=moi2"></script>
     <link rel="preload" as="image" type="image/webp" fetchpriority="high" href="art/3d/nen-doc.webp?v=gam1" media="(max-width:700px)">
     <link rel="preload" as="image" type="image/webp" fetchpriority="high" href="art/3d/nen.webp?v=gam1" media="(min-width:701px) and (max-width:1200px) and (max-resolution:1.19dppx)">
@@ -382,7 +382,7 @@
                 <span class="hc-may" aria-hidden="true"></span>
             </section>
             <button class="btn btn-sm" id="last-room" hidden><span></span></button>
-            <div class="hom-nay" aria-label="Hôm nay"><button class="hc-lich" data-hoi="lich"><span class="lich-to"><b id="lich-so">–</b><small id="lich-chu">ngày nữa</small></span><span id="lich-loi">Mùng 1 Tết Đinh Mùi là thứ Bảy, 6/2/2027.</span></button>
+            <div class="hom-nay" aria-label="Hôm nay"><button class="hc-lich" data-hoi="boclich" id="hc-lich"><span class="lich-to"><b id="lich-so">–</b><small id="lich-chu">ngày nữa</small></span><span id="lich-loi">Mùng 1 Tết Đinh Mùi là thứ Bảy, 6/2/2027.</span></button>
                 <button class="hn-viec" data-panel="fortune" id="hn-que"><b>Quẻ hôm nay</b><span>chưa gieo</span></button>
                 <button class="hn-viec" data-hoi="nguphuc" id="hn-phuc"><b>Ngũ Phúc</b><span>bao chưa mở</span></button>
             </div>
@@ -412,6 +412,10 @@
             </section>
             </div>
             <div class="ngan" id="ngan-choi" role="tabpanel" aria-labelledby="tab-choi" hidden>
+            <section class="khu choi-tiep" id="choi-tiep" aria-labelledby="khu-tiep" hidden>
+                <h2 id="khu-tiep">Chơi tiếp</h2>
+                <div class="day-tiep"></div>
+            </section>
             <section class="khu" aria-labelledby="khu-moi">
                 <h2 id="khu-moi">Mới ra lò, rủ cả nhà vô chơi</h2>
                 <div class="tro-moi">
@@ -491,6 +495,7 @@
                     <button data-giao-thua>Đón giao thừa</button>
                     <button data-mo-so>Sổ lộc Tết</button>
                     <button data-panel="guide">Cách chơi</button>
+                    <button data-hoi="boclich">Bóc lịch</button>
                     <button data-hoi="lich">Lịch Tết</button>
                     <button data-cai>Cài lên máy</button>
                     <button data-panel="riengtu">Thông tin của bạn</button>
@@ -1203,8 +1208,9 @@
     <link rel="stylesheet" href="quay.css?v=quay1">
     <link rel="stylesheet" href="cai.css?v=cai1">
     <link rel="stylesheet" href="dong.css?v=dong3">
+    <link rel="stylesheet" href="lich-boc.css?v=boc1">
 
-    <script defer src="dem.js?v=phao2"></script>
+    <script defer src="dem.js?v=boc1"></script>
     <script defer src="tet.js?v=dong3"></script>
     <script defer src="fair.js?v=moi1"></script>
     <script defer src="ai.js?v=tet27.10"></script>
@@ -1234,7 +1240,9 @@
     <script defer src="deloc.js?v=dong4"></script>
     <script defer src="hoi-art.js?v=tro8"></script>
     <script defer src="hoi-data.js?v=chung1"></script>
-    <script defer src="hoi.js?v=sap1"></script>
+    <script defer src="hoi.js?v=boc1"></script>
+    <script defer src="lich-core.js?v=boc1"></script>
+    <script defer src="lich-boc.js?v=boc1"></script>
     <script defer src="chu-net.js?v=chu1"></script>
     <script defer src="chu-mau.js?v=chu3"></script>
     <script defer src="chu-phong.js?v=phong1"></script>
@@ -1242,7 +1250,7 @@
     <script defer src="xin-chu.js?v=phong1"></script>
     <script defer src="gop-core.js?v=gop1"></script>
     <script defer src="gop-ban.js?v=cho4"></script>
-    <script defer src="gop.js?v=tro9"></script>
+    <script defer src="gop.js?v=boc1"></script>
     <script defer src="choi-ban.js?v=chung1"></script>
     <script defer src="chung.js?v=chung3"></script>
     <script defer src="xuan-core.js?v=xuan3"></script>
@@ -1267,7 +1275,7 @@
     <script defer src="chen-core.js?v=chen11"></script>
     <script defer src="chen-ban.js?v=chen11"></script>
     <script defer src="chen.js?v=chen11"></script>
-    <script defer src="cho.js?v=sap1"></script>
+    <script defer src="cho.js?v=boc1"></script>
     <script defer src="tv.js?v=dong4"></script>
     <script defer src="lui.js?v=lui1"></script>
 </body>

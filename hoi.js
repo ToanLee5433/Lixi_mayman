@@ -697,11 +697,12 @@ const Hoi = (() => {
     }
 
     const views = { hub, nhip, baucua, loto, oanquan, dovui, nguqua, lich, phaohoa };
+    const veNha = id => id === 'hub' || id === 'boclich'; // lịch bóc mở từ trang chủ, lùi là về trang chủ
     function render(id) {
         leave(); current = id;
         root.dataset.view = id;
         document.getElementById('hoi-title').textContent = id === 'hub' ? 'Hội xuân Đinh Mùi' : titleOf(id);
-        document.getElementById('hoi-back').textContent = id === 'hub' ? 'Trang chủ' : 'Các sạp khác';
+        document.getElementById('hoi-back').textContent = veNha(id) ? 'Trang chủ' : 'Các sạp khác';
         const chung = typeof Chung !== 'undefined' ? Chung : null; // bàn chung nhiều máy (chung.js)
         if (!chung?.chiem(id, stage)) { views[id](); chung?.gan(id, stage); }
         document.dispatchEvent(new CustomEvent('hoi:mo', { detail: id }));
@@ -727,7 +728,7 @@ const Hoi = (() => {
     function init() {
         root = document.getElementById('screen-hoi'); stage = document.getElementById('hoi-stage');
         document.addEventListener('click', event => { const button = event.target.closest('[data-hoi]'); if (button) { document.querySelector('dialog[open]')?.close(); open(button.dataset.hoi); } });
-        document.getElementById('hoi-back').onclick = () => { if (current === 'hub') App.showScreen('screen-home'); else open('hub'); };
+        document.getElementById('hoi-back').onclick = () => { if (veNha(current)) App.showScreen('screen-home'); else open('hub'); };
         new MutationObserver(() => { if (!root.classList.contains('active') && current) { leave(); current = null; stage.innerHTML = ''; } }).observe(root, { attributes: true, attributeFilter: ['class'] });
         const wanted = new URLSearchParams(location.search).get('hoi');
         if (wanted && !Moi.link) open(wanted);

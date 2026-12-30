@@ -144,7 +144,29 @@ const Cho = (() => {
         const luck = read('lixi-fortune-v1'), phuc = read('lixi-gop-v1')?.phuc;
         document.getElementById('hn-que').hidden = luck?.day === day;
         document.getElementById('hn-phuc').hidden = phuc?.day === day && !phuc.tickets;
+        // Tờ lịch hôm nay chưa bóc thì ô lịch mời bóc
+        const chua = !read('lixi-lich-v1')?.da?.includes(day), lich = document.getElementById('hc-lich');
+        lich.classList.toggle('chua-boc', chua);
+        lich.setAttribute('aria-label', chua ? 'Bóc tờ lịch Tết hôm nay' : 'Lịch bóc Tết, hôm nay đã bóc');
     }
+    // Chơi tiếp: ba trò vừa mở, để khách quen khỏi dò lại cả danh sách
+    const TRO = {
+        chencho: ['Chen Chợ Tết', 'cc-bia', 'chen1'], phao: ['Nổ Như Pháo', 'phao-bia', '1'], duxuan: ['Du xuân', 'xuan-bia', 'xuan3'], dechay: ['Dê chạy Tết', 'chay-bia', 'chay1'],
+        vedoan: ['Vẽ đoán', 've-bia', 've1'], gopqua: ['Gộp quả', 'q-duahau', 'tro4'], tienlen: ['Tiến lên', 'bai-quat-tl', 'la1'], lacuoi: ['Lá Cuối', 'bai-quat-lc', 'la1'],
+        baucua: ['Bầu cua', 'i-batlac', 'gam1'], loto: ['Lô tô', 'i-loto', 'gam1'], oanquan: ['Ô ăn quan', 'i-banquan', 'gam1'], nhip: ['Đọc theo nhịp', 'i-nhip', 'gam1'],
+        dovui: ['Đố vui', 'i-dovui', 'gam1'], nguqua: ['Mâm ngũ quả', 'i-nguqua', 'gam1'], phaohoa: ['Pháo hoa', 'i-phao', 'gam1'], xinchu: ['Xin chữ', 'i-but', 'gam1']
+    };
+    const ganDay = () => { const list = read('lixi-gan-day'); return Array.isArray(list) ? list.filter(id => Object.hasOwn(TRO, id)).slice(0, 3) : []; };
+    function choiTiep() {
+        const box = document.getElementById('choi-tiep'), list = ganDay();
+        box.hidden = !list.length;
+        box.querySelector('.day-tiep').innerHTML = list.map(id => `<button type="button" data-hoi="${id}"><img src="art/3d/${TRO[id][1]}.webp?v=${TRO[id][2]}" width="96" height="72" alt="" loading="lazy"><strong>${TRO[id][0]}</strong></button>`).join('');
+    }
+    document.addEventListener('hoi:mo', event => {
+        const id = event.detail; if (!Object.hasOwn(TRO, id)) return;
+        write('lixi-gan-day', [id, ...ganDay().filter(x => x !== id)].slice(0, 3));
+        choiTiep();
+    });
     // Bấm ô thì thứ bên trong phải hiện ra ngay: hàng ô đang nằm thấp thì kéo nó lên sát đầu trang
     function reveal() {
         const bar = tabs[0].parentElement, calm = App.lite || document.documentElement.dataset.motion === 'reduce' || matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -163,6 +185,7 @@ const Cho = (() => {
     live = true;
     badges();
     today();
+    choiTiep();
     // Đóng hộp thoại hay quay về trang chủ thì xem lại việc hôm nay
     document.addEventListener('click', event => {
         const moi = event.target.closest('[data-moi]');

@@ -46,6 +46,15 @@ Cách gọi:
 
 Luật giữ cho mượt: chỉ đổi `transform`, `translate`, `rotate`, `scale`, `opacity`; không đặt `filter`, `mask`, `backdrop-filter` lên lớp đang chuyển động. Mọi hiệu ứng tự tắt khi khách bật Chế độ nhẹ hoặc máy đặt giảm chuyển động. Màn chớp sáng cách nhau ít nhất 1,2 giây. Vùng bấm phải đứng yên, chỉ hình bên trong được lắc.
 
+## Lịch bóc Tết và Chơi tiếp
+
+Ô lịch trên trang chủ (hoặc `?hoi=boclich`) mở một tờ lịch bloc. Mỗi ngày bóc một tờ (chạm, bấm nút hoặc nắm góc kéo xuống), được một món trong 28 món đón Tết, xem chuyện nên và kiêng, gửi một lời chúc, thấy việc vui nào hôm nay chưa làm, khoe "Góc Tết" bằng ảnh, hoặc thêm lịch hẹn nhắc mỗi sáng vào máy. Mục tiêu là cho khách lý do quay lại mà không ép: không có chuỗi ngày để mất, lỡ vài hôm thì bóc bù tối đa sáu tờ, không có thông báo đẩy. Sổ chỉ nằm trên máy (`lixi-lich-v1`).
+
+- `lich-core.js`: ngày âm (tính thiên văn múi giờ +7), can chi, giờ hoàng đạo, chữ trên tờ lịch, món và sổ bóc. `node tests/lich.cjs`.
+- `lich-boc.js`, `lich-boc.css`: phần nhìn. `tests/lich-trinh-duyet.cjs` (trong `npm run test:lui`).
+- "Chơi tiếp" ở đầu ngăn Chơi (`cho.js`) giữ ba trò vừa mở (`lixi-gan-day`).
+- Thêm ô đếm `tro-boclich`, nên đưa lên phải kèm `database.rules.json`.
+
 ## Hội xuân
 
 Chín sạp chơi ngay, không cần tài khoản: đọc theo nhịp, bầu cua, lô tô, ô ăn quan, đố vui, bày mâm ngũ quả, xin chữ, lịch Tết và pháo hoa. Mọi thứ chạy trên máy người chơi. Điểm hạt dưa chỉ để vui, không đổi ra tiền và không liên quan tới phòng lì xì.

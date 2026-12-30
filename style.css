@@ -486,6 +486,16 @@ body:has(dialog[open]) {overflow:hidden}
 .hom-nay .hc-lich {margin:0}
 .hn-viec {display:flex;flex-direction:column;justify-content:center;min-height:56px;padding:6px 18px;border:1px solid #f0b64a80;border-radius:10px;background:#0000003d;color:var(--tren-nen);text-align:left;line-height:1.35}
 .hn-viec b {color:var(--vang-nhat)} .hn-viec span {font-size:.86rem}
+/* Tờ lịch hôm nay chưa bóc: ô lịch gắn nhãn "Bóc!" và thỉnh thoảng lắc nhẹ */
+#hc-lich {position:relative}
+#hc-lich.chua-boc::after {content:"Bóc!";position:absolute;left:-4px;top:-9px;z-index:1;padding:2px 9px;border-radius:99px;background:var(--red-bright);border:1.5px solid #ffe2a0;color:#fff;font:700 .72rem/1.4 var(--sans);text-shadow:none;transform:rotate(-8deg);pointer-events:none}
+#hc-lich.chua-boc .lich-to {animation:lich-goi 5s ease-in-out 2s infinite}
+@keyframes lich-goi {0%,86%,100% {rotate:0deg} 89% {rotate:9deg} 92% {rotate:-7deg} 95% {rotate:4deg}}
+@media(prefers-reduced-motion:reduce) {#hc-lich.chua-boc .lich-to {animation:none}}
+/* Chơi tiếp: ba trò vừa mở */
+.day-tiep {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:520px;margin-inline:auto}
+.day-tiep button {display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:8px 6px 9px;border:1px solid #f0b64a99;border-radius:14px;background:#0000003d;color:var(--tren-nen);font-size:.86rem;line-height:1.25;text-align:center}
+.day-tiep img {width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;border-radius:9px}
 .ngan-chon {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,520px);margin:30px auto 0;border-bottom:2px solid #f0b64a59}
 .ngan-chon button {position:relative;min-height:52px;font:900 1.35rem/1.2 var(--serif);color:var(--tren-nen);opacity:.7}
 .ngan-chon button[aria-selected=true] {color:var(--vang-nhat);opacity:1;box-shadow:inset 0 -4px 0 var(--vang)}

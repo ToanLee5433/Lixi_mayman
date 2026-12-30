@@ -9,7 +9,7 @@ const Dem = (() => {
         navigator.doNotTrack !== '1' && !navigator.globalPrivacyControl && !/bot|crawl|spider|headless|lighthouse/i.test(navigator.userAgent);
     const KEY = 'lixi-dem';
     // Danh sách ô, chép y trong database.rules.json: máy chủ từ chối tên lạ để không ai nhồi được dữ liệu rác. Thêm phần mới thì sửa cả hai nơi.
-    const MUC = /^(nguoi|moi|da-cai|boc|anh-tet|man-hinh-tv|tao-phong|vao-phong|man-(host-create|player-join|host-dashboard|cho-mo|game-wheel|game-envelope|game-scratch|result|gui|nhan|giat|cay|giao-thua|so-loc|history|stats|moi)|tro-(hub|duxuan|dechay|vedoan|gopqua|nguphuc|chencho|tienlen|lacuoi|baucua|loto|oanquan|nhip|dovui|nguqua|xinchu|lich|phaohoa|phao))$/;
+    const MUC = /^(nguoi|moi|da-cai|boc|anh-tet|man-hinh-tv|tao-phong|vao-phong|man-(host-create|player-join|host-dashboard|cho-mo|game-wheel|game-envelope|game-scratch|result|gui|nhan|giat|cay|giao-thua|so-loc|history|stats|moi)|tro-(hub|duxuan|dechay|vedoan|gopqua|nguphuc|chencho|tienlen|lacuoi|baucua|loto|oanquan|nhip|dovui|nguqua|xinchu|lich|boclich|phaohoa|phao))$/;
     const MOT = { '.sv': { increment: 1 } };
     let so = { ngay: 0, da: [] }, cho = {}, hen = 0, lanDau = false;
     try {
