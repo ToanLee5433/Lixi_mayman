@@ -319,6 +319,7 @@ const Hoi = (() => {
             speechSynthesis.speak(line);
         }
         function drawSheet() {
+            $('.hoi-caller #hoi-kinh')?.remove();
             if (mode === 'call') {
                 $('#hoi-sheet').innerHTML = `<div class="hoi-ninety">${Array.from({ length: 90 }, (_, i) => `<span class="${called.has(i + 1) ? 'on' : ''}">${i + 1}</span>`).join('')}</div>`;
                 $('#hoi-sheet-tools').innerHTML = '<p class="hoi-note">Dùng tờ lô tô giấy ở nhà, hoặc mỗi người mở trang này để lấy một tờ vé riêng. Ai đủ năm số một hàng thì hô “Kinh!”, rồi dò lại trên bảng.</p>';
@@ -327,6 +328,7 @@ const Hoi = (() => {
             $('#hoi-sheet').innerHTML = `<div class="hoi-ticket">${grid.map((row, r) => row.map((n, c) => n ? `<button data-cell="${r}-${c}" aria-pressed="${marked.has(n)}">${n}</button>` : '<i></i>').join('')).join('')}</div>`;
             $('#hoi-sheet-tools').innerHTML = `<div class="hoi-actions"><button class="btn btn-gold" id="hoi-kinh">Kinh!</button><button class="btn" id="hoi-swap" ${called.size && !winner ? 'disabled' : ''}>Đổi vé khác</button></div>
                 <ul class="hoi-rivals">${rivals.map((name, i) => `<li><b>${name}</b> <span data-bot="${i}"></span></li>`).join('')}</ul>`;
+            $('.hoi-caller .hoi-actions').append($('#hoi-kinh'));
             $$('[data-cell]').forEach(button => {
                 const r = Number(button.dataset.cell[0]);
                 button.onclick = () => {
@@ -363,7 +365,7 @@ const Hoi = (() => {
             clearTimeout(timer); live = false; winner = null;
             grid = D.ticket(); bots = rivals.map(() => D.ticket()); marked = new Set(); called = new Set();
             bag = D.shuffle(Array.from({ length: 90 }, (_, i) => i + 1));
-            $('#hoi-ball').textContent = '?'; $('#hoi-recent').innerHTML = '';
+            $('#hoi-ball').textContent = '?'; $('#hoi-ball').classList.remove('da-kinh'); $('#hoi-recent').innerHTML = '';
             $('#hoi-verse').textContent = mode === 'call' ? 'Máy làm người rao. Cả nhà cầm vé sẵn chưa?' : 'Vé của bạn đây. Nghe rao, chạm số trùng, đủ năm số một hàng thì bấm Kinh trước ba đối thủ.';
             $('#hoi-start').textContent = 'Bắt đầu rao'; $('#hoi-start').hidden = false; $('#hoi-next').hidden = true;
             drawSheet();
@@ -389,6 +391,7 @@ const Hoi = (() => {
         }
         function finish(name, row) {
             live = false; clearTimeout(timer); winner = name; seal('loto');
+            $('#hoi-ball').textContent = 'Kinh!'; $('#hoi-ball').classList.add('da-kinh');
             $('#hoi-start').textContent = 'Ván mới'; $('#hoi-start').hidden = false; $('#hoi-next').hidden = true; $('#hoi-swap').disabled = false;
             if (name === 'Bạn') {
                 $('#hoi-kinh').classList.remove('goi'); $$(`[data-cell^="${row}-"]`).forEach((b, i) => later(() => { b.classList.add('win'); Vfx.pop(b, 1.3); note(4 + i * 2); Vfx.burst(b, 'sao', { n: 7 }); }, beat(i * 110))); later(() => Vfx.celebrate(3, $('.hoi-ticket')), beat(620));
@@ -487,6 +490,8 @@ const Hoi = (() => {
             }
             hold(0);
             board = result.board; busy = false; paint();
+            const cuoi = [...result.steps].reverse().find(s => s.type === 'drop'); // ô vừa rải tới, để người kia nhìn ra nước đi
+            if (cuoi) $(`[data-cell="${cuoi.at}"]`).classList.add('cuoi');
             if (cho) { const [n, c] = cho; cho = null; return nhan(n, c); }
             if (board.over) { ended(); return net?.het(); }
             const who = people()[mover];
@@ -506,7 +511,7 @@ const Hoi = (() => {
         if (!net) return;
         $('.hoi-quan-tools').hidden = true;
         $('#hoi-board').classList.toggle('lat', net.ghe === 1); // người ngồi ghế hai thấy hàng của mình ở dưới
-        $('#hoi-say').textContent = net.ghe < 0 ? `Bạn đang coi ${net.ten[0]} đấu với ${net.ten[1]}.` : net.ghe === 0 ? 'Bạn đi trước. Chọn một ô ở hàng dưới.' : `${net.ten[0]} đi trước. Hàng dưới là của bạn.`;
+        $('#hoi-say').textContent = net.ghe < 0 ? `Đang xem (hai ghế đã có người): ${net.ten[0]} đấu với ${net.ten[1]}.` : net.ghe === 0 ? 'Bạn đi trước. Chọn một ô ở hàng dưới.' : `${net.ten[0]} đi trước. Hàng dưới là của bạn.`;
         // Nước của máy kia: đi lại được từ thế cờ đang thấy thì diễn, không thì đặt thẳng thế cờ mới.
         function nhan(nuoc, moi) {
             if (busy) { cho = [nuoc, moi]; return; }
@@ -529,7 +534,7 @@ const Hoi = (() => {
             $$('.hoi-answers button').forEach((button, i) => {
                 button.onclick = () => {
                     const ok = order[i] === answers[0];
-                    questions[index].ok = ok; run = ok ? run + 1 : 0; if (ok) right++;
+                    questions[index].ok = ok; questions[index].chon = order[i]; run = ok ? run + 1 : 0; if (ok) right++;
                     $('.hoi-dots .now').className = ok ? 'ok nhay' : 'no nhay';
                     $$('.hoi-answers button').forEach((b, j) => { b.disabled = true; b.classList.toggle('ok', order[j] === answers[0]); b.classList.toggle('no', b === button && !ok); });
                     $('#hoi-why').innerHTML = `<p><b>${D.pick(ok ? good : bad)}</b> ${questions[index][2]}</p><button class="btn btn-gold">${index + 1 < questions.length ? 'Câu tiếp theo' : 'Xem danh hiệu'}</button>`;
@@ -543,7 +548,9 @@ const Hoi = (() => {
         }
         function result() {
             const [, title, text] = D.quizRanks.find(rank => right >= rank[0]); seal('dovui');
+            const sai = questions.filter(q => !q.ok);
             stage.innerHTML = `<div class="khung hoi-quiz hoi-result">${art(right > 5 ? 'banhchung' : 'hatdua')}<p>Đúng <b id="hoi-dung">${right}</b> trên ${questions.length} câu${right > 2 ? '' : ', nhưng vui là chính'}</p><h2>${title}</h2><p>${text}</p><div class="hoi-actions"><button class="btn btn-gold" id="hoi-again">Làm đề khác</button><button class="btn" id="hoi-share">Thách cả họ</button></div></div>`;
+            if (sai.length) $('.hoi-result').insertAdjacentHTML('beforeend', `<details class="chung-bang"><summary>Xem lại ${sai.length} câu sai</summary><ol class="chung-sai">${sai.map(q => `<li><b>${q[0]}</b><br>Bạn chọn: ${q.chon}. Đáp án: <b>${q[1][0]}</b>.<br>${q[2]}</li>`).join('')}</ol></details>`);
             Vfx.celebrate(right === 8 ? 4 : right > 5 ? 3 : right > 2 ? 2 : 1, $('.hoi-result .hoi-art')); Vfx.count($('#hoi-dung'), 0, right, { ms: 800 }); $('#hoi-again').onclick = () => { song('hoi', 1); start(); };
             $('#hoi-share').onclick = event => share(`Tôi đạt “${title}”, đúng ${right}/${questions.length} câu đố vui Tết. Cả nhà thử xem ai ngồi mâm trên.`, event.currentTarget);
         }
