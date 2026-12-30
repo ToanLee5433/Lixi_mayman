@@ -138,6 +138,9 @@ const server = http.createServer((request, response) => {
             const [dau, duoi] = await page.evaluate(([t, n]) => [document.querySelector(n + ' h2').getBoundingClientRect().top, document.querySelector('.site-header nav').getBoundingClientRect().top], [tab, ngan]);
             assert.ok(dau < duoi - 200, `bấm ${tab} ở ${width}x${height} mà nội dung ô còn khuất dưới màn: ${Math.round(dau)} / ${Math.round(duoi)}`);
             const o = await page.locator(tab).boundingBox(); assert.ok(o.y >= 50 && o.y < height / 2, 'hàng ô chọn phải còn trên màn để đổi tiếp: ' + Math.round(o.y)); await shot(page, `ngan-${width}-${tab.slice(5)}`);
+            const de = () => page.evaluate(() => { const n = document.querySelector('.dl-noi-goc'); return !!n && !n.hidden && getComputedStyle(n).opacity !== '0'; });
+            assert.equal(await de(), false, 'nút Dê nổi che góc ô ngay lúc vừa mở ô ' + tab);
+            if (tab === '#tab-choi') { await page.evaluate(() => scrollBy({ top: 500, behavior: 'instant' })); await page.waitForTimeout(400); await page.evaluate(() => scrollBy({ top: -80, behavior: 'instant' })); await page.waitForTimeout(600); assert.equal(await de(), true, 'cuộn ngược lên thì nút Dê hiện lại'); await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await page.waitForTimeout(300); }
         }
         await page.context().close();
     }
@@ -193,6 +196,7 @@ const server = http.createServer((request, response) => {
             const nhom = await page.evaluate(() => [...document.querySelectorAll('.screen.active .gui-chips')].filter(g => g.offsetParent).map(g => { const hang = {}; for (const b of g.children) { const r = b.getBoundingClientRect(); (hang[Math.round(r.top)] ||= []).push(Math.round(r.width)); } return Object.values(hang); }));
             assert.ok(nhom.length >= 2, `không thấy các ô chọn ở ${mo}`);
             for (const hang of nhom) assert.ok(new Set(hang.map(h => h.length)).size === 1 && Math.max(...hang.flat()) - Math.min(...hang.flat()) <= 1, `ô chọn lệch hàng ở ${width}px, ${mo}: ${JSON.stringify(hang)}`);
+            await page.addStyleTag({ content: width < 360 ? '.gui-chips button{letter-spacing:.05em}' : ':root{}' }); // phông máy khác rộng hơn một chút vẫn phải vừa
             const chat = await page.evaluate(() => [...document.querySelectorAll('.screen.active .gui-chips button')].filter(b => b.offsetParent).filter(b => { const r = document.createRange(); r.selectNodeContents(b); const chu = r.getBoundingClientRect(), o = b.getBoundingClientRect(); return chu.left < o.left + 4 || chu.right > o.right - 4; }).map(b => b.textContent));
             assert.deepEqual(chat, [], `chữ chạm viền ở ${width}px`);
             await shot(page, `o-chon-${width}-${mo.slice(0, 3)}`);

@@ -427,6 +427,9 @@ const DeLoc = (() => {
             if (!node.hidden) face(node, 'vui');
         }, { rootMargin: '-160px 0px 0px' }).observe(first);
         new MutationObserver(() => { if (!home.classList.contains('active')) node.hidden = true; }).observe(home, { attributes: true, attributeFilter: ['class'] });
+        // Trên điện thoại nút này đè góc ô: đang cuộn xuống xem thì nút lánh đi, cuộn ngược lên thì hiện lại
+        let last = scrollY;
+        addEventListener('scroll', () => { const moved = scrollY - last; if (Math.abs(moved) < 8) return; last = scrollY; node.classList.toggle('lanh', moved > 0); }, { passive: true });
     }
     function init() {
         document.addEventListener('click', e => {

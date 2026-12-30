@@ -82,7 +82,7 @@
 .dl-noi-goc {position:fixed;z-index:30;right:max(14px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));width:74px;height:74px;padding:7px;border:2px solid #ffcf6a;border-radius:50%;background:radial-gradient(circle at 50% 30%,#ff5a3c,#a50a15);box-shadow:0 8px 22px #2a0206a6,inset 0 2px 5px #ffd9a080}
 .dl-noi-goc:active {transform:translateY(3px);box-shadow:none}
 .dl-noi-goc :is(svg,img) {width:100%;height:100%}
-@media(max-width:760px) {.dl-noi-goc {bottom:calc(76px + env(safe-area-inset-bottom));width:64px;height:64px}}
+@media(max-width:760px) {.dl-noi-goc {bottom:calc(76px + env(safe-area-inset-bottom));width:64px;height:64px;transition:translate .25s,opacity .25s} .dl-noi-goc.lanh {translate:0 130%;opacity:0;pointer-events:none}}
 @media(max-width:380px) {.dl-cham {grid-template-columns:1fr;justify-items:start} .dl-canh {gap:12px} .dl-mat {width:62px}}
 @media(prefers-reduced-motion:reduce) {.dl-bong,.dl-dau-diem {animation:none}}
 @media (max-width:420px) {.dl-tab {display:grid;grid-template-columns:1fr 1fr;padding-inline:8px} .dl-tab button {border-radius:10px;white-space:normal;line-height:1.2} .dl-tab [aria-current]::after {display:none}}
