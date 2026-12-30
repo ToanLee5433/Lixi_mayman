@@ -194,6 +194,7 @@ const Tet = (() => {
         });
         dialog.addEventListener('close', stopTimer);
         el('guide-join').onclick = () => { dialog.close(); App.showScreen('screen-player-join'); };
+        el('guide-tro').onclick = () => { dialog.close(); App.showScreen('screen-home'); el('tab-choi').click(); };
         el('account').onclick = () => {
             if (App.currentUser && !App.currentUser.isAnonymous) open('account');
             else App.requireAccount('screen-home');

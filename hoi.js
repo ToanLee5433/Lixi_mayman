@@ -66,8 +66,9 @@ const Hoi = (() => {
 
     // ---------- Cổng hội ----------
     function hub() {
-        const left = daysTo('2027-02-05'), done = store.seals.length;
-        stage.innerHTML = `<p class="hoi-lead">${left > 0 ? `Còn <b>${left} ngày</b> nữa tới đêm giao thừa. Vào hội khởi động trước cho đỡ bỡ ngỡ.` : left === 0 ? 'Đêm nay giao thừa! Dọn nhà xong chưa mà vào đây?' : 'Năm Đinh Mùi tới rồi! Rủ cả nhà vào hội cho xôm.'}</p>
+        // Mọi nhãn đếm ngày đều tính tới mùng 1 theo ngày lịch, như ô lịch ngoài trang chủ.
+        const left = daysTo('2027-02-06'), done = store.seals.length;
+        stage.innerHTML = `<p class="hoi-lead">${left > 1 ? `Còn <b>${left} ngày</b> nữa tới Tết. Vào hội khởi động trước cho đỡ bỡ ngỡ.` : left === 1 ? 'Đêm nay giao thừa! Dọn nhà xong chưa mà vào đây?' : 'Năm Đinh Mùi tới rồi! Rủ cả nhà vào hội cho xôm.'}</p>
             ${Object.values(extra).map(e => e.banner?.() || '').join('')}
             <div class="day-sap hoi-stalls vao">${stalls.map(([id, picture, colour, name, text], i) => `<button class="sap sap-${colour}" style="--thu:${i}" data-hoi="${id}">${HoiArt.svg(picture).replace('hoi-art', 'hoi-art sap-hinh')}<strong>${name}</strong><span>${text}</span>${store.seals.includes(id) ? '<i class="hoi-seal">đã<br>ghé</i>' : ''}</button>`).join('')}</div>
             <p class="hoi-progress" role="status">${done === stalls.length ? 'Đủ chín dấu ghé sạp. Bạn chính thức là Hội trưởng Hội xuân, quyền lợi gồm có danh hiệu này.' : done ? `Bạn đã ghé ${done} trên ${stalls.length} sạp. Ghé đủ sẽ được phong chức.` : 'Ghé đủ chín sạp để được phong chức. Chức gì thì tới đó biết.'}</p>`;

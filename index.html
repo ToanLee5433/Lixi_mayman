@@ -151,13 +151,16 @@
     </dialog>
     <dialog class="festival-dialog" id="festival-dialog" aria-labelledby="dialog-title">
         <div class="dialog-heading"><h2 id="dialog-title"></h2><button class="round-tool" id="close-dialog" aria-label="Đóng"><svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
-        <section id="panel-guide" data-heading="Cách chơi lì xì" hidden>
+        <section id="panel-guide" data-heading="Cách chơi" hidden>
             <ol class="guide-steps">
                 <li><strong>Tạo phòng, ba bước</strong>Đăng nhập, chọn mức lộc, chọn vòng quay, bốc bao hay cào thẻ rồi lấy mã. Muốn cả nhà mở cùng lúc thì hẹn giờ.</li>
                 <li><strong>Mời cả nhà</strong>Gửi mã 7 số hoặc mã QR. Bạn đóng web thì phòng vẫn chạy. Có TV thì chiếu phòng lên cho rôm rả.</li>
                 <li><strong>Vào phòng nhận lộc</strong>Khách nhập tên và mã là chơi, khỏi đăng ký. Chơi xong đừng xoá dữ liệu trình duyệt để còn xem lại kết quả.</li>
                 <li><strong>Trao lộc</strong>Chủ phòng mở tab Nhận thưởng, quét mã chuyển khoản rồi bấm đã trao. Lúc đó số tài khoản của người nhận tự bị xoá khỏi phòng.</li>
             </ol>
+            <h3 class="section-title">Chơi game cùng nhau</h3>
+            <p>Mở ngăn <b>Chơi</b> ở trang chủ, chọn trò (bài, bầu cua, lô tô, Chen Chợ Tết…), mở bàn rồi gửi link hoặc mã QR. Người được mời chỉ cần gõ tên là vào.</p>
+            <button class="btn btn-block" type="button" id="guide-tro">Xem các trò chơi</button>
             <button class="btn btn-gold btn-block" id="guide-join">Nhập mã phòng <svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
             <button class="text-button" type="button" data-panel="riengtu">Web giữ thông tin gì của bạn?</button>
         </section>
@@ -412,6 +415,14 @@
             </section>
             </div>
             <div class="ngan" id="ngan-choi" role="tabpanel" aria-labelledby="tab-choi" hidden>
+            <nav class="chon-nhom" aria-label="Tới nhanh nhóm trò">
+                <button type="button" data-nhay="khu-bai"><b>Đánh bài</b><span>Tiến lên, Lá Cuối</span></button>
+                <button type="button" data-nhay="khu-moi"><b>Trò mới</b><span>Chen Chợ, Nổ Pháo</span></button>
+                <button type="button" data-nhay="khu-hoi"><b>Hội xuân</b><span>Bầu cua, lô tô</span></button>
+                <button type="button" data-nhay="khu-gop"><b>Gộp quả</b><span>Đấu cả nhà</span></button>
+                <button type="button" data-nhay="khu-ho"><b>Họ hàng</b><span>Đố nhau cho vui</span></button>
+                <button type="button" data-nhay="tro-title"><b>Thử nhanh</b><span>Quay, bốc, cào</span></button>
+            </nav>
             <section class="khu choi-tiep" id="choi-tiep" aria-labelledby="khu-tiep" hidden>
                 <h2 id="khu-tiep">Chơi tiếp</h2>
                 <div class="day-tiep"></div>
@@ -584,10 +595,11 @@
                 <button class="tab active" data-so="nha" aria-pressed="true">Cả nhà nhận</button>
                 <button class="tab" data-so="minh" aria-pressed="false">Mình nhận</button>
             </div>
+            <p class="so-giai" id="so-giai"></p>
             <div class="so-anh-khung">
                 <canvas id="so-anh" width="1080" height="1350" role="img" aria-label="Ảnh sổ lộc Tết"></canvas>
                 <label class="so-chon"><input type="checkbox" id="so-giau"> Giấu số tiền trong ảnh</label>
-                <button class="btn btn-gold btn-lg btn-block" id="so-khoe" disabled>Gửi hoặc tải ảnh khoe</button>
+                <button class="btn btn-gold btn-lg btn-block" id="so-khoe" disabled>Khoe ảnh có số tiền</button>
             </div>
             <div class="khung so-khoi-ten">
                 <label class="so-nhan" for="so-ten">Tên trên sổ</label>

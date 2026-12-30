@@ -16,6 +16,8 @@ const GiaoThua = {
         try { return this.name(decodeURIComponent(found[1] || '')); } catch { return ''; }
     },
     now() { return Date.now() + this.offset; },
+    // Số ngày lịch (giờ Việt Nam) từ lúc đó tới mùng 1.
+    days(now) { const day = ms => Math.floor((ms + 7 * 3600000) / 86400000); return day(this.MOC) - day(now); },
 
     // ---------- Màn hình ----------
     house: '', target: 0, rehearsal: false, stage: '', ready: false, timer: 0, waits: [], sky: null, lock: null,
@@ -183,8 +185,8 @@ const GiaoThua = {
     init() {
         const left = this.el('gt-con');
         if (left) {
-            const con = this.MOC - Date.now(), days = Math.floor(con / 86400000); // số ngày tròn, khớp đồng hồ bên trong màn
-            left.textContent = days > 0 ? 'Còn ' + days + ' ngày. ' : con > 0 ? 'Sắp tới giờ rồi! ' : '';
+            const con = this.MOC - Date.now(), days = this.days(Date.now()); // ngày lịch, khớp ô lịch ngoài trang chủ
+            left.textContent = days > 1 ? 'Còn ' + days + ' ngày. ' : con > 0 ? 'Đêm nay đó! ' : '';
         }
         document.addEventListener('click', event => { if (event.target.closest('[data-giao-thua]')) this.open(); });
         const root = this.el('screen-giao-thua');
