@@ -88,3 +88,8 @@ assert.strictEqual(B.tidy('gọi 0987 654 321 nha'), 'gọi ••• nha');
     global.setTimeout = real;
     console.log('Nổ Như Pháo: luật và bàn chơi một mình OK.');
 })().catch(error => { console.error(error); process.exit(1); });
+
+// Tên người chơi là chữ do máy khác ghi vào phòng: chỗ nào ghép vào HTML cũng phải qua esc().
+const nguon = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'phao.js'), 'utf8');
+require('node:assert').deepStrictEqual(nguon.match(/\$\{ten\(/g), null, 'phao.js ghép tên người chơi vào chuỗi mà không qua esc()');
+
