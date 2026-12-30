@@ -131,6 +131,16 @@ Chuyến đi đêm giao thừa 3D (`?hoi=duxuan`): súc sắc súc sẻ, đong m
 - Lịch sử thắng thua, danh hiệu, mặt bàn và cách xếp bài chỉ lưu trên máy người chơi.
 - `node tests/bai-core.cjs` kiểm tra luật và cho máy đấu máy. `node tests/bai-emulator.cjs` cho nhiều máy khách chơi qua quy tắc thật trên Emulator và thử nhìn trộm bài; nằm trong `npm run test:rooms`.
 
+## Nổ Như Pháo (`?hoi=phao`)
+
+Trò nói xạo quanh mâm Tết. Giữa mâm có một dây pháo dài dần theo từng lượt; người bị bắt xạo, hoặc bắt trật, phải châm cả dây bằng ống 12 quả của mình, trong đó đúng một quả đùng.
+
+- Hai trò: **Úp bài** (úp 1 đến 3 lá, nói toàn món của vòng) và **Lắc bầu cua** (đoán cả bàn có ít nhất mấy con gì). Hai kiểu: **Đấu loại** và **Đêm giao thừa** (sáu vòng, không ai bị loại, vòng cuối dây pháo gấp đôi). Ba lá bùa mỗi ván một lần: gáo nước, kính lúp, châm dầu.
+- Luật ở `phao-core.js` (chạy được trong node), bàn chơi ở `phao-ban.js`, giao diện ở `phao.js` + `phao.css`, cảnh 3D dựng bằng mã ở `phao-canh.js` (dùng `three.js`, chỉ tải khi vào chơi). Chơi một mình với họ hàng máy không cần mạng.
+- Bàn trực tiếp: `phaoBan/{mã}` cho cả bàn đọc, nước đi chỉ được thêm vào cuối; bài và xúc xắc úp ở `phaoKin/{mã}` chỉ chính ghế đó và chủ bàn đọc được, lật ra thì quy tắc dữ liệu so với bản đã úp. May rủi của dây pháo lấy từ giờ máy chủ. Chủ bàn giữ bài của ghế máy và người vắng, nên chủ bàn sửa trang có thể xem các bài đó. Điểm chỉ để vui.
+- Nhắn tin, gọi thoại (`bai-thoai.js`, lời hẹn ở `phaoThoai/{mã}`), giọng nhân vật (`phao-giong.js`; sửa câu ở `tools/giong/phao-loi.json`, chạy `tools/giong/phao.py`, tăng `?v=`), link mời và ảnh "mặt nhọ" để khoe.
+- `node tests/phao-core.cjs` kiểm tra luật; `node tests/phao-emulator.cjs` cho nhiều máy chơi qua quy tắc thật và thử nhìn trộm, lật láo, đi thay người khác (nằm trong `npm run test:rooms`).
+
 ## Thông tin của bạn và xoá tài khoản
 
 Hộp **Thông tin của bạn** (chân trang, Hướng dẫn, Tài khoản) ghi web giữ gì, ở đâu, ai xem được. Sửa tính năng có lưu dữ liệu thì sửa cả hộp này. **Xoá tài khoản của tôi** gỡ số tài khoản ngân hàng ở các phòng trong lịch sử (tối đa 50 phòng gần nhất), xoá lịch sử rồi xoá tài khoản; tên và kết quả trong phòng ở lại. Mã ở `rieng-tu.js`.

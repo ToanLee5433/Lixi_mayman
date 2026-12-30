@@ -7,7 +7,7 @@ const SoLieu = (() => {
         'man-gui': 'Gửi bao qua link', 'man-nhan': 'Mở bao được gửi', 'man-giat': 'Bao giật', 'man-cay': 'Cây lời chúc', 'man-giao-thua': 'Đón giao thừa', 'man-so-loc': 'Sổ lộc Tết',
         'man-history': 'Lịch sử', 'man-stats': 'Thống kê cá nhân', 'anh-tet': 'Tiệm ảnh Tết', 'da-cai': 'Mở từ bản đã cài',
         'tro-hub': 'Sân Hội xuân', 'tro-duxuan': 'Du xuân rước lộc', 'tro-dechay': 'Dê chạy Tết', 'tro-vedoan': 'Vẽ đoán Tết', 'tro-gopqua': 'Gộp quả', 'tro-nguphuc': 'Săn Ngũ Phúc', 'tro-tienlen': 'Tiến lên miền Nam', 'tro-lacuoi': 'Lá Cuối', 'tro-baucua': 'Bầu cua', 'tro-loto': 'Lô tô',
-        'tro-oanquan': 'Ô ăn quan', 'tro-nhip': 'Đọc theo nhịp', 'tro-dovui': 'Đố vui Tết', 'tro-nguqua': 'Bày mâm ngũ quả', 'tro-xinchu': 'Xin chữ ông đồ', 'tro-lich': 'Lịch Tết', 'tro-phaohoa': 'Bắn pháo hoa'
+        'tro-oanquan': 'Ô ăn quan', 'tro-nhip': 'Đọc theo nhịp', 'tro-dovui': 'Đố vui Tết', 'tro-nguqua': 'Bày mâm ngũ quả', 'tro-xinchu': 'Xin chữ ông đồ', 'tro-lich': 'Lịch Tết', 'tro-phaohoa': 'Bắn pháo hoa', 'tro-phao': 'Nổ Như Pháo'
     };
     const HONG = { 'tao-phong': 'Tạo phòng không được', 'vao-phong': 'Vào phòng không được', boc: 'Bốc lì xì không được', 'gui-tai-khoan': 'Gửi tài khoản không được' };
     const GB = 10, MB_KHACH = document.documentElement.dataset.kho ? .54 : 1.09; // đo ở README, mục Kho hình

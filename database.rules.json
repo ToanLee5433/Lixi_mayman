@@ -697,13 +697,276 @@
         }
       }
     },
+    "phaoBan": {
+      "$ban": {
+        ".read": "auth != null",
+        ".write": "auth != null && $ban.matches(/^[A-HJ-NP-Z]{6}$/) && ((newData.exists() && (!data.exists() || data.child('tao').val() < now - 21600000) && newData.child('tao').val() == now && newData.child('ghe/0/u').val() == auth.uid && newData.child('lai').val() == '0' && !newData.child('van').exists()) || (!newData.exists() && (!data.child('ghe/0').exists() || data.child('ghe/0/u').val() == auth.uid || (data.child('ghe/0/on').val() == false && data.child('ghe/0/t').val() < now - 60000)) && (!data.child('ghe/1').exists() || data.child('ghe/1/u').val() == auth.uid || (data.child('ghe/1/on').val() == false && data.child('ghe/1/t').val() < now - 60000)) && (!data.child('ghe/2').exists() || data.child('ghe/2/u').val() == auth.uid || (data.child('ghe/2/on').val() == false && data.child('ghe/2/t').val() < now - 60000)) && (!data.child('ghe/3').exists() || data.child('ghe/3/u').val() == auth.uid || (data.child('ghe/3/on').val() == false && data.child('ghe/3/t').val() < now - 60000)) && (!data.child('ghe/4').exists() || data.child('ghe/4/u').val() == auth.uid || (data.child('ghe/4/on').val() == false && data.child('ghe/4/t').val() < now - 60000)) && (!data.child('ghe/5').exists() || data.child('ghe/5/u').val() == auth.uid || (data.child('ghe/5/on').val() == false && data.child('ghe/5/t').val() < now - 60000))))",
+        ".validate": "newData.hasChildren(['tao', 'luat', 'lai'])",
+        "tao": {
+          ".validate": "newData.val() == data.val() || newData.val() == now"
+        },
+        "luat": {
+          ".write": "auth != null && root.child('phaoBan').child($ban).child('ghe').child(root.child('phaoBan').child($ban).child('lai').val()).child('u').val() == auth.uid && newData.exists()",
+          ".validate": "newData.hasChildren(['t', 'c', 'm', 'so'])",
+          "t": {
+            ".validate": "newData.isString() && newData.val().matches(/^(bai|xuc)$/)"
+          },
+          "c": {
+            ".validate": "newData.isString() && newData.val().matches(/^(loai|giaothua)$/)"
+          },
+          "m": {
+            ".validate": "newData.isBoolean()"
+          },
+          "b": {
+            ".validate": "newData.isBoolean()"
+          },
+          "so": {
+            ".validate": "newData.isNumber() && newData.val() >= 2 && newData.val() <= 6 && newData.val() % 1 == 0"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "lai": {
+          ".write": "auth != null && newData.exists() && root.child('phaoBan').child($ban).child('ghe').child(newData.val()).child('u').val() == auth.uid && (!root.child('phaoBan').child($ban).child('ghe').child(data.val()).exists() || root.child('phaoBan').child($ban).child('ghe').child(data.val()).child('u').val() == auth.uid || root.child('phaoBan').child($ban).child('ghe').child(data.val()).child('on').val() == false || root.child('phaoBan').child($ban).child('van').child('moc/t').val() < now - 45000)",
+          ".validate": "newData.isString() && newData.val().matches(/^[0-5]$/)"
+        },
+        "ghe": {
+          "$i": {
+            ".write": "auth != null && root.child('phaoBan').child($ban).child('tao').exists() && (!data.exists() || data.child('u').val() == auth.uid || (data.child('on').val() == false && data.child('t').val() < now - 60000)) && (!newData.exists() || newData.child('u').val() == auth.uid)",
+            ".validate": "$i.matches(/^[0-5]$/) && newData.hasChildren(['u', 'n', 'on', 't'])",
+            "u": {
+              ".validate": "newData.val() == auth.uid"
+            },
+            "n": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20"
+            },
+            "on": {
+              ".validate": "newData.isBoolean()"
+            },
+            "t": {
+              ".validate": "newData.val() == data.val() || newData.val() == now"
+            },
+            "m": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 7 && newData.val() % 1 == 0"
+            },
+            "v": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999999999"
+            },
+            "e": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99999999"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "chat": {
+          "$i": {
+            ".write": "auth != null && newData.exists() && root.child('phaoBan').child($ban).child('ghe').child($i).child('u').val() == auth.uid && (!data.exists() || now - data.child('t').val() > 500)",
+            ".validate": "$i.matches(/^[0-5]$/) && newData.hasChildren(['t', 's'])",
+            "t": {
+              ".validate": "newData.val() == now"
+            },
+            "s": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "van": {
+          ".write": "auth != null && root.child('phaoBan').child($ban).child('ghe').child(root.child('phaoBan').child($ban).child('lai').val()).child('u').val() == auth.uid && newData.exists() && newData.child('moc/n').val() == 0 && newData.child('moc/t').val() == now && !newData.child('nuoc').exists() && !newData.child('soi').exists() && !newData.child('vk').exists()",
+          ".validate": "newData.hasChildren(['b', 'n', 'k', 'c', 'cho', 'ten', 'mat', 'quyen', 'moc'])",
+          "b": {
+            ".validate": "newData.isNumber()"
+          },
+          "n": {
+            ".validate": "newData.isNumber() && newData.val() >= 2 && newData.val() <= 6 && newData.val() % 1 == 0"
+          },
+          "k": {
+            ".validate": "newData.isString() && newData.val().matches(/^(bai|xuc)$/)"
+          },
+          "c": {
+            ".validate": "newData.isString() && newData.val().matches(/^(loai|giaothua)$/)"
+          },
+          "bm": {
+            ".validate": "newData.isBoolean()"
+          },
+          "cho": {
+            "$s": {
+              ".validate": "$s.matches(/^[0-5]$/) && newData.isString() && newData.val().matches(/^([0-5]|9)$/)"
+            }
+          },
+          "ten": {
+            "$s": {
+              ".validate": "$s.matches(/^[0-5]$/) && newData.isString() && newData.val().length > 0 && newData.val().length <= 20"
+            }
+          },
+          "mat": {
+            "$s": {
+              ".validate": "$s.matches(/^[0-5]$/) && newData.isString() && newData.val().matches(/^(ti|na|hai|tu|ba|bac|chu|co)$/)"
+            }
+          },
+          "quyen": {
+            "$s": {
+              ".validate": "$s.matches(/^[0-5]$/) && newData.isString() && newData.val().length <= 128"
+            }
+          },
+          "vk": {
+            ".write": "auth != null && root.child('phaoBan').child($ban).child('ghe').child(root.child('phaoBan').child($ban).child('lai').val()).child('u').val() == auth.uid && newData.exists()",
+            ".validate": "newData.isString() && newData.val().matches(/^[0-9]{10,16}-[0-9]{1,4}$/)"
+          },
+          "soi": {
+            "$uid": {
+              ".write": "auth != null && $uid == auth.uid && !data.exists() && newData.exists() && root.child('phaoBan').child($ban).child('ghe').child(root.child('phaoBan').child($ban).child('van').child('cho').child(newData.child('g').val()).val()).child('u').val() == auth.uid",
+              ".validate": "newData.hasChildren(['g', 'k', 's', 'p']) && newData.child('k').val() == root.child('phaoBan').child($ban).child('van').child('vk').val() && newData.child('s').val() != newData.child('g').val()",
+              "g": {
+                ".validate": "newData.isString() && newData.val().matches(/^([0-5])$/)"
+              },
+              "k": {
+                ".validate": "newData.isString()"
+              },
+              "s": {
+                ".validate": "newData.isString() && newData.val().matches(/^([0-5])$/)"
+              },
+              "p": {
+                ".validate": "newData.isString() && newData.val().matches(/^(p[0-4])$/)"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "moc": {
+            ".write": "auth != null && newData.exists() && newData.child('n').val() == data.child('n').val() + 1 && newData.parent().child('nuoc').child('' + newData.child('n').val()).child('t').val() == now",
+            ".validate": "newData.hasChildren(['n', 't'])",
+            "n": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3000 && newData.val() % 1 == 0"
+            },
+            "t": {
+              ".validate": "newData.val() == now || newData.val() == data.val()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "nuoc": {
+            "$n": {
+              ".write": "auth != null && !data.exists() && $n == '' + newData.child('n').val() && newData.child('n').val() == root.child('phaoBan').child($ban).child('van').child('moc/n').val() + 1 && newData.parent().parent().child('moc/n').val() == newData.child('n').val() && (root.child('phaoBan').child($ban).child('ghe').child(root.child('phaoBan').child($ban).child('lai').val()).child('u').val() == auth.uid || (newData.child('g').isString() && root.child('phaoBan').child($ban).child('ghe').child(root.child('phaoBan').child($ban).child('van').child('cho').child(newData.child('g').val()).val()).child('u').val() == auth.uid))",
+              ".validate": "newData.hasChildren(['n', 'k', 't'])",
+              "n": {
+                ".validate": "newData.isNumber()"
+              },
+              "g": {
+                ".validate": "newData.isString() && newData.val().matches(/^([0-5])$/)"
+              },
+              "k": {
+                ".validate": "newData.isString() && newData.val().matches(/^(chia|up|keu|soi|bat|lat|mo|dot)$/)"
+              },
+              "t": {
+                ".validate": "newData.val() == now"
+              },
+              "c": {
+                "$p": {
+                  ".validate": "$p.matches(/^p[0-4]$/) && newData.val() == true"
+                }
+              },
+              "d": {
+                ".validate": "newData.val() == 1"
+              },
+              "w": {
+                ".validate": "newData.val() == 1"
+              },
+              "m": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4 && newData.val() % 1 == 0"
+              },
+              "so": {
+                ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 30 && newData.val() % 1 == 0"
+              },
+              "con": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5 && newData.val() % 1 == 0"
+              },
+              "p": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4 && newData.val() % 1 == 0"
+              },
+              "v": {
+                "$p": {
+                  ".validate": "$p.matches(/^p[0-4]$/) && newData.val() == root.child('phaoKin').child($ban).child(root.child('phaoBan').child($ban).child('van').child('vk').val()).child(newData.parent().parent().child('g').val()).child($p).val()"
+                }
+              },
+              "cu": {
+                "$s": {
+                  "$p": {
+                    ".validate": "$s.matches(/^[0-5]$/) && $p.matches(/^p[0-4]$/) && newData.val() == root.child('phaoKin').child($ban).child(root.child('phaoBan').child($ban).child('van').child('vk').val()).child($s).child($p).val()"
+                  }
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "phaoKin": {
+      "$ban": {
+        ".write": "auth != null && !newData.exists() && (!newData.parent().parent().child('phaoBan').child($ban).exists() || root.child('phaoBan').child($ban).child('ghe').child(root.child('phaoBan').child($ban).child('lai').val()).child('u').val() == auth.uid)",
+        "$k": {
+          "$s": {
+            ".read": "auth != null && (root.child('phaoBan').child($ban).child('ghe').child(root.child('phaoBan').child($ban).child('lai').val()).child('u').val() == auth.uid || root.child('phaoBan').child($ban).child('ghe').child(root.child('phaoBan').child($ban).child('van').child('cho').child($s).val()).child('u').val() == auth.uid)",
+            ".write": "auth != null && !data.exists() && newData.exists() && root.child('phaoBan').child($ban).child('ghe').child(root.child('phaoBan').child($ban).child('lai').val()).child('u').val() == auth.uid && newData.parent().parent().parent().parent().child('phaoBan').child($ban).child('van/vk').val() == $k",
+            ".validate": "$s.matches(/^[0-5]$/) && newData.hasChildren(['p0', 'p1', 'p2', 'p3', 'p4'])",
+            "$p": {
+              ".read": "auth != null && root.child('phaoBan').child($ban).child('van/soi').child(auth.uid).child('k').val() == $k && root.child('phaoBan').child($ban).child('van/soi').child(auth.uid).child('s').val() == $s && root.child('phaoBan').child($ban).child('van/soi').child(auth.uid).child('p').val() == $p",
+              ".validate": "$p.matches(/^p[0-4]$/) && newData.isNumber() && newData.val() >= 0 && newData.val() <= 5 && newData.val() % 1 == 0"
+            }
+          }
+        }
+      }
+    },
+    "phaoThoai": {
+      "$ban": {
+        ".write": "auth != null && !newData.exists() && !newData.parent().parent().child('phaoBan').child($ban).exists()",
+        "$to": {
+          ".read": "auth != null && root.child('phaoBan').child($ban).child('ghe').child($to).child('u').val() == auth.uid",
+          "$from": {
+            ".write": "auth != null && (root.child('phaoBan').child($ban).child('ghe').child($from).child('u').val() == auth.uid || (!newData.exists() && root.child('phaoBan').child($ban).child('ghe').child($to).child('u').val() == auth.uid))",
+            ".validate": "$to.matches(/^[0-5]$/) && $from.matches(/^[0-5]$/) && $to != $from && newData.hasChildren(['k', 'a', 'b', 's'])",
+            "k": {
+              ".validate": "newData.val() == 'offer' || newData.val() == 'answer'"
+            },
+            "a": {
+              ".validate": "newData.isNumber()"
+            },
+            "b": {
+              ".validate": "newData.isNumber()"
+            },
+            "s": {
+              ".validate": "newData.isString() && newData.val().length <= 12000"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    },
     "thongKe": {
       ".read": true,
       "ngay": {
         "$ngay": {
           "$muc": {
             ".write": "$ngay === 'd' + ((now + 25200000 - (now + 25200000) % 86400000) / 86400000) && newData.exists()",
-            ".validate": "$muc.matches(/^(nguoi|moi|da-cai|boc|anh-tet|man-hinh-tv|tao-phong|vao-phong|man-(host-create|player-join|host-dashboard|cho-mo|game-wheel|game-envelope|game-scratch|result|gui|nhan|giat|cay|giao-thua|so-loc|history|stats|moi)|tro-(hub|duxuan|dechay|vedoan|gopqua|nguphuc|tienlen|lacuoi|baucua|loto|oanquan|nhip|dovui|nguqua|xinchu|lich|phaohoa))$/) && newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1"
+            ".validate": "$muc.matches(/^(nguoi|moi|da-cai|boc|anh-tet|man-hinh-tv|tao-phong|vao-phong|man-(host-create|player-join|host-dashboard|cho-mo|game-wheel|game-envelope|game-scratch|result|gui|nhan|giat|cay|giao-thua|so-loc|history|stats|moi)|tro-(hub|duxuan|dechay|vedoan|gopqua|nguphuc|tienlen|lacuoi|baucua|loto|oanquan|nhip|dovui|nguqua|xinchu|lich|phaohoa|phao))$/) && newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1"
           }
         }
       },
