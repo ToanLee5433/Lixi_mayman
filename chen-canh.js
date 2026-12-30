@@ -162,7 +162,7 @@ export function dungCho(canvas, { nhe = false, calm = false, nha, o: CAC_O, ke: 
     }
 
     // ==================== DỰNG CHỢ ====================
-    let ngang = null, the = null, sap = [], dong = [], denQuang = [], khoi_ = [], ban = true;
+    let ngang = null, the = null, bienO = {}, sap = [], dong = [], denQuang = [], khoi_ = [], ban = true;
     // Máy dọc thì chợ giữ nguyên bản đồ (7 ngang 11 sâu), màn rộng thì xoay một phần tư vòng
     const G = (gx, gy) => ngang ? [-(gy - GY) * COT, (gx - GX) * COT] : [(gx - GX) * COT, (gy - GY) * COT];
     const toaDo = i => G(CAC_O[i].x, CAC_O[i].y);
@@ -327,7 +327,7 @@ export function dungCho(canvas, { nhe = false, calm = false, nha, o: CAC_O, ke: 
             if (o.k === 'sap') sapHang(g, i, o.loai);
             else if (o.k === 'nha') nhaNgoi(g, nha.indexOf(i));
             else if (o.k === 'dinh') dinhLang(g, gg);
-            else { choRieng(g); const b = tam(HINH_O[o.k], 1.5, '#ffc445'); b.position.set(x, .9, z); the.add(b); }
+            else { choRieng(g); const b = tam(HINH_O[o.k], 1.5, '#ffc445'); b.position.set(x, .9, z); the.add(b); bienO[i] = b; }
             g.tai(); gg.tai();
         }
         // ----- Bốn vườn giữa phố. a, b chạy -1..1 theo bề ngang, bề sâu của vườn
@@ -483,14 +483,20 @@ export function dungCho(canvas, { nhe = false, calm = false, nha, o: CAC_O, ke: 
     // ==================== VÒNG SÁNG Ô ĐI TỚI ====================
     let vongSang = [], dsSang = [];
     const hinhVong = tranh(128, 128, c => { c.strokeStyle = '#fff'; c.lineWidth = 16; c.beginPath(); c.roundRect(9, 9, 110, 110, 22); c.stroke(); const g = c.createRadialGradient(64, 64, 20, 64, 64, 72); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,255,255,.55)'); c.fillStyle = g; c.fill(); });
+    function lamMo() { // đang chọn đường thì chỉ ô tới được là rõ
+        const sangO = new Set(dsSang.map(x => x.i)), tap = dsSang.some(x => x.k === 'toi' || x.k === 'nghi');
+        const dat = (m, i) => { if (m) m.material.opacity = tap && !sangO.has(i) ? .34 : 1; };
+        sap.forEach((q, i) => dat(q?.hang, i)); for (const [i, m] of Object.entries(bienO)) dat(m, Number(i));
+    }
     function datSang() {
         if (!the) return;
+        lamMo();
         vongSang.forEach(m => { m.visible = false; });
         dsSang.forEach(({ i, k }, n) => {
             let m = vongSang[n];
             if (!m) { m = vongSang[n] = new T.Mesh(new T.PlaneGeometry(2.14, 1.98), new T.MeshBasicMaterial({ map: hinhVong, transparent: true, depthWrite: false, fog: false })); m.rotation.x = -PI / 2; const mui = new T.Mesh(NON, new T.MeshBasicMaterial({ fog: false })); mui.rotation.x = PI / 2; mui.scale.set(.2, .34, .2); m.add(mui); m.userData.mui = mui; the.add(m); }
             const [x, z] = toaDo(i); m.visible = true; m.position.set(x, .12, z + .03);
-            const mau = k === 'chon' ? '#3dff9a' : k === 'cai' ? '#ff7a2a' : '#ffe14a'; m.material.color.set(mau); m.userData.mui.material.color.set(mau); m.userData.k = k; m.userData.mui.visible = k === 'chon';
+            const mau = k === 'chon' ? '#3dff9a' : k === 'cai' ? '#ff7a2a' : k === 'nghi' ? '#cdbfae' : '#ffe14a'; m.material.color.set(mau); m.userData.mui.material.color.set(mau); m.userData.k = k; m.userData.mui.visible = k === 'chon';
             m.userData.mui.position.set(0, 0, 2.5);
         });
         ban = true;
@@ -531,7 +537,7 @@ export function dungCho(canvas, { nhe = false, calm = false, nha, o: CAC_O, ke: 
         if (ngang === moi) return false;
         ngang = moi;
         if (the) { canh.remove(the); the.traverse(o => { o.geometry?.dispose?.(); }); }
-        the = new T.Group(); canh.add(the); denQuang = []; vongSang = []; dan = []; chan_ = []; vang = null;
+        the = new T.Group(); canh.add(the); denQuang = []; vongSang = []; dan = []; chan_ = []; vang = null; bienO = {};
         dungNen(); dungSap(); dungDong();
         for (const [i, s] of Object.entries(trangThai)) bay(Number(i), s);
         datNgua(); datSang(); datDuong(dsDuong); datVang(oVang); if (lan.i >= 0) datLan(lan.i);
@@ -576,7 +582,7 @@ export function dungCho(canvas, { nhe = false, calm = false, nha, o: CAC_O, ke: 
         W = Math.max(1, w); H = Math.max(1, h); khung = o;
         may.setPixelRatio(Math.min(devicePixelRatio || 1, nhe ? 1.3 : 2)); may.setSize(W, H, false);
         cam.aspect = W / H; cam.updateProjectionMatrix();
-        const moi = o.w > o.h * 1.08; nghieng = moi ? .7 : .52;
+        const moi = o.w > o.h * 1.15; nghieng = moi ? .7 : .52;
         dung(moi); tinhToan();
         lua.m.uniforms.cao.value = giay.m.uniforms.cao.value = may.domElement.height / (2 * Math.tan(cam.fov * PI / 360));
         Object.assign(hien, toan); Object.assign(dich, toan); tay = false; datMay(hien); ve1(); doi();
@@ -688,7 +694,7 @@ export function dungCho(canvas, { nhe = false, calm = false, nha, o: CAC_O, ke: 
             q.url = s.hinh || '';
             if (s.hinh) { q.hang = tam(s.hinh, CO_BIEN, BAT[CAC_O[i].loai]); q.hang.position.set(0, .9, .08); q.mo.add(q.hang); q.moi = 0; }
         }
-        q.tien.visible = mo && s.them > 0; ban = true;
+        q.tien.visible = mo && s.them > 0; lamMo(); ban = true;
     }
 
     // ==================== VÒNG VẼ ====================

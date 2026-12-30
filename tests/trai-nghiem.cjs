@@ -296,7 +296,7 @@ const server = http.createServer((request, response) => {
     }
     for (const tro of ['tienlen', 'lacuoi']) { // Nút ✕ ở bàn bài phải đóng được chiếu, và đóng rồi thì bấm được thứ bên dưới.
         const page = await open(); await page.evaluate(t => Hoi.open(t), tro); await page.locator('#b-may').click(); await page.locator('[data-b=thoat]').waitFor(); await page.waitForTimeout(600);
-        await page.locator('[data-b=thoat]').click(); await page.waitForTimeout(700);
+        await page.locator('[data-b=thoat]').click(); await page.locator('.hoi-lai [value=ok]').click(); await page.waitForTimeout(700); // đang dở ván thì hỏi lại
         assert.equal(await page.locator('.bai-san').count(), 0, tro + ': bấm ✕ mà chiếu vẫn nằm đó');
         await page.locator('.wordmark').click({ timeout: 3000 }); await page.locator('#screen-home.active').waitFor();
         assert.deepEqual(page.errors, []); await page.context().close();
