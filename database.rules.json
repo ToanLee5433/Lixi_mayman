@@ -697,6 +697,10 @@
         }
       }
     },
+    "cauHinh": {
+      ".read": "auth != null",
+      ".write": false
+    },
     "thongKe": {
       ".read": true,
       "ngay": {
