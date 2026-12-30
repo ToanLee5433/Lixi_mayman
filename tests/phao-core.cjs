@@ -31,6 +31,11 @@ function choi(n, kieu, che) {
         if (r.su.some(e => e.k === 'dot')) S = kieu === 'bai' ? P.soKet(S, hands) : P.soKetXuc(S, hands);
     }
     assert.strictEqual(new Set(S.hang).size, n, 'bảng xếp hạng đủ người');
+    if (che !== 'giaothua') { // ai bị loại đều ghi vòng, hạng dưới bị loại trước
+        const loai = S.hang.filter(g => !S.song[g]).map(g => S.noVong[g]);
+        assert(loai.every(v => v >= 1) && loai.every((v, i) => !i || v < loai[i - 1]), 'thứ hạng theo vòng bị nổ ' + loai);
+        assert(P.nguoiSong(S).every(g => S.noVong[g] === 0));
+    } else assert.strictEqual(S.lotXet?.length, n);
     if (che === 'giaothua') assert.strictEqual(S.vong, P.VAN_GIAO_THUA);
     else if (che === 'phe') { const con = P.nguoiSong(S); assert(con.length >= 1 && con.every(g => P.phe(g) === S.pheThang), 'chỉ còn một phe'); assert(con.includes(S.hang[0]), 'phe thắng đứng đầu'); }
     else assert.strictEqual(P.nguoiSong(S).length, 1);
@@ -41,6 +46,8 @@ const dem = { le: new Set(), do: 0, tra: 0, vong: {} };
 
 for (const kieu of ['bai', 'xuc']) for (const che of P.CHE) for (const n of che === 'phe' ? [4, 6] : [2, 3, 4, 5, 6]) for (let i = 0; i < 60; i++) choi(n, kieu, che);
 assert.strictEqual(dem.le.size, P.BIEN_CO.length, 'mọi biến cố đều từng xảy ra');
+assert.deepStrictEqual(P.tenRieng([{ n: 'An', ghe: 0 }, { n: 'Bình', ghe: 1 }, { n: 'an ', ghe: 2 }]), ['An · ghế 1', 'Bình', 'an  · ghế 3'], 'trùng tên thì ghi ghế');
+assert.deepStrictEqual(P.tenRieng([{ n: 'Bà Nội', ghe: 0 }, { n: 'Bà Nội', ghe: 9 }]), ['Bà Nội · ghế 1', 'Bà Nội · máy']);
 assert(dem.do > 20 && dem.tra > 0, `đỡ pháo ${dem.do}, trả bùa ${dem.tra}`);
 if (process.env.DEM) for (const [che, v] of Object.entries(dem.vong)) console.log(che, 'trung bình', (v.reduce((a, b) => a + b, 0) / v.length).toFixed(1), 'vòng');
 

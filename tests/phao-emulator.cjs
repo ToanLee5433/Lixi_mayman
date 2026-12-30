@@ -120,6 +120,15 @@ async function full(kieu, che, so, humans) { // Cả ván: mọi máy tính ra y
         await wait(800);
         for (const t of tables.slice(1)) assert.deepEqual(clean(t.S), clean(tables[0].S), 'hai máy tính khác nhau');
         const S = tables[0].S; assert.equal(S.hang.length, so);
+        if (van === 0 && humans > 1) { // khách báo "Chơi tiếp", chủ bàn thấy, không ai báo hộ ai
+            const [chu_, khach] = tables, b = chu_.data.van.b;
+            assert.deepEqual(chu_.sanSang(), { tong: humans - 1, da: 0, toi: false });
+            await denied(D.set(people[1].at(`phaoBan/${chu_.code}/ghe/${chu_.seat}/s`), b), 'báo sẵn sàng hộ chủ bàn');
+            await denied(D.set(people[1].at(`phaoBan/${chu_.code}/ghe/${khach.seat}/s`), b - 1), 'báo sẵn sàng cho ván khác');
+            await khach.ready();
+            await until(() => chu_.sanSang().da === 1, 'chủ bàn thấy người sẵn sàng');
+            assert.equal(khach.sanSang().toi, true);
+        }
         if (che === 'giaothua') assert.equal(S.vong, P.VAN_GIAO_THUA);
     }
     const nuoc = Object.values(tables[0].data.van.nuoc);
