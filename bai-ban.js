@@ -86,6 +86,12 @@ const BaiBan = (() => {
         if (!auth.currentUser) await auth.signInAnonymously();
         return auth.currentUser.uid;
     }
+    // Mỗi bàn giữ một chỗ nối, rời bàn hay vào không được thì nhả.
+    async function seatAt(table, work) {
+        const release = await RoomService.hold();
+        table.release = release;
+        try { await work(); return table; } catch (error) { release(); throw error; }
+    }
     function open(code, uid, name, mat = 0) {
         const ref = db.ref('baiBan/' + code), van = ref.child('van'), kin = db.ref('baiKin/' + code), online = db.ref('.info/connected'), drift = db.ref('.info/serverTimeOffset');
         const table = { code, uid, seat: -1, data: null, id: 'tienlen', S: null, me: -1, hands: {}, auto: false, stage: 'cho', round: 0, connected: false, onChange: null, onMove: null, onStart: null, onLost: null };
@@ -298,7 +304,7 @@ const BaiBan = (() => {
                 if (closed) return; table.onGone?.(); closed = true; clearInterval(ticker); timers.forEach(clearTimeout); ref.off('value', listen); online.off('value', back); drift.off();
                 const spot = ref.child('ghe/' + table.seat), others = Object.entries(table.data?.ghe || {}).some(([, s]) => s.u !== uid && s.on !== false);
                 try { await spot.onDisconnect().cancel(); if (others) await spot.remove(); else await db.ref().update({ ['baiBan/' + code]: null, ['baiKin/' + code]: null, ['baiThoai/' + code]: null }).catch(() => spot.remove()); } catch { /* Máy chủ tự ghi nhận vắng mặt khi mất kết nối. */ }
-                db.goOffline(); // RoomService.connect() nối lại khi có việc cần tới phòng.
+                table.release?.();
             }
         });
     }
@@ -306,10 +312,10 @@ const BaiBan = (() => {
         const uid = await signIn();
         for (let i = 0; ; i++) {
             const table = open(newCode(), uid, name, mat);
-            try { await table.create(rule); return table; } catch (error) { if (!denied(error) || i > 3) throw error; }
+            try { return await seatAt(table, () => table.create(rule)); } catch (error) { if (!denied(error) || i > 3) throw error; }
         }
     }
-    async function join(code, name, mat) { const table = open(code, await signIn(), name, mat); await table.join(); return table; }
+    async function join(code, name, mat) { const table = open(code, await signIn(), name, mat); return seatAt(table, () => table.join()); }
     return { solo, create, join, tidy, faces, dayKey, dayPar, relatives, relative, TURN, clean: text => String(text ?? '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 6), valid: code => /^[A-HJ-NP-Z]{6}$/.test(code), open };
 })();
 if (typeof module !== 'undefined') module.exports = BaiBan;

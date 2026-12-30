@@ -6,8 +6,8 @@
 
 const Storage = {
     ensureArray(val) { if (Array.isArray(val)) return val; if (val && typeof val === 'object') return Object.values(val); return []; },
-    roomRef(code) { return db.ref('rooms/' + code); },
-    userRef(uid) { return db.ref('users/' + uid); },
+    // Phòng 6 số kiểu cũ còn ở Realtime Database: đụng tới là giữ chỗ nối, về trang chủ thì nhả (showScreen).
+    roomRef(code) { RoomService.keep('phong-cu'); return db.ref('rooms/' + code); },
     async serverNow() {
         try {
             const offset = Number((await db.ref('.info/serverTimeOffset').once('value')).val()) || 0;
@@ -318,25 +318,40 @@ const Storage = {
     offRoomChange(code) {
         if (Fair.matches(code)) return Fair.stop(code);
         this.roomRef(code).off('value'); },
-    async getUserHistory(uid) { try { const s = await this.userRef(uid).child('history').once('value'); const d = s.val() || {}; return { created: this.ensureArray(d.created), joined: this.ensureArray(d.joined) }; } catch (e) { console.error('getUserHistory error for uid:', uid, e); return { created: [], joined: [] }; } },
-    async saveCreatedRoom(uid, code, name) {
-        try { const h = await this.getUserHistory(uid); if (!Array.isArray(h.created)) h.created = []; if (!h.created.find(r => r.code === code)) { h.created.unshift({ code, name, time: new Date().toISOString() }); if (h.created.length > 30) h.created = h.created.slice(0, 30); await this.userRef(uid).child('history').set(h); } } catch (e) { console.error('saveCreatedRoom error', e); }
+    // Lịch sử của từng người (users/{uid}/history) đọc ghi bằng REST, không chiếm chỗ nối. Các lần ghi xếp hàng
+    // để không đè nhau, và đọc lỗi thì thôi không ghi, khỏi ghi đè mất lịch sử cũ.
+    _history: Promise.resolve(),
+    async readHistory(uid) {
+        const d = await RoomService.rest('users/' + uid + '/history') || {};
+        return { created: this.ensureArray(d.created), joined: this.ensureArray(d.joined) };
     },
-    async saveJoinedRoom(uid, code, name, playerName) {
-        try {
-            const h = await this.getUserHistory(uid);
-            if (!Array.isArray(h.joined)) h.joined = [];
-            if (!h.joined.find(r => r.code === code && r.playerName === playerName)) {
-                h.joined.unshift({ code, name, playerName, time: new Date().toISOString(), wins: [] });
-                if (h.joined.length > 50) h.joined = h.joined.slice(0, 50);
-                await this.userRef(uid).child('history').set(h);
-            }
-        } catch (e) { console.error('saveJoinedRoom error', e); }
+    async getUserHistory(uid) {
+        try { await this._history; return await this.readHistory(uid); }
+        catch (e) { console.error('getUserHistory error for uid:', uid, e); return { created: [], joined: [] }; }
     },
-    async saveWin(uid, code, roomName, playerName, prizeName, value) {
-        try {
-            const h = await this.getUserHistory(uid);
-            if (!Array.isArray(h.joined)) h.joined = [];
+    editHistory(uid, change) {
+        this._history = this._history.then(async () => {
+            const h = await this.readHistory(uid);
+            if (change(h) !== false) await RoomService.rest('users/' + uid + '/history', 'PUT', h);
+        }).catch(e => console.error('history error:', e));
+        return this._history;
+    },
+    saveCreatedRoom(uid, code, name) {
+        return this.editHistory(uid, h => {
+            if (h.created.find(r => r.code === code)) return false;
+            h.created.unshift({ code, name, time: new Date().toISOString() });
+            if (h.created.length > 30) h.created = h.created.slice(0, 30);
+        });
+    },
+    saveJoinedRoom(uid, code, name, playerName) {
+        return this.editHistory(uid, h => {
+            if (h.joined.find(r => r.code === code && r.playerName === playerName)) return false;
+            h.joined.unshift({ code, name, playerName, time: new Date().toISOString(), wins: [] });
+            if (h.joined.length > 50) h.joined = h.joined.slice(0, 50);
+        });
+    },
+    saveWin(uid, code, roomName, playerName, prizeName, value) {
+        return this.editHistory(uid, h => {
             let r = h.joined.find(x => x.code === code && x.playerName === playerName);
             if (!r) {
                 // Auto-join if missing
@@ -346,11 +361,10 @@ const Storage = {
             r.wins = r.wins || [];
             r.wins.unshift({ prizeName, value, time: new Date().toISOString() });
             if (h.joined.length > 50) h.joined = h.joined.slice(0, 50);
-            await this.userRef(uid).child('history').set(h);
-        } catch (e) { console.error('saveWin error', e); }
+        });
     },
     // --- BankInfos: stored at separate path to keep room data lean ---
-    bankInfoRef(code) { return db.ref('bankInfos/' + code); },
+    bankInfoRef(code) { RoomService.keep('phong-cu'); return db.ref('bankInfos/' + code); },
     onBankInfoChange(code, cb) {
         if (Fair.matches(code)) return Fair.watchPayouts(code, cb);
         this.bankInfoRef(code).on('value', snap => {
@@ -1246,6 +1260,7 @@ const App = {
         });
         if (!skip) this.persistState(id);
         if (id === 'screen-home') {
+            RoomService.drop('phong-cu');
             this.currentRoom = null; this.currentPlayer = null; State.clear();
             const last = document.getElementById('last-room');
             last.hidden = true;
@@ -1477,7 +1492,7 @@ const App = {
         try {
             const created = await Storage.createRoom(room);
             window.Dem?.ghi('tao-phong');
-            await Storage.saveCreatedRoom(this.currentUser.uid, created.code, name);
+            void Storage.saveCreatedRoom(this.currentUser.uid, created.code, name);
             this.currentRoom = created; window.HenGio.reset(); setTimeout(() => Vfx.celebrate(2, { x: innerWidth / 2, y: innerHeight * .4 }), 260); this.showToast('Tạo phòng thành công! 🎉', 'success'); this.showDashboard();
         } catch (error) {
             console.error('createRoom error:', error);
@@ -2198,7 +2213,7 @@ const App = {
             this.currentRoom = r; this.currentPlayer = name;
             preferences.setItem('lixi-last-name', name);
             tabState.setItem('lixi-recent-' + this.currentUser.uid, code);
-            await Storage.saveJoinedRoom(this.currentUser.uid, code, r.name, name);
+            void Storage.saveJoinedRoom(this.currentUser.uid, code, r.name, name); // lịch sử không được giữ chân người chơi
             if (this.currentRoom?.code === code) this.enterGame(r);
         } catch (e) {
             if (e.name === 'AbortError') return;

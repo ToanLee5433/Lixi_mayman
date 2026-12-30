@@ -31,9 +31,10 @@
                 : 'Xoá hẳn tài khoản ' + (user.email || '') + '? Bạn sẽ không quản lý được các phòng đã tạo, và không lấy lại được.') + conLai, 'Xoá hẳn')) return;
             if (google && !fresh) await user.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider());
             say('Đang xoá…');
-            const history = await Storage.userRef(user.uid).child('history').once('value').then(s => s.val() || {});
-            await goNganHang(user.uid, Storage.ensureArray(history.joined));
-            await Storage.userRef(user.uid).child('history').remove();
+            await Storage._history; // đợi lần ghi dở dang, khỏi ghi lại sau khi đã xoá
+            const history = await Storage.readHistory(user.uid);
+            await goNganHang(user.uid, history.joined);
+            await RoomService.rest('users/' + user.uid + '/history', 'DELETE');
             App.currentRoom = null; App.currentPlayer = null; State.clear();
             tabState.removeItem('lixi-recent-' + user.uid);
             preferences.removeItem('lixi-last-name'); preferences.removeItem('lixi-gui-ten');
