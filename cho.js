@@ -172,6 +172,11 @@ const Cho = (() => {
         const bar = tabs[0].parentElement, calm = App.lite || document.documentElement.dataset.motion === 'reduce' || matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (bar.getBoundingClientRect().top > innerHeight * .3) bar.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
     }
+    // Bóng thoại trên điện thoại là lối tắt tới chỗ đánh bài
+    document.getElementById('de-thoai').addEventListener('click', () => {
+        if (!document.getElementById('tho-bai')?.offsetParent) return; // chọc dê rồi thì bóng nói câu khác
+        document.getElementById('tab-choi').click(); document.querySelector('[data-nhay=khu-bai]').click();
+    });
     // Lối tắt đầu ngăn Chơi: nhảy tới đúng nhóm trò
     for (const chip of document.querySelectorAll('[data-nhay]')) chip.addEventListener('click', () => {
         const calm = App.lite || document.documentElement.dataset.motion === 'reduce' || matchMedia('(prefers-reduced-motion: reduce)').matches;

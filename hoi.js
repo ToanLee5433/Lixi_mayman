@@ -136,7 +136,7 @@ const Hoi = (() => {
             if (!$('#hoi-slow').checked) store.beat = Math.max(store.beat || 0, cleared);
             $('#hoi-slow').disabled = false; save(); seal('nhip');
             const rank = beatRanks.find(r => cleared >= r[0])[1];
-            $('#hoi-say').innerHTML = `Qua <b>${cleared} trên ${D.rounds.length} vòng</b>. Danh hiệu: <b>${rank}</b>.${store.beat > cleared ? ` Kỷ lục của máy này là ${store.beat}.` : ''}`;
+            $('#hoi-say').innerHTML = `${cleared === D.rounds.length ? `Đã chạy hết <b>${cleared} vòng</b>. Trang không nghe giọng, bạn đọc đúng cả thì nhận danh hiệu` : `Dừng sau <b>${cleared} trên ${D.rounds.length} vòng</b>. Danh hiệu:`} <b>${rank}</b>.${store.beat > cleared ? ` Kỷ lục của máy này là ${store.beat}.` : ''}`;
             $('#hoi-oops').hidden = true;
             $('#hoi-go').hidden = false; $('#hoi-go').textContent = 'Chơi lại';
             $$('[data-deck]').forEach(b => { b.disabled = false; });
@@ -326,7 +326,7 @@ const Hoi = (() => {
                 return;
             }
             $('#hoi-sheet').innerHTML = `<div class="hoi-ticket">${grid.map((row, r) => row.map((n, c) => n ? `<button data-cell="${r}-${c}" aria-pressed="${marked.has(n)}">${n}</button>` : '<i></i>').join('')).join('')}</div>`;
-            $('#hoi-sheet-tools').innerHTML = `<div class="hoi-actions"><button class="btn btn-gold" id="hoi-kinh">Kinh!</button><button class="btn" id="hoi-swap" ${called.size && !winner ? 'disabled' : ''}>Đổi vé khác</button></div>
+            $('#hoi-sheet-tools').innerHTML = `<div class="hoi-actions"><button class="btn btn-gold" id="hoi-kinh" ${called.size ? '' : 'disabled'}>${called.size ? 'Kinh!' : 'Chờ số'}</button><button class="btn" id="hoi-swap" ${called.size && !winner ? 'disabled' : ''}>Đổi vé khác</button></div>
                 <ul class="hoi-rivals">${rivals.map((name, i) => `<li><b>${name}</b> <span data-bot="${i}"></span></li>`).join('')}</ul>`;
             $('.hoi-caller .hoi-actions').append($('#hoi-kinh'));
             $$('[data-cell]').forEach(button => {
@@ -376,8 +376,9 @@ const Hoi = (() => {
             if (!bag.length) { live = false; $('#hoi-verse').textContent = 'Hết 90 số rồi. Nghỉ tay ăn miếng mứt đã.'; $('#hoi-start').textContent = 'Ván mới'; $('#hoi-next').hidden = true; return; }
             const n = bag.pop(), verse = D.verses[n % 10];
             called.add(n);
+            { const kinh = $('#hoi-kinh'); if (kinh?.disabled) { kinh.disabled = false; kinh.textContent = 'Kinh!'; } }
             $('#hoi-ball').textContent = n; $('#hoi-ball').classList.remove('pop'); void $('#hoi-ball').offsetWidth; $('#hoi-ball').classList.add('pop'); Vfx.ring($('#hoi-ball'), { size: 230, life: .5, mo: .6, wait: .2 }); Vfx.burst($('#hoi-ball'), 'nhu', { n: 8, power: 260 });
-            $('#hoi-verse').innerHTML = `${verse[0]}<br>${verse[1]}<br><b>Số ${D.spell(n)}!</b>`;
+            $('#hoi-verse').innerHTML = `<span class="ve-rao">${verse[0]}<br>${verse[1]}<br></span><b>Số ${D.spell(n)}!</b>`;
             $('#hoi-recent').innerHTML = [...called].slice(-7, -1).reverse().map(x => `<span>${x}</span>`).join('');
             sound('xucxac', { vol: .7 }); sound('bop', { delay: .2, pitch: 1.1 }); note(3 + n % 6, { delay: .22, vol: .8 }); speak((speed < 3500 ? '' : verse.join(' ') + ' ') + 'Số ' + D.spell(n));
             if (mode === 'call') { const spot = $$('.hoi-ninety span')[n - 1]; spot.classList.add('on'); Vfx.pop(spot, 1.5); }
@@ -393,11 +394,13 @@ const Hoi = (() => {
             live = false; clearTimeout(timer); winner = name; seal('loto');
             $('#hoi-ball').textContent = 'Kinh!'; $('#hoi-ball').classList.add('da-kinh');
             $('#hoi-start').textContent = 'Ván mới'; $('#hoi-start').hidden = false; $('#hoi-next').hidden = true; $('#hoi-swap').disabled = false;
+            const to = name === 'Bạn' ? grid : bots[rivals.indexOf(name)], trung = to[name === 'Bạn' ? row : D.fullRow(to, x => called.has(x))].filter(Boolean), cuoi = [...called].at(-1);
+            const hangTrung = `<span class="hang-trung">Hàng trúng: ${trung.map(x => x === cuoi ? `<b>${x}</b>` : x).join(' · ')}</span>`;
             if (name === 'Bạn') {
                 $('#hoi-kinh').classList.remove('goi'); $$(`[data-cell^="${row}-"]`).forEach((b, i) => later(() => { b.classList.add('win'); Vfx.pop(b, 1.3); note(4 + i * 2); Vfx.burst(b, 'sao', { n: 7 }); }, beat(i * 110))); later(() => Vfx.celebrate(3, $('.hoi-ticket')), beat(620));
-                $('#hoi-verse').innerHTML = `<b>Kinh! Bạn thắng sau ${called.size} số.</b><br>Bà Năm đòi soi vé, soi xong gật đầu.`; speak('Kinh! Có người kinh rồi bà con ơi!');
+                $('#hoi-verse').innerHTML = `<b>Kinh! Bạn thắng sau ${called.size} số.</b>${hangTrung}`; speak('Kinh! Có người kinh rồi bà con ơi!');
             } else {
-                $('#hoi-verse').innerHTML = `<b>${name} hô Kinh mất rồi!</b><br>${D.pick(['Chậm một nhịp thôi. Ván sau gỡ.', 'Nghi có buff nhưng không có bằng chứng.', 'Ngồi cạnh người may, hy vọng lây chút vía.'])}`; sound('thua');
+                $('#hoi-verse').innerHTML = `<b>${name} hô Kinh mất rồi!</b>${hangTrung}${D.pick(['Chậm một nhịp thôi. Ván sau gỡ.', 'Nghi có buff nhưng không có bằng chứng.', 'Ngồi cạnh người may, hy vọng lây chút vía.'])}`; sound('thua');
             }
         }
         $('#hoi-start').onclick = () => {
@@ -420,7 +423,7 @@ const Hoi = (() => {
     function oanquan(box = stage, net = null) {
         let cho = null;
         let board = D.newBoard(), rival = net ? 'x' : '2', chosen = null, busy = false, speed = 190, luot = 0; // luot: số nước đã đi
-        const taunt = { gain: ['Ăn đậm! Đối thủ ngồi thẳng lưng lên rồi.', 'Quơ một mẻ, tay nhanh hơn mắt.', 'Nước này bà ngoại cũng phải gật gù.'], none: ['Rải cho vui cửa vui nhà.', 'Nước này gọi là chiến thuật dài hơi.', 'Chưa ăn được gì, nhưng thần thái ổn.'] };
+        const taunt = { gain: ['Ăn đậm! Đối thủ ngồi thẳng lưng lên rồi.', 'Quơ một mẻ, tay nhanh hơn mắt.', 'Nước này bà ngoại cũng phải gật gù.'] };
         const spots = Array.from({ length: 24 }, (_, i) => { const a = i * 2.4, r = 5 + 6.1 * Math.sqrt(i); return [50 + r * Math.cos(a), 50 + r * Math.sin(a)]; });
         box.innerHTML = `<div class="khung hoi-quan">
             <p class="hoi-mc" id="hoi-say" role="status"></p>
@@ -498,11 +501,13 @@ const Hoi = (() => {
             hold(0);
             board = result.board; busy = false; paint();
             const cuoi = [...result.steps].reverse().find(s => s.type === 'drop'); // ô vừa rải tới, để người kia nhìn ra nước đi
-            if (cuoi) $(`[data-cell="${cuoi.at}"]`).classList.add('cuoi');
+            if (cuoi && !board.over) $(`[data-cell="${cuoi.at}"]`).classList.add('cuoi');
             if (cho) { const [n, c, so] = cho; cho = null; return nhan(n, c, so); }
             if (board.over) { ended(); return net?.het(); }
             const who = people()[mover];
-            $('#hoi-say').textContent = (gained ? `${who} ăn ${gained} điểm. ${D.pick(taunt.gain)}` : `${who} không ăn được quân nào. ${D.pick(taunt.none)}`) + (net ? (board.turn === net.ghe ? ' Tới lượt bạn.' : ` Tới lượt ${net.ten[board.turn]}.`) : rival === 'x' ? ` Tới ${people()[board.turn].toLowerCase()}.` : '');
+            // Việc quan trọng đứng trước: tới lượt ai, rồi mới tới chuyện vừa ăn được gì.
+            const luotAi = (net ? board.turn === net.ghe : rival !== 'x' && board.turn === 0) ? 'Tới lượt bạn.' : `Lượt ${people()[board.turn]}.`;
+            $('#hoi-say').textContent = `${luotAi} ` + (gained ? `${who} vừa ăn ${gained} điểm. ${D.pick(taunt.gain)}` : `${who} vừa rải, không ăn được gì.`);
             if (rival !== 'x' && board.turn === 1) {
                 busy = true; paint(); await wait(750); if (mine !== game) return;
                 const move = D.think(board, Number(rival)); busy = false; go(...move);
@@ -582,13 +587,19 @@ const Hoi = (() => {
             delete cho[qua]; if (qua !== 'chuoi') return;
             const khac = dat(); cho = {}; khac.forEach(q => { cho[q] = trong(q); });
         }
-        stage.innerHTML = `<div class="hoi-table hoi-fruit"><div class="khung hoi-altar">${segmented('region', 'Vùng miền', Object.entries(D.regions).map(([key, r]) => [key, r.name]), region)}<div id="hoi-scene"></div><div id="hoi-judge" role="status"></div></div>
+        stage.innerHTML = `<div class="hoi-table hoi-fruit"><div class="khung hoi-altar">${segmented('region', 'Vùng miền', Object.entries(D.regions).map(([key, r]) => [key, r.name]), region)}<div class="hoi-mam-khung"><div id="hoi-scene"></div><button type="button" class="hoi-mam-to" id="hoi-mam-to" aria-label="Xem mâm to">⛶</button></div><div id="hoi-judge" role="status"></div></div>
             <div class="khung"><p class="hoi-mc" id="hoi-say"></p><div class="hoi-basket">${Object.entries(D.fruits).map(([key, [name]]) => `<button data-fruit="${key}" aria-pressed="false">${art(key)}<span>${name}</span></button>`).join('')}</div><button class="btn btn-sm" id="hoi-empty">Bày lại từ đầu</button></div></div><button type="button" class="hoi-xem-mam" id="hoi-xem-mam" hidden></button>`;
         // Chọn quả ở hàng dưới mà mâm đã trôi khỏi màn hình thì có nút đưa về xem.
         const xem = $('#hoi-xem-mam');
         const canh = new IntersectionObserver(([o]) => { xem.hidden = o.isIntersecting || !dat().length; }, { threshold: .35 });
         canh.observe($('#hoi-scene')); cleanup.push(() => canh.disconnect());
         xem.onclick = () => $('.hoi-altar').scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });
+        // Mâm trên điện thoại nhỏ: chạm ⛶ để ngắm cả mâm cho rõ (nút lùi của máy cũng đóng được).
+        $('#hoi-mam-to').onclick = () => {
+            const hop = document.createElement('dialog'); hop.className = 'hoi-mam-hop'; hop.setAttribute('aria-label', 'Mâm ngũ quả');
+            hop.innerHTML = `${scene(false)}<button type="button" class="btn btn-gold">Đóng</button>`;
+            hop.onclick = () => hop.close(); hop.onclose = () => hop.remove(); stage.append(hop); hop.showModal();
+        };
         const anh = (href, x, y, w, h, them2 = '') => `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}"${them2}/>`;
         function scene(cham) {
             const list = dat().sort((a, b) => 'ngtpabc'.indexOf(cho[a]) - 'ngtpabc'.indexOf(cho[b]));
@@ -614,7 +625,7 @@ const Hoi = (() => {
             const altar = $('.hoi-altar'), vuaDu = tray.length === 5 && !altar.classList.contains('mam-du');
             altar.classList.toggle('mam-du', tray.length === 5);
             if (vuaDu) later(() => altar.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' }), 120);
-            if (tray.length < 5) { $('#hoi-judge').innerHTML = `<p>Đã bày ${tray.length} trên 5 quả.${tray.length > 1 ? ' Chạm hai quả trên mâm để đổi chỗ.' : ''}</p>`; return; }
+            if (tray.length < 5) { $('#hoi-judge').innerHTML = `<p>Đã bày ${tray.length}/5 quả.${tray.length > 1 ? ' Chạm 2 quả để đổi chỗ.' : ''}</p>`; return; }
             const [title, text] = D.judgeTray(region, tray); seal('nguqua');
             $('#hoi-judge').innerHTML = `<h2>${title}</h2><p>${text}</p><button class="btn btn-gold" id="hoi-photo">Tải ảnh mâm quả</button>`;
             $('#hoi-photo').onclick = () => photo(title);
