@@ -60,7 +60,11 @@ async function main() {
         // Keep each guest's requests with their timing, so a failure on a slow machine says what stalled.
         const trail=u.trail=[], born=Date.now();
         const note=(what,request)=>{const t=Date.now()-born, line=[what,t,'no answer'];trail.push(line);request.then(()=>line[2]=Date.now()-born-t,e=>line[2]=(e.code||e.message)+' '+(Date.now()-born-t));return request;};
-        const get=()=>{reads++;if(hungRead-->0)return note('get-hung',never);return glitches-->0?note('get-glitch',Promise.reject(Object.assign(new Error('Failed to get document from server.'),{code:'unavailable'}))):note('get',getDocFromServer(ref));};
+        // Guest 6 has no connection at all for the first press.
+        let cutOff=who===6;
+        u.reconnect=()=>{cutOff=false;};
+        u.lost=Fair.LOST;
+        const get=()=>{reads++;if(cutOff)return note('get-cut',Promise.reject(Object.assign(new Error('Failed to get document from server.'),{code:'unavailable'})));if(hungRead-->0)return note('get-hung',never);return glitches-->0?note('get-glitch',Promise.reject(Object.assign(new Error('Failed to get document from server.'),{code:'unavailable'}))):note('get',getDocFromServer(ref));};
         const update=d=>{writes++;if(hungWrite-->0){if(who===4)updateDoc(ref,d).catch(()=>{});return note('write-hung',never);}return note('write',updateDoc(ref,d));};
         Fair.room=()=>({get,update});
         u.draw=()=>Fair.draw(code,u.ticket);
@@ -68,14 +72,22 @@ async function main() {
     }));
     const at=Date.now();
     const results=await Promise.allSettled(users.map(async u=>{
-        const out=await u.draw();
+        // A connection that stays silent too long is reported as lost and the ticket is kept: the
+        // player presses again. On a slow machine the emulator can leave one client that way.
+        const out=await u.draw().catch(error=>{
+            if(error.message!==u.lost)throw error;
+            u.pressedAgain=true; u.reconnect(); return u.draw();
+        });
         assert.ok(out.room.history.some(e=>e.uid===u.uid&&e.requestId===u.ticket&&e.prizeValue===out.prize.value));
         return { elapsed:Date.now()-at, value:out.prize.value };
     }));
     const ok=results.filter(r=>r.status==='fulfilled').map(r=>r.value.elapsed).sort((a,b)=>a-b);
     const state=(await getDocFromServer(doc(users[0].db,path))).data();
     console.log({players:n, ok:ok.length, reads, writes, p50:ok[Math.ceil(n*.50)-1], p95:ok[Math.ceil(n*.95)-1], maxMs:ok.at(-1), events:state.events.length});
-    results.forEach((r,i)=>{ if(r.status==='rejected') console.error('guest '+(i+1)+': '+String(r.reason.message).slice(0,180)+'\n  [request, started ms, answered after ms] '+JSON.stringify(users[i].trail)); });
+    results.forEach((r,i)=>{ if(r.status==='rejected'||users[i].pressedAgain) console.error('guest '+(i+1)+': '+(r.status==='rejected'?String(r.reason.message).slice(0,180):'pressed again')+'\n  [request, started ms, answered after ms] '+JSON.stringify(users[i].trail)); });
+    const again=users.filter(u=>u.pressedAgain).length;
+    assert.ok(users[5].pressedAgain,'guest 6 had no connection and should have been told to press again');
+    assert.ok(again<=3,'too many guests had to press again: '+again);
     assert.equal(ok.length,n);
     assert.equal(state.pending,null);
     assert.equal(state.events.length,n);
