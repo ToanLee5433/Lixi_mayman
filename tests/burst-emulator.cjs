@@ -57,8 +57,11 @@ async function main() {
         // Guest 3: a write that is lost. Guest 4: a write that lands but is never answered.
         const who=users.indexOf(u)+1, never=new Promise(()=>{});
         let hungRead=who===2?1:0, hungWrite=who===3||who===4?1:0;
-        const get=()=>{reads++;if(hungRead-->0)return never;return glitches-->0?Promise.reject(Object.assign(new Error('Failed to get document from server.'),{code:'unavailable'})):getDocFromServer(ref);};
-        const update=d=>{writes++;if(hungWrite-->0){if(who===4)updateDoc(ref,d).catch(()=>{});return never;}return updateDoc(ref,d);};
+        // Keep each guest's requests with their timing, so a failure on a slow machine says what stalled.
+        const trail=u.trail=[], born=Date.now();
+        const note=(what,request)=>{const t=Date.now()-born, line=[what,t,'no answer'];trail.push(line);request.then(()=>line[2]=Date.now()-born-t,e=>line[2]=(e.code||e.message)+' '+(Date.now()-born-t));return request;};
+        const get=()=>{reads++;if(hungRead-->0)return note('get-hung',never);return glitches-->0?note('get-glitch',Promise.reject(Object.assign(new Error('Failed to get document from server.'),{code:'unavailable'}))):note('get',getDocFromServer(ref));};
+        const update=d=>{writes++;if(hungWrite-->0){if(who===4)updateDoc(ref,d).catch(()=>{});return note('write-hung',never);}return note('write',updateDoc(ref,d));};
         Fair.room=()=>({get,update});
         u.draw=()=>Fair.draw(code,u.ticket);
         u.ticket=id();
@@ -72,7 +75,7 @@ async function main() {
     const ok=results.filter(r=>r.status==='fulfilled').map(r=>r.value.elapsed).sort((a,b)=>a-b);
     const state=(await getDocFromServer(doc(users[0].db,path))).data();
     console.log({players:n, ok:ok.length, reads, writes, p50:ok[Math.ceil(n*.50)-1], p95:ok[Math.ceil(n*.95)-1], maxMs:ok.at(-1), events:state.events.length});
-    for (const r of results.filter(r=>r.status==='rejected').slice(0,3)) console.error(String(r.reason.message).slice(0,180));
+    results.forEach((r,i)=>{ if(r.status==='rejected') console.error('guest '+(i+1)+': '+String(r.reason.message).slice(0,180)+'\n  [request, started ms, answered after ms] '+JSON.stringify(users[i].trail)); });
     assert.equal(ok.length,n);
     assert.equal(state.pending,null);
     assert.equal(state.events.length,n);
