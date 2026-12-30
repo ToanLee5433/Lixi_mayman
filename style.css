@@ -484,7 +484,7 @@ body:has(dialog[open]) {overflow:hidden}
 .hoi-lai p {margin-bottom:20px;font-size:1.05rem;line-height:1.5;text-wrap:pretty}
 .hoi-lai form {display:flex;gap:10px} .hoi-lai .btn {flex:1;min-width:0}
 /* Mẫu màn chiếu TV ở màn đăng nhập: khung tivi vẽ bằng CSS */
-.tv-mau {max-width:420px;margin:0 auto 14px;text-align:center}
+.tv-mau {max-width:420px;margin:18px auto 14px;text-align:center}
 .tv-mau[hidden] {display:none}
 .tv-mau>div {display:flex;align-items:center;justify-content:space-around;gap:10px;aspect-ratio:16/9;padding:10px;border:7px solid #1c1210;border-radius:12px;background:radial-gradient(circle at 40% 0,#d81a24,#6d050d 75%);color:#ffe9c2}
 .tv-mau p {display:grid;justify-items:center;margin:0;line-height:1.3}

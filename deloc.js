@@ -233,7 +233,7 @@ const DeLoc = (() => {
         });
         const send = make('button', 'btn btn-red', 'Đáp lời');
         row.append(hint, send);
-        form.append(input, make('p', 'dl-nho', 'Khung dễ ăn điểm: “Dạ…”, thêm một câu đùa, rồi hỏi lại “còn ' + p.goi + ' thì sao ạ?”'), row);
+        form.append(input, row, make('p', 'dl-nho', 'Khung dễ ăn điểm: “Dạ…”, thêm một câu đùa, rồi hỏi lại “còn ' + p.goi + ' thì sao ạ?”'));
         form.onsubmit = e => { e.preventDefault(); if (input.value.trim()) reply(input.value.trim()); else input.focus(); };
         box.replaceChildren(progress(), scene, form);
         dialog.scrollTop = 0;
@@ -426,7 +426,7 @@ const DeLoc = (() => {
         const send = button('Chia sẻ', 'btn', () => share(lines.join('\n'), send));
         const keep = button('Sao chép', 'btn', () => copy(lines.join('\n'), keep));
         row.append(play, keep, button('Bài khác', 'btn', veScreen));
-        play.classList.add('btn-block');
+        row.classList.add('dl-ve-nut'); play.classList.add('btn-block');
         const foot = make('div', 'dl-hang');
         foot.append(send, button('Đổi tên', 'btn', () => { stopVe(); formScreen('ve'); }));
         box.replaceChildren(row, poem, foot);
