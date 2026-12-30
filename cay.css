@@ -23,6 +23,8 @@
 .cay-treo span {display:none;position:absolute;left:50%;top:94%;translate:-50% 0;max-width:22cqw;padding:0 6px;border-radius:99px;background:#fff6e6;color:var(--ink);font-size:.7rem;font-weight:700;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cay-bao.it .cay-treo {width:14cqw}
 .cay-bao.it .cay-treo span {display:block}
+.cay-treo.minh {z-index:1;border-radius:10px;outline:2.5px solid #ffe28a;outline-offset:2px}
+.cay-treo.minh::after {content:"Bạn";position:absolute;right:-9px;top:-9px;padding:0 6px;border-radius:99px;background:var(--mai);color:#57030a;font-size:.7rem;font-weight:800;line-height:1.5}
 .cay-treo.minh img {filter:drop-shadow(0 0 6px #ffe28a) drop-shadow(0 0 12px #ffc247)}
 .cay-treo.no {width:13cqw;translate:-50% -50%;animation:cay-no .8s cubic-bezier(.3,1.6,.5,1) var(--tre) backwards}
 .cay-treo.no::before {display:none}
@@ -44,8 +46,10 @@
 .cay-lam .text-button {justify-self:center}
 .cay-lam > .text-button {color:var(--vang-nhat)}
 .cay-ds {display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
-.cay-ds li {display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;max-width:100%;min-height:44px;padding:6px 14px;border-radius:16px;background:#fff6e6;color:var(--ink);overflow-wrap:anywhere}
-.cay-ds li p {flex-basis:100%;order:1;font-size:.92rem;line-height:1.5}
+.cay-ds::before {content:"Chạm vào tên để tìm trên cây";flex-basis:100%;text-align:center;font-size:.86rem;color:var(--tren-nen)}
+.cay-tim {min-height:44px;min-width:0;max-width:100%;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.cay-ds li {display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;max-width:100%;min-height:44px;padding:0 14px;border-radius:16px;background:#fff6e6;color:var(--ink);overflow-wrap:anywhere}
+.cay-ds li p {flex-basis:100%;order:1;padding-bottom:6px;font-size:.92rem;line-height:1.5}
 .cay-ds li:has(p) {flex-basis:100%}
 .cay-ds li b {min-width:0}
 .cay-ds .text-button {margin-left:auto}

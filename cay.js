@@ -241,13 +241,18 @@ const CayChuc = {
             const n = String(Math.ceil(left / 1000));
             if (big.textContent !== n) { big.textContent = n; Sound.play('dem', { pitch: 1 + (10 - n) * .035 }); if (n <= 3) Sound.play('chieng', { pitch: 1 + (3 - n) * .12 }); Vfx.pop(big, 1.35, 420); Vfx.ring(this.q('khung'), { size: 420, life: .8, mo: .5 }); }
         }
-        if (left > 0) { state.waited = true; clock.textContent = 'Còn ' + Gui.left(left) + ' nữa là nở'; }
+        if (left > 0) { state.waited = true; clock.textContent = this.choNo(left); }
         else if (!state.tree.bloomed && !(Date.now() < state.again)) {
             clock.textContent = 'Đang nở…';
             state.again = Date.now() + 2000;
             // Máy chạy sớm hơn máy chủ một chút thì bị từ chối, hoặc người khác mở trước: cứ thử lại.
             this.unseal(state.id).catch(() => { });
         }
+    },
+    // Đồng hồ kèm số lời chúc đã treo, chủ cây khỏi đếm tay.
+    choNo(left) {
+        const n = this.state.tags.length;
+        return 'Còn ' + Gui.left(left) + ' nữa là nở' + (n ? ' · ' + n + ' lời chúc đã treo' : '');
     },
     // Cây đã mở niêm thì xin lời chúc về.
     bloom() {
@@ -280,7 +285,7 @@ const CayChuc = {
         const hoa = this.HOA[tree.flower] || this.HOA.mai, house = Gui.clean(tree.house, 30), owner = tree.ownerId === uid;
         if (tree.bloomed && !state.listening) this.bloom();
         const left = this.left(), open = !!(tree.bloomed && state.ready);
-        if (!open && left > 0) this.q('gio').textContent = 'Còn ' + Gui.left(left) + ' nữa là nở';
+        if (!open && left > 0) this.q('gio').textContent = this.choNo(left);
         else if (state.ready) this.q('gio').textContent = tags.length ? 'Đã nở ' + tags.length + ' lời chúc. Bấm vào bông để đọc.' : 'Cây đã tới giờ nở mà chưa ai treo. Treo câu đầu tiên đi!';
         this.q('ten').textContent = house;
         this.keep(state.id, house);
@@ -450,8 +455,14 @@ const CayChuc = {
         const state = this.state;
         this.q('ds').replaceChildren(...this.people().map(person => {
             const row = document.createElement('li'), name = Gui.clean(person.name, 24);
-            const who = document.createElement('b');
-            who.textContent = name + (person.uid === state.uid ? ' (bạn)' : '');
+            // Cây đông bao thì tên trên cành bị ẩn: chạm tên ở đây để phóng to đúng bao trên cây.
+            const who = Gui.button('', 'cay-tim', () => {
+                this.pause(); this.card(person.uid); this.tools();
+                this.q('san').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+            });
+            const chu = document.createElement('b');
+            chu.textContent = name + (person.uid === state.uid ? ' (bạn)' : '');
+            who.append(chu);
             row.append(who);
             if (open) { const p = document.createElement('p'); p.textContent = Gui.clean(person.text, 140); row.append(p); }
             if (owner) row.append(Gui.button('Gỡ', 'text-button', async () => {

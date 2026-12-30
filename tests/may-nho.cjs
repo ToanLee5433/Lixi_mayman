@@ -104,6 +104,96 @@ const server = http.createServer((request, response) => {
         await done(page, 'so-loc');
     });
 
+    // Lịch sử của phòng trên điện thoại: mã và ngày nguyên cụm, nói rõ tiền đang ở đâu.
+    for (const width of [320, 390]) await thu(`lịch sử phòng đọc được ở ${width}px`, async () => {
+        const page = await open(width, 844);
+        await page.evaluate(() => {
+            const luc = new Date(2026, 11, 31, 20, 13).getTime();
+            const h = (uid, playerName, value, prizeName) => ({ uid, playerName, value, prizeName, time: luc });
+            App.currentRoom = { code: '1234567', fair: true, history: [h('aaaaaaGkCGxK', 'An', 50000, '50.000 ₫'), h('bbbbbbuohaaL', 'An', 0, 'Chúc may mắn'), h('ccccccWHjAVD', 'Trần Nguyễn Hoàng Vy Anh', 20000, '20.000 ₫'), h('ddddddQwErTy', 'Mai', 10000, '10.000 ₫')] };
+            document.querySelector('.screen.active').classList.remove('active'); document.getElementById('screen-host-dashboard').classList.add('active');
+            App._bankInfos = [{ uid: 'aaaaaaGkCGxK', paid: true, time: luc + 1000 }, { uid: 'ddddddQwErTy', bankName: 'ACB', bankAccount: '123456', bankHolder: 'MAI', time: luc }];
+            App.renderRoomHistory(App.currentRoom); App.renderBankInfos(App.currentRoom);
+        });
+        await page.locator('#dtab-btn-history').tap(); await page.waitForTimeout(400);
+        const chu = await page.locator('#tab-history').innerText();
+        assert.doesNotMatch(chu, /N\/A/); assert.match(chu, /Chưa có thông tin nhận/); assert.match(chu, /Đã trao/); assert.match(chu, /Xem thông tin nhận/);
+        assert.equal(chu.split('31/12/2026').length - 1, 1, 'ngày chỉ ghi một lần cho cả nhóm');
+        const m = await page.evaluate(() => {
+            const dong = n => { const r = document.createRange(); r.selectNodeContents(n); return new Set([...r.getClientRects()].map(d => Math.round(d.top))).size; };
+            const tab = document.querySelector('#tab-history .scroll-area');
+            return { be: [...tab.querySelectorAll('.player-tag, .hs-gio, .hs-ngay')].filter(n => dong(n) > 1).map(n => n.textContent), tran: tab.scrollWidth - tab.clientWidth };
+        });
+        assert.deepEqual(m.be, [], 'mã, giờ, ngày bị bẻ dòng'); assert.ok(m.tran <= 1, 'tràn ngang ' + m.tran);
+        if (shots) await page.locator('#tab-history').screenshot({ path: path.join(shots, `lich-su-${width}.png`) });
+        await page.locator('#tab-history .hs-dong', { hasText: 'Hoàng Vy' }).locator('.hs-ten').tap(); await page.waitForTimeout(500);
+        const toi = await page.evaluate(() => { const the = document.querySelector('.payment-card[data-uid="ccccccWHjAVD"]'); return [document.getElementById('tab-payment').classList.contains('active'), the && the.getBoundingClientRect().top]; });
+        assert.ok(toi[0] && toi[1] >= 0 && toi[1] < 700, 'chạm một hàng thì tới đúng người: ' + toi);
+        await done(page, `lich-su-toi-${width}`);
+    });
+    await thu('màn chiếu phòng cào thẻ hướng dẫn cào', async () => {
+        const page = await open(390, 844);
+        await page.evaluate(() => {
+            window.QRCode = class { constructor(box, o) { const c = document.createElement('canvas'); c.width = o.width; c.height = o.height; box.append(c); } }; QRCode.CorrectLevel = { M: 0 };
+            window.auth = { currentUser: { uid: 'u1' } };
+            App.currentRoom = { ownerId: 'u1', code: '7784445', name: 'Nhà mình', mode: 'scratch', isOpen: true, expiresAtMs: Date.now() + 864e5, prizes: [{ name: '10K', value: 10000, weight: 100 }], history: [], players: [] };
+            document.getElementById('btn-tv').click();
+        });
+        await page.locator('.tv-loi').waitFor(); assert.match(await page.locator('.tv-loi').textContent(), /chọn thẻ và cào/);
+        await done(page, 'tv-cao');
+    });
+    const giat = async (uid, taken) => {
+        const page = await open(360, 740);
+        await page.evaluate(async ([uid, taken]) => {
+            const claims = [{ uid: 'a', name: 'An', amount: 89000, paid: false }, { uid: 'b', name: 'Mai', amount: 11000, paid: false }].slice(0, taken);
+            const bag = { ownerId: 'o', ownerName: 'Minh', message: 'Lộc đầu năm', total: 100000, count: 2, taken: claims.map(c => c.uid), openAt: null };
+            const snap = { exists: true, data: () => bag, metadata: { hasPendingWrites: false, fromCache: false } };
+            Giat.signIn = async () => uid;
+            Giat.ref = () => ({ onSnapshot: (o, cb) => { cb(snap); return () => { }; }, collection: () => ({ orderBy: () => ({ onSnapshot: cb => { cb({ docs: claims.map(c => ({ data: () => c })) }); return () => { }; } }) }) });
+            await Giat.show('A'.repeat(20));
+        }, [uid, taken]);
+        await page.waitForTimeout(500);
+        return page;
+    };
+    await thu('bao giật chia xong: chủ thấy còn ai chờ trao và còn nợ bao nhiêu', async () => {
+        const page = await giat('o', 2);
+        assert.match(await page.locator('.giat-lam').innerText(), /Đã chia đủ 2 phần · còn 2 người chờ trao/);
+        assert.match(await page.locator('.giat-the').innerText(), /Còn phải trao\s*100\.000/);
+        await done(page, 'giat-chu');
+    });
+    await thu('bao giật chia xong: người nhận thấy phần của mình trước', async () => {
+        const page = await giat('a', 2);
+        const [cua, chung] = await Promise.all(['.giat-trung', '.giat-con'].map(s => page.locator(s).boundingBox()));
+        assert.ok(cua.y < chung.y, 'phần của mình đứng trước trạng thái chung');
+        assert.doesNotMatch(await page.locator('.giat-con').textContent(), /Đã hết phần/);
+        await done(page, 'giat-nhan');
+    });
+    await thu('bao giật chưa mở: nói trước mỗi phần một số', async () => {
+        const page = await giat('c', 1);
+        assert.match(await page.locator('.giat-lam').innerText(), /mỗi phần có thể khác nhau/i);
+        await done(page, 'giat-truoc');
+    });
+    await thu('cây lời chúc: đếm số đã treo, nhận ra bao của mình, chạm tên để tìm', async () => {
+        const page = await open(360, 740);
+        await page.evaluate(async () => {
+            const tree = { house: 'Nhà Minh', flower: 'mai', ownerId: 'o', openAt: { toMillis: () => Date.now() + 36e5 }, bloomed: false, hung: ['a', 'b'] };
+            const tags = [{ uid: 'a', name: 'An' }, { uid: 'b', name: 'Mai' }];
+            const snap = { exists: true, data: () => tree, metadata: { hasPendingWrites: false, fromCache: false } };
+            CayChuc.signIn = async () => 'a'; GiaoThua.sync = () => { };
+            Fair.read = async () => ({ exists: true, data: () => ({ text: 'Chúc cả nhà vui' }) });
+            CayChuc.ref = () => ({ onSnapshot: (o, cb) => { cb(snap); return () => { }; }, collection: () => ({ doc: () => ({}), orderBy: () => ({ onSnapshot: cb => { cb({ docs: tags.map(t => ({ data: () => t })) }); return () => { }; } }) }) });
+            await CayChuc.show('B'.repeat(20));
+        });
+        await page.waitForTimeout(900);
+        assert.match(await page.locator('.cay-gio').textContent(), /2 lời chúc đã treo/);
+        const vien = await page.locator('.cay-treo.minh').evaluate(n => [getComputedStyle(n).outlineStyle, getComputedStyle(n, '::after').content]);
+        assert.notEqual(vien[0], 'none', 'bao của mình có viền'); assert.match(vien[1], /Bạn/);
+        await page.locator('.cay-ds li b', { hasText: 'Mai' }).tap(); await page.waitForTimeout(700);
+        const the = await page.evaluate(() => [document.querySelector('.cay-the').hidden, document.querySelector('.cay-the-ai').textContent, document.querySelector('.cay-khung').getBoundingClientRect().top]);
+        assert.equal(the[0], false); assert.equal(the[1], 'Mai'); assert.ok(the[2] > -100 && the[2] < 600, 'cây nằm trên màn: ' + the[2]);
+        await done(page, 'cay');
+    });
+
     await browser.close(); server.close();
     assert.deepEqual(loi, [], 'còn hỏng');
     console.log('may-nho: ok');

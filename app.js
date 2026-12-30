@@ -800,10 +800,7 @@ const App = {
             .then(() => this.showToast('Đã chép mã. Gửi cho chủ phòng nha.'))
             .catch(() => this.showToast('Chưa chép được. Hãy chụp lại màn hình này.')));
         // Con số còn nợ dẫn thẳng tới danh sách người đang chờ, khỏi dò ngăn.
-        on('stat-tien', () => {
-            this.switchTab('tab-payment', $('dtab-btn-payment'));
-            (document.querySelector('#bank-info-viewer .payment-card:not(.da-trao)') || $('tab-payment')).scrollIntoView({ block: 'center' });
-        });
+        on('stat-tien', () => this.moTraThuong());
         on('payout-copy', () => navigator.clipboard.writeText($('payout-code').textContent)
             .then(() => this.showToast('Đã sao chép mã nhận thưởng.'))
             .catch(() => this.showToast('Chưa sao chép được. Hãy chụp lại màn hình này.')));
@@ -1646,36 +1643,49 @@ const App = {
         this.renderBankInfos(r);
     },
     playerLabel(name, uid) {
+        return this.esc(name) + ' ' + this.playerTag(name, uid);
+    },
+    playerTag(name, uid) {
         // Hai người trùng tên thì làm nổi mã, chủ phòng khỏi trao nhầm.
         const trung = (this.currentRoom?.history || []).some(h => h.uid !== uid && h.playerName === name);
-        return this.esc(name) + ' <small class="player-tag' + (trung ? ' trung' : '') + '">#' + this.esc(String(uid || '').slice(-6)) + '</small>';
+        return '<small class="player-tag' + (trung ? ' trung' : '') + '">#' + this.esc(String(uid || '').slice(-6)) + '</small>';
     },
+    // Mỗi lượt một khối hai, ba dòng, gom theo ngày. Trạng thái trao và thông tin nhận là hai chuyện khác nhau:
+    // chỉ phần chủ phòng đã đánh dấu mới ghi "Đã trao" (phòng cũ 6 số không có dấu nên không ghi).
     renderRoomHistory(r) {
         const h = r.history || [];
-        const htb = document.getElementById('history-tbody'), he = document.getElementById('history-empty');
-        if (!h.length) { htb.innerHTML = ''; he.style.display = 'block'; }
-        else {
-            he.style.display = 'none';
-            const bankMap = new Map(this._bankInfos.filter(b => b?.uid).map(b => [b.uid, b]));
-            htb.innerHTML = h.slice().reverse().map(x => {
-                const t = new Date(x.time).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-                const b = bankMap.get(x.uid);
-                let payInfo = '<span class="text-muted" style="font-size:0.7rem">N/A</span>';
-                if (b?.paid) payInfo = '<span class="badge badge-green">Đã trao</span>';
-                else if (b) {
-                    payInfo = `<button class="view-qr-btn" data-action="show-payment-detail" data-player="${this.escAttr(x.uid)}">Xem</button>`;
-                }
-                return `<tr>
-                    <td>${this.playerLabel(x.playerName, x.uid)}</td>
-                    <td><span class="badge ${x.value > 100000 ? 'badge-gold' : 'badge-green'}">${this.esc(x.prizeName)}</span></td>
-                    <td>${payInfo}</td>
-                    <td style="font-size:0.75rem">${t}</td>
-                </tr>`;
-            }).join('');
-            htb.querySelectorAll('[data-action="show-payment-detail"]').forEach(button => {
-                button.addEventListener('click', () => this.showPaymentDetail(button.dataset.player));
-            });
-        }
+        const list = document.getElementById('history-list'), he = document.getElementById('history-empty');
+        he.style.display = h.length ? 'none' : 'block';
+        const byUid = new Map(this._bankInfos.filter(b => b?.uid).map(b => [b.uid, b]));
+        let ngayTruoc = '';
+        list.innerHTML = h.slice().reverse().map(x => {
+            const luc = new Date(x.time);
+            const ngay = luc.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            const gio = luc.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+            const info = byUid.get(x.uid), tien = x.value > 0;
+            const daTrao = tien && info?.paid && !(info.time && x.time > info.time);
+            const coThongTin = info && !info.paid, mo = tien || coThongTin;
+            const trangThai = tien && r.fair ? `<span class="hs-trao${daTrao ? ' xong' : ''}">${daTrao ? 'Đã trao' : 'Chưa trao'}</span>` : '';
+            const nhan = daTrao ? '' : coThongTin ? '<span class="hs-nhan co">Xem thông tin nhận ›</span>' : tien ? '<span class="hs-nhan">Chưa có thông tin nhận</span>' : '';
+            const dau = ngay === ngayTruoc ? '' : `<li class="hs-ngay">${ngay}</li>`;
+            ngayTruoc = ngay;
+            const the = mo ? 'button type="button"' : 'div';
+            return `${dau}<li><${the} class="hs-dong" data-uid="${this.escAttr(x.uid)}">
+                <span class="hs-ten">${this.esc(x.playerName)}</span>
+                <span class="badge hs-giai ${x.value > 100000 ? 'badge-gold' : 'badge-green'}">${this.esc(x.prizeName)}</span>
+                <span class="hs-ai">${this.playerTag(x.playerName, x.uid)}<span class="hs-gio">${gio}</span>${trangThai}</span>
+                ${nhan}
+            </${mo ? 'button' : 'div'}></li>`;
+        }).join('');
+        list.querySelectorAll('button.hs-dong').forEach(dong => dong.addEventListener('click', () => this.moTraThuong(dong.dataset.uid)));
+    },
+    // Tới ngăn Nhận thưởng, đúng thẻ của người đó (không có thì người đầu tiên còn chờ).
+    moTraThuong(uid) {
+        this.switchTab('tab-payment', document.getElementById('dtab-btn-payment'));
+        const the = uid ? document.querySelector('#bank-info-viewer .payment-card[data-uid="' + CSS.escape(uid) + '"]')
+            : document.querySelector('#bank-info-viewer .payment-card:not(.da-trao)');
+        (the || document.getElementById('tab-payment')).scrollIntoView({ block: 'center' });
+        if (uid && the) { the.classList.add('vua-mo'); setTimeout(() => the.classList.remove('vua-mo'), 2500); }
     },
     processPendingDraws(room) {
         const uid = this.currentUser?.uid || window.auth.currentUser?.uid;
@@ -1943,7 +1953,7 @@ const App = {
             if (info?.paid) {
                 const more = info.time ? later(uid) : 0;
                 const when = info.time ? new Date(info.time).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
-                return `<div class="payment-card payment-card-done da-trao">
+                return `<div class="payment-card payment-card-done da-trao" data-uid="${this.escAttr(uid)}">
                     <div class="payment-card-header">
                         <div class="payment-card-name">${this.playerLabel(playerName, uid)}</div>
                         <span class="payment-status-badge ${more ? 'badge-pending' : 'badge-done'}">${more ? 'Trúng thêm' : '✓ Đã trao'}</span>
@@ -1960,7 +1970,7 @@ const App = {
 
             if (!info) {
                 // Winner hasn't submitted payment info yet
-                return `<div class="payment-card payment-card-pending">
+                return `<div class="payment-card payment-card-pending" data-uid="${this.escAttr(uid)}">
                     <div class="payment-card-header">
                         <div class="payment-card-name">${this.playerLabel(playerName, uid)}</div>
                         <span class="payment-status-badge badge-pending">Chưa gửi</span>
@@ -1976,7 +1986,7 @@ const App = {
 
             // Winner has submitted
             const time = new Date(info.time).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-            return `<div class="payment-card payment-card-done">
+            return `<div class="payment-card payment-card-done" data-uid="${this.escAttr(uid)}">
                 <div class="payment-card-header">
                     <div class="payment-card-name">${this.playerLabel(playerName, uid)}</div>
                     <span class="payment-status-badge badge-done">✓ Đã gửi</span>
@@ -2671,31 +2681,6 @@ const App = {
             }
         };
         reader.readAsDataURL(file);
-    },
-    showPaymentDetail(uid) {
-        const info = this._bankInfos.find(b => uid && b.uid === uid);
-        const playerName = info?.playerName;
-        if (!info) { this.showToast('Không tìm thấy thông tin'); return; }
-        const qrImage = this.getPlayerQR(info.uid, playerName);
-        const details = `
-            <div class="payment-card" style="text-align:left">
-                <div class="payment-card-name" style="margin-bottom:10px">${this.playerLabel(playerName, info.uid)}</div>
-                <div style="margin-bottom:8px"><strong>Ngân hàng:</strong> ${this.esc(info.bankName)}</div>
-                <div style="margin-bottom:8px"><strong>STK:</strong> ${this.esc(info.bankAccount)}</div>
-                <div style="margin-bottom:8px"><strong>Chủ TK:</strong> ${this.esc(info.bankHolder)}</div>
-            </div>
-            ${qrImage ? `<img src="${this.escAttr(qrImage)}" class="payment-detail-qr" data-qr-uid="${this.escAttr(info.uid || '')}" data-qr-player="${this.escAttr(playerName)}" style="width:100%;border-radius:12px;border:2px solid var(--gold-400);box-shadow:var(--shadow-gold)" alt="QR ngân hàng">` : '<p class="text-muted">Không có ảnh QR hợp lệ</p>'}
-        `;
-        const modal = document.getElementById('qr-view-modal');
-        modal.querySelector('.section-title').textContent = 'Thông tin nhận thưởng';
-        const container = modal.querySelector('.qr-view-container');
-        container.innerHTML = details;
-        container.querySelector('.payment-detail-qr')?.addEventListener('click', event => {
-            const image = event.currentTarget;
-            this.showFullQR(this.getPlayerQR(image.dataset.qrUid, image.dataset.qrPlayer));
-        });
-        modal.classList.add('active');
-        Sound.play('click');
     },
     showFullQR(src) {
         if (!this.isSafeQRImage(src)) { this.showToast('Ảnh QR không hợp lệ.', 'error'); return; }

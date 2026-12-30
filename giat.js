@@ -215,7 +215,7 @@ const Giat = {
         history.replaceState(null, '', '#giat=' + id);
         const root = this.frame(() => App.showScreen('screen-home'), 'Trang chủ');
         const view = this.node(`<div class="giat-xem">
-            <div class="khung giat-the"><p class="giat-ai">Đang mở bao…</p><p class="giat-loi"></p><p class="giat-tong"></p><p class="giat-con"></p></div>
+            <div class="khung giat-the"><p class="giat-ai">Đang mở bao…</p><p class="giat-loi"></p><p class="giat-tong"></p><p class="giat-con"></p><p class="giat-no" hidden></p></div>
             <div class="giat-lam" aria-live="polite"></div>
             <ol class="giat-bang" aria-label="Bảng giật lộc"></ol>
             <div class="giat-moi"></div>
@@ -261,7 +261,13 @@ const Giat = {
         q('ai').textContent = owner ? 'Bao bạn gói cho cả nhóm' : Gui.clean(bag.ownerName, 24) + ' thả một bao vô nhóm';
         q('loi').textContent = Gui.clean(bag.message, 120);
         q('tong').textContent = this.money(bag.total);
-        q('con').textContent = left ? 'Còn ' + left + '/' + bag.count + ' phần' : 'Đã hết phần (' + bag.count + '/' + bag.count + ' đã giật)';
+        // Ai đã có phần thì xem phần của mình trước; "hết phần" chỉ nói với người chưa giật được.
+        q('con').textContent = left ? 'Còn ' + left + '/' + bag.count + ' phần' : owner ? '' : mine ? 'Đã chia đủ ' + bag.count + ' phần' : 'Đã hết phần (' + bag.count + '/' + bag.count + ' đã giật)';
+        q('con').classList.toggle('xong', !left && !!mine);
+        q('xem').classList.toggle('co-phan', !!mine);
+        const no = q('no'), tong = paid => claims.filter(c => !!c.paid === paid).reduce((sum, c) => sum + c.amount, 0);
+        no.hidden = !(owner && claims.length);
+        if (!no.hidden) no.innerHTML = 'Đã trao <b>' + this.money(tong(true)) + '</b> · Còn phải trao <b>' + this.money(tong(false)) + '</b>';
         this.board(q('bang'), owner);
         this.action(q('lam'), { owner, mine, left });
         const invite = q('moi');
@@ -291,11 +297,12 @@ const Giat = {
                 box.replaceChildren(win);
                 // Vừa giật xong thì số chạy từ 0 lên; mở lại trang thì hiện luôn
                 if (this.grabbing) { this.grabbing = false; Vfx.pop(win, 1.08, 520); Vfx.count(win.querySelector('b'), 0, mine.amount, { ms: 1000, show: n => this.money(Math.round(n / 100) * 100), tick: i => Sound.play('hat', { pitch: 1 + i * .06 }) }).then(() => { win.querySelector('b').textContent = this.money(mine.amount); }); }
-            } else if (kind === 'chu') box.replaceChildren(line('Gửi link vô nhóm rồi ngồi coi ai nhanh tay. Trao lộc xong nhớ đánh dấu.'));
+            } else if (kind === 'chu') box.replaceChildren(line(''));
             else if (kind === 'het') box.replaceChildren(line('Đã hết phần. Chậm tay mất rồi!'), this.button('Gói bao của bạn', 'btn btn-gold btn-block', () => this.open()));
             else if (kind === 'cho') box.replaceChildren(line(''), line('Hẹn mở lúc ' + Gui.whenText(bag.openAt.toMillis() / 60000) + '.'));
             else {
                 const form = this.node(`<form class="khung gui-form" novalidate><label>Tên bạn<input class="input-field" id="giat-nguoi" maxlength="24" placeholder="Bé Na" autocomplete="nickname"></label>
+                    <p class="giat-cach">Lộc chia ngẫu nhiên, mỗi phần có thể khác nhau.</p>
                     <p class="gui-loi" role="alert"></p><button type="submit" class="btn btn-red btn-lg btn-block">Giật lộc!</button></form>`);
                 form.querySelector('input').value = this.recall('lixi-gui-ten');
                 form.onsubmit = event => { event.preventDefault(); this.tap(form); };
@@ -306,6 +313,11 @@ const Giat = {
             }
         }
         if (kind === 'cho') box.firstChild.textContent = 'Bao còn niêm phong: ' + Gui.left(wait) + ' nữa';
+        if (kind === 'chu') {
+            const cho = bag.count - this.state.claims.filter(c => c.paid).length;
+            box.firstChild.textContent = left ? 'Gửi link vô nhóm rồi ngồi coi ai nhanh tay. Trao lộc xong nhớ đánh dấu.'
+                : 'Đã chia đủ ' + bag.count + ' phần · ' + (cho ? 'còn ' + cho + ' người chờ trao' : 'đã trao hết');
+        }
         if (kind === 'xong') {
             const all = this.state.claims.length === bag.count, rank = this.rank(this.state.claims);
             box.querySelector('small').textContent = rank.king === uid ? (all ? 'Bạn là vua giật! Khao cả nhà đi.' : 'Đang làm vua giật.')

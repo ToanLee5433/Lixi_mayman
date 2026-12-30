@@ -97,7 +97,7 @@ window.Tv = (() => {
         if (!done) {
             const box = make('div', 'tv-cho');
             const words = make('div');
-            words.append(make('p', '', 'Mã phòng'), make('strong', 'tv-ma', room.code), make('p', 'tv-loi', room.greeting || 'Quét mã, bốc lộc, cả nhà cùng hóng!'));
+            words.append(make('p', '', 'Mã phòng'), make('strong', 'tv-ma', room.code), make('p', 'tv-loi', room.greeting || 'Quét mã, ' + ({ wheel: 'quay vòng lộc', scratch: 'chọn thẻ và cào' }[room.mode] || 'chọn bao lì xì') + ', cả nhà cùng hóng!'));
             const code = make('div', 'tv-qr-to');
             box.append(code, words);
             stage.replaceChildren(box);
