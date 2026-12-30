@@ -19,7 +19,7 @@ async function client(name, { speed = 25, signIn = true, core = BaiCore } = {}) 
     const auth = getAuth(app), raw = D.getDatabase(app); connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true }); D.connectDatabaseEmulator(raw, '127.0.0.1', 9000);
     if (signIn) await signInAnonymously(auth);
     const refs = new Map(), db = { ref: path => { if (!refs.has(path || '')) refs.set(path || '', shim(raw, path)); return refs.get(path || ''); }, goOffline: () => D.goOffline(raw), goOnline: () => D.goOnline(raw) };
-    const ban = source(core, db, auth, { database: { ServerValue: { TIMESTAMP: D.serverTimestamp() } } }, { connect: async () => D.goOnline(raw) }, (fn, ms) => setTimeout(fn, ms / speed), undefined);
+    const ban = source(core, db, auth, { database: { ServerValue: { TIMESTAMP: D.serverTimestamp() } } }, { connect: async () => D.goOnline(raw), hold: async () => { D.goOnline(raw); return () => D.goOffline(raw); } }, (fn, ms) => setTimeout(fn, ms / speed), undefined);
     return { name, ban, db, uid: auth.currentUser?.uid, at: path => D.ref(raw, path) };
 }
 const rule = (g, m = true) => ({ g, m, c: true });

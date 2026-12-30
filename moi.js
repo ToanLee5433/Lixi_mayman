@@ -87,6 +87,8 @@ const Moi = (() => {
         const { luot, ma } = the, con = () => the?.luot === luot;
         try {
             await RoomService.connect(); if (!auth.currentUser) await auth.signInAnonymously(); if (!con()) return;
+            const nha = await RoomService.hold(); if (!con()) return nha();
+            tat = () => { nha(); tat = null; }; // đóng thẻ là nhả chỗ nối, kể cả khi bàn không còn
             const o = TRO[the.k], ref = db.ref(o.goc + '/' + ma);
             const [tao, loai] = await Promise.all([ref.child('tao').get(), ref.child(o.goc === 'baiBan' ? 'luat/g' : 'tro').get()]);
             if (!con() || the.dang) return;
@@ -95,7 +97,7 @@ const Moi = (() => {
             const that = Object.keys(TRO).find(k => TRO[k].goc === o.goc && (k === loai.val() || TRO[k].ma === loai.val()));
             if (that && that !== the.k) { const ten = $('moi-ten').value; the.k = that; ve(); if (ten) $('moi-ten').value = ten; diaChi('?' + new URLSearchParams({ hoi: that, ban: ma })); }
             const ghe = ref.child('ghe'), nghe = snap => { if (con() && $('moi-ngoi')) nguoi(Object.values(snap.val() || {}).filter(s => s?.n && s.on !== false && s.u !== auth.currentUser?.uid).map(s => String(s.n).slice(0, 20)), TRO[the.k]); };
-            ghe.on('value', nghe, () => {}); tat = () => { ghe.off('value', nghe); tat = null; };
+            ghe.on('value', nghe, () => {}); tat = () => { ghe.off('value', nghe); nha(); tat = null; };
         } catch (error) {
             if (con() && !the.dang && /permission/i.test(error?.code || error?.message || '')) het('Bàn này mở đã hơn một ngày nên đóng rồi. Bạn mở bàn mới nhé.');
             // Mạng chập chờn thì thôi, khách vẫn điền tên được; bấm vào sẽ báo rõ.
@@ -126,7 +128,9 @@ const Moi = (() => {
     /** Khách tự dán mã bàn 6 chữ mà không nói trò nào: hỏi cả ba nơi giữ bàn. */
     async function timBan(ma) {
         await RoomService.connect(); if (!auth.currentUser) await auth.signInAnonymously();
+        const nha = await RoomService.hold();
         const thay = await Promise.all(['baiBan', 'hoiBan', 'choiBan'].map(goc => db.ref(goc + '/' + ma).get().then(s => s.val(), () => null)));
+        nha();
         if (thay[0]?.tao) return thay[0].luat?.g || 'tienlen';
         if (thay[1]?.tao) return 'gopqua';
         return thay[2]?.tao ? Object.keys(TRO).find(k => TRO[k].ma === thay[2].tro) : null;
@@ -139,6 +143,8 @@ const Moi = (() => {
         diaChi('?' + (k === 'phong' ? 'room=' + h.ma : new URLSearchParams({ hoi: k, ban: h.ma }))); mo({ k, ma: h.ma }); return '';
     }
     document.addEventListener('DOMContentLoaded', () => {
+        // Rời thẻ bằng lối khác (thanh trên, nút lùi) cũng nhả chỗ nối.
+        new MutationObserver(() => { if (!active()) tat?.(); }).observe($('screen-moi'), { attributes: true, attributeFilter: ['class'] });
         if (link) { mo(link); if (cho() === link.k + ':' + link.ma && $('moi-ten').value) vao(); } // đang ngồi mà lỡ tải lại: về đúng ghế cũ
         setTimeout(() => document.documentElement.classList.remove('cho-link'));
     });

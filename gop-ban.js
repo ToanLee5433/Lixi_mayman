@@ -11,6 +11,12 @@ const GopBan = (() => {
         if (!auth.currentUser) await auth.signInAnonymously();
         return auth.currentUser.uid;
     }
+    // Mỗi bàn giữ một chỗ nối, rời bàn hay vào không được thì nhả.
+    async function seat(table, work) {
+        const release = await RoomService.hold();
+        table.release = release;
+        try { await work(); return table; } catch (error) { release(); throw error; }
+    }
     function open(code, uid, name) {
         const ref = db.ref('hoiBan/' + code), online = db.ref('.info/connected');
         const table = { code, uid, seat: -1, data: null, onChange: null, onLost: null };
@@ -77,7 +83,7 @@ const GopBan = (() => {
                 ref.off('value', listen); online.off('value', back);
                 const others = Object.values(table.data?.ghe || {}).filter(s => s.u !== uid).length;
                 try { await seatRef().onDisconnect().cancel(); if (others) await seatRef().remove(); else await ref.remove().catch(() => seatRef().remove()); } catch { /* Máy chủ tự dọn ghế khi mất kết nối. */ }
-                db.goOffline(); // RoomService.connect() nối lại khi có việc cần tới phòng.
+                table.release?.();
             }
         });
     }
@@ -85,9 +91,9 @@ const GopBan = (() => {
         const uid = await signIn();
         for (let i = 0; ; i++) {
             const table = open(newCode(), uid, name);
-            try { await table.create(); return table; } catch (error) { if (!denied(error) || i > 3) throw error; }
+            try { return await seat(table, () => table.create()); } catch (error) { if (!denied(error) || i > 3) throw error; }
         }
     }
-    async function join(code, name) { const table = open(code, await signIn(), name); await table.join(); return table; }
+    async function join(code, name) { const table = open(code, await signIn(), name); return seat(table, () => table.join()); }
     return { create, join, clean: text => String(text).toUpperCase().replace(/[^A-Z]/g, '').slice(0, 6), valid: code => /^[A-HJ-NP-Z]{6}$/.test(code) };
 })();

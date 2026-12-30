@@ -10,7 +10,7 @@ const RoomService = (() => {
     };
     const sdk = new Map();
     const local = ['localhost','127.0.0.1'].includes(location.hostname);
-    let ready;
+    let ready, goc;
     function load(part) {
         if (!sdk.has(part)) sdk.set(part, new Promise((resolve, reject) => {
             const script = document.createElement('script');
@@ -45,12 +45,14 @@ const RoomService = (() => {
             config.apiKey = 'demo-key';
             config.authDomain = 'demo-lixi.firebaseapp.com';
         }
+        goc = local ? 'http://127.0.0.1:9000/' : config.databaseURL + '/';
         if (!firebase.apps.length) firebase.initializeApp(config);
         const recaptchaSiteKey = document.querySelector('meta[name="recaptcha-site-key"]')?.content.trim();
         if (recaptchaSiteKey && !local) {
             try {
                 const provider = new firebase.appCheck.ReCaptchaEnterpriseProvider(recaptchaSiteKey);
-                firebase.appCheck().activate(provider, true);
+                // false: chỉ xin mã mới khi thật sự gọi Firebase. Tab bỏ không thì khỏi tốn lượt reCAPTCHA miễn phí.
+                firebase.appCheck().activate(provider, false);
             }
             catch (error) { console.error('Firebase App Check could not start:', error); }
         }
@@ -60,6 +62,7 @@ const RoomService = (() => {
             auth.useEmulator('http://127.0.0.1:9099', {disableWarnings:true});
             db.useEmulator('127.0.0.1',9000);
         }
+        db.goOffline(); // chưa ai cần thì không chiếm chỗ; hold() mới nối
         window.loadFairDb = async () => {
             if (!window.fairDb) {
                 await load('firestore');
@@ -73,10 +76,70 @@ const RoomService = (() => {
         };
         await new Promise(resolve => App.initAuth(resolve));
     }
+    // Tải bộ đăng nhập và phòng. Không nối Realtime Database: phòng 7 số, bao giật, cây lời chúc đều ở Firestore.
     function connect() {
         if (!ready) ready = init().catch(error => { ready = null; throw error; });
-        // Bàn đấu Gộp quả ngắt Realtime Database khi rời bàn; ai cần tới phòng thì nối lại ở đây.
-        return ready.then(() => { window.db.goOnline(); });
+        return ready;
     }
-    return { connect };
+
+    // ---------- 100 chỗ nối cùng lúc của Realtime Database ----------
+    // Gói miễn phí chỉ cho 100 máy nối một lúc, nên chỉ nối khi đang ngồi bàn chơi chung (hay mở phòng 6 số kiểu cũ),
+    // xong việc thì nhả chỗ. Ai dùng db.ref() phải giữ chỗ trước bằng hold() hay keep().
+    const holders = new Map(); // phiếu giữ chỗ -> true nếu tab ẩn lâu thì được tạm ngắt
+    const NGHI = 3000, AN_LAU = 10 * 60000;
+    let resting, away;
+    function keep(token, pausable = false) {
+        clearTimeout(resting);
+        holders.set(token, pausable);
+        window.db.goOnline();
+    }
+    function drop(token) {
+        if (!holders.delete(token) || holders.size) return;
+        clearTimeout(resting);
+        resting = setTimeout(() => window.db.goOffline(), NGHI); // vừa rời bàn hay mở bàn khác ngay thì khỏi nối lại
+    }
+    /** Giữ một chỗ và đợi nối xong. Trả về hàm nhả chỗ, gọi nhiều lần cũng được. */
+    async function hold({ pausable = true, limit = 15000 } = {}) {
+        await connect();
+        const token = Symbol(), release = () => drop(token);
+        keep(token, pausable);
+        const state = window.db.ref('.info/connected');
+        await new Promise((resolve, reject) => {
+            let timer;
+            const listen = snap => { if (!snap.val()) return; clearTimeout(timer); state.off('value', listen); resolve(); };
+            timer = setTimeout(() => {
+                state.off('value', listen); release();
+                reject(new Error('Chưa nối được bàn chơi chung. Mạng yếu hoặc đang đông người, bạn đợi một lát rồi thử lại.'));
+            }, limit);
+            state.on('value', listen);
+        });
+        return release;
+    }
+    // Điện thoại bỏ quên ở bàn chơi (tab ẩn lâu) thì nhả chỗ, quay lại thì nối và tự ngồi vào tiếp.
+    document.addEventListener('visibilitychange', () => {
+        clearTimeout(away);
+        if (!window.db || !holders.size) return;
+        if (!document.hidden) window.db.goOnline();
+        else if ([...holders.values()].every(Boolean)) away = setTimeout(() => window.db.goOffline(), AN_LAU);
+    });
+
+    // Đọc ghi một lần bằng REST: không tính vào 100 chỗ, và có hạn giờ nên không bao giờ treo màn hình.
+    // Ghi bằng POST kèm x-http-method-override để trình duyệt khỏi phải hỏi trước (như dem.js).
+    async function rest(path, method = 'GET', body) {
+        await connect();
+        const token = await window.auth.currentUser.getIdToken();
+        const query = new URLSearchParams({ auth: token });
+        if (local) query.set('ns', 'demo-lixi');
+        if (method !== 'GET') query.set('x-http-method-override', method);
+        const control = new AbortController(), timer = setTimeout(() => control.abort(), 10000);
+        try {
+            const response = await fetch(goc + path + '.json?' + query, {
+                method: method === 'GET' ? 'GET' : 'POST', credentials: 'omit', keepalive: method !== 'GET',
+                body: body === undefined ? undefined : JSON.stringify(body), signal: control.signal
+            });
+            if (!response.ok) throw Object.assign(new Error('Realtime Database trả mã ' + response.status), { code: 'rest-' + response.status });
+            return await response.json();
+        } finally { clearTimeout(timer); }
+    }
+    return { connect, hold, keep, drop, rest };
 })();

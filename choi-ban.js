@@ -8,6 +8,8 @@ const ChoiBan = (() => {
     let lech = 0;
     const bayGio = () => Date.now() + lech; // giờ máy chủ, để mọi máy đếm cùng nhau
     async function dangNhap() { await RoomService.connect(); if (!auth.currentUser) await auth.signInAnonymously(); return auth.currentUser.uid; }
+    // Mỗi bàn giữ một chỗ nối, rời bàn (roi) hay vào không được thì nhả.
+    async function giuCho(ban, viec) { ban.nha = await RoomService.hold(); try { await viec(); } catch (error) { ban.nha(); throw error; } }
     const xoaBan = ma => db.ref().update({ ['choiBan/' + ma]: null, ['banMo/' + ma]: null });
     /** Cả bàn đóng máy mà không bấm Rời bàn thì dữ liệu nằm lại. banMo ghi giờ mở từng bàn (dạng chữ, vì quy tắc chỉ so được mốc truy vấn khi là chữ); ai mở bàn mới thì dọn giúp vài bàn đã quá một ngày.
      *  Không xoá ngay lúc mất kết nối: chủ bàn hay chuyển qua Zalo gửi link, điện thoại cắt mạng một lát rồi quay lại. */
@@ -64,16 +66,16 @@ const ChoiBan = (() => {
                 if (dongLai) return; dongLai = true; muon = false; Moi.roi(ma); netNghe?.(); phan.forEach(p => ref.child(p).off('value', nghe[p])); ref.child('tao').off('value', mat); mang.off('value', noi); dong.off('value', giay);
                 const con = Object.values(ban.data.ghe || {}).filter(s => s.u !== uid).length;
                 try { await gheCua().onDisconnect().cancel(); if (con) await gheCua().remove(); else await xoaBan(ma).catch(() => gheCua().remove()); } catch { /* Máy chủ tự dọn ghế khi mất kết nối. */ }
-                db.goOffline(); // nhường chỗ kết nối; RoomService.connect() nối lại khi cần
+                ban.nha?.(); // nhường chỗ nối cho bàn khác
             }
         });
     }
     const HOI = { chay: 'dechay', ve: 'vedoan', xuan: 'duxuan' };
     async function moBan(tro, ten) {
         const uid = await dangNhap();
-        for (let i = 0; ; i++) { const ban = mo(maMoi(), tro, uid, ten); try { await ban.tao(); donBan(ban.ma); Moi.ngoi(HOI[tro], ban.ma); return ban; } catch (error) { if (!tuChoi(error) || i > 3) throw error; } }
+        for (let i = 0; ; i++) { const ban = mo(maMoi(), tro, uid, ten); try { await giuCho(ban, () => ban.tao()); donBan(ban.ma); Moi.ngoi(HOI[tro], ban.ma); return ban; } catch (error) { if (!tuChoi(error) || i > 3) throw error; } }
     }
-    async function vaoBan(ma, tro, ten) { const ban = mo(ma, tro, await dangNhap(), ten); await ban.vao(); Moi.ngoi(HOI[tro], ma); return ban; }
+    async function vaoBan(ma, tro, ten) { const ban = mo(ma, tro, await dangNhap(), ten); await giuCho(ban, () => ban.vao()); Moi.ngoi(HOI[tro], ma); return ban; }
 
     // ---------- Phần sảnh dùng chung cho hai trò ----------
     const esc = text => String(text ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);

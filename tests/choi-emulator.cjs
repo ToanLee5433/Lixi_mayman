@@ -64,7 +64,7 @@ const doi = ms => new Promise(r => setTimeout(r, ms));
     await admin(B, chu(26 * gio)); await remove(chi.at(B)); // còn sót mã mà bàn đã mất thì cũng dọn được
     // Máy vào bàn đã quá hạn bị từ chối đọc: phải báo bàn đã đóng, không bảo người ta đi kiểm tra mạng.
     const cam = async () => { throw new Error('Permission denied'); }, nhanh = { get: cam, child: () => nhanh };
-    const ChoiBan = vm.runInNewContext(fs.readFileSync('choi-ban.js', 'utf8') + ';ChoiBan', { RoomService: { connect: async () => {} }, auth: { currentUser: { uid: 'u' } }, db: { ref: () => nhanh }, crypto: globalThis.crypto });
+    const ChoiBan = vm.runInNewContext(fs.readFileSync('choi-ban.js', 'utf8') + ';ChoiBan', { RoomService: { connect: async () => {}, hold: async () => () => {} }, auth: { currentUser: { uid: 'u' } }, db: { ref: () => nhanh }, crypto: globalThis.crypto });
     await assert.rejects(ChoiBan.vaoBan('ABCDEF', 've', 'Tí'), /hơn một ngày/);
     await Promise.all([an, binh, chi, khach].map(c => deleteApp(c.app))); console.log('Choi ban: ok'); process.exit(0);
 })().catch(error => { console.error(error); process.exit(1); });
