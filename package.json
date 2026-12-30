@@ -1,14 +1,14 @@
 {
   "private": true,
   "scripts": {
-    "test": "node tests/local-tools.cjs && node tests/payout.cjs && node tests/deloc.cjs && node tests/hoi-logic.cjs && node tests/chu.cjs && node tests/gop-core.cjs && node tests/bai-core.cjs && node tests/chen-core.cjs && node tests/thoai.cjs && node tests/thoai-on-dinh.cjs && node tests/chay-core.cjs && node tests/xuan-core.cjs && node tests/vedoan.cjs && node tests/so-loc.cjs && node tests/gui.cjs && node tests/giat.cjs && node tests/cay.cjs && node tests/giao-thua.cjs && node tests/am.cjs && node tests/gemini-draft.cjs && node tests/studio-collection.cjs && node tools/prepare-hosting.cjs",
+    "test": "node tests/local-tools.cjs && node tests/payout.cjs && node tests/deloc.cjs && node tests/hoi-logic.cjs && node tests/chu.cjs && node tests/gop-core.cjs && node tests/bai-core.cjs && node tests/chen-core.cjs && node tests/thoai.cjs && node tests/thoai-on-dinh.cjs && node tests/chay-core.cjs && node tests/xuan-core.cjs && node tests/vedoan.cjs && node tests/so-loc.cjs && node tests/gui.cjs && node tests/giat.cjs && node tests/cay.cjs && node tests/giao-thua.cjs && node tests/am.cjs && node tests/gemini-draft.cjs && node tests/studio-collection.cjs && node tests/phao-core.cjs && node tools/prepare-hosting.cjs",
     "draft:tet": "node tools/gemini-free.cjs",
     "review:tet": "node tools/tet-collection.cjs",
     "test:lui": "node tests/lui.cjs && node tests/ma-chuyen.cjs && node tests/kho-anh.cjs && node tests/dem.cjs && node tests/trai-nghiem.cjs && node tests/am-trinh-duyet.cjs",
     "test:cai": "node tools/prepare-hosting.cjs && node tests/cai.cjs",
     "test:hosting": "node tests/verify-hosting.cjs && node tests/ai-browser.cjs --released",
     "test:browser": "node tests/ai-browser.cjs",
-    "test:rooms": "node tests/security-emulator.cjs && node tests/fair-emulator.cjs && node tests/burst-emulator.cjs && node tests/gop-emulator.cjs && node tests/choi-emulator.cjs && node tests/bai-emulator.cjs && node tests/thoai-emulator.cjs && node tests/chen-emulator.cjs && node tests/hen-gio-emulator.cjs && node tests/giat-emulator.cjs && node tests/cay-emulator.cjs && node tests/dem-emulator.cjs"
+    "test:rooms": "node tests/security-emulator.cjs && node tests/fair-emulator.cjs && node tests/burst-emulator.cjs && node tests/gop-emulator.cjs && node tests/choi-emulator.cjs && node tests/bai-emulator.cjs && node tests/thoai-emulator.cjs && node tests/chen-emulator.cjs && node tests/hen-gio-emulator.cjs && node tests/giat-emulator.cjs && node tests/cay-emulator.cjs && node tests/dem-emulator.cjs && node tests/phao-emulator.cjs"
   },
   "dependencies": {
     "@firebase/app": "0.15.0",
