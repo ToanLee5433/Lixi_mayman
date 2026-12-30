@@ -49,6 +49,15 @@ const Moi = (() => {
     /** Vừa ngồi vào bàn, hoặc bàn vừa đổi trò: địa chỉ trang thành link của chính bàn này. */
     function ngoi(tro, ma) { dangNgoi = ma; nho(tro + ':' + ma); diaChi('?' + new URLSearchParams({ hoi: tro, ban: ma })); }
     function roi(ma) { if (!dangNgoi || (ma && ma !== dangNgoi)) return; dangNgoi = ''; nho(''); diaChi(''); }
+    /** Địa chỉ chỉ được giữ link bàn, link phòng khi còn ở thẻ mời (kể cả ghé đăng nhập) hay còn ngồi trong bàn đó.
+     *  Rời bằng lối nào cũng vậy: logo, thanh trên, nút lùi về mục lịch sử cũ còn chép link. */
+    function soat() {
+        const q = new URLSearchParams(location.search), ma = q.get('room') || q.get('ban'), man = document.body.dataset.screen;
+        if (!ma || the?.dang) return; // đang vào thì vao() tự lo
+        if (the && (man === 'screen-moi' || man === 'screen-auth')) return;
+        if (the) return dong();
+        if (dangNgoi !== ma || (man !== 'screen-hoi' && !document.body.classList.contains('gop-dang-choi'))) diaChi('');
+    }
 
     // ---------- Thẻ ----------
     let the = null, tat = null;
@@ -120,10 +129,10 @@ const Moi = (() => {
                 if (the?.luot === luot && !active()) { dong(true); diaChi(''); }
             } else {
                 await vaoTro[k].vao(ma, ten, con);
-                if (the?.luot === luot && !active()) { try { preferences.setItem('lixi-last-name', ten); } catch { /* lần sau điền lại */ } dong(true); }
+                if (the?.luot === luot && !active()) { try { preferences.setItem('lixi-last-name', ten); } catch { /* lần sau điền lại */ } dong(true); soat(); }
             }
         } catch (error) {
-            if (!con()) return;
+            if (!con()) { if (the?.luot === luot) { the.dang = false; nut(); soat(); } return; } // khách đã bỏ đi giữa chừng
             const chu = /[À-ỹ]/.test(error?.message || '') ? error.message : 'Chưa vào được. Kiểm tra mạng rồi bấm lại nhé.';
             the.dang = false; nut(); loi(chu); $('moi-google').hidden = !(k === 'phong' && /Google/.test(chu));
         }
@@ -156,6 +165,8 @@ const Moi = (() => {
         // Rời thẻ bằng lối khác (thanh trên, nút lùi) cũng nhả chỗ nối.
         new MutationObserver(() => { if (!active()) tat?.(); }).observe($('screen-moi'), { attributes: true, attributeFilter: ['class'] });
         if (link) { mo(link); if (cho() === link.k + ':' + link.ma && $('moi-ten').value) vao(); } // đang ngồi mà lỡ tải lại: về đúng ghế cũ
+        new MutationObserver(soat).observe(document.body, { attributes: true, attributeFilter: ['data-screen'] });
+        addEventListener('popstate', () => setTimeout(soat)); // chạy sau khi lui.js và trò chơi đã đổi màn xong
         setTimeout(() => document.documentElement.classList.remove('cho-link'));
     });
     return { them, ngoi, roi, hieu, moTheo, mo, get link() { return link; }, get the() { return the; } };

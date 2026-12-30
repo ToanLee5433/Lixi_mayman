@@ -278,7 +278,7 @@ const Chen = (() => {
         const herdSize = () => Math.min(cw, ch) * .7;
         const at = ([x, y], lift = 0) => { const s = herdSize(); return `translate(${(x - s / 2).toFixed(1)}px, ${(y - s * .68 - lift).toFixed(1)}px)`; };
         function horses() {
-            if (herd.children.length !== shown.n) herd.innerHTML = shown.p.map((p, g) => `<div class="cc-con" data-con="${g}" style="--mau:${COLOR[g]}"><i></i><img src="${horse(g)}" alt="" draggable="false"></div>`).join('');
+            if (herd.children.length !== shown.n) herd.innerHTML = shown.p.map((p, g) => `<div class="cc-con" data-con="${g}" style="--mau:${COLOR[g]}"><i></i><img src="${horse(g)}" alt="" draggable="false"><img class="cc-phi" src="${horse(g, true)}" alt="" draggable="false"></div>`).join(''); // nạp sẵn dáng phi cho khỏi chớp
             shown.p.forEach((p, g) => {
                 const el = herd.children[g], here = shown.p.map((_, i) => i).filter(i => shown.p[i].pos === p.pos);
                 el.style.width = el.style.height = herdSize() + 'px'; el.style.transform = at(spot(p.pos, g, here)); el.style.zIndex = 2 + XY(p.pos)[1];
@@ -288,7 +288,7 @@ const Chen = (() => {
         /** Cả đàn cùng phi từng ô một tới chỗ mới. */
         async function gallop(di) {
             const jobs = di.map(({ g, d, c, tu, to }) => {
-                const el = herd.children[g], img = el.querySelector('img'), path = Array.from({ length: c + 1 }, (_, k) => (tu + d * k + C.N * 2) % C.N);
+                const el = herd.children[g], path = Array.from({ length: c + 1 }, (_, k) => (tu + d * k + C.N * 2) % C.N);
                 const final = di.filter(x => x.to === to).map(x => x.g), frames = [];
                 path.forEach((i, k) => {
                     const here = k === c ? final : k === 0 ? di.filter(x => x.tu === tu).map(x => x.g) : [g], p = spot(i, g, here);
@@ -297,11 +297,11 @@ const Chen = (() => {
                 });
                 const ms = fast || calm() ? 60 : 130 * c + 120;
                 const dx = XY(path[c])[0] - XY(path[0])[0] || XY(path[1])[0] - XY(path[0])[0];
-                el.style.zIndex = 20; img.src = horse(g, true); img.style.transform = dx > 0 ? 'scaleX(-1)' : '';
+                el.style.zIndex = 20; el.classList.add('phi'); el.querySelectorAll('img').forEach(img => { img.style.transform = dx > 0 ? 'scaleX(-1)' : ''; });
                 el.style.transform = at(spot(to, g, final));
                 if (!fast && !calm()) for (let k = 0; k < c; k++) play('giay', { vol: .3, pitch: 1 + g * .08, delay: (130 * k + 120) / 1000 });
                 return el.animate(frames, { duration: ms, easing: 'linear' }).finished.catch(() => {}).then(() => {
-                    img.src = horse(g); el.style.zIndex = 2 + XY(to)[1];
+                    el.classList.remove('phi'); el.style.zIndex = 2 + XY(to)[1];
                     if (!fast) Vfx.burst(el, 'la', { n: 5, power: 120 });
                 });
             });

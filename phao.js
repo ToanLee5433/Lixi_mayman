@@ -223,9 +223,9 @@ const Phao = (() => {
         }
         function trangThai(s, g) {
             if (s.pha === 'choi' && s.luot === g) return s.phaiBat ? 'Hết đường rồi, chỉ còn cách hô “Xạo!”.' : s.kieu === 'bai' ? `Chọn 1 đến ${P.TOI_DA} lá rồi úp, nói toàn ${P.MON[s.mon]}.` : s.cuoi ? 'Đoán cao hơn, hoặc hô “Xạo!”.' : 'Bạn mở màn. Đoán đi!';
-            if (s.pha === 'choi') return `Đang chờ ${ten(s.luot)}…`;
+            if (s.pha === 'choi') return `Đang chờ ${esc(ten(s.luot))}…`;
             if (s.pha === 'lat') return 'Lật lên coi nào…';
-            if (s.pha === 'dot') return `${ten(s.thua)} chuẩn bị châm pháo…`;
+            if (s.pha === 'dot') return `${esc(ten(s.thua))} chuẩn bị châm pháo…`;
             return s.pha === 'het' ? 'Hết ván.' : 'Sắp chia vòng mới…';
         }
         function bai(s, g) {

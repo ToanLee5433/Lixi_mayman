@@ -86,6 +86,39 @@ const server = http.createServer((request, response) => {
             assert.deepEqual(page.errors, []); await page.context().close();
         }
     }
+    { // Địa chỉ chỉ giữ link bàn, link phòng khi còn ở thẻ mời hay còn ngồi trong bàn: đi chỗ khác là sạch.
+        const duoi = page => page.evaluate(() => location.search), yen = page => page.waitForTimeout(250);
+        for (const link of ['?room=7654321', '?hoi=tienlen&ban=ABCDEF', '?hoi=loto&ban=ABCDEF']) {
+            const page = await open(); await page.goto(url + link); await page.locator('#screen-moi.active #moi-vao').waitFor();
+            await page.locator('.wordmark').click(); await page.locator('#screen-home.active').waitFor(); await yen(page);
+            assert.equal(await duoi(page), '', 'rời thẻ bằng logo mà địa chỉ còn ' + link);
+            await page.goBack(); await yen(page);
+            if (!await page.locator('#screen-moi.active').count()) assert.equal(await duoi(page), '', 'lùi máy lại thấy địa chỉ cũ ' + link);
+            assert.deepEqual(page.errors, []); await page.context().close();
+        }
+        const page = await open(); // ngồi bàn, ván giữ thêm một mục lịch sử, rời bàn rồi lùi: không được sót link ở mục cũ
+        await page.evaluate(() => Hoi.open('tienlen')); await yen(page); await page.evaluate(() => Moi.ngoi('tienlen', 'ABCDEF')); await yen(page);
+        assert.equal(await duoi(page), '?hoi=tienlen&ban=ABCDEF', 'đang ngồi bàn thì địa chỉ là link của bàn');
+        await page.evaluate(() => { history.pushState({ bai: true }, ''); Moi.roi('ABCDEF'); }); await page.goBack(); await yen(page);
+        assert.equal(await duoi(page), '', 'rời bàn rồi lùi lại thấy link bàn cũ');
+        await page.evaluate(() => Moi.ngoi('tienlen', 'ABCDEF')); await page.locator('.wordmark').click(); await page.locator('#screen-home.active').waitFor(); await yen(page);
+        assert.equal(await duoi(page), '', 'ở trang chủ mà địa chỉ vẫn là link bàn');
+        assert.deepEqual(page.errors, []); await page.context().close();
+        const cho = await open(); await cho.goto(url + '?hoi=tienlen&ban=ABCDEF'); await cho.locator('#screen-moi.active #moi-vao').waitFor(); // ghé màn đăng nhập thì lời mời phải còn
+        await cho.evaluate(() => { RoomService.connect = async () => { }; App.requireAccount('screen-moi'); }); await cho.locator('#screen-auth.active').waitFor(); await yen(cho);
+        assert.equal(await duoi(cho), '?hoi=tienlen&ban=ABCDEF', 'đi đăng nhập mà mất link mời'); await cho.context().close();
+    }
+    { // Mạng 3G chậm: tệp kịch bản tới sau cả chục giây thì vẫn chưa được bày trang chủ ra dưới địa chỉ là link mời.
+        const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'vi-VN', serviceWorkers: 'block' });
+        await context.route(u => u.hostname !== '127.0.0.1', route => route.abort());
+        await context.route('**/moi.js*', async route => { await new Promise(done => setTimeout(done, 9000)); await route.continue(); });
+        const page = await context.newPage(); await page.goto(url + '?hoi=tienlen&ban=ABCDEF', { waitUntil: 'commit' });
+        await page.locator('#screen-home').waitFor({ state: 'attached' }); await page.waitForTimeout(7500);
+        assert.equal(await page.locator('#screen-home').isVisible(), false, 'mạng chậm: trang chủ hiện ra dưới link bàn');
+        assert.match(await page.evaluate(() => getComputedStyle(document.querySelector('main'), '::before').content), /Đang mở lời mời/);
+        await page.locator('#screen-moi.active #moi-vao').waitFor(); assert.equal(await page.locator('html.cho-link').count(), 0);
+        await context.close();
+    }
     for (const [width, height] of [[320, 568], [360, 640]]) { // Màn Vào phòng trên máy thấp: nút vào nằm trọn trên thanh dưới.
         const page = await open({ width, height }); await page.locator('#btn-role-player').click(); await page.locator('#screen-player-join.active').waitFor(); await page.waitForTimeout(600);
         const [day, nut] = await page.evaluate(() => [document.querySelector('.site-header nav').getBoundingClientRect().top, document.getElementById('btn-join-room').getBoundingClientRect().bottom]);

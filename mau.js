@@ -10,7 +10,7 @@
     // Mở bằng link mời thì giấu trang chủ cho tới khi thẻ mời hiện (moi.js), khỏi loé một màn không liên quan.
     if (/[?&](?:room=\d{6,7}|ban=[A-Za-z]{6})(?!\w)/.test(location.search)) {
         const goc = document.documentElement.classList; goc.add('cho-link');
-        setTimeout(() => goc.remove('cho-link'), 6000); // lỡ tệp nào tải hỏng thì vẫn thấy trang
+        setTimeout(() => goc.remove('cho-link'), 30000); // mạng 3G tải hết mã cũng mất cả chục giây; quá nửa phút mới coi là hỏng và bày trang ra
     }
 }
 // Bản trên mạng lấy hình từ kho GitHub (tools/kho-anh.cjs). Kho không trả lời thì đổi sang bản cùng tên trên Firebase.
