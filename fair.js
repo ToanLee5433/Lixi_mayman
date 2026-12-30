@@ -195,10 +195,12 @@ const Fair = {
         // pending, and any settlement that does not extend the current history. Plain
         // updates are therefore safe, and avoid the SDK's one-second transaction backoff.
         // The ticket id makes a repeated or late write harmless.
-        const commit = changes => this.online(ref.update(changes)).then(() => true, error => {
+        // true: written. false: refused. undefined: no answer yet, so look at the room again;
+        // the ticket id makes a second try harmless.
+        const commit = changes => this.within(ref.update(changes).then(() => true, error => {
             if (['permission-denied', 'aborted', 'failed-precondition'].includes(error.code)) return false;
             throw error;
-        });
+        }), 8000);
         const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
         const deadline = Date.now() + 45000;
         let last, since = 0, denied = 0, lost = 0;
@@ -225,7 +227,7 @@ const Fair = {
             if (!data.isOpen || !data.remaining.length || data.events.length >= 400) {
                 throw new Error('Phòng đã khóa, hết giải hoặc đạt giới hạn 400 lượt.');
             }
-            if (await commit({ pending: { id, uid, playerName: name, at: this.now() } })) continue;
+            if (await commit({ pending: { id, uid, playerName: name, at: this.now() } }) !== false) continue;
             // Losing the slot moves the revision. Several refusals without any movement
             // mean the room itself says no (no turns left, expired, not approved).
             if (++denied >= 4) throw new Error('Bạn đã hết lượt hoặc phòng đã đóng.');
@@ -236,20 +238,28 @@ const Fair = {
     },
     LOST: 'Mất kết nối. Kiểm tra mạng rồi bấm lại, lượt của bạn vẫn được giữ.',
     // One dropped stream (a crowd, weak signal) makes the SDK fail a server read at once with
-    // 'unavailable'. Read again until online() gives up, so a blip never costs a player their tap.
+    // 'unavailable', and a busy server can leave one request unanswered. Read again until online()
+    // gives up, so neither costs a player their tap.
     read(ref) {
         let waiting = true;
         const again = async () => {
             while (true) {
-                try { return await ref.get({ source: 'server' }); }
-                catch (error) {
+                try {
+                    const got = await this.within(ref.get({ source: 'server' }), 5000);
+                    if (got) return got;
+                } catch (error) {
                     if (error.code !== 'unavailable') throw error;
-                    if (!waiting || navigator.onLine === false) throw new Error(this.LOST);
                 }
+                if (!waiting || navigator.onLine === false) throw new Error(this.LOST);
                 await new Promise(resolve => setTimeout(resolve, 300 + Math.random() * 500));
             }
         };
         return this.online(again()).finally(() => { waiting = false; });
+    },
+    // The answer, or undefined when none has come in time.
+    within(request, ms) {
+        let timer;
+        return Promise.race([request, new Promise(resolve => { timer = setTimeout(resolve, ms); })]).finally(() => clearTimeout(timer));
     },
     // Firestore queues requests while offline instead of failing them.
     online(request) {

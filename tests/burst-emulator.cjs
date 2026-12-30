@@ -53,8 +53,13 @@ async function main() {
         // Only adapt the Firestore compat SDK method signatures.
         // Every fourth guest loses the connection for a moment, the way the SDK reports it.
         let glitches=users.indexOf(u)%4?0:2;
-        const get=()=>{reads++;return glitches-->0?Promise.reject(Object.assign(new Error('Failed to get document from server.'),{code:'unavailable'})):getDocFromServer(ref);};
-        Fair.room=()=>({get,update:d=>{writes++;return updateDoc(ref,d);}});
+        // A busy server can also leave one request unanswered. Guest 2: a read that never returns.
+        // Guest 3: a write that is lost. Guest 4: a write that lands but is never answered.
+        const who=users.indexOf(u)+1, never=new Promise(()=>{});
+        let hungRead=who===2?1:0, hungWrite=who===3||who===4?1:0;
+        const get=()=>{reads++;if(hungRead-->0)return never;return glitches-->0?Promise.reject(Object.assign(new Error('Failed to get document from server.'),{code:'unavailable'})):getDocFromServer(ref);};
+        const update=d=>{writes++;if(hungWrite-->0){if(who===4)updateDoc(ref,d).catch(()=>{});return never;}return updateDoc(ref,d);};
+        Fair.room=()=>({get,update});
         u.draw=()=>Fair.draw(code,u.ticket);
         u.ticket=id();
     }));
