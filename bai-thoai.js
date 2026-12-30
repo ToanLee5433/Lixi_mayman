@@ -47,7 +47,11 @@ const BaiThoai = (() => {
     // Gửi một lần cả lời hẹn lẫn đường đi (đợi gom đủ, tối đa 2,5 giây, có trạm chuyển tiếp thì 4 giây) cho đỡ tốn lượt ghi.
     async function describe(pc, make) {
         await pc.setLocalDescription(await make.call(pc));
-        if (pc.iceGatheringState !== 'complete') await new Promise(done => { const end = setTimeout(done, ice.length > 1 ? 4000 : 2500); pc.onicegatheringstatechange = () => { if (pc.iceGatheringState === 'complete') { clearTimeout(end); done(); } }; });
+        if (pc.iceGatheringState !== 'complete') await new Promise(done => {
+            let soon; const finish = () => { clearTimeout(end); clearTimeout(soon); done(); }, end = setTimeout(finish, ice.length > 1 ? 4000 : 2500);
+            pc.onicegatheringstatechange = () => { if (pc.iceGatheringState === 'complete') finish(); };
+            pc.onicecandidate = event => { if (event.candidate?.type === 'relay') { clearTimeout(soon); soon = setTimeout(finish, 500); } }; // có đường qua trạm rồi thì khỏi đợi nốt các cổng còn lại
+        });
         return pc.localDescription.sdp;
     }
     const send = (to, k, v, s) => inbox.child(`${to}/${table.seat}`).set({ k, a: mine, b: v, s }).catch(() => { const p = peers.get(to); if (p) { p.state = 'hong'; paint(); } });

@@ -5,16 +5,16 @@ const URL_OK = 'https://lixi.metered.live/api/v1/turn/credentials?apiKey=abc_123
 const RELAYS = [{ urls: 'stun:stun.relay.metered.ca:80' }, { urls: 'turn:a.relay.metered.ca:80', username: 'u', credential: 'c' }, { urls: 'turns:a.relay.metered.ca:443?transport=tcp', username: 'u', credential: 'c' }];
 const tick = () => new Promise(r => setTimeout(r, 0));
 
-async function run({ config = { url: URL_OK }, rest, fetch: answer, permit } = {}) {
-    const made = [], fetched = [], voices = [], tracks = [], timers = new Set(); let mail;
+async function run({ config = { url: URL_OK }, rest, fetch: answer, permit, slow } = {}) {
+    const made = [], fetched = [], voices = [], tracks = [], sent = [], timers = new Set(); let mail;
     const track = { stopped: false, stop() { this.stopped = true; } }; tracks.push(track);
     class PC {
-        constructor(options) { made.push(options.iceServers); this.iceGatheringState = 'complete'; this.signalingState = 'stable'; }
+        constructor(options) { made.push(options.iceServers); this.iceGatheringState = slow ? 'gathering' : 'complete'; this.signalingState = 'stable'; if (slow) setTimeout(() => this.onicecandidate?.({ candidate: { type: 'relay' } }), 5); }
         addTrack() {} close() {} async createOffer() { return {}; } async setLocalDescription() { this.localDescription = { sdp: 's' }; }
     }
-    const box = { child: () => ({ on: (_e, f) => { mail = f; }, off() {}, set: async () => {}, remove: async () => {} }) };
+    const box = { child: () => ({ on: (_e, f) => { mail = f; }, off() {}, set: async v => { sent.push(v); }, remove: async () => {} }) };
     const context = {
-        console, Promise, AbortController, setTimeout: (f, ms, ...a) => setTimeout(f, Math.min(ms, 20), ...a), clearTimeout,
+        console, Promise, AbortController, setTimeout: (f, ms, ...a) => slow && ms === 4000 && !a.length ? 0 : setTimeout(f, Math.min(ms, 20), ...a), clearTimeout,
         setInterval: f => { timers.add(f); return f; }, clearInterval: f => timers.delete(f),
         RTCPeerConnection: PC, window: {}, document: { body: { appendChild: x => x }, createElement: () => ({}) },
         navigator: { mediaDevices: { getUserMedia: async () => { if (permit) await permit; return { getTracks: () => tracks, getAudioTracks: () => tracks }; } } },
@@ -26,7 +26,7 @@ async function run({ config = { url: URL_OK }, rest, fetch: answer, permit } = {
     const root = { querySelector: () => null, querySelectorAll: () => [] };
     const table = { seat: 0, data: { ghe: { 0: { n: 'A' }, 1: { n: 'B', v: 7 } } }, mail: () => box, voice: async v => { voices.push(v); } };
     context.BaiThoai.attach(table, { root, matOf: () => null });
-    return { context, made, fetched, voices, track, table };
+    return { context, made, fetched, voices, sent, track, table };
 }
 const turnOn = async t => { let click; t.context.BaiThoai.open({ addEventListener: (_e, f) => { click = f; }, dataset: {}, hidden: true, isConnected: false }, t.table); click({ target: { closest: () => ({ dataset: { th: 'vao' } }) }, stopPropagation() {} }); for (let i = 0; i < 40; i++) await new Promise(r => setTimeout(r, 3)); };
 
@@ -53,6 +53,9 @@ const turnOn = async t => { let click; t.context.BaiThoai.open({ addEventListene
         assert.equal(t.made[0].length, 1, name + ': chỉ còn STUN');
         t.context.BaiThoai.stop();
     }
+
+    // Trạm chuyển tiếp làm trình duyệt gom đường rất lâu: có đường qua trạm là gửi lời hẹn, không đợi hết 4 giây.
+    t = await run({ slow: true }); await turnOn(t); assert.equal(t.sent.length, 1, 'đã gửi lời hẹn'); t.context.BaiThoai.stop();
 
     // Rời bàn trong lúc đang xin quyền micro thì không được bật micro sau đó.
     let allow; t = await run({ permit: new Promise(r => { allow = r; }) });
