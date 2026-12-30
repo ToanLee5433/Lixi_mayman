@@ -64,7 +64,7 @@ const Bai = (() => {
     const rankOf = n => { const i = ranks.findLastIndex(([need]) => n >= need); return { i, name: ranks[i][1], next: ranks[i + 1] }; };
 
     // ==================== CHIẾU ĐANG CHƠI ====================
-    let view = null, guarded = false;
+    let view = null;
     function open(table, onClose) {
         view?.close(true);
         const root = document.createElement('div'); let id = table.id, G = B.games[id], shown = null, chosen = [], queue = [], running = false, closed = false, hint = 0, ai = null, moiRut = null, baoGoc = '', ready = new Set(), tray = [], notes = [], armed = false, asking = null, ghosts = [], said = {}, soonAt = 0, counted = null, paid = false, dealing = false, dealt = Promise.resolve(), early = false, moods = {}, hands = new Map(), warned = {}, thrownAt = 0, playable = null, swiped = false, pan = 0;
@@ -522,18 +522,23 @@ const Bai = (() => {
             if (!busy()) return close(); if (asking2) return; asking2 = true;
             const ok = await App.ask(table.local ? 'Ván đang đánh dở sẽ bỏ luôn. Thoát hả?' : 'Đang dở ván, thoát ra thì máy đánh hộ bạn. Thoát hả?', 'Thoát'); asking2 = false; if (ok && !closed) close();
         }
-        const popped = () => { guarded = false; if (busy()) { history.pushState({ bai: true }, ''); guarded = true; } leaveAsk(); };
+        // Nút lùi của điện thoại: đóng bảng đang mở trước, rồi mới tính chuyện rời bàn.
+        const motBuocLui = () => {
+            if (sheets.some(k => !$('#b-' + k).hidden)) return sheet();
+            if (asking) { asking = null; root.querySelector('.bai-chon')?.remove(); return; }
+            leaveAsk();
+        };
         // Bàn phím điện thoại che mất ô gõ thì đẩy bảng tin nhắn lên.
         const lift = () => root.style.setProperty('--phim', Math.max(0, innerHeight - (visualViewport?.height ?? innerHeight) - (visualViewport?.offsetTop ?? 0)) + 'px');
         visualViewport?.addEventListener('resize', lift); visualViewport?.addEventListener('scroll', lift);
         const talkSheet = () => { if (typeof BaiThoai !== 'undefined' && !table.local) BaiThoai.open($('#b-thoai'), table); };
         if (!table.local && typeof BaiThoai !== 'undefined') BaiThoai.attach(table, { root, nameAt, matOf, seatOf: g => Number(table.data?.van?.cho?.[g]) });
-        if (!guarded) { history.pushState({ bai: true }, ''); guarded = true; } addEventListener('popstate', popped);
+        window.Lui?.lop(root, motBuocLui);
         function close(silent) {
             if (closed) return; closed = true; clearInterval(clock); watch.disconnect(); unpeek(); Xoay.go(root); if (!table.local && typeof BaiThoai !== 'undefined') BaiThoai.stop(); if (typeof BaiGiong !== 'undefined') BaiGiong.stop(); // Rời màn bàn thì tắt micro, không để thu âm mà không thấy nút tắt
-            visualViewport?.removeEventListener('resize', lift); visualViewport?.removeEventListener('scroll', lift); removeEventListener('popstate', popped); removeEventListener('pointermove', slide); removeEventListener('pointerup', drop); removeEventListener('pointercancel', drop); App.gameMusic?.(null); root.remove();
+            visualViewport?.removeEventListener('resize', lift); visualViewport?.removeEventListener('scroll', lift); removeEventListener('pointermove', slide); removeEventListener('pointerup', drop); removeEventListener('pointercancel', drop); App.gameMusic?.(null); root.remove();
             table.onMove = table.onStart = null; if (table.local) table.leave(); else { table.onChange = null; if (table.S && table.S.phase !== 'het' && table.me >= 0) table.setAuto(true); }
-            if (view === api) { view = null; document.body.classList.remove('gop-dang-choi'); if (silent) return; if (guarded) { guarded = false; history.back(); } onClose?.(); }
+            if (view === api) { view = null; document.body.classList.remove('gop-dang-choi'); if (silent) return; onClose?.(); }
         }
         table.onStart = begin; table.onMove = item => { queue.push(item); pump(); };
         table.onChange = () => { if (closed || running || queue.length) { if (!closed && !running) pump(); return; } draw(); if (table.S?.phase === 'het' && table.stage !== 'xao') { result(); const slot = root.querySelector('#b-chohost'); if (slot && table.isDriver?.()) { root.querySelector('.bai-ket').remove(); counted = null; paid = true; result(); } } };

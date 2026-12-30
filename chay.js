@@ -37,7 +37,7 @@ const Chay = (() => {
         document.body.append(nen); document.body.classList.add('gop-dang-choi');
         const $ = s => nen.querySelector(`[data-c=${s}]`), ve = nen.querySelector('canvas');
         const dua = o.kieu === 'ho' || o.kieu === 'ban' ? 1000 : 0, seed = o.seed ?? (o.kieu === 'ngay' ? C.hash('chay-' + kit.today()) : crypto.getRandomValues(new Uint32Array(1))[0]);
-        let g = C.tao({ seed, dua }), canh = null, che = 'tai', khung = 0, truoc = 0, t = 0, dongRoi = false, chan = false, chuoi = 0, chuoiLuc = 0, duoi = 1, dau = 0, guiLuc = 0, mucNhac = -1, tb = 16, chat = 1, demKhung = 0, xoay = .4, xoayTay = 0, nemDaNhan = {}, hetLuc = 0;
+        let g = C.tao({ seed, dua }), canh = null, che = 'tai', khung = 0, truoc = 0, t = 0, dongRoi = false, dangHoi = false, chuoi = 0, chuoiLuc = 0, duoi = 1, dau = 0, guiLuc = 0, mucNhac = -1, tb = 16, chat = 1, demKhung = 0, xoay = .4, xoayTay = 0, nemDaNhan = {}, hetLuc = 0;
         const doi = o.doi && { ...o.doi, g: C.tao({ seed, dua, nhanh: o.doi.nhanh }), nemLuc: 9 + Math.random() * 6 }; if (doi) doi.may = C.may(doi.g, Math.random, doi.sai);
         const banGhe = () => Object.entries(o.ban?.data.ghe || {}).filter(([i, s]) => Number(i) !== o.ban.ghe && s.r === o.r).map(([i, s]) => [Number(i), s]); const noi = {};
         const aoNay = () => ao.find(a => a[0] === nho.ao) || ao[0];
@@ -67,7 +67,7 @@ const Chay = (() => {
                 const luc = o.b + 5000; for (const n of [3, 2, 1]) { const con = luc - n * 1000 - B.bayGio(); if (con > 0) await cho(con); if (dongRoi) return; if (luc - B.bayGio() > (n - 1) * 1000) await dem(String(n)); } const con = luc - B.bayGio(); if (con > 0) await cho(con);
             } else for (const n of dua ? ['3', '2', '1'] : []) { await dem(n); await cho(700); }
             if (dongRoi) return; await dem('Chạy!'); setTimeout(() => { hop.hidden = true; }, 600);
-            che = 'choi'; dau = performance.now(); truoc = dau; g.lay(); nhac('gay'); mucNhac = -1; if (!nho.day) dayChoi();
+            che = dangHoi ? 'nghi' : 'choi'; dau = performance.now(); truoc = dau; g.lay(); nhac('gay'); mucNhac = -1; if (!nho.day) dayChoi();
             if (o.kieu === 'ban') o.ban.trangThai({ r: o.r, h: 0, x: 0, s: 0, o: 1 });
         }
         const phu = () => o.kieu === 'ngay' ? 'Đường hôm nay' : o.kieu === 'ho' ? `Đua với ${o.doi.name}` : o.kieu === 'ban' ? 'Đua cả bàn' : o.moc ? `Vượt ${o.moc.ten}: ${vn(o.moc.diem)}` : nho.ky ? `Kỷ lục ${vn(nho.ky)}` : 'Lượt đầu tiên';
@@ -191,12 +191,20 @@ const Chay = (() => {
         $('thoat').onclick = () => dong2();
         const an = () => { if (document.hidden && che === 'choi' && !dua) { che = 'nghi'; bangKet('<h2>Dê đang thở</h2><p class="gop-cau">Họ hàng cũng dừng lại uống nước.</p><div class="gop-nut"><button class="btn btn-gold btn-lg" data-k="tiep">Chạy tiếp</button></div>', q => { q('tiep').onclick = () => { $('ket').hidden = true; g.mien = Math.max(g.mien, 1.2); truoc = performance.now(); che = 'choi'; ve.focus({ preventScroll: true }); }; }); } };
         document.addEventListener('visibilitychange', an);
-        const lui = () => { chan = false; dong2(); }; let giuLui = false;
-        if (!history.state?.chay) history.pushState({ chay: true }, ''); chan = true; addEventListener('popstate', lui);
+        let giuLui = false;
+        // Vuốt từ mép màn để đổi làn rất dễ thành "lùi", nên đang chạy thì dừng lại hỏi trước.
+        window.Lui?.lop(nen, async () => {
+            if (che !== 'choi' && che !== 'dem' && che !== 'nghi') return dong2();
+            const dung = che === 'choi'; dangHoi = true; if (dung) che = 'nghi';
+            const ok = await App.ask('Đang chạy dở, về sạp luôn hả?', 'Về sạp'); dangHoi = false;
+            if (ok) return dong2();
+            // Đang dừng vì chính câu hỏi này thì chạy tiếp; dừng vì tắt màn thì để nút "Chạy tiếp" lo.
+            if (che === 'nghi' && $('ket').hidden) { g.mien = Math.max(g.mien, 1.2); truoc = performance.now(); che = 'choi'; ve.focus({ preventScroll: true }); }
+        });
         const dong2 = () => { nen._ghi?.(); dong(); };
         function dong(im) {
-            if (dongRoi) return; dongRoi = true; cancelAnimationFrame(khung); kichThuoc.disconnect(); document.removeEventListener('visibilitychange', an); removeEventListener('popstate', lui); canh?.bo(); nhac(null);
-            if (o.ban && che !== 'ket') o.ban.trangThai({ o: 3 }); nen.remove(); if (van === api) van = null; document.body.classList.remove('gop-dang-choi'); if (im) return; if (chan) history.back(); o.xong ? o.xong() : Hoi.open('dechay');
+            if (dongRoi) return; dongRoi = true; cancelAnimationFrame(khung); kichThuoc.disconnect(); document.removeEventListener('visibilitychange', an); canh?.bo(); nhac(null);
+            if (o.ban && che !== 'ket') o.ban.trangThai({ o: 3 }); nen.remove(); if (van === api) van = null; document.body.classList.remove('gop-dang-choi'); if (im) return; o.xong ? o.xong() : Hoi.open('dechay');
         }
         const api = { dong, onBan, get che() { return che; }, get g() { return g; }, doi, r: o.r, kieu: o.kieu }; van = api;
         (async () => {

@@ -188,7 +188,15 @@ Hộp **Thông tin của bạn** (chân trang, Hướng dẫn, Tài khoản) ghi
 
 ## Nút lùi của điện thoại
 
-`lui.js` thêm một mục vào lịch sử trình duyệt khi rời trang chủ, nên nút lùi đóng hộp đang mở hoặc bấm nút quay lại của màn đó thay vì thoát web. Màn mới chỉ cần có `.back-btn`. Trò chơi tự `pushState` riêng thì vẫn được xử lý trước. Thử bằng `npm run test:lui`.
+Mỗi lần lùi là đi ra đúng một lớp: hộp hay bảng đang mở thì đóng lại; đang giữa ván thì hỏi trước khi bỏ; rời bàn thì về sảnh của trò đó, rồi về đúng chỗ đã bấm vào ở trang chủ. Không bao giờ quay lại một bàn đã rời.
+
+`lui.js` là tệp duy nhất được dùng `pushState` và `popstate`. Đừng tự thêm mốc ở chỗ khác: Chrome bỏ qua mốc thêm ngay sau khi người ta vừa lùi, và lần lùi sau sẽ văng khỏi web.
+
+- Màn mới đi qua `App.showScreen` và có `.back-btn` là xong.
+- Trò hay bảng phủ toàn màn thì gọi `Lui.lop(phầnTử, lùiMộtBước)` sau khi gắn phần tử vào trang. Gỡ phần tử ra thì lớp tự mất.
+- `<dialog>` và `.modal.active` tự đóng, không cần khai.
+
+Thử bằng `npm run test:lui`.
 
 ## Link mời (`moi.js`)
 
