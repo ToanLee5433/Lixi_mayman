@@ -156,6 +156,7 @@ const Studio = (() => {
     function sourceName(item) {
         if (item.edited === true) return 'Lời của bạn';
         if (item.curated === true) return 'Bộ sưu tập Tết';
+        if (item.may === true) return 'AI viết';
         return item.ai ? 'Gợi ý trên máy' : 'Mẫu có sẵn';
     }
     function readFavorites() {
@@ -275,10 +276,36 @@ const Studio = (() => {
         if (drafts.has(kind)) showDraft(drafts.get(kind));
         else local(kind);
     }
-    function generate() {
-        const idea = el('idea').value.trim();
-        showDraft(chooseSuggestion(TetAI.generate(idea, current)));
+    let asking = 0;
+    async function generate() {
+        const idea = el('idea').value.trim(), before = current, mine = ++asking;
+        const local = TetAI.generate(idea, current);
+        if (!AiMay.bat() || AiMay.riengTu(idea) || DeLocBrain.serious(idea)) {
+            showDraft(chooseSuggestion(local));
+            return lookAtText();
+        }
+        const button = el('generate'), label = el('generate-label'), old = label.textContent;
+        button.disabled = true; label.textContent = 'Đang viết…';
+        const text = await write(idea, local);
+        button.disabled = false; label.textContent = old;
+        // Người dùng đã đổi mẫu hay đóng hộp trong lúc chờ thì thôi
+        if (mine !== asking || current !== before || !dialog.open) return;
+        showDraft(text ? { ...local, text, may: true } : chooseSuggestion(local));
         lookAtText();
+    }
+    async function write(idea, { kind, choice, tone }) {
+        const config = presets[kind], limit = ['wish', 'couplet'].includes(kind) ? 136 : 160;
+        const yeuCau = { loai: config.label, [config.subject]: config.choices[choice], [config.style]: config.tones[tone], yTuong: idea, banTruoc: current.text };
+        const thamSo = { toiDa: limit, cauDoi: kind === 'couplet' ? (choice ? 7 : 5) : 0, thuThach: kind === 'challenge' };
+        const ai = await AiMay.hoi('viet', [{ vai: 'user', chu: JSON.stringify(yeuCau).slice(0, 700) }], thamSo);
+        if (typeof ai?.vanBan !== 'string') return null;
+        const text = ai.vanBan.trim().normalize('NFC').replace(/\r\n?/g, '\n');
+        if (!text || text.length > limit || /[<>\u0000-\u0009\u000b-\u001f\u202a-\u202e*#`]/u.test(text)) return null;
+        if (kind === 'couplet') {
+            const lines = text.split('\n');
+            if (lines.length !== 2 || lines.some(line => line.trim().split(/\s+/u).length !== (choice ? 7 : 5))) return null;
+        }
+        return text;
     }
     // Đổi giọng hay đổi mẫu ở phía dưới thì kéo tờ giấy lên cho thấy chữ mới
     function lookAtText() {
@@ -360,7 +387,7 @@ const Studio = (() => {
                         <button id="studio-local">${icon('shuffle')}Đổi mẫu</button>
                         <button id="studio-generate" aria-describedby="studio-privacy">${icon('star')}<span id="studio-generate-label">Gợi ý mới</span></button>
                     </div>
-                    <p id="studio-privacy">AI nhận diện ý bạn ngay trên máy, kể cả khi gõ không dấu.</p>
+                    <p id="studio-privacy"></p>
                 </div>
                 <button id="studio-photo" class="text-button">Thêm lời chúc vào ảnh Tết</button>
             </fieldset>
@@ -380,6 +407,7 @@ const Studio = (() => {
             </div>
             <p id="studio-notice" role="status"></p>`;
         document.body.append(dialog);
+        el('privacy').replaceWith(Object.assign(AiMay.dong('AI nhận diện ý bạn ngay trên máy, kể cả khi gõ không dấu.'), { id: 'studio-privacy' }));
         el('close').onclick = () => dialog.close();
         function clearIdea() {
             el('idea').value = '';

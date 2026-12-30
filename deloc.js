@@ -1,5 +1,5 @@
 // Dê Lộc: linh vật biết trò chuyện. Mở bằng nút data-deloc="chat | hohang | chiso | ve".
-// Lời người dùng gõ chỉ nằm trong trang, không gửi đi và không lưu lại.
+// Lời người dùng gõ không được lưu. Khi AI đám mây (ai-may.js) đang dùng được thì lời gõ được gửi tới máy chủ AI của web.
 const DeLoc = (() => {
     const el = id => document.getElementById('dl-' + id);
     const make = (tag, cls, text) => {
@@ -55,11 +55,14 @@ const DeLoc = (() => {
                 <div id="dl-loi" role="log" aria-live="polite" tabindex="0" aria-label="Lời trò chuyện"></div>
                 <div class="dl-goi" id="dl-goi" role="group" aria-label="Câu gợi ý"></div>
                 <form id="dl-hoi"><input class="input-field" id="dl-cau" maxlength="160" autocomplete="off" enterkeyhint="send" aria-label="Nhắn cho Dê Lộc" placeholder="Cô hỏi bao giờ cưới thì nói sao?"><button class="btn btn-red">Gửi</button></form>
-                <p class="dl-nho">Dê trả lời ngay trên máy bạn. Tin nhắn không gửi đi đâu và mất khi tải lại trang.</p>
+                
             </section>
             <section id="dl-p-hohang" class="dl-tro" hidden></section>
             <section id="dl-p-chiso" class="dl-tro" hidden></section>
             <section id="dl-p-ve" class="dl-tro" hidden></section>`;
+        const bao = AiMay.dong('Dê đang trả lời ngay trên máy bạn, tin nhắn không gửi đi đâu.');
+        bao.className = 'dl-nho';
+        dialog.querySelector('#dl-p-chat').append(bao);
         document.body.append(dialog);
         el('dong').onclick = () => dialog.close();
         dialog.addEventListener('close', stopVe);
@@ -120,7 +123,28 @@ const DeLoc = (() => {
         el('loi').scrollTop = el('loi').scrollHeight;
         return node;
     }
-    function ask(text) { bubble('dl-ban', text); say(DeLocBrain.answer(text)); }
+    // Lời kêu cứu, phép tính, ngày tháng và chuyện lừa đảo luôn do máy trả lời. Còn lại mới hỏi Gemini.
+    const lich = [];
+    let cho = 0;
+    async function ask(text) {
+        bubble('dl-ban', text);
+        const local = DeLocBrain.answer(text), mine = ++cho;
+        if (local.serious || local.chac || !AiMay.bat() || AiMay.riengTu(text)) return say(local);
+        const dots = bubble('dl-de dl-nghi', '…');
+        const ai = await AiMay.hoi('de', [...lich, { vai: 'user', chu: text.slice(0, 600) }]);
+        dots.remove();
+        if (mine !== cho) return; // người dùng đã hỏi câu khác
+        const chu = sach(ai?.traLoi, 600);
+        if (ai?.khanCap) return say(DeLocBrain.serious('muốn tự tử'), true);
+        if (!chu) return say(local, true);
+        lich.push({ vai: 'user', chu: text.slice(0, 600) }, { vai: 'model', chu });
+        lich.splice(0, lich.length - 12);
+        const reply = { text: chu, mood: ai.net, open: local.open, game: local.game, name: local.name, again: 'Nói thêm đi' };
+        // Bài viết để đưa vào thiệp thì phải đủ ngắn
+        if (local.draft && chu.length <= 136) reply.draft = { ...local.draft, text: chu };
+        say(reply, true);
+    }
+    const sach = (s, max) => typeof s === 'string' ? s.replace(/[\u0000-\u0009\u000b-\u001f\u202a-\u202e*_#`]/g, '').trim().slice(0, max) : '';
     async function say(reply, now) {
         const mine = ++turn;
         el('loi').querySelectorAll('.dl-viec').forEach(n => n.remove());
@@ -195,7 +219,8 @@ const DeLoc = (() => {
         const choices = make('div', 'dl-cot');
         roles.forEach(([label, topics]) => choices.append(button(label, 'btn btn-block', () => begin(topics))));
         box.replaceChildren(line, make('p', 'dl-lon', 'Năm câu hỏi xoáy đang chờ bạn ở phòng khách.'),
-            make('p', '', 'Gõ câu đáp của riêng bạn. Dê chấm điểm lễ phép, độ hài và cú lái. Bạn đang là ai?'), choices);
+            make('p', '', 'Gõ câu đáp của riêng bạn. Dê chấm điểm lễ phép, độ hài và cú lái. Bạn đang là ai?'), choices,
+            AiMay.dong('Dê đang chấm ngay trên máy bạn.'));
         if (best.get()) box.append(make('p', 'dl-nho', 'Kỷ lục trên máy này: ' + best.get() + ' điểm'));
     }
     function begin(topics) {
@@ -234,19 +259,44 @@ const DeLoc = (() => {
         const send = make('button', 'btn btn-red', 'Đáp lời');
         row.append(hint, send);
         form.append(input, row, make('p', 'dl-nho', 'Khung dễ ăn điểm: “Dạ…”, thêm một câu đùa, rồi hỏi lại “còn ' + p.goi + ' thì sao ạ?”'));
-        form.onsubmit = e => { e.preventDefault(); if (input.value.trim()) reply(input.value.trim()); else input.focus(); };
+        form.onsubmit = e => {
+            e.preventDefault();
+            const text = input.value.trim();
+            if (!text) return input.focus();
+            if (send.disabled) return;
+            if (DeLocBrain.serious(text)) return urgent(form);
+            cham(text, form);
+        };
         box.replaceChildren(progress(), scene, form);
         dialog.scrollTop = 0;
         if (matchMedia('(hover:hover)').matches) input.focus();
         else if (game.round) scene.scrollIntoView({ block: 'nearest' });
     }
-    function reply(text) {
+    async function cham(text, form) {
+        const van = game, { topic, who, ask: cau } = van.list[van.round], p = nguoi[who];
+        const local = DeLocBrain.judge(text, topic.id, p.goi, van.used);
+        // Câu đáp lặp lại thì máy đã xử, khỏi tốn lượt Gemini
+        if (!AiMay.bat() || AiMay.riengTu(text) || van.used.includes(text)) return reply(text, local);
+        const nut = form.querySelector('.btn-red');
+        nut.disabled = true; nut.textContent = p.ten + ' đang nghe…';
+        const ai = await AiMay.hoi('cham', [{ vai: 'user', chu: JSON.stringify({ nguoiHoi: p.ten, cauHoi: cau, cauDap: text.slice(0, 300) }) }]);
+        if (game !== van || !form.isConnected) return; // đã bỏ ván
+        if (ai?.khanCap) { nut.disabled = false; nut.textContent = 'Đáp lời'; return urgent(form); }
+        if (!ai || !Number.isFinite(ai.diem) || !sach(ai.nhanXet, 200)) return reply(text, local);
+        reply(text, { score: Math.max(0, Math.min(100, Math.round(ai.diem))), line: sach(ai.nhanXet, 200), flags: (ai.ghiNhan || []).slice(0, 4).map(f => sach(f, 24)).filter(Boolean), doLai: sach(ai.doLai, 200), mom: sach(ai.mom, 250) });
+    }
+    function urgent(form) {
+        const help = DeLocBrain.serious('muốn tự tử'), box = make('div', 'dl-bong dl-de dl-that'), row = make('div', 'dl-viec');
+        for (const n of help.calls) { const a = make('a', 'btn btn-sm btn-red', 'Gọi ' + n); a.href = 'tel:' + n; row.append(a); }
+        box.setAttribute('role', 'alert'); box.append(make('p', '', help.text), row);
+        form.querySelector('.dl-that')?.remove(); form.append(box); box.scrollIntoView({ block: 'nearest' });
+    }
+    function reply(text, result) {
         const { topic, who } = game.list[game.round], p = nguoi[who];
-        const result = DeLocBrain.judge(text, topic.id, p.goi, game.used);
         if (topic.replies.includes(text) && result.score > 60) { result.score = 60; result.line = 'Bài mẫu của Dê, an toàn đấy. Thêm chất riêng của bạn thì mới ăn điểm cao.'; }
         game.used.push(text); game.scores.push(result.score);
         const others = DeLocBrain.hoHang.find(t => t.id === topic.id).replies.filter(t => t !== text);
-        game.log.push({ ten: p.ten, hoi: game.list[game.round].ask, dap: text, result, mom: shuffle(others)[0] });
+        game.log.push({ ten: p.ten, hoi: game.list[game.round].ask, dap: text, result, mom: result.mom || shuffle(others)[0] });
         const good = result.score >= 70, bad = result.score < 35, box = el('p-hohang');
         face(el('mat'), good ? 'cuoi' : bad ? 'soc' : 'vui');
         sound(good ? 'win' : bad ? 'error' : 'flip');
@@ -257,6 +307,7 @@ const DeLoc = (() => {
         const verdict = make('div', 'dl-cham'), stamp = make('strong', 'dl-dau-diem', result.score), words = make('div');
         stamp.append(make('small', '', 'điểm'));
         words.append(make('p', '', result.line));
+        if (result.doLai) words.append(make('p', 'dl-vanlai', p.ten + ': “' + result.doLai + '”'));
         if (result.flags.length) { const list = make('ul'); list.append(...result.flags.map(f => make('li', '', f))); words.append(list); }
         verdict.append(stamp, words); verdict.setAttribute('role', 'status');
         const next = button(game.round < 4 ? 'Câu tiếp theo' : 'Xem kết quả', 'btn btn-red btn-block', () => { game.round++; game.round < 5 ? round() : ending(); });

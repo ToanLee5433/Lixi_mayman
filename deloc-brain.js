@@ -183,10 +183,10 @@ const DeLocBrain = (() => {
         }
         if (/^(nua|tiep|them|nua di|tiep di|them nua|cau khac|cau khac di|noi tiep|ke tiep|ke nua|ke tiep di|cai khac)$/.test(plain) && state.key) return speak(state.key);
         const skill = countdown(plain, now) || split(raw, plain) || birth(plain);
-        if (skill) { state.key = null; return skill; }
+        if (skill) { state.key = null; return { ...skill, chac: true }; }
         if (/\b(nhiem vu|thu thach|giao viec)\b/.test(plain)) return speak('nhiemvu');
         if (/\b(cau doi|loi chuc|viet thiep|soan thiep|chuc tet|loi moi)\b/.test(plain) || /^(viet |soan |cho (minh |toi )?(xin )?)?(mot )?(cau |loi )?chuc /.test(plain)) return speak('viet', raw);
-        if (/\b(lua dao|bi lua|so lua|ma otp|otp|stk|so tai khoan)\b/.test(plain)) return speak('luadao');
+        if (/\b(lua dao|bi lua|so lua|ma otp|otp|stk|so tai khoan)\b/.test(plain)) return { ...speak('luadao'), chac: true };
         const won = /\b(trung|duoc|nhan)\b/.test(plain) && !/\b(bao nhieu|khong|chua|sao)\b/.test(plain) && /\d\s*(k|tr|nghìn|ngàn|triệu)/u.test(raw) && money(raw);
         if (won) { state.key = null; return { text: comment(won >= 100000 ? 'big' : 'money', won), mood: 'cuoi' }; }
         const words = terms(plain), topic = topicOf(words, true), intent = intentOf(words, true);
@@ -334,5 +334,6 @@ const DeLocBrain = (() => {
         }[kind];
         return lines && fresh('kq' + kind + (amount >= 50000), lines);
     }
-    return { answer, reset, judge, danhHieu, hoHang, phe, vi, chiSo, ve, comment, cleanName };
+    const serious = text => { const raw = String(text).normalize('NFC').toLowerCase(); return care(raw, fold(raw)); };
+    return { serious, answer, reset, judge, danhHieu, hoHang, phe, vi, chiSo, ve, comment, cleanName };
 })();

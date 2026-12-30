@@ -286,9 +286,17 @@ Mở <https://lixi-may-man.web.app/#so-lieu>, hoặc Thông tin của bạn, Xem
 
 ### Dê Lộc
 
-`deloc-brain.js` nhận diện ý, đối đáp, chấm điểm, làm thẻ và làm vè bằng cùng mô hình nhỏ với `ai.js`. `deloc.js` và `deloc.css` lo phần hiển thị. Tất cả chạy trên thiết bị, không gọi mạng ngoài các hình dê trong `art/3d` của chính trang. Lời người dùng gõ không được lưu, chỉ có điểm cao nhất nằm trong `localStorage`. Giọng đọc chỉ dùng giọng tiếng Việt cài sẵn trên máy.
+`deloc-brain.js` nhận diện ý, đối đáp, chấm điểm, làm thẻ và làm vè bằng cùng mô hình nhỏ với `ai.js`. `deloc.js` và `deloc.css` lo phần hiển thị. Khi AI đám mây chưa dùng được thì tất cả chạy trên thiết bị, không gọi mạng ngoài các hình dê trong `art/3d` của chính trang. Lời người dùng gõ không được lưu, chỉ có điểm cao nhất nằm trong `localStorage`. Giọng đọc chỉ dùng giọng tiếng Việt cài sẵn trên máy.
 
 Mở từ bất kỳ nút nào có `data-deloc="chat"`, `"hohang"`, `"chiso"` hoặc `"ve"`. Lời có dấu hiệu tự hại hoặc bị bạo hành luôn được xét trước và nhận câu trả lời nghiêm túc kèm số hỗ trợ. Giữ phần này và các bài thử của nó trong `tests/deloc.cjs` khi sửa câu trả lời.
+
+### AI đám mây (Cloudflare Workers AI)
+
+`ai-may.js` gọi Worker trong `may-chu/` (gói Free, mô hình `@cf/google/gemma-4-26b-a4b-it`). Worker chỉ nhận yêu cầu từ đúng trang, có mã App Check hợp lệ, giới hạn 20 câu một phút mỗi địa chỉ mạng; mỗi máy tối đa 30 câu một ngày. Hết hạn mức miễn phí hoặc lỗi thì web dùng AI trên máy. Lời có dấu hiệu tự hại hoặc bạo hành, chuỗi số dài, email, mật khẩu và mã OTP không được gửi đi.
+
+Đưa Worker lên: `npx wrangler login` rồi `npx wrangler deploy -c may-chu/wrangler.toml`, ghi địa chỉ nhận được vào `url` trong `ai-may.js` và thêm vào `connect-src` trong `firebase.json`.
+
+Không dùng Gemini cho người chơi vì [điều khoản Gemini](https://ai.google.dev/gemini-api/terms) cấm trang mà người dưới 18 tuổi có khả năng truy cập.
 
 ### Soạn bản nháp riêng bằng Gemini miễn phí
 
