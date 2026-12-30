@@ -1,8 +1,9 @@
 // Nói chuyện bằng giọng trong bàn bài. Tiếng đi thẳng giữa các điện thoại (WebRTC), không tốn tiền.
 // Máy chủ chỉ chuyển lời hẹn kết nối ở baiThoai/{mã}/{ghế nhận}/{ghế gửi}, mỗi người chỉ đọc được ô của mình.
-// Cặp mạng nào không nối thẳng được thì đi vòng qua trạm chuyển tiếp (TURN, gói miễn phí của Metered), vẫn mã hoá.
-// Địa chỉ xin khoá trạm nằm ở cauHinh/turn trong Realtime Database, người quản trị đặt, không để trong kho mã công khai:
-//   { "url": "https://<tên>.metered.live/api/v1/turn/credentials?apiKey=<khoá của TURN credential, KHÔNG phải Secret key>" }
+// Cặp mạng nào không nối thẳng được thì đi vòng qua trạm chuyển tiếp (TURN, gói miễn phí), vẫn mã hoá.
+// Trạm khai ở cauHinh/turn trong Realtime Database, người quản trị đặt, không để trong kho mã công khai. Có một hoặc cả hai:
+//   { "servers": [ { "urls": ["turn:<máy chủ>:3478"], "username": "…", "credential": "…" } ],   // tài khoản cố định (ExpressTURN)
+//     "url": "https://<tên>.metered.live/api/v1/turn/credentials?apiKey=<khoá của TURN credential, KHÔNG phải Secret key>" }
 // Chưa đặt, hết dung lượng hay lỗi gì thì vẫn gọi thẳng như cũ.
 const BaiThoai = (() => {
     const STUN = { urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] };
@@ -13,15 +14,19 @@ const BaiThoai = (() => {
     const esc = text => String(text ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
     const others = () => Object.entries(table?.data?.ghe || {}).map(([i, s]) => [Number(i), s]).filter(([i, s]) => i !== table.seat && s.on !== false);
 
+    const usable = s => s?.username && s.credential && [].concat(s.urls || []).length && [].concat(s.urls).every(u => /^turns?:/.test(u));
+    async function metered(url) {
+        if (!/^https:\/\/[a-z0-9-]+\.metered\.live\/api\/v1\/turn\/credentials\?apiKey=[\w-]+$/.test(url)) return [];
+        const control = new AbortController(), limit = setTimeout(() => control.abort(), 2500); // ngắn hơn hạn chờ lúc bật micro, để còn kịp dùng trạm cố định
+        try {
+            const response = await fetch(url, { credentials: 'omit', signal: control.signal }), list = response.ok ? await response.json() : [];
+            return Array.isArray(list) ? list.filter(usable) : [];
+        } catch { return []; } finally { clearTimeout(limit); }
+    }
     function relays() { // Lấy được thì giữ cho cả lần mở trang; hỏng thì lần bật sau thử lại
         return fetching ||= (async () => {
-            const url = (await RoomService.rest('cauHinh/turn'))?.url;
-            if (!/^https:\/\/[a-z0-9-]+\.metered\.live\/api\/v1\/turn\/credentials\?apiKey=[\w-]+$/.test(url)) return [];
-            const control = new AbortController(), limit = setTimeout(() => control.abort(), 5000);
-            try {
-                const response = await fetch(url, { credentials: 'omit', signal: control.signal }), list = response.ok ? await response.json() : [];
-                return (Array.isArray(list) ? list : []).filter(s => s?.urls && s.username && s.credential);
-            } finally { clearTimeout(limit); }
+            const config = await RoomService.rest('cauHinh/turn');
+            return [...[].concat(config?.servers || []).filter(usable), ...await metered(config?.url)];
         })().catch(() => []).then(list => { if (!list.length) fetching = null; return list; });
     }
 
