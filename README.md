@@ -100,6 +100,8 @@ Giấy: `dieu`, `hong`, `do`, `xuyen`, `then`. Mực: `den`, `vang`, `son`, `tra
 
 Chuyến đi đêm giao thừa 3D (`?hoi=duxuan`): súc sắc súc sẻ, đong muối, qua tam quan, dâng nhang, thỉnh chuông, xin chữ, đón lộc, bốc số lấy tờ xăm và xin lửa ở đình, che gió rước lửa về, chia lửa cho nhà tối, xông đất, thắp bàn thờ, chúc Bà. Không có điểm công đức, không bán lễ vật.
 
+Máy không có WebGL 2 thì `Xin xăm nhanh` chạy bản vẽ phẳng (`bocPhang` trong xuan.js), cùng luật và cùng tờ xăm. Mọi nút giữ đi qua `nutGiu`: giữ như thường, hoặc chạm nhanh một cái để nút tự giữ hộ. Người trong làng đứng trùng chỗ được `gianRa` tách ra một bước, chỉ trên máy người xem.
+
 - `xuan-core.js`: bản đồ, tìm đường, luật lửa trước gió, 36 quẻ lục bát tự viết (chỉ Thượng, Trung, Bình; mỗi ngày một quẻ), chuỗi 17 ký tự gói chỗ đứng gửi cho người khác. Thử bằng `node tests/xuan-core.cjs`.
 - Bốc số: xóc ống ra thẻ có số, tung keo hỏi lại, tìm đúng ngăn trong tủ ba mươi sáu ngăn rồi trải tờ xăm ra đọc. Ngoài sảnh có nút bốc nhanh không cần đi hết chuyến; link `?hoi=duxuan&so=23&ten=An` là lời đố bạn bè. `xuan-xam.js` giữ lời của 36 tờ (tích truyện, cả năm, bốn mùa, bảy việc, hai câu bình), cùng một số thì ai bốc cũng ra cùng một tờ; `xuan-to.js` trải tờ xăm trên màn hình và vẽ thành hình 1080x1920.
 - Cho chuyến đi khỏi trống: hoa mai rải dọc đường, mỗi nhà được thắp có một bạn xách đèn đi theo (`theo` trong `xuan.js`), kỳ ngộ đổi theo số chuyến (`C.kyNgo`), đánh trống cho lân múa lúc giao thừa. Sổ du xuân lưu trên máy người chơi (`nho.so`) và mở ba màu áo cuối (`khoaAo`).

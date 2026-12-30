@@ -24,7 +24,7 @@ if(k==7.){float l=nh(vW.xz*.55+vW.y*.4)*.6+nh(vW.zy*1.3)*.4;c*=.55+.95*l;}
 vec2 uv=(vW.xz-uMap.xy)*uMap.zw;vec4 L=texture2D(uSang,uv);float gan,loe;vec3 s=lua(vW,N,V,k==1.||k==4.?46.:k==2.?26.:14.,gan,loe);
 float r=max(max(L.r,uMo),gan),n=nh(vW.xz*.09+vW.y*.13)*.65+nh(vW.xz*.31-vW.y*.27)*.35;float e=smoothstep(.10,.52,r*1.25-n*.3);
 float vien=pow(1.-max(dot(N,V),0.),2.6);float tr=N.y*.5+.5;
-vec3 toi=vec3(.0045,.0060,.0140)+c*vec3(.075,.085,.140)+vec3(.34,.30,.32)*vien*.075+vec3(.012,.018,.042)*tr*.6;
+vec3 toi=vec3(.0045,.0060,.0140)+c*vec3(.115,.125,.190)+vec3(.34,.30,.32)*vien*.075+vec3(.012,.018,.042)*tr*.6;
 vec3 sang=c*(vec3(.24,.20,.24)+vec3(.21,.19,.29)*tr+vec3(1.,.62,.32)*L.g*.85+s*1.75+uXuan*vec3(.36,.24,.17));
 if(k==0.)sang+=c*smoothstep(.22,.7,min(c.r,min(c.g,c.b)))*vec3(.30,.31,.34);
 sang+=vec3(1.,.72,.4)*loe*(k==1.||k==4.?.42:.12)+vec3(.9,.45,.2)*vien*.09;
@@ -46,7 +46,7 @@ c=mix(c,vec3(.010,.022,.030),nu);float gan,loe;vec3 s=lua(vW,N,V,60.,gan,loe);
 vec3 R=reflect(-V,N);float bg=0.;for(int i=0;i<${DEN};i++){vec4 f=uDen[i];if(f.w<=.001)continue;vec3 d=f.xyz-vW;float q2=dot(d,d);vec3 l=d/sqrt(q2);vec2 a=normalize(R.xz+1e-4),b=normalize(l.xz+1e-4);float h=max(dot(a,b),0.);bg+=pow(h,90.)*exp(-pow((R.y-l.y)*2.6,2.))*f.w*.11*max(0.,1.-q2/(f.w*f.w*5.));}
 float r=max(L.r,gan),e=smoothstep(.10,.52,r*1.25-(n1*.4+n2*.6)*.3);float net=smoothstep(.12,.5,max(du,sa))*smoothstep(.95,.5,max(du,sa));
 float fr=pow(1.-max(dot(N,V),0.),3.);vec3 tr=mix(vec3(.034,.036,.085),vec3(.008,.011,.032),clamp(R.y*1.8,0.,1.));
-vec3 toi=vec3(.0050,.0070,.0160)+c*vec3(.150,.165,.260)+vec3(.50,.32,.13)*net*(.09+.12*n2)+vec3(.35,.19,.05)*max(g1*mep*(1.-mes),g2*mes)*.045+tr*fr*.55*max(uot*.7,nu*1.5);
+vec3 toi=vec3(.0050,.0070,.0160)+c*vec3(.190,.205,.310)+vec3(.50,.32,.13)*net*(.09+.12*n2)+vec3(.35,.19,.05)*max(g1*mep*(1.-mes),g2*mes)*.045+tr*fr*.55*max(uot*.7,nu*1.5);
 vec3 sang=c*(vec3(.27,.23,.28)+vec3(1.,.62,.32)*L.g*.95+s*1.75+uXuan*vec3(.18,.12,.10))+tr*fr*mix(.5,1.6,nu)+vec3(.55,.30,.09)*net*.22;
 vec3 o=mix(toi,sang,e)*(1.-.75*(1.-D.a)*(1.-nu));o+=vec3(1.,.55,.22)*bg*(nu>.5?1.5:.34*uot+.05);
 o+=vec3(1.,.55,.2)*L.g*nu*.12*(.5+song);float bien=smoothstep(.02,.3,e)*smoothstep(.98,.55,e);float hat=step(.83,nh(floor(vW.xz*9.)*.173));o+=vec3(1.,.66,.2)*bien*hat*(.4+.4*sin(uT*3.+n2*40.))*ro;
@@ -145,6 +145,7 @@ export function dungCanh(canvas, kho, { nhe = false, giu = false } = {}) {
     // Chỗ cần tới: cột sáng vàng và vòng tròn dưới đất.
     const mMoc = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: { uT: U.uT }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 u;uniform float uT;void main(){float a=pow(1.-u.y,2.)*(.30+.12*sin(uT*2.6))+smoothstep(.04,.0,abs(fract(u.y*2.5-uT*.35)-.5))*.10*(1.-u.y);gl_FragColor=vec4(vec3(1.,.62,.2)*a,1.);}' });
     const moc = new T.Group(); { const c = new T.Mesh(new T.CylinderGeometry(.75, .75, 5.5, 28, 1, true), mMoc); c.position.y = 2.75; const v = new T.Mesh(new T.RingGeometry(.72, .86, 40), new T.MeshBasicMaterial({ color: '#ffc45a', transparent: true, opacity: .9, depthWrite: false, side: T.DoubleSide })); v.rotation.x = -PI / 2; v.position.y = .06; moc.add(c, v); } canh.add(moc);
+    const vongMinh = new T.Mesh(new T.RingGeometry(.62, .76, 40), new T.MeshBasicMaterial({ color: '#ffd263', transparent: true, opacity: .85, depthWrite: false })); vongMinh.rotation.x = -PI / 2; vongMinh.renderOrder = 2; vongMinh.visible = false; canh.add(vongMinh);
     const mBong = new T.ShaderMaterial({ transparent: true, depthWrite: false, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 u;void main(){float r=length(u-.5)*2.;gl_FragColor=vec4(0.,0.,0.,.62*smoothstep(1.,.1,r));}' }), gBong = new T.PlaneGeometry(1.7, 1.7); gBong.rotateX(-PI / 2);
 
     // ---------- Nhân vật ----------
@@ -211,10 +212,11 @@ export function dungCanh(canvas, kho, { nhe = false, giu = false } = {}) {
             const t = s.t; U.uT.value = t; den.length = 0; soLua = 0; const p = s.toi; mLua.uniforms.uGio.value += ((s.gio || 0) - mLua.uniforms.uGio.value) * Math.min(1, dt * 5); U.uXuan.value += ((s.xuan || 0) - U.uXuan.value) * Math.min(1, dt * 1.2);
             // Người chơi và khách
             if (toiN) { dang(toiN, { ...p, t }, dt); toiN.goc.visible = !s.anToi; const ten = p.tay; if (ten && ten !== 'ongtre') { const d = dauLua(toiN, ten); if (ten === 'longden') themDen(d.x, d.y, d.z, 7.5 + Math.sin(t * 5) * .15); else if (ten === 'motnen') themDen(d.x, d.y + .1, d.z, 5.5); else if (p.lua > 0) { const l = p.lua, b = p.bung > 0 ? 1.5 : 1; themLua(d.x, d.y + .02, d.z, (.42 + .5 * l) * b, 1); themDen(d.x, d.y + .25, d.z, (5 + 6 * l) * (b > 1 ? 1.25 : 1) * (1 + Math.sin(t * 13) * .015)); if (Math.random() < dt * 14 * l) phun(d.x, d.y + .15, d.z, 1, { m: ['#ffb347'], luc: .5, len: 1, co: .06, song: .8, nang: -.6 }); } else if (Math.random() < dt * 9) phun(d.x, d.y, d.z, 1, { m: ['#30262a'], luc: .2, len: .6, co: .35, song: 1.6, nang: -.2 }); } }
+            vongMinh.visible = !!s.minh; if (s.minh) { vongMinh.position.set(p.x, .06, p.z); vongMinh.scale.setScalar(1 + Math.sin(t * 3) * .04); }
             const co2 = new Set(); for (const q of s.khach || []) {
                 co2.add(q.id); let n = khach.get(q.id); if (n && (n.cg !== q.cg || n.ao !== q.ao)) { boNguoi(n); n = null; } if (!n) { n = taoNguoi(q.cg, C.ao[q.ao][1], q.ti || 1); n.ao = q.ao; if (q.ten) n.ten = nhan(q.ten); khach.set(q.id, n); }
-                dang(n, { ...q, t }, dt); if (q.tay) { const d = dauLua(n, q.tay); if (q.den === false) { if (q.tay !== 'longden') themLua(d.x, d.y, d.z, .5, q.hat); } else if (q.tay === 'longden') themDen(d.x, d.y, d.z, 6.5); else if (q.lua > 0) { themLua(d.x, d.y, d.z, .4 + .5 * q.lua, q.hat ?? 2 + q.id); themDen(d.x, d.y + .2, d.z, 5 + 5 * q.lua); } } n.ten?.position.set(q.x, 1.95, q.z);
-                if (q.noi !== n.noi) { if (n.loi) { canh.remove(n.loi); n.loi.material.map.dispose(); n.loi.material.dispose(); n.loi = null; } n.noi = q.noi; if (q.noi) n.loi = nhan(q.noi, true); } if (n.loi) n.loi.position.set(q.x, 2.45, q.z);
+                dang(n, { ...q, t }, dt); if (q.tay) { const d = dauLua(n, q.tay); if (q.den === false) { if (q.tay !== 'longden') themLua(d.x, d.y, d.z, .5, q.hat); } else if (q.tay === 'longden') themDen(d.x, d.y, d.z, 6.5); else if (q.lua > 0) { themLua(d.x, d.y, d.z, .4 + .5 * q.lua, q.hat ?? 2 + q.id); themDen(d.x, d.y + .2, d.z, 5 + 5 * q.lua); } } n.ten?.position.set(q.x, 1.95 + (q.cao || 0), q.z);
+                if (q.noi !== n.noi) { if (n.loi) { canh.remove(n.loi); n.loi.material.map.dispose(); n.loi.material.dispose(); n.loi = null; } n.noi = q.noi; if (q.noi) n.loi = nhan(q.noi, true); } if (n.loi) n.loi.position.set(q.x, 2.45 + (q.cao || 0), q.z);
             }
             for (const [id, n] of khach) if (!co2.has(id)) { boNguoi(n); khach.delete(id); }
             // Người trong làng
@@ -259,7 +261,7 @@ export function dungCanh(canvas, kho, { nhe = false, giu = false } = {}) {
             may.render(canh, cam);
         },
         chup() { return canvas.toDataURL('image/jpeg', .9); }, kichThuoc(w, h) { mq.lx = mq.ly = 0; cam.clearViewOffset(); may.setPixelRatio(1); may.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); cao.value = h * .95; },
-        bo() { for (const n of [toiN, ba, ...khach.values(), ...Object.values(npc)]) if (n) boNguoi(n); for (const g of bo) g.dispose(); for (const x of [chung, dat.material, dat.geometry, troi.material, troi.geometry, datTex, bangSang, bangNhieu, mLua, mHat, gLua, gHat, mMoc, mBong, gBong]) x.dispose(); may.dispose(); may.forceContextLoss(); }
+        bo() { for (const n of [toiN, ba, ...khach.values(), ...Object.values(npc)]) if (n) boNguoi(n); for (const g of bo) g.dispose(); for (const x of [vongMinh.geometry, vongMinh.material, chung, dat.material, dat.geometry, troi.material, troi.geometry, datTex, bangSang, bangNhieu, mLua, mHat, gLua, gHat, mMoc, mBong, gBong]) x.dispose(); may.dispose(); may.forceContextLoss(); }
     };
     co(); return api;
 }
