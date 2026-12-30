@@ -57,7 +57,7 @@ const turnOn = async t => { let click; t.context.BaiThoai.open({ addEventListene
     // Trạm có tài khoản cố định (ExpressTURN) đặt thẳng trong cấu hình; dùng cùng Metered, Metered hỏng thì vẫn còn.
     const FIXED = { urls: ['turn:r.example.com:3478', 'turn:r.example.com:3478?transport=tcp'], username: 'f', credential: 'g' };
     const names = t => [...t.made[0]].filter(s => s.username).map(s => s.username);
-    t = await run({ config: { url: URL_OK, servers: [FIXED] } }); await turnOn(t); assert.deepEqual(names(t), ['f', 'u', 'u']); t.context.BaiThoai.stop();
+    t = await run({ config: { url: URL_OK, servers: [FIXED] } }); await turnOn(t); assert.deepEqual(names(t), ['u', 'u', 'f'], 'Metered đứng trước vì gần hơn'); t.context.BaiThoai.stop();
     t = await run({ config: { servers: [FIXED] } }); await turnOn(t); assert.deepEqual(names(t), ['f']); assert.equal(t.fetched.length, 0); t.context.BaiThoai.stop();
     t = await run({ config: { url: URL_OK, servers: [FIXED] }, fetch: async () => { throw new TypeError('network'); } }); await turnOn(t); assert.deepEqual(names(t), ['f']); t.context.BaiThoai.stop();
     t = await run({ config: { url: URL_OK, servers: [FIXED] }, fetch: (u, o) => new Promise((_, no) => o.signal.addEventListener('abort', () => no(new Error('abort')))) }); await turnOn(t); assert.deepEqual(names(t), ['f'], 'Metered treo vẫn còn trạm cố định'); t.context.BaiThoai.stop();
