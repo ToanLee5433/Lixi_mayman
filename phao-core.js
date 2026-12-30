@@ -68,6 +68,13 @@ const PhaoCore = (() => {
         const kia = 1 - phe(g), tu = S.truoc[kia] >= 0 ? S.truoc[kia] : g;
         return ke(S, tu, x => phe(x) === kia && dk(x));
     }
+    /** Người sẽ đi sau người đang tới lượt, để mâm gắn nhãn "Kế". -1 là không có ai khác. */
+    function keTiep(S) {
+        if (S.pha !== 'choi') return -1;
+        let h = S.kieu === 'bai' ? sauLuot(S, S.luot, x => S.con[x] > 0) : -1;
+        if (h < 0) h = sauLuot(S, S.luot);
+        return h === S.luot ? -1 : h;
+    }
     /** Lá (hay con) có được tính là đúng món không. Dê Lộc đi chơi thì hết thế được. */
     const dungLa = (S, x) => x === S.mon || (x === DE && S.le !== 'vang');
     const conLoc = S => (S.le === 'vang' ? -1 : S.mon);
@@ -420,6 +427,6 @@ const PhaoCore = (() => {
         return { k: 'keu', g, so: chon.so, con: chon.con, mat: vanMat(ai, xao, random), dau };
     }
 
-    return { tenRieng, xepThe, ONG, ONG_TEP, TAY, TOI_DA, MOI, DAU, DE, MON, CON, HINH_CON, MAT, VAN_GIAO_THUA, CHE, BIEN_CO, phe, dungLa, conLoc, coTheDo, mayDo, bo, bam, tiLe, tron, chia, tao, di, soKet, soKetXuc, daiDay, nguyCo, thieuLa, duCon, demCon, caoHon, thapNhat, tongVien, may, vanMat, HO_HANG, nguoiSong, ke };
+    return { tenRieng, xepThe, ONG, ONG_TEP, TAY, TOI_DA, MOI, DAU, DE, MON, CON, HINH_CON, MAT, VAN_GIAO_THUA, CHE, BIEN_CO, phe, dungLa, conLoc, coTheDo, mayDo, bo, bam, tiLe, tron, chia, tao, di, soKet, soKetXuc, daiDay, nguyCo, thieuLa, duCon, demCon, caoHon, thapNhat, tongVien, may, vanMat, HO_HANG, nguoiSong, ke, keTiep };
 })();
 if (typeof module !== 'undefined') module.exports = PhaoCore;

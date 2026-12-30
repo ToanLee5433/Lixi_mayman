@@ -292,7 +292,7 @@ Mở từ bất kỳ nút nào có `data-deloc="chat"`, `"hohang"`, `"chiso"` ho
 
 ### AI đám mây (Cloudflare Workers AI)
 
-`ai-may.js` gọi Worker trong `may-chu/` (gói Free, mô hình `@cf/google/gemma-4-26b-a4b-it`). Worker chỉ nhận yêu cầu từ đúng trang, có mã App Check hợp lệ, giới hạn 20 câu một phút mỗi địa chỉ mạng; mỗi máy tối đa 30 câu một ngày. Hết hạn mức miễn phí hoặc lỗi thì web dùng AI trên máy. Lời có dấu hiệu tự hại hoặc bạo hành, chuỗi số dài, email, mật khẩu và mã OTP không được gửi đi.
+`ai-may.js` gọi Worker trong `may-chu/` (gói Free, mô hình `@cf/google/gemma-4-26b-a4b-it`). Worker chỉ nhận yêu cầu từ đúng trang, có mã App Check hợp lệ, giới hạn 20 câu một phút mỗi địa chỉ mạng; mỗi máy tối đa 60 câu một ngày. Lỗi thì thử lại một lần; vẫn không được, mất mạng hay hết lượt thì dùng AI trên máy (Dê Lộc nói rõ là trả lời tạm), không hiện lỗi. Có mạng lại thì tự dùng AI mạnh. Lời có dấu hiệu tự hại hoặc bạo hành, chuỗi số dài, email, mật khẩu và mã OTP không được gửi đi.
 
 Đưa Worker lên: `npx wrangler login` rồi `npx wrangler deploy -c may-chu/wrangler.toml`, địa chỉ hiện tại là `https://lixi-ai.lixi-may-man.workers.dev` (ghi trong `ai-may.js` và `connect-src` của `firebase.json`). Sửa `may-chu/` thì phải đưa Worker lên lại.
 
