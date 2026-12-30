@@ -71,7 +71,7 @@ const Bai = (() => {
         root.className = 'bai-san'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true');
         root.dataset.ban = tables[store.ban] ? store.ban : 'coi';
         const icon = { noi: svg('<path d="M4 4h16v12H11l-5 4.500V16H4z" class="net"/>'), them: svg('<circle cx="5" cy="12" r="2.200"/><circle cx="12" cy="12" r="2.200"/><circle cx="19" cy="12" r="2.200"/>'), thoai: svg('<path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21" class="net"/>') };
-        root.innerHTML = `<header class="bai-tren"><button class="bai-nho" data-b="thoat" aria-label="Thoát ván">✕</button><p id="b-ten"></p>${table.local ? '' : `<button class="bai-nho" data-b="thoai" aria-label="Nói chuyện bằng giọng" aria-expanded="false">${icon.thoai}</button>`}<button class="bai-nho" data-b="noi" aria-label="Tin nhắn" aria-expanded="false">${icon.noi}<i id="b-moi" hidden></i></button><button class="bai-nho" data-b="them" aria-label="Mặt bàn, nhạc, tiếng" aria-expanded="false">${icon.them}</button></header>
+        root.innerHTML = `<header class="bai-tren"><button class="bai-nho" data-b="thoat" aria-label="Thoát ván">✕</button><p id="b-ten"></p><button class="bai-nho bai-xoay" data-xoay hidden></button>${table.local ? '' : `<button class="bai-nho" data-b="thoai" aria-label="Nói chuyện bằng giọng" aria-expanded="false">${icon.thoai}</button>`}<button class="bai-nho" data-b="noi" aria-label="Tin nhắn" aria-expanded="false">${icon.noi}<i id="b-moi" hidden></i></button><button class="bai-nho" data-b="them" aria-label="Mặt bàn, nhạc, tiếng" aria-expanded="false">${icon.them}</button></header>
             <ol class="bai-khach" id="b-khach"></ol>
             <div class="bai-chieu" id="b-chieu"><span class="bai-hoa" aria-hidden="true"></span><div class="bai-giua" id="b-giua"></div><p class="bai-bao" id="b-bao"></p></div>
             <div class="bai-toi"><div class="bai-hang-toi"><div class="mat" id="b-mat"></div><div class="bai-minh" id="b-minh"></div><q id="b-loi" hidden></q><div class="bai-hogoi" id="b-ho"></div></div><div class="bai-tay" id="b-tay" role="group" aria-label="Bài của bạn"></div><div class="bai-nut" id="b-nut"></div></div>
@@ -94,7 +94,7 @@ const Bai = (() => {
             if (line) setTimeout(() => { if (!closed) bubble(g, line); }, delay * 1000); else if (pool) speak(g, pool, chance);
             return line;
         };
-        const panOf = g => { const b = spotOf(g).getBoundingClientRect(); return Math.max(-.8, Math.min(.8, (b.left + b.width / 2) / innerWidth * 2 - 1)); };
+        const panOf = g => { const b = Xoay.hop(spotOf(g)); return Math.max(-.8, Math.min(.8, (b.left + b.width / 2) / Xoay.rong() * 2 - 1)); };
         const tell = text => { $('#b-doc').textContent = text; };
 
         // ---------- Vẽ ----------
@@ -149,13 +149,13 @@ const Bai = (() => {
             if (table.local && seats()[to]?.bot && Math.random() < .7) setTimeout(() => { if (closed) return; if (what > 1 && what < 5) bubble(to, ['Dễ thương ghê', 'Quà này nhận nha', 'Mua chuộc hả? Được đó'][what - 2]); else { speak(to, 'nem'); if (from === me() && Math.random() < .5) hurl(to, from, Math.random() < .7 ? 0 : 5); } }, 500);
         }
         function offer(g) {
-            const box = $('#b-nem'), spot = root.querySelector(`[data-ghe="${g}"]`).getBoundingClientRect(); if (!box.hidden && Number(box.dataset.g) === g) { box.hidden = true; return; }
+            const box = $('#b-nem'), spot = Xoay.hop(root.querySelector(`[data-ghe="${g}"]`)); if (!box.hidden && Number(box.dataset.g) === g) { box.hidden = true; return; }
             box.dataset.g = g; box.setAttribute('aria-label', 'Chọc ' + nameAt(g)); box.innerHTML = throws.map(([file, name], i) => `<button data-mon="${i}"><img src="art/3d/${file}.webp?v=${i ? 'tro1' : 'la1'}" alt=""><span>${name}</span></button>`).join(''); box.hidden = false;
-            const wide = box.offsetWidth; box.style.left = Math.max(8, Math.min(innerWidth - wide - 8, spot.left + spot.width / 2 - wide / 2)) + 'px'; box.style.top = Math.min(innerHeight - box.offsetHeight - 8, spot.bottom + 4) + 'px';
+            const wide = box.offsetWidth; box.style.left = Math.max(8, Math.min(Xoay.rong() - wide - 8, spot.left + spot.width / 2 - wide / 2)) + 'px'; box.style.top = Math.min(Xoay.cao() - box.offsetHeight - 8, spot.bottom + 4) + 'px';
         }
         function bubble(g, text) {
             const spot = g === me() ? $('#b-minh') : root.querySelector(`[data-ghe="${g}"]`); if (!spot) return;
-            const q = g === me() ? $('#b-loi') : spot.querySelector('q'); if (g !== me() && innerWidth < 900) root.querySelectorAll('.bai-khach q').forEach(x => { x.hidden = true; }); q.textContent = text; q.hidden = false; clearTimeout(q.timer); q.timer = setTimeout(() => { q.hidden = true; }, 2300 + text.length * 35);
+            const q = g === me() ? $('#b-loi') : spot.querySelector('q'); if (g !== me() && Xoay.rong() < 900) root.querySelectorAll('.bai-khach q').forEach(x => { x.hidden = true; }); q.textContent = text; q.hidden = false; clearTimeout(q.timer); q.timer = setTimeout(() => { q.hidden = true; }, 2300 + text.length * 35);
         }
 
         // ---------- Tin nhắn ----------
@@ -188,17 +188,17 @@ const Bai = (() => {
         function drawHand() {
             const box = $('#b-tay'), list = me() < 0 || S()?.phase === 'het' ? [] : hand(), width = box.clientWidth, n = list.length; chosen = chosen.filter(c => list.includes(c));
             // Luôn một hàng. Tiến lên 13 lá vừa màn hẹp; Lá Cuối đông bài thì giữ độ hở đủ đọc và cho vuốt ngang.
-            const low = innerHeight < 480, small = width < 620, w = Math.round(low ? 58 : small ? Math.max(62, Math.min(84, width * .208)) : Math.min(96, innerHeight * .13)), gap = id === 'lacuoi' ? w * .33 : 0, step = n > 1 ? Math.max(gap, Math.min(w * (small ? .64 : .84), (width - w - 6) / (n - 1))) : 0;
+            const ngang = root.classList.contains('ngang'), cao = Xoay.cao(), low = !ngang && cao < 480, small = !ngang && width < 620, w = Math.round(ngang ? Math.max(56, Math.min(92, cao * .2)) : low ? 58 : small ? Math.max(62, Math.min(84, width * .208)) : Math.min(96, cao * .13)), gap = id === 'lacuoi' ? w * .33 : 0, step = n > 1 ? Math.max(gap, Math.min(w * (small ? .64 : .84), (width - w - 6) / (n - 1))) : 0;
             const whole = w + step * (n - 1), over = Math.max(0, whole + 6 - width), tall = w * 1.452; pan = Math.max(0, Math.min(over, pan)); const left = over ? 3 - pan : (width - whole) / 2;
-            box.style.setProperty('--w', w + 'px'); box.style.height = tall + 32 + 'px'; const hid = over ? [Math.floor(pan / step + .4), Math.floor((over - pan) / step + .4)] : [0, 0]; box.dataset.trai = hid[0] ? '‹ ' + hid[0] : ''; box.dataset.phai = hid[1] ? hid[1] + ' ›' : '';
+            box.style.setProperty('--w', w + 'px'); box.style.height = (ngang ? Math.round(tall * .86) + 18 : tall + 32) + 'px'; const hid = over ? [Math.floor(pan / step + .4), Math.floor((over - pan) / step + .4)] : [0, 0]; box.dataset.trai = hid[0] ? '‹ ' + hid[0] : ''; box.dataset.phai = hid[1] ? hid[1] + ' ›' : '';
             const alive = new Map([...box.children].map(el => [Number(el.dataset.la), el])); alive.forEach((el, c) => { if (!list.includes(c)) el.remove(); });
             const turn = myTurn(), fresh = []; playable = id === 'tienlen' && turn && table.S.last ? new Set(T.legal(table.S, me(), table.hands[me()]).flat()) : null;
-            const deck = $('#b-chieu').getBoundingClientRect(), here = box.getBoundingClientRect(), mid = [deck.left + deck.width / 2 - here.left - w / 2, deck.top + deck.height / 2 - here.top - tall / 2];
+            const deck = Xoay.hop($('#b-chieu')), here = Xoay.hop(box), mid = [deck.left + deck.width / 2 - here.left - w / 2, deck.top + deck.height / 2 - here.top - tall / 2];
             list.forEach((c, i) => {
-                let el = alive.get(c); const x = left + step * i, y = 24, u = n > 1 ? i / (n - 1) * 2 - 1 : 0, arch = over ? 0 : u * u * Math.min(small ? 6 : 9, n);
+                let el = alive.get(c); const x = left + step * i, y = ngang ? 16 : 24, u = n > 1 ? i / (n - 1) * 2 - 1 : 0, arch = over ? 0 : u * u * Math.min(small || ngang ? 6 : 9, n);
                 if (!el) { el = document.createElement('button'); el.className = classOf(id, c); el.dataset.la = c; el.style.cssText = placed(id, c); el.innerHTML = front(id, c); el.setAttribute('aria-label', G.nameOf(c)); fresh.push([el, x, y + arch, i]); }
                 if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null);
-                const on = chosen.includes(c); const dim = id === 'lacuoi' ? turn && !L.fits(table.S, c) : !!playable && !playable.has(c); el.style.translate = `${x.toFixed(1)}px ${(y + arch - (on ? 20 : 0) + (dim && !on ? 7 : 0)).toFixed(1)}px`; el.style.rotate = arch ? `${(u * (small ? 1.6 : 2.6)).toFixed(2)}deg` : ''; el.setAttribute('aria-pressed', String(on));
+                const on = chosen.includes(c); const dim = id === 'lacuoi' ? turn && !L.fits(table.S, c) : !!playable && !playable.has(c); el.style.translate = `${x.toFixed(1)}px ${(y + arch - (on ? ngang ? 16 : 20 : 0) + (dim && !on ? 7 : 0)).toFixed(1)}px`; el.style.rotate = arch ? `${(u * (small || ngang ? 1.6 : 2.6)).toFixed(2)}deg` : ''; el.setAttribute('aria-pressed', String(on));
                 el.classList.toggle('mo', dim);
             });
             // Lá mới bay từ giữa bàn về tay, úp lưng rồi lật mặt.
@@ -237,7 +237,7 @@ const Bai = (() => {
         }
 
         // ---------- Diễn lại từng nước đi ----------
-        const centre = el => { const b = el.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
+        const centre = el => { const b = Xoay.hop(el); return [b.left + b.width / 2, b.top + b.height / 2]; };
         const spotOf = g => (g === me() ? $('#b-tay') : root.querySelector(`[data-ghe="${g}"] .mat`)) || $('#b-chieu');
         function fly(from, to, html, ms = 320, count = 1) {
             if (kit.calm()) return Promise.resolve(); const [x, y] = centre(from), [u, v] = centre(to);
@@ -249,7 +249,7 @@ const Bai = (() => {
         function toss(pile, list, g) {
             const from = centre(g === 'm' ? $('.noc') || $('#b-chieu') : spotOf(g)), els = [...pile.children], gap = els.length > 5 ? 42 : 30, own = g === me(), time = own ? 250 : 330;
             els.forEach((el, i) => {
-                const box = el.getBoundingClientRect(), u = box.left + box.width / 2, v = box.top + box.height / 2, start = own && hands.get(list[i]), [x, y] = start || from, big = start ? start[2] / el.offsetWidth : .55, dx = x - u, dy = y - v;
+                const box = Xoay.hop(el), u = box.left + box.width / 2, v = box.top + box.height / 2, start = own && hands.get(list[i]), [x, y] = start || from, big = start ? start[2] / el.offsetWidth : .55, dx = x - u, dy = y - v;
                 el.style.zIndex = i; el.animate([{ transform: `translate(${dx}px,${dy}px) rotate(${own ? 0 : -50 + i * 6}deg) scale(${big})` }, { transform: `translate(${dx * .38}px,${dy * .38 - 34}px) rotate(${own ? 8 : -14}deg) scale(1.16)`, offset: .55, easing: 'cubic-bezier(.5,0,.9,.6)' }, { transform: 'none' }], { duration: time, delay: i * gap, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'backwards' });
                 if (!own && g !== 'm') { el.classList.add('up'); setTimeout(() => el.classList.remove('up'), i * gap + time * .5); }
             });
@@ -262,7 +262,7 @@ const Bai = (() => {
         }
         // Lá bị chặt đứt đôi, văng hai nửa.
         function slice(old) {
-            if (!old || kit.calm()) return; [...old.children].slice(-2).forEach((la, k) => { const b = la.getBoundingClientRect(); ['polygon(0 0,100% 0,100% 32%,0 68%)', 'polygon(0 68%,100% 32%,100% 100%,0 100%)'].forEach((clip, i) => { const half = la.cloneNode(true); half.style.cssText += `;position:fixed;z-index:6;left:${b.left}px;top:${b.top}px;margin:0;--w:${la.offsetWidth}px;clip-path:${clip}`; root.append(half); half.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${(i ? -1 : 1) * (60 + k * 30)}px,${i ? 150 : -90}px) rotate(${(i ? -1 : 1) * 75}deg)`, opacity: 1, offset: .7 }, { transform: `translate(${(i ? -1 : 1) * (90 + k * 30)}px,${i ? 240 : 40}px) rotate(${(i ? -1 : 1) * 130}deg)`, opacity: 0 }], { duration: 820, easing: 'cubic-bezier(.2,.6,.6,1)' }).finished.catch(() => {}).then(() => half.remove()); }); }); old.style.visibility = 'hidden';
+            if (!old || kit.calm()) return; [...old.children].slice(-2).forEach((la, k) => { const b = Xoay.hop(la); ['polygon(0 0,100% 0,100% 32%,0 68%)', 'polygon(0 68%,100% 32%,100% 100%,0 100%)'].forEach((clip, i) => { const half = la.cloneNode(true); half.style.cssText += `;position:fixed;z-index:6;left:${b.left}px;top:${b.top}px;margin:0;--w:${la.offsetWidth}px;clip-path:${clip}`; root.append(half); half.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${(i ? -1 : 1) * (60 + k * 30)}px,${i ? 150 : -90}px) rotate(${(i ? -1 : 1) * 75}deg)`, opacity: 1, offset: .7 }, { transform: `translate(${(i ? -1 : 1) * (90 + k * 30)}px,${i ? 240 : 40}px) rotate(${(i ? -1 : 1) * 130}deg)`, opacity: 0 }], { duration: 820, easing: 'cubic-bezier(.2,.6,.6,1)' }).finished.catch(() => {}).then(() => half.remove()); }); }); old.style.visibility = 'hidden';
         }
         const purse = g => g === me() ? $('#b-diem') || $('#b-minh') : spotOf(g);
         const coins = (from, to, n) => { if (kit.calm() || typeof Vfx === 'undefined') return; let k = 0; Vfx.fly(purse(from), purse(to), { n: Math.min(12, n * 2), each: () => { play('xu', { note: undefined, pitch: .95 + k++ * .035, pan: panOf(to), vol: .8 }); } }); };
@@ -279,7 +279,7 @@ const Bai = (() => {
                     const time = toss(newest, list, m.g), at = m.g === 'm' ? 0 : panOf(m.g) * .5;
                     await pause(time - 40); if (closed) return;
                     const [x, y] = centre(newest); if (!chop) play('baidat', { pan: at, vol: .8 + strong * .1 });
-                    fx('burst', x, y + 20, 'bui', { n: 4 + strong * 6, scale: .7 + strong * .2 }); if (strong > 1) { fx('shake', $('#b-chieu'), strong * 2, 240); buzz(12 * strong); } newest.animate([{ scale: 1 }, { scale: 1.05, offset: .3 }, { scale: 1 }], { duration: 170 });
+                    fx('burst', ...Xoay.ra(x, y + 20), 'bui', { n: 4 + strong * 6, scale: .7 + strong * .2 }); if (strong > 1) { fx('shake', $('#b-chieu'), strong * 2, 240); buzz(12 * strong); } newest.animate([{ scale: 1 }, { scale: 1.05, offset: .3 }, { scale: 1 }], { duration: 170 });
                     if (kind && T.rank(kind.top) === 12 && kind.type !== 'thong') { play('heo', { vol: .7 }); fx('ring', newest, { size: 220, colour: T.suit(kind.top) > 1 ? '#ff8fa3' : '#b9c4ff' }); voice(m.g, 'heo', 'heo', .6); }
                     else if (!chop && kind?.type === 'sanh' && kind.len > 4) { [...newest.children].forEach((el, i) => el.animate([{ translate: '0 0' }, { translate: '0 -16px' }, { translate: '0 0' }], { duration: 300, delay: i * 45 })); fx('burst', newest, 'sao', { n: 8 + kind.len }); if (kind.len > 6) parade(m.g, `Sảnh ${kind.len} lá!`, '', 'nhe'); voice(m.g, 'sanh', 'dai', .5); }
                     else if (!chop && kind && (kind.type === 'tu' || kind.type === 'thong')) { parade(m.g, kind.type === 'tu' ? 'Tứ quý!' : `${kind.len} đôi thông!`); fx('burst', newest, 'tia', { n: 24 }); voice(m.g, kind.type === 'tu' ? 'tuquy' : 'thong'); }
@@ -346,7 +346,7 @@ const Bai = (() => {
         // ---------- Người chơi bấm ----------
         const tally = key => { store.so[key] = (store.so[key] || 0) + 1; save(); };
         const complain = text => { play('loi'); $('#b-bao').textContent = text; tell(text); const tay = $('#b-tay'); tay.classList.remove('lac'); void tay.offsetWidth; tay.classList.add('lac'); };
-        async function push(move) { hands.clear(); for (const c of move.c || []) { const el = root.querySelector(`#b-tay [data-la="${c}"]`); if (el) { const b = el.getBoundingClientRect(); hands.set(c, [b.left + b.width / 2, b.top + b.height / 2, el.offsetWidth]); } } early = false; chosen = []; hint = 0; const ok = await table.push(me(), move); if (!ok && !closed) draw(); }
+        async function push(move) { hands.clear(); for (const c of move.c || []) { const el = root.querySelector(`#b-tay [data-la="${c}"]`); if (el) { const b = Xoay.hop(el); hands.set(c, [b.left + b.width / 2, b.top + b.height / 2, el.offsetWidth]); } } early = false; chosen = []; hint = 0; const ok = await table.push(me(), move); if (!ok && !closed) draw(); }
         function playCards() {
             const got = G.check(table.S, me(), chosen); if (!got.kind) { complain(got.why); return; }
             if (id === 'tienlen') { push({ k: 'danh', c: [...chosen] }); return; }
@@ -363,22 +363,22 @@ const Bai = (() => {
         }
         // Vuốt ngang để nhấc nhiều lá, hất lên để đánh.
         const tay = $('#b-tay'); let drag = null;
-        tay.addEventListener('pointerdown', event => { const el = event.target.closest('[data-la]'); swiped = false; if (!el || event.button) return; const c = Number(el.dataset.la); drag = { c, x: event.clientX, y: event.clientY, on: !chosen.includes(c), seen: new Set(), had: chosen.includes(c), pan }; if (event.pointerType === 'touch') peek(el); });
+        tay.addEventListener('pointerdown', event => { const el = event.target.closest('[data-la]'); swiped = false; if (!el || event.button) return; const c = Number(el.dataset.la), [px, py] = Xoay.diem(event.clientX, event.clientY); drag = { c, x: px, y: py, on: !chosen.includes(c), seen: new Set(), had: chosen.includes(c), pan }; if (event.pointerType === 'touch') peek(el); });
         // Chạm giữ một lá để soi to, khỏi bấm nhầm trên màn nhỏ.
         let peeking = 0;
-        function peek(el) { unpeek(); peeking = setTimeout(() => { const box = $('#b-xem'), b = el.getBoundingClientRect(); box.innerHTML = card(id, Number(el.dataset.la)); box.hidden = false; box.style.left = Math.max(6, Math.min(innerWidth - 128, b.left + b.width / 2 - 61)) + 'px'; box.style.top = Math.max(6, b.top - 196) + 'px'; swiped = true; }, 340); }
+        function peek(el) { unpeek(); peeking = setTimeout(() => { const box = $('#b-xem'), b = Xoay.hop(el); box.innerHTML = card(id, Number(el.dataset.la)); box.hidden = false; box.style.left = Math.max(6, Math.min(Xoay.rong() - 128, b.left + b.width / 2 - 61)) + 'px'; box.style.top = Math.max(6, b.top - 196) + 'px'; swiped = true; }, 340); }
         function unpeek() { clearTimeout(peeking); const box = $('#b-xem'); if (!box.hidden) { box.hidden = true; setTimeout(() => { swiped = false; }, 60); } }
         tay.addEventListener('wheel', event => { if (id !== 'lacuoi') return; const was = pan; pan += event.deltaX || event.deltaY; drawHand(); if (pan !== was) event.preventDefault(); }, { passive: false });
         addEventListener('pointermove', slide); addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
         function slide(event) {
-            if (!drag || closed) return; const dx = event.clientX - drag.x, dy = event.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 10) unpeek();
+            if (!drag || closed) return; const [px, py] = Xoay.diem(event.clientX, event.clientY), dx = px - drag.x, dy = py - drag.y; if (Math.abs(dx) + Math.abs(dy) > 10) unpeek();
             if (id !== 'tienlen') { if (drag.wide || Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy)) { drag.wide = swiped = true; pan = drag.pan - dx; drawHand(); } return; } if (!drag.wide && (Math.abs(dx) < 14 || Math.abs(dy) > Math.abs(dx) * 1.3)) return;
             drag.wide = swiped = true; const at = document.elementFromPoint(event.clientX, event.clientY)?.closest?.('#b-tay [data-la]'); let changed = false;
             for (const c of [drag.c, at && Number(at.dataset.la)]) if (c !== null && c !== undefined && !drag.seen.has(c)) { drag.seen.add(c); if (drag.on !== chosen.includes(c)) { chosen = drag.on ? [...chosen, c] : chosen.filter(x => x !== c); changed = true; } }
             if (changed) { play('bairut', { vol: .4, pitch: 1.1 }); drawHand(); drawButtons(); }
         }
         function drop(event) {
-            unpeek(); if (!drag) return; const d = drag, up = d.y - event.clientY; drag = null; if (event.type === 'pointercancel' || d.wide || up < 46 || Math.abs(event.clientX - d.x) > up * 1.2 || closed) { if (d.wide) setTimeout(() => { swiped = false; }, 60); return; }
+            unpeek(); if (!drag) return; const d = drag, [px, py] = Xoay.diem(event.clientX, event.clientY), up = d.y - py; drag = null; if (event.type === 'pointercancel' || d.wide || up < 46 || Math.abs(px - d.x) > up * 1.2 || closed) { if (d.wide) setTimeout(() => { swiped = false; }, 60); return; }
             swiped = true; setTimeout(() => { swiped = false; }, 60); if (!d.had) { if (id === 'lacuoi') chosen = [d.c]; else pick(d.c); } drawHand(); drawButtons(); const button = root.querySelector('[data-b=danh]'); if (button && !button.disabled) playCards();
         }
         root.addEventListener('click', event => {
@@ -457,6 +457,8 @@ const Bai = (() => {
             if (table.connected === false && !table.local) $('#b-bao').textContent = 'Mất mạng, đang nối lại. Máy giữ chỗ cho bạn.';
         }, 250);
         const watch = new ResizeObserver(() => drawHand()); watch.observe($('#b-tay'));
+        // Điện thoại cầm dọc: được mời xoay ngang cho bài rộng ra, chọn rồi thì ván sau tự theo (xoay.js)
+        Xoay.gan(root, { luu: true, doi: () => { if (!closed) drawHand(); } }); Xoay.moi($('#b-chieu'));
         // Đang dở ván mà bấm ✕ hay vuốt lùi thì hỏi lại, lỡ tay là mất cả ván.
         const busy = () => me() >= 0 && !!table.S && table.S.phase !== 'het';
         let asking2 = false;
@@ -472,7 +474,7 @@ const Bai = (() => {
         if (!table.local && typeof BaiThoai !== 'undefined') BaiThoai.attach(table, { root, nameAt, matOf, seatOf: g => Number(table.data?.van?.cho?.[g]) });
         if (!guarded) { history.pushState({ bai: true }, ''); guarded = true; } addEventListener('popstate', popped);
         function close(silent) {
-            if (closed) return; closed = true; clearInterval(clock); watch.disconnect(); unpeek(); if (!table.local && typeof BaiThoai !== 'undefined') BaiThoai.stop(); if (typeof BaiGiong !== 'undefined') BaiGiong.stop(); // Rời màn bàn thì tắt micro, không để thu âm mà không thấy nút tắt
+            if (closed) return; closed = true; clearInterval(clock); watch.disconnect(); unpeek(); Xoay.go(root); if (!table.local && typeof BaiThoai !== 'undefined') BaiThoai.stop(); if (typeof BaiGiong !== 'undefined') BaiGiong.stop(); // Rời màn bàn thì tắt micro, không để thu âm mà không thấy nút tắt
             visualViewport?.removeEventListener('resize', lift); visualViewport?.removeEventListener('scroll', lift); removeEventListener('popstate', popped); removeEventListener('pointermove', slide); removeEventListener('pointerup', drop); removeEventListener('pointercancel', drop); App.gameMusic?.(null); root.remove();
             table.onMove = table.onStart = null; if (table.local) table.leave(); else { table.onChange = null; if (table.S && table.S.phase !== 'het' && table.me >= 0) table.setAuto(true); }
             if (view === api) { view = null; document.body.classList.remove('gop-dang-choi'); if (silent) return; if (guarded) { guarded = false; history.back(); } onClose?.(); }
