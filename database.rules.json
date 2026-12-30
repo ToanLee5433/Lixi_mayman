@@ -934,6 +934,9 @@
             "e": {
               ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99999999"
             },
+            "s": {
+              ".validate": "newData.isNumber() && newData.val() == root.child('phaoBan').child($ban).child('van').child('b').val()"
+            },
             "$other": {
               ".validate": false
             }
