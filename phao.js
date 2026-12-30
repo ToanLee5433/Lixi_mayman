@@ -159,6 +159,7 @@ const Phao = (() => {
             const hai = (s?.che || table.data?.luat?.c) === 'phe';
             const khoaThe = ds.map(x => x.n + x.face).join('|') + minh + (s ? '' : 'cho') + hai;
             if (h.dataset.k !== khoaThe) { h.dataset.k = khoaThe; h.innerHTML = ds.map((x, g) => g === minh ? '' : `<div class="phao-the" data-g="${g}"><q hidden></q><span class="phao-ten"><b>${esc(x.n)}</b><em></em></span><span class="phao-ong" role="img"></span></div>`).join(''); }
+            h.classList.toggle('gon', ds.length > 4 && (ve.clientWidth < 350 || ve.clientHeight < 400)); // bàn đông, mâm hẹp: thẻ tên xếp gọn
             ds.forEach((x, g) => {
                 const t = h.querySelector(`[data-g="${g}"]`); if (!t) return;
                 const tong = s?.ong || P.ONG, con = s ? tong - s.dot[g] : tong, chet = s && !s.song[g];
@@ -166,19 +167,19 @@ const Phao = (() => {
                 t.classList.toggle('luot', !!s && s.pha === 'choi' && s.luot === g); t.classList.toggle('chet', !!chet); t.classList.toggle('vang', !!x.off);
                 t.querySelector('.phao-ong').innerHTML = chet || !s ? '' : ong(con, tong); t.querySelector('.phao-ong').setAttribute('aria-label', `còn ${con} quả trong ống${hai ? ', phe ' + TEN_PHE[P.phe(g)] : ''}`);
                 t.querySelector('em').textContent = !s ? '' : chet ? 'Ám khói' : x.off ? 'Mất mạng' : s.che === 'giaothua' && s.nhot[g] ? `Nhọ ${s.nhot[g]}` : s.kieu === 'bai' && s.pha === 'choi' ? `${s.con[g]} lá` : '';
-                t.dataset.w = t.querySelector('.phao-ten').offsetWidth;
+                const ten_ = t.querySelector('.phao-ten'), ong_ = t.querySelector('.phao-ong'); t.dataset.w = Math.max(ten_.offsetWidth, ong_.offsetWidth); t.dataset.h = ten_.offsetHeight + ong_.offsetHeight + 3;
             });
         }
-        const CAO_THE = 34; // thẻ tên cao chừng này, cả hàng pháo
+        const TREN_THE = 54; // thẻ tên không leo lên quá mép này, kẻo chui dưới biển trên cùng
         const ong = (con, tong) => Array.from({ length: tong }, (_, i) => `<i class="${i < con ? 'con' : ''}"></i>`).join('');
         function theoNguoi() { // thẻ tên đi theo đầu nhân vật khi máy quay lia
             if (closed) return; khung = requestAnimationFrame(theoNguoi);
             if (!canh) return;
             const w = ve.clientWidth, ds = [], dat = [];
-            for (const t of $('the').children) { const p = canh.viTri(Number(t.dataset.g)); if (!p) continue; const rong = Number(t.dataset.w) || 90, le = rong / 2 + 4; ds.push({ t, rong, x: Math.round(Math.max(le, Math.min(w - le, p.x))), y: Math.round(Math.max(96, p.y)) }); }
+            for (const t of $('the').children) { const p = canh.viTri(Number(t.dataset.g)); if (!p) continue; const rong = Number(t.dataset.w) || 90, le = rong / 2 + 4; ds.push({ t, rong, cao: Number(t.dataset.h) || 34, x: Math.round(Math.max(le, Math.min(w - le, p.x))), y: Math.round(Math.max(96, p.y)) }); }
             // Bàn đông trên máy hẹp: thẻ nào đè thẻ đã đặt thì nhích lên một nấc
             for (const a of ds.sort((m, n) => n.y - m.y)) {
-                for (let lan = 0; lan < ds.length; lan++) { const de = dat.find(b => Math.abs(a.x - b.x) < (a.rong + b.rong) / 2 - 8 && Math.abs(a.y - b.y) < CAO_THE); if (!de || de.y - CAO_THE < 90) break; a.y = de.y - CAO_THE; } // mé nhau chút thì thôi, không đẩy lên đè biển trên cùng
+                for (let lan = 0; lan < ds.length; lan++) { const de = dat.find(b => Math.abs(a.x - b.x) < (a.rong + b.rong) / 2 && a.y - a.cao < b.y && b.y - b.cao < a.y); if (!de || de.y - de.cao - a.cao < TREN_THE) break; a.y = de.y - de.cao - 1; }
                 dat.push(a); const k = a.x + ',' + a.y; if (a.t.dataset.p !== k) { a.t.dataset.p = k; a.t.style.transform = `translate(${a.x}px,${a.y}px) translate(-50%,-100%)`; keoVao(a.t); }
             }
         }

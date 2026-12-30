@@ -54,6 +54,11 @@
 .phao-the.luot .phao-ten {background:#ffc445;border-color:#fff1c2;color:#4a0a06;animation:phao-nhay 1s ease-in-out infinite} .phao-the.luot em {color:#7a1a0a}
 .phao-the.phe0:not(.luot):not(.chet) .phao-ten {background:#a50f16e8;border-color:#ffb4a8} .phao-the.phe1:not(.luot):not(.chet) .phao-ten {background:#10603ae8;border-color:#a9f0c4}
 .phao-the.phe0 .phao-ten::before,.phao-the.phe1 .phao-ten::before {content:"Nội";align-self:center;font-size:.62rem;font-weight:700;opacity:.85} .phao-the.phe1 .phao-ten::before {content:"Ngoại"}
+/* Bàn đông trên mâm hẹp: tên một dòng, phe và số lá một dòng nhỏ, hàng pháo ngắn lại */
+.phao-the-ds.gon .phao-ten {display:grid;grid-template-columns:auto auto;justify-content:center;justify-items:center;column-gap:3px;padding:2px 6px;border-radius:10px;font-size:.72rem;line-height:1.15}
+.phao-the-ds.gon .phao-ten b {grid-area:1/1/2/-1;max-width:60px} .phao-the-ds.gon .phao-ten::before {grid-area:2/1;font-size:.58rem} .phao-the-ds.gon .phao-ten em {grid-area:2/2;font-size:.6rem}
+.phao-the-ds.gon .phao-the:not(.phe0,.phe1) em {grid-area:2/1/3/-1}
+.phao-the-ds.gon .phao-ong {gap:1px} .phao-the-ds.gon .phao-ong i {width:3px}
 .phao-minh.phe0 b {color:#ff9a8c} .phao-minh.phe1 b {color:#8ff0b4}
 .phao-the.chet .phao-ten {background:#2b2422e0;border-color:#7a6a60;color:#d8cdc4} .phao-the.vang {opacity:.6}
 @keyframes phao-nhay {50% {transform:translateY(-3px)}}
