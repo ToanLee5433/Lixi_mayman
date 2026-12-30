@@ -131,11 +131,13 @@ const RoomService = (() => {
         const query = new URLSearchParams({ auth: token });
         if (local) query.set('ns', 'demo-lixi');
         if (method !== 'GET') query.set('x-http-method-override', method);
+        const text = body === undefined ? undefined : JSON.stringify(body);
         const control = new AbortController(), timer = setTimeout(() => control.abort(), 10000);
         try {
             const response = await fetch(goc + path + '.json?' + query, {
-                method: method === 'GET' ? 'GET' : 'POST', credentials: 'omit', keepalive: method !== 'GET',
-                body: body === undefined ? undefined : JSON.stringify(body), signal: control.signal
+                method: method === 'GET' ? 'GET' : 'POST', credentials: 'omit', body: text, signal: control.signal,
+                // Đóng trang ngay sau khi trúng vẫn ghi được; trình duyệt chỉ cho gửi kèm kiểu này dưới 64 KB.
+                keepalive: method !== 'GET' && new Blob([text || '']).size < 60000
             });
             if (!response.ok) throw Object.assign(new Error('Realtime Database trả mã ' + response.status), { code: 'rest-' + response.status });
             return await response.json();
