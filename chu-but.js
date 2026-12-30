@@ -446,7 +446,7 @@ const ChuBut = (() => {
         { const n = nen.getContext('2d'); toGiay(n, 0, 0, W, H, kg); n.strokeStyle = giay[kg][1].nhu; n.lineWidth = Math.max(3, W * .007); n.strokeRect(W * .02, W * .02, W - W * .04, H - W * .04); }
 
         let nets = null, luoi = null, hop = { x: 0, y: 0, w: W, h: H }, R = Math.min(W, H) * .05;
-        let tay = null, dangViet = null, khung = 0, anDan = 0, huy = false, ban = true, daXong = false, nhoHo = false, choHo = false, phan = 0, diTat = 0, diTrong = 0, ketThuc;
+        let tay = null, dangViet = null, khung = 0, anDan = 0, huy = false, ban = true, daXong = false, nhoHo = false, choHo = false, phan = 0, lucThem = 0, diTat = 0, diTrong = 0, ketThuc;
         const hua = new Promise(r => { ketThuc = r; });
 
         /** Nhuộm một bản sao của khuôn chữ. */
@@ -495,11 +495,16 @@ const ChuBut = (() => {
             gop();
             if (!daXong) { c.globalAlpha = toi ? .2 : .13; c.drawImage(bong, 0, 0); c.globalAlpha = 1; c.drawImage(vien, 0, 0); }
             c.drawImage(lop, 0, 0);
-            // Gần xong thì nháy chỗ còn sót cho dễ thấy
+            // Gần xong thì nháy chỗ còn sót cho dễ thấy. Loay hoay vài giây chưa thêm được gì thì tô kín mọi chỗ thiếu.
             if (!daXong && !dangViet && phan >= .68) {
-                const { g, gw, da, trong } = luoi, nhay = lang() ? .8 : .55 + .35 * Math.sin(now / 170);
-                c.save(); c.globalAlpha = nhay; c.fillStyle = toi ? '#fff3c4' : '#c8102e';
-                for (let i = 0; i < trong.length; i++) { const x = i % gw, y = (i - x) / gw; if (trong[i] && !da[i] && x % 3 === 1 && y % 3 === 1) { c.beginPath(); c.arc((x + .5) * g, (y + .5) * g, g * .85, 0, 7); c.fill(); } }
+                const { g, gw, da, trong } = luoi, ket = lang() || now - lucThem > 2500, nhay = lang() ? .8 : ket ? .55 + .25 * Math.sin(now / 170) : .55 + .35 * Math.sin(now / 170);
+                c.save(); c.globalAlpha = nhay; c.fillStyle = toi ? '#fff3c4' : ket ? '#0a6b4a' : '#c8102e';
+                for (let i = 0; i < trong.length; i++) {
+                    const x = i % gw, y = (i - x) / gw;
+                    if (!trong[i] || da[i]) continue;
+                    if (ket) c.fillRect(x * g, y * g, g, g);
+                    else if (x % 3 === 1 && y % 3 === 1) { c.beginPath(); c.arc((x + .5) * g, (y + .5) * g, g * .85, 0, 7); c.fill(); }
+                }
                 c.restore();
             }
             if (tay?.hien) veBut(c, tay.x, tay.y, tron((tay.x - tay.cx) / 90, -.2, .2), .96, W / 900);
@@ -523,7 +528,7 @@ const ChuBut = (() => {
         }
         function baoTienDo() {
             const moi = luoi.dem / luoi.tong;
-            if (Math.floor(moi * 100) !== Math.floor(phan * 100)) o.tienDo?.(Math.floor(moi * 100), 100);
+            if (Math.floor(moi * 100) !== Math.floor(phan * 100)) { lucThem = performance.now(); o.tienDo?.(Math.floor(moi * 100), 100); }
             if (phan < .68 && moi >= .68) lamMoi();
             phan = moi;
         }

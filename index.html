@@ -214,7 +214,7 @@
             <button class="btn btn-outline btn-block" id="play-music">Bật nhạc nền</button>
             <button class="btn btn-outline btn-block" type="button" data-cai>Cài web lên máy</button>
         </section>
-        <section id="panel-fortune" data-heading="Gieo quẻ đầu năm" class="activity" hidden>
+        <section id="panel-fortune" data-heading="Quẻ nhanh mỗi ngày" class="activity" hidden>
             <img src="art/3d/i-que.webp?v=gam1" width="360" height="360" alt="" loading="lazy">
             <div aria-live="polite"><h3 id="fortune-title"></h3><p id="fortune-body"></p><p id="fortune-luck"></p></div>
             <button class="btn btn-gold btn-block" id="fortune-next">Gieo quẻ hôm nay</button>
@@ -227,9 +227,9 @@
                 <button data-party="friends" aria-pressed="false">Hội bạn</button>
             </div>
             <p id="challenge-text" aria-live="polite"></p><strong id="challenge-timer" hidden></strong>
-            <button class="btn btn-gold btn-block" id="challenge-next">Bốc thử thách</button>
+            <button class="btn btn-gold btn-block" id="challenge-start">Bấm giờ 30 giây</button>
+            <button class="btn btn-outline btn-block" id="challenge-next">Đổi thử thách</button>
             <button class="text-button" data-studio="challenge">✦ Tạo thử thách bằng AI</button>
-            <button class="btn btn-outline btn-block" id="challenge-start">Bấm giờ 30 giây</button>
         </section>
         <section id="panel-card" data-heading="Thiệp chúc Tết" hidden>
             <canvas id="card-preview" width="1080" height="810" aria-label="Xem trước thiệp Tết"></canvas>
@@ -465,7 +465,7 @@
                     <button class="sap sap-cham" data-hoi="dovui"><img class="sap-hinh" src="art/3d/i-dovui.webp?v=gam1" width="360" height="360" alt="" loading="lazy"><strong>Đố vui Tết</strong><span>Rành Tết cỡ nào, thử là biết.</span></button>
                     <button class="sap sap-dong" data-hoi="nguqua"><img class="sap-hinh" src="art/3d/i-nguqua.webp?v=gam1" width="360" height="360" alt="" loading="lazy"><strong>Mâm ngũ quả</strong><span>Bắc, Trung, Nam, bày sao cho chuẩn.</span></button>
                     
-                    <button class="sap sap-cham" data-hoi="phaohoa"><img class="sap-hinh" src="art/3d/i-phao.webp?v=gam1" width="360" height="360" alt="" loading="lazy"><strong>Pháo hoa</strong><span>Bắn tẹt ga, không ai nhắc phường.</span></button>
+                    <button class="sap sap-cham" data-hoi="phaohoa"><img class="sap-hinh" src="art/3d/i-phao.webp?v=gam1" width="360" height="360" alt="" loading="lazy"><strong>Bắn pháo hoa</strong><span>Viết chữ lên trời, không ai nhắc phường.</span></button>
                 </div>
             </section>
             <section class="khu" aria-labelledby="khu-ho">
@@ -483,7 +483,7 @@
                 <div class="day-sap">
                     <button class="sap sap-son" data-cay data-moi="cay"><img class="sap-hinh" src="art/3d/i-cay.webp?v=gam1" width="360" height="360" alt="" loading="lazy"><strong>Cây lời chúc</strong><span>Cả nhà treo, giao thừa nở ra đọc chung.</span></button>
                     <button class="sap sap-cham fun-photo" id="open-photo"><img class="sap-hinh" src="art/3d/i-anh.webp?v=gam1" width="360" height="360" alt="" loading="lazy"><strong>Tiệm ảnh Tết</strong><span>Ghép mặt cả nhà vào áo dài, áo vest.</span></button>
-                    <button class="sap sap-dong fun-fortune" data-panel="fortune"><img class="sap-hinh" src="art/3d/i-que.webp?v=gam1" width="360" height="360" alt="" loading="lazy"><strong>Gieo quẻ</strong><span>Mỗi ngày một quẻ, xin nhiều dê dỗi.</span></button>
+                    <button class="sap sap-dong fun-fortune" data-panel="fortune"><img class="sap-hinh" src="art/3d/i-que.webp?v=gam1" width="360" height="360" alt="" loading="lazy"><strong>Gieo quẻ</strong><span>Quẻ nhanh mỗi ngày, xin nhiều dê dỗi.</span></button>
                     <button class="sap sap-son" data-deloc="chat"><img class="sap-hinh" src="art/3d/i-tam.webp?v=gam1" width="360" height="360" alt="" loading="lazy"><strong>Tám với Dê Lộc</strong><span>Hỏi xoáy đáp xoay, ngay trên máy bạn.</span></button>
                 </div>
             </section>
@@ -1053,6 +1053,7 @@
                         <span class="dial-pin" aria-hidden="true"><img src="art/3d/kim.webp?v=gam1" width="200" height="328" alt="" loading="lazy"></span>
                         <button class="dial-start" id="wheelCenterBtn" aria-label="Quay vòng may mắn">QUAY</button>
                     </div>
+                    <button class="text-button" type="button" id="xem-ti-le">Xem giải và tỉ lệ</button>
                     <button class="btn btn-gold btn-lg" id="spinBtn">Quay ngay</button>
                 </section>
                 <aside class="play-info"></aside>
@@ -1084,6 +1085,7 @@
             <div class="play-board">
                 <section class="play-side">
                     <h2>Chọn vé, xin vía</h2>
+                    <p class="play-hint">Chọn một vé rồi vuốt ngón tay để cào.</p>
                     <div class="play-welcome"><span id="scratch-player-name"></span><span id="scratch-turns-left"></span></div>
                     <div class="scratch-grid" id="scratch-grid"></div>
                 </section>

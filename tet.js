@@ -71,6 +71,7 @@ const Tet = (() => {
         clearInterval(timer);
         el('challenge-timer').hidden = true;
         el('challenge-start').textContent = 'Bấm giờ 30 giây';
+        delete el('challenge-start').dataset.xong;
     }
     function nextChallenge() {
         stopTimer();
@@ -86,6 +87,7 @@ const Tet = (() => {
     }
     function startTimer() {
         const timerEl = el('challenge-timer');
+        if (el('challenge-start').dataset.xong) { Vfx.celebrate(2, el('challenge-start')); nextChallenge(); return; }
         if (!timerEl.hidden) { stopTimer(); return; }
         const end = Date.now() + 30000;
         timerEl.hidden = false;
@@ -97,7 +99,8 @@ const Tet = (() => {
             timerEl.textContent = seconds > 0 ? seconds + ' giây' : 'Hết giờ!';
             if (seconds <= 0) {
                 clearInterval(timer);
-                el('challenge-start').textContent = 'Đặt lại đồng hồ';
+                el('challenge-start').textContent = 'Làm được rồi!';
+                el('challenge-start').dataset.xong = '1';
                 Sound.play('chop'); Vfx.burst(timerEl, 'giay', { n: 30 });
             }
         }, 250);

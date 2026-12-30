@@ -834,6 +834,12 @@ const App = {
         on('btn-add-prize', () => this.addPrize());
         on('btn-equal-prize', () => this.equalPrizes());
         on('preset-kindness', () => this.applyPrizePreset('kindness'));
+        on('xem-ti-le', () => {
+            const bang = document.querySelector('#screen-game-wheel .prize-odds');
+            if (!bang) return;
+            bang.open = true;
+            bang.scrollIntoView({ block: 'nearest', behavior: this.lite || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        });
         on('preset-family', () => this.applyPrizePreset('family'));
         on('preset-friends', () => this.applyPrizePreset('friends'));
         on('preset-office', () => this.applyPrizePreset('office'));

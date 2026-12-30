@@ -190,7 +190,10 @@
 @media(max-width:560px) {
 .hoi-fruit .hoi-altar {padding:10px}
 .hoi-fruit #hoi-scene {margin:8px 0}
-.hoi-fruit .hoi-basket {grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-bottom:12px}
+.hoi-fruit .hoi-basket {display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-bottom:12px} /* hàng cuối lẻ thì nằm giữa */
+.hoi-fruit .hoi-basket button {flex:0 0 calc((100% - 16px) / 5);min-width:0}
+.hoi-xem-mam {position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 76px);z-index:30;translate:-50% 0;min-height:44px;padding:8px 18px;border:1.5px solid var(--vang);border-radius:999px;background:#3d0307e6;color:var(--vang-nhat);font-weight:700;box-shadow:0 8px 20px #1a010380;white-space:nowrap}
+.hoi-xem-mam[hidden] {display:none}
 .hoi-fruit .hoi-basket .hoi-art {width:44px}
 .hoi-fruit .hoi-basket button {padding:5px 2px;font-size:.7rem}
 }
