@@ -95,6 +95,7 @@
 .cc-phien b {display:block;font:900 1.15rem var(--serif);color:#ffe29a;text-shadow:0 2px 0 #0006;white-space:nowrap}
 .cc-phien span {display:block;overflow:hidden;font-size:.76rem;white-space:nowrap}
 .cc-phien b i {font-style:normal}
+.cc-phien {position:relative} .cc-phien q {position:absolute;inset:0;display:grid;place-content:center;padding:0 6px;border-radius:14px;background:#fff6e6;color:#3a0d0a;font-size:.78rem;font-weight:700;line-height:1.2;box-shadow:inset 0 0 0 2.500px var(--mau,#e3ad4e);quotes:none;animation:cc-pop .25s ease-out} .cc-phien q[hidden] {display:none}
 
 .cc-ghe {grid-area:ghe;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;list-style:none;max-width:640px;width:100%;margin-inline:auto}
 .cc-ghe li {position:relative;min-width:0}
@@ -200,7 +201,7 @@
 .cc-dung {display:flex;flex-wrap:wrap;justify-content:center;gap:4px;list-style:none}
 .cc-dung li {display:flex;align-items:center;gap:4px;padding:2px 8px 2px 3px;border-radius:99px;background:#fff6e6;color:#3a0d0a;font-weight:800;font-size:.8rem;line-height:1.2;box-shadow:inset 0 0 0 2px var(--mau)}
 .cc-dung li img {width:22px;height:22px;flex:none}
-.cc-dung small {font-weight:700}
+.cc-dung small {font-size:.9em;font-weight:700}
 .cc-dung .thua small {color:#b00812} .cc-dung .thang small {color:#0b6b46} .cc-dung .hoa small {color:#8a5200}
 /* Chuyện phiên trước: một dòng, chạm thì xổ hết */
 .cc-tin1,.cc-recap {width:100%;padding:5px 8px;border:0;border-radius:14px;background:#1c0103e0;color:inherit;font:inherit;font-size:.8rem;line-height:1.3;box-shadow:inset 0 0 0 1.500px #e3ad4e66;cursor:pointer}
@@ -230,7 +231,7 @@
 .cc-lat {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:100%}
 .cc-lat p {display:grid;justify-items:center;padding:4px 2px;border-radius:12px;background:#fff6e6;color:#3a0d0a;box-shadow:0 0 0 2.500px var(--mau),0 6px 12px #0006;animation:cc-lat .5s cubic-bezier(.2,1.200,.4,1) both;animation-delay:calc(var(--i)*.12s)}
 .cc-lat img {width:calc(var(--o)*.55);height:calc(var(--o)*.55)}
-.cc-lat b {font:900 1.7em/1.1 var(--serif);color:#c20f19} .cc-lat b small {margin-left:3px;font:800 .4em var(--sans)}
+.cc-lat b {font:900 1.7em/1.1 var(--serif);color:#c20f19} .cc-lat b small {margin-left:3px;font:800 .52em var(--sans)}
 .cc-lat span {max-width:100%;overflow:hidden;font-size:.85em;font-weight:700;text-overflow:ellipsis;white-space:nowrap}
 .cc-lat p:only-child,.cc-lat p:nth-child(3):last-child {grid-column:1/-1;justify-self:center;min-width:50%}
 @keyframes cc-lat {from {opacity:0;transform:perspective(300px) rotateY(90deg) scale(.8)} to {opacity:1;transform:none}}
@@ -246,7 +247,7 @@
 .cc-le {gap:5px} .cc-le small b {color:#fff}
 .cc-tay {display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) minmax(0,1.200fr);gap:5px;width:100%;min-height:56px}
 .cc-la-bai {display:grid;place-content:center;justify-items:center;height:56px;border-radius:12px;background:linear-gradient(170deg,#fffaf0,#ffe0a8);color:#8a0812;box-shadow:0 0 0 1.500px #e3ad4e,0 4px 0 #a85a0d;transition:translate .15s}
-.cc-la-bai b {font:900 1.6rem/1 var(--serif)} .cc-la-bai small {font-size:.6rem;font-weight:700;color:#7b4a3c}
+.cc-la-bai b {font:900 1.6rem/1 var(--serif)} .cc-la-bai small {font-size:.72rem;font-weight:700;color:#7b4a3c}
 .cc-la-bai[aria-pressed=true] {translate:0 -6px;background:linear-gradient(170deg,#fff3b0,#ffc247);box-shadow:0 0 0 3px #22c58a,0 8px 0 #a85a0d}
 .cc-la-bai:disabled {opacity:.55}
 .cc-la-bai.het {background:none;box-shadow:inset 0 0 0 1.500px #e3ad4e44}
@@ -333,7 +334,7 @@
     .cc-san {gap:3px}
     .cc-nut {width:40px;height:40px}
     .cc-phien b {font-size:1rem} .cc-phien span {display:none}
-    .cc-ghe button {min-height:44px;padding:3px 3px 2px} .cc-ghe .mat {width:26px;height:26px} .cc-la {height:14px;margin-top:1px} .cc-la i {line-height:14px;font-size:.68rem} .cc-xong {left:22px}
+    .cc-ghe button {min-height:44px;padding:3px 3px 2px} .cc-ghe .mat {width:26px;height:26px} .cc-la {height:15px;margin-top:1px} .cc-la i {line-height:15px;font-size:.72rem} .cc-xong {left:22px}
     .cc-tay {min-height:46px} .cc-la-bai,.cc-phao-nut {height:46px} .cc-la-bai b {font-size:1.35rem} .cc-la-bai small {display:none}
     .cc-mam {gap:3px} .cc-bo {min-height:26px;padding:1px 4px} .cc-bo i {width:21px;height:21px} .cc-le small {font-size:.72rem}
     .cc-san .cc-chot {min-height:42px;padding-block:4px;font-size:.9rem}
@@ -363,6 +364,7 @@
     .cc-3d .cc-xa {padding:10px 20px;font-size:1rem}
     .cc-la {height:21px} .cc-la i {min-width:17px;font-size:.86rem;line-height:21px}
     .cc-bo i {width:32px;height:32px} .cc-bo small {font-size:.86rem}
+    .cc-la-bai small {font-size:.82rem}
 }
 @media (orientation:landscape) and (max-height:600px) {
     .cc-ghe button {min-height:40px;padding:3px} .cc-ghe .mat {width:28px;height:28px} .cc-xong {left:22px} .cc-la {height:14px;margin-top:1px} .cc-la i {line-height:14px}

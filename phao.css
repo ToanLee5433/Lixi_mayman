@@ -26,7 +26,7 @@
 .phao-che b {font-size:.92rem;line-height:1.25} .phao-che small {font-size:.72rem;line-height:1.3;color:var(--text-muted,#7a5a48)}
 .phao-che button[aria-pressed=true] {border-color:#c8141b;background:var(--mai);box-shadow:0 0 0 2px #c8141b}
 .phao-che button[aria-pressed=true] small {color:inherit}
-.phao-phe {display:inline-block;padding:0 7px;border-radius:999px;font-style:normal;font-size:.66rem;font-weight:700;line-height:1.5;color:#fff;background:#b30f16} .phao-phe.phe1 {background:#12673b}
+.phao-phe {display:inline-block;padding:0 7px;border-radius:999px;font-style:normal;font-size:.7rem;font-weight:700;line-height:1.5;color:#fff;background:#b30f16} .phao-phe.phe1 {background:#12673b}
 
 /* ---------- Màn chơi ---------- */
 .phao-san {position:fixed;inset:0;z-index:80;display:grid;grid-template-rows:minmax(0,1fr) auto;background:#0d0620;color:#fff0d2;overflow:hidden;user-select:none;-webkit-user-select:none;overscroll-behavior:none;touch-action:manipulation}
@@ -55,10 +55,10 @@
 .phao-ten b {max-width:92px;overflow:hidden;text-overflow:ellipsis} .phao-ten em {font-style:normal;font-size:.7rem;color:#ffd88a} .phao-ten em:empty {display:none}
 .phao-the.luot .phao-ten {background:#ffc445;border-color:#fff1c2;color:#4a0a06;animation:phao-nhay 1s ease-in-out infinite} .phao-the.luot em {color:#7a1a0a}
 .phao-the.phe0:not(.luot):not(.chet) .phao-ten {background:#a50f16e8;border-color:#ffb4a8} .phao-the.phe1:not(.luot):not(.chet) .phao-ten {background:#10603ae8;border-color:#a9f0c4}
-.phao-the.phe0 .phao-ten::before,.phao-the.phe1 .phao-ten::before {content:"Nội";align-self:center;font-size:.62rem;font-weight:700;opacity:.85} .phao-the.phe1 .phao-ten::before {content:"Ngoại"}
+.phao-the.phe0 .phao-ten::before,.phao-the.phe1 .phao-ten::before {content:"Nội";align-self:center;font-size:.7rem;font-weight:700;opacity:.85} .phao-the.phe1 .phao-ten::before {content:"Ngoại"}
 /* Bàn đông trên mâm hẹp: tên một dòng, phe và số lá một dòng nhỏ, hàng pháo ngắn lại */
 .phao-the-ds.gon .phao-ten {display:grid;grid-template-columns:auto auto;justify-content:center;justify-items:center;column-gap:3px;padding:2px 6px;border-radius:10px;font-size:.72rem;line-height:1.15}
-.phao-the-ds.gon .phao-ten b {grid-area:1/1/2/-1;max-width:60px} .phao-the-ds.gon .phao-ten::before {grid-area:2/1;font-size:.58rem} .phao-the-ds.gon .phao-ten em {grid-area:2/2;font-size:.6rem}
+.phao-the-ds.gon .phao-ten b {grid-area:1/1/2/-1;max-width:60px} .phao-the-ds.gon .phao-ten::before {grid-area:2/1;font-size:.7rem} .phao-the-ds.gon .phao-ten em {grid-area:2/2;font-size:.7rem}
 .phao-the-ds.gon .phao-the:not(.phe0,.phe1) em {grid-area:2/1/3/-1}
 .phao-the-ds.gon .phao-ong {gap:1px} .phao-the-ds.gon .phao-ong i {width:3px}
 .phao-minh.phe0 b {color:#ff9a8c} .phao-minh.phe1 b {color:#8ff0b4}
@@ -111,7 +111,7 @@
 .phao-minh > div:not(.phao-bua) {display:grid;gap:3px;min-width:0;font-size:.8rem} .phao-minh b {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .phao-loi-toi {position:absolute;z-index:4;left:10px;bottom:50px;pointer-events:none;border-bottom-left-radius:3px!important}
 .phao-bua {display:flex;gap:4px;margin-left:auto;flex:none}
-.phao-chip {position:relative;display:grid;justify-items:center;align-content:center;gap:1px;width:44px;height:44px;padding:0;border:1.5px solid #f0b64a;border-radius:12px;background:#ffffff14;color:#ffe3a8;font:700 .64rem/1.1 var(--sans)}
+.phao-chip {position:relative;display:grid;justify-items:center;align-content:center;gap:1px;width:44px;height:44px;padding:0;border:1.5px solid #f0b64a;border-radius:12px;background:#ffffff14;color:#ffe3a8;font:700 .7rem/1.1 var(--sans)}
 .phao-chip svg {width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .phao-chip.het {opacity:.35} .phao-chip.het span {text-decoration:line-through}
 .phao-chip.dung-duoc {background:#ffc445;border-color:#fff1c2;color:#4a0a06}
@@ -125,7 +125,7 @@
 .phao-phu {display:flex;align-items:center;justify-content:center;height:44px;min-width:0} .phao-ghi {margin:0;font-size:.76rem;text-align:center;color:#ffdf9a}
 .phao-tay {display:grid;grid-template-columns:repeat(var(--n),min(74px,calc((100% - 24px) / 5)));justify-content:center;gap:6px;width:100%;padding-top:10px}
 .phao-la {position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-items:center;aspect-ratio:5/7;min-width:0;padding:4px 2px 3px;border:3px solid #c8141b;border-radius:10px;background:linear-gradient(#fffaf0,#ffe6b4);color:#6a0d10;box-shadow:0 4px 10px #0007;transition:transform .16s cubic-bezier(.3,1.6,.5,1)}
-.phao-la img {width:92%;height:auto;min-height:0;pointer-events:none} .phao-la span {font:800 .68rem/1.1 var(--sans);text-align:center}
+.phao-la img {width:92%;height:auto;min-height:0;pointer-events:none} .phao-la span {font:800 .72rem/1.1 var(--sans);text-align:center}
 .phao-la.dung {border-color:#e8a20f} .phao-la.chon {transform:translateY(-10px);box-shadow:0 0 0 3px #7dff9a,0 10px 16px #0008} .phao-la:disabled {opacity:.92}
 /* Dấu tích: lá này nói thật được */
 .phao-la.dung::after {content:"✓";position:absolute;top:-7px;right:-5px;width:18px;height:18px;border-radius:50%;background:#14773a;color:#fff;font:900 .72rem/18px var(--sans);text-align:center;box-shadow:0 0 0 2px #fff6e2}
@@ -139,7 +139,8 @@
 .phao-nut:empty {display:none}
 .phao-duoi > .phao-nut {flex-wrap:nowrap;align-items:stretch;height:48px} .phao-duoi > .phao-nut:empty {display:flex}
 .phao-duoi > .phao-nut .btn {min-width:0;padding-block:4px;padding-inline:10px;line-height:1.15}
-.phao-duoi > .phao-nut .btn {flex-basis:0} .phao-duoi > .phao-nut .phao-xao {flex-grow:1} .phao-duoi > .phao-nut [data-h=keu] {flex-grow:1.7;column-gap:.3em}
+.phao-duoi > .phao-nut .btn {flex-basis:0} .phao-duoi > .phao-nut .phao-xao {flex-grow:1} .phao-duoi > .phao-nut [data-h=keu] {flex-grow:1.7;white-space:nowrap}
+:root:not(#_):not(#__) .phao-duoi > .phao-nut .btn-lg {font-size:1.15rem;line-height:1.1}
 .phao-doi {display:flex;flex:1;align-items:center;justify-content:center;gap:4px;max-width:420px;padding:0 10px;border:1.5px dashed #e3ad4e80;border-radius:12px;color:#ffe9c8;font-size:.88rem;font-weight:600;text-align:center}
 .phao-doi i {width:5px;height:5px;margin-top:6px;border-radius:50%;background:#ffd263;animation:phao-cham-cham 1.2s infinite} .phao-doi i + i {animation-delay:.2s} .phao-doi i + i + i {animation-delay:.4s}
 @keyframes phao-cham-cham {0%,80%,100% {opacity:.25} 40% {opacity:1}}
@@ -164,7 +165,7 @@
 .phao-ma {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px} .phao-ma > span {font-size:.82rem} .phao-ma > b {font:900 1.7rem/1 var(--serif);letter-spacing:.12em;color:#ffd263;user-select:text;-webkit-user-select:text}
 .phao-ma details summary {min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:.84rem;text-decoration:underline}
 .phao-ghe {display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0;padding:0;list-style:none}
-.phao-ghe li {display:grid;justify-items:center;min-width:64px;padding:4px 6px;border:1.5px solid #e3ad4e;border-radius:12px;background:#ffffff12;font-size:.78rem} .phao-ghe img {width:42px;height:auto} .phao-ghe span {font-size:.68rem;color:#ffdf9a} .phao-ghe .may {align-content:center;border-style:dashed;max-width:100px;text-align:center}
+.phao-ghe li {display:grid;justify-items:center;min-width:64px;padding:4px 6px;border:1.5px solid #e3ad4e;border-radius:12px;background:#ffffff12;font-size:.78rem} .phao-ghe img {width:42px;height:auto} .phao-ghe span {font-size:.7rem;color:#ffdf9a} .phao-ghe .may {align-content:center;border-style:dashed;max-width:100px;text-align:center}
 .phao-cho .hoi-seg {color:var(--ink,#3a0d0a)}
 .phao-cho .hoi-check {flex-wrap:wrap;justify-content:center;color:#ffe9c8}
 
@@ -177,16 +178,25 @@
 .phao-tin {max-height:26dvh;overflow:auto;margin:0;padding:6px 10px;list-style:none;border:1px solid #e6c896;border-radius:12px;background:#fff;font-size:.9rem;user-select:text;-webkit-user-select:text} .phao-tin b {color:#a30d14} .phao-tin .trong {color:var(--text-muted)}
 .phao-go {display:flex;gap:8px} .phao-go .input-field {min-width:0;flex:1}
 
-/* Hết ván */
-.phao-ket {position:absolute;z-index:9;inset:0;display:grid;place-items:center;overflow:auto;padding:14px;background:#12040cb8}
+/* Hết ván: đầu (người thắng) và nút đứng yên, chỉ bảng hạng với danh hiệu cuộn khi thiếu chỗ */
+.phao-ket {position:absolute;z-index:9;inset:0;display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr);place-items:center;padding:10px;background:#12040cb8}
 .phao-ket[hidden] {display:none}
-.phao-ket-hop {display:grid;justify-items:center;gap:8px;width:min(440px,100%);margin:auto;color:var(--ink);text-align:center;animation:phao-noi .4s cubic-bezier(.3,1.5,.5,1) backwards}
-.phao-vua {width:118px;height:auto;margin-top:-6px}
+.phao-ket-hop {display:flex;flex-direction:column;align-items:center;gap:8px;width:min(440px,100%);max-height:100%;color:var(--ink);text-align:center;animation:phao-noi .4s cubic-bezier(.3,1.5,.5,1) backwards}
+.phao-ket-dau {display:grid;justify-items:center;flex:none}
+.phao-vua {width:104px;height:auto;margin-top:-4px}
 .phao-ket-hop h2 {margin:0;font-size:1.6rem}
+.phao-ket-than {display:grid;align-content:start;gap:8px;width:100%;min-height:0;overflow:auto;overscroll-behavior:contain}
 .phao-hang,.phao-giai-thuong {width:100%;margin:0;padding:0;list-style:none;display:grid;gap:4px}
 .phao-hang li {display:grid;grid-template-columns:22px 34px minmax(0,1fr) auto;align-items:center;gap:8px;padding:3px 10px;border-radius:12px;background:#fff;text-align:left;font-size:.9rem} .phao-hang li.toi {background:var(--mai)} .phao-hang img {width:34px;height:auto} .phao-hang em {font-style:normal;font-size:.78rem;color:var(--text-muted);white-space:nowrap}
-.phao-giai-thuong li {display:flex;align-items:center;gap:10px;padding:3px 10px;border:1.5px dashed #dcb27a;border-radius:12px;text-align:left;font-size:.86rem} .phao-giai-thuong img {width:32px;height:auto} .phao-giai-thuong span {display:grid} .phao-giai-thuong b {color:#a30d14}
-.phao-ket-hop .phao-nut {width:100%}
+.phao-giai-thuong {grid-template-columns:repeat(2,minmax(0,1fr))} .phao-giai-thuong li:last-child:nth-child(odd) {grid-column:1/-1}
+.phao-giai-thuong li {display:flex;align-items:center;gap:6px;padding:3px 8px;border:1.5px dashed #dcb27a;border-radius:12px;text-align:left;font-size:.76rem;line-height:1.3} .phao-giai-thuong img {width:28px;height:auto} .phao-giai-thuong span {display:grid;min-width:0} .phao-giai-thuong b {color:#a30d14}
+.phao-ket-hop .phao-nut {flex:none;width:100%;gap:6px}
+.phao-ket-hop .phao-nut .btn {flex:1 1 0;min-width:0;min-height:48px;padding:6px 8px;line-height:1.15}
+:root:not(#_):not(#__) .phao-ket-hop .phao-nut .btn {font-size:1rem}
+.phao-ket-hop .phao-nut .text-button {min-height:44px}
+@media (max-height:720px) and (orientation:portrait) {
+    .phao-vua {width:68px} .phao-ket-hop h2 {font-size:1.3rem} .phao-hang {gap:3px} .phao-hang li {padding:1px 10px} .phao-hang img {width:28px}
+}
 
 /* Điện thoại nằm ngang: bàn bên trái, tay bài bên phải */
 @media (orientation:landscape) and (max-height:560px) {
@@ -194,22 +204,25 @@
     .phao-duoi {--giua:100px;--loi:4.2em;max-height:none;height:100%;align-content:center;border-top:0;border-left:2px solid #e3ad4e;padding-top:max(8px,env(safe-area-inset-top))}
     .phao-tay {grid-template-columns:repeat(var(--n),min(58px,calc((100% - 24px) / 5)))} .phao-vien i {width:40px;height:40px}
     .phao-chu {top:18%}
+    .phao-ket-hop {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);grid-template-rows:minmax(0,1fr) auto;column-gap:14px;width:min(760px,100%);height:100%}
+    .phao-ket-dau {grid-column:1;grid-row:1;align-self:center} .phao-ket-hop .phao-nut {grid-column:1;grid-row:2} .phao-ket-than {grid-column:2;grid-row:1/-1;height:100%}
     .phao-duoi.toi-luot {border-left-color:#ffe08a}
-    .phao-duoi > .phao-nut {gap:6px} .phao-duoi > .phao-nut .btn {padding-inline:6px} .phao-duoi > .phao-nut [data-h=keu] {display:grid;align-content:center;justify-items:center;line-height:1.05} .phao-so button {width:38px} .phao-so b {min-width:28px}
+    .phao-duoi > .phao-nut {gap:6px} .phao-duoi > .phao-nut .btn {padding-inline:6px} .phao-so button {width:38px} .phao-so b {min-width:28px}
 }
 /* Máy thấp: bảng dưới gọn lại để còn chỗ cho mâm */
 @media (max-height:700px) and (orientation:portrait) {
     .phao-duoi {--giua:90px;--loi:2.7em;gap:4px;padding-top:6px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
     .phao-minh {gap:8px;height:44px} .phao-minh > img {width:32px;height:36px}
-    .phao-tay {padding-top:8px;grid-template-columns:repeat(var(--n),min(56px,calc((100% - 24px) / 5)))} .phao-la span {font-size:.6rem} .phao-loi {font-size:.8rem;line-height:1.3}
+    .phao-tay {padding-top:8px;grid-template-columns:repeat(var(--n),min(56px,calc((100% - 24px) / 5)))} .phao-la span {font-size:.7rem} .phao-loi {font-size:.8rem;line-height:1.3}
     .phao-giua {gap:4px} .phao-vien i {width:36px;height:36px} .phao-con button {height:46px} .phao-day {bottom:4px;font-size:.78rem} .phao-loi-toi {bottom:40px}
     .phao-xacsuat {gap:2px} .phao-xacsuat p b {font-size:1.8rem} .phao-cay,.phao-cay i {height:16px}
     .phao-so-sanh p {padding:4px} .phao-so-sanh b {font-size:1.5rem}
 }
 @media (max-width:380px) {
+    :root:not(#_):not(#__) .phao-ket-hop {padding:12px 10px} .phao-hang li {grid-template-columns:16px 28px minmax(0,1fr) auto;gap:5px;padding-inline:6px;font-size:.84rem} .phao-hang img {width:28px} .phao-hang em {font-size:.72rem} .phao-hang span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .phao-phe {padding:0 5px}
     .phao-minh {gap:6px} .phao-bua {gap:3px} .phao-chip {width:40px} .phao-ong.to {gap:1px} .phao-ong.to i {width:6px}
     .phao-bien {gap:6px;padding-inline:6px} .phao-bien b {font-size:.9rem} .phao-bien img {width:26px;height:26px} .phao-tren {gap:4px}
-    .phao-duoi > .phao-nut {gap:5px} .phao-duoi > .phao-nut .btn {padding-inline:5px;font-size:.84rem} .phao-duoi > .phao-nut [data-h=keu] {display:grid;align-content:center;justify-items:center;line-height:1.05} .phao-so button {width:36px} .phao-so b {min-width:26px;font-size:1.4rem} .phao-mat1 {width:40px}
+    .phao-duoi > .phao-nut {gap:5px} .phao-duoi > .phao-nut .btn {padding-inline:5px;font-size:.84rem} :root:not(#_):not(#__) .phao-duoi > .phao-nut .btn-lg {font-size:1rem} .phao-so button {width:36px} .phao-so b {min-width:26px;font-size:1.4rem} .phao-mat1 {width:40px}
 }
 @media (max-height:640px) and (orientation:portrait) { .phao-bia img {max-height:28dvh} .phao-sanh {gap:10px} }
 @media (orientation:landscape) and (max-height:560px) {
