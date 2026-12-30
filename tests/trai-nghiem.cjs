@@ -75,7 +75,7 @@ const server = http.createServer((request, response) => {
     }
     // Mở link mời là thấy ngay thẻ mời: đúng chỗ được mời, ô tên và nút vào nằm trọn trên thanh dưới, không phải cuộn.
     for (const [width, height] of [[320, 568], [360, 640], [390, 844], [1366, 768]]) {
-        for (const [link, moi] of [['?room=7654321', /Phòng lì xì[\s\S]*7654321/i], ['?hoi=tienlen&ban=ABCDEF', /Tiến lên[\s\S]*ABCDEF/i], ['?hoi=duxuan&ban=GHJKLM', /Du xuân[\s\S]*GHJKLM/i]]) {
+        for (const [link, moi] of [['?room=7654321', /Phòng lì xì[\s\S]*7654321/i], ['?hoi=tienlen&ban=ABCDEF', /Bàn bài[\s\S]*ABCDEF/i /* chưa đọc được bàn thì chưa dám gọi tên trò, chủ bàn có thể đã đổi */], ['?hoi=duxuan&ban=GHJKLM', /Du xuân[\s\S]*GHJKLM/i]]) {
             const page = await open({ width, height }); await page.goto(url + link); await page.locator('#screen-moi.active #moi-vao').waitFor();
             assert.match(await page.locator('#screen-moi').innerText(), moi);
             assert.equal(await page.locator('#screen-home').isVisible(), false);

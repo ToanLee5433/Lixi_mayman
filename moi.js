@@ -72,7 +72,7 @@ const Moi = (() => {
         const { k, ma } = the, o = TRO[k] || PHONG, loai = o.loai || 'bàn', phong = k === 'phong', man = $('screen-moi');
         man.innerHTML = `<button type="button" class="back-btn" id="moi-ve">Trang chủ</button>
             <div class="khung moi-the"><img class="moi-hinh${o.bia ? ' moi-bia' : ''}" src="${o.hinh}" width="${o.co[0]}" height="${o.co[1]}" alt="">
-                <p class="moi-ai" id="moi-ai">${phong ? 'Có người mời bạn bóc lì xì' : `Bạn được mời vào ${loai}`}</p><h1 id="moi-tieu">${phong ? 'Phòng lì xì' : o.ten}</h1><p class="moi-ma">Mã ${loai} <b>${ma}</b></p>
+                <p class="moi-ai" id="moi-ai">${phong ? 'Có người mời bạn bóc lì xì' : `Bạn được mời vào ${loai}`}</p><h1 id="moi-tieu">${phong ? 'Phòng lì xì' : o.goc === 'baiBan' && !the.biet ? 'Bàn bài' : o.ten}</h1><p class="moi-ma">Mã ${loai} <b>${ma}</b></p>
                 <p class="moi-ngoi" id="moi-ngoi" hidden><span aria-hidden="true"></span><b></b></p>
                 <form id="moi-form" novalidate><label for="moi-ten">Tên của bạn</label><input class="input-field" id="moi-ten" maxlength="20" autocomplete="nickname" enterkeyhint="go" placeholder="Ví dụ: Tí nhà bà Tư">
                     <p class="moi-loi" id="moi-loi" role="alert"></p><button type="submit" class="btn btn-gold btn-lg btn-block" id="moi-vao"></button>
@@ -85,7 +85,7 @@ const Moi = (() => {
         $('moi-form').onsubmit = event => { event.preventDefault(); vao(); };
         $('moi-google').onclick = () => { try { preferences.setItem('lixi-last-name', $('moi-ten').value.trim()); } catch { /* điền lại sau */ } App.requireAccount('screen-moi'); };
     }
-    const nut = ban => { const b = $('moi-vao'), o = TRO[the.k] || PHONG; b.disabled = !!ban; b.textContent = ban || (the.k === 'phong' ? 'Vào bóc lì xì' : 'Vào ' + (o.loai || 'bàn')); };
+    const nut = ban => { const b = $('moi-vao'), o = TRO[the.k] || PHONG; b.disabled = !!ban; b.textContent = ban || (the.k === 'phong' ? 'Vào bóc lì xì' : 'Vào ' + (o.loai || 'bàn') + (o.goc === 'baiBan' && the.biet ? ' ' + o.ten : '')); };
     const loi = text => { $('moi-loi').textContent = text; };
     /** Bàn không còn: nói rõ rồi mở lối khác, đừng để khách đứng trước cái nút bấm hoài không được. */
     function het(text) {
@@ -112,7 +112,7 @@ const Moi = (() => {
             if (!tao.val()) return het('Bàn này đã dọn, hoặc link bị cụt mất chữ. Bạn mở bàn khác rồi rủ lại cả nhóm nhé.');
             // Link cũ có thể ghi sai trò, hoặc chủ bàn vừa đổi trò: tin theo dữ liệu của bàn.
             const that = Object.keys(TRO).find(k => TRO[k].goc === o.goc && (k === loai.val() || TRO[k].ma === loai.val()));
-            if (that && that !== the.k) { const ten = $('moi-ten').value; the.k = that; ve(); if (ten) $('moi-ten').value = ten; diaChi('?' + new URLSearchParams({ hoi: that, ban: ma })); }
+            if (that && (that !== the.k || o.goc === 'baiBan')) { const ten = $('moi-ten').value; the.biet = true; if (that !== the.k) diaChi('?' + new URLSearchParams({ hoi: that, ban: ma })); the.k = that; ve(); if (ten) $('moi-ten').value = ten; }
             const ghe = ref.child('ghe'), nghe = snap => {
                 if (!con() || !$('moi-ngoi')) return;
                 const all = snap.val() || {}, chu = all[lai ?? Math.min(...Object.keys(all).map(Number))];
