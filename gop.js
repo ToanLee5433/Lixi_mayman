@@ -158,7 +158,7 @@ const Gop = (() => {
 
         function hud() {
             if (shownScore !== g.score) { shownScore = g.score; $('#gop-score').textContent = vn(g.score); }
-            const goal = target ? (g.score > target.score ? `Đã vượt ${target.name}!` : `Còn ${vn(target.score - g.score + 1)} để vượt ${target.name}`) : daily ? `Còn ${daily.limit - g.dropped} quả` : mode === 'dai' ? (store.best ? (g.score > store.best ? 'Kỷ lục mới!' : `Kỷ lục ${vn(store.best)}`) : 'Mâm đầu tiên') : mode === 'hohang' ? 'Đừng để tràn mâm' : '';
+            const goal = target ? (g.score > target.score ? `Đã vượt ${target.name}!` : `Còn ${vn(target.score - g.score + 1)} để vượt ${target.name}`) : daily ? `Còn ${daily.limit - g.dropped} quả` : mode === 'dai' ? (store.best ? (g.score > store.best ? 'Kỷ lục mới!' : `Kỷ lục ${vn(store.best)}`) : 'Mâm đầu tiên') : mode === 'hohang' ? 'Đừng để tràn mâm' : options.table ? 'Tràn mâm thì xếp sau' : '';
             if ($('#gop-goal').textContent !== goal) $('#gop-goal').textContent = goal;
             const next = $('#gop-next'); next.hidden = g.queue === null; if (g.queue !== null && next.dataset.t !== String(g.queue)) { next.dataset.t = g.queue; next.src = sprites[g.queue].file; next.alt = C.names[g.queue]; }
             $('#gop-goat').disabled = g.meter < 100 || state !== 'choi'; $('#gop-meter').style.setProperty('--day', g.meter + '%');
@@ -271,7 +271,7 @@ const Gop = (() => {
         function people() {
             const list = $('#gop-seats'); if (!list || !options.table.data) return;
             const rows = Object.entries(options.table.data.ghe || {}).filter(([, s]) => s.r === options.round).map(([i, s]) => Number(i) === options.table.seat ? [i, { ...s, s: g.score, b: g.biggest, o: g.over ? 1 : 0 }] : [i, s]).sort((a, b) => (a[1].o === 1) - (b[1].o === 1) || b[1].s - a[1].s);
-            list.innerHTML = rows.map(([i, s]) => { const me = Number(i) === options.table.seat; return `<li class="${me ? 'toi' : ''}${s.o === 1 ? ' tran' : ''}" style="--cao:${s.h}%"><img src="${sprites[s.b]?.file || sprites[0].file}" alt=""><b>${esc(me ? 'Bạn' : s.n)}</b><i>${s.o === 1 ? 'Tràn mâm' : vn(s.s)}</i>${watching() && !me && !s.o ? `<button class="btn btn-sm" data-hoilan="${i}">Hỏi 1 câu</button>` : ''}</li>`; }).join('');
+            list.innerHTML = rows.map(([i, s]) => { const me = Number(i) === options.table.seat; return `<li class="${me ? 'toi' : ''}${s.o === 1 ? ' tran' : ''}" style="--cao:${s.h}%"><img src="${sprites[s.b]?.file || sprites[0].file}" alt=""><b>${esc(me ? 'Bạn' : s.n)}</b><i>${vn(s.s)}${s.o === 1 ? ' · tràn' : ''}</i>${watching() && !me && !s.o ? `<button class="btn btn-sm" data-hoilan="${i}">Hỏi 1 câu</button>` : ''}</li>`; }).join('');
         }
         const seen = {};
         function pull() { // Câu hỏi người khác ném tới mình, ghi dạng số cộng dồn.
@@ -378,7 +378,7 @@ const Gop = (() => {
                 const out = ([, s]) => s.o === 1;
                 rows.sort((a, b) => out(a) - out(b) || b[1].s - a[1].s);
                 const mine = rows.findIndex(r => Number(r[0]) === table.seat); if (!show.done) { show.done = true; if (!mine) Vfx.celebrate(3, $('.gop-giua')); else ring(mine === rows.length - 1 ? 'thua' : 'dung'); } const host = table.host() === table.seat;
-                panel(`<h2>${mine === 0 ? 'Bạn vô địch!' : `Bạn hạng ${mine + 1}`}</h2><ol class="gop-hang">${rows.map((r, i) => `<li class="${i === mine ? 'toi' : ''}"><img src="${sprites[r[1].b]?.file}" alt=""><b>${esc(r[1].n)}</b><i>${vn(r[1].s)}${out(r) ? ', tràn mâm' : ''}</i></li>`).join('')}</ol>${rows.some(out) ? '<p>Ai chưa tràn mâm xếp trên người đã tràn, rồi mới so điểm.</p>' : ''}${reward()}<div class="gop-nut">${host ? '<button class="btn btn-gold btn-lg" id="g-again">Ván nữa</button>' : `<p>Chờ ${esc(table.data?.ghe?.[table.host()]?.n || 'chủ bàn')} mở ván nữa. Đừng thoát nha.</p>`}<button class="text-button" id="g-out">Về bàn chờ</button></div>`, q => {
+                panel(`<h2>${mine === 0 ? 'Bạn vô địch!' : `Bạn hạng ${mine + 1}`}</h2><ol class="gop-hang">${rows.map((r, i) => `<li class="${i === mine ? 'toi' : ''}"><img src="${sprites[r[1].b]?.file}" alt=""><b>${esc(r[1].n)}</b><i>${vn(r[1].s)}${out(r) ? ', tràn mâm' : ''}</i></li>`).join('')}</ol>${rows.some(out) ? '<p>Ai chưa tràn mâm xếp trên người đã tràn, rồi mới so điểm.</p>' : ''}${reward()}<div class="gop-nut">${host ? '<button class="btn btn-gold btn-lg" id="g-again">Ván nữa</button>' : `<p>Chờ ${esc(table.data?.ghe?.[table.host()]?.n || 'chủ bàn')} mở ván nữa. Về bàn chờ vẫn được chia ván.</p>`}<button class="text-button" id="g-out">Về bàn chờ</button></div>`, q => {
                     if (host) q('#g-again').onclick = e => { e.currentTarget.disabled = true; table.start().catch(() => { App.showToast('Chờ vài giây rồi bấm lại nhé.', 'error'); show(); }); }; q('#g-out').onclick = () => close();
                 });
             };
@@ -527,10 +527,12 @@ const Gop = (() => {
         const $ = s => stage.querySelector(s);
         const viec = p.quests.find(id => !p.done.includes(id));
         if (!full && !p.tickets && viec) $('#g-ra').insertAdjacentHTML('afterend', `<p class="gop-ke">Việc kế tiếp: <b>${quests[viec][0]}</b> (${p.count[viec] || 0} trên ${quests[viec][1]}).</p><button class="btn btn-gold" data-hoi="${viec === 'sap' ? 'hub' : 'gopqua'}">${viec === 'sap' ? 'Đi ghé sạp' : 'Làm ngay'}</button>`);
+        const nutMo = chu => { if (p.tickets) $('#g-ra').insertAdjacentHTML('afterend', `<button class="btn btn-gold gop-mo">${chu}</button>`); const n = $('.gop-mo'); if (n) n.onclick = () => { n.disabled = true; $('#g-xe').click(); }; };
+        nutMo('Mở 1 bao');
         $('#g-xe').onclick = async () => {
             if ($('#g-xe').classList.contains('xe')) return; const got = draw(); if (!got) return;
             $('#g-xe').classList.add('xe'); kit.sound('tear'); Vfx.burst($('#g-xe'), 'manh', { n: 14, colour: '#e5202a' }); ring('len', { pitch: 2.2, vol: .5 }); await kit.wait(kit.calm() ? 50 : 620); buzz(30);
-            nguphuc(stage); const chu = $(`[data-chu=${got.card[0]}]`); chu.classList.add('moi'); Vfx.celebrate(got.fresh ? 3 : 1, chu); $('#g-ra').innerHTML = `<b>${got.fresh ? `Chữ ${got.card[1]} mới tinh!` : `Lại chữ ${got.card[1]}. Đem tặng bạn được đó.`}</b> ${p.tickets ? `Còn ${p.tickets} bao.` : 'Hết bao rồi.'}`; $('#g-xe').focus({ preventScroll: true });
+            nguphuc(stage); const chu = $(`[data-chu=${got.card[0]}]`); chu.classList.add('moi'); Vfx.celebrate(got.fresh ? 3 : 1, chu); $('#g-ra').innerHTML = `<b>${got.fresh ? `Chữ ${got.card[1]} mới tinh!` : `Lại chữ ${got.card[1]}. Đem tặng bạn được đó.`}</b> ${p.tickets ? `Còn ${p.tickets} bao.` : 'Hết bao rồi.'}`; stage.querySelector('.gop-mo')?.replaceWith(); if (p.tickets) { $('#g-ra').insertAdjacentHTML('afterend', '<button class="btn btn-gold gop-mo">Mở tiếp 1 bao</button>'); $('.gop-mo').onclick = () => $('#g-xe').click(); } $('#g-xe').focus({ preventScroll: true });
         };
         if (full) $('#g-doi').onclick = () => { cards.forEach(c => { p.have[c[0]]--; }); p.sets++; p.dry = 0; const skin = skins[p.sets]; if (skin) store.skin = skin[0]; else kit.earn(200); save(); nguphuc(stage); Vfx.celebrate(4); App.showToast(skin ? `Đã đổi được ${skin[1]}. Vào Gộp quả ngắm thử.` : 'Cộng 200 hạt dưa.', 'success'); };
         stage.querySelectorAll('[data-mam]').forEach(b => { b.onclick = () => { store.skin = b.dataset.mam; save(); nguphuc(stage); stage.querySelector(`[data-mam=${store.skin}]`).focus({ preventScroll: true }); }; });
