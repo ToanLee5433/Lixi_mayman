@@ -136,7 +136,8 @@ const DeLoc = (() => {
         if (mine !== cho) return; // người dùng đã hỏi câu khác
         const chu = sach(ai?.traLoi, 600);
         if (ai?.khanCap) return say(DeLocBrain.serious('muốn tự tử'), true);
-        if (!chu) return say(local, true);
+        // Mất mạng, hết lượt hay máy chủ bận thì không báo lỗi: trả lời tạm trên máy, có nói rõ và lần sau tự gọi lại AI mạnh.
+        if (!chu) return say({ ...local, text: local.text + (navigator.onLine === false ? ' (Đang mất mạng nên Dê trả lời tạm, có mạng là Dê thông minh lại ngay.)' : ' (Dê trả lời tạm thôi, lát hỏi lại để nghe bản xịn nhé.)') }, true);
         lich.push({ vai: 'user', chu: text.slice(0, 600) }, { vai: 'model', chu });
         lich.splice(0, lich.length - 12);
         const reply = { text: chu, mood: ai.net, open: local.open, name: local.name, again: 'Nói thêm đi' };
