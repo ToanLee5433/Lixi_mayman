@@ -16,6 +16,8 @@ const GiaoThua = {
         try { return this.name(decodeURIComponent(found[1] || '')); } catch { return ''; }
     },
     now() { return Date.now() + this.offset; },
+    // Số ngày lịch (giờ Việt Nam) từ lúc đó tới mùng 1.
+    days(now) { const day = ms => Math.floor((ms + 7 * 3600000) / 86400000); return day(this.MOC) - day(now); },
 
     // ---------- Màn hình ----------
     house: '', target: 0, rehearsal: false, stage: '', ready: false, timer: 0, waits: [], sky: null, lock: null,
@@ -30,6 +32,7 @@ const GiaoThua = {
             <h1 id="gt-tieu">Đón giao thừa</h1>
             <div class="gt-troi" id="gt-troi">
                 <canvas id="gt-canvas" aria-hidden="true"></canvas>
+                <p class="gt-nhan" id="gt-nhan" hidden>Đang tập dượt</p>
                 <div class="gt-giua">
                     <p class="gt-loi" id="gt-loi" aria-live="polite"></p>
                     <div class="gt-dong-ho" id="gt-dong-ho" role="timer"></div>
@@ -113,6 +116,7 @@ const GiaoThua = {
     go(target = this.MOC, rehearsal = false) {
         this.stop();
         this.target = target; this.rehearsal = rehearsal;
+        this.el('gt-nhan').hidden = !rehearsal;
         this.el('gt-tap').textContent = rehearsal ? 'Thôi tập, xem giờ thật' : 'Tập dượt 10 giây';
         this.el('gt-sau').hidden = true;
         this.tick();
@@ -183,8 +187,8 @@ const GiaoThua = {
     init() {
         const left = this.el('gt-con');
         if (left) {
-            const con = this.MOC - Date.now(), days = Math.floor(con / 86400000); // số ngày tròn, khớp đồng hồ bên trong màn
-            left.textContent = days > 0 ? 'Còn ' + days + ' ngày. ' : con > 0 ? 'Sắp tới giờ rồi! ' : '';
+            const con = this.MOC - Date.now(), days = this.days(Date.now()); // ngày lịch, khớp ô lịch ngoài trang chủ
+            left.textContent = days > 1 ? 'Còn ' + days + ' ngày. ' : con > 0 ? 'Đêm nay đó! ' : '';
         }
         document.addEventListener('click', event => { if (event.target.closest('[data-giao-thua]')) this.open(); });
         const root = this.el('screen-giao-thua');

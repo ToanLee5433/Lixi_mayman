@@ -172,6 +172,11 @@ const Cho = (() => {
         const bar = tabs[0].parentElement, calm = App.lite || document.documentElement.dataset.motion === 'reduce' || matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (bar.getBoundingClientRect().top > innerHeight * .3) bar.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
     }
+    // Lối tắt đầu ngăn Chơi: nhảy tới đúng nhóm trò
+    for (const chip of document.querySelectorAll('[data-nhay]')) chip.addEventListener('click', () => {
+        const calm = App.lite || document.documentElement.dataset.motion === 'reduce' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+        document.getElementById(chip.dataset.nhay).closest('.khu').scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+    });
     for (const [i, tab] of tabs.entries()) {
         tab.addEventListener('click', () => { show(tab); reveal(); });
         tab.addEventListener('keydown', event => {
@@ -199,7 +204,7 @@ const Cho = (() => {
         if (vao === 'tv') {
             if (App.currentRoom && !App.currentRoom.preview && App.currentUser?.uid === App.currentRoom.ownerId) { App.showDashboard(); document.getElementById('btn-tv').click(); }
             else if (App.currentUser && !App.currentUser.isAnonymous) { App.showScreen('screen-history'); App.showToast('Mở một phòng bạn đã tạo rồi bấm “Chiếu lên TV”.'); }
-            else App.requireAccount('screen-history', { loi: 'Đăng nhập, mở phòng bạn đã tạo rồi bấm “Chiếu lên TV”.' });
+            else App.requireAccount('screen-history', { tv: true, loi: 'Đăng nhập, mở phòng bạn đã tạo rồi bấm “Chiếu lên TV”.' });
         }
     });
 })();

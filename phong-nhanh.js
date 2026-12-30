@@ -31,6 +31,10 @@ window.PhongNhanh = (() => {
         quy.textContent = $('host-remove-prize').checked ? `Quỹ ${App.formatMoney(tong)} · ${prizes.length} bao, mỗi bao chỉ trúng một lần.`
             : `Chưa giới hạn tổng tiền: giải lặp lại được, trung bình mỗi lượt khoảng ${App.formatMoney(tb)}. Muốn quỹ cố định thì bật “Lì xì đã mở sẽ được loại bỏ” trong Tuỳ chỉnh thêm.`;
         const turns = $('host-max-turns').value || 1;
+        // Giải lặp lại được thì không có trần, chỉ ước được theo số người dự kiến.
+        const nguoi = Math.min(500, Math.max(0, Math.floor(Number($('pn-so-nguoi').value) || 0)));
+        $('pn-nguoi').hidden = !tien.length || $('host-remove-prize').checked;
+        $('pn-uoc').textContent = nguoi ? `Ước tính khoảng ${App.formatMoney(Math.round(tb * nguoi * turns / 1000) * 1000)}. Đây không phải mức trần.` : '';
         const timer = $('host-timer');
         const approval = $('host-approval').checked, google = $('host-google').checked;
         $('pn-mac-dinh').textContent = [turns + ' lượt mỗi người',
@@ -80,6 +84,7 @@ window.PhongNhanh = (() => {
     $('prize-list').addEventListener('click', event => { if (event.target.closest('button')) custom(); });
     $('pn-xong-giai').addEventListener('click', () => go(2));
     $('pn-tuy-chinh').addEventListener('input', summary);
+    $('pn-so-nguoi').addEventListener('input', summary);
 
     return { start, back };
 })();

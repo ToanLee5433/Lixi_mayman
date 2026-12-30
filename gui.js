@@ -114,6 +114,7 @@ const Gui = {
                     <label><span id="gui-cho-nhan">Gửi cho</span><input class="input-field" id="gui-n" maxlength="24" placeholder="Bé Na"></label>
                     <label>Tên bạn<input class="input-field" id="gui-g" maxlength="24" placeholder="Chú Ba" autocomplete="nickname"></label>
                 </div>
+                <p class="gui-doc" id="gui-doc" aria-live="polite" hidden></p>
                 <label><span id="gui-loc-nhan">Lộc trong bao</span><input class="input-field" id="gui-loc" maxlength="40" placeholder="50k, hoặc một chầu trà sữa"></label>
                 <div class="gui-chips" role="group" aria-label="Chọn nhanh">${this.chips.map(c => `<button type="button" data-chip="${c}">${c}</button>`).join('')}</div>
                 <label>Lời nhắn<textarea class="input-field" id="gui-m" rows="3" maxlength="160"></textarea></label>
@@ -135,6 +136,7 @@ const Gui = {
                     </div>
                 </fieldset>
                 <p class="gui-loi" id="gui-loi" role="alert"></p>
+                <p class="gui-mo">Ai có link đều đọc được lời nhắn, nên đừng ghi số tài khoản hay mật khẩu.</p>
                 <button type="submit" class="btn btn-red btn-lg btn-block" id="gui-gui">Gửi bao đi</button>
                 <button type="button" class="text-button" id="gui-thu">Xem thử người nhận thấy gì</button>
                 <div class="gui-link" id="gui-link" hidden>
@@ -143,7 +145,7 @@ const Gui = {
                     <button type="button" class="btn btn-block" id="gui-qr">Mã QR để người bên cạnh quét</button>
                     <div class="gui-qr" id="gui-qr-hinh" hidden></div>
                 </div>
-                <p class="gui-nho">Trang không chuyển tiền, bạn tự trao lộc. Lời nhắn nằm ngay trong link nên đừng ghi số tài khoản hay mật khẩu.</p>
+                <p class="gui-nho">Trang không chuyển tiền, bạn tự trao lộc.</p>
                 <details class="gui-cu" id="gui-cu" hidden><summary></summary><ul></ul></details>
             </form>`;
         const form = this.el('gui-form');
@@ -172,6 +174,10 @@ const Gui = {
         for (const b of this.el('gui-form').querySelectorAll('[data-chip]')) b.setAttribute('aria-pressed', String(b.dataset.chip === this.el('gui-loc').value));
         for (const b of this.el('gui-form').querySelectorAll('[data-look]')) b.setAttribute('aria-pressed', String(b.dataset.look === this.look));
         for (const b of this.el('gui-form').querySelectorAll('[data-when]')) b.setAttribute('aria-pressed', String(b.dataset.when === this.when));
+        // Đòi lì xì có hai ô tên cạnh nhau, đọc lại thành câu để khỏi điền ngược
+        const xin = this.el('gui-g').value.trim(), cho = this.el('gui-n').value.trim();
+        this.el('gui-doc').hidden = this.tab !== 'xin' || !(xin || cho);
+        this.el('gui-doc').textContent = 'Đơn sẽ đọc là: ' + (xin || 'bạn') + ' xin lộc ' + (cho || 'người nhận');
         this.el('gui-do').hidden = this.gate !== 'do';
         this.el('gui-gio-khung').hidden = this.when !== 'chon';
     },

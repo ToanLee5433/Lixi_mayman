@@ -1,4 +1,5 @@
 /* Bao giật trong nhóm */
+.giat-cach {margin:0 0 -4px;text-align:center;font-size:.92rem;font-weight:700;line-height:1.5;text-wrap:balance}
 .giat-doi {display:grid;grid-template-columns:2fr 1fr;gap:10px;align-items:end}
 .giat-xem {display:grid;gap:14px}
 .giat-the {display:grid;gap:4px;text-align:center}

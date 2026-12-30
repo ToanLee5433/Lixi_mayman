@@ -66,8 +66,9 @@ const Hoi = (() => {
 
     // ---------- Cổng hội ----------
     function hub() {
-        const left = daysTo('2027-02-05'), done = store.seals.length;
-        stage.innerHTML = `<p class="hoi-lead">${left > 0 ? `Còn <b>${left} ngày</b> nữa tới đêm giao thừa. Vào hội khởi động trước cho đỡ bỡ ngỡ.` : left === 0 ? 'Đêm nay giao thừa! Dọn nhà xong chưa mà vào đây?' : 'Năm Đinh Mùi tới rồi! Rủ cả nhà vào hội cho xôm.'}</p>
+        // Mọi nhãn đếm ngày đều tính tới mùng 1 theo ngày lịch, như ô lịch ngoài trang chủ.
+        const left = daysTo('2027-02-06'), done = store.seals.length;
+        stage.innerHTML = `<p class="hoi-lead">${left > 1 ? `Còn <b>${left} ngày</b> nữa tới Tết. Vào hội khởi động trước cho đỡ bỡ ngỡ.` : left === 1 ? 'Đêm nay giao thừa! Dọn nhà xong chưa mà vào đây?' : 'Năm Đinh Mùi tới rồi! Rủ cả nhà vào hội cho xôm.'}</p>
             ${Object.values(extra).map(e => e.banner?.() || '').join('')}
             <div class="day-sap hoi-stalls vao">${stalls.map(([id, picture, colour, name, text], i) => `<button class="sap sap-${colour}" style="--thu:${i}" data-hoi="${id}">${HoiArt.svg(picture).replace('hoi-art', 'hoi-art sap-hinh')}<strong>${name}</strong><span>${text}</span>${store.seals.includes(id) ? '<i class="hoi-seal">đã<br>ghé</i>' : ''}</button>`).join('')}</div>
             <p class="hoi-progress" role="status">${done === stalls.length ? 'Đủ chín dấu ghé sạp. Bạn chính thức là Hội trưởng Hội xuân, quyền lợi gồm có danh hiệu này.' : done ? `Bạn đã ghé ${done} trên ${stalls.length} sạp. Ghé đủ sẽ được phong chức.` : 'Ghé đủ chín sạp để được phong chức. Chức gì thì tới đó biết.'}</p>`;
@@ -83,7 +84,7 @@ const Hoi = (() => {
             <div class="hoi-beat-grid" id="hoi-row"></div>
             <div class="hoi-actions"><button class="btn btn-gold btn-lg" id="hoi-go">Vào nhịp</button><button class="btn" id="hoi-oops" hidden>Líu lưỡi rồi!</button></div>
             <div class="hoi-options"><label class="hoi-check"><input type="checkbox" id="hoi-names" checked> Hiện tên dưới hình</label><label class="hoi-check"><input type="checkbox" id="hoi-slow"> Tập chậm (không tính kỷ lục)</label></div>
-            <p class="hoi-note">Chơi cả nhóm: chuyền máy theo vòng tròn, ai líu lưỡi thì cả nhà bấm giúp. Hình phạt do bà nội quyết.</p></div>`;
+            <p class="hoi-note">Trang không nghe giọng đâu: đọc sai thì tự bấm “Líu lưỡi rồi!”. Chơi cả nhóm thì chuyền máy theo vòng tròn, cả nhà bấm giúp. Hình phạt do bà nội quyết.</p></div>`;
         const show = row => {
             $('#hoi-row').innerHTML = row.map(([picture, name], i) => `<figure style="--thu:${i}">${art(picture)}<figcaption>${name}</figcaption></figure>`).join('');
             $('#hoi-row').classList.toggle('no-names', !names);
@@ -575,7 +576,12 @@ const Hoi = (() => {
             const khac = dat(); cho = {}; khac.forEach(q => { cho[q] = trong(q); });
         }
         stage.innerHTML = `<div class="hoi-table hoi-fruit"><div class="khung hoi-altar">${segmented('region', 'Vùng miền', Object.entries(D.regions).map(([key, r]) => [key, r.name]), region)}<div id="hoi-scene"></div><div id="hoi-judge" role="status"></div></div>
-            <div class="khung"><p class="hoi-mc" id="hoi-say"></p><div class="hoi-basket">${Object.entries(D.fruits).map(([key, [name]]) => `<button data-fruit="${key}" aria-pressed="false">${art(key)}<span>${name}</span></button>`).join('')}</div><button class="btn btn-sm" id="hoi-empty">Bày lại từ đầu</button></div></div>`;
+            <div class="khung"><p class="hoi-mc" id="hoi-say"></p><div class="hoi-basket">${Object.entries(D.fruits).map(([key, [name]]) => `<button data-fruit="${key}" aria-pressed="false">${art(key)}<span>${name}</span></button>`).join('')}</div><button class="btn btn-sm" id="hoi-empty">Bày lại từ đầu</button></div></div><button type="button" class="hoi-xem-mam" id="hoi-xem-mam" hidden></button>`;
+        // Chọn quả ở hàng dưới mà mâm đã trôi khỏi màn hình thì có nút đưa về xem.
+        const xem = $('#hoi-xem-mam');
+        const canh = new IntersectionObserver(([o]) => { xem.hidden = o.isIntersecting || !dat().length; }, { threshold: .35 });
+        canh.observe($('#hoi-scene')); cleanup.push(() => canh.disconnect());
+        xem.onclick = () => $('.hoi-altar').scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });
         const anh = (href, x, y, w, h, them2 = '') => `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}"${them2}/>`;
         function scene(cham) {
             const list = dat().sort((a, b) => 'ngtpabc'.indexOf(cho[a]) - 'ngtpabc'.indexOf(cho[b]));
@@ -596,6 +602,7 @@ const Hoi = (() => {
             $('#hoi-scene').innerHTML = scene(true);
             $$('.qua-nut').forEach(n => { n.onclick = () => doiCho(n.dataset.qua); });
             $$('[data-fruit]').forEach(b => b.setAttribute('aria-pressed', String(tray.includes(b.dataset.fruit))));
+            xem.textContent = `Xem mâm · ${tray.length}/5 quả ↑`; if (!tray.length) xem.hidden = true;
             $('#hoi-say').textContent = message || D.regions[region].note + ' Chọn năm loại quả.';
             const altar = $('.hoi-altar'), vuaDu = tray.length === 5 && !altar.classList.contains('mam-du');
             altar.classList.toggle('mam-du', tray.length === 5);

@@ -13,4 +13,8 @@ assert.strictEqual(G.fromHash('#bao=abc'), null);
 assert.strictEqual(G.name('<b>vào xau.vn/otp</b>'), 'bvào xauvnotpb');
 assert.strictEqual([...G.name('a'.repeat(80))].length, 20);
 assert.doesNotMatch(G.name('STK 0123 456 789'), /\d{4}/);
+// Nhãn ngắn đếm ngày lịch giờ Việt Nam, khớp ô "ngày nữa" ngoài trang chủ.
+assert.equal(G.days(Date.UTC(2026, 11, 30, 14)), 38); // 21 giờ 30/12
+assert.equal(G.days(Date.UTC(2026, 11, 30, 17)), 37); // 0 giờ 31/12
+assert.equal(G.days(Date.UTC(2027, 1, 5, 3)), 1);    // sáng 29 Chạp
 console.log('giao-thua: ok');

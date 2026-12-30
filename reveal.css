@@ -168,6 +168,17 @@ body.reveal-lock {
     white-space: nowrap;
 }
 
+/* Tên dài thì nhỏ lại và xuống hai dòng, đừng cắt mất chữ cuối */
+.thiep-gui.dai {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: calc(var(--bao-w) * 0.048);
+    line-height: 1.2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
 .thiep-so {
     margin: 0.06em 0 0.18em;
     font-family: var(--serif);
@@ -187,6 +198,12 @@ body.reveal-lock {
 .thiep-xuan {
     font-size: calc(var(--bao-w) * 0.052);
     font-weight: 500;
+}
+
+.thiep-xuan.thu {
+    font-weight: 800;
+    color: #b40d17;
+    text-transform: uppercase;
 }
 
 .thiep-mai {
@@ -356,6 +373,7 @@ body.reveal-lock {
 /* --- Lời nhắn sau khi mở --- */
 #screen-result { max-width: 620px; }
 .result-title { font-size: clamp(2rem, 8vw, 3.2rem); letter-spacing: -0.03em; }
+.result-trao { width: fit-content; max-width: 100%; margin: 8px auto 0; padding: 6px 14px; border: 1.5px solid var(--vang); border-radius: 999px; color: var(--vang-nhat); font-weight: 700; text-wrap: balance; }
 .result-message { margin: 6px auto 0; max-width: 26em; color: var(--tren-nen); font-size: 1.08rem; font-weight: 600; text-wrap: balance; }
 .result-info > .player-tag { margin-top: 6px; font-size: 0.93rem; color: var(--tren-nen); }
 .result-greeting { width: fit-content; max-width: 100%; margin: 18px auto 0; padding: 12px 20px; border: var(--vien); border-radius: 14px; background: var(--surface); color: var(--ink); font-weight: 700; overflow-wrap: anywhere; }

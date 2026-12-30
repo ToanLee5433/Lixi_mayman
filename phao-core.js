@@ -52,11 +52,11 @@ const PhaoCore = (() => {
             vong: 0, mon: 0, day: 0, luot: 0, pha: 'cho', phaiBat: false,
             song: Array(n).fill(true), dot: khong(), nhot: khong(), con: khong(),
             bua: ghe(n).map(() => ({ nuoc: bua, soi: bua, dau: bua })),
-            cuoi: null, up: [], mo: {}, bat: null, thua: -1, hang: [],
+            cuoi: null, up: [], mo: {}, bat: null, thua: -1, hang: [], noVong: khong(), lotXet: null, // noVong: ai bị loại ở vòng nào
             ke: { xao: khong(), lot: khong(), bat: khong(), trung: khong(), hut: khong(), phao: khong() } // để trao danh hiệu cuối ván
         };
     }
-    const sao = S => ({ ...S, do: [...S.do], truoc: [...S.truoc], song: [...S.song], dot: [...S.dot], nhot: [...S.nhot], con: [...S.con], bua: S.bua.map(b => ({ ...b })), up: S.up.map(u => ({ ...u })), mo: { ...S.mo }, hang: [...S.hang], ke: Object.fromEntries(Object.entries(S.ke).map(([k, v]) => [k, [...v]])) });
+    const sao = S => ({ ...S, do: [...S.do], truoc: [...S.truoc], song: [...S.song], dot: [...S.dot], nhot: [...S.nhot], con: [...S.con], bua: S.bua.map(b => ({ ...b })), up: S.up.map(u => ({ ...u })), mo: { ...S.mo }, hang: [...S.hang], noVong: [...S.noVong], ke: Object.fromEntries(Object.entries(S.ke).map(([k, v]) => [k, [...v]])) });
     const nguoiSong = S => ghe(S.n).filter(g => S.song[g]);
     function ke(S, g, dk = () => true) { // ghế kế tiếp theo chiều đi thoả điều kiện
         for (let i = 1; i <= S.n; i++) { const h = ((g + i * (S.chieu || 1)) % S.n + S.n) % S.n; if (S.song[h] && dk(h)) return h; }
@@ -98,6 +98,7 @@ const PhaoCore = (() => {
         } else if (S.che !== 'giaothua' && song.length === 1) { S.pha = 'het'; S.hang.unshift(song[0]); su.push({ k: 'het', nhat: song[0] }); return; }
         if (S.che === 'giaothua' && S.vong >= VAN_GIAO_THUA) {
             S.pha = 'het';
+            S.lotXet = [...S.ke.lot]; // số đã dùng để xếp hạng, ván cuối lật bài sau đó còn cộng thêm
             S.hang = ghe(S.n).sort((a, b) => S.nhot[a] - S.nhot[b] || S.ke.trung[b] - S.ke.trung[a] || S.ke.lot[b] - S.ke.lot[a] || S.dot[a] - S.dot[b] || a - b);
             su.push({ k: 'het', nhat: S.hang[0] }); return;
         }
@@ -217,7 +218,7 @@ const PhaoCore = (() => {
             let tra = null;
             if (no) {
                 S.nhot[g]++;
-                if (S.che !== 'giaothua') { S.song[g] = false; S.hang.unshift(g); S.dot[g] = S.ong; } else S.dot[g] = 0;
+                if (S.che !== 'giaothua') { S.song[g] = false; S.hang.unshift(g); S.noVong[g] = S.vong; S.dot[g] = S.ong; } else S.dot[g] = 0;
             } else {
                 S.dot[g] += dayDot;
                 if (S.le === 'thantai' && S.coBua) { // lá bùa đã dùng từ trước, không trả ngay gáo nước vừa hắt
@@ -293,6 +294,13 @@ const PhaoCore = (() => {
             dat.push({ ...a, x, y, lech: [x - x0, y - y0] });
         }
         return dat;
+    }
+
+    /** Hai người trùng tên thì ghi thêm chỗ ngồi. ds: [{ n: tên, ghe: ghế ở bàn, từ 6 trở lên là máy }]. */
+    function tenRieng(ds) {
+        const khoa = x => String(x.n).trim().toLocaleLowerCase('vi'), dem = new Map();
+        ds.forEach(x => dem.set(khoa(x), (dem.get(khoa(x)) || 0) + 1));
+        return ds.map(x => (dem.get(khoa(x)) > 1 ? `${x.n} · ${x.ghe < 6 ? 'ghế ' + (x.ghe + 1) : 'máy'}` : x.n));
     }
 
     // ---------- Xác suất ----------
@@ -412,6 +420,6 @@ const PhaoCore = (() => {
         return { k: 'keu', g, so: chon.so, con: chon.con, mat: vanMat(ai, xao, random), dau };
     }
 
-    return { xepThe, ONG, ONG_TEP, TAY, TOI_DA, MOI, DAU, DE, MON, CON, HINH_CON, MAT, VAN_GIAO_THUA, CHE, BIEN_CO, phe, dungLa, conLoc, coTheDo, mayDo, bo, bam, tiLe, tron, chia, tao, di, soKet, soKetXuc, daiDay, nguyCo, thieuLa, duCon, demCon, caoHon, thapNhat, tongVien, may, vanMat, HO_HANG, nguoiSong, ke };
+    return { tenRieng, xepThe, ONG, ONG_TEP, TAY, TOI_DA, MOI, DAU, DE, MON, CON, HINH_CON, MAT, VAN_GIAO_THUA, CHE, BIEN_CO, phe, dungLa, conLoc, coTheDo, mayDo, bo, bam, tiLe, tron, chia, tao, di, soKet, soKetXuc, daiDay, nguyCo, thieuLa, duCon, demCon, caoHon, thapNhat, tongVien, may, vanMat, HO_HANG, nguoiSong, ke };
 })();
 if (typeof module !== 'undefined') module.exports = PhaoCore;

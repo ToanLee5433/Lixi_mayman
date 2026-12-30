@@ -25,7 +25,7 @@ const Photo = (() => {
     function schedule() {
         if (dialog.open && !raf) raf = requestAnimationFrame(() => {
             raf = 0;
-            if (dialog.open && layers) PortraitArt.paint(canvas, layers, people, look, words(), drag && active);
+            if (dialog.open && layers) PortraitArt.paint(canvas, layers, people, look, words(), drag && active, true);
         });
     }
 
@@ -366,8 +366,9 @@ const Photo = (() => {
                     const { sprite, unit, chinX, chinY } = person.head, s = unit * 2.7;
                     c.drawImage(sprite, chinX - s / 2, chinY - s * .93, s, s, 0, 0, 96, 96);
                 } else PortraitArt.image('de').then(img => c.drawImage(img, 4, 6, 88, 88 * img.height / img.width)).catch(() => {});
-                b.replaceChildren(face);
+                b.replaceChildren(face, document.createElement('b'));
             }
+            b.lastChild.textContent = i + 1; b.lastChild.hidden = people.length < 2;
             b.onclick = () => { active = person; controls(); };
             if (!b.parentNode) box.append(b);
         });

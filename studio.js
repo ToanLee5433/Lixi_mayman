@@ -3,7 +3,7 @@ const Studio = (() => {
     const el = id => document.getElementById('studio-' + id);
     const presets = {
         wish: {
-            label: 'Lời chúc', example: 'Chúc ông bà mạnh khỏe, ấm áp', subject: 'Gửi đến', choices: ['Cả nhà', 'Ông bà', 'Bố mẹ', 'Người thương', 'Bạn bè', 'Đồng nghiệp', 'Thầy cô'],
+            label: 'Lời chúc', example: 'Chúc ông bà mạnh khỏe, ấm áp', subject: 'Viết cho ai?', choices: ['Cả nhà', 'Ông bà', 'Bố mẹ', 'Người thương', 'Bạn bè', 'Đồng nghiệp', 'Thầy cô'],
             style: 'Giọng văn', tones: ['Ấm áp', 'Dí dỏm', 'Trang trọng']
         },
         couplet: {
@@ -278,9 +278,12 @@ const Studio = (() => {
     function generate() {
         const idea = el('idea').value.trim();
         showDraft(chooseSuggestion(TetAI.generate(idea, current)));
-        if (el('text').getBoundingClientRect().bottom > window.innerHeight - 56) {
-            el('text').scrollIntoView({ block: 'nearest' });
-        }
+        lookAtText();
+    }
+    // Đổi giọng hay đổi mẫu ở phía dưới thì kéo tờ giấy lên cho thấy chữ mới
+    function lookAtText() {
+        const box = el('text').getBoundingClientRect();
+        if (box.top < 0 || box.bottom > window.innerHeight - 56) el('text').scrollIntoView({ block: 'nearest' });
     }
     function apply() {
         const { kind, choice, text } = current;
@@ -329,23 +332,7 @@ const Studio = (() => {
                 <div class="studio-kinds" role="group" aria-label="Loại nội dung">
                     ${Object.entries(presets).map(([kind, config]) => `<button data-studio-kind="${kind}">${icon(kind)}${config.label}</button>`).join('')}
                 </div>
-                <label class="studio-idea">Ý tưởng của bạn <span>· tuỳ chọn</span>
-                    <input type="text" class="input-field" maxlength="160" id="studio-idea" autocomplete="off" placeholder="VD: Chúc ông bà mạnh khỏe, ấm áp" enterkeyhint="go">
-                </label>
-                <div class="studio-settings">
-                    <label><span id="studio-subject"></span><select id="studio-choice"></select></label>
-                    <div>
-                        <span id="studio-style"></span>
-                        <div class="studio-tones" role="group" aria-labelledby="studio-style">
-                            <button data-studio-tone="0"></button><button data-studio-tone="1"></button><button data-studio-tone="2"></button>
-                        </div>
-                    </div>
-                </div>
-                <div class="studio-create">
-                    <button id="studio-local">${icon('shuffle')}Đổi mẫu</button>
-                    <button id="studio-generate" aria-describedby="studio-privacy">${icon('star')}<span id="studio-generate-label">Gợi ý mới</span></button>
-                </div>
-                <p id="studio-privacy">AI nhận diện ý bạn ngay trên máy, kể cả khi gõ không dấu.</p>
+                <label class="studio-who"><span id="studio-subject"></span><select id="studio-choice"></select></label>
                 <div class="studio-paper" aria-live="polite" aria-atomic="true">
                     ${blossom}
                     <span id="studio-source"></span>
@@ -361,6 +348,20 @@ const Studio = (() => {
                     <button id="studio-share">${icon('share')}Chia sẻ</button>
                 </div>
                 <button id="studio-apply"><span id="studio-apply-label"></span>${icon('arrow')}</button>
+                <div class="studio-more">
+                    <span id="studio-style"></span>
+                    <div class="studio-tones" role="group" aria-labelledby="studio-style">
+                        <button data-studio-tone="0"></button><button data-studio-tone="1"></button><button data-studio-tone="2"></button>
+                    </div>
+                    <label class="studio-idea">Ý tưởng của bạn <span>· tuỳ chọn</span>
+                        <input type="text" class="input-field" maxlength="160" id="studio-idea" autocomplete="off" placeholder="VD: Chúc ông bà mạnh khỏe, ấm áp" enterkeyhint="go">
+                    </label>
+                    <div class="studio-create">
+                        <button id="studio-local">${icon('shuffle')}Đổi mẫu</button>
+                        <button id="studio-generate" aria-describedby="studio-privacy">${icon('star')}<span id="studio-generate-label">Gợi ý mới</span></button>
+                    </div>
+                    <p id="studio-privacy">AI nhận diện ý bạn ngay trên máy, kể cả khi gõ không dấu.</p>
+                </div>
                 <button id="studio-photo" class="text-button">Thêm lời chúc vào ảnh Tết</button>
             </fieldset>
             <div id="studio-revise" hidden>
@@ -428,10 +429,10 @@ const Studio = (() => {
             button.onclick = () => { clearIdea(); switchTo(button.dataset.studioKind); };
         });
         dialog.querySelectorAll('[data-studio-tone]').forEach(button => {
-            button.onclick = () => { clearIdea(); local(current.kind, current.choice, Number(button.dataset.studioTone)); };
+            button.onclick = () => { clearIdea(); local(current.kind, current.choice, Number(button.dataset.studioTone)); lookAtText(); };
         });
         el('choice').onchange = () => { clearIdea(); local(current.kind, el('choice').selectedIndex, current.tone); };
-        el('local').onclick = () => { clearIdea(); local(current.kind, current.choice, current.tone); };
+        el('local').onclick = () => { clearIdea(); local(current.kind, current.choice, current.tone); lookAtText(); };
         el('generate').onclick = generate;
         el('apply').onclick = apply;
         el('photo').onclick = () => { dialog.close(); Photo.open(current.text); };

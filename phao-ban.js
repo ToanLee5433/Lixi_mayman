@@ -329,10 +329,19 @@ const PhaoBan = (() => {
             remaining: () => { const S = table.S; if (!S || !V()) return null; const g = S.pha === 'choi' ? S.luot : S.pha === 'dot' ? S.thua : -1; return g < 0 || seatOfS(g) >= GHE ? null : Math.max(0, turnStart + (S.pha === 'dot' ? CHAM : LUOT) - now()); },
             seats: () => {
                 const v = V(); if (!v) return [];
-                return Array.from({ length: v.n }, (_, s) => {
+                const ds = Array.from({ length: v.n }, (_, s) => {
                     const i = Number(v.cho[s]), here = i < GHE ? ghe(i) : null, bot = i >= GHE;
                     return { n: here?.n || v.ten[s], face: v.mat?.[s] || 'ti', bot, off: !bot && (!here || here.on === false), e: here?.e, ai: bot ? v.mat[s] : null, ghe: i };
                 });
+                const rieng = P.tenRieng(ds);
+                return ds.map((x, s) => ({ ...x, goc: x.n, n: rieng[s] }));
+            },
+            // Hết ván thì khách báo "Chơi tiếp": ghi mã ván vừa xong vào ghế mình. Chủ bàn chỉ xem ai đã sẵn, không phải đợi.
+            ready: () => ref.child('ghe/' + table.seat).update({ s: V().b }),
+            sanSang() {
+                const v = V(), d = table.data || {};
+                const khach = Object.entries(d.ghe || {}).filter(([i, x]) => x && x.on !== false && i !== d.lai);
+                return { tong: khach.length, da: khach.filter(([, x]) => v && x.s === v.b).length, toi: !!v && ghe(table.seat)?.s === v.b };
             },
             say: code2 => { const e = ((Math.floor((ghe(table.seat)?.e || 0) / 100) + 1) % 90000) * 100 + code2; return ref.child('ghe/' + table.seat).update({ e }).catch(() => {}); },
             chat: text => ref.child('chat/' + table.seat).set({ t: stamp(), s: tidy(text) }),

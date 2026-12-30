@@ -503,7 +503,7 @@ const Gop = (() => {
 
     // ---------- Sạp Săn Ngũ Phúc ----------
     function nguphuc(stage) {
-        const p = phuc(), left = kit.daysTo('2027-02-05');
+        const p = phuc(), left = kit.daysTo('2027-02-06'); // tới mùng 1, khớp ô lịch ngoài trang chủ
         let gift = '';
         if (invite?.type === 'tang') {
             const card = cards.find(c => c[0] === invite.card), again = p.gifts.includes(invite.number), own = p.sent.includes(invite.number), many = p.gifted >= 3, ok = !again && !own && !many;
@@ -512,7 +512,7 @@ const Gop = (() => {
             invite = null;
         }
         const full = cards.every(c => p.have[c[0]] > 0);
-        const soon = left > 0 ? `Còn ${left} ngày tới giao thừa.` : 'Năm mới rồi, vẫn mở bao tiếp được.';
+        const soon = left > 0 ? `Còn ${left} ngày tới Tết.` : 'Năm mới rồi, vẫn mở bao tiếp được.';
         stage.innerHTML = `<div class="gop-phuc">${gift}
             <p class="hoi-lead">Gom đủ Phú, Quý, Thọ, Khang, Ninh để đổi một mâm mới cho trò Gộp quả. Mỗi ngày vào là có một bao, làm việc hôm nay thì thêm bao. ${soon}</p><p class="hoi-lead"><b>${full ? 'Đủ năm chữ rồi, đổi thưởng được ngay.' : `Bạn có ${cards.filter(c => p.have[c[0]] > 0).length}/5 chữ, còn thiếu ${cards.filter(c => !(p.have[c[0]] > 0)).map(c => c[1]).join(', ')}.`}</b></p>
             <div class="gop-the">${cards.map(c => { const n = p.have[c[0]] || 0; return `<figure class="gop-chu ${n ? 'co' : ''}" data-chu="${c[0]}"><b>${c[1]}</b><figcaption>${n ? c[2] : 'Chưa có'}</figcaption>${n > 1 ? `<i>x${n}</i><button class="btn btn-sm" data-tang="${c[0]}">Tặng bạn 1 chữ</button>` : ''}</figure>`; }).join('')}</div>

@@ -834,6 +834,12 @@ const App = {
         on('btn-add-prize', () => this.addPrize());
         on('btn-equal-prize', () => this.equalPrizes());
         on('preset-kindness', () => this.applyPrizePreset('kindness'));
+        on('xem-ti-le', () => {
+            const bang = document.querySelector('#screen-game-wheel .prize-odds');
+            if (!bang) return;
+            bang.open = true;
+            bang.scrollIntoView({ block: 'nearest', behavior: this.lite || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        });
         on('preset-family', () => this.applyPrizePreset('family'));
         on('preset-friends', () => this.applyPrizePreset('friends'));
         on('preset-office', () => this.applyPrizePreset('office'));
@@ -960,8 +966,9 @@ const App = {
         });
     },
     // hen: tới màn Tạo phòng với giờ hẹn bật sẵn. loi: lời nhắn riêng ở màn đăng nhập.
-    async requireAccount(destination, { hen = false, loi = '' } = {}) {
+    async requireAccount(destination, { hen = false, tv = false, loi = '' } = {}) {
         this._moHen = hen;
+        document.getElementById('auth-tv-mau').hidden = !tv; // muốn chiếu TV thì cho xem mẫu trước khi đăng nhập
         const intent = this._roomIntent = Symbol();
         const screen = document.querySelector('.screen.active');
         const active = () => this._roomIntent === intent && screen?.classList.contains('active') && !document.querySelector('dialog[open]');
@@ -1631,7 +1638,9 @@ const App = {
         this.renderBankInfos(r);
     },
     playerLabel(name, uid) {
-        return this.esc(name) + ' <small class="player-tag">#' + this.esc(String(uid || '').slice(-6)) + '</small>';
+        // Hai người trùng tên thì làm nổi mã, chủ phòng khỏi trao nhầm.
+        const trung = (this.currentRoom?.history || []).some(h => h.uid !== uid && h.playerName === name);
+        return this.esc(name) + ' <small class="player-tag' + (trung ? ' trung' : '') + '">#' + this.esc(String(uid || '').slice(-6)) + '</small>';
     },
     renderRoomHistory(r) {
         const h = r.history || [];
@@ -1728,6 +1737,20 @@ const App = {
         box.showModal();
         return new Promise(resolve => box.addEventListener('close', () => { box.remove(); resolve(box.returnValue === 'ok'); }, { once: true }));
     },
+    // Chạm ảnh nhỏ để xem lớn; chạm lần nữa phóng gấp đôi rồi kéo xem
+    zoom(canvas, title) {
+        const box = document.createElement('dialog');
+        box.className = 'xem-lon';
+        box.setAttribute('aria-label', title);
+        box.innerHTML = '<div class="xem-lon-khung"><img alt=""></div><p>Chạm ảnh để phóng to hoặc thu lại</p><button type="button" class="btn btn-gold">Đóng</button>';
+        const img = box.querySelector('img');
+        img.src = canvas.toDataURL('image/png'); img.alt = canvas.getAttribute('aria-label') || title;
+        img.onclick = () => box.classList.toggle('to');
+        box.querySelector('button').onclick = () => box.close();
+        box.addEventListener('close', () => box.remove());
+        document.body.append(box);
+        box.showModal();
+    },
     async resetRoom() {
         if (!this.currentRoom || !await this.ask('Đặt lại phòng sẽ xoá các lượt chơi, người tham gia và thông tin nhận thưởng trong phòng. Tiếp tục?', 'Đặt lại')) return;
         try { await Storage.resetRoom(this.currentRoom.code); this.showToast('Đã đặt lại phòng'); Sound.play('click'); }
@@ -1754,6 +1777,8 @@ const App = {
     },
     async showQRCode() {
         if (!this.currentRoom) return;
+        const hen = document.getElementById('qr-hen'); hen.hidden = !window.HenGio.pending(this.currentRoom);
+        hen.textContent = hen.hidden ? '' : 'Mở bao lúc ' + window.HenGio.when(this.currentRoom.openAtMs);
         const container = document.getElementById('qr-code'); container.innerHTML = '';
         await this.loadQR();
         if (!this.currentRoom) return;
@@ -2021,7 +2046,7 @@ const App = {
         const sent = this._bankInfos.some(info => info.uid === uid && !info.paid);
         const left = this.currentRoom && !this.isRoomExpired(this.currentRoom) && this.currentRoom.isOpen && this.currentRoom.prizes.length
             ? this.currentRoom.maxTurns + (this.currentRoom.members[uid]?.extraTurns || 0) - (this.currentRoom.members[uid]?.turnsUsed || 0) : 0;
-        if (!code || !name || !await this.ask('Bạn đã trao lộc cho ' + name + ' rồi chứ?' + (left > 0 ? ' Họ còn ' + left + ' lượt chơi, có thể trúng thêm.' : '') + (sent ? ' Số tài khoản và ảnh QR của họ sẽ bị xoá khỏi phòng.' : ''), 'Đã trao')) return;
+        if (!code || !name || !await this.ask('Bạn đã trao lộc cho ' + name + ' (#' + uid.slice(-6) + ') rồi chứ?' + (left > 0 ? ' Họ còn ' + left + ' lượt chơi, có thể trúng thêm.' : '') + (sent ? ' Số tài khoản và ảnh QR của họ sẽ bị xoá khỏi phòng.' : ''), 'Đã trao')) return;
         button.disabled = true;
         try {
             await Fair.online(Fair.payout(code, uid).set({ uid, playerName: name, paid: true, at: Fair.now() }));
@@ -2423,6 +2448,7 @@ const App = {
         $('result-code').textContent = r.preview ? 'Chơi thử · Không có giá trị nhận thưởng' : 'Mã người chơi #' + this.currentUser.uid.slice(-6);
         $('btn-share-result').hidden = !!r.preview;
         this.showReceipt(r);
+        this.traoLine(r, prize.value);
         if (r.preview) {
             $('result-message').textContent = 'Đây là chơi thử. Tạo phòng để mời người thân chơi thật nhé!';
             btn.textContent = 'Chơi thử lại';
@@ -2434,7 +2460,7 @@ const App = {
         // Show bank info section for monetary prizes
         this.showPayoutForm(r, prize);
         const look = {
-            player: this.currentPlayer, from, auto: view.auto, still: restored,
+            player: this.currentPlayer, thu: !!r.preview, from, auto: view.auto, still: restored,
             onOpen: () => { if (noPrizes && !restored) this.showToast('Phòng đã hết giải thưởng!'); }
         };
         Reveal.dress(prize, look);
@@ -2490,13 +2516,25 @@ const App = {
         for (const name of ['gate', 'form', 'other']) document.getElementById('payout-' + name).hidden = name !== step;
     },
     openPayout() {
+        const line = document.getElementById('result-trao');
+        line.hidden = !line.dataset.co;
         document.getElementById('payout-receipt').hidden = true;
         document.getElementById('payout-code').textContent = 'Phòng ' + this.currentRoom.code + ' · ' + this.currentPlayer + ' · #' + this.currentUser.uid.slice(-6);
         this.showPayoutStep('gate');
         document.getElementById('bank-info-section').style.display = 'block';
     },
+    // Ngay dưới tiêu đề: trúng bao nhiêu và tiền đang ở đâu, khỏi cuộn tìm.
+    traoLine(room, value) {
+        const line = document.getElementById('result-trao'), co = !!room && !room.preview && value > 0;
+        line.hidden = !co;
+        line.dataset.co = co ? '1' : '';
+        line.textContent = co ? 'Bạn trúng ' + this.formatMoney(value) + ' · Chờ chủ phòng trao' : '';
+    },
     // Show enough to recognise what was sent, without leaving the full number on screen.
     showPayoutReceipt(info) {
+        // Đã trao thì phiếu bên dưới nói rõ rồi, bỏ dòng "chờ trao" cho khỏi trái nhau.
+        const line = document.getElementById('result-trao');
+        line.hidden = !line.dataset.co || !!info.paid;
         document.getElementById('receipt-title').textContent = info.paid ? 'Chủ phòng đánh dấu đã trao' : 'Đã gửi cho chủ phòng';
         document.getElementById('receipt-note').textContent = info.paid
             ? 'Phòng không giữ số tài khoản của bạn. Trang không kiểm tra được tiền đã về hay chưa, nếu chưa nhận thì nhắn thẳng chủ phòng nha.'
@@ -2630,6 +2668,7 @@ const App = {
         const qrImage = this.getPlayerQR(info.uid, playerName);
         const details = `
             <div class="payment-card" style="text-align:left">
+                <div class="payment-card-name" style="margin-bottom:10px">${this.playerLabel(playerName, info.uid)}</div>
                 <div style="margin-bottom:8px"><strong>Ngân hàng:</strong> ${this.esc(info.bankName)}</div>
                 <div style="margin-bottom:8px"><strong>STK:</strong> ${this.esc(info.bankAccount)}</div>
                 <div style="margin-bottom:8px"><strong>Chủ TK:</strong> ${this.esc(info.bankHolder)}</div>

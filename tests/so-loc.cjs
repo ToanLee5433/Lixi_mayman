@@ -23,4 +23,12 @@ assert.equal(wins.length, 3);
 const rows = SoLoc.tally(wins, [{ name: ' bo ', value: 100000, gift: '' }, { name: 'na', value: 0, gift: 'áo mới' }]);
 assert.deepEqual(rows.map(r => [r.name, r.total, r.count]), [['Bo', 120000, 2], ['Na', 50000, 1], ['na', 0, 1], ['Na', 0, 1]]);
 assert.deepEqual(rows.find(r => r.name === 'na').gifts, ['áo mới']);
+// Đã bật giấu tiền thì tải lại trang vẫn giấu; đọc sổ không được thì cũng giấu.
+const kho = new Map();
+global.preferences = { getItem: k => kho.has(k) ? kho.get(k) : null, setItem: (k, v) => kho.set(k, v) };
+assert.equal(SoLoc.saved().giau, false);
+SoLoc.save({ ...SoLoc.saved(), giau: true });
+assert.equal(SoLoc.saved().giau, true);
+kho.set(SoLoc.KEY, '{hỏng');
+assert.equal(SoLoc.saved().giau, true);
 console.log('so-loc: ok');

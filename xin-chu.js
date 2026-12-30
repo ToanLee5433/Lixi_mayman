@@ -138,7 +138,7 @@
             // Xoay máy giữa chừng hay nút dưới cao thêm: thu giấy cho vừa, chữ đã tô giữ nguyên
             const vua = () => { const b = to.parentElement.getBoundingClientRect(), ty = Math.min(1, b.width / rong, b.height / cao); to.style.width = rong * ty + 'px'; to.style.height = cao * ty + 'px'; };
             const canh = new ResizeObserver(vua); canh.observe(to.parentElement);
-            const tay = ChuBut.to(to, chu, { giay: nho.giay, muc: mucHop(), tienDo: (da, tong) => { v('dem').textContent = da < tong ? `Đã tô ${da}%` : 'Xong chữ'; } });
+            const tay = ChuBut.to(to, chu, { giay: nho.giay, muc: mucHop(), tienDo: (da, tong) => { v('dem').textContent = da >= tong ? 'Xong chữ' : da >= 68 ? `Đã tô ${da}% · còn chỗ nhấp nháy` : `Đã tô ${da}%`; } });
             let daDong = false;
             const dong = giu => {
                 if (daDong) return; daDong = true;

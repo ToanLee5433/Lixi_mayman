@@ -57,8 +57,9 @@ const SoLoc = {
         try {
             const data = JSON.parse(preferences.getItem(this.KEY)) || {};
             const list = v => (Array.isArray(v) ? v : []).filter(m => m && typeof m.name === 'string' && Number.isFinite(m.value));
-            return { title: String(data.title || ''), nha: list(data.nha), minh: list(data.minh) };
-        } catch { return { title: '', nha: [], minh: [] }; }
+            return { title: String(data.title || ''), nha: list(data.nha), minh: list(data.minh), giau: data.giau === true };
+            // Đọc sổ không được thì coi như đang giấu, đừng để tiền lộ ra ảnh ngoài ý muốn.
+        } catch { return { title: '', nha: [], minh: [], giau: true }; }
     },
     save(data) { try { preferences.setItem(this.KEY, JSON.stringify(data)); } catch { } },
 
@@ -107,7 +108,9 @@ const SoLoc = {
         App.showScreen('screen-so-loc', Boolean(code));
     },
     shown() {
-        this.el('so-ten').value = this.saved().title;
+        const so = this.saved();
+        this.el('so-ten').value = so.title;
+        this.el('so-giau').checked = so.giau;
         const signedIn = App.currentUser || preferences.getItem('lixi-auth-active');
         // Đăng xuất rồi thì không giữ lại phòng của tài khoản trước.
         if (!signedIn && this.state !== 'loading') { this.forget(); this.state = 'idle'; }
@@ -134,6 +137,7 @@ const SoLoc = {
         }
         this.el('so-ai-nhan').textContent = mine ? 'Ai lì xì cho mình' : 'Ai nhận';
         this.el('so-ai').placeholder = mine ? 'Bà Nội' : 'Bé Na';
+        this.el('so-giai').textContent = mine ? 'Mình nhận: ai lì xì cho bạn bao nhiêu. Ví dụ “Bà Nội 200k”.' : 'Cả nhà nhận: mỗi người được bao nhiêu từ bạn và cả nhà. Ví dụ “Bé Na 50k”.';
         // Sổ trống thì đưa ô ghi lên đầu, đừng bắt lội qua một tấm ảnh trắng. Đang tải phòng thì chưa vội đổi chỗ.
         const trong = this.state !== 'loading' && !this.rows().length;
         this.el('screen-so-loc').classList.toggle('so-trong', trong);
@@ -281,6 +285,7 @@ const SoLoc = {
         // Người dùng trình đọc màn hình nghe được nội dung tấm ảnh.
         canvas.setAttribute('aria-label', ['Sổ lộc Tết, ' + title, headline, ...rows.map(r => r.name + (hide ? '' : ' ' + (r.total ? money(r.total) : 'quà')))].join('. '));
         this.el('so-khoe').disabled = !rows.length;
+        this.el('so-khoe').textContent = hide ? 'Khoe ảnh đã giấu tiền' : 'Khoe ảnh có số tiền';
     },
     async share() {
         const button = this.el('so-khoe');
@@ -331,7 +336,7 @@ const SoLoc = {
             else this.load(true);
         };
         this.el('so-form').onsubmit = event => this.add(event);
-        this.el('so-giau').onchange = () => this.draw();
+        this.el('so-giau').onchange = () => { this.save({ ...this.saved(), giau: this.el('so-giau').checked }); this.draw(); };
         this.el('so-ten').oninput = () => { const data = this.saved(); data.title = this.el('so-ten').value; this.save(data); this.draw(); };
         this.el('so-khoe').onclick = () => this.share();
     }

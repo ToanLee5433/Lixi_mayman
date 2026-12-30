@@ -130,7 +130,12 @@ const DeLoc = (() => {
             await new Promise(r => setTimeout(r, 380 + Math.min(500, reply.text.length * 4)));
             dots.remove();
         }
-        bubble('dl-de' + (reply.serious ? ' dl-that' : ''), reply.text);
+        const said = bubble('dl-de' + (reply.serious ? ' dl-that' : ''), reply.text);
+        if (!now && !reply.serious) { // nút chép nằm ngay trong bong bóng, khỏi nhầm với câu gợi ý bên dưới
+            const copyButton = button('Sao chép', 'dl-chep', () => copy(reply.text, copyButton));
+            said.append(copyButton);
+            el('loi').scrollTop = el('loi').scrollHeight;
+        }
         if (mine !== turn) return;
         face(el('mat'), reply.mood);
         const tasks = make('div', 'dl-viec');
@@ -141,8 +146,6 @@ const DeLoc = (() => {
         }
         if (reply.draft) {
             if (['wish', 'couplet'].includes(reply.draft.kind)) add('Đưa vào thiệp', () => toCard(reply.draft));
-            const copyButton = button('Sao chép', 'btn btn-sm', () => copy(reply.text, copyButton));
-            tasks.append(copyButton);
         }
         if (reply.name) me.name = reply.name;
         if (reply.open) add({ hohang: 'Vào phòng tập', chiso: 'Xem Chỉ số Tết', ve: 'Làm vè luôn' }[reply.open], () => show(reply.open));
@@ -197,7 +200,7 @@ const DeLoc = (() => {
     }
     function begin(topics) {
         const asked = {};
-        game = { round: 0, scores: [], used: [], list: (topics[0] === 'diem' ? topics : shuffle(topics)).slice(0, 5).map(id => {
+        game = { round: 0, scores: [], used: [], log: [], list: (topics[0] === 'diem' ? topics : shuffle(topics)).slice(0, 5).map(id => {
             const topic = DeLocBrain.hoHang.find(t => t.id === id);
             asked[id] ||= shuffle(topic.asks);
             return { topic, ask: asked[id].pop(), who: speaker[id] };
@@ -229,7 +232,8 @@ const DeLoc = (() => {
             form.append(make('p', 'dl-nho', 'Dùng y nguyên chỉ được tối đa 60 điểm. Sửa lại cho ra chất của bạn nhé.'), list);
         });
         const send = make('button', 'btn btn-red', 'Đáp lời');
-        row.append(hint, send); form.append(input, row);
+        row.append(hint, send);
+        form.append(input, row, make('p', 'dl-nho', 'Khung dễ ăn điểm: “Dạ…”, thêm một câu đùa, rồi hỏi lại “còn ' + p.goi + ' thì sao ạ?”'));
         form.onsubmit = e => { e.preventDefault(); if (input.value.trim()) reply(input.value.trim()); else input.focus(); };
         box.replaceChildren(progress(), scene, form);
         dialog.scrollTop = 0;
@@ -241,6 +245,8 @@ const DeLoc = (() => {
         const result = DeLocBrain.judge(text, topic.id, p.goi, game.used);
         if (topic.replies.includes(text) && result.score > 60) { result.score = 60; result.line = 'Bài mẫu của Dê, an toàn đấy. Thêm chất riêng của bạn thì mới ăn điểm cao.'; }
         game.used.push(text); game.scores.push(result.score);
+        const others = DeLocBrain.hoHang.find(t => t.id === topic.id).replies.filter(t => t !== text);
+        game.log.push({ ten: p.ten, hoi: game.list[game.round].ask, dap: text, result, mom: shuffle(others)[0] });
         const good = result.score >= 70, bad = result.score < 35, box = el('p-hohang');
         face(el('mat'), good ? 'cuoi' : bad ? 'soc' : 'vui');
         sound(good ? 'win' : bad ? 'error' : 'flip');
@@ -262,7 +268,7 @@ const DeLoc = (() => {
         const average = Math.round(game.scores.reduce((a, b) => a + b, 0) / 5), old = best.get(), box = el('p-hohang');
         const [title, detail] = DeLocBrain.danhHieu(average), record = average > old;
         if (record) best.set(average);
-        const scores = progress();
+        const [scores, detail2] = review(game.log);
         game = null;
         face(el('mat'), average >= 70 ? 'ngau' : average >= 35 ? 'cuoi' : 'soc');
         Vfx.celebrate(average >= 70 ? 3 : average >= 35 ? 2 : 1, el('mat'));
@@ -271,9 +277,32 @@ const DeLoc = (() => {
         const row = make('div', 'dl-hang'), send = button('Khoe với bạn bè', 'btn', () => share('Mình được ' + average + ' điểm Đấu trí họ hàng, danh hiệu “' + title + '”. Chan đê bạn đỡ được 5 câu hỏi xoáy của cô dì chú bác! ' + location.origin, send));
         row.append(button('Chơi ván nữa', 'btn btn-red', startScreen), send);
         const head = make('h3', 'dl-danh', title); head.tabIndex = -1;
-        box.replaceChildren(scores, line, head, make('p', 'dl-lon', 'Điểm trung bình ' + average + '. ' + detail),
+        box.replaceChildren(scores, make('p', 'dl-nho dl-mach', 'Chạm vào một điểm để xem lại câu đó.'), detail2, line, head, make('p', 'dl-lon', 'Điểm trung bình ' + average + '. ' + detail),
             make('p', 'dl-nho', record && old ? 'Phá kỷ lục cũ ' + old + ' điểm!' : 'Kỷ lục trên máy này: ' + Math.max(old, average) + ' điểm'), row);
         dialog.scrollTop = 0; head.focus({ preventScroll: true });
+    }
+
+    // Năm ô điểm: chạm ô nào đọc lại câu đó, câu mình đáp và một câu Dê mớm
+    function review(log) {
+        const row = make('div', 'dl-vong dl-xem'), panel = make('div', 'dl-xem-cau');
+        panel.hidden = true; panel.setAttribute('role', 'status');
+        log.forEach((item, i) => {
+            const cell = button(String(item.result.score), '', () => {
+                const opened = cell.getAttribute('aria-expanded') !== 'true';
+                [...row.children].forEach(b => b.setAttribute('aria-expanded', 'false'));
+                cell.setAttribute('aria-expanded', String(opened));
+                panel.hidden = !opened;
+                if (!opened) return;
+                const part = (label, text) => { const p = make('p'); p.append(make('b', '', label + ': '), text); return p; };
+                panel.replaceChildren(part(item.ten + ' hỏi', item.hoi), part('Bạn đáp', item.dap), part('Dê chấm ' + item.result.score, item.result.line),
+                    ...(item.result.flags.length ? [part('Ghi nhận', item.result.flags.join(', '))] : []), part('Lần sau thử', '“' + item.mom + '”'));
+                panel.scrollIntoView({ block: 'nearest' });
+            });
+            cell.setAttribute('aria-label', 'Câu ' + (i + 1) + ', ' + item.result.score + ' điểm, xem lại');
+            cell.setAttribute('aria-expanded', 'false');
+            row.append(cell);
+        });
+        return [row, panel];
     }
 
     // ---------- Chỉ số Tết và vè: chung một phiếu ----------
@@ -309,6 +338,9 @@ const DeLoc = (() => {
         row.append(button('Nghe vè về mình', 'btn', () => { show('ve'); veScreen(); }), button('Đo người khác', 'btn', () => { me.name = ''; formScreen('chiso'); }));
         const chu = make('ul', 'dl-chu'); // chữ trong ảnh nhỏ trên điện thoại, chép lại bằng chữ thường
         [...data.stats, ['Tuyệt chiêu', data.skill], ['Điểm yếu', data.weak], ['Nhiệm vụ mùng Một', data.quest]].forEach(([k, v]) => { const li = make('li'); li.append(make('b', '', k + ': '), String(v)); chu.append(li); });
+        canvas.onclick = () => App.zoom(canvas, 'Thẻ Chỉ số Tết');
+        const big = button('Xem ảnh lớn', 'btn', canvas.onclick);
+        row.append(big);
         box.replaceChildren(canvas, row, chu, make('p', 'dl-nho', 'Chỉ để cười cho vui, không phải lời đoán.'));
         dialog.scrollTop = 0;
         face(el('mat'), 'ngau'); sound('drum');
@@ -337,8 +369,8 @@ const DeLoc = (() => {
         fit(data.name, 482, 44, 880, body); c.fillStyle = red; fit(data.title, 566, 82, 890, head); c.fillStyle = ink; fit(data.sub, 614, 36, 880, body);
         data.stats.forEach(([label, n], i) => {
             const y = 640 + i * 76;
-            c.textAlign = 'left'; c.font = body(29); c.fillStyle = ink; c.fillText(label, 100, y + 26);
-            c.textAlign = 'right'; c.font = head(38); c.fillText(n, 980, y + 28);
+            c.textAlign = 'left'; c.font = body(36, 700); c.fillStyle = ink; c.fillText(label, 100, y + 28);
+            c.textAlign = 'right'; c.font = head(46); c.fillText(n, 980, y + 29);
             c.beginPath(); c.roundRect(100, y + 38, 880, 22, 11); c.fillStyle = '#ffe9c2'; c.fill();
             c.save(); c.clip(); const pair = [['#ff5a3c', '#b50d18'], ['#6da2ff', '#1f4bb0'], ['#3fd09a', '#0b7450'], ['#ffe07a', '#ee9418'], ['#ffb3c8', '#e8527f']][i], fill = c.createLinearGradient(100, 0, 980, 0);
             fill.addColorStop(0, pair[1]); fill.addColorStop(1, pair[0]); c.fillStyle = fill; c.fillRect(100, y + 38, 880 * n / 100, 22); c.restore();
@@ -392,8 +424,12 @@ const DeLoc = (() => {
             delete play.dataset.on; play.textContent = 'Gõ mõ đọc vè';
         });
         const send = button('Chia sẻ', 'btn', () => share(lines.join('\n'), send));
-        row.append(play, button('Bài khác', 'btn', veScreen), send, button('Đổi tên', 'btn', () => { stopVe(); formScreen('ve'); }));
-        box.replaceChildren(poem, row);
+        const keep = button('Sao chép', 'btn', () => copy(lines.join('\n'), keep));
+        row.append(play, keep, button('Bài khác', 'btn', veScreen));
+        row.classList.add('dl-ve-nut'); play.classList.add('btn-block');
+        const foot = make('div', 'dl-hang');
+        foot.append(send, button('Đổi tên', 'btn', () => { stopVe(); formScreen('ve'); }));
+        box.replaceChildren(row, poem, foot);
         dialog.scrollTop = 0;
     }
 
