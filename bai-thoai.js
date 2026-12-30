@@ -9,7 +9,10 @@ const BaiThoai = (() => {
     const STUN = { urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] };
     let ice = [STUN], fetching = null, turn = 0; // turn đổi mỗi lần tắt, để lần bật đang dở biết mà thôi
     let table = null, hooks = null, mine = 0, mic = null, muted = false, inbox = null, onMail = null, timer = 0, box = null, audio = null, meters = new Map();
-    const peers = new Map(); // ghế -> { pc, v, el, state, since, tries }
+    const peers = new Map(); // ghế -> { pc, v, el, state, since, wait, tries, away }
+    const heard = new Map(); // ghế gửi -> lời hẹn đã nhận, để không xử lý hai lần
+    const TRIES = 3; // nối hỏng liền thì thử lại chừng này lần; nối được một lần là đếm lại
+    let at = 0, flagged = 0; // ghế đang nghe hộp thư, lần cuối ghi lại cờ micro
     const on = () => !!mine;
     const esc = text => String(text ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
     const others = () => Object.entries(table?.data?.ghe || {}).map(([i, s]) => [Number(i), s]).filter(([i, s]) => i !== table.seat && s.on !== false);
@@ -26,7 +29,7 @@ const BaiThoai = (() => {
     function relays() { // Lấy được thì giữ cho cả lần mở trang; hỏng thì lần bật sau thử lại
         return fetching ||= (async () => {
             const config = await RoomService.rest('cauHinh/turn');
-            return [...[].concat(config?.servers || []).filter(usable), ...await metered(config?.url)];
+            return [...await metered(config?.url), ...[].concat(config?.servers || []).filter(usable)]; // trạm đứng trước được ưu tiên: Metered gần hơn, ExpressTURN đỡ khi hết dung lượng
         })().catch(() => []).then(list => { if (!list.length) fetching = null; return list; });
     }
 
@@ -43,43 +46,68 @@ const BaiThoai = (() => {
     function drop(seat) { const p = peers.get(seat); if (!p) return; p.pc.onconnectionstatechange = null; p.pc.close(); p.el?.remove(); peers.delete(seat); meters.delete(seat); }
     function connect(seat, v, tries = 0) {
         drop(seat);
-        const pc = new RTCPeerConnection({ iceServers: ice }), peer = { pc, v, el: null, state: 'noi', since: Date.now(), tries }; peers.set(seat, peer);
+        const pc = new RTCPeerConnection({ iceServers: ice }), peer = { pc, v, el: null, state: 'noi', since: Date.now(), wait: 20000, tries, away: 0 }; peers.set(seat, peer);
         mic.getTracks().forEach(t => pc.addTrack(t, mic));
         pc.ontrack = event => { const el = peer.el ||= document.body.appendChild(Object.assign(document.createElement('audio'), { autoplay: true })); el.srcObject = event.streams[0]; el.play?.().catch(() => { peer.blocked = true; paint(); }); meter(seat, event.streams[0]); };
-        pc.onconnectionstatechange = () => { if (peers.get(seat) !== peer) return; peer.state = pc.connectionState === 'connected' ? 'xong' : ['failed', 'closed'].includes(pc.connectionState) ? 'hong' : 'noi'; paint(); };
+        pc.onconnectionstatechange = () => {
+            if (peers.get(seat) !== peer) return; const now = pc.connectionState;
+            if (now === 'connected') Object.assign(peer, { state: 'xong', tries: 0 });
+            else if (now === 'disconnected') Object.assign(peer, { state: 'noi', since: Date.now(), wait: 8000 }); // thường tự nối lại, đợi 8 giây rồi mới làm đường mới
+            else if (now === 'failed' || now === 'closed') fail(peer);
+            else peer.state = 'noi';
+            paint();
+        };
         return peer;
     }
+    const fail = peer => Object.assign(peer, { state: 'hong', since: Date.now() });
     // Gửi một lần cả lời hẹn lẫn đường đi (đợi gom đủ, tối đa 2,5 giây, có trạm chuyển tiếp thì 4 giây) cho đỡ tốn lượt ghi.
     async function describe(pc, make) {
         await pc.setLocalDescription(await make.call(pc));
         if (pc.iceGatheringState !== 'complete') await new Promise(done => {
             let soon; const finish = () => { clearTimeout(end); clearTimeout(soon); done(); }, end = setTimeout(finish, ice.length > 1 ? 4000 : 2500);
             pc.onicegatheringstatechange = () => { if (pc.iceGatheringState === 'complete') finish(); };
-            pc.onicecandidate = event => { if (event.candidate?.type === 'relay') { clearTimeout(soon); soon = setTimeout(finish, 500); } }; // có đường qua trạm rồi thì khỏi đợi nốt các cổng còn lại
+            pc.onicecandidate = event => { if (event.candidate?.type === 'relay') { clearTimeout(soon); soon = setTimeout(finish, 800); } }; // có đường qua trạm rồi thì đợi thêm chút cho trạm kia, khỏi đợi nốt các cổng
         });
         return pc.localDescription.sdp;
     }
-    const send = (to, k, v, s) => inbox.child(`${to}/${table.seat}`).set({ k, a: mine, b: v, s }).catch(() => { const p = peers.get(to); if (p) { p.state = 'hong'; paint(); } });
-    async function call(seat, v, tries) { const peer = connect(seat, v, tries); try { const s = await describe(peer.pc, peer.pc.createOffer); if (peers.get(seat) === peer && mine) await send(seat, 'offer', v, s); } catch { peer.state = 'hong'; paint(); } }
-    async function mail(all) {
+    const send = (to, k, v, s) => inbox.child(`${to}/${table.seat}`).set({ k, a: mine, b: v, s }).catch(() => { const p = peers.get(to); if (p) { fail(p); paint(); } });
+    async function call(seat, v, tries) { const peer = connect(seat, v, tries); try { const s = await describe(peer.pc, peer.pc.createOffer); if (peers.get(seat) === peer && mine) await send(seat, 'offer', v, s); } catch { fail(peer); paint(); } }
+    async function answer(seat, m) {
+        let peer = peers.get(seat);
+        try {
+            if (m.k === 'offer') { peer = connect(seat, m.a); await peer.pc.setRemoteDescription({ type: 'offer', sdp: m.s }); const s = await describe(peer.pc, peer.pc.createAnswer); if (peers.get(seat) === peer) await send(seat, 'answer', m.a, s); }
+            else if (peer && peer.v === m.a && peer.pc.signalingState === 'have-local-offer') await peer.pc.setRemoteDescription({ type: 'answer', sdp: m.s });
+        } catch { if (peer && peers.get(seat) === peer) fail(peer); }
+        paint();
+    }
+    function mail(all) {
         if (!mine) return;
         for (const [from, m] of Object.entries(all || {})) {
-            const seat = Number(from); if (!m || m.b !== mine) continue;
-            inbox.child(`${table.seat}/${from}`).remove().catch(() => {});
-            try {
-                if (m.k === 'offer') { const peer = connect(seat, m.a); await peer.pc.setRemoteDescription({ type: 'offer', sdp: m.s }); const s = await describe(peer.pc, peer.pc.createAnswer); if (peers.get(seat) === peer) await send(seat, 'answer', m.a, s); }
-                else { const peer = peers.get(seat); if (peer && peer.v === m.a && peer.pc.signalingState === 'have-local-offer') await peer.pc.setRemoteDescription({ type: 'answer', sdp: m.s }); }
-            } catch { const p = peers.get(seat); if (p) p.state = 'hong'; }
-            paint();
+            const seat = Number(from); if (!m || m.b !== mine || heard.get(seat) === m.s) continue;
+            heard.set(seat, m.s); // xoá là hộp thư báo lại ngay tại máy, đánh dấu trước đã
+            inbox.child(`${at}/${from}`).remove().catch(() => {});
+            answer(seat, m); // không đợi: bàn đông thì trả lời cùng lúc, người sau khỏi chờ người trước
         }
     }
+    const listen = seat => { at = seat; inbox.child(String(at)).on('value', onMail); };
     function step() {
-        if (!mine) return; const live = new Map(others().filter(([, s]) => s.v > 0));
-        for (const seat of [...peers.keys()]) if (!live.has(seat) || live.get(seat).v !== peers.get(seat).v) drop(seat);
-        for (const [seat, s] of live) {
+        if (!mine) return;
+        if (table.seat !== at) { // rớt mạng lâu, ngồi lại sang ghế khác
+            inbox.child(String(at)).off('value', onMail); [...peers.keys()].forEach(drop); meters.delete(at); meter(table.seat, mic); listen(table.seat);
+        }
+        const ghe = table.data?.ghe || {}, now = Date.now();
+        // Nối lại sau khi rớt mạng thì bàn ghi lại ghế và cờ micro mất theo: ghi lại, kẻo bạn chơi tưởng mình đã tắt.
+        if (table.connected && ghe[table.seat] && ghe[table.seat].v !== mine && now - flagged > 3000) { flagged = now; table.voice(mine).catch(() => {}); }
+        for (const [seat, peer] of peers) {
+            const s = ghe[seat];
+            if (s && s.on !== false && s.v === peer.v) { peer.away = 0; continue; }
+            // Tắt micro, rời bàn hay bật lại thì bỏ ngay. Chỉ báo vắng hay mất cờ (mạng chớp) thì giữ tiếng thêm 10 giây.
+            if (!s || s.v === 0 || (s.v && s.v !== peer.v) || now - (peer.away ||= now) > 10000) drop(seat);
+        }
+        for (const [seat, s] of others().filter(([, s]) => s.v > 0)) {
             const peer = peers.get(seat);
-            if (peer && peer.state === 'noi' && Date.now() - peer.since > 20000) { peer.state = 'hong'; paint(); }
-            if (table.seat < seat && (!peer || peer.state === 'hong' && peer.tries < 1 && Date.now() - peer.since > 6000)) call(seat, s.v, peer ? peer.tries + 1 : 0); // Ghế số nhỏ gọi trước để hai bên khỏi giành nhau
+            if (peer?.state === 'noi' && now - peer.since > peer.wait) { peer.state = 'hong'; paint(); }
+            if (table.seat < seat && (!peer || peer.state === 'hong' && peer.tries < TRIES && now - peer.since > 6000)) call(seat, s.v, peer ? peer.tries + 1 : 0); // Ghế số nhỏ gọi trước để hai bên khỏi giành nhau
         }
         lights(); paint();
     }
@@ -95,13 +123,14 @@ const BaiThoai = (() => {
         if (!table || mine || ticket !== turn) { stream.getTracks().forEach(t => t.stop()); return; }
         ice = [STUN, ...found];
         mic = stream; muted = false; mine = 1 + Math.floor(Math.random() * 999999998); meter(table.seat, stream);
-        inbox = table.mail(); onMail = snap => mail(snap.val()); inbox.child(String(table.seat)).on('value', onMail);
+        RoomService.keep?.('thoai'); // đang nói thì tab ẩn lâu cũng không bị ngắt khỏi bàn
+        inbox = table.mail(); onMail = snap => mail(snap.val()); listen(table.seat);
         try { await table.voice(mine); } catch { stop(); App.showToast('Chưa bật được. Kiểm tra mạng rồi thử lại nhé.', 'error'); return; }
         timer = setInterval(step, 500); step(); paint();
     }
     function stop() {
-        turn++; clearInterval(timer); if (inbox && onMail) { inbox.child(String(table.seat)).off('value', onMail); inbox.child(String(table.seat)).remove().catch(() => {}); }
-        if (mine) table?.voice(0).catch(() => {}); mine = 0; [...peers.keys()].forEach(drop); mic?.getTracks().forEach(t => t.stop()); mic = null; onMail = null; meters.clear();
+        turn++; clearInterval(timer); if (inbox && onMail) { inbox.child(String(at)).off('value', onMail); inbox.child(String(at)).remove().catch(() => {}); }
+        if (mine) { table?.voice(0).catch(() => {}); RoomService.drop?.('thoai'); } mine = 0; heard.clear(); flagged = 0; [...peers.keys()].forEach(drop); mic?.getTracks().forEach(t => t.stop()); mic = null; onMail = null; meters.clear();
         hooks?.root.querySelectorAll('.dang-noi').forEach(el => el.classList.remove('dang-noi')); paint();
     }
     function paint() {
