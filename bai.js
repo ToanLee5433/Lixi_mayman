@@ -465,7 +465,8 @@ const Bai = (() => {
         if (!table.local && typeof BaiThoai !== 'undefined') BaiThoai.attach(table, { root, nameAt, matOf, seatOf: g => Number(table.data?.van?.cho?.[g]) });
         if (!guarded) { history.pushState({ bai: true }, ''); guarded = true; } addEventListener('popstate', popped);
         function close(silent) {
-            if (closed) return; closed = true; clearInterval(clock); watch.disconnect(); unpeek(); if (!table.local && typeof BaiThoai !== 'undefined') BaiThoai.stop(); if (typeof BaiGiong !== 'undefined') BaiGiong.stop(); // Rời màn bàn thì tắt micro, không để thu âm mà không thấy nút tắt visualViewport?.removeEventListener('resize', lift); visualViewport?.removeEventListener('scroll', lift); removeEventListener('popstate', popped); removeEventListener('pointermove', slide); removeEventListener('pointerup', drop); removeEventListener('pointercancel', drop); App.gameMusic?.(null); root.remove();
+            if (closed) return; closed = true; clearInterval(clock); watch.disconnect(); unpeek(); if (!table.local && typeof BaiThoai !== 'undefined') BaiThoai.stop(); if (typeof BaiGiong !== 'undefined') BaiGiong.stop(); // Rời màn bàn thì tắt micro, không để thu âm mà không thấy nút tắt
+            visualViewport?.removeEventListener('resize', lift); visualViewport?.removeEventListener('scroll', lift); removeEventListener('popstate', popped); removeEventListener('pointermove', slide); removeEventListener('pointerup', drop); removeEventListener('pointercancel', drop); App.gameMusic?.(null); root.remove();
             table.onMove = table.onStart = null; if (table.local) table.leave(); else { table.onChange = null; if (table.S && table.S.phase !== 'het' && table.me >= 0) table.setAuto(true); }
             if (view === api) { view = null; document.body.classList.remove('gop-dang-choi'); if (silent) return; if (guarded) { guarded = false; history.back(); } onClose?.(); }
         }
