@@ -1,0 +1,758 @@
+// Chen Chợ Tết: sảnh, phòng chờ và bàn chơi. Luật ở chen-core.js, ván và mạng ở chen-ban.js.
+const Chen = (() => {
+    const C = ChenCore, B = ChenBan, kit = Hoi.kit;
+    const KEY = 'lixi-chen';
+    const store = (() => {
+        let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* Máy chặn lưu thì chơi ván nào biết ván đó. */ }
+        return { nv: 'ti', name: '', rivals: 3, rounds: 10, doi: false, so: {}, ngay: {}, hop: 2, ban: [], luat: false, ...saved };
+    })();
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch { /* như trên */ } };
+    const esc = text => String(text ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+    const cleanName = text => String(text ?? '').normalize('NFC').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 20);
+    const play = (cue, opts) => { if (typeof Sound !== 'undefined') Sound.play(cue, opts); };
+    const calm = () => kit.calm();
+
+    // ---------- Hình ----------
+    const art = name => `art/3d/cc-${name}.webp?v=chen1`;
+    const face = (nv, mood = 'hoi') => `art/3d/n-${nv}-${mood}.webp?v=tro1`;
+    const GOODS = { mangcau: 'h-mangcau.webp?v=tro7', dua: 'h-dua.webp?v=tro7', dudu: 'h-dudu.webp?v=tro7', xoai: 'h-xoai.webp?v=tro7', banh: 'h-la.webp?v=tro7', la: 'h-la.webp?v=tro7', nep: 'h-nep.webp?v=chen1', nhan: 'h-nhan.webp?v=chen1', dao: 'h-hoadao.webp?v=tro7', mai: 'h-hoamai.webp?v=tro7', ga: 'h-ga.webp?v=tro7', lixi: 'h-lixi.webp?v=tro7', do: 'i-chu.webp?v=gam1' };
+    const goods = h => 'art/3d/' + GOODS[h];
+    const horse = (g, run) => art(`ngua-${g}${run ? '-phi' : ''}`);
+    const COLOR = ['#ff4d3d', '#ffc02e', '#22c58a', '#4f8dff'], MAU = ['đỏ', 'vàng', 'xanh ngọc', 'xanh lam'];
+    const TAG = { mangcau: 'Cầu', dua: 'Vừa', dudu: 'Đủ', xoai: 'Xài', banh: 'Bánh', dao: 'Đào', mai: 'Mai', ga: 'Gà', lixi: 'Lì xì', do: 'Vế đối' };
+    const CON = [['bau', 'bầu'], ['cua', 'cua'], ['tom', 'tôm'], ['ca', 'cá'], ['ga', 'gà'], ['nai', 'nai']];
+    const XY = i => i <= 4 ? [i, 0] : i <= 9 ? [4, i - 4] : i <= 14 ? [14 - i, 6] : [0, 20 - i];
+    const GIO = [['sang', 'Chợ sớm'], ['trua', 'Chợ trưa'], ['chieu', 'Chợ chiều'], ['toi', 'Chợ đêm'], ['giao', 'Giao thừa']];
+    const gioCua = S => S.r >= S.rounds ? 4 : Math.min(3, Math.floor((S.r - 1) / Math.max(1, S.rounds - 1) * 4));
+    // Câu cửa miệng của từng người trong nhà
+    const QUIPS = {
+        ba: { thang: ['Trả giá là nghề của bà!', 'Mua được rẻ nha!'], thua: ['Thôi, bà nhường đó.', 'Để phiên sau.'], phao: ['Trời đất quỷ thần ơi!'], du: ['Mâm này đẹp chưa!'] },
+        bac: { thang: ['Của ngon phải về nhà bác.', 'Chậm mà chắc.'], thua: ['Hừm, khá đấy.'], phao: ['Đứa nào cài pháo?!'], du: ['Ra dáng Tết rồi.'] },
+        chu: { thang: ['Chú đi tắt mà!', 'Ngon lành!'], thua: ['Chú nhường cho vui.'], phao: ['Ơ, pháo à? Được đền!'], du: ['Chú đỉnh chưa?'] },
+        co: { thang: ['Cô bán rẻ cho em nha!', 'Hên ghê!'], thua: ['Được dúi lộc cũng vui.'], phao: ['Á á á!'], du: ['Chụp hình khoe liền!'] },
+        ti: { thang: ['Con nhanh hơn!', 'Hí hí!'], thua: ['Huhu chậm chân.'], phao: ['Oái! Đoàng rồi!'], du: ['Mẹ ơi con giỏi chưa!'] },
+        na: { thang: ['Của con nha!', 'Yeah!'], thua: ['Không sao, con gói bánh.'], phao: ['Giật cả mình!'], du: ['Bánh thơm quá!'] },
+        hai: { thang: ['Anh hốt trước!', 'Đi là trúng.'], thua: ['Ờ, cũng được.'], phao: ['Gậy ông đập lưng ông?'], du: ['Trùm chợ đây rồi.'] },
+        tu: { thang: ['Hoa này chị chốt!', 'Xinh quá!'], thua: ['Chị để dành phiên sau.'], phao: ['Trời, hư hết tóc!'], du: ['Nhà chị đẹp nhất xóm.'] }
+    };
+    const quip = (nv, pool) => { const list = QUIPS[nv]?.[pool]; return list ? list[Math.floor(Math.random() * list.length)] : ''; };
+    const ICON = {
+        back: '<path d="M15 5l-7 7 7 7"/>', help: '<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 113.500 2.300c-.8.4-1 .9-1 1.700M12 17h.01"/>',
+        chat: '<path d="M4 5h16v11H10l-5 4v-4H4z"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',
+        bag: '<path d="M5 9h14l-1.500 11h-11zM8.500 9a3.500 3.500 0 017 0"/>'
+    };
+    const icon = name => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[name]}</svg>`;
+
+    const LUAT = `<dl>
+        <div><dt>Mỗi phiên</dt><dd>Ai cũng chọn một lá bước (1 tới 6), đi xuôi hay ngược tuỳ ý, rồi cả bàn lật cùng lúc. Lá đã đi thì bỏ. Còn một lá thì được nhận lại cả bộ.</dd></div>
+        <div><dt>Chen hàng</dt><dd>Tới sạp một mình thì được hàng. Nhiều người cùng tới thì ai đi <b>ít bước hơn</b> được. Bằng bước thì hàng nằm lại. Bị chen có lộc an ủi.</dd></div>
+        <div><dt>Hàng ế</dt><dd>Sạp không ai mua thì chủ sạp kèm thêm lộc, tối đa 4.</dd></div>
+        <div><dt>Pháo</dt><dd>Cài lén một quả ở sạp bất kỳ. Ai tới đúng sạp đó trong phiên này giật mình bỏ chạy, không mua được. Pháo không nổ với người nhà mình.</dd></div>
+        <div><dt>Tính lộc</dt><dd>Mâm Cầu Vừa Đủ Xài: 1 món 1 lộc, 2 món 3, 3 món 7, đủ 4 món 12. Nồi bánh chưng (lá dong, gạo nếp, nhân thịt) 10. Đôi câu đối 8. Gà cúng 4. Mỗi cành đào, mai 1; nhà nhiều cành nhất thêm 6.</dd></div>
+        <div><dt>Ghé chỗ khác</dt><dd>Đình +3. Ông đồ cho một vế đối. Quầy pháo phát thêm pháo. Bầu cua được 2 tới 8 lộc. Về nhà mình +3, xông đất nhà người ta +2 (chủ nhà +1).</dd></div>
+    </dl>`;
+
+    let table = null, view = null; // table: bàn chơi chung đang ngồi; view: bàn đang mở
+    const active = () => document.getElementById('screen-hoi').classList.contains('active') && document.getElementById('screen-hoi').dataset.view === 'chencho';
+
+    // ==================== SẢNH ====================
+    const segment = (key, label, options, chosen) => `<div class="hoi-seg" role="group" aria-label="${label}">${options.map(([v, t]) => `<button type="button" data-${key}="${v}" aria-pressed="${v === chosen}">${t}</button>`).join('')}</div>`;
+    const meo = k => `<b>${C.CHARS[k].meo}.</b> ${C.CHARS[k].ta}`;
+    const charPick = () => `<div class="cc-nguoi" role="group" aria-label="Chọn người đi chợ">${Object.entries(C.CHARS).map(([k, c]) => `<button type="button" data-nv="${k}" aria-pressed="${k === store.nv}"><img src="${face(k)}" alt="" width="240" height="240" loading="lazy" draggable="false"><b>${c.ten}</b></button>`).join('')}</div><p class="cc-meo" aria-live="polite">${meo(store.nv)}</p>`;
+    function wirePick(box, after) {
+        box.querySelectorAll('[data-nv]').forEach(b => { b.onclick = () => {
+            store.nv = b.dataset.nv; save(); play('nac'); Vfx.pop(b, 1.12);
+            box.querySelectorAll('[data-nv]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+            box.querySelector('.cc-meo').innerHTML = meo(store.nv); after?.(store.nv);
+        }; });
+    }
+    const titleOf = wins => wins >= 25 ? 'Trùm chợ Tết' : wins >= 10 ? 'Mối ruột cả chợ' : wins >= 3 ? 'Tay mặc cả' : 'Lính mới đi chợ';
+    function ledger() {
+        const so = store.so; if (!so.van) return '';
+        return `<section class="khung cc-so"><h2>${titleOf(so.thang || 0)}</h2><div>${[[so.thang || 0, 'phiên thắng'], [so.cao || 0, 'lộc cao nhất'], [so.noi || 0, 'nồi bánh'], [so.mam || 0, 'mâm đủ bốn']].map(([n, t]) => `<p><b>${n}</b><span>${t}</span></p>`).join('')}</div></section>`;
+    }
+    const others = (nv, n) => { const pool = Object.keys(C.CHARS).filter(k => k !== nv); return Array.from({ length: n }, () => pool.splice(Math.floor(Math.random() * pool.length), 1)[0]); };
+
+    function lobby(stage) {
+        if (table) return waiting(stage);
+        const day = B.dayKey(), mine = store.ngay[day], rivals = Math.min(3, Math.max(1, store.rivals));
+        stage.innerHTML = `<div class="cc-sanh">
+            <section class="cc-bia"><img src="${art('bia')}" width="960" height="720" alt="Bốn chú ngựa đi chợ Tết đêm" draggable="false"><div><h2>Chen Chợ Tết</h2><p>Phiên chợ cuối năm. Đoán ý cả nhà, chen cho được hàng về dọn mâm.</p></div></section>
+            <section class="khung cc-cach"><ol>
+                <li><img src="${art('ngua-0')}" alt=""><p><b>Cả nhà chọn bước cùng lúc</b><span>Một lá từ 1 tới 6, đi xuôi hay ngược tuỳ bạn.</span></p></li>
+                <li><img src="${goods('xoai')}" alt=""><p><b>Đến một mình thì được hàng</b><span>Đụng nhau thì ai đi ít bước hơn được.</span></p></li>
+                <li><img src="art/3d/h-banhchung.webp?v=tro7" alt=""><p><b>Gom cho đủ bộ</b><span>Mâm cầu vừa đủ xài, bánh chưng, đào mai, câu đối.</span></p></li>
+            </ol><details><summary>Luật đầy đủ</summary>${LUAT}</details></section>
+            <section class="khung cc-chon"><h2>Bạn là ai trong nhà?</h2>${charPick()}</section>
+            <section class="khung cc-may"><h2>Đi chợ với họ hàng</h2><p>Chơi ngay trên máy, khỏi đăng nhập.</p>
+                ${segment('doi', 'Số người máy', [1, 2, 3].map(n => [n, `${n} người`]), rivals)}
+                ${segment('vong', 'Độ dài phiên chợ', [[8, 'Chợ sớm, 8 phiên'], [12, 'Chợ phiên, 12 phiên']], store.rounds <= 8 ? 8 : 12)}
+                <label class="hoi-check" id="cc-doi-box" ${rivals === 3 ? '' : 'hidden'}><input type="checkbox" id="cc-doi" ${store.doi ? 'checked' : ''}> Chia đội: nhà Nội đấu nhà Ngoại</label>
+                <button class="btn btn-gold btn-lg btn-block" id="cc-vao">Vào chợ</button></section>
+            <section class="khung cc-mang"><h2>Chơi với người thật</h2><p>Hai tới bốn người, mỗi người một điện thoại, có nhắn tin và nói chuyện. Thiếu người thì họ hàng máy ngồi đỡ.</p>
+                <label for="cc-ten">Tên của bạn</label><input id="cc-ten" maxlength="20" autocomplete="nickname" value="${esc(store.name)}" placeholder="Ví dụ: Bé Na">
+                <button class="btn btn-red btn-block" id="cc-mo">Mở bàn, rủ cả nhà</button>
+                <form id="cc-vaoban"><input id="cc-ma" maxlength="7" autocapitalize="characters" autocomplete="off" placeholder="Mã bàn 6 chữ" aria-label="Mã bàn"><button class="btn">Vào bàn</button></form></section>
+            <section class="khung cc-ngay"><h2>Phiên chợ hôm nay</h2><p>Cả nước đi cùng một phiên: cùng hàng, cùng đối thủ. ${mine ? `Bạn được <b>${mine.tong} lộc</b>, ${mine.hang ? `đứng thứ ${mine.hang + 1}` : 'đứng nhất'}.` : `Bà Nội cầm ngựa của ${esc(C.CHARS[store.nv].ten)} được <b id="cc-par">…</b> lộc. Vượt được không?`}</p>
+                <button class="btn ${mine ? '' : 'btn-gold'} btn-block" id="cc-hom">${mine ? 'Đi lại lấy điểm cao hơn' : 'Đi phiên hôm nay'}</button></section>
+            <section class="khung cc-chuyen"><h2>Chuyền một máy</h2><p>Không cần mạng. Tới lượt ai người đó cầm máy chọn lén.</p>
+                ${segment('hop', 'Mấy người chơi', [2, 3, 4].map(n => [n, `${n} người`]), store.hop)}
+                <div id="cc-ds"></div><button class="btn btn-block" id="cc-chuyen">Bắt đầu chuyền máy</button></section>
+            ${ledger()}</div>`;
+        const $ = s => stage.querySelector(s);
+        const later = setTimeout(() => { const slot = $('#cc-par'); if (slot) slot.textContent = B.par(day, store.nv); }, 60); kit.onLeave(() => clearTimeout(later));
+        wirePick($('.cc-chon'), () => lobby(stage));
+        const seg = (key, fn) => stage.querySelectorAll(`[data-${key}]`).forEach(b => { b.onclick = () => { stage.querySelectorAll(`[data-${key}]`).forEach(x => x.setAttribute('aria-pressed', String(x === b))); play('cham'); fn(Number(b.dataset[key])); save(); }; });
+        seg('doi', n => { store.rivals = n; $('#cc-doi-box').hidden = n !== 3; });
+        seg('vong', n => { store.rounds = n; });
+        seg('hop', n => { store.hop = n; people(); });
+        $('#cc-doi').onchange = event => { store.doi = event.target.checked; save(); };
+
+        // Người chơi chuyền máy
+        function people() {
+            const list = Array.from({ length: store.hop }, (_, i) => store.ban[i] || { n: '', nv: ['ba', 'ti', 'co', 'hai'][i] });
+            store.ban = [...list, ...store.ban.slice(store.hop)];
+            $('#cc-ds').innerHTML = list.map((p, i) => `<div class="cc-mot" style="--mau:${COLOR[i]}"><button type="button" data-mat="${i}" aria-label="Đổi nhân vật người ${i + 1}, đang là ${C.CHARS[p.nv].ten}"><img src="${face(p.nv)}" alt=""></button><input data-ten="${i}" maxlength="20" value="${esc(p.n)}" placeholder="${C.CHARS[p.nv].ten}" aria-label="Tên người ${i + 1}"></div>`).join('');
+            $('#cc-ds').querySelectorAll('[data-mat]').forEach(b => { b.onclick = () => {
+                const i = Number(b.dataset.mat), keys = Object.keys(C.CHARS), used = store.ban.slice(0, store.hop).map(p => p.nv); let k = keys.indexOf(store.ban[i].nv);
+                do k = (k + 1) % keys.length; while (used.includes(keys[k]));
+                store.ban[i].nv = keys[k]; save(); play('nac'); people(); Vfx.pop($(`[data-mat="${i}"]`), 1.2);
+            }; });
+            $('#cc-ds').querySelectorAll('[data-ten]').forEach(input => { input.oninput = () => { store.ban[Number(input.dataset.ten)].n = cleanName(input.value); save(); }; });
+        }
+        people();
+
+        $('#cc-vao').onclick = () => {
+            const n = Math.min(3, Math.max(1, store.rivals));
+            startLocal({ kind: 'may', people: [{ n: store.name || 'Bạn', nv: store.nv }], bots: others(store.nv, n), rounds: store.rounds <= 8 ? 8 : 12, doi: store.doi && n === 3 });
+        };
+        $('#cc-hom').onclick = () => startLocal({ kind: 'ngay', ngay: day, people: [{ n: store.name || 'Bạn', nv: store.nv }] });
+        $('#cc-chuyen').onclick = () => startLocal({ kind: 'chuyen', people: store.ban.slice(0, store.hop).map((p, i) => ({ n: p.n || C.CHARS[p.nv].ten, nv: p.nv, i })), rounds: store.rounds <= 8 ? 8 : 12, doi: store.doi && store.hop === 4 });
+
+        const enter = async (button, action) => {
+            const name = cleanName($('#cc-ten').value); if (!name) { App.showToast('Cho xin cái tên để cả bàn còn gọi.', 'error'); $('#cc-ten').focus(); return; }
+            store.name = name; save(); const before = button.textContent; button.disabled = true; button.textContent = 'Đang dọn chợ…';
+            try { const got = await action(name); if (!stage.isConnected || !active() || !button.isConnected) { got.leave(); return; } adopt(got); waiting(stage); }
+            catch (error) { App.showToast(/[À-ỹ]/.test(error.message) ? error.message : 'Chưa vào được bàn. Kiểm tra mạng rồi thử lại nhé.', 'error'); button.disabled = false; button.textContent = before; }
+        };
+        $('#cc-mo').onclick = event => enter(event.currentTarget, name => B.create(name, store.nv));
+        $('#cc-vaoban').onsubmit = event => {
+            event.preventDefault(); const code = $('#cc-ma').value.toUpperCase().replace(/[\s-]/g, '');
+            if (!/^[A-HJ-NP-Z]{6}$/.test(code)) { App.showToast('Mã bàn gồm 6 chữ cái.', 'error'); return; }
+            enter(event.target.querySelector('button'), name => B.join(code, name, store.nv));
+        };
+    }
+    function startLocal(options) {
+        const t = B.local(options);
+        open(t); t.start();
+    }
+
+    // ==================== PHÒNG CHỜ ====================
+    const link = t => location.origin + location.pathname + '?' + new URLSearchParams({ hoi: 'chencho', ban: t.code });
+    function adopt(got) {
+        table = got; if (typeof Moi !== 'undefined') Moi.ngoi('chencho', got.code);
+        got.onLost = why => { if (table !== got) return; table = null; view?.close(true); got.leave(); App.showToast(why || 'Bàn đã dọn hoặc ghế có người khác ngồi. Mở bàn khác nhé.', 'error'); if (active()) lobby(document.getElementById('hoi-stage')); };
+        got.onStart = () => { if (table !== got) return; if (view?.table === got) view.restart(); else open(got, () => { if (table === got) waiting(document.getElementById('hoi-stage')); }); };
+    }
+    function leaveTable() { if (table && !view) { const old = table; table = null; if (typeof BaiThoai !== 'undefined') BaiThoai.stop(); old.leave(); } }
+    async function share(text, url, button) {
+        const before = button.textContent;
+        try { if (navigator.share) { await navigator.share({ title: 'Chen Chợ Tết', text, url }); return; } await navigator.clipboard.writeText(text + '\n' + url); button.textContent = 'Đã sao chép, dán gửi thôi'; setTimeout(() => { button.textContent = before; }, 2200); }
+        catch (error) { if (error.name !== 'AbortError') App.showToast('Máy không cho chia sẻ. Bạn chép link này: ' + url); }
+    }
+    async function qr(box, text) {
+        if (typeof QRCode === 'undefined') await (App._qrPromise ||= new Promise(resolve => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'; s.crossOrigin = 'anonymous'; s.onload = s.onerror = resolve; document.head.append(s); }));
+        if (typeof QRCode !== 'undefined' && box.isConnected && !box.firstChild) new QRCode(box, { text, width: 168, height: 168, colorDark: '#3a0d0a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); else if (!box.firstChild) box.hidden = true;
+    }
+
+    // Bảng nhắn tin, dùng ở cả phòng chờ lẫn bàn chơi
+    const PHRASES = ['Nhường đi mà!', 'Chỗ đó của tui!', 'Ai cài pháo đó?', 'Chen nè!', 'Lộc về nhà tui!', 'Hên xui thôi', 'Chơi lẹ đi!', 'Chúc mừng năm mới!'];
+    function chatBox(host, t) {
+        const box = document.createElement('div'); box.className = 'cc-to cc-tinban'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Tin nhắn');
+        box.innerHTML = `<header><h3>Nhắn cả bàn</h3><button type="button" class="cc-dong" aria-label="Đóng">×</button></header><ol aria-live="polite"><li class="trong">Chưa ai nói gì. Mở lời trước đi.</li></ol><div class="cc-cau">${PHRASES.map(p => `<button type="button">${p}</button>`).join('')}</div><form><input maxlength="100" placeholder="Nhắn gì đó…" aria-label="Tin nhắn" enterkeyhint="send"><button class="btn btn-red btn-sm">Gửi</button></form>`;
+        host.append(box);
+        const list = box.querySelector('ol'), input = box.querySelector('input'); let last = 0;
+        const send = text => { if (Date.now() - last < 900) return; last = Date.now(); t.chat(text); };
+        box.querySelector('.cc-dong').onclick = () => { box.hidden = true; };
+        box.querySelectorAll('.cc-cau button').forEach(b => { b.onclick = () => send(b.textContent); });
+        box.querySelector('form').onsubmit = event => { event.preventDefault(); if (input.value.trim()) send(input.value); input.value = ''; };
+        return {
+            box,
+            add(name, text, mine) { list.querySelector('.trong')?.remove(); const li = document.createElement('li'); li.className = mine ? 'minh' : ''; li.innerHTML = `<b>${esc(name)}</b> ${esc(text)}`; list.append(li); while (list.children.length > 40) list.firstChild.remove(); list.scrollTop = list.scrollHeight; },
+            toggle(on = box.hidden) { box.hidden = !on; if (on) list.scrollTop = list.scrollHeight; }
+        };
+    }
+    function voiceBox(host) {
+        const box = document.createElement('div'); box.className = 'cc-to bai-thoai-cc'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Nói chuyện bằng giọng'); host.append(box); return box;
+    }
+
+    let chatLog = []; // giữ tin nhắn khi qua lại giữa phòng chờ và bàn
+    function waiting(stage) {
+        const t = table; if (!t) return lobby(stage);
+        stage.innerHTML = `<div class="cc-sanh cc-cho">
+            <section class="khung cc-ma"><p>Mã bàn</p><b>${t.code}</b><div class="cc-qr"></div><button class="btn btn-gold btn-block" id="cc-gui">Gửi link vào nhóm nhà</button></section>
+            <section class="khung"><h2>Ai đi chợ</h2><ul class="cc-ds-cho" id="cc-ghe-cho"></ul><div id="cc-luat-cho"></div><p class="cc-tinh" id="cc-tinh" role="status"></p>
+                <button class="btn btn-gold btn-lg btn-block" id="cc-bat">Mở phiên chợ</button>
+                <div class="cc-hang-nut"><button class="btn" id="cc-nhan">Nhắn tin</button><button class="btn" id="cc-noi" data-b="thoai">Nói chuyện</button><button class="btn" id="cc-roi">Rời bàn</button></div></section>
+            <section class="khung cc-chon"><h2>Đổi người đi chợ</h2>${charPick()}</section></div>`;
+        const $ = s => stage.querySelector(s), chat = chatBox(stage.querySelector('.cc-cho'), t), voice = voiceBox(stage.querySelector('.cc-cho'));
+        for (const m of chatLog) chat.add(...m);
+        t.onChat = (i, text) => { const name = t.data?.ghe?.[i]?.n || 'Ai đó'; chatLog.push([name, text, i === t.seat]); if (chatLog.length > 40) chatLog.shift(); chat.add(name, text, i === t.seat); if (i !== t.seat) { play('tinnhan'); App.showToast(`${name}: ${text}`); } };
+        if (typeof BaiThoai !== 'undefined') BaiThoai.attach(t, { root: stage, matOf: () => null });
+        let opts = { vong: store.rounds <= 8 ? 8 : 12, doi: store.doi, them: 0 }, drawn = '';
+        const paint = () => {
+            const data = t.data; if (table !== t || !data?.ghe || !$('#cc-ghe-cho')) return;
+            const host = data.lai === String(t.seat), seats = [0, 1, 2, 3].map(i => data.ghe[i]), here = seats.filter(s => s && s.on !== false).length;
+            $('#cc-ghe-cho').innerHTML = seats.map((s, i) => s ? `<li class="co" style="--mau:${COLOR[i]}"><img src="${face(s.nv || 'ti')}" alt=""><b>${esc(s.n)}${i === t.seat ? ' (bạn)' : ''}</b><span class="${s.on === false ? 'mat-mang' : ''}">${s.on === false ? 'Mất kết nối' : data.lai === String(i) ? 'Chủ bàn' : C.CHARS[s.nv]?.ten || ''}</span></li>` : `<li><i></i><b>Ghế trống</b><span>Đang đợi</span></li>`).join('');
+            const free = 4 - here; opts.them = Math.min(opts.them, free); if (here < 2 && !opts.them && !opts.chon) opts.them = 3 - here + 1;
+            const settings = host ? `${segment('vong', 'Độ dài', [[8, '8 phiên'], [12, '12 phiên']], opts.vong)}${free ? `<p class="cc-nhan">Họ hàng máy ngồi thêm</p>${segment('them', 'Số người máy', Array.from({ length: free + 1 }, (_, n) => [n, n ? String(n) : 'Không']), opts.them)}` : ''}${here + opts.them === 4 ? `<label class="hoi-check"><input type="checkbox" id="cc-doi2" ${opts.doi ? 'checked' : ''}> Chia đội Nội Ngoại</label>` : ''}` : '';
+            if (settings !== drawn) {
+                drawn = settings; $('#cc-luat-cho').innerHTML = settings;
+                stage.querySelectorAll('#cc-luat-cho [data-vong]').forEach(b => { b.onclick = () => { opts.vong = store.rounds = Number(b.dataset.vong); save(); drawn = ''; paint(); }; });
+                stage.querySelectorAll('#cc-luat-cho [data-them]').forEach(b => { b.onclick = () => { opts.them = Number(b.dataset.them); opts.chon = true; drawn = ''; paint(); }; });
+                if ($('#cc-doi2')) $('#cc-doi2').onchange = event => { opts.doi = store.doi = event.target.checked; save(); };
+            }
+            $('#cc-bat').hidden = !host; $('#cc-bat').disabled = here + opts.them < 2;
+            $('#cc-tinh').textContent = !host ? 'Đợi chủ bàn mở phiên chợ. Trong lúc đó chọn người đi chợ cho ưng nhé.' : here < 2 && !opts.them ? 'Cần ít nhất hai người. Gửi link rủ thêm đi.' : `${here} người thật${opts.them ? `, ${opts.them} họ hàng máy` : ''}.`;
+        };
+        t.onChange = paint; paint();
+        const o = $('.cc-qr'); qr(o, link(t));
+        wirePick($('.cc-chon'), nv => t.setChar(nv));
+        $('#cc-gui').onclick = event => share(`Vào chợ Tết ${t.code} chen hàng với ${store.name || 'mình'} nè!`, link(t), event.currentTarget);
+        $('#cc-bat').onclick = async event => { const b = event.currentTarget; b.disabled = true; play('chieng'); try { await t.begin(opts); } catch (error) { App.showToast(/[À-ỹ]/.test(error.message) ? error.message : 'Chưa mở được. Thử lại nhé.', 'error'); } b.disabled = false; };
+        $('#cc-nhan').onclick = () => { voice.hidden = true; chat.toggle(); };
+        $('#cc-noi').onclick = () => { if (typeof BaiThoai === 'undefined') return; chat.toggle(false); voice.hidden = !voice.hidden; if (!voice.hidden) BaiThoai.open(voice, t); };
+        $('#cc-roi').onclick = () => { leaveTable(); chatLog = []; lobby(stage); };
+        kit.onLeave(leaveTable);
+        if (t.data?.van && t.S && !view) { const b = $('#cc-bat'); b.insertAdjacentHTML('beforebegin', `<button class="btn btn-red btn-block" id="cc-lai">${t.S.het ? 'Xem lại bảng lộc' : 'Vào lại phiên chợ đang họp'}</button>`); $('#cc-lai').onclick = () => open(t, () => { if (table === t) waiting(stage); }); }
+    }
+
+    // ==================== BÀN CHƠI ====================
+    function open(t, onClose) {
+        view?.close(true);
+        const root = document.createElement('div'); root.className = 'cc-san'; root.setAttribute('role', 'region'); root.setAttribute('aria-label', 'Bàn Chen Chợ Tết');
+        root.innerHTML = `<div class="cc-troi" aria-hidden="true"><i class="sang"></i><i class="trua"></i><i class="chieu"></i><i class="toi"></i><i class="giao"></i><img class="cc-den t" src="art/3d/h-denlong.webp?v=tro7" alt=""><img class="cc-den p" src="art/3d/h-denlong.webp?v=tro7" alt=""></div>
+            <header class="cc-dau"><button type="button" class="cc-nut" data-c="thoat" aria-label="Thoát">${icon('back')}</button>
+                <p class="cc-phien"><b id="cc-phien"></b><span id="cc-gio"></span></p>
+                ${t.local ? '' : `<button type="button" class="cc-nut" data-c="tin" aria-label="Nhắn tin">${icon('chat')}<i class="cc-cham" hidden></i></button><button type="button" class="cc-nut" data-c="thoai" data-b="thoai" aria-label="Nói chuyện bằng giọng">${icon('mic')}</button>`}
+                <button type="button" class="cc-nut cc-to-man" data-c="to" aria-label="Phóng to màn hình" ${document.documentElement.requestFullscreen ? '' : 'hidden'}>⛶</button><button type="button" class="cc-nut" data-c="luat" aria-label="Luật chơi">${icon('help')}</button><button type="button" class="cc-nut" data-c="tieng"></button></header>
+            <ol class="cc-ghe" id="cc-ghe"></ol>
+            <div class="cc-vong" id="cc-vong"><div class="cc-ban" id="cc-ban">${C.TILES.map((tile, i) => tileHTML(tile, i)).join('')}<div class="cc-giua" id="cc-giua" aria-live="polite"></div><div class="cc-ngua" aria-hidden="true"></div></div></div>
+            <footer class="cc-duoi"><button type="button" class="cc-mam" id="cc-mam" data-c="mam" aria-label="Xem giỏ hàng và cách tính lộc"></button><div class="cc-tay" id="cc-tay" role="group" aria-label="Lá bước của bạn"></div><button type="button" class="btn btn-gold cc-chot" id="cc-chot"></button></footer>
+            <div class="cc-to cc-xem" id="cc-xem" role="dialog" hidden></div>
+            <div class="cc-che" id="cc-che" hidden></div>
+            <div class="cc-ket" id="cc-ket" role="dialog" aria-label="Bảng lộc" hidden></div>
+            <p class="sr-only" aria-live="polite" id="cc-doc"></p>`;
+        document.body.append(root); document.body.classList.add('gop-dang-choi');
+        const $ = s => root.querySelector(s), board = $('#cc-ban'), center = $('#cc-giua'), herd = root.querySelector('.cc-ngua');
+        const chat = t.local ? null : chatBox(root, t), voice = t.local ? null : voiceBox(root);
+        for (const m of chatLog) chat?.add(...m);
+        let shown = null, viewer = 0, sel = null, card = 0, trap = -1, trapping = false, busy = false, fast = false, closed = false, scores = [], recap = [], cw = 70, ch = 70, run = 0, tally = { noi: 0, mam: 0 }, ticking = 0, lastTick = 99;
+        const wait = ms => new Promise(done => setTimeout(done, closed ? 0 : fast || calm() ? Math.min(ms, 90) : ms));
+        const seats = () => t.seats();
+        const nameOf = g => !t.local || t.kind !== 'chuyen' ? (g === t.me ? 'Bạn' : seats()[g]?.n || '') : seats()[g]?.n || '';
+        const tileEl = i => board.querySelector(`[data-o="${i}"]`);
+        const placeName = i => {
+            const tile = C.TILES[i];
+            if (tile.k === 'sap') { const s = shown.sap[i]; return s ? `sạp ${C.NAMES[s.h].toLowerCase()}` : 'sạp đóng cửa'; }
+            if (tile.k === 'nha') { const g = C.HOMES.indexOf(i); return g === viewer ? 'nhà mình' : g < shown.n ? `nhà ${nameOf(g)}` : 'nhà hàng xóm'; }
+            return { dinh: 'đình làng', do: 'hàng ông đồ', phao: 'quầy pháo', baucua: 'sòng bầu cua' }[tile.k];
+        };
+
+        // ---------- Khổ bàn ----------
+        function size() {
+            const box = $('#cc-vong'), W = box.clientWidth, H = box.clientHeight; if (!W || !H) return;
+            let w = Math.floor(W / 5), h = Math.floor(H / 7);
+            w = Math.min(w, Math.floor(h * 1.45), 112); h = Math.min(h, Math.floor(w * 1.3), 104);
+            cw = w; ch = h; board.style.setProperty('--cw', w + 'px'); board.style.setProperty('--ch', h + 'px'); board.style.setProperty('--o', Math.min(w, h) + 'px');
+            if (shown) horses();
+        }
+        const watch = new ResizeObserver(size); watch.observe($('#cc-vong'));
+
+        // ---------- Ngựa ----------
+        function spot(i, g, here) {
+            const [x, y] = XY(i), k = Math.max(0, here.indexOf(g));
+            const off = [[[0, 0]], [[-.21, 0], [.21, 0]], [[-.23, -.07], [.23, -.07], [0, .12]], [[-.21, -.13], [.21, -.13], [-.21, .12], [.21, .12]]][Math.max(0, here.length - 1)][k];
+            return [(x + .5 + off[0]) * cw, (y + .7 + off[1]) * ch];
+        }
+        const herdSize = () => Math.min(cw, ch) * .7;
+        const at = ([x, y], lift = 0) => { const s = herdSize(); return `translate(${(x - s / 2).toFixed(1)}px, ${(y - s * .68 - lift).toFixed(1)}px)`; };
+        function horses() {
+            if (herd.children.length !== shown.n) herd.innerHTML = shown.p.map((p, g) => `<div class="cc-con" data-con="${g}" style="--mau:${COLOR[g]}"><i></i><img src="${horse(g)}" alt="" draggable="false"></div>`).join('');
+            shown.p.forEach((p, g) => {
+                const el = herd.children[g], here = shown.p.map((_, i) => i).filter(i => shown.p[i].pos === p.pos);
+                el.style.width = el.style.height = herdSize() + 'px'; el.style.transform = at(spot(p.pos, g, here)); el.style.zIndex = 2 + XY(p.pos)[1];
+                el.classList.toggle('minh', g === viewer);
+            });
+        }
+        /** Cả đàn cùng phi từng ô một tới chỗ mới. */
+        async function gallop(di) {
+            const jobs = di.map(({ g, d, c, tu, to }) => {
+                const el = herd.children[g], img = el.querySelector('img'), path = Array.from({ length: c + 1 }, (_, k) => (tu + d * k + C.N * 2) % C.N);
+                const final = di.filter(x => x.to === to).map(x => x.g), frames = [];
+                path.forEach((i, k) => {
+                    const here = k === c ? final : k === 0 ? di.filter(x => x.tu === tu).map(x => x.g) : [g], p = spot(i, g, here);
+                    frames.push({ transform: at(p), offset: k / c });
+                    if (k < c) { const next = spot(path[k + 1], g, k + 1 === c ? final : [g]); frames.push({ transform: at([(p[0] + next[0]) / 2, (p[1] + next[1]) / 2], ch * .28), offset: (k + .5) / c }); }
+                });
+                const ms = fast || calm() ? 60 : 130 * c + 120;
+                const dx = XY(path[c])[0] - XY(path[0])[0] || XY(path[1])[0] - XY(path[0])[0];
+                el.style.zIndex = 20; img.src = horse(g, true); img.style.transform = dx > 0 ? 'scaleX(-1)' : '';
+                el.style.transform = at(spot(to, g, final));
+                if (!fast && !calm()) for (let k = 0; k < c; k++) play('giay', { vol: .3, pitch: 1 + g * .08, delay: (130 * k + 120) / 1000 });
+                return el.animate(frames, { duration: ms, easing: 'linear' }).finished.catch(() => {}).then(() => {
+                    img.src = horse(g); el.style.zIndex = 2 + XY(to)[1];
+                    if (!fast) Vfx.burst(el, 'la', { n: 5, power: 120 });
+                });
+            });
+            await Promise.all(jobs);
+        }
+
+        // ---------- Vẽ ----------
+        function tiles() {
+            const S = shown;
+            C.TILES.forEach((tile, i) => {
+                const el = tileEl(i); let label = '';
+                if (tile.k === 'sap') {
+                    const s = S.sap[i], key = s ? s.h + s.l + (S.lan === i ? 'L' : '') + S.su : 'x';
+                    if (el.dataset.key !== key) {
+                        const fresh = (el.dataset.key === 'x' || el.dataset.ban) && s; delete el.dataset.ban;
+                        el.dataset.key = key; el.classList.toggle('dong', !s);
+                        el.querySelector('.cc-hang').innerHTML = s ? `<img src="${goods(s.h)}" alt="" draggable="false">${S.su === 'hoa' && tile.loai === 'hoa' ? '<em class="cc-x2">×2</em>' : ''}` : '<em>Nghỉ</em>';
+                        el.querySelector('small').textContent = s ? TAG[s.h] : '';
+                        const them = s ? s.l + (S.su === 'giaothua' ? 3 : 0) : 0;
+                        el.querySelector('.cc-them').textContent = them ? `+${them}` : ''; el.querySelector('.cc-lan').hidden = !(s && S.lan === i);
+                        if (fresh && !calm()) Vfx.pop(el.querySelector('.cc-hang'), 1.4);
+                    }
+                    label = s ? `Sạp ${C.NAMES[s.h].toLowerCase()}${s.l ? `, kèm ${s.l} lộc` : ''}` : 'Sạp đang nghỉ';
+                } else label = placeName(i);
+                const mine = !busy && viewer >= 0 && !S.het ? C.options(S, viewer).filter(x => x.to === i && (!card || x.c === card)) : [];
+                const dich = sel && C.dest(S, viewer, sel.c, sel.d) === i;
+                el.classList.toggle('toi', !trapping && !t.chosen(viewer) && !!card && mine.length > 0);
+                el.classList.toggle('chon', !!dich);
+                el.classList.toggle('cai', trapping && tile.k === 'sap');
+                const badge = el.querySelector('.cc-buoc'), show = !t.chosen(viewer) && (card ? mine : []);
+                badge.innerHTML = dich ? `${sel.d > 0 ? '↻' : '↺'}${sel.c}` : show && show.length ? show.map(x => `${x.d > 0 ? '↻' : '↺'}${x.c}`).join(' ') : ''; badge.hidden = !badge.innerHTML;
+                el.querySelector('.cc-bay').hidden = trap !== i;
+                el.setAttribute('aria-label', label + (mine.length ? `, tới được bằng lá ${[...new Set(mine.map(x => x.c))].join(', ')}` : '') + (trap === i ? ', bạn đã cài pháo' : ''));
+            });
+        }
+        function chips() {
+            const S = shown, live = seats(), list = $('#cc-ghe');
+            if (list.children.length !== S.n) list.innerHTML = S.p.map((p, g) => `<li style="--mau:${COLOR[g]}"><button type="button" data-ghe="${g}"><span class="mat" ${g === t.me ? 'id="b-mat"' : ''}><img alt=""></span><b></b><strong></strong><span class="cc-la"></span><i class="cc-xong" hidden>✓</i></button><q hidden></q></li>`).join('');
+            S.p.forEach((p, g) => {
+                const li = list.children[g], img = li.querySelector('img'), src = face(p.nv, li.dataset.mood || 'hoi');
+                if (img.getAttribute('src') !== src) img.src = src;
+                li.querySelector('b').textContent = nameOf(g) + (S.doi ? (g % 2 ? ' · Ngoại' : ' · Nội') : '');
+                li.querySelector('strong').textContent = scores[g] ?? 0;
+                li.querySelector('.cc-la').innerHTML = p.tay.map(c => `<i>${c}</i>`).join('');
+                li.querySelector('.cc-xong').hidden = !(t.chosen(g) && !busy && !S.het && (t.kind === 'mang' || t.kind === 'chuyen'));
+                li.classList.toggle('minh', g === viewer); li.classList.toggle('vang', !!live[g]?.off);
+                li.querySelector('button').setAttribute('aria-label', `${nameOf(g)}, ${scores[g] ?? 0} lộc, còn lá ${p.tay.join(' ')}`);
+            });
+        }
+        const totals = S => S.p.map((_, g) => C.score(S, g).tong);
+        function basketRow(gio) {
+            const slot = (h, small) => `<i class="${gio[h] ? 'co' : ''}"><img src="${goods(h)}" alt="">${gio[h] > 1 && !small ? `<em>${gio[h]}</em>` : ''}</i>`;
+            return `<span class="cc-bo"><small>Mâm</small>${C.FRUITS.map(h => slot(h)).join('')}</span><span class="cc-bo"><small>Bánh</small>${C.CAKE.map(h => slot(h)).join('')}</span>`;
+        }
+        function mam() {
+            const g = viewer >= 0 ? viewer : 0, gio = C.basket(shown, g), x = C.parts(shown, g);
+            $('#cc-mam').innerHTML = `${basketRow(gio)}<span class="cc-bo cc-le"><small>Hoa <b>${x.canh}</b></small><small>Đối <b>${gio.do || 0}</b></small><small>Gà <b>${gio.ga || 0}</b></small></span>`;
+        }
+        function hand() {
+            const box = $('#cc-tay'), S = shown;
+            if (viewer < 0 || S.het) { box.innerHTML = ''; return; }
+            const p = S.p[viewer], done = t.chosen(viewer);
+            box.innerHTML = [1, 2, 3, 4, 5, 6].map(c => p.tay.includes(c) ? `<button type="button" class="cc-la-bai" data-la="${c}" aria-pressed="${(sel?.c || card) === c}" ${done || busy ? 'disabled' : ''} aria-label="Lá ${c} bước"><b>${c}</b><small>bước</small></button>` : '<span class="cc-la-bai het" aria-hidden="true"></span>').join('')
+                + `<button type="button" class="cc-phao-nut" data-c="phao" aria-pressed="${trapping || trap >= 0}" ${done || busy || !p.phao ? 'disabled' : ''} aria-label="Cài pháo, còn ${p.phao} quả"><img src="art/3d/i-phao.webp?v=gam1" alt=""><b>${p.phao - (trap >= 0 ? 1 : 0)}</b></button>`;
+        }
+        function foot() {
+            const b = $('#cc-chot'), S = shown;
+            b.classList.remove('gap');
+            if (busy) { b.textContent = 'Bấm vào chợ để tua nhanh'; b.disabled = true; return; }
+            if (S.het) { b.textContent = 'Xem bảng lộc'; b.disabled = false; return; }
+            if (viewer < 0) { b.textContent = 'Bạn đang xem'; b.disabled = true; return; }
+            if (t.chosen(viewer)) { const left = seats().map((_, g) => g).filter(g => !t.chosen(g)).map(nameOf); b.textContent = left.length ? `Đã chốt. Đợi ${left.join(', ')}…` : 'Đang lật bài…'; b.disabled = true; return; }
+            const left = t.deadline?.() ?? 0, gio = left && left <= 15 ? ` (${left}s)` : '';
+            if (sel) { b.textContent = `Chốt: ${sel.c} bước tới ${placeName(C.dest(S, viewer, sel.c, sel.d))}${gio}`; b.disabled = false; }
+            else { b.textContent = (trapping ? 'Chạm một sạp để cài pháo' : 'Chọn lá, hoặc chạm chỗ muốn tới') + gio; b.disabled = true; }
+            b.classList.toggle('gap', !!gio && left <= 8);
+        }
+        // Giữa bàn: chuyện của phiên, chỗ đang định tới và ai có thể đụng
+        function middle() {
+            const S = shown; if (busy) return;
+            if (S.het) { center.innerHTML = '<p class="cc-to-nho">Chợ đã tan. Chúc mừng năm mới!</p>'; return; }
+            const event = S.su ? `<div class="cc-su"><b>${C.EVENTS[S.su].ten}</b><span>${C.EVENTS[S.su].ta}</span></div>` : '';
+            let body = '';
+            if (viewer >= 0 && sel && !t.chosen(viewer)) {
+                const to = C.dest(S, viewer, sel.c, sel.d), tile = C.TILES[to], stall = tile.k === 'sap' && S.sap[to];
+                const rivals = S.p.map((_, o) => o).filter(o => !C.same(S, o, viewer)).map(o => ({ o, cards: [...new Set(C.options(S, o).filter(x => x.to === to).map(x => x.c))].sort((a, b) => a - b) })).filter(x => x.cards.length);
+                const my = C.reach(S, viewer, sel.c);
+                const gain = tile.k === 'sap' ? (stall ? gainText(S, viewer, stall) : 'Sạp đang nghỉ, tới cũng không có gì mua.') : { dinh: 'Thắp hương, được 3 lộc.', do: 'Ông đồ cho một vế đối.', phao: 'Được thêm một quả pháo.', baucua: 'Xóc bầu cua: 2 tới 8 lộc.', nha: C.HOMES.indexOf(to) === viewer ? 'Về nhà được 3 lộc.' : 'Xông đất được lộc.' }[tile.k];
+                const risk = !stall ? '' : !rivals.length ? '<p class="cc-chac">Không ai tới được. Chắc ăn!</p>' : `<ul class="cc-dung">${rivals.map(({ o, cards }) => {
+                    const best = Math.min(...cards.map(c => C.reach(S, o, c)));
+                    const [cls, word] = best < my ? ['thua', 'giành mất'] : best === my ? (S.p[viewer].nv === 'ba' ? ['thang', 'bằng bước, Bà được'] : ['hoa', 'bằng bước']) : ['thang', 'chậm hơn bạn'];
+                    return `<li class="${cls}" style="--mau:${COLOR[o]}"><img src="${face(S.p[o].nv)}" alt=""><span>${esc(nameOf(o))}<small>lá ${cards.join(', ')} · ${word}</small></span></li>`;
+                }).join('')}</ul>`;
+                body = `<div class="cc-du">${stall ? `<img src="${goods(stall.h)}" alt="">` : ''}<p><b>${placeName(to)}</b><span>${gain}</span></p></div>${risk}`;
+            } else if (trapping) body = '<p class="cc-to-nho">Cài lén pháo ở sạp nào? Ai tới đó phiên này sẽ bỏ chạy. Chỉ mình bạn thấy.</p>';
+            else if (recap.length) body = `<ul class="cc-recap">${recap.slice(-4).map(x => `<li>${x}</li>`).join('')}</ul>`;
+            else body = '<p class="cc-to-nho">Chạm một lá bước bên dưới, rồi chạm ô sáng lên. Cả nhà lật cùng lúc!</p>';
+            center.innerHTML = event + body;
+        }
+        function gainText(S, g, stall) {
+            if (stall.h === 'lixi') return 'Lì xì: 3 tới 8 lộc.' + (stall.l ? ` Kèm ${stall.l} lộc.` : '');
+            const h = stall.h === 'banh' ? [...C.CAKE].sort((a, b) => (C.basket(S, g)[a] || 0) - (C.basket(S, g)[b] || 0))[0] : stall.h;
+            const gio = C.basket(S, g), so = S.su === 'hoa' && (h === 'dao' || h === 'mai') ? 2 : 1;
+            const now = C.parts(S, g), next = C.parts(S, g, { ...gio, [h]: (gio[h] || 0) + so }), keys = ['qua', 'banh', 'doi', 'hoa', 'ga'], up = keys.reduce((a, k) => a + next[k] - now[k], 0) + stall.l + (S.su === 'giaothua' ? 3 : 0);
+            return `${stall.h === 'banh' ? `Được ${C.NAMES[h].toLowerCase()} đang thiếu` : C.NAMES[h]}: ${up > 0 ? `+${up} lộc ngay` : 'để dành ghép bộ'}.`;
+        }
+        function header() {
+            const S = shown, k = gioCua(S);
+            $('#cc-phien').innerHTML = `<i>Phiên </i>${S.r}/${S.rounds}`; $('#cc-gio').textContent = GIO[k][1] + (t.kind === 'ngay' ? ' · hôm nay' : '');
+            if (root.dataset.gio !== GIO[k][0]) { root.dataset.gio = GIO[k][0]; if (!closed && typeof App !== 'undefined') App.gameMusic(k >= 4 ? 'gay' : k === 3 ? 'dem' : 'hoi'); }
+        }
+        function draw() {
+            if (closed || !shown) return;
+            if (!busy) { viewer = t.kind === 'chuyen' ? viewer : t.me; if (!shown.het && viewer >= 0 && t.chosen(viewer)) { sel = null; card = 0; trapping = false; } }
+            header(); tiles(); chips(); mam(); hand(); foot(); middle();
+        }
+
+        // ---------- Chọn nước ----------
+        const canPick = () => !busy && !closed && shown && !shown.het && viewer >= 0 && !t.chosen(viewer) && $('#cc-che').hidden;
+        function tapCard(c) {
+            if (!canPick()) return;
+            const same = (sel?.c || card) === c; card = same ? 0 : c; sel = null; trapping = false; play('cham', { note: c }); draw();
+        }
+        function tapTile(i) {
+            if (busy) { fast = true; return; }
+            if (!shown) return;
+            if (!canPick()) return peek(i);
+            if (trapping) { if (C.TILES[i].k !== 'sap') { App.showToast('Pháo chỉ cài ở sạp hàng.'); return; } trap = trap === i ? -1 : i; trapping = false; play('chop'); draw(); if (trap === i) Vfx.burst(tileEl(i), 'tia', { n: 10 }); return; }
+            let moves = C.options(shown, viewer).filter(x => x.to === i).sort((a, b) => a.c - b.c);
+            if (card && moves.some(x => x.c === card)) moves = moves.filter(x => x.c === card);
+            if (!moves.length) { card = 0; sel = null; draw(); peek(i); return; }
+            const now = sel && C.dest(shown, viewer, sel.c, sel.d) === i ? moves.findIndex(x => x.c === sel.c && x.d === sel.d) : -1;
+            const pick = moves[(now + 1) % moves.length];
+            sel = { c: pick.c, d: pick.d }; $('#cc-xem').hidden = true; play('nac'); draw(); Vfx.ring(tileEl(i), { size: cw * 1.6 });
+        }
+        async function confirm() {
+            if (busy) { fast = true; return; }
+            if (shown?.het) { final(); return; }
+            if (!canPick() || !sel) return;
+            const g = viewer, move = { ...sel, q: trap };
+            play('chop'); Vfx.burst($('#cc-chot'), 'sao', { n: 12 });
+            const sent = t.submit(g, move);
+            if (t.kind === 'chuyen') { sel = null; card = 0; trap = -1; trapping = false; if (!busy && t.pending().length) cover(t.pending()[0]); }
+            else if (!busy) { sel = null; card = 0; }
+            if (!busy) draw();
+            if (!await sent && !closed && !busy) { draw(); }
+        }
+        function peek(i) { // Xem một ô có gì
+            const tile = C.TILES[i], box = $('#cc-xem'); if (!shown) return;
+            const s = tile.k === 'sap' && shown.sap[i];
+            const info = tile.k === 'sap' ? (s ? `${C.NAMES[s.h]}${s.h === 'banh' ? ': ai mua được đúng món mình còn thiếu' : C.FRUITS.includes(s.h) ? `, chữ “${C.CHU[s.h]}” trong mâm cầu vừa đủ xài` : ''}.${s.l ? ` Chủ sạp kèm ${s.l} lộc.` : ''}` : 'Sạp đang nghỉ. Phiên sau có thể bày hàng mới.') : { dinh: 'Ghé thắp hương được 3 lộc.', do: 'Được một vế đối. Đủ đôi được 8 lộc.', phao: 'Được thêm một quả pháo (tối đa 2).', baucua: 'Đặt một con, trúng càng nhiều lộc càng to.', nha: 'Về nhà mình +3. Ghé nhà người ta là xông đất, cả hai được lộc.' }[tile.k];
+            const who = shown.p.map((p, g) => p.pos === i ? nameOf(g) : '').filter(Boolean);
+            box.innerHTML = `<header><h3>${placeName(i).replace(/^./, c => c.toUpperCase())}</h3><button type="button" class="cc-dong" aria-label="Đóng">×</button></header><p>${info}</p>${who.length ? `<p><small>Đang đứng đây: ${esc(who.join(', '))}</small></p>` : ''}`;
+            box.hidden = false; box.querySelector('.cc-dong').onclick = () => { box.hidden = true; };
+        }
+        function sheet(kind, g) {
+            const box = $('#cc-xem'); if (!shown) return;
+            const who = g ?? (viewer >= 0 ? viewer : 0), x = C.parts(shown, who), gio = C.basket(shown, who), p = shown.p[who];
+            if (!box.hidden && box.dataset.kind === kind + who) { box.hidden = true; return; }
+            box.dataset.kind = kind + who; chat?.toggle(false); if (voice) voice.hidden = true;
+            const close = '<button type="button" class="cc-dong" aria-label="Đóng">×</button>';
+            if (kind === 'luat') box.innerHTML = `<header><h3>Luật chơi</h3>${close}</header><div class="cc-luat">${LUAT}<h4>Mẹo từng người</h4><ul>${shown.p.map((q, i) => `<li><b>${esc(nameOf(i))}</b> ${C.CHARS[q.nv].meo}: ${C.CHARS[q.nv].ta}</li>`).join('')}</ul></div>`;
+            else box.innerHTML = `<header><img src="${face(p.nv)}" alt=""><h3>Giỏ của ${esc(nameOf(who))}${shown.doi ? ' và đồng đội' : ''}</h3>${close}</header><p class="cc-meo-nho">${meo(p.nv)}</p><div class="cc-mam">${basketRow(gio)}</div>
+                <dl class="cc-tinh-loc">${[['Mâm cầu vừa đủ xài', x.qua], [`Bánh chưng (${x.noi} nồi)`, x.banh], [`Câu đối (${gio.do || 0} vế)`, x.doi], [`Đào mai (${x.canh} cành)`, x.hoa], ['Gà cúng', x.ga], ['Lộc nhặt được', x.loc]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}<div class="tong"><dt>Cộng</dt><dd>${C.score(shown, who).tong}</dd></div></dl><small>Cuối chợ, nhà nhiều cành hoa nhất được thêm 6 lộc.</small>`;
+            box.hidden = false; box.querySelector('.cc-dong').onclick = () => { box.hidden = true; };
+        }
+        function cover(g) { // Chuyền máy: che bài trước khi đưa người khác
+            const box = $('#cc-che'), p = shown.p[g];
+            viewer = -1; box.hidden = false;
+            box.innerHTML = `<div><img src="${face(p.nv, 'ung')}" alt=""><p>Đưa máy cho</p><h2 style="color:${COLOR[g]}">${esc(nameOf(g))}</h2><small>Ngựa ${MAU[g]}. Người khác đừng nhìn nhé!</small><button type="button" class="btn btn-gold btn-lg">Mình là ${esc(nameOf(g))}</button><button type="button" class="text-button" data-c="thoat">Thoát phiên chợ</button></div>`;
+            box.querySelector('.btn').onclick = () => { box.hidden = true; viewer = g; sel = null; card = 0; trap = -1; trapping = false; play('mo'); draw(); horses(); };
+            draw();
+        }
+
+        // ---------- Diễn một phiên ----------
+        function say(html, cls = '') { center.innerHTML = `<div class="cc-noi-to ${cls}">${html}</div>`; }
+        function float(el, text, colour = '#ffe08a') {
+            if (!el) return; const box = el.getBoundingClientRect(), s = document.createElement('span'); s.className = 'cc-bong'; s.textContent = text; s.style.cssText = `left:${box.left + box.width / 2}px;top:${box.top + box.height * .4}px;color:${colour}`;
+            root.append(s); s.animate([{ translate: '-50% 0', opacity: 0, scale: .6 }, { translate: '-50% -18px', opacity: 1, scale: 1.15, offset: .2 }, { translate: '-50% -46px', opacity: 0, scale: 1 }], { duration: 1200, easing: 'ease-out' }).finished.then(() => s.remove(), () => s.remove());
+        }
+        async function flyImg(from, to, src, size = 54) {
+            if (!from || !to || fast || calm()) return;
+            const a = from.getBoundingClientRect(), b = to.getBoundingClientRect(), img = document.createElement('img'); img.src = src; img.alt = ''; img.className = 'cc-bay-mon'; img.style.width = size + 'px';
+            root.append(img);
+            const p = (r, lift = 0) => `translate(${r.left + r.width / 2 - size / 2}px, ${r.top + r.height / 2 - size / 2 - lift}px)`;
+            await img.animate([{ transform: p(a) + ' scale(.8)' }, { transform: `translate(${(a.left + a.width / 2 + b.left + b.width / 2) / 2 - size / 2}px, ${Math.min(a.top, b.top) - 60}px) scale(1.5)`, offset: .45 }, { transform: p(b) + ' scale(.55)' }], { duration: 620, easing: 'ease-in-out' }).finished.catch(() => {});
+            img.remove();
+        }
+        const chip = g => $('#cc-ghe').children[g];
+        function bubble(g, text) {
+            const q = chip(g)?.querySelector('q'); if (!q || !text) return; root.querySelectorAll('.cc-ghe q').forEach(x => { x.hidden = true; }); q.textContent = text; q.hidden = false; // mỗi lúc một người nói cho khỏi đè nhau
+            clearTimeout(q._t); q._t = setTimeout(() => { q.hidden = true; }, 2400);
+        }
+        function mood(g, m) { const li = chip(g); if (!li) return; li.dataset.mood = m; li.querySelector('img').src = face(shown.p[g].nv, m); }
+        function gain(g, l, from) { // cộng lộc nhặt được vào ván đang diễn
+            if (!l) return; shown.p[g].loc += l; refresh(g, from);
+        }
+        function refresh(g, from) { // tính lại lộc trên đầu mọi người, người g được nhảy số
+            const now = totals(shown), up = now[g] - (scores[g] || 0); scores = now;
+            now.forEach((v, i) => { const el = chip(i)?.querySelector('strong'); if (el) el.textContent = v; });
+            const li = chip(g); if (!li || up <= 0) return;
+            Vfx.pop(li.querySelector('strong'), 1.5); float(from || li, `+${up}`);
+            if (from && !fast) Vfx.fly(from, li.querySelector('.mat'), { n: Math.min(8, up + 2), kind: 'xu', size: 20, time: .6 });
+        }
+        const who = list => list.map(g => `<b style="color:${COLOR[g]}">${esc(nameOf(g))}</b>`);
+        const join = list => list.length > 1 ? list.slice(0, -1).join(', ') + ' và ' + list.at(-1) : list[0] || '';
+        const note = html => { recap.push(html); if (recap.length > 8) recap.shift(); };
+        const tell = text => { $('#cc-doc').textContent = text.replace(/<[^>]+>/g, ''); };
+
+        async function step(e, S) {
+            const name = e.g !== undefined ? who([e.g])[0] : '';
+            const line = (html, extra = '', cls = '') => { say(`${extra}<p>${html}</p>`, cls); note(html); tell(html); };
+            const img = (h, cls = 'to') => `<img class="${cls}" src="${goods(h)}" alt="">`;
+            switch (e.t) {
+                case 'giup': line(`Hàng xóm dúi cho ${name} ${e.l} lộc.`); play('xu'); gain(e.g, e.l, tileEl(2)); return wait(850);
+                case 'muaphao': {
+                    if (e.i < 0) { line('Đốt pháo mừng! Cả bàn được phát pháo.'); play('rit', { vol: .4 }); if (e.g === 0 && !fast) Vfx.fireworks(3, { area: [.1, .9, .1, .4] }); Vfx.burst(chip(e.g), 'tia', { n: 8 }); return wait(350); }
+                    line(e.them ? `${name} được thêm một quả pháo.` : `${name} đầy túi pháo, đổi ra ${e.l} lộc.`); play('nac'); await flyImg(tileEl(e.i), chip(e.g), 'art/3d/i-phao.webp?v=gam1', 46); shown.p[e.g].phao += e.them; gain(e.g, e.l); return wait(450);
+                }
+                case 'dinh': {
+                    const nha = C.TILES[e.i].k === 'nha';
+                    line(nha ? `${name} ghé chào hàng xóm, được ${e.l} lộc.` : `${name} thắp hương ở đình, được ${e.l} lộc.`); play('chieng', { vol: .5 });
+                    if (!fast) Vfx.glow(tileEl(e.i), { size: cw * 2.4 }); gain(e.g, e.l, tileEl(e.i)); return wait(750);
+                }
+                case 'venha': line(`${name} về nhà, mẹ dúi ${e.l} lộc.`); play('xu'); Vfx.burst(tileEl(e.i), 'mai', { n: 14 }); gain(e.g, e.l, tileEl(e.i)); return wait(750);
+                case 'xongdat': line(`${name} xông đất nhà ${who([e.chu])[0]}. Lộc cho cả hai!`); play('xu'); Vfx.burst(tileEl(e.i), 'dao', { n: 16 }); gain(e.g, e.l, tileEl(e.i)); gain(e.chu, 1); return wait(900);
+                case 'lan': line(`Lân ghé sạp! ${name} được ${e.l} lộc.`, '', 'lon'); play('trong'); play('chieng', { delay: .2 }); Vfx.burst(tileEl(e.i), 'nhu', { n: 26 }); gain(e.g, e.l, tileEl(e.i)); return wait(900);
+                case 'do': { line(`Ông đồ cho ${name} một vế đối.`); play('giay'); await flyImg(tileEl(e.i), chip(e.g), goods('do'), 50); const p = shown.p[e.g]; p.gio.do = (p.gio.do || 0) + 1; refresh(e.g); if (viewer >= 0) mam(); return wait(350); }
+                case 'baucua': {
+                    const dice = list => `<div class="cc-lac">${list.map(k => `<img src="art/3d/h-${CON[k][0]}.webp?v=tro7" alt="${CON[k][1]}">`).join('')}</div>`;
+                    say(`${dice([0, 1, 2])}<p>${name} đặt <b>${CON[e.chon][1]}</b>…</p>`);
+                    for (let i = 0; i < (fast || calm() ? 0 : 7); i++) { play('xucxac', { vol: .5 }); center.querySelectorAll('.cc-lac img').forEach(el => { const k = Math.floor(Math.random() * 6); el.src = `art/3d/h-${CON[k][0]}.webp?v=tro7`; }); await wait(90); }
+                    line(`${name} đặt ${CON[e.chon][1]}, được ${e.l} lộc${e.l === 8 ? '. Trúng đậm!' : '.'}`, dice(e.lac));
+                    center.querySelectorAll('.cc-lac img').forEach((el, k) => el.classList.toggle('trung', e.lac[k] === e.chon));
+                    play(e.l > 2 ? 'xuroi' : 'xu'); gain(e.g, e.l, tileEl(e.i)); return wait(1000);
+                }
+                case 'phao': {
+                    const el = tileEl(e.i);
+                    play('rit', { vol: .5 }); if (!fast) { el.classList.add('chay'); await wait(350); el.classList.remove('chay'); }
+                    play('no'); play('bum', { delay: .05 }); Vfx.burst(el, 'xac', { n: 46, power: 420 }); Vfx.burst(el, 'lua', { n: 14 }); Vfx.ring(el, { size: cw * 3, colour: '#ff7a3c' });
+                    if (!fast) { Vfx.shake(board, 9); Vfx.flash('#ffd9a0', .35); }
+                    e.sot.forEach(g => { mood(g, 'gat'); bubble(g, quip(shown.p[g].nv, 'phao')); Vfx.shake(herd.children[g], 7, 600); });
+                    line(e.sot.length ? `ĐOÀNG! Pháo của ${join(who(e.chu))} nổ, ${join(who(e.sot))} bỏ chạy.` : `Đoàng! Pháo của ${join(who(e.chu))} nổ giữa sạp vắng.`, '<img class="to" src="art/3d/i-phao.webp?v=gam1" alt="">', 'do');
+                    return wait(e.sot.length ? 1400 : 700);
+                }
+                case 'den': line(`${name} gan cóc tía, được đền ${e.l} lộc.`); gain(e.g, e.l, tileEl(e.i)); play('xu'); return wait(700);
+                case 'chen': {
+                    const el = tileEl(e.i);
+                    play('bop'); play('trongcon', { delay: .08 }); Vfx.burst(el, 'khoi', { n: 16, power: 180 }); Vfx.burst(el, 'sao', { n: 10 });
+                    e.ai.forEach(g => Vfx.shake(herd.children[g], 6, 500));
+                    if (e.thang >= 0) { mood(e.thang, 'ung'); e.ai.filter(g => g !== e.thang).forEach(g => mood(g, 'gat')); bubble(e.thang, quip(shown.p[e.thang].nv, 'thang')); }
+                    else e.ai.forEach(g => mood(g, 'gat'));
+                    line(e.thang >= 0 ? `${join(who(e.ai))} chen nhau! ${who([e.thang])[0]} đi ít bước hơn nên tới trước.` : `${join(who(e.ai))} chen nhau, bằng bước nên hàng nằm lại.`, `<div class="cc-vs">${e.ai.map(g => `<img src="${face(shown.p[g].nv, g === e.thang ? 'ung' : 'gat')}" alt="" style="--mau:${COLOR[g]}">`).join('<b>VS</b>')}</div>`, 'lon');
+                    return wait(1400);
+                }
+                case 'anui': bubble(e.g, quip(shown.p[e.g].nv, 'thua')); gain(e.g, e.l, tileEl(e.i)); return wait(350);
+                case 'hang': {
+                    const el = tileEl(e.i), stall = shown.sap[e.i], src = goods(e.h);
+                    const extra = [e.lixi ? `có ${e.lixi} lộc` : '', e.them ? `kèm ${e.them} lộc` : ''].filter(Boolean).join(', ');
+                    line(`${name} được ${e.so > 1 ? '2 ' : ''}${C.NAMES[e.h].toLowerCase()}${extra ? ', ' + extra : ''}.`, `<img class="to" src="${src}" alt="">`);
+                    play(e.h === 'lixi' ? 'xuroi' : 'xu'); Vfx.burst(el, 'sao', { n: 12 });
+                    el.querySelector('.cc-hang').innerHTML = ''; el.querySelector('small').textContent = ''; el.querySelector('.cc-them').textContent = ''; el.querySelector('.cc-lan').hidden = true;
+                    el.dataset.ban = '1'; el.dataset.key = ''; if (stall) shown.sap[e.i] = null;
+                    await flyImg(el, chip(e.g), src, Math.max(48, cw * .8)); if (closed) return;
+                    const p = shown.p[e.g]; if (e.h !== 'lixi') p.gio[e.h] = (p.gio[e.h] || 0) + e.so;
+                    p.loc += e.lixi + e.them; refresh(e.g);
+                    if (viewer >= 0) mam();
+                    return wait(350);
+                }
+                case 'noibanh': {
+                    if (t.me >= 0 && C.same(S, e.g, t.me)) tally.noi++;
+                    mood(e.g, 'ung'); bubble(e.g, quip(shown.p[e.g].nv, 'du'));
+                    line(`Nồi bánh chưng của ${name} thơm lừng!`, '<img class="to" src="art/3d/h-banhchung.webp?v=tro7" alt="">', 'lon vang'); play('bigwin'); if (!fast) Vfx.celebrate(2, center, { sound: false }); return wait(1500);
+                }
+                case 'ngu_qua': {
+                    if (t.me >= 0 && C.same(S, e.g, t.me)) tally.mam++;
+                    mood(e.g, 'ung'); bubble(e.g, quip(shown.p[e.g].nv, 'du'));
+                    line(`${name} đủ mâm Cầu Vừa Đủ Xài!`, `<div class="cc-mam-du">${C.FRUITS.map(f => `<img src="${goods(f)}" alt="">`).join('')}</div>`, 'lon vang'); play('nohu'); if (!fast) Vfx.celebrate(3, center, { sound: false }); return wait(1900);
+                }
+                case 'doicau': mood(e.g, 'ung'); line(`${name} đủ đôi câu đối, được 8 lộc!`, `<img class="to" src="${goods('do')}" alt="">`, 'vang'); play('bigwin'); if (!fast) Vfx.rays(center, { size: cw * 4 }); return wait(1300);
+                case 'botay': if (e.g === viewer) { note('Bạn được nhận lại đủ bộ lá 1 tới 6.'); play('dong'); } return;
+                default:
+            }
+        }
+
+        async function replay({ prev, S, ev, moves, nhanh }) {
+            const my = ++run;
+            if (nhanh) { shown = JSON.parse(JSON.stringify(S)); scores = totals(S); sel = null; card = 0; trap = -1; draw(); horses(); if (S.het) final(); return; }
+            busy = true; fast = false; sel = null; card = 0; trap = -1; trapping = false; recap = [];
+            shown = JSON.parse(JSON.stringify(prev)); scores = totals(prev);
+            root.classList.add('cc-dien'); $('#cc-xem').hidden = true; $('#cc-che').hidden = true;
+            if (t.kind === 'chuyen') viewer = -1;
+            draw(); horses();
+            const di = ev.find(e => e.t === 'di');
+            say(`<div class="cc-lat">${di.di.map(x => `<p style="--mau:${COLOR[x.g]};--i:${x.g}"><img src="${face(shown.p[x.g].nv)}" alt=""><b>${x.d > 0 ? '↻' : '↺'} ${x.c}</b><span>${esc(nameOf(x.g))}</span></p>`).join('')}</div>`);
+            tell(di.di.map(x => `${nameOf(x.g)} đi ${x.c} bước`).join(', '));
+            play('lat'); play('trongcon', { delay: .15 }); await wait(1100); if (closed || my !== run) return;
+            // Lá đã đi thì bỏ, pháo đã cài thì trừ
+            shown.p.forEach((p, g) => { const m = di.di[g]; const k = p.tay.indexOf(m.c); if (k >= 0) p.tay.splice(k, 1); if (moves?.[g]?.q >= 0 && p.phao > 0) p.phao--; });
+            chips();
+            for (const e of ev) if (e.t === 'giup' || (e.t === 'muaphao' && e.i < 0)) { await step(e, S); if (closed || my !== run) return; }
+            await gallop(di.di); shown.p.forEach((p, g) => { p.pos = di.di[g].to; });
+            if (closed || my !== run) return;
+            await wait(200);
+            for (const e of ev) {
+                if (e.t === 'di' || e.t === 'giup' || (e.t === 'muaphao' && e.i < 0)) continue;
+                await step(e, S); if (closed || my !== run) return;
+            }
+            // Sang phiên mới
+            shown = JSON.parse(JSON.stringify(S));
+            const now = totals(S);
+            now.forEach((v, g) => { const el = chip(g)?.querySelector('strong'); if (el && v !== scores[g]) { float(chip(g), `${v > scores[g] ? '+' : ''}${v - scores[g]}`); Vfx.pop(el, 1.5); } });
+            scores = now;
+            root.querySelectorAll('[data-mood]').forEach(li => { delete li.dataset.mood; });
+            root.classList.remove('cc-dien'); busy = false; fast = false;
+            draw(); horses();
+            if (S.het) { await wait(700); if (!closed && my === run) final(); return; }
+            if (S.su) { play('trong'); if (S.su === 'giaothua') { Vfx.fireworks(4, { area: [.08, .92, .08, .4] }); } Vfx.pop(center.querySelector('.cc-su'), 1.15); }
+            else play('denluot', { vol: .5 });
+            if (t.kind === 'chuyen') { await wait(1200); if (!closed && my === run) cover(t.pending()[0] ?? 0); } // đợi chữ cộng lộc bay xong rồi mới che
+        }
+
+        // ---------- Tan chợ ----------
+        function final() {
+            const S = shown, rows = C.ranking(S), box = $('#cc-ket'), me = t.me >= 0 ? t.me : -1;
+            const mineRow = rows.find(r => r.ghe.includes(me));
+            const won = mineRow && mineRow.hang === 0;
+            if (me >= 0 && t.daTinh !== t.S) { // mỗi ván chỉ ghi sổ một lần, mở lại bảng không tính nữa
+                t.daTinh = t.S;
+                const so = store.so; so.van = (so.van || 0) + 1; if (won) so.thang = (so.thang || 0) + 1; so.cao = Math.max(so.cao || 0, mineRow.tong); so.noi = (so.noi || 0) + tally.noi; so.mam = (so.mam || 0) + tally.mam;
+                if (t.kind === 'ngay') { const old = store.ngay[t.ngay]; if (!old || mineRow.tong > old.tong) store.ngay = { [t.ngay]: { tong: mineRow.tong, hang: mineRow.hang } }; }
+                save(); if (typeof kit.earn === 'function') kit.earn(won ? 30 : 10);
+            }
+            const winners = rows.filter(r => r.hang === 0).flatMap(r => r.ghe);
+            const headline = me >= 0 ? (won ? (rows.filter(r => r.hang === 0).length > 1 ? 'Hoà nhau, cả chợ cùng vui!' : S.doi ? 'Đội bạn làm chủ phiên chợ!' : 'Bạn làm chủ phiên chợ!') : `${S.doi ? 'Đội ' : ''}${winners.map(nameOf).join(' và ')} thắng phiên này`) : `${winners.map(nameOf).join(' và ')} làm chủ phiên chợ!`;
+            const PART = [['qua', 'Mâm'], ['banh', 'Bánh'], ['doi', 'Đối'], ['hoa', 'Hoa'], ['thuong', 'Nhiều hoa'], ['ga', 'Gà'], ['loc', 'Lộc']];
+            const par = t.kind === 'ngay' ? B.par(t.ngay, S.p[0].nv) : 0;
+            box.innerHTML = `<div class="khung"><img class="cc-ket-ngua" src="${horse(winners[0], true)}" alt=""><h2>${esc(headline)}</h2>
+                <ol>${rows.map((r, k) => `<li class="${r.ghe.includes(me) ? 'minh' : ''}" style="--i:${k}"><em>${r.hang + 1}</em><span class="cc-mat-ket">${r.ghe.map(g => `<img src="${face(S.p[g].nv, r.hang === 0 ? 'ung' : 'hoi')}" alt="">`).join('')}</span><b>${esc(r.ghe.map(nameOf).join(' & '))}</b><strong data-tong="${r.tong}">0</strong><p>${PART.filter(([k2]) => r[k2]).map(([k2, n]) => `<i>${n} ${r[k2]}</i>`).join('')}</p></li>`).join('')}</ol>
+                ${t.kind === 'ngay' && me >= 0 ? `<p class="cc-par">Bà Nội đi phiên này được ${par} lộc. ${mineRow.tong > par ? 'Bạn hơn cả Bà!' : mineRow.tong === par ? 'Ngang tay Bà.' : 'Mai quay lại phục thù nhé.'}</p>` : ''}
+                <div class="cc-hang-nut">${t.kind === 'mang' ? '<button class="btn btn-gold" data-k="lai">Chơi ván mới</button>' : '<button class="btn btn-gold" data-k="lai">Chơi lại</button>'}<button class="btn" data-k="khoe">Khoe</button><button class="btn" data-k="ve">${t.kind === 'mang' ? 'Về phòng chờ' : 'Về sảnh'}</button></div></div>`;
+            box.hidden = false;
+            box.querySelectorAll('li strong').forEach((el, k) => Vfx.count(el, 0, Number(el.dataset.tong), { ms: 900 + k * 120 }));
+            const good = me < 0 || won;
+            play(good ? 'win' : 'thua'); if (good) { play('nohu', { delay: .5, vol: .6 }); Vfx.fireworks(7, { area: [.05, .95, .05, .45] }); Vfx.rain('xu', 40, 2); }
+            const again = box.querySelector('[data-k=lai]');
+            if (t.kind === 'mang') { const host = t.data?.lai === String(t.seat); again.hidden = !host; }
+            again.onclick = async () => {
+                box.hidden = true; tally = { noi: 0, mam: 0 }; recap = [];
+                if (t.kind === 'mang') { const v = t.data.van; again.disabled = true; try { await t.begin({ vong: v.vong, doi: v.doi, them: Object.values(v.ai).filter(a => a.g === 'x').length }); } catch (error) { App.showToast(error.message, 'error'); box.hidden = false; again.disabled = false; } return; }
+                t.start();
+            };
+            box.querySelector('[data-k=khoe]').onclick = event => share(t.kind === 'ngay' ? `Phiên chợ hôm nay mình được ${mineRow?.tong} lộc, Bà Nội được ${par}. Qua được không?` : `Mình vừa chen chợ Tết được ${mineRow?.tong ?? rows[0].tong} lộc. Vào chen thử đi!`, location.origin + location.pathname + '?hoi=chencho', event.currentTarget);
+            box.querySelector('[data-k=ve]').onclick = () => close();
+            foot();
+        }
+
+        // ---------- Sự kiện ----------
+        function restart() { // ván mới (chủ bàn mở lại)
+            run++; busy = false; fast = false; tally = { noi: 0, mam: 0 }; recap = []; sel = null; card = 0; trap = -1; trapping = false;
+            $('#cc-ket').hidden = true; $('#cc-che').hidden = true; $('#cc-xem').hidden = true; root.classList.remove('cc-dien'); herd.innerHTML = '';
+            shown = JSON.parse(JSON.stringify(t.S)); scores = totals(shown); viewer = t.kind === 'chuyen' ? -1 : t.me;
+            for (const el of board.querySelectorAll('[data-o]')) delete el.dataset.key;
+            size(); draw(); horses();
+            if (shown.het) return final();
+            play('chieng'); Vfx.rain('dao', 12, 1);
+            if (t.kind === 'chuyen') cover(t.pending()[0] ?? 0);
+        }
+        root.addEventListener('click', event => {
+            const target = event.target.closest('[data-o],[data-la],[data-c],[data-ghe]');
+            if (!target) { if (busy && event.target.closest('.cc-vong,.cc-duoi')) fast = true; return; }
+            if (target.dataset.o !== undefined) return tapTile(Number(target.dataset.o));
+            if (target.dataset.la) return tapCard(Number(target.dataset.la));
+            if (target.dataset.ghe !== undefined) return sheet('gio', Number(target.dataset.ghe));
+            const c = target.dataset.c;
+            if (c === 'thoat') ask();
+            if (c === 'phao') { if (!canPick()) return; if (trap >= 0) { trap = -1; trapping = false; } else { trapping = !trapping; if (trapping) { card = 0; sel = null; } } play('nac'); draw(); }
+            if (c === 'mam') sheet('gio');
+            if (c === 'to') { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else document.documentElement.requestFullscreen().catch(() => {}); }
+            if (c === 'luat') sheet('luat');
+            if (c === 'tin') { $('#cc-xem').hidden = true; voice.hidden = true; chat.toggle(); $('.cc-cham').hidden = true; }
+            if (c === 'thoai') { $('#cc-xem').hidden = true; chat.toggle(false); voice.hidden = !voice.hidden; if (!voice.hidden && typeof BaiThoai !== 'undefined') BaiThoai.open(voice, t); }
+        });
+        $('#cc-chot').onclick = confirm;
+        const keys = event => {
+            if (event.target.closest('input') || closed) return;
+            if (event.key >= '1' && event.key <= '6') tapCard(Number(event.key));
+            else if (event.key === 'Escape') { $('#cc-xem').hidden = true; if (chat) chat.toggle(false); if (voice) voice.hidden = true; }
+        };
+        addEventListener('keydown', keys);
+        if (typeof App !== 'undefined') App.nutAm($('[data-c=tieng]'));
+        ticking = setInterval(() => {
+            if (closed || busy || !shown || shown.het || !t.deadline) return;
+            const left = t.deadline(); if (left && left <= 5 && left !== lastTick) { lastTick = left; play('dem'); }
+            if (left && left <= 15) foot();
+            if (t.connected === false) $('#cc-chot').textContent = 'Mất mạng, đang nối lại…';
+        }, 500);
+
+        let guarded = false;
+        const popped = () => { guarded = false; ask(); };
+        history.pushState({ cc: true }, ''); guarded = true; addEventListener('popstate', popped);
+        async function ask() {
+            const going = shown && !shown.het;
+            if (going && !(await App.ask(t.kind === 'mang' ? 'Rời bàn chơi? Máy sẽ đi chợ hộ bạn.' : 'Bỏ phiên chợ đang dở?', 'Thoát'))) { if (!guarded && !closed) { history.pushState({ cc: true }, ''); guarded = true; } return; }
+            close();
+        }
+        function close(silent) {
+            if (closed) return; closed = true; run++; clearInterval(ticking); watch.disconnect(); removeEventListener('keydown', keys); removeEventListener('popstate', popped);
+            t.onRound = null; if (t.local) t.leave(); else { t.onChange = null; if (typeof BaiThoai !== 'undefined' && silent) BaiThoai.stop(); }
+            if (typeof App !== 'undefined') App.gameMusic(null);
+            root.remove();
+            if (!silent && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+            if (view === api) { view = null; document.body.classList.remove('gop-dang-choi'); if (silent) return; if (guarded) { guarded = false; history.back(); } onClose?.(); }
+        }
+        const api = { table: t, close, restart }; view = api;
+        t.onRound = replay;
+        t.onStart = t.local ? restart : t.onStart;
+        t.onChange = () => { if (!closed && !busy) { if (shown && t.S && t.S.r !== shown.r && !t.S.het) return; draw(); } };
+        if (!t.local) {
+            t.onChat = (i, text) => {
+                const name = t.data?.ghe?.[i]?.n || 'Ai đó', g = seats().findIndex(s => s.lobby === i);
+                chatLog.push([name, text, i === t.seat]); if (chatLog.length > 40) chatLog.shift(); chat.add(name, text, i === t.seat);
+                if (g >= 0) bubble(g, text); if (i !== t.seat) { play('tinnhan'); if (chat.box.hidden) $('.cc-cham').hidden = false; }
+            };
+            if (typeof BaiThoai !== 'undefined') BaiThoai.attach(t, { root, matOf: g => chip(g)?.querySelector('.mat') });
+        }
+        if (t.S) restart();
+        requestAnimationFrame(size);
+        $('[data-c=thoat]').focus({ preventScroll: true });
+        return api;
+    }
+    function tileHTML(tile, i) {
+        const [x, y] = XY(i);
+        const home = tile.k === 'nha' ? C.HOMES.indexOf(i) : -1;
+        const inner = {
+            sap: () => `<img class="cc-mai" src="${art('mai-' + tile.loai)}" alt="" draggable="false"><span class="cc-hang"></span><small></small><span class="cc-them"></span><span class="cc-lan" hidden>Lân</span>`,
+            nha: () => `<img class="cc-hinh" src="${art('nha-' + home)}" alt="" draggable="false"><small>Nhà</small>`,
+            dinh: () => `<img class="cc-hinh" src="${art('dinh')}" alt="" draggable="false"><small>Đình +3</small>`,
+            do: () => `<img class="cc-hinh" src="art/3d/i-chu.webp?v=gam1" alt="" draggable="false"><small>Ông đồ</small>`,
+            phao: () => `<img class="cc-hinh" src="art/3d/i-phao.webp?v=gam1" alt="" draggable="false"><small>Pháo</small>`,
+            baucua: () => `<span class="cc-bc"><img src="art/3d/h-bau.webp?v=tro7" alt=""><img src="art/3d/h-cua.webp?v=tro7" alt=""></span><small>Bầu cua</small>`
+        }[tile.k]();
+        return `<button type="button" class="cc-o cc-${tile.k}${tile.loai ? ' cc-' + tile.loai : ''}" data-o="${i}" style="grid-column:${x + 1};grid-row:${y + 1}${home >= 0 ? `;--mau:${COLOR[home]}` : ''}">${inner}<span class="cc-buoc" hidden></span><img class="cc-bay" src="art/3d/i-phao.webp?v=gam1" alt="" hidden></button>`;
+    }
+
+    // ==================== GẮN VÀO HỘI XUÂN ====================
+    const banner = () => `<button class="cc-bien" data-hoi="chencho" data-moi="chencho"><img src="${art('bia')}" width="960" height="720" alt="" loading="lazy"><span><strong>Chen Chợ Tết</strong><em>Bàn cờ phiên chợ: chọn bước cùng lúc, đoán ý nhau, chen cho được hàng.</em></span></button>`;
+    Hoi.add('chencho', 'Chen Chợ Tết', lobby, banner);
+    if (typeof Moi !== 'undefined') Moi.them('chencho', { ten: () => store.name, async vao(ma, ten, con) { // khách tới từ thẻ mời
+        const got = await B.join(ma, ten, store.nv); if (!con()) { got.leave(); return; }
+        store.name = ten; save(); adopt(got); Hoi.open('chencho');
+    } });
+    return { open, lobby, get view() { return view; }, get table() { return table; } };
+})();
