@@ -510,7 +510,7 @@ const DeLoc = (() => {
         }).observe(screen, { attributes: true, attributeFilter: ['class'] });
     }
     function floating() {
-        const home = document.getElementById('screen-home'), first = document.getElementById('de-loc') || home?.firstElementChild;
+        const home = document.getElementById('screen-home'), first = document.getElementById('hoi-cho') || home?.firstElementChild; // cả phần đầu trang: máy rất thấp không có hình dê
         if (!first || !window.IntersectionObserver) return;
         const node = button('', 'dl-noi-goc', () => open('chat'));
         node.setAttribute('aria-label', 'Hỏi Dê Lộc'); node.hidden = true;
