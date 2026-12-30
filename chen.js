@@ -240,7 +240,7 @@ const Chen = (() => {
         const root = document.createElement('div'); root.className = 'cc-san'; root.setAttribute('role', 'region'); root.setAttribute('aria-label', 'Bàn Chen Chợ Tết');
         root.innerHTML = `<div class="cc-troi" aria-hidden="true"><i class="sang"></i><i class="trua"></i><i class="chieu"></i><i class="toi"></i><i class="giao"></i><img class="cc-den t" src="art/3d/h-denlong.webp?v=tro7" alt=""><img class="cc-den p" src="art/3d/h-denlong.webp?v=tro7" alt=""></div>
             <header class="cc-dau"><button type="button" class="cc-nut" data-c="thoat" aria-label="Thoát">${icon('back')}</button>
-                <p class="cc-phien"><b id="cc-phien"></b><span id="cc-gio"></span></p>
+                <p class="cc-phien"><b id="cc-phien"></b><span id="cc-gio"></span><q hidden></q></p>
                 ${t.local ? '' : `<button type="button" class="cc-nut" data-c="tin" aria-label="Nhắn tin">${icon('chat')}<i class="cc-cham" hidden></i></button><button type="button" class="cc-nut" data-c="thoai" data-b="thoai" aria-label="Nói chuyện bằng giọng">${icon('mic')}</button>`}
                 <button type="button" class="cc-nut cc-to-man" data-c="to" aria-label="Phóng to màn hình" ${document.documentElement.requestFullscreen ? '' : 'hidden'}>⛶</button><button type="button" class="cc-nut" data-c="luat" aria-label="Luật chơi">${icon('help')}</button><button type="button" class="cc-nut" data-c="tieng"></button></header>
             <ol class="cc-ghe" id="cc-ghe"></ol>
@@ -309,7 +309,7 @@ const Chen = (() => {
         const look = (list, sat = 2.1) => { if (canh && !fast && !calm()) canh.nhin(list, sat, 120); };
         if (coBaChieu()) {
             root.classList.add('cc-cho-canh');
-            import('./chen-canh.js?v=chen11').then(mod => {
+            import('./chen-canh.js?v=chen12').then(mod => {
                 if (closed) return;
                 canh = mod.dungCho($('#cc-canh'), { nhe: calm() || document.documentElement.dataset.canh === 'it', calm: calm(), nha: C.HOMES, o: C.TILES, ke: C.NEXT, mauGhe: COLOR, doi: place });
                 root.classList.remove('cc-cho-canh'); root.classList.add('cc-3d'); herd.innerHTML = ''; $('[data-c=xa]').hidden = false;
@@ -561,8 +561,9 @@ const Chen = (() => {
             img.remove();
         }
         const chip = g => $('#cc-ghe').children[g];
-        function bubble(g, text) {
-            const q = chip(g)?.querySelector('q'); if (!q || !text) return; root.querySelectorAll('.cc-ghe q').forEach(x => { x.hidden = true; }); q.textContent = text; q.hidden = false; // mỗi lúc một người nói cho khỏi đè nhau
+        function bubble(g, text, go) { // go: tin người thật gõ, dài nên hiện dưới đúng người đó
+            const o = $('.cc-phien'), gon2 = !go && o.clientWidth >= 120 && matchMedia('(orientation:portrait)').matches; // điện thoại dựng: câu của họ hàng nằm gọn trong ô đếm phiên, không che nút hay chợ
+            const q = (gon2 ? o : chip(g))?.querySelector('q'); if (!q || !text) return; root.querySelectorAll('.cc-ghe q,.cc-phien q').forEach(x => { x.hidden = true; }); q.textContent = gon2 ? `${nameOf(g)}: ${text}` : text; q.style.setProperty('--mau', COLOR[g]); q.hidden = false; // mỗi lúc một người nói cho khỏi đè nhau
             clearTimeout(q._t); q._t = setTimeout(() => { q.hidden = true; }, 2400);
         }
         function mood(g, m) { const li = chip(g); if (!li) return; li.dataset.mood = m; li.querySelector('img').src = face(shown.p[g].nv, m); }
@@ -834,7 +835,7 @@ const Chen = (() => {
             t.onChat = (i, text) => {
                 const name = t.data?.ghe?.[i]?.n || 'Ai đó', g = seats().findIndex(s => s.lobby === i);
                 chatLog.push([name, text, i === t.seat]); if (chatLog.length > 40) chatLog.shift(); chat.add(name, text, i === t.seat);
-                if (g >= 0) bubble(g, text); if (i !== t.seat) { play('tinnhan'); if (chat.box.hidden) $('.cc-cham').hidden = false; }
+                if (g >= 0) bubble(g, text, true); if (i !== t.seat) { play('tinnhan'); if (chat.box.hidden) $('.cc-cham').hidden = false; }
             };
             if (typeof BaiThoai !== 'undefined') BaiThoai.attach(t, { root, matOf: g => chip(g)?.querySelector('.mat') });
         }
