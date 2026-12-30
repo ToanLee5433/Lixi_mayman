@@ -159,6 +159,16 @@ Trò tự nghĩ, mở bằng `?hoi=chencho` (thêm `&ban=MÃ` để vào thẳng
 - Kiểm tra: `node tests/chen-core.cjs` (luật, máy đấu máy), `node tests/chen-emulator.cjs` (nhiều máy qua quy tắc thật, thử dòm lựa chọn và đi hộ); nằm trong `npm test` và `npm run test:rooms`.
 - Khi triển khai, đưa `database.rules.json` lên trước Hosting.
 
+## Xoay ngang trên điện thoại (`xoay.js`)
+
+Chỉ những màn thật sự cần bề ngang mới mời xoay: bàn Tiến lên và Lá Cuối (lá bài cách nhau khoảng 40 đến 66px thay vì khoảng 22px), ô ăn quan (nút "Chơi ngang") và màn TV (nút "Ngang"). Các trò còn lại giữ dọc vì bàn chơi của chúng vuông hoặc dọc sẵn. Không màn nào bắt buộc xoay.
+
+Android được toàn màn hình rồi khóa hướng ngang. Máy không khóa được (iPhone, trình duyệt trong Zalo, đang bật khóa xoay) thì cả khung game tự quay 90 độ bằng CSS. Vì vậy trong những màn này:
+
+- Toạ độ chạm, vuốt và hiệu ứng phải đi qua `Xoay.diem`, `Xoay.hop`, `Xoay.rong`, `Xoay.cao`, không dùng thẳng `clientX` hay `innerWidth`.
+- Bố cục ngang viết theo lớp `.ngang` (và `.thap` khi chiều cao dưới 350px), vì media query không biết khung đã quay.
+- Gõ chữ trong ô nhập thì khung tạm về dọc cho bàn phím, gõ xong quay lại.
+
 ## Nổ Như Pháo (`?hoi=phao`)
 
 Trò nói xạo quanh mâm Tết. Giữa mâm có một dây pháo dài dần theo từng lượt; người bị bắt xạo, hoặc bắt trật, phải châm cả dây bằng ống 12 quả của mình, trong đó đúng một quả đùng.

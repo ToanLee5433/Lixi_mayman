@@ -414,7 +414,7 @@ const Chen = (() => {
             S.p.forEach((p, g) => {
                 const li = list.children[g], img = li.querySelector('img'), src = face(p.nv, li.dataset.mood || 'hoi');
                 if (img.getAttribute('src') !== src) img.src = src;
-                const [ten, ghe] = nameOf(g).split(' · ghế '), duoi = (ghe ? ` · ghế ${ghe}` : '') + (S.doi ? (g % 2 ? ' · Ngoại' : ' · Nội') : '');
+                const [ten, ghe] = nameOf(g).split(' · ghế '), duoi = (ghe ? ` · ghế ${esc(ghe)}` : '') + (S.doi ? (g % 2 ? ' · Ngoại' : ' · Nội') : '');
                 li.querySelector('b').innerHTML = `<span>${esc(ten)}</span>${duoi ? `<em>${duoi}</em>` : ''}`;
                 li.querySelector('strong').textContent = scores[g] ?? 0;
                 li.querySelector('.cc-la').innerHTML = p.tay.map(c => `<i>${c}</i>`).join('');

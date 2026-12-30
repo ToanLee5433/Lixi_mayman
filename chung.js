@@ -344,25 +344,28 @@ const Chung = (() => {
 // Phóng to: cả nhà nhìn chung một màn hình thì phần trò chơi chiếm trọn màn, chữ và hình to theo.
 const PhongTo = (() => {
     const TRO = { loto: 1, baucua: 1, oanquan: 1, dovui: 1, nhip: 1 };
+    const NGANG = { oanquan: 1 }; // bàn dài: điện thoại cầm dọc thì phóng to là xoay ngang luôn (xoay.js)
     let san = null, nut = null, theo = null, dong = null, khoaMan = null;
     function can() {
         const o = san?.firstElementChild; if (!o) return;
-        o.style.zoom = 1; const rong = innerWidth - 24, cao = innerHeight - 72, k = Math.min(rong / o.offsetWidth, cao / o.offsetHeight);
+        o.style.zoom = 1; const rong = Xoay.rong() - (san.classList.contains('ngang') ? 150 : 24), cao = Xoay.cao() - (san.classList.contains('ngang') ? 20 : 72), k = Math.min(rong / o.offsetWidth, cao / o.offsetHeight);
         // Cao quá màn (điện thoại cầm dọc) thì giữ vừa bề ngang rồi cuộn, đừng thu nhỏ đi.
         o.style.zoom = Math.max(1, Math.min(2.6, k)).toFixed(2);
     }
     function thoat() {
         if (!san) return;
-        const s = san; san = null; theo?.disconnect(); removeEventListener('resize', can); removeEventListener('keydown', phim); document.removeEventListener('fullscreenchange', het);
+        const s = san; san = null; Xoay.go(s); theo?.disconnect(); removeEventListener('resize', can); removeEventListener('keydown', phim); document.removeEventListener('fullscreenchange', het);
         s.classList.remove('hoi-to'); document.body.classList.remove('dang-to'); if (s.firstElementChild) s.firstElementChild.style.zoom = ''; dong?.remove(); khoaMan?.release().catch(() => {}); khoaMan = null;
         if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     }
     const phim = e => { if (e.key === 'Escape') thoat(); }, het = () => { if (!document.fullscreenElement) thoat(); };
-    async function vao(stage) {
+    async function vao(stage, ngang) {
         san = stage; stage.classList.add('hoi-to'); document.body.classList.add('dang-to'); if (innerWidth >= 600) stage.querySelectorAll('.chung-bang').forEach(d => { d.open = true; });
         dong = document.createElement('button'); dong.type = 'button'; dong.className = 'btn hoi-thu'; dong.textContent = 'Thu nhỏ'; dong.onclick = thoat; document.body.append(dong);
         addEventListener('resize', can); addEventListener('keydown', phim);
-        try { await document.documentElement.requestFullscreen?.(); document.addEventListener('fullscreenchange', het); } catch { /* iPhone không cho toàn màn: khung phủ vẫn đủ. */ }
+        const quay = ngang && innerHeight > innerWidth; // đang cầm dọc thì xoay.js lo cả toàn màn hình
+        if (ngang) Xoay.gan(stage, { kieu: 'ngang', doi: () => requestAnimationFrame(can) });
+        if (!quay) try { await document.documentElement.requestFullscreen?.(); document.addEventListener('fullscreenchange', het); } catch { /* iPhone không cho toàn màn: khung phủ vẫn đủ. */ }
         try { khoaMan = await navigator.wakeLock?.request('screen'); } catch { /* Màn có tắt thì chạm lại. */ }
         if (!san) return;
         theo = new MutationObserver(() => { requestAnimationFrame(can); }); theo.observe(stage, { childList: true });
@@ -374,7 +377,7 @@ const PhongTo = (() => {
         const stage = document.getElementById('hoi-stage'), len = stage.querySelector('.chung-len');
         // Một hàng hai nút gọn: chơi chung và phóng to, để phần chơi nằm cao nhất có thể.
         nut = document.createElement('div'); nut.className = 'hoi-thanh';
-        const to = document.createElement('button'); to.type = 'button'; to.className = 'btn hoi-phong'; to.textContent = len ? '⛶ Phóng to' : '⛶ Phóng to màn hình'; to.onclick = () => vao(stage);
+        const to = document.createElement('button'); to.type = 'button'; to.className = 'btn hoi-phong'; const ngang = NGANG[e.detail] && Xoay.cam(); to.textContent = ngang && innerHeight > innerWidth ? '⛶ Chơi ngang' : len ? '⛶ Phóng to' : '⛶ Phóng to màn hình'; to.onclick = () => vao(stage, ngang);
         if (len) nut.append(len);
         nut.append(to); stage.before(nut);
     });
