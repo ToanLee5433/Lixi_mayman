@@ -67,7 +67,8 @@ const Chung = (() => {
                 <div class="khung hoi-paper"><div class="hoi-ticket" data-c="ve">${ve.map((hang, r) => hang.map(n => n ? `<button data-so="${n}" data-h="${r}" aria-pressed="false">${n}</button>` : '<i></i>').join('')).join('')}</div>
                 <ul class="chung-diem" data-c="ds"></ul>
                 <label class="hoi-check" data-c="doc-hang"><input type="checkbox" data-c="doc" ${doc ? 'checked' : ''}> Đọc số thành tiếng</label></div></div>`;
-            toiCho(box); if (document.body.classList.contains('dang-to') && innerWidth >= 600) box.querySelector('.chung-bang').open = true;
+            if (innerWidth <= 560) $('ve').after(box.querySelector('.chung-bang'));
+            toiCho(box.firstChild); if (document.body.classList.contains('dang-to') && innerWidth >= 600) box.querySelector('.chung-bang').open = true;
             $('doc-hang').hidden = !giong(); $('doc').onchange = e => { doc = e.target.checked; };
             box.querySelectorAll('[data-so]').forEach(b => { b.onclick = () => {
                 const n = Number(b.dataset.so);
@@ -95,7 +96,7 @@ const Chung = (() => {
                 const moi = n === dem + 1; dem = n;
                 if (n) {
                     const so = tui[n - 1], cau = D.verses[so % 10]; $('bong').textContent = so; $('bong').classList.remove('pop'); void $('bong').offsetWidth; $('bong').classList.add('pop');
-                    $('cau').innerHTML = `${cau[0]}<br>${cau[1]}<br><b>Số ${D.spell(so)}!</b>`; $('vua').innerHTML = tui.slice(Math.max(0, n - 7), n - 1).reverse().map(x => `<span>${x}</span>`).join('');
+                    $('cau').innerHTML = `<span class="ve-rao">${cau[0]}<br>${cau[1]}<br></span><b>Số ${D.spell(so)}!</b>`; $('vua').innerHTML = tui.slice(Math.max(0, n - 7), n - 1).reverse().map(x => `<span>${x}</span>`).join('');
                     if (moi && !thang.length) { keu('xucxac', { vol: .6 }); noi(cau.join(' ') + ' Số ' + D.spell(so)); }
                 }
                 [...$('bang').children].forEach((s, i) => s.classList.toggle('on', idx[i + 1] < n));
@@ -169,7 +170,9 @@ const Chung = (() => {
                 let chu = `Vòng ${vong}: ${ten3}.`;
                 if (dat && xong !== vong && dauVong !== vong) {
                     xong = vong; kit.earn(ve2 - dat);
-                    if (ve2 > dat) { chu += ` Bạn lời ${ve2 - dat} hạt!`; mung(2, $('xx')); } else if (ve2 < dat) { chu += ` Bạn thua ${dat - ve2} hạt.`; keu('thua'); } else chu += ' Bạn huề vốn.';
+                    const minh = MAT.filter(m => cuoc[m]).map(m => `${D.faces.find(f => f[0] === m)[1]} ${cuoc[m]}`).join(', ');
+                    if (ve2 > dat) mung(2, $('xx')); else if (ve2 < dat) keu('thua');
+                    chu += ` Bạn đặt ${minh}: ${ve2 > dat ? `lời ${ve2 - dat}` : ve2 < dat ? `thua ${dat - ve2}` : 'huề vốn'}, còn ${kit.seeds.toLocaleString('vi-VN')} hạt.`;
                     if (kit.seeds < 5) { kit.earn(100 - kit.seeds); chu += ' Hết hạt, bà ngoại dúi thêm 100.'; }
                     ban.trangThai({ s: kit.seeds });
                 }
@@ -241,6 +244,8 @@ const Chung = (() => {
                     });
                     if (lo && chon[i] !== undefined) keu(q.dap[chon[i]] === q.dung ? 'dung' : 'error');
                     bang(v);
+                    // Đồng hồ đang chạy nên không bắt ai tự cuộn: câu mới thì đưa đủ bốn đáp án vào màn, mở đáp án thì lộ lời giải.
+                    if (!lo) toiCho(box.firstChild); else requestAnimationFrame(() => $('giai')?.scrollIntoView({ block: 'nearest', behavior: kit.calm() ? 'auto' : 'smooth' }));
                 }
             }
             const g = $('giay'); if (g) g.textContent = lo ? '' : `còn ${Math.max(0, Math.ceil((HOI_GIAY - du) / 1000))} giây`;
