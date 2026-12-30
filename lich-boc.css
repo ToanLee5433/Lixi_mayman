@@ -83,6 +83,26 @@
     .lb-thu {margin-top:6px}
     .lb-cadao {padding-top:8px;font-size:.92rem}
 }
+/* Máy thấp (360×640, 320×568): bớt khoảng trống để nút bóc và câu giải thích nằm trên thanh dưới */
+@media(max-width:700px) and (max-height:700px) {
+    .lb-to {padding:12px 20px 10px}
+    .lb-so {line-height:.95}
+    .lb-nut {margin-top:16px}
+    .lb-meo {margin-top:4px}
+    /* Tờ quà nằm chung ô với tờ lịch: nó cao thì cả xấp cao theo, nên phải thu cùng */
+    .lb-qua {padding:24px 22px 14px;gap:4px}
+    .lb-qua img {width:min(50%,calc(var(--cao) * .38))}
+}
+@media(max-width:700px) and (max-height:600px) {
+    .lb-thu {font-size:1.15rem}
+    .lb-so {font-size:4.2rem}
+    .lb-cadao {font-size:.85rem;line-height:1.35}
+    .lb-qua {padding:24px 16px 8px;gap:2px}
+    .lb-qua img {width:88px}
+    .lb-qua h2 {font-size:1.35rem}
+    .lb-qua p {font-size:.88rem;line-height:1.35}
+    .lb-meo {margin-top:14px} /* nằm hẳn dưới thanh, khỏi lộ nửa dòng chữ */
+}
 @media(max-height:500px) and (orientation:landscape) {
     .lb-trai {position:static}
 }

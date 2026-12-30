@@ -67,7 +67,7 @@
             if (cho.length) {
                 const mon = C.MON[nho.da.length] || null;
                 box.innerHTML = qua(mon, n + 1, false) + to(cho[0], cho.length);
-                nut.innerHTML = `<button class="btn btn-gold btn-lg btn-block" type="button" id="lb-boc">Bóc tờ lịch</button><p class="lb-meo">${cho.length > 1 ? `Còn ${cho.length} tờ chưa bóc, bóc lần lượt cho tới hôm nay.` : nho.da.length ? 'Chạm vào tờ lịch, hoặc nắm góc kéo xuống cho đã tay.' : 'Mỗi ngày bóc một tờ, sắm một món đón Tết.'}</p>`;
+                nut.innerHTML = `<button class="btn btn-gold btn-lg btn-block" type="button" id="lb-boc">Bóc tờ lịch</button><p class="lb-meo">${cho.length > 1 ? `Còn ${cho.length} tờ chưa bóc, bóc lần lượt cho tới hôm nay.` : nho.da.length ? 'Chạm tờ lịch hoặc kéo góc xuống cũng được.' : 'Mỗi ngày bóc một tờ, sắm một món đón Tết.'}</p>`;
                 nghe($('#lb-to'));
                 $('#lb-boc').onclick = () => boc();
             } else {

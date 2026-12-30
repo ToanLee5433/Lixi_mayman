@@ -67,5 +67,14 @@ const day = n => new Date(Date.now() + 7 * 3600000 + n * 864e5).toISOString().sl
         await page.locator('#hoi-back').click(); await page.locator('#tab-choi').click(); assert.equal(await page.locator('#choi-tiep button').count(), 3); await page.locator('#choi-tiep').scrollIntoViewIfNeeded(); await shot(page, 'choi-tiep');
         await page.locator('#choi-tiep [data-hoi=baucua]').click(); await page.waitForFunction(() => location.search === '?hoi=baucua'); await dong(page);
     }
+    for (const [width, height] of [[320, 568], [360, 640], [375, 667]]) { // Máy thấp: thanh dưới không được che ô lịch ở trang chủ, nút bóc và câu giải thích.
+        const page = await open(null, { width, height, path: '' });
+        const bi = async (chon) => { await page.evaluate(() => document.fonts.ready); const o = await page.locator(chon).boundingBox(), thanh = await page.locator('.site-header nav').boundingBox(); return Math.round(o.y + o.height - thanh.y); };
+        // Máy 320×568 quá thấp cho cả trang chủ: ô lịch nằm hẳn dưới, cuộn mới tới, nên chỉ xét màn bóc.
+        if (width > 320) { const du = await bi('#hc-lich'); assert.ok(du <= 0, `${width}×${height}: ô lịch bị che ${du}px`); }
+        await page.locator('#hc-lich').click(); await page.locator('#lb-boc').waitFor(); await page.waitForTimeout(700);
+        const du = await bi(width > 320 ? '.lb-meo' : '#lb-boc'); assert.ok(du <= 0, `${width}×${height}: màn bóc bị che ${du}px`);
+        await dong(page);
+    }
     await browser.close(); server.close(); console.log('lich trình duyệt: ok');
 })().catch(error => { console.error(error); process.exit(1); });
