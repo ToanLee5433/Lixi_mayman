@@ -1,7 +1,7 @@
 /* ============================================
    SẠP XIN CHỮ ÔNG ĐỒ (màn của Hội xuân)
-   Chọn chữ hoặc gõ chữ riêng, xem thầy viết từng nét lên liễn, hoặc tự tay tô lấy bản của mình.
-   Nét chữ và ngòi bút ở chu-net.js, chu-but.js.
+   Chọn chữ hoặc gõ chữ riêng, xem thầy viết lên liễn, hoặc tự tay tô lấy bản của mình.
+   Phông chữ ở chu-phong.js, giấy mực và phần tô ở chu-but.js.
    ============================================ */
 (() => {
     const W = 900, H = 1440;
@@ -45,11 +45,11 @@
                 <fieldset class="xc-nhom"><legend>Mực</legend><div>${nutChon('muc', Object.entries(ChuBut.muc).map(([k, v]) => [k, v[0], mauMuc[k]]), mucHop(), 'xc-mau')}</div></fieldset>
                 <fieldset class="xc-nhom"><legend>Tranh</legend><div>${nutChon('tranh', Object.entries(ChuBut.tranh), nho.tranh)}</div></fieldset>
                 <label class="hoi-field">Đề tặng (không bắt buộc)<input class="input-field" id="xc-ten" maxlength="28" autocomplete="off" placeholder="Ví dụ: Kính tặng bà nội"></label>
-                <p class="hoi-note">In ra treo trong nhà hoặc đặt làm hình nền. Ông đồ không nhận chuyển khoản.</p>
+                <p class="hoi-note">In ra treo trong nhà hoặc đặt làm hình nền. Ông đồ không nhận chuyển khoản.<br>Nét chữ: <a href="https://fontzin.com/font-thu-phap-tet/" target="_blank" rel="noopener">phông thư pháp của Thái Hiếu</a>.</p>
             </div></div>`;
         const canvas = $('#xc-lien'), c = canvas.getContext('2d');
         const nen = tam(W, H), mat = tam(W, H), chuNho = tam(W, H);
-        let khung, lop = null, cuaBan = null, trienDong = 0, hoatHinh = null, anhTrien = 0, phuDong = null, song = true;
+        let khung, lop = null, cuaBan = null, nhuomLai = null, trienDong = 0, hoatHinh = null, anhTrien = 0, phuDong = null, song = true;
         $('#xc-ten').value = nho.ten;
 
         const baiTho = () => trongSo(nho.chu)?.slice(2) || thoCuaTa;
@@ -57,28 +57,28 @@
             const n = nen.getContext('2d'); khung = ChuBut.lien(n, W, H, nho.giay);
             ChuBut.diem(n, nho.tranh, khung, nho.giay === 'then' || nho.giay === 'dieu');
         }
-        const khungChu = () => ({ x: khung.x + 30, y: khung.y + 34, w: khung.w - 60, h: 586 });
+        const khungChu = () => ({ x: khung.x + 34, y: khung.y + 78, w: khung.w - 68, h: 546 }); // chừa triện đầu liễn
         function netNho() {
             const giua = khung.x + khung.w / 2, ds = [];
-            if (nho.ten) ds.push(...ChuBut.xepDong(nho.ten, giua, khung.y + 662, 29, khung.w - 90));
+            if (nho.ten) ds.push(...ChuBut.xepDong(nho.ten, giua, khung.y + 684, 30, khung.w - 90));
             // Chữ nhỏ ngắt thành bốn hàng so le như ông đồ vẫn viết dưới chữ lớn
-            const [sau, tamChu] = baiTho(), dau = nho.ten ? 744 : 704;
+            const [sau, tamChu] = baiTho(), dau = nho.ten ? 766 : 706, cach = nho.ten ? 80 : 88;
             const doi = (cau, n) => { const tu = cau.split(' '); return [tu.slice(0, n), tu.slice(n)].map(t => t.join(' ')); };
-            [...doi(sau, 3), ...doi(tamChu, 4)].forEach((hang, i) => ds.push(...ChuBut.xepDong(hang, giua + [-52, 34, -26, 50][i], khung.y + dau + i * 78, 31, khung.w - 120)));
+            [...doi(sau, 3), ...doi(tamChu, 4)].forEach((hang, i) => ds.push(...ChuBut.xepDong(hang, giua + [-70, 40, -40, 24][i], khung.y + dau + i * cach, 31, khung.w - 120)));
             const phai = khung.x + khung.w - 142;
-            ds.push(...ChuBut.xepDong('Xuân Đinh Mùi', phai, khung.y + 1120, 23, 236));
-            if (cuaBan) ds.push(...ChuBut.xepDong('Chữ tự tay tô', phai, khung.y + 1158, 19, 220));
+            ds.push(...ChuBut.xepDong('Xuân Đinh Mùi', phai, khung.y + 1128, 24, 236));
+            if (cuaBan) ds.push(...ChuBut.xepDong('Chữ tự tay tô', phai, khung.y + 1168, 19, 220));
             return ds;
         }
         /** Chồng các lớp: giấy, chữ lớn (của thầy hoặc của khách), chữ nhỏ, triện. */
         function chong(but) {
             c.clearRect(0, 0, W, H); c.drawImage(nen, 0, 0);
-            if (cuaBan) cuaBan.ve(c, khungChu(), mucHop()); else ChuBut.inMuc(c, mat);
+            if (cuaBan) cuaBan.ve(c, khungChu(), nhuomLai); else ChuBut.inMuc(c, mat);
             ChuBut.inMuc(c, chuNho);
             if (trienDong) {
                 const k = 1 + (1 - trienDong) * .9;
-                c.save(); c.globalAlpha = trienDong; c.translate(khung.x + khung.w - 96, khung.y + 1012); c.scale(k, k); ChuBut.trien(c, 0, 0, 104, cuaBan ? 'Tự bút' : 'Hội xuân', nho.giay === 'dieu' ? { nen: '#7c0410', net: '#ffd77a' } : {}); c.restore();
-                c.save(); c.globalAlpha = trienDong; ChuBut.trien(c, khung.x + 62, khung.y + 66, 62, 'Nghênh xuân', nho.giay === 'dieu' ? { nen: '#ffd25a', net: '#8a0410' } : {}); c.restore();
+                c.save(); c.globalAlpha = trienDong; c.translate(khung.x + khung.w - 90, khung.y + 1040); c.scale(k, k); ChuBut.trien(c, 0, 0, 104, cuaBan ? 'Tự bút' : 'Hội xuân', nho.giay === 'dieu' ? { nen: '#7c0410', net: '#ffd77a' } : {}); c.restore();
+                c.save(); c.globalAlpha = trienDong; ChuBut.trien(c, khung.x + 46, khung.y + 46, 52, 'Nghênh xuân', nho.giay === 'dieu' ? { nen: '#ffd25a', net: '#8a0410' } : {}); c.restore();
             }
             if (but) ChuBut.veBut(c, but.x, but.y, Math.sin(but.x / 37) * .07, 1, 1.15);
         }
@@ -92,7 +92,7 @@
                 trienDong = Math.min(1, (now - bd) / 210); chong();
                 if (trienDong < 1) { anhTrien = requestAnimationFrame(nhip); return; }
                 kit.sound('dap'); kit.sound('chieng', { vol: .5, pitch: 1.5 });
-                const o = canvas.getBoundingClientRect(), k = o.width / W, x = o.left + (khung.x + khung.w - 96) * k, y = o.top + (khung.y + 1012) * k;
+                const o = canvas.getBoundingClientRect(), k = o.width / W, x = o.left + (khung.x + khung.w - 90) * k, y = o.top + (khung.y + 1040) * k;
                 if (y > 0 && y < innerHeight) { Vfx.burst(x, y, 'nhu', { n: 18, power: 280, colour: '#ffd77a' }); Vfx.ring({ x, y }, { size: 170, life: .45 }); }
                 Vfx.shake(canvas, 4, 200);
             };
@@ -113,7 +113,7 @@
             const vietNho = () => { hoatHinh = ChuBut.viet(chuNho, nhoNet, { ms: 1500, moi: but => chong(but), tieng: false, ngay: !dien, mau: mucHop() }); hoatHinh.xong.then(ok => { if (ok && song) dongTrien(dien); }); };
             if (!dien || cuaBan) { vietNgay(mat, lon); vietNho(); return; }
             kit.sound('paper');
-            hoatHinh = ChuBut.viet(mat, lon, { ms: Math.min(4200, 1200 + lon.length * 250), moi: but => chong(but), mau: mucHop() });
+            hoatHinh = ChuBut.viet(mat, lon, { ms: lon[0]?.phong ? 1500 + lon.length * 1100 : Math.min(4200, 1200 + lon.length * 250), moi: but => chong(but), mau: mucHop() });
             hoatHinh.xong.then(ok => { if (ok && song) vietNho(); });
         }
         const nhinLien = () => { if (innerWidth <= 760 || innerHeight <= 560) canvas.scrollIntoView({ block: 'start', behavior: kit.calm() ? 'auto' : 'smooth' }); };
@@ -125,10 +125,9 @@
             const chu = nho.chu, phu = document.createElement('dialog');
             phu.className = 'xc-phu'; phu.setAttribute('aria-label', `Tự tô chữ ${chu}`);
             phu.innerHTML = `<header><h2>Tô chữ ${e(chu)}</h2><span data-v="dem" role="status"></span><button type="button" class="xc-dong" data-v="dong" aria-label="Đóng">✕</button></header>
-                <div class="xc-khung"><canvas tabindex="0" aria-label="Tờ giấy để tô chữ ${e(chu)}. Đặt bút ở chấm tròn rồi đưa theo đường chấm. Không tô được thì bấm Thầy viết hộ."></canvas></div>
-                <div class="xc-chan"><p data-v="loi" role="status">Đặt bút ở chấm vàng, đưa theo đường chấm. Đi chậm nét đậm, phất nhanh nét thanh.</p>
+                <div class="xc-khung"><canvas tabindex="0" aria-label="Tờ giấy có hình chữ ${e(chu)} để tô. Đưa ngón tay quét mực vào trong chữ. Không tô được thì bấm Thầy viết hộ."></canvas></div>
+                <div class="xc-chan"><p data-v="loi" role="status">Quét ngón tay cho mực kín chữ. Đổi mực giữa chừng để chữ mang màu của riêng bạn.</p>
                     <div class="xc-muc" role="group" aria-label="Màu mực">${nutChon('mucto', Object.entries(ChuBut.muc).map(([k, v]) => [k, v[0], mauMuc[k]]), mucHop(), 'xc-mau')}</div>
-                    <label class="hoi-check"><input type="checkbox" data-v="do" checked> Đỡ tay cho nét mềm</label>
                     <div class="xc-hai"><button type="button" class="btn" data-v="lai">Viết lại</button><button type="button" class="btn" data-v="ho">Thầy viết hộ</button></div>
                     <button type="button" class="btn btn-gold btn-lg btn-block" data-v="treo" hidden>Treo lên liễn</button></div>`;
             const v = s => phu.querySelector(`[data-v="${s}"]`), truoc = document.activeElement;
@@ -136,18 +135,18 @@
             const to = phu.querySelector('canvas'), o = to.parentElement.getBoundingClientRect(), ti = Math.min(2, devicePixelRatio || 1);
             const rong = Math.max(240, o.width), cao = Math.max(220, Math.min(o.height, rong * 1.6)), k = Math.min(ti, 1100 / Math.max(rong, cao));
             to.width = Math.round(rong * k); to.height = Math.round(cao * k); to.style.width = rong + 'px'; to.style.height = cao + 'px';
-            // Xoay máy giữa chừng: thu giấy cho vừa, chữ đã tô giữ nguyên
+            // Xoay máy giữa chừng hay nút dưới cao thêm: thu giấy cho vừa, chữ đã tô giữ nguyên
             const vua = () => { const b = to.parentElement.getBoundingClientRect(), ty = Math.min(1, b.width / rong, b.height / cao); to.style.width = rong * ty + 'px'; to.style.height = cao * ty + 'px'; };
-            addEventListener('resize', vua);
-            const tay = ChuBut.to(to, chu, { giay: nho.giay, muc: mucHop(), tienDo: (da, tong) => { v('dem').textContent = da < tong ? `Nét ${da + 1}/${tong}` : 'Xong chữ'; } });
+            const canh = new ResizeObserver(vua); canh.observe(to.parentElement);
+            const tay = ChuBut.to(to, chu, { giay: nho.giay, muc: mucHop(), tienDo: (da, tong) => { v('dem').textContent = da < tong ? `Đã tô ${da}%` : 'Xong chữ'; } });
             let daDong = false;
             const dong = giu => {
                 if (daDong) return; daDong = true;
-                removeEventListener('resize', vua); if (phu.open) phu.close(); phu.remove(); document.documentElement.classList.remove('xc-khoa'); phuDong = null;
+                canh.disconnect(); if (phu.open) phu.close(); phu.remove(); document.documentElement.classList.remove('xc-khoa'); phuDong = null;
                 if (!giu) tay.huy();
                 truoc?.focus?.({ preventScroll: true });
                 if (!song) return;
-                if (giu) { cuaBan = tay; treo(true); nhinLien(); } else treo(false);
+                if (giu) { cuaBan = tay; nhuomLai = null; treo(true); nhinLien(); } else treo(false);
             };
             // Phím Esc và nút lùi của điện thoại (lui.js) đều đóng hộp này
             phu.addEventListener('cancel', ev => { ev.preventDefault(); dong(false); });
@@ -155,12 +154,12 @@
             phuDong = () => dong(false);
             v('dong').onclick = () => dong(false);
             v('lai').onclick = () => { tay.lamLai(); kit.sound('paper'); };
-            v('ho').onclick = () => { v('ho').disabled = v('lai').disabled = true; tay.vietHo(); };
-            v('do').onchange = ev => tay.doTay(ev.target.checked);
-            phu.querySelectorAll('[data-mucto]').forEach(b => { b.onclick = () => { nho.muc = b.dataset.mucto; luu(); tay.doiMuc(nho.muc); phu.querySelectorAll('[data-mucto]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); $$('[data-muc]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.muc === nho.muc))); }; });
+            v('ho').onclick = () => { v('ho').disabled = v('lai').disabled = true; v('dem').textContent = 'Đang viết'; tay.vietHo(); };
+            // Mực trong hộp tô chỉ cho nét tay của khách; chữ thơ trên liễn vẫn theo mực đã chọn ở sạp
+            phu.querySelectorAll('[data-mucto]').forEach(b => { b.onclick = () => { tay.doiMuc(b.dataset.mucto); phu.querySelectorAll('[data-mucto]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); }; });
             tay.xong.then(({ diem, ho }) => {
                 if (!phu.isConnected) return;
-                v('loi').textContent = ho ? 'Thầy đỡ bút nốt cho. Vẫn là lộc của con.' : diem >= 84 ? 'Thầy gật gù: nét chắc tay lắm, treo ngay đầu sạp.' : diem >= 66 ? 'Có hồn đấy. Thêm vài Tết nữa là mở sạp được.' : 'Nét bay bổng, đậm chất riêng. Chữ của mình là quý nhất.';
+                v('loi').textContent = ho ? 'Thầy đỡ bút nốt cho. Vẫn là lộc của con.' : diem >= 84 ? 'Thầy gật gù: tô gọn và chắc tay lắm, treo ngay đầu sạp.' : diem >= 66 ? 'Có hồn đấy. Thêm vài Tết nữa là mở sạp được.' : 'Nét bay bổng, đậm chất riêng. Chữ của mình là quý nhất.';
                 v('lai').disabled = v('ho').disabled = true; v('treo').hidden = false; v('treo').focus({ preventScroll: true });
                 phu.classList.add('xong'); kit.sound('win', { vol: .7 }); Vfx.burst(to, 'nhu', { n: 30, power: 420 });
             });
@@ -196,6 +195,7 @@
                     nho[khoa] = b.dataset[ten];
                     if (khoa === 'giay') { nho.muc = null; $$('[data-muc]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.muc === mucHop()))); }
                     $$(`[data-${ten}]`).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+                    if (khoa !== 'tranh') nhuomLai = mucHop();
                     kit.sound('paper', { vol: .5 }); treo(false); nhinLien();
                 };
             });
@@ -203,7 +203,8 @@
         let hen; $('#xc-ten').oninput = ev => { nho.ten = ev.target.value.trim(); clearTimeout(hen); hen = setTimeout(() => treo(false), 280); };
         kit.onLeave(() => { song = false; clearTimeout(hen); dung(); phuDong?.(); cuaBan?.huy(); });
         veNen(); chong();
-        Promise.all([document.fonts.load('900 28px "Phudu"', 'HỘI XUÂN NGHÊNH TỰ BÚT'), document.fonts.load('700 20px "Be Vietnam Pro"', 'Xuân ộ')]).catch(() => {}).then(() => { if (!canvas.isConnected) return; lop = true; treo(true); });
+        $('#hoi-say').textContent = 'Thầy đang mài mực, đợi thầy một chút…';
+        Promise.all([ChuBut.nap(), document.fonts.load('900 28px "Phudu"', 'HỘI XUÂN NGHÊNH TỰ BÚT'), document.fonts.load('700 20px "Be Vietnam Pro"', 'Xuân ộ')]).catch(() => {}).then(() => { if (!canvas.isConnected) return; lop = true; treo(true); });
     }
 
     Hoi.add('xinchu', 'Xin chữ ông đồ', view);

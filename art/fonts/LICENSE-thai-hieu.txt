@@ -1,0 +1,14 @@
+Phông chữ thư pháp "Fz Thư pháp Đại tự" và "Fz Thư pháp Tiểu tự"
+© Copyright Font Designed by Thai Hieu (Thái Hiếu), dựa trên nét chữ của thầy Lão Trọc.
+Nguồn: https://fontzin.com/font-thu-phap-tet/
+
+Điều kiện ghi trên trang nguồn (xem ngày 30/12/2026):
+- Phông miễn phí chỉ dùng cho mục đích cá nhân. Dùng cho mục đích thương mại phải liên hệ tác giả Thái Hiếu để mua.
+  (Cùng trang đó có một khung ghi "Miễn phí cho mục đích cá nhân và thương mại"; ta theo câu chặt hơn.)
+- Chia sẻ phông phải ghi nguồn bài viết và thông tin tác giả.
+
+Trang này là trang gia đình, không bán gì và không thu tiền. Nếu sau này trang có thu tiền (quảng cáo, bán hàng,
+nhận phí) thì phải mua bản quyền từ tác giả hoặc bỏ hai tệp phông này.
+
+Hai tệp trong thư mục này là bản rút gọn (chữ quốc ngữ và bảng ASCII, bỏ các kiểu chữ biến thể), đóng gói woff2.
+Thông tin bản quyền bên trong tệp được giữ nguyên.

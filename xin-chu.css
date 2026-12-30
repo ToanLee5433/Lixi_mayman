@@ -1,4 +1,7 @@
 /* Sạp xin chữ: liễn bên trái, bàn thầy đồ bên phải; điện thoại thì liễn trên, bàn dưới. */
+/* Phông thư pháp của Thái Hiếu (art/fonts/LICENSE-thai-hieu.txt): chỉ tải khi mở chỗ viết chữ. */
+@font-face{font-family:"Ong Do Dai";font-display:block;src:url("art/fonts/thai-hieu-dai-tu.woff2") format("woff2")}
+@font-face{font-family:"Ong Do Tieu";font-display:block;src:url("art/fonts/thai-hieu-tieu-tu.woff2") format("woff2")}
 .xc {grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
 .xc-tranh {display:grid;justify-items:center;align-content:start;gap:12px;min-width:0;align-self:start;position:sticky;top:76px}
 .xc-tranh .btn {width:min(100%,360px)}
@@ -13,6 +16,7 @@
 .xc-hai {display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .xc-hai .btn {padding-inline:10px}
 .xc-ban > .text-button {width:100%;margin-top:6px}
+.xc-ban .hoi-note a {color:inherit;font-weight:700;text-underline-offset:3px}
 .xc-nhom {margin-top:16px;border:0}
 .xc-nhom legend {margin-bottom:6px;font-weight:700;font-size:.95rem}
 .xc-nhom > div,.xc-muc {display:flex;flex-wrap:wrap;gap:8px}
@@ -34,9 +38,8 @@
 .xc-chan p {min-height:2.8em;text-align:center;font-weight:600;font-size:.92rem;line-height:1.4;text-wrap:balance}
 .xc-muc {justify-content:center}
 .xc-muc button {min-height:44px;padding:4px 10px;font-size:.84rem}
-.xc-chan .hoi-check {min-height:36px}
 .xc-chan .xc-hai {width:100%;margin:0}
-.xc-phu.xong .xc-chan .xc-hai,.xc-phu.xong .hoi-check {display:none}
+.xc-phu.xong .xc-chan .xc-hai,.xc-phu.xong .xc-muc {display:none}
 
 @media (max-width:760px) {
     .xc {grid-template-columns:minmax(0,1fr)}
@@ -56,7 +59,6 @@
     .xc-phu header {grid-column:1 / -1}
     .xc-chan {align-content:start;overflow-y:auto;min-height:0}
     .xc-chan p {min-height:0;font-size:.85rem}
-    .xc-chan .hoi-check {font-size:.86rem}
 }
 /* Màn thấp (điện thoại nằm ngang): liễn thu vừa màn hình */
 @media (max-height:560px) {

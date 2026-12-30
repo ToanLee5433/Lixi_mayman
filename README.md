@@ -56,15 +56,15 @@ Chín sạp chơi ngay, không cần tài khoản: đọc theo nhịp, bầu cua
 
 ### Xin chữ ông đồ
 
-Chữ không dùng phông có sẵn: `chu-net.js` là bộ chữ quốc ngữ viết bằng bút lông, vẽ riêng từng nét theo đúng thứ tự đưa bút; `chu-but.js` là ngòi bút (nét đậm, nét thanh, đuôi xước), giấy, liễn, triện, tranh và phần tự tay tô; `xin-chu.js`, `xin-chu.css` là sạp. Những chữ hay xin (Phúc, Lộc, Thọ, Bình An…) có bản sắp riêng cả khối trong `chu-mau.js`: mỗi điểm ghi thẳng bề ngang nét, dấu `~` ở đầu nét là đuôi xước; thêm chữ mới vào đó thì sạp, phần tự tô và trò khác dùng được ngay (nạp `chu-mau.js` trước `chu-but.js`). Chữ lạ khách gõ vào thì thầy ghép từ bộ chữ. `node tests/chu.cjs` kiểm tra mọi ký tự trang cần đều có nét.
+Chữ viết bằng hai phông thư pháp của Thái Hiếu (đại tự cho chữ lớn, tiểu tự cho thơ và lạc khoản), nằm ở `art/fonts/thai-hieu-*.woff2`. Phông chỉ dùng cho mục đích cá nhân và phải ghi nguồn: đọc `art/fonts/LICENSE-thai-hieu.txt` trước khi đem trang đi thu tiền. `chu-phong.js` nạp phông, xếp chữ và cho mực loang dọc theo nét khi thầy viết; `chu-but.js` là giấy, mực, liễn, triện, tranh và phần tự tay tô (chữ có sẵn viền, người chơi quét mực vào trong, đổi mực giữa chừng được); `xin-chu.js`, `xin-chu.css` là sạp. Không nạp được phông thì `chu-but.js` tự vẽ bằng bộ chữ tay trong `chu-mau.js` và `chu-net.js`. `node tests/chu.cjs` kiểm tra hai phần này.
 
-Trò khác muốn dùng lại:
+Trò khác muốn dùng lại (gọi `await ChuBut.nap()` trước nếu cần vẽ ngay bằng phông):
 
 ```js
-const tay = ChuBut.to(canvas, 'PHÚC', { giay: 'dieu', tienDo: (da, tong) => {} }); // canvas đặt sẵn width, height
+const tay = ChuBut.to(canvas, 'Phúc', { giay: 'dieu', tienDo: (da, tong) => {} }); // canvas đặt sẵn width, height; da là phần trăm đã tô
 tay.vietHo();                       // thầy viết nốt
-const { diem, ho } = await tay.xong; // điểm 40–100; ho = có nhờ thầy
-tay.ve(ctx, { x, y, w, h });        // chữ người chơi đã viết, vẽ sang canvas khác
+const { diem, ho } = await tay.xong; // điểm 40–100 theo độ gọn tay; ho = có nhờ thầy
+tay.ve(ctx, { x, y, w, h });        // chữ người chơi đã tô, vẽ sang canvas khác
 tay.huy();                          // bỏ khi rời màn
 
 ChuBut.ve(ctx, 'LỘC', { x, y, w, h }, { muc: 'vang' }); // chữ thầy viết, vẽ ngay
