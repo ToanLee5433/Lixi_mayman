@@ -399,7 +399,7 @@ const Bai = (() => {
             if (ban !== undefined) { store.ban = ban; save(); root.dataset.ban = ban; play('lat'); label(); return; }
             if (nem !== undefined) { if (me() >= 0) offer(Number(nem)); return; }
             if (mon !== undefined) { const to = Number($('#b-nem').dataset.g); $('#b-nem').hidden = true; if (Date.now() - thrownAt < 1800) { App.showToast('Từ từ, tay chưa kịp nguội.'); return; } thrownAt = Date.now(); hurl(me(), to, Number(mon)); table.say?.(10 + Number(mon) * 6 + to); return; }
-            if (b === 'thoat') close();
+            if (b === 'thoat') leaveAsk();
             if (b === 'xep') { store.xep = store.xep === 'bo' ? 'so' : 'bo'; save(); play('xoe'); drawPeople(); drawHand(); }
             if (b === 'truoc') { early = !early; play('nac', { pitch: early ? 1 : .8 }); drawButtons(); }
             if (b === 'tieng') { sound.click(); label(); if (sound.checked && music?.checked) App.gameMusic?.('hoi'); }
@@ -435,13 +435,13 @@ const Bai = (() => {
                 save();
             }
             const today = table.ngay ? BaiBan.dayPar(table.ngay) : null;
-            const place = s.rank.indexOf(me()), line = id === 'tienlen' && s.win && !won ? 'Chưa kịp đánh lá nào đã xong ván. Trời kêu ai nấy dạ.' : me() < 0 ? `${nameAt(s.rank[0])} thắng ván này.` : won ? ['Hội đồng gia đình công nhận tay bài.', 'Đánh vậy mai mốt ai dám rủ nữa.', 'Bà nội gật đầu, chú Ba cúi đầu.'][table.round % 3] : place === s.rank.length - 1 ? ['Bét thì rửa chén, luật bất thành văn.', 'Thua keo này bày keo khác, chén dĩa để đó.', 'Bài xấu chứ người không xấu.'][table.round % 3] : 'Không nhất cũng không bét, vừa đủ để khiêm tốn.';
+            const place = s.rank.indexOf(me()), bet = id === 'lacuoi' ? me() >= 0 && !won && s.score[me()] === Math.min(...s.score) : place === s.rank.length - 1, line = id === 'tienlen' && s.win && !won ? 'Chưa kịp đánh lá nào đã xong ván. Trời kêu ai nấy dạ.' : me() < 0 ? `${nameAt(s.rank[0])} thắng ván này.` : won ? ['Hội đồng gia đình công nhận tay bài.', 'Đánh vậy mai mốt ai dám rủ nữa.', 'Bà nội gật đầu, chú Ba cúi đầu.'][table.round % 3] : bet ? ['Bét thì rửa chén, luật bất thành văn.', 'Thua keo này bày keo khác, chén dĩa để đó.', 'Bài xấu chứ người không xấu.'][table.round % 3] : 'Không nhất cũng không bét, vừa đủ để khiêm tốn.';
             const box = document.createElement('div'); box.className = 'bai-ket';
             box.innerHTML = `<div class="khung" tabindex="-1"><h2>${me() < 0 ? `${esc(nameAt(s.rank[0]))} thắng` : won ? 'Bạn thắng!' : id === 'tienlen' && !s.win ? ['', 'Bạn về nhì', s.n === 3 ? 'Bạn về bét' : 'Bạn về ba', 'Bạn về bét'][place] : `${esc(nameAt(s.rank[0]))} ${id === 'tienlen' ? 'tới trắng' : 'thắng'}`}</h2><p>${esc(line)}</p>${gain ? `<p class="bai-hang">${gain}</p>` : ''}${today ? `<p class="bai-hang">Ván bài hôm nay: bạn <b>${signed(mine)}</b>, Bà Nội cầm bài này được <b>${signed(today.score)}</b>. ${mine > today.score ? 'Bà Nội nhìn bạn bằng con mắt khác.' : mine === today.score ? (mine > 0 ? 'Ngang tay cao thủ.' : 'Bộ bài này Bà còn chịu, không trách bạn được.') : 'Bà Nội cười mỉm.'}</p>` : ''}
                 <ol>${s.rank.map(g => { const t = tray.find(x => x.g === g); return `<li class="${g === me() ? 'toi' : ''}"><div class="mat">${faceOf(list[g], g === s.rank[0] ? 'ung' : 'gat')}</div><b>${esc(list[g].n)}${g === me() && list[g].n !== 'Bạn' ? ' (bạn)' : ''}</b><span class="so ${s.score[g] < 0 ? 'am' : ''}">${signed(s.score[g])}</span><i>tổng ${signed(list[g].total)}</i>${t ? `<div class="du">${t.c.map(c => card(id, c)).join('')}</div>` : ''}</li>`; }).join('')}</ol>
                 ${s.win && s.win.startsWith('Hết') ? `<p class="ghi">${esc(s.win)}.</p>` : ''}${notes.length ? `<ul class="ghi">${notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
                 <div class="bai-ketnut">${today ? '<button class="btn btn-gold btn-lg btn-block" id="b-khoe">Thách cả nhà ván này</button>' : ''}${table.local || table.isDriver() ? `<button class="btn ${today ? '' : 'btn-gold btn-lg'} btn-block" id="b-nua">Ván nữa</button>` : `<p id="b-chohost">Chờ chủ bàn chia ván mới.</p>`}<button class="btn btn-block" id="b-ve">${table.local ? 'Nghỉ, về sạp' : 'Về bàn chờ'}</button></div></div>`;
-            setTimeout(() => { if (closed || table.S !== s) return; root.append(box); box.querySelector('.khung').focus({ preventScroll: true }); const last = place === s.rank.length - 1; if (won) { if (!s.win) play('win'); fx('burst', box.querySelector('h2'), 'hoa', { n: 26 }); buzz([50, 60, 120]); } else if (last) play('thua'); else play('dung'); box.querySelectorAll('ol li').forEach((li, i) => { if (!kit.calm()) li.animate([{ opacity: 0, translate: '-18px 0' }, { opacity: 1, translate: '0 0' }], { duration: 260, delay: 160 + i * 110, easing: 'ease-out', fill: 'backwards' }); const d = li.querySelector('.so'); if (typeof Vfx !== 'undefined') setTimeout(() => Vfx.count(d, 0, s.score[s.rank[i]], { ms: 500, show: n => signed(Math.round(n)) }), 160 + i * 110); }); }, kit.calm() ? 400 : won || s.win ? 1500 : 700);
+            setTimeout(() => { if (closed || table.S !== s) return; root.append(box); box.querySelector('.khung').focus({ preventScroll: true }); const last = bet; if (won) { if (!s.win) play('win'); fx('burst', box.querySelector('h2'), 'hoa', { n: 26 }); buzz([50, 60, 120]); } else if (last) play('thua'); else play('dung'); box.querySelectorAll('ol li').forEach((li, i) => { if (!kit.calm()) li.animate([{ opacity: 0, translate: '-18px 0' }, { opacity: 1, translate: '0 0' }], { duration: 260, delay: 160 + i * 110, easing: 'ease-out', fill: 'backwards' }); const d = li.querySelector('.so'); if (typeof Vfx !== 'undefined') setTimeout(() => Vfx.count(d, 0, s.score[s.rank[i]], { ms: 500, show: n => signed(Math.round(n)) }), 160 + i * 110); }); }, kit.calm() ? 400 : won || s.win ? 1500 : 700);
             const boast = box.querySelector('#b-khoe'); if (boast) boast.onclick = event => send(`Ván bài hôm nay mình được ${signed(mine)} điểm, Bà Nội máy được ${signed(today.score)}. Cùng bộ bài đó, dám ngồi thử không?`, location.origin + location.pathname + '?hoi=tienlen&van=homnay', event.currentTarget);
             box.querySelector('#b-ve').onclick = () => close(false, true); const again = box.querySelector('#b-nua');
             if (again) again.onclick = async () => { again.disabled = true; try { await table.start(); } catch (error) { again.disabled = false; App.showToast(/[À-ỹ]/.test(error.message) ? error.message : 'Chưa chia được bài. Thử lại sau vài giây nhé.', 'error'); } };
@@ -457,7 +457,14 @@ const Bai = (() => {
             if (table.connected === false && !table.local) $('#b-bao').textContent = 'Mất mạng, đang nối lại. Máy giữ chỗ cho bạn.';
         }, 250);
         const watch = new ResizeObserver(() => drawHand()); watch.observe($('#b-tay'));
-        const popped = () => { guarded = false; close(); };
+        // Đang dở ván mà bấm ✕ hay vuốt lùi thì hỏi lại, lỡ tay là mất cả ván.
+        const busy = () => me() >= 0 && !!table.S && table.S.phase !== 'het';
+        let asking2 = false;
+        async function leaveAsk() {
+            if (!busy()) return close(); if (asking2) return; asking2 = true;
+            const ok = await App.ask(table.local ? 'Ván đang đánh dở sẽ bỏ luôn. Thoát hả?' : 'Đang dở ván, thoát ra thì máy đánh hộ bạn. Thoát hả?', 'Thoát'); asking2 = false; if (ok && !closed) close();
+        }
+        const popped = () => { guarded = false; if (busy()) { history.pushState({ bai: true }, ''); guarded = true; } leaveAsk(); };
         // Bàn phím điện thoại che mất ô gõ thì đẩy bảng tin nhắn lên.
         const lift = () => root.style.setProperty('--phim', Math.max(0, innerHeight - (visualViewport?.height ?? innerHeight) - (visualViewport?.offsetTop ?? 0)) + 'px');
         visualViewport?.addEventListener('resize', lift); visualViewport?.addEventListener('scroll', lift);

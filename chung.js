@@ -277,7 +277,7 @@ const Chung = (() => {
         const o = TRO[id]; if (!o) return;
         const khung = document.createElement('section'); khung.className = 'khung chung-mo';
         khung.innerHTML = `<h2>Chơi chung nhiều máy</h2><p>${o.mo}</p>${B.khungBan({ ten: () => ten })}`;
-        const len = document.createElement('button'); len.type = 'button'; len.className = 'btn btn-gold chung-len'; len.textContent = 'Mở bàn chơi chung';
+        const len = document.createElement('button'); len.type = 'button'; len.className = 'btn btn-gold chung-len'; len.textContent = 'Chơi chung';
         len.onclick = () => { khung.scrollIntoView({ block: 'start', behavior: kit.calm() ? 'auto' : 'smooth' }); khung.querySelector('[data-b=ten]').focus({ preventScroll: true }); };
         stage.prepend(len); stage.append(khung);
         B.gan(khung, { tro: id, ten: () => ten, luuTen: nhoTen, vao: b => { vaoBan(b, id); Hoi.open(id); } });
@@ -319,9 +319,12 @@ const PhongTo = (() => {
     document.addEventListener('hoi:mo', e => {
         thoat(); nut?.remove(); nut = null;
         if (!TRO[e.detail]) return;
-        const stage = document.getElementById('hoi-stage');
-        nut = document.createElement('button'); nut.type = 'button'; nut.className = 'text-button hoi-phong'; nut.textContent = '⛶ Phóng to màn hình'; nut.onclick = () => vao(stage);
-        stage.before(nut);
+        const stage = document.getElementById('hoi-stage'), len = stage.querySelector('.chung-len');
+        // Một hàng hai nút gọn: chơi chung và phóng to, để phần chơi nằm cao nhất có thể.
+        nut = document.createElement('div'); nut.className = 'hoi-thanh';
+        const to = document.createElement('button'); to.type = 'button'; to.className = 'btn hoi-phong'; to.textContent = len ? '⛶ Phóng to' : '⛶ Phóng to màn hình'; to.onclick = () => vao(stage);
+        if (len) nut.append(len);
+        nut.append(to); stage.before(nut);
     });
     addEventListener('popstate', thoat);
     return { thoat };
