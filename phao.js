@@ -540,7 +540,7 @@ const Phao = (() => {
             if (ss && chu2) loi2 = ss.tong ? `Sẵn sàng <b>${ss.da}/${ss.tong}</b>. Bạn bấm Ván nữa là chơi luôn.` : '';
             else if (ss) { const c = chuBan(); loi2 = c.mang ? `<b>${c.ten}</b> đang nối lại. Đợi một chút, hết người giữ bàn thì người khác lên thay.` : ss.toi ? `Đã sẵn sàng <b>${ss.da}/${ss.tong}</b>. Đợi <b>${c.ten}</b> mở ván mới…` : `Bấm Chơi tiếp để báo <b>${c.ten}</b> bạn còn chơi.`; }
             tt.hidden = !loi2; tt.innerHTML = loi2;
-            const khoa2 = `${chu2}${!!ss?.toi}`; if (hop.dataset.k === khoa2) return; hop.dataset.k = khoa2;
+            const khoa2 = `${chu2}${!!ss?.toi}`; if (hop.dataset.khoa === khoa2) return; hop.dataset.khoa = khoa2;
             hop.innerHTML = `${chu2 ? '<button class="btn btn-gold btn-lg" data-k="lai">Ván nữa</button>' : ss.toi ? '' : '<button class="btn btn-gold btn-lg" data-k="lai">Chơi tiếp</button>'}<button class="btn" data-k="khoe">Khoe ảnh mặt nhọ</button><button class="text-button" data-k="ve">Rời bàn</button>`;
             const q = k => hop.querySelector(`[data-k=${k}]`);
             if (q('lai')) q('lai').onclick = async e => {
