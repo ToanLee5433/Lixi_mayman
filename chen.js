@@ -273,9 +273,9 @@ const Chen = (() => {
         function spot(i, g, here) {
             const [x, y] = XY(i), k = Math.max(0, here.indexOf(g));
             const off = [[[0, 0]], [[-.21, 0], [.21, 0]], [[-.23, -.07], [.23, -.07], [0, .12]], [[-.21, -.13], [.21, -.13], [-.21, .12], [.21, .12]]][Math.max(0, here.length - 1)][k];
-            return [(x + .5 + off[0]) * cw, (y + .66 + off[1]) * ch];
+            return [(x + .5 + off[0]) * cw, (y + .7 + off[1]) * ch];
         }
-        const herdSize = () => Math.min(cw, ch) * .72;
+        const herdSize = () => Math.min(cw, ch) * .7;
         const at = ([x, y], lift = 0) => { const s = herdSize(); return `translate(${(x - s / 2).toFixed(1)}px, ${(y - s * .68 - lift).toFixed(1)}px)`; };
         function horses() {
             if (herd.children.length !== shown.n) herd.innerHTML = shown.p.map((p, g) => `<div class="cc-con" data-con="${g}" style="--mau:${COLOR[g]}"><i></i><img src="${horse(g)}" alt="" draggable="false"></div>`).join('');
@@ -318,13 +318,13 @@ const Chen = (() => {
                     if (el.dataset.key !== key) {
                         const fresh = (el.dataset.key === 'x' || el.dataset.ban) && s; delete el.dataset.ban;
                         el.dataset.key = key; el.classList.toggle('dong', !s);
-                        el.querySelector('.cc-hang').innerHTML = s ? `<img src="${goods(s.h)}" alt="" draggable="false">${S.su === 'hoa' && tile.loai === 'hoa' ? '<em class="cc-x2">×2</em>' : ''}` : '<em>Dọn rồi</em>';
+                        el.querySelector('.cc-hang').innerHTML = s ? `<img src="${goods(s.h)}" alt="" draggable="false">${S.su === 'hoa' && tile.loai === 'hoa' ? '<em class="cc-x2">×2</em>' : ''}` : '<em>Nghỉ</em>';
                         el.querySelector('small').textContent = s ? TAG[s.h] : '';
                         const them = s ? s.l + (S.su === 'giaothua' ? 3 : 0) : 0;
                         el.querySelector('.cc-them').textContent = them ? `+${them}` : ''; el.querySelector('.cc-lan').hidden = !(s && S.lan === i);
                         if (fresh && !calm()) Vfx.pop(el.querySelector('.cc-hang'), 1.4);
                     }
-                    label = s ? `Sạp ${C.NAMES[s.h].toLowerCase()}${s.l ? `, kèm ${s.l} lộc` : ''}` : 'Sạp đã dọn';
+                    label = s ? `Sạp ${C.NAMES[s.h].toLowerCase()}${s.l ? `, kèm ${s.l} lộc` : ''}` : 'Sạp đang nghỉ';
                 } else label = placeName(i);
                 const mine = !busy && viewer >= 0 && !S.het ? C.options(S, viewer).filter(x => x.to === i && (!card || x.c === card)) : [];
                 const dich = sel && C.dest(S, viewer, sel.c, sel.d) === i;
@@ -389,7 +389,7 @@ const Chen = (() => {
                 const to = C.dest(S, viewer, sel.c, sel.d), tile = C.TILES[to], stall = tile.k === 'sap' && S.sap[to];
                 const rivals = S.p.map((_, o) => o).filter(o => !C.same(S, o, viewer)).map(o => ({ o, cards: [...new Set(C.options(S, o).filter(x => x.to === to).map(x => x.c))].sort((a, b) => a - b) })).filter(x => x.cards.length);
                 const my = C.reach(S, viewer, sel.c);
-                const gain = tile.k === 'sap' ? (stall ? gainText(S, viewer, stall) : 'Sạp đã dọn, tới cũng không có gì mua.') : { dinh: 'Thắp hương, được 3 lộc.', do: 'Ông đồ cho một vế đối.', phao: 'Được thêm một quả pháo.', baucua: 'Xóc bầu cua: 2 tới 8 lộc.', nha: C.HOMES.indexOf(to) === viewer ? 'Về nhà được 3 lộc.' : 'Xông đất được lộc.' }[tile.k];
+                const gain = tile.k === 'sap' ? (stall ? gainText(S, viewer, stall) : 'Sạp đang nghỉ, tới cũng không có gì mua.') : { dinh: 'Thắp hương, được 3 lộc.', do: 'Ông đồ cho một vế đối.', phao: 'Được thêm một quả pháo.', baucua: 'Xóc bầu cua: 2 tới 8 lộc.', nha: C.HOMES.indexOf(to) === viewer ? 'Về nhà được 3 lộc.' : 'Xông đất được lộc.' }[tile.k];
                 const risk = !stall ? '' : !rivals.length ? '<p class="cc-chac">Không ai tới được. Chắc ăn!</p>' : `<ul class="cc-dung">${rivals.map(({ o, cards }) => {
                     const best = Math.min(...cards.map(c => C.reach(S, o, c)));
                     const [cls, word] = best < my ? ['thua', 'giành mất'] : best === my ? (S.p[viewer].nv === 'ba' ? ['thang', 'bằng bước, Bà được'] : ['hoa', 'bằng bước']) : ['thang', 'chậm hơn bạn'];
@@ -410,7 +410,7 @@ const Chen = (() => {
         }
         function header() {
             const S = shown, k = gioCua(S);
-            $('#cc-phien').textContent = `Phiên ${S.r}/${S.rounds}`; $('#cc-gio').textContent = GIO[k][1] + (t.kind === 'ngay' ? ' · hôm nay' : '');
+            $('#cc-phien').innerHTML = `<i>Phiên </i>${S.r}/${S.rounds}`; $('#cc-gio').textContent = GIO[k][1] + (t.kind === 'ngay' ? ' · hôm nay' : '');
             if (root.dataset.gio !== GIO[k][0]) { root.dataset.gio = GIO[k][0]; if (!closed && typeof App !== 'undefined') App.gameMusic(k >= 4 ? 'gay' : k === 3 ? 'dem' : 'hoi'); }
         }
         function draw() {
@@ -452,7 +452,7 @@ const Chen = (() => {
         function peek(i) { // Xem một ô có gì
             const tile = C.TILES[i], box = $('#cc-xem'); if (!shown) return;
             const s = tile.k === 'sap' && shown.sap[i];
-            const info = tile.k === 'sap' ? (s ? `${C.NAMES[s.h]}${s.h === 'banh' ? ': ai mua được đúng món mình còn thiếu' : C.FRUITS.includes(s.h) ? `, chữ “${C.CHU[s.h]}” trong mâm cầu vừa đủ xài` : ''}.${s.l ? ` Chủ sạp kèm ${s.l} lộc.` : ''}` : 'Đã bán, phiên sau có thể bày hàng mới.') : { dinh: 'Ghé thắp hương được 3 lộc.', do: 'Được một vế đối. Đủ đôi được 8 lộc.', phao: 'Được thêm một quả pháo (tối đa 2).', baucua: 'Đặt một con, trúng càng nhiều lộc càng to.', nha: 'Về nhà mình +3. Ghé nhà người ta là xông đất, cả hai được lộc.' }[tile.k];
+            const info = tile.k === 'sap' ? (s ? `${C.NAMES[s.h]}${s.h === 'banh' ? ': ai mua được đúng món mình còn thiếu' : C.FRUITS.includes(s.h) ? `, chữ “${C.CHU[s.h]}” trong mâm cầu vừa đủ xài` : ''}.${s.l ? ` Chủ sạp kèm ${s.l} lộc.` : ''}` : 'Sạp đang nghỉ. Phiên sau có thể bày hàng mới.') : { dinh: 'Ghé thắp hương được 3 lộc.', do: 'Được một vế đối. Đủ đôi được 8 lộc.', phao: 'Được thêm một quả pháo (tối đa 2).', baucua: 'Đặt một con, trúng càng nhiều lộc càng to.', nha: 'Về nhà mình +3. Ghé nhà người ta là xông đất, cả hai được lộc.' }[tile.k];
             const who = shown.p.map((p, g) => p.pos === i ? nameOf(g) : '').filter(Boolean);
             box.innerHTML = `<header><h3>${placeName(i).replace(/^./, c => c.toUpperCase())}</h3><button type="button" class="cc-dong" aria-label="Đóng">×</button></header><p>${info}</p>${who.length ? `<p><small>Đang đứng đây: ${esc(who.join(', '))}</small></p>` : ''}`;
             box.hidden = false; box.querySelector('.cc-dong').onclick = () => { box.hidden = true; };
@@ -471,8 +471,8 @@ const Chen = (() => {
         function cover(g) { // Chuyền máy: che bài trước khi đưa người khác
             const box = $('#cc-che'), p = shown.p[g];
             viewer = -1; box.hidden = false;
-            box.innerHTML = `<div><img src="${face(p.nv, 'ung')}" alt=""><p>Đưa máy cho</p><h2 style="color:${COLOR[g]}">${esc(nameOf(g))}</h2><small>Ngựa ${MAU[g]}. Người khác đừng nhìn nhé!</small><button type="button" class="btn btn-gold btn-lg">Mình là ${esc(nameOf(g))}</button></div>`;
-            box.querySelector('button').onclick = () => { box.hidden = true; viewer = g; sel = null; card = 0; trap = -1; trapping = false; play('mo'); draw(); horses(); };
+            box.innerHTML = `<div><img src="${face(p.nv, 'ung')}" alt=""><p>Đưa máy cho</p><h2 style="color:${COLOR[g]}">${esc(nameOf(g))}</h2><small>Ngựa ${MAU[g]}. Người khác đừng nhìn nhé!</small><button type="button" class="btn btn-gold btn-lg">Mình là ${esc(nameOf(g))}</button><button type="button" class="text-button" data-c="thoat">Thoát phiên chợ</button></div>`;
+            box.querySelector('.btn').onclick = () => { box.hidden = true; viewer = g; sel = null; card = 0; trap = -1; trapping = false; play('mo'); draw(); horses(); };
             draw();
         }
 
@@ -492,7 +492,7 @@ const Chen = (() => {
         }
         const chip = g => $('#cc-ghe').children[g];
         function bubble(g, text) {
-            const q = chip(g)?.querySelector('q'); if (!q || !text) return; q.textContent = text; q.hidden = false;
+            const q = chip(g)?.querySelector('q'); if (!q || !text) return; root.querySelectorAll('.cc-ghe q').forEach(x => { x.hidden = true; }); q.textContent = text; q.hidden = false; // mỗi lúc một người nói cho khỏi đè nhau
             clearTimeout(q._t); q._t = setTimeout(() => { q.hidden = true; }, 2400);
         }
         function mood(g, m) { const li = chip(g); if (!li) return; li.dataset.mood = m; li.querySelector('img').src = face(shown.p[g].nv, m); }
@@ -667,7 +667,7 @@ const Chen = (() => {
             for (const el of board.querySelectorAll('[data-o]')) delete el.dataset.key;
             size(); draw(); horses();
             if (shown.het) return final();
-            play('chieng'); Vfx.rain('dao', 24, 1.4);
+            play('chieng'); Vfx.rain('dao', 12, 1);
             if (t.kind === 'chuyen') cover(t.pending()[0] ?? 0);
         }
         root.addEventListener('click', event => {
@@ -740,7 +740,7 @@ const Chen = (() => {
             dinh: () => `<img class="cc-hinh" src="${art('dinh')}" alt="" draggable="false"><small>Đình +3</small>`,
             do: () => `<img class="cc-hinh" src="art/3d/i-chu.webp?v=gam1" alt="" draggable="false"><small>Ông đồ</small>`,
             phao: () => `<img class="cc-hinh" src="art/3d/i-phao.webp?v=gam1" alt="" draggable="false"><small>Pháo</small>`,
-            baucua: () => `<span class="cc-baucua"><img src="art/3d/h-bau.webp?v=tro7" alt=""><img src="art/3d/h-cua.webp?v=tro7" alt=""></span><small>Bầu cua</small>`
+            baucua: () => `<span class="cc-bc"><img src="art/3d/h-bau.webp?v=tro7" alt=""><img src="art/3d/h-cua.webp?v=tro7" alt=""></span><small>Bầu cua</small>`
         }[tile.k]();
         return `<button type="button" class="cc-o cc-${tile.k}${tile.loai ? ' cc-' + tile.loai : ''}" data-o="${i}" style="grid-column:${x + 1};grid-row:${y + 1}${home >= 0 ? `;--mau:${COLOR[home]}` : ''}">${inner}<span class="cc-buoc" hidden></span><img class="cc-bay" src="art/3d/i-phao.webp?v=gam1" alt="" hidden></button>`;
     }

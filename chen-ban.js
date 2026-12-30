@@ -137,7 +137,8 @@ const ChenBan = (() => {
             table.data = snap.val();
             if (!table.data) { if (seated) table.onLost?.('Bàn đã dọn.'); return; }
             if (seated && !sitting && ghe(table.seat)?.u !== uid && table.connected) { table.onLost?.(); return; }
-            for (const [i, m] of Object.entries(table.data.chat || {})) if (heard[i] !== m.t) { if (heard[i] !== undefined || now() - m.t < 8000) table.onChat?.(Number(i), m.s); heard[i] = m.t; }
+            // Tin của mình đã hiện ngay lúc gửi, ở đây chỉ nhận tin người khác
+            for (const [i, m] of Object.entries(table.data.chat || {})) if (Number(i) !== table.seat && m && heard[i] !== m.t) { if (heard[i] !== undefined || now() - m.t < 8000) table.onChat?.(Number(i), m.s); heard[i] = m.t; }
             table.onChange?.();
             advance();
         };
@@ -184,12 +185,10 @@ const ChenBan = (() => {
             for (let i = 0; i < extra; i++) { const k = pool.splice(Math.floor(Math.random() * pool.length), 1)[0]; people.push({ g: 'x', n: C.CHARS[k].ten, nv: k }); }
             if (people.length < 2) throw new Error('Cần ít nhất hai người (hoặc thêm một họ hàng máy).');
             const id = (van()?.id || 0) + 1;
-            await kin.child(String(id)).remove().catch(() => {});
-            await ref.child('xong/' + id).remove().catch(() => {});
             // cho: ghế trong ván -> ghế ở bàn, để bảng nói chuyện biết thắp sáng mặt ai
-            await ref.child('van').set({ b: stamp(), id, hat: hatMoi(), vong, doi: !!doi && people.length === 4, so: people.length, ai: Object.fromEntries(people.map((p, i) => [i, p])), cho: Object.fromEntries(people.flatMap((p, i) => p.g === 'x' ? [] : [[i, Number(p.g)]])) });
+            await ref.child('van').set({ b: stamp(), id, ma: String(id), hat: hatMoi(), vong, doi: !!doi && people.length === 4, so: people.length, ai: Object.fromEntries(people.map((p, i) => [i, p])), cho: Object.fromEntries(people.flatMap((p, i) => p.g === 'x' ? [] : [[i, Number(p.g)]])) });
         };
-        table.chat = text => { const s = tidy(text); return s && table.seat >= 0 ? ref.child('chat/' + table.seat).set({ t: stamp(), s }).catch(() => {}) : Promise.resolve(); };
+        table.chat = text => { const s = tidy(text); if (!s || table.seat < 0) return Promise.resolve(); table.onChat?.(table.seat, s); return ref.child('chat/' + table.seat).set({ t: stamp(), s }).catch(() => {}); };
         table.setChar = next => { nv = next; return table.seat >= 0 ? ref.child(`ghe/${table.seat}/nv`).set(next).catch(() => {}) : Promise.resolve(); };
         table.mail = () => db.ref('chenThoai/' + code);
         table.voice = v => ref.child(`ghe/${table.seat}/v`).set(v);
@@ -222,20 +221,25 @@ const ChenBan = (() => {
                 if (table.seat >= 0) {
                     const spot = ref.child('ghe/' + table.seat); await spot.onDisconnect().cancel();
                     const rest = Object.entries(table.data?.ghe || {}).filter(([i, s]) => Number(i) !== table.seat && s.on !== false);
-                    if (!rest.length) { await kin.remove().catch(() => {}); await db.ref('chenThoai/' + code).remove().catch(() => {}); await ref.remove().catch(() => spot.remove()); }
+                    if (!rest.length) await db.ref().update({ ['chenBan/' + code]: null, ['chenKin/' + code]: null, ['chenThoai/' + code]: null }).catch(() => spot.remove());
                     else { if (table.data.lai === String(table.seat)) await ref.child('lai').set(String(rest[0][0])).catch(() => {}); await spot.remove(); }
                 }
             } catch { /* Máy chủ tự đánh dấu vắng mặt khi mất kết nối. */ }
-            db.goOffline(); // nhường chỗ kết nối; RoomService.connect() nối lại khi cần
+            table.release?.(); // nhường chỗ nối cho bàn khác
         };
         return table;
     }
     const newCode = () => { const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; return Array.from(crypto.getRandomValues(new Uint32Array(6)), n => letters[n % 24]).join(''); };
+    // Gói miễn phí chỉ cho 100 máy nối cùng lúc: mỗi bàn giữ một chỗ, rời bàn hay vào không được thì nhả.
+    async function seatAt(table, work) {
+        table.release = await RoomService.hold();
+        try { await work(); return table; } catch (error) { table.release(); throw error; }
+    }
     async function create(name, nv) {
         const uid = await signIn();
-        for (let i = 0; ; i++) { const table = open(newCode(), uid, tenSach(name), nv); try { await table.create(); return table; } catch (error) { if (!denied(error) || i > 3) throw error; } }
+        for (let i = 0; ; i++) { const table = open(newCode(), uid, tenSach(name), nv); try { return await seatAt(table, () => table.create()); } catch (error) { if (!denied(error) || i > 3) throw error; } }
     }
-    async function join(code, name, nv) { const table = open(code, await signIn(), tenSach(name), nv); await table.join(); return table; }
+    async function join(code, name, nv) { const table = open(code, await signIn(), tenSach(name), nv); return seatAt(table, () => table.join()); }
 
     return { local, create, join, daily, dayKey, par, skillOf, tidy, seeded };
 })();

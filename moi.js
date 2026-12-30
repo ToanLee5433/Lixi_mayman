@@ -10,7 +10,8 @@ const Moi = (() => {
         gopqua: { ten: 'Gộp quả', goc: 'hoiBan', ghe: 8, hinh: 'art/3d/q-duahau.webp?v=tro4', co: [200, 200] },
         dechay: { ten: 'Dê chạy Tết', goc: 'choiBan', ma: 'chay', ghe: 8, hinh: 'art/3d/chay-bia.webp?v=chay1', co: [960, 720], bia: true },
         vedoan: { ten: 'Vẽ đoán Tết', goc: 'choiBan', ma: 've', ghe: 8, hinh: 'art/3d/ve-bia.webp?v=ve1', co: [960, 720], bia: true },
-        duxuan: { ten: 'Du xuân rước lộc', goc: 'choiBan', ma: 'xuan', ghe: 8, hinh: 'art/3d/xuan-bia.webp?v=xuan3', co: [960, 720], bia: true, loai: 'làng' }
+        duxuan: { ten: 'Du xuân rước lộc', goc: 'choiBan', ma: 'xuan', ghe: 8, hinh: 'art/3d/xuan-bia.webp?v=xuan3', co: [960, 720], bia: true, loai: 'làng' },
+        chencho: { ten: 'Chen Chợ Tết', goc: 'chenBan', ghe: 4, hinh: 'art/3d/cc-bia.webp?v=chen1', co: [960, 720], bia: true }
     };
     const PHONG = { ten: 'Phòng lì xì', hinh: 'art/3d/i-boc.webp?v=gam1', co: [360, 360], loai: 'phòng' };
     const NGOI = 'lixi-dang-ngoi', vaoTro = {}, dungBan = ma => /^[A-HJ-NP-Z]{6}$/.test(ma), dungPhong = ma => /^\d{6,7}$/.test(ma);
@@ -125,14 +126,17 @@ const Moi = (() => {
 
     /** Mỗi trò báo cách vào bàn của mình: { ten(): tên đang nhớ, vao(ma, ten, con): ngồi vào rồi mở màn của trò; con() sai nghĩa là khách đã bỏ đi }. */
     function them(tro, cach) { vaoTro[tro] = cach; }
-    /** Khách tự dán mã bàn 6 chữ mà không nói trò nào: hỏi cả ba nơi giữ bàn. */
+    /** Khách tự dán mã bàn 6 chữ mà không nói trò nào: hỏi hết các nơi giữ bàn. */
     async function timBan(ma) {
         await RoomService.connect(); if (!auth.currentUser) await auth.signInAnonymously();
         const nha = await RoomService.hold();
+        // Bàn chen chợ chỉ đọc được từng phần, nên hỏi đúng ô giờ mở.
         const thay = await Promise.all(['baiBan', 'hoiBan', 'choiBan'].map(goc => db.ref(goc + '/' + ma).get().then(s => s.val(), () => null)));
+        const cho = await db.ref('chenBan/' + ma + '/tao').get().then(s => s.val(), () => null);
         nha();
         if (thay[0]?.tao) return thay[0].luat?.g || 'tienlen';
         if (thay[1]?.tao) return 'gopqua';
+        if (cho) return 'chencho';
         return thay[2]?.tao ? Object.keys(TRO).find(k => TRO[k].ma === thay[2].tro) : null;
     }
     /** Mở đúng chỗ theo link hay mã khách dán. Trả về lời báo lỗi, hoặc '' khi đã mở. */
