@@ -377,7 +377,7 @@ const Hoi = (() => {
             const n = bag.pop(), verse = D.verses[n % 10];
             called.add(n);
             $('#hoi-ball').textContent = n; $('#hoi-ball').classList.remove('pop'); void $('#hoi-ball').offsetWidth; $('#hoi-ball').classList.add('pop'); Vfx.ring($('#hoi-ball'), { size: 230, life: .5, mo: .6, wait: .2 }); Vfx.burst($('#hoi-ball'), 'nhu', { n: 8, power: 260 });
-            $('#hoi-verse').innerHTML = `${verse[0]}<br>${verse[1]}<br><b>Số ${D.spell(n)}!</b>`;
+            $('#hoi-verse').innerHTML = `<span class="ve-rao">${verse[0]}<br>${verse[1]}<br></span><b>Số ${D.spell(n)}!</b>`;
             $('#hoi-recent').innerHTML = [...called].slice(-7, -1).reverse().map(x => `<span>${x}</span>`).join('');
             sound('xucxac', { vol: .7 }); sound('bop', { delay: .2, pitch: 1.1 }); note(3 + n % 6, { delay: .22, vol: .8 }); speak((speed < 3500 ? '' : verse.join(' ') + ' ') + 'Số ' + D.spell(n));
             if (mode === 'call') { const spot = $$('.hoi-ninety span')[n - 1]; spot.classList.add('on'); Vfx.pop(spot, 1.5); }
@@ -582,13 +582,19 @@ const Hoi = (() => {
             delete cho[qua]; if (qua !== 'chuoi') return;
             const khac = dat(); cho = {}; khac.forEach(q => { cho[q] = trong(q); });
         }
-        stage.innerHTML = `<div class="hoi-table hoi-fruit"><div class="khung hoi-altar">${segmented('region', 'Vùng miền', Object.entries(D.regions).map(([key, r]) => [key, r.name]), region)}<div id="hoi-scene"></div><div id="hoi-judge" role="status"></div></div>
+        stage.innerHTML = `<div class="hoi-table hoi-fruit"><div class="khung hoi-altar">${segmented('region', 'Vùng miền', Object.entries(D.regions).map(([key, r]) => [key, r.name]), region)}<div class="hoi-mam-khung"><div id="hoi-scene"></div><button type="button" class="hoi-mam-to" id="hoi-mam-to" aria-label="Xem mâm to">⛶</button></div><div id="hoi-judge" role="status"></div></div>
             <div class="khung"><p class="hoi-mc" id="hoi-say"></p><div class="hoi-basket">${Object.entries(D.fruits).map(([key, [name]]) => `<button data-fruit="${key}" aria-pressed="false">${art(key)}<span>${name}</span></button>`).join('')}</div><button class="btn btn-sm" id="hoi-empty">Bày lại từ đầu</button></div></div><button type="button" class="hoi-xem-mam" id="hoi-xem-mam" hidden></button>`;
         // Chọn quả ở hàng dưới mà mâm đã trôi khỏi màn hình thì có nút đưa về xem.
         const xem = $('#hoi-xem-mam');
         const canh = new IntersectionObserver(([o]) => { xem.hidden = o.isIntersecting || !dat().length; }, { threshold: .35 });
         canh.observe($('#hoi-scene')); cleanup.push(() => canh.disconnect());
         xem.onclick = () => $('.hoi-altar').scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });
+        // Mâm trên điện thoại nhỏ: chạm ⛶ để ngắm cả mâm cho rõ (nút lùi của máy cũng đóng được).
+        $('#hoi-mam-to').onclick = () => {
+            const hop = document.createElement('dialog'); hop.className = 'hoi-mam-hop'; hop.setAttribute('aria-label', 'Mâm ngũ quả');
+            hop.innerHTML = `${scene(false)}<button type="button" class="btn btn-gold">Đóng</button>`;
+            hop.onclick = () => hop.close(); hop.onclose = () => hop.remove(); stage.append(hop); hop.showModal();
+        };
         const anh = (href, x, y, w, h, them2 = '') => `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}"${them2}/>`;
         function scene(cham) {
             const list = dat().sort((a, b) => 'ngtpabc'.indexOf(cho[a]) - 'ngtpabc'.indexOf(cho[b]));
@@ -614,7 +620,7 @@ const Hoi = (() => {
             const altar = $('.hoi-altar'), vuaDu = tray.length === 5 && !altar.classList.contains('mam-du');
             altar.classList.toggle('mam-du', tray.length === 5);
             if (vuaDu) later(() => altar.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' }), 120);
-            if (tray.length < 5) { $('#hoi-judge').innerHTML = `<p>Đã bày ${tray.length} trên 5 quả.${tray.length > 1 ? ' Chạm hai quả trên mâm để đổi chỗ.' : ''}</p>`; return; }
+            if (tray.length < 5) { $('#hoi-judge').innerHTML = `<p>Đã bày ${tray.length}/5 quả.${tray.length > 1 ? ' Chạm 2 quả để đổi chỗ.' : ''}</p>`; return; }
             const [title, text] = D.judgeTray(region, tray); seal('nguqua');
             $('#hoi-judge').innerHTML = `<h2>${title}</h2><p>${text}</p><button class="btn btn-gold" id="hoi-photo">Tải ảnh mâm quả</button>`;
             $('#hoi-photo').onclick = () => photo(title);

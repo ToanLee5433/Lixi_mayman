@@ -312,6 +312,23 @@
 .cc-ket li b {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cc-ket li strong {font:900 1.6rem var(--serif);color:var(--accent)}
 .cc-ket li p {grid-column:2/-1;display:flex;flex-wrap:wrap;gap:4px}
+/* Món còn thiếu và ô tới là đủ bộ */
+.cc-gop-o {position:absolute;z-index:39;left:50%;bottom:-4px;translate:-50%;padding:1px 5px;border-radius:99px;background:#0f7a52;color:#fff;font:800 11px/1.2 var(--sans);white-space:nowrap;box-shadow:0 0 0 1.500px #fff6e6,0 2px 4px #0006;pointer-events:none}
+.cc-gop-o.xong {background:linear-gradient(#fff3b0,#ffb627);color:#57030a;font-size:12px;box-shadow:0 0 0 2px #fff6e6,0 0 12px 3px #ffc94d;animation:cc-nhip .7s ease-in-out infinite alternate}
+@keyframes cc-nhip {from {translate:-50% 0} to {translate:-50% -3px}}
+.cc-3d .cc-gop-o {bottom:auto;top:62%}
+.cc-gop {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px}
+.cc-gop i,.cc-bo i.moi {border-radius:50%}
+.cc-gop i {width:24px;height:24px;background:#fff3da33} .cc-gop i img {display:block;width:100%;height:100%;object-fit:contain;opacity:.45;filter:grayscale(.6)}
+.cc-gop i.co,.cc-gop i.moi {background:#fff3da} .cc-gop i.co img,.cc-gop i.moi img {opacity:1;filter:none}
+.cc-gop i.moi,.cc-bo i.moi {box-shadow:0 0 0 2.500px #3dff9a,0 0 9px 3px #3dff9a99}
+.cc-bo i.moi {background:#fff3da} .cc-bo i.moi > img {opacity:1;filter:none}
+.cc-le small.moi {border-radius:99px;padding:0 5px;background:#0f7a52;color:#fff}
+.cc-gop b {margin-left:4px;font-size:.84rem;line-height:1.5}
+.cc-gop.xong b {padding:0 8px;border-radius:99px;background:linear-gradient(#fff3b0,#ffc247);color:#57030a;font-weight:800}
+.cc-ghe .mat {position:relative} .cc-may-nhan {position:absolute;z-index:1;left:50%;bottom:0;translate:-50%;padding:0 4px;border-radius:99px;background:#efe3d2;color:#3a0d0a;font:800 11px/11px var(--sans);font-style:normal;white-space:nowrap}
+.cc-may-chu {display:inline-block;margin-left:4px;padding:0 6px;border-radius:99px;background:#00000014;color:#6b4a38;font:700 .72rem/1.5 var(--sans);vertical-align:1px}
+.cc-ket li b:has(.cc-may-chu) {white-space:normal;line-height:1.35}
 .cc-hoa-diem {grid-column:2/-1;font-size:.76rem;line-height:1.3;color:#7a2a12}
 .cc-meo-sau {display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:14px;background:var(--soft);font-size:.86rem;line-height:1.35;text-align:left} .cc-meo-sau img {width:34px;height:34px;flex:none;object-fit:contain}
 .cc-san-sang {margin-top:6px;font-size:.86rem;font-weight:700} .cc-san-sang:empty {display:none}
