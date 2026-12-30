@@ -60,7 +60,8 @@
 .cc-nhan {margin:10px 0 6px;font-weight:700;font-size:.9rem}
 .cc-tinh {margin:8px 0;font-size:.9rem;min-height:1.5em}
 .cc-hang-nut {display:flex;flex-wrap:wrap;gap:8px;margin-top:10px} .cc-hang-nut .btn {flex:1 1 90px;padding-inline:10px}
-.cc-cho .cc-to {position:fixed}
+.cc-cho .cc-to {position:fixed;z-index:41} /* trên thanh đáy của trang */
+.bai-thoai-cc .bai-thoai-dong {position:absolute;top:6px;right:8px;width:44px;height:44px;border:0;background:none;color:inherit;font-size:1.6rem;cursor:pointer}
 
 /* Biển ở trang Hội xuân */
 .cc-bien {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.200fr);gap:18px;align-items:center;width:100%;margin:0 0 30px;padding:14px;border:1.500px solid #f0c06a;border-radius:26px;background:linear-gradient(160deg,#b3121b,#4a0309);color:#fff;text-align:left;box-shadow:0 16px 30px #1f010380}
