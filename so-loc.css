@@ -13,6 +13,7 @@
 #so-tay li {display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--hair);overflow-wrap:anywhere}
 .so-rieng {margin-top:12px;font-size:.85rem;color:var(--text-muted)}
 .so-mo {margin-bottom:16px}
+.brand + .so-mo {margin-top:22px} /* bình thường dê ngồi lấn xuống khung dưới, ở đây khung dưới là cái nút */
 @media(max-width:420px) {#so-form {grid-template-columns:1fr}}
 .so-moi-ghi {display:none;margin-bottom:12px}
 .so-trong .so-moi-ghi {display:block}

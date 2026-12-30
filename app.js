@@ -889,6 +889,7 @@ const App = {
 
         // Room code: digits only
         const codeInput = $('player-room-code');
+        for (const field of [codeInput, $('player-name')]) field?.addEventListener('input', () => this.joinNote(''));
         if (codeInput) {
             codeInput.addEventListener('input', () => {
                 if (/https?:\/\//i.test(codeInput.value)) return this.vaoTheoMa(); // dán link mời: mở đúng chỗ luôn
@@ -997,7 +998,18 @@ const App = {
         document.getElementById('user-email-display').textContent = user?.email || '';
         document.getElementById('user-avatar').textContent = name.charAt(0).toUpperCase();
         document.getElementById('join-login').hidden = !!name;
-        document.getElementById('join-help').textContent = name ? 'Bạn đang chơi với tài khoản ' + name + '.' : 'Bạn có thể vào phòng với tư cách khách.';
+        this._joinTip = name ? 'Bạn đang chơi với tài khoản ' + name + '.' : 'Bạn có thể vào phòng với tư cách khách.';
+        if (!this._joinFail) document.getElementById('join-help').textContent = this._joinTip;
+    },
+    /** Lời dưới nút Vào phòng: bình thường là lời dặn, hỏng thì báo ngay tại đó chứ không để miếng nổi che tên màn. */
+    joinNote(error, field) {
+        const el = document.getElementById('join-help');
+        this._joinTip = this._joinTip || el.textContent;
+        if (!error && !this._joinFail) return;
+        this._joinFail = error || '';
+        el.classList.toggle('join-loi', !!error);
+        el.textContent = error || this._joinTip;
+        if (field) field.focus(); else if (error) el.scrollIntoView({ block: 'nearest' });
     },
 
     switchAuthTab(tabId, btnEl) {
@@ -1280,6 +1292,7 @@ const App = {
         if (id === 'screen-stats') this.renderPersonalStats();
         if (id === 'screen-history') this.renderHistoryScreen();
         if (id === 'screen-player-join') {
+            this.joinNote('');
             RoomService.connect().catch(() => {
                 if (target.classList.contains('active')) this.showToast('Chưa tải được dịch vụ phòng. Thử lại khi có mạng.', 'error');
             });
@@ -2182,17 +2195,18 @@ const App = {
         if (h?.k === 'phong') o.value = h.ma;
         if (!h || h.k === 'phong') return this.joinRoom();
         const loi = await Moi.moTheo(o.value);
-        if (loi) this.showToast(loi, 'error'); else o.value = '';
+        if (loi) this.joinNote(loi); else o.value = '';
     },
     /** o: vào từ thẻ mời { ten, ma, con(): khách còn ở thẻ, nut, giup }, lỗi thì ném ra cho thẻ báo. Không có o thì lấy ở màn Vào phòng. */
     async joinRoom(o) {
         if (this._joining) return;
         const el = id => document.getElementById(id);
         const v = this._cua = o || { ten: el('player-name').value.normalize('NFC').trim(), ma: el('player-room-code').value.trim(), con: () => el('screen-player-join').classList.contains('active'), nut: el('btn-join-room'), giup: el('join-help') };
-        const bao = text => { if (o) throw new Error(text); this.showToast(text, 'error'); };
+        const bao = (text, field) => { if (o) throw new Error(text); this.joinNote(text, field && el(field)); };
         const { ma: code, con, nut: btn } = v; let name = v.ten;
-        if (!name || name.length > 20) return bao('Nhập tên từ 1 đến 20 ký tự.');
-        if (!/^\d{6,7}$/.test(code)) return bao('Mã phòng gồm 7 số, hoặc 6 số với phòng cũ.');
+        if (!o) this.joinNote('');
+        if (!name || name.length > 20) return bao('Nhập tên từ 1 đến 20 ký tự.', 'player-name');
+        if (!/^\d{6,7}$/.test(code)) return bao('Mã phòng gồm 7 số, hoặc 6 số với phòng cũ.', 'player-room-code');
         if (!navigator.onLine) return bao('Hãy kiểm tra kết nối mạng và thử lại.');
         this._joining = true;
         btn.disabled = true; btn.textContent = 'Đang vào phòng…';

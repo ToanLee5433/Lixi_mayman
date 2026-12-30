@@ -145,8 +145,13 @@ const Cho = (() => {
         document.getElementById('hn-que').hidden = luck?.day === day;
         document.getElementById('hn-phuc').hidden = phuc?.day === day && !phuc.tickets;
     }
+    // Bấm ô thì thứ bên trong phải hiện ra ngay: hàng ô đang nằm thấp thì kéo nó lên sát đầu trang
+    function reveal() {
+        const bar = tabs[0].parentElement, calm = App.lite || document.documentElement.dataset.motion === 'reduce' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (bar.getBoundingClientRect().top > innerHeight * .3) bar.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+    }
     for (const [i, tab] of tabs.entries()) {
-        tab.addEventListener('click', () => show(tab));
+        tab.addEventListener('click', () => { show(tab); reveal(); });
         tab.addEventListener('keydown', event => {
             const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
             if (step) show(tabs[(i + step + tabs.length) % tabs.length], true);

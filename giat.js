@@ -43,7 +43,7 @@ const Giat = {
 
     // ---------- Máy chủ ----------
     el(id) { return document.getElementById(id); },
-    money(value) { return value.toLocaleString('vi-VN') + 'đ'; },
+    money(value) { return value.toLocaleString('vi-VN') + ' ₫'; },
     link(id) { return location.origin + location.pathname + '#giat=' + id; },
     ref(id) { return window.fairDb.collection('baoGiat').doc(id); },
     async signIn() {

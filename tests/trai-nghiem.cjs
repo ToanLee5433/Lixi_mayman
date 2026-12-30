@@ -131,6 +131,49 @@ const server = http.createServer((request, response) => {
         const page = await open(); await page.goto(url + '?hoi=tienlen&ban=ABCD'); await page.locator('#screen-hoi.active').waitFor({ timeout: 5000 }); await page.waitForTimeout(300);
         assert.equal(await page.evaluate(() => [location.search, document.getElementById('screen-hoi').dataset.view].join('|')), '|tienlen'); assert.deepEqual(page.errors, []); await page.context().close();
     }
+    for (const [width, height] of [[360, 640], [390, 844]]) { // Bấm ô Chơi, Đồ Tết thì phải thấy ngay thứ trong ô, không phải tự cuộn mới biết đã đổi.
+        const page = await open({ width, height });
+        for (const [tab, ngan] of [['#tab-choi', '#ngan-choi'], ['#tab-do', '#ngan-do']]) {
+            await page.locator(tab).click(); await page.waitForTimeout(900);
+            const [dau, duoi] = await page.evaluate(([t, n]) => [document.querySelector(n + ' h2').getBoundingClientRect().top, document.querySelector('.site-header nav').getBoundingClientRect().top], [tab, ngan]);
+            assert.ok(dau < duoi - 200, `bấm ${tab} ở ${width}x${height} mà nội dung ô còn khuất dưới màn: ${Math.round(dau)} / ${Math.round(duoi)}`);
+            const o = await page.locator(tab).boundingBox(); assert.ok(o.y >= 50 && o.y < height / 2, 'hàng ô chọn phải còn trên màn để đổi tiếp: ' + Math.round(o.y)); await shot(page, `ngan-${width}-${tab.slice(5)}`);
+        }
+        await page.context().close();
+    }
+    for (const [width, height] of [[320, 640], [360, 660], [390, 740], [390, 844], [412, 915]]) { // Bốc bao: chín bao nằm trọn trong một màn để chọn cho sướng, mỗi bao vẫn đủ to để chạm.
+        const page = await open({ width, height }); await page.evaluate(() => document.querySelector('[data-demo=envelope]').click()); await page.locator('#screen-game-envelope.active .packet').nth(8).waitFor(); await page.waitForTimeout(1500);
+        const bao = await page.evaluate(() => [...document.querySelectorAll('.packet')].map(e => { const r = e.getBoundingClientRect(); return { duoi: r.bottom, rong: r.width, cao: r.height, trai: r.left, phai: r.right }; }));
+        const thap = Math.max(...bao.map(b => b.duoi)); assert.ok(thap <= height + 2, `hàng bao cuối bị cụt ở ${width}x${height}: ${Math.round(thap)}`);
+        assert.ok(bao.every(b => b.rong >= 56 && b.cao >= 80 && b.trai >= 0 && b.phai <= width), `bao quá nhỏ hoặc tràn ở ${width}x${height}: ${Math.round(bao[0].rong)}`); await shot(page, `boc-${width}x${height}`); await page.context().close();
+    }
+    { // Vào phòng hụt: lời báo nằm ngay dưới ô mã, không phải một miếng nổi che mất tên màn; gõ lại thì lời báo đi.
+        const page = await open({ width: 360, height: 740 }); await page.evaluate(() => { RoomService.connect = async () => { }; window.auth = { currentUser: { uid: 'k1', isAnonymous: true } }; Storage.joinRoom = async () => { throw new Error('Chưa vào được phòng này. Có thể mã gõ sai.'); }; });
+        await page.locator('#btn-role-player').click(); await page.locator('#player-name').fill('Bé Na'); await page.locator('#player-room-code').fill('1234567'); await page.locator('#btn-join-room').click();
+        await page.locator('#join-help.join-loi').waitFor({ timeout: 4000 }); assert.match(await page.locator('#join-help').textContent(), /mã gõ sai/); assert.equal(await page.locator('#toast.show').count(), 0); await shot(page, 'vao-sai-ma');
+        await page.locator('#player-room-code').fill('123456'); assert.equal(await page.locator('#join-help.join-loi').count(), 0); assert.doesNotMatch(await page.locator('#join-help').textContent(), /mã gõ sai/);
+        await page.locator('#player-name').fill(''); await page.locator('#btn-join-room').click(); assert.match(await page.locator('#join-help.join-loi').textContent(), /tên/); assert.equal(await page.evaluate(() => document.activeElement.id), 'player-name');
+        assert.deepEqual(page.errors, []); await page.context().close();
+    }
+    { // Lịch sử: râu dê không đè lên nút mở Sổ lộc.
+        const page = await open({ width: 390, height: 844 }); await signedIn(page); await page.evaluate(() => App.showScreen('screen-history')); await page.waitForTimeout(700);
+        const de = await page.evaluate(() => { const img = document.querySelector('#screen-history .brand img').getBoundingClientRect(), nut = document.querySelector('#screen-history [data-mo-so]').getBoundingClientRect(); return img.bottom - nut.top; });
+        assert.ok(de <= 0, 'hình dê đè lên nút Sổ lộc ' + Math.round(de)); await page.context().close();
+    }
+    { // Số tiền in chữ lớn: phông tiêu đề chỉ có chữ hoa nên "đ" thành "Đ"; dùng ký hiệu ₫ như mọi chỗ khác.
+        const page = await open(); assert.deepEqual(await page.evaluate(() => [PrizeLook.label({ name: 'x', value: 20000 }), Giat.money(56000), Gui.money({ s: 50000 }), App.formatMoney(10000)]), ['20.000 ₫', '56.000 ₫', '50.000 ₫', '10.000 ₫']); await page.context().close();
+    }
+    for (const width of [320, 390]) { // Ô chọn nhanh xếp thành hàng đều nhau, không hàng ba hàng một.
+        const page = await open({ width, height: 800 });
+        for (const mo of ['Gui.open("bao")', 'Giat.open()']) {
+            await page.evaluate(m => { RoomService.connect = async () => { }; return eval(m); }, mo); await page.waitForTimeout(700);
+            const nhom = await page.evaluate(() => [...document.querySelectorAll('.screen.active .gui-chips')].filter(g => g.offsetParent).map(g => { const hang = {}; for (const b of g.children) { const r = b.getBoundingClientRect(); (hang[Math.round(r.top)] ||= []).push(Math.round(r.width)); } return Object.values(hang); }));
+            assert.ok(nhom.length >= 2, `không thấy các ô chọn ở ${mo}`);
+            for (const hang of nhom) assert.ok(new Set(hang.map(h => h.length)).size === 1 && Math.max(...hang.flat()) - Math.min(...hang.flat()) <= 1, `ô chọn lệch hàng ở ${width}px, ${mo}: ${JSON.stringify(hang)}`);
+            await shot(page, `o-chon-${width}-${mo.slice(0, 3)}`);
+        }
+        await page.context().close();
+    }
     for (const [width, height] of [[320, 568], [360, 640]]) { // Màn Vào phòng trên máy thấp: nút vào nằm trọn trên thanh dưới.
         const page = await open({ width, height }); await page.locator('#btn-role-player').click(); await page.locator('#screen-player-join.active').waitFor(); await page.waitForTimeout(600);
         const [day, nut] = await page.evaluate(() => [document.querySelector('.site-header nav').getBoundingClientRect().top, document.getElementById('btn-join-room').getBoundingClientRect().bottom]);

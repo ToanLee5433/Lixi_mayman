@@ -31,7 +31,7 @@ const Motion = {
 // Cách trình bày một giải thưởng (giá trị do app.js quyết định)
 const PrizeLook = {
     money(p) { return p.value > 0 ? p.value : 0; },
-    label(p) { return this.money(p) ? this.money(p).toLocaleString('vi-VN') + 'đ' : p.name; },
+    label(p) { return this.money(p) ? this.money(p).toLocaleString('vi-VN') + ' ₫' : p.name; }, // ₫ vì phông chữ lớn chỉ có chữ hoa, "đ" sẽ thành "Đ"
     kind(p) {
         if (p.value === -1) return p.extraTurnGranted === false ? 'gift' : 'extra';
         const n = this.money(p);
@@ -313,13 +313,13 @@ const Reveal = {
         Sound.play('paper'); Sound.play('vut');
         const mouth = this.el.bao.getBoundingClientRect(), at = { x: mouth.left + mouth.width / 2, y: mouth.top + mouth.height * 0.2 };
         const level = this.level(), money = PrizeLook.money(this.prize), text = this.el.card.querySelector('.thiep-so').firstElementChild;
-        if (money && !calm) text.textContent = '0đ';
+        if (money && !calm) text.textContent = '0 ₫';
         Motion.wait(this.opts.auto ? 180 : 60).then(() => {
             if (!live()) return;
             Vfx.celebrate(level, at); Motion.buzz(level >= 3 ? [30, 40, 30, 40, 80, 40, 120] : 25);
             if (level >= 3) Vfx.shake(this.scene, 12, 620);
             if (this.kind === 'luck') Sound.play('be', { delay: .35, vol: .8 });
-            if (money && !calm) Vfx.count(text, 0, money, { ms: level >= 3 ? 1500 : 850, show: n => (Math.round(n / 1000) * 1000).toLocaleString('vi-VN') + 'đ', tick: i => Sound.play('nac', { pitch: 1 + i * .05, vol: .7 }) })
+            if (money && !calm) Vfx.count(text, 0, money, { ms: level >= 3 ? 1500 : 850, show: n => (Math.round(n / 1000) * 1000).toLocaleString('vi-VN') + ' ₫', tick: i => Sound.play('nac', { pitch: 1 + i * .05, vol: .7 }) })
                 .then(() => { if (!live()) return; text.textContent = PrizeLook.label(this.prize); Vfx.pop(text.parentNode, level >= 3 ? 1.32 : 1.16); Sound.play('xu'); });
         });
         await Motion.tween(860, Motion.back, v => {

@@ -94,7 +94,7 @@ const Gui = {
     when: '',
     idea: 0,
     el(id) { return document.getElementById(id); },
-    money(data) { return data.s ? data.s.toLocaleString('vi-VN') + 'đ' : data.q || 'Một bao đầy lộc'; },
+    money(data) { return data.s ? data.s.toLocaleString('vi-VN') + ' ₫' : data.q || 'Một bao đầy lộc'; },
     link(data) { return location.origin + location.pathname + '#bao=' + this.encode(data); },
     now() { return typeof GiaoThua === 'undefined' ? Date.now() : GiaoThua.now(); },
     whenText(minutes) { return new Date(minutes * 60000).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'numeric', year: 'numeric' }); },
