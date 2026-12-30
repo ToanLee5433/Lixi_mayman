@@ -158,6 +158,29 @@ async function allLeave() { // Cả bàn rời cùng một lúc: mâm, bài và 
     for (const p of [...people, outsider]) p.off();
 }
 
+async function eliminated() { // Người thật bị loại hết thì rủ nhau tua: đủ cả mới tua, không ai đồng ý hộ ai
+    const people = await Promise.all(['An', 'Bình'].map(n => client(n))), [an, binh] = people, tables = await gather(people, rule('bai', 'loai', 4)), [a, b] = tables, G = `phaoBan/${a.code}/ghe`;
+    await a.start(); await until(() => tables.every(t => t.S?.pha === 'choi' && t.tay), 'vào ván');
+    assert.deepEqual(a.nguoiThat(), { ngoai: false, tong: 2, da: 0, toi: false });
+    const van = a.data.van.b, loai = () => tables.forEach(t => { t.S.song[a.me] = false; t.S.song[b.me] = false; }); // giả như cả hai đã ám khói
+    loai(); assert.equal(a.nguoiThat().ngoai, true); assert.equal(a.dangTua(), false);
+    await denied(D.set(binh.at(`${G}/${a.seat}/q`), van), 'đồng ý tua hộ người khác');
+    await denied(D.set(binh.at(`${G}/${b.seat}/q`), van - 1), 'đồng ý tua cho ván khác');
+    await a.tua(true); await until(() => b.nguoiThat().da === 1, 'thấy người đồng ý'); loai(); assert.equal(b.dangTua(), false);
+    await b.tua(true); await until(() => a.nguoiThat().da === 2, 'đủ người đồng ý'); loai(); assert.equal(a.dangTua(), true);
+    await a.tua(false); await until(() => b.nguoiThat().da === 1, 'bỏ ý'); loai(); assert.equal(b.dangTua(), false);
+    await b.ready(); await until(() => a.sanSang().da === 1, 'người bị loại báo sẵn sàng giữa ván');
+    for (const t of tables) await t.leave();
+    for (const p of people) p.off();
+}
+
+async function hostAway() { // Chủ bàn bỏ máy đó đi: tới lượt mình quá giờ thì máy đánh giùm, bàn không đứng
+    const people = [await client('Chủ')], [t] = await gather(people, rule('bai', 'loai', 2));
+    await t.start();
+    await until(() => Object.values(t.data?.van?.nuoc || {}).some(x => (x.k === 'up' || x.k === 'bat') && Number(x.g) === t.me), 'máy đánh giùm chủ bàn', 90000);
+    await t.leave(); people[0].off();
+}
+
 (async () => {
     await secrets(); console.log('  bài kín, chống gian lận, nhắn tin, gọi thoại: ok');
     await full('bai', 'loai', 4, 3);
@@ -171,5 +194,7 @@ async function allLeave() { // Cả bàn rời cùng một lúc: mâm, bài và 
     await full('bai', 'tep', 5, 3);
     await allLeave(); console.log('  cả bàn rời cùng lúc, mâm được dọn: ok');
     await hostLeaves(); console.log('  chủ bàn bỏ đi, ván vẫn xong: ok');
+    await eliminated(); console.log('  người bị loại đồng ý tua, báo sẵn sàng sớm: ok');
+    await hostAway(); console.log('  chủ bàn để máy đó, quá giờ máy đánh giùm: ok');
     console.log('Nổ Như Pháo: bàn trực tiếp OK.'); process.exit(0);
 })().catch(error => { console.error(error); process.exit(1); });

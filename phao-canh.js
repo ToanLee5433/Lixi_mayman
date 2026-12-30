@@ -99,7 +99,8 @@ export function dungCanh(canvas, { nhe = false, calm = false, ten = { mon: ['Bá
     may.outputColorSpace = T.SRGBColorSpace; may.toneMapping = T.NeutralToneMapping; may.toneMappingExposure = 1.05;
     const canh = new T.Scene(); canh.fog = new T.Fog('#12092a', 16, 34);
     const cam = new T.PerspectiveCamera(36, 1, .2, 120);
-    const keu = (ten2, o) => onTieng?.(ten2, o);
+    let lang = false; // đang tính bù lúc không vẽ thì đừng kêu dồn một lượt
+    const keu = (ten2, o) => { if (!lang) onTieng?.(ten2, o); };
 
     // ---------- Ánh sáng ----------
     const troi = new T.HemisphereLight('#a9a6ff', '#5a2014', 1.35); canh.add(troi);
@@ -132,6 +133,8 @@ export function dungCanh(canvas, { nhe = false, calm = false, ten = { mon: ['Bá
             }`
     });
     const vom = dat(new T.SphereGeometry(60, 32, 16), troiMat); vom.frustumCulled = false;
+    // Trời, sân, chiếu rộng nhất mà nằm sau mọi thứ: vẽ sau cùng thì chỗ bị che khỏi phải tô (ảnh y như cũ, card đồ họa nhẹ hơn).
+    vom.renderOrder = 3;
     const dia = tranh(64, 64, (c, w) => { const g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.3, 'rgba(255,255,255,.5)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, w, w); });
     const quang = (x, y, z, c, s, o = .5) => { const m = new T.Sprite(new T.SpriteMaterial({ map: dia, color: c, transparent: true, opacity: o, blending: T.AdditiveBlending, depthWrite: false, fog: false })); m.position.set(x, y, z); m.scale.setScalar(s); canh.add(m); return m; };
 
@@ -140,7 +143,7 @@ export function dungCanh(canvas, { nhe = false, calm = false, ten = { mon: ['Bá
         for (let y = 0; y < 8; y++) for (let x = -1; x < 5; x++) { const s = (x * 37 + y * 91) % 23; c.fillStyle = `rgb(${112 + s},${48 + s / 2},${38 + s / 3})`; c.beginPath(); c.roundRect(x * 64 + (y % 2) * 32 + 2, y * 32 + 2, 60, 28, 4); c.fill(); }
     });
     gach.wrapS = gach.wrapT = T.RepeatWrapping; gach.repeat.set(9, 9);
-    const san = dat(new T.PlaneGeometry(44, 44), new T.MeshStandardMaterial({ map: gach, roughness: .9 })); san.rotation.x = -PI / 2; san.position.y = -.02;
+    const san = dat(new T.PlaneGeometry(44, 44), new T.MeshStandardMaterial({ map: gach, roughness: .9 })); san.rotation.x = -PI / 2; san.position.y = -.02; san.renderOrder = 2;
 
     const anhChieu = {};
     const chieuTex = tranh(1024, 1024, (c, w, h) => { // chiếu cói hoa: nền kem dệt sọc, viền đỏ, chữ song hỷ giữa
@@ -155,7 +158,7 @@ export function dungCanh(canvas, { nhe = false, calm = false, ten = { mon: ['Bá
     anhChieu.tam = napAnh('art/3d/chieu-tam.webp?v=la2', () => chieuTex.userData.ve());
     anhChieu.vien = napAnh('art/3d/chieu-vien.webp?v=la2', () => chieuTex.userData.ve());
     chieuTex.anisotropy = Math.min(8, may.capabilities.getMaxAnisotropy());
-    const chieu = dat(new T.PlaneGeometry(9.6, 9.6), new T.MeshStandardMaterial({ map: chieuTex, roughness: .85 })); chieu.rotation.x = -PI / 2; chieu.position.set(0, 0, -.6);
+    const chieu = dat(new T.PlaneGeometry(9.6, 9.6), new T.MeshStandardMaterial({ map: chieuTex, roughness: .85 })); chieu.rotation.x = -PI / 2; chieu.position.set(0, 0, -.6); chieu.renderOrder = 1;
 
     // ---------- Mâm son và đồ trên mâm ----------
     const R = 2.02;
@@ -666,11 +669,9 @@ export function dungCanh(canvas, { nhe = false, calm = false, ten = { mon: ['Bá
     function thoiTiet(kieu) { kieuTroi = ['am', 'gio', 'thantai'].includes(kieu) ? kieu : null; troiCho = 0; }
 
     // ---------- Vòng vẽ ----------
-    let gio = 0, truocGio = 0, khung = 0, dung = false, demKhung = 0;
-    function ve(ms) {
-        if (dung) return; khung = requestAnimationFrame(ve);
-        const dt = Math.min(.05, truocGio ? (ms - truocGio) / 1000 : .016); truocGio = ms; gio += dt; const t = gio;
-        if (++demKhung % 20 === 0 && (canvas.clientWidth !== rong || canvas.clientHeight !== caoK) && canvas.clientWidth) vua();
+    let gio = 0, truocGio = 0, lanVe = 0, khung = 0, dung = false, demKhung = 0, tocDo = 1;
+    function buoc(dt) { // cảnh đi thêm dt giây (chưa vẽ)
+        gio += dt; const t = gio;
         ghe.forEach((c, g) => c.n && nguoiChay(c.n, c, g, t, dt));
         bayChay(dt); xucChay(dt, t); phaoHien(dt); dotChay(dt); troiChay(dt); hatChay(dt); khoiChay(dt); xacChay(dt); songChay(dt);
         for (const d of denLong) { d.g.rotation.z = Math.sin(t * .9 + d.pha) * .05; d.q.material.opacity = .3 + Math.sin(t * 3.1 + d.pha) * .05; }
@@ -680,8 +681,28 @@ export function dungCanh(canvas, { nhe = false, calm = false, ten = { mon: ['Bá
         const k = em(dt, zoom ? 3.4 : 2.6), d = zoom || may0; mq.dich.lerp(d.dich, k); mq.xa += (d.xa - mq.xa) * k;
         datMay(mq.dich, mq.xa, may0.cao);
         if (rung > 0) { rung = Math.max(0, rung - dt * 2.2); const q = rung * rung * .24; cam.position.x += ngau(-q, q); cam.position.y += ngau(-q, q); cam.updateMatrixWorld(); }
+    }
+    // Chạy theo đồng hồ thật, chia bước nhỏ: máy yếu vẽ ít khung hình thì cảnh giật hơn chứ không chậm đi.
+    function toiGio(ms) {
+        let con = (truocGio ? Math.min(6, (ms - truocGio) / 1000) : .016) * tocDo; truocGio = ms;
+        while (con > 1e-4) { const dt = Math.min(.05, con); buoc(dt); con -= dt; }
+    }
+    // Lúc chỉ ngồi chờ thì 30 khung một giây là đủ mượt, có chuyện mới vẽ 60; cửa sổ không được chọn thì vẽ thưa hơn nữa.
+    // Card đồ họa liền của laptop vẽ một khung mất khoảng 20 ms, để chạy hết cỡ là nóng máy và đơ cả tab bên cạnh.
+    const dangDien = () => !!(dot || bay.length || zoom || rung > 0 || xacDong || songDs.length || chop.intensity > .5
+        || Math.abs(mq.xa - may0.xa) > .05 || mq.dich.distanceTo(may0.dich) > .02 || bat.some(b => b.lac > 0) || ghe.some(c => c.n?.cuChi));
+    function ve(ms) {
+        if (dung) return; khung = requestAnimationFrame(ve);
+        const chon = document.hasFocus?.() ?? true, nhip = dangDien() ? (chon ? 60 : 30) : chon ? 30 : 15;
+        if (ms - lanVe < 1000 / nhip - 4) return;
+        lanVe = ms;
+        if (++demKhung % 20 === 0 && (canvas.clientWidth !== rong || canvas.clientHeight !== caoK) && canvas.clientWidth) vua();
+        toiGio(ms);
         may.render(canh, cam);
     }
+    // Tab bị ẩn hay cửa sổ bị che thì trình duyệt ngừng gọi vòng vẽ, mà màn chơi còn đợi diễn xong (lật bài, châm pháo).
+    // Đứng ở đó thì cả bàn đứng theo nếu máy này đang giữ bàn, nên lúc ấy vẫn cho cảnh đi tiếp, chỉ không vẽ.
+    const giuNhip = setInterval(() => { const ms = performance.now(); if (ms - truocGio < 300) return; lang = true; try { toiGio(ms); } finally { lang = false; } }, 250);
     vua(); khung = requestAnimationFrame(ve);
 
     const chieuRa = new T.Vector3();
@@ -691,9 +712,9 @@ export function dungCanh(canvas, { nhe = false, calm = false, ten = { mon: ['Bá
         chieuRa.set(c.x, cao * (c.n?.goc.scale.x || 1), c.z).project(cam); return { x: (chieuRa.x + 1) / 2 * rong, y: (1 - chieuRa.y) / 2 * caoK };
     }
     function huy() {
-        dung = true; cancelAnimationFrame(khung);
+        dung = true; cancelAnimationFrame(khung); clearInterval(giuNhip);
         canh.traverse(o => { o.geometry?.dispose?.(); const m = o.material; if (m) (Array.isArray(m) ? m : [m]).forEach(x => { x.map?.dispose?.(); x.dispose?.(); }); });
         canh.environment?.dispose?.(); may.dispose(); may.forceContextLoss?.();
     }
-    return { thoiTiet, xep, viTri, up, thuBai, lat, xepBat, lac, moBat, dayDai, tuoi, cham, bieuCam, noi, cuChi, nhinVe, nhot, chet, tinhLai, mung, phaoGiay, noHoa: n => { phaoHoaDay = n; phaoHoaCho = 0; }, vua, huy, veThu: () => ve(performance.now()), get dangDot() { return !!dot; } };
+    return { thoiTiet, xep, viTri, up, thuBai, lat, xepBat, lac, moBat, dayDai, tuoi, cham, bieuCam, noi, cuChi, nhinVe, nhot, chet, tinhLai, mung, phaoGiay, noHoa: n => { phaoHoaDay = n; phaoHoaCho = 0; }, tocDo: k => { tocDo = k; }, vua, huy, veThu: () => may.render(canh, cam), get dangDot() { return !!dot; } };
 }
