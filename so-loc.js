@@ -250,8 +250,35 @@ const SoLoc = {
         ctx.shadowColor = 'transparent';
         ctx.lineWidth = 6; ctx.strokeStyle = gold(452, 1212); ctx.stroke();
 
+        const note = row => row.count + ' bao' + (row.gifts.length ? ' · ' + row.gifts[0] + (row.gifts.length > 1 ? ' +' + (row.gifts.length - 1) : '') : '');
+        const sum = row => hide ? '' : row.total ? money(row.total) : 'quà';
+        // Một, hai người thì đứng giữa tấm ảnh như bảng vàng, đừng để một dòng lẻ giữa khung trống.
+        const few = rows.length <= 2 ? rows : [], one = few.length === 1;
+        // Tên dài thì xuống hàng chứ đừng cắt. Một bên xuống hàng thì bên kia cũng chừa chỗ cho ngang nhau.
+        const size = one ? 92 : 60, width = one ? 860 : 430;
+        ctx.font = '700 ' + size + 'px ' + body;
+        const lines = few.map(row => {
+            const words = row.name.trim().split(/\s+/);
+            if (words.length < 2 || ctx.measureText(row.name).width <= width) return [row.name];
+            const half = Math.ceil(words.length / 2);
+            return [words.slice(0, half).join(' '), words.slice(half).join(' ')];
+        });
+        const lower = lines.some(l => l.length > 1) ? size + 6 : 0;
+        few.forEach((row, i) => {
+            const x = one ? 540 : 300 + 480 * i, r = one ? 115 : 92, y = (one ? 660 : 700) - lower / 2;
+            ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = gold(y - r, y + r); ctx.fill();
+            text([...row.name.trim()][0].toLocaleUpperCase('vi'), x, y + 6, r * 1.15, '900 $px ' + display, '#6d040b', r * 1.6);
+            lines[i].forEach((line, n) => text(line, x, y + r + (one ? 80 : 68) + n * (size + 6), size, '700 $px ' + body, '#3a0d0a', width, 'center', 40));
+            const award = mine ? '' : one ? 'Ôm trọn lộc năm nay' : ['Trùm lộc năm nay', 'Suýt thành đại gia'][i];
+            const under = y + r + (one ? 150 : 128) + lower;
+            if (award) text(award, x, under, one ? 36 : 30, '700 $px ' + body, '#a4560a', width, 'center', 22);
+            text(note(row), x, under + (award ? (one ? 48 : 40) : 0), one ? 34 : 28, '400 $px ' + body, '#7b4a3c', width, 'center', 22);
+            if (sum(row)) text(sum(row), x, under + (one ? 150 : 118), one ? 120 : 70, '900 $px ' + display, '#c20f19', width, 'center', 34);
+        });
+        if (few.length === 2) { ctx.fillStyle = '#e3ad4e66'; ctx.fillRect(539, 580, 2, 500); }
+
         const fits = rows.length > 8 ? 7 : rows.length;
-        const top = rows.slice(0, fits);
+        const top = rows.slice(0, few.length ? 0 : fits);
         const step = Math.min(120, 720 / Math.max(1, top.length + (rows.length > fits ? 1 : 0)));
         const start = 472 + (720 - step * (top.length + (rows.length > fits ? 1 : 0))) / 2;
         top.forEach((row, i) => {
@@ -260,15 +287,15 @@ const SoLoc = {
             ctx.beginPath(); ctx.arc(140, y, 34, 0, Math.PI * 2);
             ctx.fillStyle = i < 3 && !mine ? gold(y - 34, y + 34) : '#ffe7c0'; ctx.fill();
             text(i + 1, 140, y + 2, 40, '900 $px ' + display, '#6d040b', 50);
-            const envelopes = row.count + ' bao' + (row.gifts.length ? ' · ' + row.gifts[0] + (row.gifts.length > 1 ? ' +' + (row.gifts.length - 1) : '') : '');
+            const envelopes = note(row);
             const award = mine ? '' : ['Trùm lộc năm nay', 'Suýt thành đại gia', 'Lộc đều tay'][i]
                 || (i === rows.length - 1 ? 'Năm sau phục thù' : '');
-            const note = award && rows.length > 1 ? award + ' · ' + envelopes : envelopes;
+            const line = award && rows.length > 1 ? award + ' · ' + envelopes : envelopes;
             const two = step >= 76;
-            const amount = hide ? '' : row.total ? money(row.total) : 'quà';
+            const amount = sum(row);
             const width = amount ? 440 : 760;
             text(row.name, 196, two ? y - 18 : y, 42, '700 $px ' + body, '#3a0d0a', width, 'left', 30);
-            if (two) text(note, 196, y + 26, 26, '400 $px ' + body, '#7b4a3c', width, 'left', 22);
+            if (two) text(line, 196, y + 26, 26, '400 $px ' + body, '#7b4a3c', width, 'left', 22);
             if (amount) text(amount, 978, y, 56, '900 $px ' + display, '#c20f19', 320, 'right');
         });
         if (rows.length > fits) text('… và ' + (rows.length - fits) + ' người nữa cũng có lộc', 540, start + step * fits + step / 2, 34, '700 $px ' + body, '#7b4a3c', 840);

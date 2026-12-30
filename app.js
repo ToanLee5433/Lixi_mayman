@@ -796,6 +796,14 @@ const App = {
         on('payout-trust', () => { this.showPayoutStep('form'); $('bank-name').focus(); });
         on('payout-offline', () => this.showPayoutStep('other'));
         on('payout-back', () => this.showPayoutStep('gate'));
+        on('result-chep', () => Promise.resolve().then(() => navigator.clipboard.writeText(this.maNhan()))
+            .then(() => this.showToast('Đã chép mã. Gửi cho chủ phòng nha.'))
+            .catch(() => this.showToast('Chưa chép được. Hãy chụp lại màn hình này.')));
+        // Con số còn nợ dẫn thẳng tới danh sách người đang chờ, khỏi dò ngăn.
+        on('stat-tien', () => {
+            this.switchTab('tab-payment', $('dtab-btn-payment'));
+            (document.querySelector('#bank-info-viewer .payment-card:not(.da-trao)') || $('tab-payment')).scrollIntoView({ block: 'center' });
+        });
         on('payout-copy', () => navigator.clipboard.writeText($('payout-code').textContent)
             .then(() => this.showToast('Đã sao chép mã nhận thưởng.'))
             .catch(() => this.showToast('Chưa sao chép được. Hãy chụp lại màn hình này.')));
@@ -2447,6 +2455,7 @@ const App = {
         if (tl > 0 && !noPrizes && r.isOpen && !this.isRoomExpired(r) && !(r.events?.length >= 400)) { btn.style.display = 'inline-flex'; btn.textContent = 'Chơi tiếp (còn ' + tl + ' lượt)'; } else btn.style.display = 'none';
         $('result-code').textContent = r.preview ? 'Chơi thử · Không có giá trị nhận thưởng' : 'Mã người chơi #' + this.currentUser.uid.slice(-6);
         $('btn-share-result').hidden = !!r.preview;
+        $('result-chep').hidden = !!r.preview;
         this.showReceipt(r);
         this.traoLine(r, prize.value);
         if (r.preview) {
@@ -2519,10 +2528,12 @@ const App = {
         const line = document.getElementById('result-trao');
         line.hidden = !line.dataset.co;
         document.getElementById('payout-receipt').hidden = true;
-        document.getElementById('payout-code').textContent = 'Phòng ' + this.currentRoom.code + ' · ' + this.currentPlayer + ' · #' + this.currentUser.uid.slice(-6);
+        document.getElementById('payout-code').textContent = this.maNhan();
         this.showPayoutStep('gate');
         document.getElementById('bank-info-section').style.display = 'block';
     },
+    // Đưa dòng này cho chủ phòng là họ tìm đúng người trong danh sách.
+    maNhan() { return 'Phòng ' + this.currentRoom.code + ' · ' + this.currentPlayer + ' · #' + this.currentUser.uid.slice(-6); },
     // Ngay dưới tiêu đề: trúng bao nhiêu và tiền đang ở đâu, khỏi cuộn tìm.
     traoLine(room, value) {
         const line = document.getElementById('result-trao'), co = !!room && !room.preview && value > 0;
