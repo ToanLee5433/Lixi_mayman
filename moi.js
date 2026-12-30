@@ -165,6 +165,7 @@ const Moi = (() => {
         // Rời thẻ bằng lối khác (thanh trên, nút lùi) cũng nhả chỗ nối.
         new MutationObserver(() => { if (!active()) tat?.(); }).observe($('screen-moi'), { attributes: true, attributeFilter: ['class'] });
         if (link) { mo(link); if (cho() === link.k + ':' + link.ma && $('moi-ten').value) vao(); } // đang ngồi mà lỡ tải lại: về đúng ghế cũ
+        else soat(); // địa chỉ cụt hay mã sai thì đừng để nó nằm trên trang chủ
         new MutationObserver(soat).observe(document.body, { attributes: true, attributeFilter: ['data-screen'] });
         addEventListener('popstate', () => setTimeout(soat)); // chạy sau khi lui.js và trò chơi đã đổi màn xong
         setTimeout(() => document.documentElement.classList.remove('cho-link'));

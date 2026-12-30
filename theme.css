@@ -134,3 +134,8 @@ input[type=range] {accent-color:var(--accent)}
 :root {--bien-o:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cpath fill='%2300000042' stroke='%23f0b64a' d='M18.5 0.5H77.5A18 18 0 0 0 95.5 18.5V77.5A18 18 0 0 0 77.5 95.5H18.5A18 18 0 0 0 0.5 77.5V18.5A18 18 0 0 0 18.5 0.5Z'/%3E%3Cpath fill='none' stroke='%23f0b64a70' stroke-width='1.2' d='M24 6H72A18 18 0 0 0 90 24V72A18 18 0 0 0 72 90H24A18 18 0 0 0 6 72V24A18 18 0 0 0 24 6Z'/%3E%3C/svg%3E");}
 :root:not(#_):not(#__) :where(.sap,.tro) {border:1px solid transparent;border-radius:0;background:none;box-shadow:none;border-image:var(--bien-o) 32 fill / 24px}
 :root:not(#_):not(#__) :where(.sap,.tro):hover {filter:brightness(1.08)}
+
+/* Mở bằng link mời (mau.js gắn .cho-link): giấu trang chủ tới khi thẻ mời hiện. Đặt ở tệp nạp đầu trang,
+   kẻo trang kịp vẽ trang chủ trong lúc tệp kiểu cuối trang còn đang tải. */
+.cho-link #screen-home {visibility:hidden}
+.cho-link main::before {content:'Đang mở lời mời…';visibility:visible;position:fixed;inset:45% 0 auto;text-align:center;font-weight:700;color:var(--tren-nen)}
