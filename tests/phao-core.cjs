@@ -20,8 +20,10 @@ function choi(n, kieu, che) {
             assert(m, `máy bí ${kieu} ${che} ${S.pha}`);
             soi = m.k === 'soi' ? hands[S.cuoi.g][m.p] : null;
         }
-        const r = P.di(S, m);
+        const ke = P.keTiep(S), r = P.di(S, m);
         assert(r.ok, `nước sai ${r.loi} ${JSON.stringify(m)} ${S.pha}`);
+        // Nhãn "Kế" trên mâm phải đúng người thật sự đi sau.
+        if ((m.k === 'up' || m.k === 'keu') && m.g === S.luot && r.s.pha === 'choi') assert.strictEqual(r.s.luot, ke === -1 ? r.s.luot : ke, `người đi sau khác nhãn Kế ${kieu} ${che}`);
         if (m.k === 'up' || m.k === 'keu') { if (che === 'phe' && r.s.pha === 'choi') assert.notStrictEqual(P.phe(r.s.luot), P.phe(m.g), 'phe: lượt phải sang bên kia'); }
         if (m.k === 'chia' && che === 'loc') { assert(r.s.le && r.s.le !== truocLe, 'biến cố không lặp'); truocLe = r.s.le; dem.le.add(r.s.le); }
         if (m.k === 'do') dem.do++;

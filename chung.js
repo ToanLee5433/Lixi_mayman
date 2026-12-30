@@ -282,7 +282,7 @@ const Chung = (() => {
             if (dem === 0 && !box.dataset.toi) { box.dataset.toi = '1'; toiCho(box); }
             if (xongVan) veTiep(box.querySelector('[data-c=lai]'), van);
             const q = moiNhat(v);
-            if (q && ban2) { const n = q.k % 1000 - 100, d = moCo(q.t); if (d && n > dem) { dem = n; ban2.nhan(d.nuoc, d.co); if (hai().includes(ban.ghe)) luu(v, d.co, n, d.nuoc); } }
+            if (q && ban2) { const n = q.k % 1000 - 100, d = moCo(q.t); if (d && n > dem) { dem = n; ban2.nhan(d.nuoc, d.co, n); if (hai().includes(ban.ghe)) luu(v, d.co, n, d.nuoc); } }
         }
         return { dong() { ban2?.dong(); }, doi: ve };
     }
