@@ -1,8 +1,8 @@
 /* ============================================
    BÚT LÔNG ÔNG ĐỒ
-   Vẽ chữ trong ChuNet bằng ngòi bút lông (nét đậm, nét thanh, đầu bút tròn, đuôi xước),
-   giấy đỏ, giấy dó, liễn treo, triện son, tranh điểm xuyết, và phần người chơi tự tay tô chữ.
-   Không tải tệp nào; dùng chung cho sạp xin chữ và các trò khác. Cách gọi ở README, mục "Xin chữ".
+   Chữ lấy từ phông thư pháp (chu-phong.js); chưa nạp được phông thì vẽ bằng ngòi bút lông từ ChuNet, ChuMau.
+   Ở đây còn có giấy đỏ, giấy dó, liễn treo, triện son, tranh điểm xuyết, và phần người chơi tự tay tô chữ.
+   Dùng chung cho sạp xin chữ và các trò khác. Cách gọi ở README, mục "Xin chữ".
    ============================================ */
 const ChuBut = (() => {
     const tron = (a, lo, hi) => Math.max(lo, Math.min(hi, a));
@@ -11,6 +11,10 @@ const ChuBut = (() => {
     const to_ = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
     const tiep = (ten, opt) => { try { Sound.play(ten, opt); } catch { /* Không có âm thanh vẫn viết được. */ } };
     const lang = () => document.documentElement.dataset.motion === 'reduce' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // ---------- Phông ----------
+    const phong = typeof ChuPhong !== 'undefined' ? ChuPhong : null;
+    const nap = () => phong ? phong.nap() : Promise.resolve(false);
 
     // ---------- Xếp chữ ----------
     // Chữ sau chui vào đâu dưới chữ hoa đầu: [x, y, cỡ]
@@ -60,6 +64,8 @@ const ChuBut = (() => {
 
     /** Xếp chữ lớn vào khung {x, y, w, h}: mỗi tiếng một hàng, nghiêng nhẹ theo tay viết. */
     function xep(chu, khung) {
+        const theoPhong = phong?.xep(chu, khung);
+        if (theoPhong) return theoPhong;
         const sanCo = typeof ChuMau !== 'undefined' && ChuMau.tim(chu);
         if (sanCo) return vuaKhung(sanCo, khung);
         const hang = String(chu).trim().split(/\s+/).slice(0, 4).map(xepTieng).filter(n => n.length);
@@ -89,6 +95,8 @@ const ChuBut = (() => {
 
     /** Một dòng chữ nhỏ (thơ, lạc khoản), viết cùng bộ nét. co là chiều cao thân chữ thường. */
     function xepDong(dong, x, y, co, rong) {
+        const theoPhong = phong?.dong(dong, x, y, co, rong);
+        if (theoPhong) return theoPhong;
         const nets = []; let cx = 0;
         const k = co / 100;
         for (const c of String(dong).normalize('NFC')) {
@@ -208,7 +216,7 @@ const ChuBut = (() => {
         return ds;
     }
     /** Vẽ trọn các nét bằng màu mực đang đặt. */
-    function veHet(c, nets) { nets.forEach((n, i) => veNet(c, n, i * 13 + 1)); }
+    function veHet(c, nets) { nets.forEach((n, i) => { if (n.phong) phong.ve(c, n); else veNet(c, n, i * 13 + 1); }); }
 
     // ---------- Mực ----------
     const muc = {
@@ -376,6 +384,7 @@ const ChuBut = (() => {
 
     /** Viết dần các nét lên lớp mực. moi(đầu bút) gọi mỗi khung hình để chồng lại tranh. */
     function viet(mat, nets, { ms = 3200, moi, tieng = true, ngay = false, mau = 'den' } = {}) {
+        if (nets[0]?.phong) return phong.viet(mat, nets, { ms, moi, lien: ngay || lang(), mau: c => mauMuc(c, mau), keu: tieng ? () => tiep('cao', { vol: .45, pitch: .55 + Math.random() * .2 }) : null });
         const c = mat.getContext('2d'), mucViet = mauMuc(c, mau);
         let khung = 0, huy = false, xongRoi;
         const hua = new Promise(r => { xongRoi = r; });
@@ -414,165 +423,198 @@ const ChuBut = (() => {
     }
 
     // ---------- Người chơi tự tay tô ----------
+    /** Khoảng cách từ mỗi ô trong chữ ra mép (đơn vị: phần ba ô), để ước bề ngang nét mà chọn cỡ đầu bút. */
+    function sauNet(trong, w, h) {
+        const d = new Int32Array(w * h).map((_, i) => trong[i] ? 1e6 : 0), xet = (i, x, y, dx, dy, gia) => { const a = x + dx, b = y + dy, v = a >= 0 && a < w && b >= 0 && b < h ? d[b * w + a] : 0; if (v + gia < d[i]) d[i] = v + gia; };
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (d[i]) { xet(i, x, y, -1, 0, 3); xet(i, x, y, 0, -1, 3); xet(i, x, y, -1, -1, 4); xet(i, x, y, 1, -1, 4); } }
+        for (let y = h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--) { const i = y * w + x; if (d[i]) { xet(i, x, y, 1, 0, 3); xet(i, x, y, 0, 1, 3); xet(i, x, y, 1, 1, 4); xet(i, x, y, -1, 1, 4); } }
+        return d;
+    }
     /**
+     * Chữ đã có hình sẵn (viền vàng, lòng mờ), người chơi tô mực vào trong. Đổi mực giữa chừng thì nét sau mang màu mới.
      * canvas: khung người chơi vẽ (giữ nguyên width, height của nó). chu: chữ cần tô.
-     * o: { giay, muc, do (đỡ tay, mặc định có), tienDo(đã, tổng) }
-     * Trả về { xong: Promise<{diem, ho}>, vietHo(), lamLai(), doiMuc(k), doTay(bật), ve(ctx, khung), mat, huy() }
+     * o: { giay, muc, tienDo(đã, 100) }
+     * Trả về { xong: Promise<{diem, ho}>, vietHo(), lamLai(), doiMuc(k), ve(ctx, khung, mực?), huy() }
      */
     function to(canvas, chu, o = {}) {
         const W = canvas.width, H = canvas.height, c = canvas.getContext('2d');
-        const kg = giay[o.giay] ? o.giay : 'dieu';
-        let kieuMuc = o.muc || giay[kg][1].muc, do_ = o.do !== false;
-        // Đường viền giấy tính theo bề ngang, khung rộng thì chữ phải chừa lề trên dưới cho khỏi đè viền
-        const le = Math.max(W, H) * .02 + Math.min(W, H) * .03, nets = xep(chu, { x: le, y: le, w: W - le * 2, h: H - le * 2 });
-        const nen = to_(W, H), mat = to_(W, H), mo = to_(W, H);
-        const cm = mat.getContext('2d');
-        let mucTay = mauMuc(cm, kieuMuc), banSao = null;
-        toGiay(nen.getContext('2d'), 0, 0, W, H, kg);
-        { const n = nen.getContext('2d'); n.strokeStyle = giay[kg][1].nhu; n.lineWidth = Math.max(3, W * .007); n.strokeRect(W * .02, W * .02, W - W * .04, H - W * .04); }
-        // Khuôn mờ: cả chữ, người chơi nhìn theo mà đưa tay
-        { const m = mo.getContext('2d'); m.fillStyle = kg === 'then' ? '#fff2c8' : '#3a0805'; veHet(m, nets); }
-        const dich = nets.map((net, i) => {
-            const ds = net.ds || (net.ds = rai(net, i * 13 + 1)), cach = Math.max(1, Math.round(Math.max(9, net.pen * .42) / tron(net.pen * .055, .55, 2.2)));
-            const diem = ds.filter((m, j) => j % cach === 0 || j === ds.length - 1);
-            return { ds, diem, pen: net.pen, trung: new Uint8Array(diem.length), xong: false };
-        });
-        const sai = Math.max(30, W * .05);
-        let hienTai = 0, tay = null, dangViet = null, khung = 0, huy = false, lech = 0, soLech = 0, nhoHo = false, ketThuc;
-        const hua = new Promise(r => { ketThuc = r; });
-        const phu = () => dich[hienTai];
+        const kg = giay[o.giay] ? o.giay : 'dieu', toi = kg === 'then' || kg === 'dieu';
+        let kieuMuc = muc[o.muc] ? o.muc : giay[kg][1].muc;
+        const le = Math.max(W, H) * .02 + Math.min(W, H) * .03;
+        const nen = to_(W, H), khuon = to_(W, H), bong = to_(W, H), vien = to_(W, H), mat = to_(W, H), thay = to_(W, H), lop = to_(W, H);
+        const cm = mat.getContext('2d'), cl = lop.getContext('2d');
+        { const n = nen.getContext('2d'); toGiay(n, 0, 0, W, H, kg); n.strokeStyle = giay[kg][1].nhu; n.lineWidth = Math.max(3, W * .007); n.strokeRect(W * .02, W * .02, W - W * .04, H - W * .04); }
 
+        let nets = null, luoi = null, hop = { x: 0, y: 0, w: W, h: H }, R = Math.min(W, H) * .05;
+        let tay = null, dangViet = null, khung = 0, anDan = 0, huy = false, ban = true, daXong = false, nhoHo = false, choHo = false, phan = 0, diTat = 0, diTrong = 0, ketThuc;
+        const hua = new Promise(r => { ketThuc = r; });
+
+        /** Nhuộm một bản sao của khuôn chữ. */
+        const tuKhuon = (dich, mau) => { const x = dich.getContext('2d'); x.clearRect(0, 0, W, H); x.drawImage(khuon, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = mau; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'source-over'; };
+
+        function dung() {
+            if (huy) return;
+            nets = xep(chu, { x: le, y: le, w: W - le * 2, h: H - le * 2 });
+            const k = khuon.getContext('2d'); k.fillStyle = '#000'; veHet(k, nets);
+            tuKhuon(bong, toi ? '#fff0c0' : '#5a1408');
+            { // Viền: khuôn xê ra tám phía rồi khoét lòng
+                const v = vien.getContext('2d'), day = Math.max(2, Math.min(W, H) * .0045);
+                for (let i = 0; i < 8; i++) v.drawImage(khuon, Math.cos(i * Math.PI / 4) * day, Math.sin(i * Math.PI / 4) * day);
+                v.globalCompositeOperation = 'destination-out'; v.drawImage(khuon, 0, 0);
+                v.globalCompositeOperation = 'source-in'; v.fillStyle = kg === 'then' ? '#f2bd46' : kg === 'dieu' ? '#ffd87a' : '#8a1008'; v.fillRect(0, 0, W, H);
+                v.globalCompositeOperation = 'source-over';
+            }
+            // Lưới ô để biết đã tô được bao nhiêu
+            const g = Math.max(3, Math.round(Math.min(W, H) / 130)), gw = Math.ceil(W / g), gh = Math.ceil(H / g);
+            const thu = to_(gw, gh), t = thu.getContext('2d', { willReadFrequently: true });
+            t.drawImage(khuon, 0, 0, gw * g, gh * g, 0, 0, gw, gh);
+            const du = t.getImageData(0, 0, gw, gh).data, trong = new Uint8Array(gw * gh);
+            let tong = 0, x0 = gw, y0 = gh, x1 = 0, y1 = 0;
+            for (let i = 0; i < trong.length; i++) if (du[i * 4 + 3] > 100) { trong[i] = 1; tong++; const x = i % gw, y = (i - x) / gw; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+            const sau = [...sauNet(trong, gw, gh)].filter(v => v > 0).sort((a, b) => a - b), nua = (sau[Math.floor(sau.length * .9)] || 9) / 3 * g;
+            // Đầu bút theo cỡ ngón tay trên màn (điểm ảnh CSS), không theo cỡ canvas
+            const ti = W / (canvas.clientWidth || W);
+            R = tron(nua * 1.5, 16 * ti, 28 * ti);
+            if (tong) hop = { x: Math.max(0, (x0 - 2) * g), y: Math.max(0, (y0 - 2) * g), w: Math.min(W, (x1 + 3) * g) - Math.max(0, (x0 - 2) * g), h: Math.min(H, (y1 + 3) * g) - Math.max(0, (y0 - 2) * g) };
+            luoi = { g, gw, gh, trong, da: new Uint8Array(gw * gh), tong: Math.max(1, tong), dem: 0 };
+            lamMoi();
+            if (choHo) thayViet();
+        }
+
+        /** Mực đang thấy: nét của khách nằm trong khuôn, phần thầy viết nằm dưới. */
+        function gop() {
+            if (!ban) return;
+            ban = false; cl.globalCompositeOperation = 'source-over'; cl.clearRect(0, 0, W, H); cl.drawImage(mat, 0, 0);
+            cl.globalCompositeOperation = 'destination-in'; cl.drawImage(khuon, 0, 0);
+            cl.globalCompositeOperation = 'destination-over'; cl.drawImage(thay, 0, 0);
+            cl.globalCompositeOperation = 'source-over';
+        }
         function hienKhung(now = 0) {
             c.drawImage(nen, 0, 0);
-            const d = phu();
-            if (d) {
-                c.globalAlpha = .17; c.drawImage(mo, 0, 0);
-                const sang = kg === 'then' || kg === 'dieu' ? '#fff3c4' : '#8a1008';
-                c.globalAlpha = .34; c.fillStyle = sang; d.ds.forEach((m, j) => { if (j % 2 === 0) cham(c, m, d.pen, j === 0); });
-                c.globalAlpha = 1;
-            }
-            inMuc(c, mat);
-            if (d) {
-                const sang = kg === 'then' || kg === 'dieu' ? '#fff8dc' : '#9a1208';
-                // Đường dẫn chấm và chấm đặt bút
-                c.save(); c.setLineDash([2, 15]); c.lineCap = 'round'; c.lineWidth = 5; c.strokeStyle = sang; c.lineDashOffset = lang() ? 0 : -(now / 40) % 17;
-                c.beginPath(); d.ds.forEach((m, j) => { if (j) c.lineTo(m.x, m.y); else c.moveTo(m.x, m.y); }); c.stroke(); c.restore();
-                const dau = d.ds[0], dap = lang() ? 0 : Math.sin(now / 190) * 3, bk = Math.max(13, W * .019) + dap;
-                c.fillStyle = '#ffd25a'; c.strokeStyle = '#5a0a06'; c.lineWidth = 4; c.beginPath(); c.arc(dau.x, dau.y, bk, 0, 7); c.fill(); c.stroke();
-                c.fillStyle = '#5a0a06'; c.font = `700 ${Math.round(bk * 1.2)}px "Be Vietnam Pro", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(hienTai + 1), dau.x, dau.y + 1);
-                const q = d.ds[Math.min(d.ds.length - 1, Math.max(3, Math.round(W * .06 / tron(d.pen * .055, .55, 2.2))))];
-                const goc = Math.atan2(q.ty, q.tx); c.save(); c.translate(q.x, q.y); c.rotate(goc); c.fillStyle = '#ffd25a'; c.strokeStyle = '#5a0a06'; c.lineWidth = 3; c.beginPath(); c.moveTo(16, 0); c.lineTo(-8, -12); c.lineTo(-2, 0); c.lineTo(-8, 12); c.closePath(); c.stroke(); c.fill(); c.restore();
+            if (!luoi) return;
+            gop();
+            if (!daXong) { c.globalAlpha = toi ? .2 : .13; c.drawImage(bong, 0, 0); c.globalAlpha = 1; c.drawImage(vien, 0, 0); }
+            c.drawImage(lop, 0, 0);
+            // Gần xong thì nháy chỗ còn sót cho dễ thấy
+            if (!daXong && !dangViet && phan >= .68) {
+                const { g, gw, da, trong } = luoi, nhay = lang() ? .8 : .55 + .35 * Math.sin(now / 170);
+                c.save(); c.globalAlpha = nhay; c.fillStyle = toi ? '#fff3c4' : '#c8102e';
+                for (let i = 0; i < trong.length; i++) { const x = i % gw, y = (i - x) / gw; if (trong[i] && !da[i] && x % 3 === 1 && y % 3 === 1) { c.beginPath(); c.arc((x + .5) * g, (y + .5) * g, g * .85, 0, 7); c.fill(); } }
+                c.restore();
             }
             if (tay?.hien) veBut(c, tay.x, tay.y, tron((tay.x - tay.cx) / 90, -.2, .2), .96, W / 900);
         }
-        const nhip = now => { if (huy) return; hienKhung(now); if (phu() && !lang() && canvas.isConnected) khung = requestAnimationFrame(nhip); };
+        const nhip = now => { if (huy) return; hienKhung(now); if (!daXong && !lang() && canvas.isConnected && phan >= .68) khung = requestAnimationFrame(nhip); };
         const lamMoi = () => { cancelAnimationFrame(khung); if (!huy) khung = requestAnimationFrame(nhip); };
 
-        const chamMuc = (x, y) => {
-            for (let i = 0; i < dich.length; i++) {
-                const d = dich[i]; if (d.xong) continue;
-                const tam = i === hienTai ? sai : sai * .6;
-                for (let j = 0; j < d.diem.length; j++) if (!d.trung[j] && Math.hypot(d.diem[j].x - x, d.diem[j].y - y) <= tam) d.trung[j] = 1;
+        /** Ghi những ô đầu bút vừa phủ qua. */
+        function danhDau(x, y, r) {
+            const { g, gw, gh, trong, da } = luoi, bk = r * .94;
+            let gan = false;
+            for (let j = Math.max(0, Math.floor((y - r) / g)); j <= Math.min(gh - 1, Math.floor((y + r) / g)); j++) {
+                for (let i = Math.max(0, Math.floor((x - r) / g)); i <= Math.min(gw - 1, Math.floor((x + r) / g)); i++) {
+                    const k = j * gw + i, xa = Math.hypot((i + .5) * g - x, (j + .5) * g - y);
+                    if (!trong[k] || xa > bk) continue;
+                    if (xa < r * .7) gan = true;
+                    if (!da[k]) { da[k] = 1; luoi.dem++; }
+                }
             }
-        };
-        function xet() {
-            let doi = false;
-            dich.forEach(d => {
-                if (d.xong) return;
-                const du = d.trung.reduce((a, b) => a + b, 0) / d.trung.length;
-                if (du >= (d.diem.length <= 3 ? .5 : .8) && (d.trung[d.trung.length - 1] || du > .9 || d.diem.length <= 3)) { d.xong = true; doi = true; }
-            });
-            if (!doi) return;
-            while (hienTai < dich.length && dich[hienTai].xong) hienTai++;
-            o.tienDo?.(dich.filter(d => d.xong).length, dich.length);
-            tiep('dung', { vol: .35, pitch: 1 + hienTai * .03 });
-            if (hienTai >= dich.length) hoanTat();
+            diTat++; if (gan) diTrong++;
+        }
+        function baoTienDo() {
+            const moi = luoi.dem / luoi.tong;
+            if (Math.floor(moi * 100) !== Math.floor(phan * 100)) o.tienDo?.(Math.floor(moi * 100), 100);
+            if (phan < .68 && moi >= .68) lamMoi();
+            phan = moi;
+        }
+        /** Một đoạn nét: các dấu bút tròn sát nhau, tay nhanh thì ngòi thu lại chút. */
+        function quet(x0, y0, x1, y1, r) {
+            const doan = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.ceil(doan / (r * .22)));
+            cm.fillStyle = tay.mau;
+            for (let i = 1; i <= n; i++) {
+                const x = x0 + (x1 - x0) * i / n, y = y0 + (y1 - y0) * i / n;
+                cm.beginPath(); cm.ellipse(x, y, r, r * .86, -.72, 0, 7); cm.fill();
+                danhDau(x, y, r);
+            }
+            ban = true;
         }
         function hoanTat() {
-            if (dangViet === false) return;
-            dangViet = false; tay = null; cancelAnimationFrame(khung); hienKhung();
-            const diemSo = soLech ? tron(Math.round(100 - lech / soLech / sai * 55), 40, 100) : 100;
-            ketThuc({ diem: diemSo, ho: nhoHo });
+            if (daXong) return;
+            daXong = true; tay = null; cancelAnimationFrame(khung);
+            o.tienDo?.(100, 100);
+            const diem = diTat ? tron(Math.round(30 + 75 * diTrong / diTat), 40, 100) : 100;
+            const ketQua = () => { ban = true; hienKhung(); ketThuc({ diem, ho: nhoHo }); };
+            if (nhoHo) { ketQua(); return; }
+            // Chỗ sót li ti thấm nốt cho chữ tròn đầy
+            const x = thay.getContext('2d'), bd = performance.now();
+            const tham = now => {
+                if (huy) return;
+                const u = lang() ? 1 : Math.min(1, (now - bd) / 420);
+                x.clearRect(0, 0, W, H); x.fillStyle = mauMuc(x, kieuMuc); veHet(x, nets); x.globalCompositeOperation = 'destination-in'; x.globalAlpha = u; x.fillRect(0, 0, W, H); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+                if (u < 1) { ban = true; hienKhung(); anDan = requestAnimationFrame(tham); return; }
+                ketQua();
+            };
+            anDan = requestAnimationFrame(tham);
         }
-        // Lực ngòi theo chỗ đang tô và theo tay nhanh hay chậm
-        function gan(x, y) {
-            const d = phu(); let tot = null, xa = 1e9;
-            if (d) for (let j = 0; j < d.ds.length; j += 2) {
-                const m = d.ds[j], l = Math.hypot(m.x - x, m.y - y) + Math.abs(j - tay.j) * .12;
-                if (l < xa) { xa = l; tot = m; tay.moiJ = j; }
-            }
-            return tot && Math.hypot(tot.x - x, tot.y - y) < sai * 1.3 ? tot : null;
+        function thayViet() {
+            nhoHo = true; tay = null; choHo = false;
+            dangViet = viet(thay, nets, { mau: kieuMuc, ms: 2400, moi: but => { ban = true; hienKhung(); if (but) veBut(c, but.x, but.y, 0, 1, W / 900); } });
+            dangViet.xong.then(ok => { if (!ok || huy) return; dangViet = null; hoanTat(); });
         }
-        function di(x, y, luc) {
-            const g = gan(x, y), dt = Math.max(8, luc - tay.luc), v = Math.hypot(x - tay.gx, y - tay.gy) / dt;
-            tay.gx = x; tay.gy = y; tay.luc = luc;
-            chamMuc(x, y);
-            if (g) { tay.j = tay.moiJ; lech += Math.hypot(g.x - x, g.y - y); soLech++; }
-            const nx = g && do_ ? x + (g.x - x) * .55 : x, ny = g && do_ ? y + (g.y - y) * .55 : y;
-            const pen = phu()?.pen || W * .045;
-            const muon = (g ? g.p : 6.5) * tron(1.14 - v * .16, .6, 1.1);
-            tay.p += (muon - tay.p) * .4;
-            const doan = Math.hypot(nx - tay.x, ny - tay.y), n = Math.max(1, Math.ceil(doan / tron(pen * .055, .55, 2.2)));
-            const tx = doan ? (nx - tay.x) / doan : 0, ty = doan ? (ny - tay.y) / doan : 1;
-            cm.fillStyle = mucTay;
-            for (let i = 1; i <= n; i++) {
-                const t = i / n; tay.s += doan / n;
-                cham(cm, { x: tay.x + (nx - tay.x) * t, y: tay.y + (ny - tay.y) * t, p: tay.p, tx, ty, s: tay.s, u: 0, hat: tay.hat }, tay.pen = pen, false);
-            }
-            tay.cx = tay.x; tay.x = nx; tay.y = ny;
-            tay.keu += doan; if (tay.keu > W * .11) { tay.keu = 0; tiep('cao', { vol: .22, pitch: .5 + Math.random() * .25 }); }
-        }
+
         const cho = e => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left - canvas.clientLeft) * W / canvas.clientWidth, (e.clientY - r.top - canvas.clientTop) * H / canvas.clientHeight]; };
         const xuong = e => {
-            if (huy || dangViet !== null || tay || e.button > 0) return; e.preventDefault();
+            if (huy || !luoi || daXong || dangViet || tay || e.button > 0) return; e.preventDefault();
             try { canvas.setPointerCapture(e.pointerId); } catch { /* vẫn tô được */ }
-            const [x, y] = cho(e), pen = phu()?.pen || W * .045;
-            tay = { id: e.pointerId, x, y, cx: x, gx: x, gy: y, p: 6, s: 0, j: 0, keu: 0, luc: e.timeStamp, hat: Math.random() * 90, pen, hien: e.pointerType === 'mouse' };
-            const g = gan(x, y); if (g) { tay.p = Math.max(2, g.p); tay.j = tay.moiJ; if (do_) { tay.x = x + (g.x - x) * .55; tay.y = y + (g.y - y) * .55; } }
-            cm.fillStyle = mucTay; cham(cm, { x: tay.x, y: tay.y, p: tay.p, tx: 0, ty: 1, s: 0, u: 0, hat: tay.hat }, pen, false);
-            chamMuc(x, y); tiep('paper', { vol: .3 }); lamMoi();
+            const [x, y] = cho(e);
+            tay = { id: e.pointerId, x, y, cx: x, keu: 0, luc: e.timeStamp, r: R, mau: mauMuc(cm, kieuMuc), hien: e.pointerType === 'mouse' };
+            quet(x, y, x, y, R); tiep('paper', { vol: .3 }); baoTienDo(); hienKhung();
         };
         const keo = e => {
             if (!tay || e.pointerId !== tay.id) return; e.preventDefault();
-            for (const q of (e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e])) di(...cho(q), q.timeStamp || e.timeStamp);
-            if (lang()) hienKhung();
+            for (const q of (e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e])) {
+                const [x, y] = cho(q), luc = q.timeStamp || e.timeStamp, doan = Math.hypot(x - tay.x, y - tay.y), v = doan / Math.max(8, luc - tay.luc);
+                tay.r += (R * tron(1.1 - v * .1, .84, 1.08) - tay.r) * .35;
+                quet(tay.x, tay.y, x, y, tay.r);
+                tay.cx = tay.x; tay.x = x; tay.y = y; tay.luc = luc;
+                tay.keu += doan; if (tay.keu > W * .11) { tay.keu = 0; tiep('cao', { vol: .22, pitch: .5 + Math.random() * .25 }); }
+            }
+            baoTienDo(); hienKhung(performance.now());
         };
-        const nhac = e => { if (!tay || e.pointerId !== tay.id) return; tay = null; xet(); if (!huy && dangViet === null) lamMoi(); };
+        const nhac = e => {
+            if (!tay || e.pointerId !== tay.id) return; tay = null;
+            if (phan >= .9) hoanTat(); else { if (luoi.dem) tiep('dung', { vol: .25, pitch: 1 + phan * .3 }); lamMoi(); }
+        };
         canvas.style.touchAction = 'none';
         canvas.addEventListener('pointerdown', xuong); canvas.addEventListener('pointermove', keo);
         canvas.addEventListener('pointerup', nhac); canvas.addEventListener('pointercancel', nhac);
         const thoi = () => { canvas.removeEventListener('pointerdown', xuong); canvas.removeEventListener('pointermove', keo); canvas.removeEventListener('pointerup', nhac); canvas.removeEventListener('pointercancel', nhac); };
 
-        lamMoi();
-        document.fonts?.load('700 20px "Be Vietnam Pro"').then(() => { if (!huy && dangViet === null) lamMoi(); }).catch(() => {});
-        o.tienDo?.(0, dich.length);
+        c.drawImage(nen, 0, 0);
+        nap().then(dung);
+        o.tienDo?.(0, 100);
 
         return {
-            xong: hua, mat,
+            xong: hua,
             vietHo() {
-                if (huy || dangViet !== null) return;
-                const con = nets.filter((n, i) => !dich[i].xong); nhoHo = con.length > 0; tay = null; cancelAnimationFrame(khung);
-                hienTai = dich.length;
-                dangViet = viet(mat, con, { mau: kieuMuc, ms: Math.min(2600, 500 + con.length * 160), moi: but => { hienKhung(); if (but) veBut(c, but.x, but.y, 0, 1, W / 900); } });
-                dangViet.xong.then(ok => { if (!ok || huy) return; dich.forEach(d => { d.xong = true; }); o.tienDo?.(dich.length, dich.length); dangViet = null; hoanTat(); });
+                if (huy || daXong || dangViet || choHo) return;
+                if (luoi) thayViet(); else choHo = true;
             },
             lamLai() {
-                if (huy || dangViet !== null) return false;
-                cm.clearRect(0, 0, W, H); dich.forEach(d => { d.xong = false; d.trung.fill(0); }); hienTai = 0; lech = soLech = 0; o.tienDo?.(0, dich.length); lamMoi(); return true;
+                if (huy || daXong || dangViet) return false;
+                cm.clearRect(0, 0, W, H); luoi?.da.fill(0); if (luoi) luoi.dem = 0; phan = diTat = diTrong = 0; ban = true; o.tienDo?.(0, 100); lamMoi(); return true;
             },
-            doiMuc(k) { if (muc[k]) { kieuMuc = k; mucTay = mauMuc(cm, k); nhuom(cm, k); hienKhung(); } },
-            doTay(bat) { do_ = !!bat; },
-            /** Vẽ chữ người chơi đã viết vào khung {x, y, w, h} của một canvas khác. */
-            ve(ctx, k, kieu = kieuMuc) {
-                const hop = hopCua(nets), le = Math.max(...nets.map(n => n.pen)), sx = hop.x0 - le, sy = hop.y0 - le, sw = hop.x1 - hop.x0 + le * 2, sh = hop.y1 - hop.y0 + le * 2;
-                // Bản sao đổi màu chỉ làm lại khi đổi mực hoặc chữ chưa tô xong
-                if (!banSao || banSao.kieu !== kieu || dangViet !== false) {
-                    const t = banSao?.t || to_(W, H), x = t.getContext('2d'); x.clearRect(0, 0, W, H); x.drawImage(mat, 0, 0); nhuom(x, kieu); banSao = { t, kieu };
-                }
-                const ty = Math.min(k.w / sw, k.h / sh);
-                ctx.drawImage(banSao.t, sx, sy, sw, sh, k.x + (k.w - sw * ty) / 2, k.y + (k.h - sh * ty) / 2, sw * ty, sh * ty);
+            doiMuc(k) { if (muc[k]) kieuMuc = k; },
+            /** Vẽ chữ người chơi đã tô vào khung {x, y, w, h} của một canvas khác. kieu: đổi cả chữ sang một màu mực. */
+            ve(ctx, k, kieu) {
+                if (!luoi) return;
+                gop();
+                const ty = Math.min(k.w / hop.w, k.h / hop.h), rong = hop.w * ty, cao = hop.h * ty;
+                let nguon = lop;
+                if (muc[kieu]) { nguon = to_(W, H); const x = nguon.getContext('2d'); x.drawImage(lop, 0, 0); nhuom(x, kieu); }
+                ctx.drawImage(nguon, hop.x, hop.y, hop.w, hop.h, k.x + (k.w - rong) / 2, k.y + (k.h - cao) / 2, rong, cao);
             },
-            huy() { if (huy) return; huy = true; cancelAnimationFrame(khung); thoi(); dangViet?.huy?.(); }
+            huy() { if (huy) return; huy = true; cancelAnimationFrame(khung); cancelAnimationFrame(anDan); thoi(); dangViet?.huy?.(); }
         };
     }
 
@@ -583,5 +625,5 @@ const ChuBut = (() => {
         inMuc(c, mat, khung.x, khung.y);
     }
 
-    return { xep, xepDong, veHet, viet, to, ve, toGiay, lien, trien, diem, veBut, mauMuc, inMuc, muc, giay, tranh, hopCua };
+    return { nap, xep, xepDong, veHet, viet, to, ve, toGiay, lien, trien, diem, veBut, mauMuc, inMuc, muc, giay, tranh, hopCua };
 })();

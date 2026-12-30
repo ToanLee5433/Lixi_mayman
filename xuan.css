@@ -18,6 +18,9 @@
 .xuan-lua span {position:fixed;right:14px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 100px);padding:6px 14px;border-radius:16px;background:#1b1830d9;font-weight:700} .xuan-lua span[hidden] {display:none} .xuan-lua.gap span {background:#c8301a;font-size:1.08rem}
 .xuan-tay {position:absolute;inset:auto 14px max(14px,env(safe-area-inset-bottom));display:flex;align-items:flex-end;justify-content:space-between;gap:12px;pointer-events:none} .xuan-tay[hidden] {display:none} .xuan-tay button {pointer-events:auto} .xuan-tay .btn[hidden],.xuan-che[hidden] {display:none} .xuan-tay [data-c=di] {margin-right:auto}
 .xuan-che {width:84px;height:84px;flex:none;border:3px solid #ffd263;border-radius:50%;background:radial-gradient(circle at 50% 35%,#ff8a3a,#a81a10);font:900 1rem/1.15 var(--serif);color:#fff6e0;touch-action:none;-webkit-touch-callout:none} .xuan-che.nhan {background:radial-gradient(circle at 50% 35%,#ffd263,#c8501a);transform:scale(.94)} .xuan-che.gap {animation:xuan-gap .5s infinite alternate}
+/* Màn hẹp có đủ ba nút bên phải thì tên chặng bị che: nút làng xuống hàng dưới, thanh lửa né sang trái */
+@media (max-width:480px) {.xuan-tren [data-c=lang] {position:absolute;right:0;top:51px} .xuan-lua {right:68px;width:min(200px,28vw)}}
+@media (max-width:345px) {.xuan-lua {width:23vw}}
 @keyframes xuan-gap {to {transform:scale(1.13);box-shadow:0 0 0 8px #ffd26340}}
 .xuan-viec {position:absolute;inset:auto 0 max(12px,env(safe-area-inset-bottom));width:min(calc(100% - 20px),470px);max-height:min(64vh,560px);margin:auto;padding:18px 18px 16px;overflow:auto;border:2px solid #ffcf6a;border-radius:24px;background:linear-gradient(#4a0c10f2,#2a0508f7);box-shadow:0 14px 40px #000a;text-align:center;animation:xuan-len .3s ease-out} .xuan-viec[hidden] {display:none}
 @keyframes xuan-len {from {opacity:0;transform:translateY(26px)}}

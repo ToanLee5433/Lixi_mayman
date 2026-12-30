@@ -35,4 +35,37 @@ for (const word of ChuMau.ten) for (const net of ChuMau.tim(word)) {
 }
 assert.equal(ChuMau.tim('  bình   AN ').length, ChuMau.tim('Bình An').length);
 assert.equal(ChuMau.tim('constructor'), null);
+// Phông ông đồ: tệp phải có kèm giấy phép, và phần tính toán thuần (xếp chữ, thứ tự mực loang) phải đúng.
+for (const f of ['thai-hieu-dai-tu.woff2', 'thai-hieu-tieu-tu.woff2', 'LICENSE-thai-hieu.txt']) assert.ok(fs.existsSync(path.join(__dirname, '..', 'art', 'fonts', f)), 'thiếu ' + f);
+const ChuPhong = require('../chu-phong.js');
+assert.equal(ChuPhong.hoa('  bình   AN '), 'Bình An');
+{
+    const W = 30, H = 12, a = new Uint8Array(W * H), khoi = (x0, x1, y0, y1) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) a[y * W + x] = 255; };
+    khoi(1, 8, 4, 10); khoi(19, 27, 4, 10); khoi(12, 13, 0, 1); // hai thân chữ và một dấu chấm nằm giữa
+    const { d, max } = ChuPhong.loang(a, W, H), cua = (x0, x1, y0, y1) => { const v = []; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) v.push(d[y * W + x]); return v; };
+    const trai = cua(1, 8, 4, 10), phai = cua(19, 27, 4, 10), dau = cua(12, 13, 0, 1);
+    assert.ok([...trai, ...phai, ...dau].every(v => v >= 0 && v <= max), 'mọi chỗ có mực đều được viết tới');
+    assert.ok(Math.max(...trai) < Math.min(...phai), 'viết từ trái sang phải');
+    assert.ok(Math.min(...dau) > Math.max(...phai), 'dấu đánh sau cùng');
+    assert.equal(d[0 * W + 29], -1, 'ngoài chữ thì không có mực');
+}
+{ // Mực đi dọc theo nét: đầu kia của nét chữ U xa hơn hẳn khoảng cách chim bay
+    const W = 20, H = 20, a = new Uint8Array(W * H);
+    for (let y = 2; y <= 17; y++) a[y * W + 2] = a[y * W + 16] = 255;
+    for (let x = 2; x <= 16; x++) a[17 * W + x] = 255;
+    const { d } = ChuPhong.loang(a, W, H);
+    assert.ok(d[2 * W + 16] > 35, 'khoảng cách theo nét: ' + d[2 * W + 16]);
+}
+{ // Hai tiếng: khung cao thì xếp chồng, khung ngang thì viết một hàng; không bao giờ lấn ra ngoài
+    const so = [{ l: 0, r: 300, a: 220, d: 60 }, { l: 0, r: 220, a: 210, d: 10 }];
+    for (const [khung, kieu] of [[{ x: 30, y: 40, w: 520, h: 600 }, 'doc'], [{ x: 10, y: 10, w: 600, h: 260 }, 'ngang']]) {
+        const kq = ChuPhong.chia(so, khung, 200);
+        assert.equal(kq.kieu, kieu);
+        kq.o.forEach((o, i) => {
+            const m = so[i];
+            assert.ok(o.x - m.l * kq.k >= khung.x - .5 && o.x + m.r * kq.k <= khung.x + khung.w + .5, 'tràn ngang');
+            assert.ok(o.y - m.a * kq.k >= khung.y - .5 && o.y + m.d * kq.k <= khung.y + khung.h + .5, 'tràn dọc');
+        });
+    }
+}
 console.log('chu ok');
