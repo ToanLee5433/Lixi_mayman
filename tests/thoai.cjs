@@ -14,7 +14,7 @@ async function run({ config = { url: URL_OK }, rest, fetch: answer, permit, slow
     }
     const box = { child: () => ({ on: (_e, f) => { mail = f; }, off() {}, set: async v => { sent.push(v); }, remove: async () => {} }) };
     const context = {
-        console, Promise, AbortController, setTimeout: (f, ms, ...a) => slow && ms === 4000 && !a.length ? 0 : setTimeout(f, Math.min(ms, 20), ...a), clearTimeout,
+        console, Promise, AbortController, setTimeout: (f, ms, ...a) => slow && ms === 4000 && !a.length ? 0 : setTimeout(f, Math.min(ms / 100, 100), ...a), clearTimeout,
         setInterval: f => { timers.add(f); return f; }, clearInterval: f => timers.delete(f),
         RTCPeerConnection: PC, window: {}, document: { body: { appendChild: x => x }, createElement: () => ({}) },
         navigator: { mediaDevices: { getUserMedia: async () => { if (permit) await permit; return { getTracks: () => tracks, getAudioTracks: () => tracks }; } } },
@@ -53,6 +53,15 @@ const turnOn = async t => { let click; t.context.BaiThoai.open({ addEventListene
         assert.equal(t.made[0].length, 1, name + ': chỉ còn STUN');
         t.context.BaiThoai.stop();
     }
+
+    // Trạm có tài khoản cố định (ExpressTURN) đặt thẳng trong cấu hình; dùng cùng Metered, Metered hỏng thì vẫn còn.
+    const FIXED = { urls: ['turn:r.example.com:3478', 'turn:r.example.com:3478?transport=tcp'], username: 'f', credential: 'g' };
+    const names = t => [...t.made[0]].filter(s => s.username).map(s => s.username);
+    t = await run({ config: { url: URL_OK, servers: [FIXED] } }); await turnOn(t); assert.deepEqual(names(t), ['f', 'u', 'u']); t.context.BaiThoai.stop();
+    t = await run({ config: { servers: [FIXED] } }); await turnOn(t); assert.deepEqual(names(t), ['f']); assert.equal(t.fetched.length, 0); t.context.BaiThoai.stop();
+    t = await run({ config: { url: URL_OK, servers: [FIXED] }, fetch: async () => { throw new TypeError('network'); } }); await turnOn(t); assert.deepEqual(names(t), ['f']); t.context.BaiThoai.stop();
+    t = await run({ config: { url: URL_OK, servers: [FIXED] }, fetch: (u, o) => new Promise((_, no) => o.signal.addEventListener('abort', () => no(new Error('abort')))) }); await turnOn(t); assert.deepEqual(names(t), ['f'], 'Metered treo vẫn còn trạm cố định'); t.context.BaiThoai.stop();
+    t = await run({ config: { servers: [{ urls: 'https://x', username: 'a', credential: 'b' }, { urls: 'turn:x:3478' }, null, 'turn:y'] } }); await turnOn(t); assert.equal(t.made[0].length, 1, 'mục sai bị bỏ'); t.context.BaiThoai.stop();
 
     // Trạm chuyển tiếp làm trình duyệt gom đường rất lâu: có đường qua trạm là gửi lời hẹn, không đợi hết 4 giây.
     t = await run({ slow: true }); await turnOn(t); assert.equal(t.sent.length, 1, 'đã gửi lời hẹn'); t.context.BaiThoai.stop();
