@@ -27,7 +27,7 @@ function session(collection) {
     const storage = new Map();
     const page = vm.createContext({
         document: { getElementById, createElement: createDialog, body: { append() {} } },
-        window: { innerHeight: 800 }, navigator: {}, Option: function Option() {},
+        window: { innerHeight: 800 }, navigator: {}, location: { hostname: 'localhost' }, Option: function Option() {},
         localStorage: { getItem: k => storage.get(k), setItem: (k, v) => storage.set(k, v) }
     });
     scripts[0].runInContext(page);
