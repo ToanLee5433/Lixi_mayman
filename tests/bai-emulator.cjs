@@ -70,8 +70,8 @@ async function talk() { // Nhắn tin, chọn nhân vật, hẹn gọi thoại: 
     await denied(D.set(c.at(`${V}/${sb}/${sa}`), offer), 'hẹn mạo danh'); await denied(D.set(outsider.at(`${V}/${sb}/${tables[2].seat}`), offer), 'người ngoài hẹn');
     await denied(D.set(a.at(`${V}/${sb}/${sa}`), { ...offer, s: 'x'.repeat(12001) }), 'lời hẹn quá dài');
     await D.remove(b.at(`${V}/${sb}/${sa}`));
-    for (const t of tables) await t.leave();
-    assert.equal((await D.get(outsider.at(G))).exists(), false, 'người cuối rời thì bàn được dọn'); await deleteAll([...people, outsider]);
+    await Promise.all(tables.map(t => t.leave())); await wait(500);
+    assert.equal((await D.get(outsider.at(G))).exists(), false, 'cả bàn rời cùng lúc thì bàn vẫn được dọn'); await deleteAll([...people, outsider]);
 }
 async function nhatBet() { // Kiểu nhất nhì ba bét (tắt đếm lá): các bàn khác ở đây chạy đếm lá, mọi máy vẫn tính ra như nhau
     const people = await Promise.all(['Đếm', 'Lá'].map(n => client(n))), tables = await gather(people, { g: 'tienlen', m: true, c: false });
