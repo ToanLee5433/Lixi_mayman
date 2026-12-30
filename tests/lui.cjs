@@ -199,7 +199,8 @@ const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', webp:
         assert.equal(await back(), 'home'); assert.equal(await back(), 'ra khoi web');
     });
 
-    // Ghép mặt thật cần ảnh người, ở đây gắn một khuôn mặt giả vào chỗ đầu tiên.
+    // Ghép mặt thật cần ảnh người, ở đây gắn một khuôn mặt giả vào chỗ đầu tiên. Giả cũng phải đủ số đo:
+    // hình áo tải xong sau đó thì tiệm ảnh vẽ luôn khuôn mặt này.
     const moNeo = 'dialog.showModal(); dialog.scrollTop = 0;';
     await visit('tiệm ảnh đã ghép mặt thì lùi phải hỏi lại', '', async ({ page, tap, where, back }) => {
         await tap('#tab-do'); await tap('#open-photo');
@@ -208,7 +209,7 @@ const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', webp:
         assert.equal(await back(), 'home+hop', 'lùi lần nữa là ở lại tiệm ảnh');
         assert.equal(await back(), 'home+hop2'); await tap('.hoi-lai .btn-gold');
         assert.equal(await where(), 'home'); assert.equal(await back(), 'ra khoi web');
-    }, { 'photo.js': text => { assert.ok(text.includes(moNeo)); return text.replace(moNeo, moNeo + ' window.ganMat = () => { people[0].head = { id: 0 }; };'); } });
+    }, { 'photo.js': text => { assert.ok(text.includes(moNeo)); return text.replace(moNeo, moNeo + ' window.ganMat = () => { people[0].head = { id: 0, sprite: board(CROP, CROP), unit: UNIT, chinX: CROP / 2, chinY: CROP * .69, skin: [214, 164, 134], neck: [[180, 128, 100], [180, 128, 100]], span: 1.6, midX: 0, brow: 1.6 }; };'); } });
 
     assert.deepEqual(errors, []);
     await browser.close();
