@@ -58,18 +58,20 @@ async function secrets() {
     assert.equal(a.S.n, 4); assert.deepEqual(a.S, b.S); assert.deepEqual(a.S, c.S);
     const id = a.data.van.ma, R = `${id}/1`;
     // Bình chốt trước: không ai đọc được, kể cả chủ bàn
-    assert.equal(await b.submit(b.me, { c: 2, d: 1, q: -1 }), true);
+    const nuoc = (t, c) => ({ c, to: ChenCore.ways(t.S.p[t.me].pos, c).keys().next().value, q: -1 });
+    assert.equal(await b.submit(b.me, nuoc(b, 2)), true);
     for (const p of [an, binh, chi, outsider]) await denied(D.get(p.at(`${K}/${R}`)), 'đọc lựa chọn khi cả bàn chưa chốt');
     for (const p of [an, chi]) await denied(D.get(p.at(`${K}/${R}/${b.me}`)), 'dòm riêng một người');
-    await denied(D.set(binh.at(`${K}/${R}/${b.me}`), { c: 3, d: 1, q: -1 }), 'đổi ý sau khi chốt');
-    await denied(D.set(binh.at(`${K}/${R}/${c.me}`), { c: 3, d: 1, q: -1 }), 'đi hộ người khác');
-    await denied(D.set(chi.at(`${K}/${R}/3`), { c: 3, d: 1, q: -1 }), 'không phải chủ bàn mà cầm ngựa máy');
-    await denied(D.set(outsider.at(`${K}/${R}/${c.me}`), { c: 3, d: 1, q: -1 }), 'người ngoài đi hộ');
+    await denied(D.set(binh.at(`${K}/${R}/${b.me}`), { c: 3, to: 5, q: -1 }), 'đổi ý sau khi chốt');
+    await denied(D.set(binh.at(`${K}/${R}/${c.me}`), { c: 3, to: 5, q: -1 }), 'đi hộ người khác');
+    await denied(D.set(chi.at(`${K}/${R}/3`), { c: 3, to: 5, q: -1 }), 'không phải chủ bàn mà cầm ngựa máy');
+    await denied(D.set(outsider.at(`${K}/${R}/${c.me}`), { c: 3, to: 5, q: -1 }), 'người ngoài đi hộ');
     await denied(D.set(chi.at(`${G}/xong/${R}/${c.me}`), D.serverTimestamp()), 'giơ cờ chốt khi chưa chọn gì');
-    await denied(D.set(chi.at(`${K}/${R}/${c.me}`), { c: 7, d: 1, q: -1 }), 'lá không có thật');
-    await denied(D.set(chi.at(`${K}/99/1/${c.me}`), { c: 1, d: 1, q: -1 }), 'ván không có');
+    await denied(D.set(chi.at(`${K}/${R}/${c.me}`), { c: 7, to: 5, q: -1 }), 'lá không có thật');
+    await denied(D.set(chi.at(`${K}/99/1/${c.me}`), { c: 1, to: 5, q: -1 }), 'ván không có');
+    await denied(D.set(chi.at(`${K}/${R}/${c.me}`), { c: 1, to: 45, q: -1 }), 'ô không có trên bản đồ');
     await denied(D.set(binh.at(`${G}/xong/${R}/${b.me}`), D.serverTimestamp()), 'chốt lại lần nữa');
-    await a.submit(a.me, { c: 1, d: -1, q: -1 }); await c.submit(c.me, { c: 4, d: 1, q: -1 });
+    await a.submit(a.me, nuoc(a, 1)); await c.submit(c.me, nuoc(c, 4));
     await until(() => tables.every(t => t.S.r === 2), 'sang phiên 2');
     assert.deepEqual(a.S, b.S, 'mọi máy tính ra cùng kết quả'); assert.deepEqual(a.S, c.S);
     assert.equal((await D.get(chi.at(`${K}/${R}`))).val()[b.me].c, 2, 'lật rồi thì cả bàn xem được');

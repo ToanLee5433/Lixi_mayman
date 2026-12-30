@@ -827,15 +827,15 @@
             ".read": "auth != null && (root.child('chenBan').child($ban).child('ghe/0/u').val() == auth.uid || root.child('chenBan').child($ban).child('ghe/1/u').val() == auth.uid || root.child('chenBan').child($ban).child('ghe/2/u').val() == auth.uid || root.child('chenBan').child($ban).child('ghe/3/u').val() == auth.uid) && (!root.child('chenBan').child($ban).child('van/ai/0').exists() || root.child('chenBan').child($ban).child('xong').child($id).child($r).child('0').exists()) && (!root.child('chenBan').child($ban).child('van/ai/1').exists() || root.child('chenBan').child($ban).child('xong').child($id).child($r).child('1').exists()) && (!root.child('chenBan').child($ban).child('van/ai/2').exists() || root.child('chenBan').child($ban).child('xong').child($id).child($r).child('2').exists()) && (!root.child('chenBan').child($ban).child('van/ai/3').exists() || root.child('chenBan').child($ban).child('xong').child($id).child($r).child('3').exists())",
             "$g": {
               ".write": "auth != null && !data.exists() && newData.exists() && $id == root.child('chenBan').child($ban).child('van/ma').val() && !root.child('chenBan').child($ban).child('xong').child($id).child($r).child($g).exists() && root.child('chenBan').child($ban).child('van/ai').child($g).exists() && (root.child('chenBan').child($ban).child('ghe').child(root.child('chenBan').child($ban).child('van/ai').child($g).child('g').val()).child('u').val() == auth.uid || root.child('chenBan').child($ban).child('ghe').child(root.child('chenBan').child($ban).child('lai').val()).child('u').val() == auth.uid)",
-              ".validate": "$r.matches(/^([1-9]|1[0-2])$/) && $g.matches(/^[0-3]$/) && newData.hasChildren(['c', 'd', 'q'])",
+              ".validate": "$r.matches(/^([1-9]|1[0-2])$/) && $g.matches(/^[0-3]$/) && newData.hasChildren(['c', 'to', 'q'])",
               "c": {
                 ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 6 && newData.val() % 1 == 0"
               },
-              "d": {
-                ".validate": "newData.val() == 1 || newData.val() == -1"
+              "to": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 44 && newData.val() % 1 == 0"
               },
               "q": {
-                ".validate": "newData.isNumber() && newData.val() >= -1 && newData.val() <= 19 && newData.val() % 1 == 0"
+                ".validate": "newData.isNumber() && newData.val() >= -1 && newData.val() <= 44 && newData.val() % 1 == 0"
               },
               "$other": {
                 ".validate": false

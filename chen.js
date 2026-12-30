@@ -21,7 +21,8 @@ const Chen = (() => {
     const COLOR = ['#ff4d3d', '#ffc02e', '#22c58a', '#4f8dff'], MAU = ['đỏ', 'vàng', 'xanh ngọc', 'xanh lam'];
     const TAG = { mangcau: 'Cầu', dua: 'Vừa', dudu: 'Đủ', xoai: 'Xài', banh: 'Bánh', dao: 'Đào', mai: 'Mai', ga: 'Gà', lixi: 'Lì xì', do: 'Vế đối' };
     const CON = [['bau', 'bầu'], ['cua', 'cua'], ['tom', 'tôm'], ['ca', 'cá'], ['ga', 'gà'], ['nai', 'nai']];
-    const XY = i => i <= 4 ? [i, 0] : i <= 9 ? [4, i - 4] : i <= 14 ? [14 - i, 6] : [0, 20 - i];
+    const XY = i => [C.TILES[i].x, C.TILES[i].y];
+    const coBaChieu = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } };
     const GIO = [['sang', 'Chợ sớm'], ['trua', 'Chợ trưa'], ['chieu', 'Chợ chiều'], ['toi', 'Chợ đêm'], ['giao', 'Giao thừa']];
     const gioCua = S => S.r >= S.rounds ? 4 : Math.min(3, Math.floor((S.r - 1) / Math.max(1, S.rounds - 1) * 4));
     // Câu cửa miệng của từng người trong nhà
@@ -44,7 +45,8 @@ const Chen = (() => {
     const icon = name => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[name]}</svg>`;
 
     const LUAT = `<dl>
-        <div><dt>Mỗi phiên</dt><dd>Ai cũng chọn một lá bước (1 tới 6), đi xuôi hay ngược tuỳ ý, rồi cả bàn lật cùng lúc. Lá đã đi thì bỏ. Còn một lá thì được nhận lại cả bộ.</dd></div>
+        <div><dt>Mỗi phiên</dt><dd>Ai cũng chọn một lá bước (1 tới 6) rồi chọn chỗ tới: đi đúng số bước, gặp ngã rẽ thì rẽ lối nào cũng được, không quay đầu. Cả bàn lật cùng lúc. Lá đã đi thì bỏ, còn một lá thì được nhận lại cả bộ.</dd></div>
+        <div><dt>Sạp vàng</dt><dd>Phiên nào cũng có một sạp vàng, thường ở chỗ nhiều người tới được. Ai giành được thì thêm 4 lộc.</dd></div>
         <div><dt>Chen hàng</dt><dd>Tới sạp một mình thì được hàng. Nhiều người cùng tới thì ai đi <b>ít bước hơn</b> được. Bằng bước thì hàng nằm lại. Bị chen có lộc an ủi.</dd></div>
         <div><dt>Hàng ế</dt><dd>Sạp không ai mua thì chủ sạp kèm thêm lộc, tối đa 4.</dd></div>
         <div><dt>Pháo</dt><dd>Cài lén một quả ở sạp bất kỳ. Ai tới đúng sạp đó trong phiên này giật mình bỏ chạy, không mua được. Pháo không nổ với người nhà mình.</dd></div>
@@ -77,9 +79,9 @@ const Chen = (() => {
         if (table) return waiting(stage);
         const day = B.dayKey(), mine = store.ngay[day], rivals = Math.min(3, Math.max(1, store.rivals));
         stage.innerHTML = `<div class="cc-sanh">
-            <section class="cc-bia"><img src="${art('bia')}" width="960" height="720" alt="Bốn chú ngựa đi chợ Tết đêm" draggable="false"><div><h2>Chen Chợ Tết</h2><p>Phiên chợ cuối năm. Đoán ý cả nhà, chen cho được hàng về dọn mâm.</p></div></section>
+            <section class="cc-bia"><img src="${art('bia')}" width="960" height="720" alt="Bốn chú ngựa đi chợ Tết đêm" draggable="false"><div><h2>Chen Chợ Tết</h2><p>Phiên chợ cuối năm, bốn mươi lăm ô phố. Đoán ý cả nhà, giành sạp vàng, chen cho được hàng về dọn mâm.</p></div></section>
             <section class="khung cc-cach"><ol>
-                <li><img src="${art('ngua-0')}" alt=""><p><b>Cả nhà chọn bước cùng lúc</b><span>Một lá từ 1 tới 6, đi xuôi hay ngược tuỳ bạn.</span></p></li>
+                <li><img src="${art('ngua-0')}" alt=""><p><b>Cả nhà chọn bước cùng lúc</b><span>Một lá từ 1 tới 6, gặp ngã rẽ thì rẽ đâu tuỳ bạn.</span></p></li>
                 <li><img src="${goods('xoai')}" alt=""><p><b>Đến một mình thì được hàng</b><span>Đụng nhau thì ai đi ít bước hơn được.</span></p></li>
                 <li><img src="art/3d/h-banhchung.webp?v=tro7" alt=""><p><b>Gom cho đủ bộ</b><span>Mâm cầu vừa đủ xài, bánh chưng, đào mai, câu đối.</span></p></li>
             </ol><details><summary>Luật đầy đủ</summary>${LUAT}</details></section>
@@ -237,7 +239,9 @@ const Chen = (() => {
                 ${t.local ? '' : `<button type="button" class="cc-nut" data-c="tin" aria-label="Nhắn tin">${icon('chat')}<i class="cc-cham" hidden></i></button><button type="button" class="cc-nut" data-c="thoai" data-b="thoai" aria-label="Nói chuyện bằng giọng">${icon('mic')}</button>`}
                 <button type="button" class="cc-nut cc-to-man" data-c="to" aria-label="Phóng to màn hình" ${document.documentElement.requestFullscreen ? '' : 'hidden'}>⛶</button><button type="button" class="cc-nut" data-c="luat" aria-label="Luật chơi">${icon('help')}</button><button type="button" class="cc-nut" data-c="tieng"></button></header>
             <ol class="cc-ghe" id="cc-ghe"></ol>
-            <div class="cc-vong" id="cc-vong"><div class="cc-ban" id="cc-ban">${C.TILES.map((tile, i) => tileHTML(tile, i)).join('')}<div class="cc-giua" id="cc-giua" aria-live="polite"></div><div class="cc-ngua" aria-hidden="true"></div></div></div>
+            <div class="cc-vong" id="cc-vong"><canvas class="cc-canh" id="cc-canh" aria-hidden="true"></canvas><div class="cc-ban" id="cc-ban">${C.TILES.map((tile, i) => tileHTML(tile, i)).join('')}<div class="cc-ngua" aria-hidden="true"></div></div>
+                <div class="cc-hud"><button type="button" class="cc-vang-chi" data-c="vang" hidden></button><div class="cc-giua" id="cc-giua" aria-live="polite"></div></div>
+                <button type="button" class="cc-xa" data-c="xa" hidden>Cả chợ</button><p class="cc-dung-cho">Đang dựng chợ…</p></div>
             <footer class="cc-duoi"><button type="button" class="cc-mam" id="cc-mam" data-c="mam" aria-label="Xem giỏ hàng và cách tính lộc"></button><div class="cc-tay" id="cc-tay" role="group" aria-label="Lá bước của bạn"></div><button type="button" class="btn btn-gold cc-chot" id="cc-chot"></button></footer>
             <div class="cc-to cc-xem" id="cc-xem" role="dialog" hidden></div>
             <div class="cc-che" id="cc-che" hidden></div>
@@ -247,7 +251,7 @@ const Chen = (() => {
         const $ = s => root.querySelector(s), board = $('#cc-ban'), center = $('#cc-giua'), herd = root.querySelector('.cc-ngua');
         const chat = t.local ? null : chatBox(root, t), voice = t.local ? null : voiceBox(root);
         for (const m of chatLog) chat?.add(...m);
-        let shown = null, viewer = 0, sel = null, card = 0, trap = -1, trapping = false, busy = false, fast = false, closed = false, scores = [], recap = [], cw = 70, ch = 70, run = 0, tally = { noi: 0, mam: 0 }, ticking = 0, lastTick = 99;
+        let canh = null, caCho = false, dungTay = 0, shown = null, viewer = 0, sel = null, card = 0, trap = -1, trapping = false, busy = false, fast = false, closed = false, scores = [], recap = [], cw = 70, ch = 70, run = 0, tally = { noi: 0, mam: 0 }, ticking = 0, lastTick = 99;
         const wait = ms => new Promise(done => setTimeout(done, closed ? 0 : fast || calm() ? Math.min(ms, 90) : ms));
         const seats = () => t.seats();
         const nameOf = g => !t.local || t.kind !== 'chuyen' ? (g === t.me ? 'Bạn' : seats()[g]?.n || '') : seats()[g]?.n || '';
@@ -262,12 +266,47 @@ const Chen = (() => {
         // ---------- Khổ bàn ----------
         function size() {
             const box = $('#cc-vong'), W = box.clientWidth, H = box.clientHeight; if (!W || !H) return;
-            let w = Math.floor(W / 5), h = Math.floor(H / 7);
-            w = Math.min(w, Math.floor(h * 1.45), 112); h = Math.min(h, Math.floor(w * 1.3), 104);
+            if (canh) { const tren = Math.max(48, Math.min(64, H * .11)); canh.khung(W, H, { x: 3, y: tren, w: W - 6, h: H - tren - 6 }); frame(); return; }
+            let w = Math.floor(W / C.RONG), h = Math.floor((H - 46) / C.CAO); // chừa chỗ cho biển sạp vàng phía trên
+            w = Math.min(w, Math.floor(h * 1.45), 90); h = Math.min(h, Math.floor(w * 1.3), 82);
             cw = w; ch = h; board.style.setProperty('--cw', w + 'px'); board.style.setProperty('--ch', h + 'px'); board.style.setProperty('--o', Math.min(w, h) + 'px');
             if (shown) horses();
         }
         const watch = new ResizeObserver(size); watch.observe($('#cc-vong'));
+
+        // ---------- Chợ 3D: dựng xong thì nút của từng ô được đặt đè đúng chỗ sạp ----------
+        const nut = [...board.querySelectorAll('[data-o]')];
+        function place() {
+            if (!canh || closed) return;
+            nut.forEach((el, i) => { const r = canh.o(i); el.style.cssText += `;left:${r.x.toFixed(1)}px;top:${r.y.toFixed(1)}px;width:${r.w.toFixed(1)}px;height:${r.h.toFixed(1)}px`; });
+            const rong = canh.co; root.classList.toggle('cc-nho', rong < 62); cw = ch = Math.max(30, rong); board.style.setProperty('--o', Math.min(104, Math.max(40, rong)) + 'px');
+        }
+        function scene() { // đưa ván đang diễn vào cảnh
+            if (!canh || !shown) return;
+            C.TILES.forEach((tile, i) => { if (tile.k !== 'sap') return; const s = shown.sap[i]; canh.sap(i, { hinh: s ? goods(s.h) : null, them: s ? s.l + (shown.su === 'giaothua' ? 3 : 0) : 0 }); });
+            canh.lan(shown.sap[shown.lan] ? shown.lan : -1); canh.vang(shown.sap[shown.vang] ? shown.vang : -1); canh.gio(gioCua(shown)); horses();
+        }
+        const quanh = g => { const o = C.TILES[shown.p[g].pos]; return C.TILES.map((_, i) => i).filter(i => Math.abs(C.TILES[i].x - o.x) + Math.abs(C.TILES[i].y - o.y) <= 3); };
+        /** Đưa máy quay tới chỗ đáng xem. ep: người chơi vừa bấm, thôi giữ chỗ họ đã kéo tới. */
+        function frame(ep) {
+            if (!canh || !shown || busy || (!ep && (canh.tuDo || Date.now() < dungTay))) return;
+            if (caCho || viewer < 0 || shown.het || t.chosen(viewer)) return canh.nhin();
+            const tu = shown.p[viewer].pos, rong = $('#cc-vong').clientWidth >= 700; // màn rộng thì nhìn cả chợ đã đủ to
+            if (sel) return canh.nhin([tu, ...C.path(tu, sel.to, sel.c)], rong ? 1.7 : 2.6);
+            if (card) return canh.nhin([tu, ...C.ways(tu, card).keys()], rong ? 1.7 : 2.6);
+            if (rong) return canh.nhin();
+            canh.nhin(quanh(viewer), 2.3);
+        }
+        const look = (list, sat = 2.6) => { if (canh && !fast && !calm()) canh.nhin(list, sat); };
+        if (coBaChieu()) {
+            root.classList.add('cc-cho-canh');
+            import('./chen-canh.js?v=chen3').then(mod => {
+                if (closed) return;
+                canh = mod.dungCho($('#cc-canh'), { nhe: calm() || document.documentElement.dataset.canh === 'it', calm: calm(), nha: C.HOMES, o: C.TILES, ke: C.NEXT, mauGhe: COLOR, doi: place });
+                root.classList.remove('cc-cho-canh'); root.classList.add('cc-3d'); herd.innerHTML = ''; $('[data-c=xa]').hidden = false;
+                size(); if (shown) { draw(); frame(true); }
+            }).catch(error => { console.warn('Không dựng được chợ 3D:', error); canh = null; root.classList.remove('cc-cho-canh', 'cc-3d'); size(); });
+        }
 
         // ---------- Ngựa ----------
         function spot(i, g, here) {
@@ -278,6 +317,7 @@ const Chen = (() => {
         const herdSize = () => Math.min(cw, ch) * .7;
         const at = ([x, y], lift = 0) => { const s = herdSize(); return `translate(${(x - s / 2).toFixed(1)}px, ${(y - s * .68 - lift).toFixed(1)}px)`; };
         function horses() {
+            if (canh) { canh.ngua(shown.p.map((p, g) => ({ nv: p.nv, pos: p.pos, minh: g === viewer }))); return; }
             if (herd.children.length !== shown.n) herd.innerHTML = shown.p.map((p, g) => `<div class="cc-con" data-con="${g}" style="--mau:${COLOR[g]}"><i></i><img src="${horse(g)}" alt="" draggable="false"><img class="cc-phi" src="${horse(g, true)}" alt="" draggable="false"></div>`).join(''); // nạp sẵn dáng phi cho khỏi chớp
             shown.p.forEach((p, g) => {
                 const el = herd.children[g], here = shown.p.map((_, i) => i).filter(i => shown.p[i].pos === p.pos);
@@ -287,8 +327,13 @@ const Chen = (() => {
         }
         /** Cả đàn cùng phi từng ô một tới chỗ mới. */
         async function gallop(di) {
-            const jobs = di.map(({ g, d, c, tu, to }) => {
-                const el = herd.children[g], path = Array.from({ length: c + 1 }, (_, k) => (tu + d * k + C.N * 2) % C.N);
+            if (canh) {
+                const nhanh = fast || calm(), xa = Math.max(...di.map(x => x.c));
+                if (!nhanh) for (const x of di) for (let k = 0; k < x.c; k++) play('giay', { vol: .25, pitch: 1 + x.g * .08, delay: (190 * k + 140) / 1000 });
+                return canh.phi(di, nhanh ? 60 : 190 * xa + 200);
+            }
+            const jobs = di.map(({ g, c, tu, to, qua: path }) => {
+                const el = herd.children[g];
                 const final = di.filter(x => x.to === to).map(x => x.g), frames = [];
                 path.forEach((i, k) => {
                     const here = k === c ? final : k === 0 ? di.filter(x => x.tu === tu).map(x => x.g) : [g], p = spot(i, g, here);
@@ -327,15 +372,25 @@ const Chen = (() => {
                     label = s ? `Sạp ${C.NAMES[s.h].toLowerCase()}${s.l ? `, kèm ${s.l} lộc` : ''}` : 'Sạp đang nghỉ';
                 } else label = placeName(i);
                 const mine = !busy && viewer >= 0 && !S.het ? C.options(S, viewer).filter(x => x.to === i && (!card || x.c === card)) : [];
-                const dich = sel && C.dest(S, viewer, sel.c, sel.d) === i;
+                const dich = sel?.to === i;
+                el.classList.toggle('vang', S.vang === i && !!S.sap[i]);
                 el.classList.toggle('toi', !trapping && !t.chosen(viewer) && !!card && mine.length > 0);
                 el.classList.toggle('chon', !!dich);
                 el.classList.toggle('cai', trapping && tile.k === 'sap');
                 const badge = el.querySelector('.cc-buoc'), show = !t.chosen(viewer) && (card ? mine : []);
-                badge.innerHTML = dich ? `${sel.d > 0 ? '↻' : '↺'}${sel.c}` : show && show.length ? show.map(x => `${x.d > 0 ? '↻' : '↺'}${x.c}`).join(' ') : ''; badge.hidden = !badge.innerHTML;
+                badge.innerHTML = dich ? `${sel.c}` : show && show.length ? [...new Set(show.map(x => x.c))].join('·') : ''; badge.hidden = !badge.innerHTML;
                 el.querySelector('.cc-bay').hidden = trap !== i;
-                el.setAttribute('aria-label', label + (mine.length ? `, tới được bằng lá ${[...new Set(mine.map(x => x.c))].join(', ')}` : '') + (trap === i ? ', bạn đã cài pháo' : ''));
+                el.setAttribute('aria-label', label + (S.vang === i && S.sap[i] ? ', sạp vàng' : '') + (mine.length ? `, tới được bằng lá ${[...new Set(mine.map(x => x.c))].join(', ')}` : '') + (trap === i ? ', bạn đã cài pháo' : ''));
             });
+            const chip = $('[data-c=vang]'), v = S.sap[S.vang];
+            chip.hidden = !v || S.het || busy;
+            if (v) { const key = S.vang + v.h; if (chip.dataset.key !== key) { chip.dataset.key = key; chip.innerHTML = `<img src="${goods(v.h)}" alt=""><span><b>Sạp vàng +${C.VANG}</b><small>${C.NAMES[v.h]}</small></span>`; } }
+            if (!canh) return;
+            const me = viewer >= 0 && !busy && !S.het && !t.chosen(viewer) ? S.p[viewer] : null, sang = [];
+            if (me && trapping) C.STALLS.forEach(i => sang.push({ i, k: 'cai' }));
+            else if (me && card) for (const i of C.ways(me.pos, card).keys()) if (i !== sel?.to) sang.push({ i, k: 'toi' });
+            if (me && sel) sang.push({ i: sel.to, k: 'chon' });
+            canh.sang(sang); canh.duong(me && sel ? C.path(me.pos, sel.to, sel.c) : []);
         }
         function chips() {
             const S = shown, live = seats(), list = $('#cc-ghe');
@@ -375,7 +430,7 @@ const Chen = (() => {
             if (viewer < 0) { b.textContent = 'Bạn đang xem'; b.disabled = true; return; }
             if (t.chosen(viewer)) { const left = seats().map((_, g) => g).filter(g => !t.chosen(g)).map(nameOf); b.textContent = left.length ? `Đã chốt. Đợi ${left.join(', ')}…` : 'Đang lật bài…'; b.disabled = true; return; }
             const left = t.deadline?.() ?? 0, gio = left && left <= 15 ? ` (${left}s)` : '';
-            if (sel) { b.textContent = `Chốt: ${sel.c} bước tới ${placeName(C.dest(S, viewer, sel.c, sel.d))}${gio}`; b.disabled = false; }
+            if (sel) { b.textContent = `Chốt: ${sel.c} bước tới ${placeName(sel.to)}${gio}`; b.disabled = false; }
             else { b.textContent = (trapping ? 'Chạm một sạp để cài pháo' : 'Chọn lá, hoặc chạm chỗ muốn tới') + gio; b.disabled = true; }
             b.classList.toggle('gap', !!gio && left <= 8);
         }
@@ -386,26 +441,27 @@ const Chen = (() => {
             const event = S.su ? `<div class="cc-su"><b>${C.EVENTS[S.su].ten}</b><span>${C.EVENTS[S.su].ta}</span></div>` : '';
             let body = '';
             if (viewer >= 0 && sel && !t.chosen(viewer)) {
-                const to = C.dest(S, viewer, sel.c, sel.d), tile = C.TILES[to], stall = tile.k === 'sap' && S.sap[to];
+                const to = sel.to, tile = C.TILES[to], stall = tile.k === 'sap' && S.sap[to];
                 const rivals = S.p.map((_, o) => o).filter(o => !C.same(S, o, viewer)).map(o => ({ o, cards: [...new Set(C.options(S, o).filter(x => x.to === to).map(x => x.c))].sort((a, b) => a - b) })).filter(x => x.cards.length);
-                const my = C.reach(S, viewer, sel.c);
-                const gain = tile.k === 'sap' ? (stall ? gainText(S, viewer, stall) : 'Sạp đang nghỉ, tới cũng không có gì mua.') : { dinh: 'Thắp hương, được 3 lộc.', do: 'Ông đồ cho một vế đối.', phao: 'Được thêm một quả pháo.', baucua: 'Xóc bầu cua: 2 tới 8 lộc.', nha: C.HOMES.indexOf(to) === viewer ? 'Về nhà được 3 lộc.' : 'Xông đất được lộc.' }[tile.k];
+                const my = C.reach(S, viewer, sel.c, to);
+                const gain = tile.k === 'sap' ? (stall ? gainText(S, viewer, stall, to) : 'Sạp đang nghỉ, tới cũng không có gì mua.') : { dinh: 'Thắp hương, được 3 lộc.', do: 'Ông đồ cho một vế đối.', phao: 'Được thêm một quả pháo.', baucua: 'Xóc bầu cua: 2 tới 8 lộc.', nha: C.HOMES.indexOf(to) === viewer ? 'Về nhà được 3 lộc.' : 'Xông đất được lộc.' }[tile.k];
                 const risk = !stall ? '' : !rivals.length ? '<p class="cc-chac">Không ai tới được. Chắc ăn!</p>' : `<ul class="cc-dung">${rivals.map(({ o, cards }) => {
-                    const best = Math.min(...cards.map(c => C.reach(S, o, c)));
+                    const best = Math.min(...cards.map(c => C.reach(S, o, c, to)));
                     const [cls, word] = best < my ? ['thua', 'giành mất'] : best === my ? (S.p[viewer].nv === 'ba' ? ['thang', 'bằng bước, Bà được'] : ['hoa', 'bằng bước']) : ['thang', 'chậm hơn bạn'];
                     return `<li class="${cls}" style="--mau:${COLOR[o]}"><img src="${face(S.p[o].nv)}" alt=""><span>${esc(nameOf(o))}<small>lá ${cards.join(', ')} · ${word}</small></span></li>`;
                 }).join('')}</ul>`;
-                body = `<div class="cc-du">${stall ? `<img src="${goods(stall.h)}" alt="">` : ''}<p><b>${placeName(to)}</b><span>${gain}</span></p></div>${risk}`;
+                body = `<div class="cc-du${to === S.vang && stall ? ' vang' : ''}">${stall ? `<img src="${goods(stall.h)}" alt="">` : ''}<p><b>${to === S.vang && stall ? 'Sạp vàng: ' : ''}${placeName(to)}</b><span>${gain}</span></p></div>${risk}`;
             } else if (trapping) body = '<p class="cc-to-nho">Cài lén pháo ở sạp nào? Ai tới đó phiên này sẽ bỏ chạy. Chỉ mình bạn thấy.</p>';
             else if (recap.length) body = `<ul class="cc-recap">${recap.slice(-4).map(x => `<li>${x}</li>`).join('')}</ul>`;
-            else body = '<p class="cc-to-nho">Chạm một lá bước bên dưới, rồi chạm ô sáng lên. Cả nhà lật cùng lúc!</p>';
+            else body = card ? '<p class="cc-to-nho cc-goi-y">Chạm một ô sáng để đi tới đó.</p>' : S.r === 1 ? '<p class="cc-to-nho cc-goi-y">Chọn một lá bước bên dưới rồi chạm ô sáng lên. Kéo để xem chợ, chụm hai ngón để phóng.</p>' : '';
             center.innerHTML = event + body;
         }
-        function gainText(S, g, stall) {
-            if (stall.h === 'lixi') return 'Lì xì: 3 tới 8 lộc.' + (stall.l ? ` Kèm ${stall.l} lộc.` : '');
+        function gainText(S, g, stall, i) {
+            const kem = stall.l + (i === S.vang ? C.VANG : 0);
+            if (stall.h === 'lixi') return 'Lì xì: 3 tới 8 lộc.' + (kem ? ` Kèm ${kem} lộc.` : '');
             const h = stall.h === 'banh' ? [...C.CAKE].sort((a, b) => (C.basket(S, g)[a] || 0) - (C.basket(S, g)[b] || 0))[0] : stall.h;
             const gio = C.basket(S, g), so = S.su === 'hoa' && (h === 'dao' || h === 'mai') ? 2 : 1;
-            const now = C.parts(S, g), next = C.parts(S, g, { ...gio, [h]: (gio[h] || 0) + so }), keys = ['qua', 'banh', 'doi', 'hoa', 'ga'], up = keys.reduce((a, k) => a + next[k] - now[k], 0) + stall.l + (S.su === 'giaothua' ? 3 : 0);
+            const now = C.parts(S, g), next = C.parts(S, g, { ...gio, [h]: (gio[h] || 0) + so }), keys = ['qua', 'banh', 'doi', 'hoa', 'ga'], up = keys.reduce((a, k) => a + next[k] - now[k], 0) + kem + (S.su === 'giaothua' ? 3 : 0);
             return `${stall.h === 'banh' ? `Được ${C.NAMES[h].toLowerCase()} đang thiếu` : C.NAMES[h]}: ${up > 0 ? `+${up} lộc ngay` : 'để dành ghép bộ'}.`;
         }
         function header() {
@@ -416,14 +472,14 @@ const Chen = (() => {
         function draw() {
             if (closed || !shown) return;
             if (!busy) { viewer = t.kind === 'chuyen' ? viewer : t.me; if (!shown.het && viewer >= 0 && t.chosen(viewer)) { sel = null; card = 0; trapping = false; } }
-            header(); tiles(); chips(); mam(); hand(); foot(); middle();
+            header(); tiles(); chips(); mam(); hand(); foot(); middle(); scene(); frame();
         }
 
         // ---------- Chọn nước ----------
         const canPick = () => !busy && !closed && shown && !shown.het && viewer >= 0 && !t.chosen(viewer) && $('#cc-che').hidden;
         function tapCard(c) {
             if (!canPick()) return;
-            const same = (sel?.c || card) === c; card = same ? 0 : c; sel = null; trapping = false; play('cham', { note: c }); draw();
+            const same = (sel?.c || card) === c; card = same ? 0 : c; sel = null; trapping = false; play('cham', { note: c }); caCho = false; draw(); frame(true);
         }
         function tapTile(i) {
             if (busy) { fast = true; return; }
@@ -433,9 +489,9 @@ const Chen = (() => {
             let moves = C.options(shown, viewer).filter(x => x.to === i).sort((a, b) => a.c - b.c);
             if (card && moves.some(x => x.c === card)) moves = moves.filter(x => x.c === card);
             if (!moves.length) { card = 0; sel = null; draw(); peek(i); return; }
-            const now = sel && C.dest(shown, viewer, sel.c, sel.d) === i ? moves.findIndex(x => x.c === sel.c && x.d === sel.d) : -1;
+            const now = sel?.to === i ? moves.findIndex(x => x.c === sel.c) : -1;
             const pick = moves[(now + 1) % moves.length];
-            sel = { c: pick.c, d: pick.d }; $('#cc-xem').hidden = true; play('nac'); draw(); Vfx.ring(tileEl(i), { size: cw * 1.6 });
+            sel = { c: pick.c, to: pick.to }; $('#cc-xem').hidden = true; play('nac'); draw(); frame(true); if (!canh) Vfx.ring(tileEl(i), { size: cw * 1.6 });
         }
         async function confirm() {
             if (busy) { fast = true; return; }
@@ -512,11 +568,12 @@ const Chen = (() => {
         const tell = text => { $('#cc-doc').textContent = text.replace(/<[^>]+>/g, ''); };
 
         async function step(e, S) {
+            if (e.i >= 0) look([e.i], e.t === 'chen' || e.t === 'phao' ? 3.2 : 2.7);
             const name = e.g !== undefined ? who([e.g])[0] : '';
             const line = (html, extra = '', cls = '') => { say(`${extra}<p>${html}</p>`, cls); note(html); tell(html); };
             const img = (h, cls = 'to') => `<img class="${cls}" src="${goods(h)}" alt="">`;
             switch (e.t) {
-                case 'giup': line(`Hàng xóm dúi cho ${name} ${e.l} lộc.`); play('xu'); gain(e.g, e.l, tileEl(2)); return wait(850);
+                case 'giup': line(`Hàng xóm dúi cho ${name} ${e.l} lộc.`); play('xu'); gain(e.g, e.l, chip(e.g)); return wait(850);
                 case 'muaphao': {
                     if (e.i < 0) { line('Đốt pháo mừng! Cả bàn được phát pháo.'); play('rit', { vol: .4 }); if (e.g === 0 && !fast) Vfx.fireworks(3, { area: [.1, .9, .1, .4] }); Vfx.burst(chip(e.g), 'tia', { n: 8 }); return wait(350); }
                     line(e.them ? `${name} được thêm một quả pháo.` : `${name} đầy túi pháo, đổi ra ${e.l} lộc.`); play('nac'); await flyImg(tileEl(e.i), chip(e.g), 'art/3d/i-phao.webp?v=gam1', 46); shown.p[e.g].phao += e.them; gain(e.g, e.l); return wait(450);
@@ -524,11 +581,11 @@ const Chen = (() => {
                 case 'dinh': {
                     const nha = C.TILES[e.i].k === 'nha';
                     line(nha ? `${name} ghé chào hàng xóm, được ${e.l} lộc.` : `${name} thắp hương ở đình, được ${e.l} lộc.`); play('chieng', { vol: .5 });
-                    if (!fast) Vfx.glow(tileEl(e.i), { size: cw * 2.4 }); gain(e.g, e.l, tileEl(e.i)); return wait(750);
+                    if (!fast) Vfx.glow(tileEl(e.i), { size: cw * 2.4 }); canh?.xu(e.i, 14); gain(e.g, e.l, tileEl(e.i)); return wait(750);
                 }
-                case 'venha': line(`${name} về nhà, mẹ dúi ${e.l} lộc.`); play('xu'); Vfx.burst(tileEl(e.i), 'mai', { n: 14 }); gain(e.g, e.l, tileEl(e.i)); return wait(750);
+                case 'venha': line(`${name} về nhà, mẹ dúi ${e.l} lộc.`); play('xu'); Vfx.burst(tileEl(e.i), 'mai', { n: 14 }); canh?.xu(e.i, 20); gain(e.g, e.l, tileEl(e.i)); return wait(750);
                 case 'xongdat': line(`${name} xông đất nhà ${who([e.chu])[0]}. Lộc cho cả hai!`); play('xu'); Vfx.burst(tileEl(e.i), 'dao', { n: 16 }); gain(e.g, e.l, tileEl(e.i)); gain(e.chu, 1); return wait(900);
-                case 'lan': line(`Lân ghé sạp! ${name} được ${e.l} lộc.`, '', 'lon'); play('trong'); play('chieng', { delay: .2 }); Vfx.burst(tileEl(e.i), 'nhu', { n: 26 }); gain(e.g, e.l, tileEl(e.i)); return wait(900);
+                case 'lan': line(`Lân ghé sạp! ${name} được ${e.l} lộc.`, '', 'lon'); play('trong'); play('chieng', { delay: .2 }); Vfx.burst(tileEl(e.i), 'nhu', { n: 26 }); canh?.xu(e.i, 30); gain(e.g, e.l, tileEl(e.i)); return wait(900);
                 case 'do': { line(`Ông đồ cho ${name} một vế đối.`); play('giay'); await flyImg(tileEl(e.i), chip(e.g), goods('do'), 50); const p = shown.p[e.g]; p.gio.do = (p.gio.do || 0) + 1; refresh(e.g); if (viewer >= 0) mam(); return wait(350); }
                 case 'baucua': {
                     const dice = list => `<div class="cc-lac">${list.map(k => `<img src="art/3d/h-${CON[k][0]}.webp?v=tro7" alt="${CON[k][1]}">`).join('')}</div>`;
@@ -536,14 +593,14 @@ const Chen = (() => {
                     for (let i = 0; i < (fast || calm() ? 0 : 7); i++) { play('xucxac', { vol: .5 }); center.querySelectorAll('.cc-lac img').forEach(el => { const k = Math.floor(Math.random() * 6); el.src = `art/3d/h-${CON[k][0]}.webp?v=tro7`; }); await wait(90); }
                     line(`${name} đặt ${CON[e.chon][1]}, được ${e.l} lộc${e.l === 8 ? '. Trúng đậm!' : '.'}`, dice(e.lac));
                     center.querySelectorAll('.cc-lac img').forEach((el, k) => el.classList.toggle('trung', e.lac[k] === e.chon));
-                    play(e.l > 2 ? 'xuroi' : 'xu'); gain(e.g, e.l, tileEl(e.i)); return wait(1000);
+                    play(e.l > 2 ? 'xuroi' : 'xu'); canh?.xu(e.i, e.l * 4); gain(e.g, e.l, tileEl(e.i)); return wait(1000);
                 }
                 case 'phao': {
                     const el = tileEl(e.i);
                     play('rit', { vol: .5 }); if (!fast) { el.classList.add('chay'); await wait(350); el.classList.remove('chay'); }
-                    play('no'); play('bum', { delay: .05 }); Vfx.burst(el, 'xac', { n: 46, power: 420 }); Vfx.burst(el, 'lua', { n: 14 }); Vfx.ring(el, { size: cw * 3, colour: '#ff7a3c' });
+                    play('no'); play('bum', { delay: .05 }); canh?.no(e.i); Vfx.burst(el, 'xac', { n: 46, power: 420 }); Vfx.burst(el, 'lua', { n: 14 }); Vfx.ring(el, { size: cw * 3, colour: '#ff7a3c' });
                     if (!fast) { Vfx.shake(board, 9); Vfx.flash('#ffd9a0', .35); }
-                    e.sot.forEach(g => { mood(g, 'gat'); bubble(g, quip(shown.p[g].nv, 'phao')); Vfx.shake(herd.children[g], 7, 600); });
+                    e.sot.forEach(g => { mood(g, 'gat'); bubble(g, quip(shown.p[g].nv, 'phao')); if (!canh) Vfx.shake(herd.children[g], 7, 600); });
                     line(e.sot.length ? `ĐOÀNG! Pháo của ${join(who(e.chu))} nổ, ${join(who(e.sot))} bỏ chạy.` : `Đoàng! Pháo của ${join(who(e.chu))} nổ giữa sạp vắng.`, '<img class="to" src="art/3d/i-phao.webp?v=gam1" alt="">', 'do');
                     return wait(e.sot.length ? 1400 : 700);
                 }
@@ -551,7 +608,7 @@ const Chen = (() => {
                 case 'chen': {
                     const el = tileEl(e.i);
                     play('bop'); play('trongcon', { delay: .08 }); Vfx.burst(el, 'khoi', { n: 16, power: 180 }); Vfx.burst(el, 'sao', { n: 10 });
-                    e.ai.forEach(g => Vfx.shake(herd.children[g], 6, 500));
+                    if (!canh) e.ai.forEach(g => Vfx.shake(herd.children[g], 6, 500)); else if (!fast) canh.vaCham(e.i, e.ai, e.thang);
                     if (e.thang >= 0) { mood(e.thang, 'ung'); e.ai.filter(g => g !== e.thang).forEach(g => mood(g, 'gat')); bubble(e.thang, quip(shown.p[e.thang].nv, 'thang')); }
                     else e.ai.forEach(g => mood(g, 'gat'));
                     line(e.thang >= 0 ? `${join(who(e.ai))} chen nhau! ${who([e.thang])[0]} đi ít bước hơn nên tới trước.` : `${join(who(e.ai))} chen nhau, bằng bước nên hàng nằm lại.`, `<div class="cc-vs">${e.ai.map(g => `<img src="${face(shown.p[g].nv, g === e.thang ? 'ung' : 'gat')}" alt="" style="--mau:${COLOR[g]}">`).join('<b>VS</b>')}</div>`, 'lon');
@@ -561,8 +618,10 @@ const Chen = (() => {
                 case 'hang': {
                     const el = tileEl(e.i), stall = shown.sap[e.i], src = goods(e.h);
                     const extra = [e.lixi ? `có ${e.lixi} lộc` : '', e.them ? `kèm ${e.them} lộc` : ''].filter(Boolean).join(', ');
-                    line(`${name} được ${e.so > 1 ? '2 ' : ''}${C.NAMES[e.h].toLowerCase()}${extra ? ', ' + extra : ''}.`, `<img class="to" src="${src}" alt="">`);
-                    play(e.h === 'lixi' ? 'xuroi' : 'xu'); Vfx.burst(el, 'sao', { n: 12 });
+                    line(`${e.vang ? `${name} giành được SẠP VÀNG: ` : `${name} được `}${e.so > 1 ? '2 ' : ''}${C.NAMES[e.h].toLowerCase()}${extra ? ', ' + extra : ''}.`, `<img class="to" src="${src}" alt="">`, e.vang ? 'lon vang' : '');
+                    play(e.h === 'lixi' ? 'xuroi' : 'xu'); Vfx.burst(el, 'sao', { n: 12 }); canh?.xu(e.i, e.vang ? 70 : 24);
+                    if (e.vang) { play('bigwin', { delay: .1 }); canh?.mung(e.i); canh?.vang(-1); if (!fast) Vfx.celebrate(2, center, { sound: false }); await wait(600); }
+                    canh?.lay(e.i); if (e.i === shown.lan) canh?.lan(-1);
                     el.querySelector('.cc-hang').innerHTML = ''; el.querySelector('small').textContent = ''; el.querySelector('.cc-them').textContent = ''; el.querySelector('.cc-lan').hidden = true;
                     el.dataset.ban = '1'; el.dataset.key = ''; if (stall) shown.sap[e.i] = null;
                     await flyImg(el, chip(e.g), src, Math.max(48, cw * .8)); if (closed) return;
@@ -574,12 +633,12 @@ const Chen = (() => {
                 case 'noibanh': {
                     if (t.me >= 0 && C.same(S, e.g, t.me)) tally.noi++;
                     mood(e.g, 'ung'); bubble(e.g, quip(shown.p[e.g].nv, 'du'));
-                    line(`Nồi bánh chưng của ${name} thơm lừng!`, '<img class="to" src="art/3d/h-banhchung.webp?v=tro7" alt="">', 'lon vang'); play('bigwin'); if (!fast) Vfx.celebrate(2, center, { sound: false }); return wait(1500);
+                    line(`Nồi bánh chưng của ${name} thơm lừng!`, '<img class="to" src="art/3d/h-banhchung.webp?v=tro7" alt="">', 'lon vang'); play('bigwin'); canh?.mung(-1); if (!fast) Vfx.celebrate(2, center, { sound: false }); return wait(1500);
                 }
                 case 'ngu_qua': {
                     if (t.me >= 0 && C.same(S, e.g, t.me)) tally.mam++;
                     mood(e.g, 'ung'); bubble(e.g, quip(shown.p[e.g].nv, 'du'));
-                    line(`${name} đủ mâm Cầu Vừa Đủ Xài!`, `<div class="cc-mam-du">${C.FRUITS.map(f => `<img src="${goods(f)}" alt="">`).join('')}</div>`, 'lon vang'); play('nohu'); if (!fast) Vfx.celebrate(3, center, { sound: false }); return wait(1900);
+                    line(`${name} đủ mâm Cầu Vừa Đủ Xài!`, `<div class="cc-mam-du">${C.FRUITS.map(f => `<img src="${goods(f)}" alt="">`).join('')}</div>`, 'lon vang'); play('nohu'); canh?.mung(-1); if (!fast) Vfx.celebrate(3, center, { sound: false }); return wait(1900);
                 }
                 case 'doicau': mood(e.g, 'ung'); line(`${name} đủ đôi câu đối, được 8 lộc!`, `<img class="to" src="${goods('do')}" alt="">`, 'vang'); play('bigwin'); if (!fast) Vfx.rays(center, { size: cw * 4 }); return wait(1300);
                 case 'botay': if (e.g === viewer) { note('Bạn được nhận lại đủ bộ lá 1 tới 6.'); play('dong'); } return;
@@ -594,16 +653,17 @@ const Chen = (() => {
             shown = JSON.parse(JSON.stringify(prev)); scores = totals(prev);
             root.classList.add('cc-dien'); $('#cc-xem').hidden = true; $('#cc-che').hidden = true;
             if (t.kind === 'chuyen') viewer = -1;
-            draw(); horses();
+            draw(); horses(); canh?.nhin();
             const di = ev.find(e => e.t === 'di');
-            say(`<div class="cc-lat">${di.di.map(x => `<p style="--mau:${COLOR[x.g]};--i:${x.g}"><img src="${face(shown.p[x.g].nv)}" alt=""><b>${x.d > 0 ? '↻' : '↺'} ${x.c}</b><span>${esc(nameOf(x.g))}</span></p>`).join('')}</div>`);
+            say(`<div class="cc-lat">${di.di.map(x => `<p style="--mau:${COLOR[x.g]};--i:${x.g}"><img src="${face(shown.p[x.g].nv)}" alt=""><b>${x.c}<small>bước</small></b><span>${esc(nameOf(x.g))}</span></p>`).join('')}</div>`);
             tell(di.di.map(x => `${nameOf(x.g)} đi ${x.c} bước`).join(', '));
             play('lat'); play('trongcon', { delay: .15 }); await wait(1100); if (closed || my !== run) return;
             // Lá đã đi thì bỏ, pháo đã cài thì trừ
             shown.p.forEach((p, g) => { const m = di.di[g]; const k = p.tay.indexOf(m.c); if (k >= 0) p.tay.splice(k, 1); if (moves?.[g]?.q >= 0 && p.phao > 0) p.phao--; });
             chips();
             for (const e of ev) if (e.t === 'giup' || (e.t === 'muaphao' && e.i < 0)) { await step(e, S); if (closed || my !== run) return; }
-            await gallop(di.di); shown.p.forEach((p, g) => { p.pos = di.di[g].to; });
+            canh?.sang([...new Set(di.di.map(x => x.to))].map(i => ({ i, k: 'toi' }))); canh?.duong([]);
+            await gallop(di.di); shown.p.forEach((p, g) => { p.pos = di.di[g].to; }); canh?.sang([]);
             if (closed || my !== run) return;
             await wait(200);
             for (const e of ev) {
@@ -616,10 +676,15 @@ const Chen = (() => {
             now.forEach((v, g) => { const el = chip(g)?.querySelector('strong'); if (el && v !== scores[g]) { float(chip(g), `${v > scores[g] ? '+' : ''}${v - scores[g]}`); Vfx.pop(el, 1.5); } });
             scores = now;
             root.querySelectorAll('[data-mood]').forEach(li => { delete li.dataset.mood; });
+            if (!S.het && canh && !fast && !calm() && S.sap[S.vang]) { // chỉ cho cả nhà thấy sạp vàng mới
+                scene(); canh.nhin([S.vang], 2.4); say(`<img class="to" src="${goods(S.sap[S.vang].h)}" alt=""><p>Sạp vàng mới: <b>${C.NAMES[S.sap[S.vang].h].toLowerCase()}</b>, thêm ${C.VANG} lộc cho ai giành được.</p>`, 'vang'); play('chieng', { vol: .5 });
+                await wait(1300); if (closed || my !== run) return;
+            }
             root.classList.remove('cc-dien'); busy = false; fast = false;
-            draw(); horses();
-            if (S.het) { await wait(700); if (!closed && my === run) final(); return; }
-            if (S.su) { play('trong'); if (S.su === 'giaothua') { Vfx.fireworks(4, { area: [.08, .92, .08, .4] }); } Vfx.pop(center.querySelector('.cc-su'), 1.15); }
+            draw(); horses(); frame(true);
+            setTimeout(() => { if (!closed && my === run && !busy) { recap = []; middle(); } }, 7000); // chuyện phiên trước tự cất, trả chỗ cho chợ
+            if (S.het) { canh?.phaoHoa(8); await wait(700); if (!closed && my === run) final(); return; }
+            if (S.su) { play('trong'); if (S.su === 'giaothua') { canh?.phaoHoa(6); Vfx.fireworks(4, { area: [.08, .92, .08, .4] }); } Vfx.pop(center.querySelector('.cc-su'), 1.15); }
             else play('denluot', { vol: .5 });
             if (t.kind === 'chuyen') { await wait(1200); if (!closed && my === run) cover(t.pending()[0] ?? 0); } // đợi chữ cộng lộc bay xong rồi mới che
         }
@@ -665,12 +730,33 @@ const Chen = (() => {
             $('#cc-ket').hidden = true; $('#cc-che').hidden = true; $('#cc-xem').hidden = true; root.classList.remove('cc-dien'); herd.innerHTML = '';
             shown = JSON.parse(JSON.stringify(t.S)); scores = totals(shown); viewer = t.kind === 'chuyen' ? -1 : t.me;
             for (const el of board.querySelectorAll('[data-o]')) delete el.dataset.key;
-            size(); draw(); horses();
+            size(); draw(); horses(); frame(true);
             if (shown.het) return final();
             play('chieng'); Vfx.rain('dao', 12, 1);
             if (t.kind === 'chuyen') cover(t.pending()[0] ?? 0);
         }
+        // Kéo để xem quanh chợ, chụm hai ngón hoặc lăn chuột để phóng. Kéo thì không tính là chạm ô.
+        const vung = $('#cc-vong'), ngon = new Map(); let daKeo = 0;
+        const trong = e => { const r = vung.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+        vung.addEventListener('pointerdown', e => { if (!canh || e.target.closest('[data-c]')) return; if (!ngon.size) daKeo = 0; ngon.set(e.pointerId, trong(e)); });
+        vung.addEventListener('pointermove', e => {
+            const truoc = ngon.get(e.pointerId); if (!truoc || !canh) return;
+            const sau = trong(e);
+            if (ngon.size === 1) {
+                if (daKeo < 10) { daKeo += Math.hypot(sau[0] - truoc[0], sau[1] - truoc[1]); if (daKeo >= 10) vung.setPointerCapture?.(e.pointerId); }
+                if (daKeo >= 10) canh.keo(sau[0] - truoc[0], sau[1] - truoc[1]);
+            } else {
+                const kia = [...ngon].find(([id]) => id !== e.pointerId)[1], d0 = Math.hypot(truoc[0] - kia[0], truoc[1] - kia[1]), d1 = Math.hypot(sau[0] - kia[0], sau[1] - kia[1]);
+                daKeo = 99; if (d0 > 8 && d1 > 8) canh.phong(d0 / d1, (sau[0] + kia[0]) / 2, (sau[1] + kia[1]) / 2);
+            }
+            ngon.set(e.pointerId, sau);
+        });
+        for (const kieu of ['pointerup', 'pointercancel']) root.addEventListener(kieu, e => ngon.delete(e.pointerId)); // thả ngón ở đâu cũng tính là thả
+        vung.addEventListener('lostpointercapture', e => { if (e.target === vung) ngon.delete(e.pointerId); }); // nút ô nhả ngón cho cả vùng thì chưa phải thả
+        vung.addEventListener('wheel', e => { if (!canh) return; e.preventDefault(); canh.phong(Math.exp(e.deltaY * .0012), ...trong(e)); }, { passive: false });
+
         root.addEventListener('click', event => {
+            if (daKeo >= 10 && event.target.closest('#cc-vong') && !event.target.closest('[data-c]')) { daKeo = 0; return; }
             const target = event.target.closest('[data-o],[data-la],[data-c],[data-ghe]');
             if (!target) { if (busy && event.target.closest('.cc-vong,.cc-duoi')) fast = true; return; }
             if (target.dataset.o !== undefined) return tapTile(Number(target.dataset.o));
@@ -680,12 +766,14 @@ const Chen = (() => {
             if (c === 'thoat') ask();
             if (c === 'phao') { if (!canPick()) return; if (trap >= 0) { trap = -1; trapping = false; } else { trapping = !trapping; if (trapping) { card = 0; sel = null; } } play('nac'); draw(); }
             if (c === 'mam') sheet('gio');
+            if (c === 'xa') { caCho = !caCho; target.textContent = caCho ? 'Gần mình' : 'Cả chợ'; play('nac'); if (busy) { dungTay = 0; canh?.nhin(); } else frame(true); }
+            if (c === 'vang' && shown?.sap[shown.vang]) { play('nac'); dungTay = Date.now() + 2500; canh?.nhin([shown.vang], 2.6); peek(shown.vang); if (!canh) Vfx.ring(tileEl(shown.vang), { size: cw * 2 }); }
             if (c === 'to') { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else document.documentElement.requestFullscreen().catch(() => {}); }
             if (c === 'luat') sheet('luat');
             if (c === 'tin') { $('#cc-xem').hidden = true; voice.hidden = true; chat.toggle(); $('.cc-cham').hidden = true; }
             if (c === 'thoai') { $('#cc-xem').hidden = true; chat.toggle(false); voice.hidden = !voice.hidden; if (!voice.hidden && typeof BaiThoai !== 'undefined') BaiThoai.open(voice, t); }
         });
-        $('#cc-chot').onclick = confirm;
+        $('#cc-chot').onclick = event => { event.stopPropagation(); confirm(); }; // không để cú bấm chốt lan lên thành "tua nhanh"
         const keys = event => {
             if (event.target.closest('input') || closed) return;
             if (event.key >= '1' && event.key <= '6') tapCard(Number(event.key));
@@ -710,6 +798,7 @@ const Chen = (() => {
         }
         function close(silent) {
             if (closed) return; closed = true; run++; clearInterval(ticking); watch.disconnect(); removeEventListener('keydown', keys); removeEventListener('popstate', popped);
+            canh?.dong(); canh = null;
             t.onRound = null; if (t.local) t.leave(); else { t.onChange = null; if (typeof BaiThoai !== 'undefined' && silent) BaiThoai.stop(); }
             if (typeof App !== 'undefined') App.gameMusic(null);
             root.remove();
@@ -748,7 +837,7 @@ const Chen = (() => {
     }
 
     // ==================== GẮN VÀO HỘI XUÂN ====================
-    const banner = () => `<button class="cc-bien" data-hoi="chencho" data-moi="chencho"><img src="${art('bia')}" width="960" height="720" alt="" loading="lazy"><span><strong>Chen Chợ Tết</strong><em>Bàn cờ phiên chợ: chọn bước cùng lúc, đoán ý nhau, chen cho được hàng.</em></span></button>`;
+    const banner = () => `<button class="cc-bien" data-hoi="chencho" data-moi="chencho"><img src="${art('bia')}" width="960" height="720" alt="" loading="lazy"><span><strong>Chen Chợ Tết</strong><em>Bàn cờ phiên chợ 45 ô: chọn bước cùng lúc, đoán ý nhau, giành sạp vàng.</em></span></button>`;
     Hoi.add('chencho', 'Chen Chợ Tết', lobby, banner);
     if (typeof Moi !== 'undefined') Moi.them('chencho', { ten: () => store.name, async vao(ma, ten, con) { // khách tới từ thẻ mời
         const got = await B.join(ma, ten, store.nv); if (!con()) { got.leave(); return; }

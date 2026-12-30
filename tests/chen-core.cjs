@@ -4,21 +4,37 @@ const C = require('../chen-core.js');
 const ChenBan = vm.compileFunction(readFileSync(join(__dirname, '../chen-ban.js'), 'utf8') + '\nreturn ChenBan;', ['ChenCore', 'module'])(C, undefined);
 
 const make = (nv, more = {}) => C.create({ players: nv.map(n => ({ nv: n })), rounds: 12, hat: 'thu', ...more });
-// Đặt ngựa cách một sạp đúng số bước muốn đi, bày sẵn hàng ở đó.
+// Đặt ngựa ở chỗ mà đúng lá muốn đi sẽ tới được sạp, bày sẵn hàng ở đó, chưa có sạp vàng.
 function scene(nv, cards, { stall = 5, h = 'xoai', l = 0, more } = {}) {
     const S = make(nv, more);
-    S.sap = C.TILES.map(() => null); S.sap[stall] = { h, l }; S.su = ''; S.lan = -1;
-    S.p.forEach((p, g) => { p.pos = (stall - cards[g] + C.N) % C.N; });
+    S.sap = C.TILES.map(() => null); S.sap[stall] = { h, l }; S.su = ''; S.lan = -1; S.vang = -1; S.dich = stall;
+    S.p.forEach((p, g) => { p.pos = C.TILES.findIndex((_, i) => C.ways(i, cards[g]).has(stall)); assert.ok(p.pos >= 0); });
     return S;
 }
-const go = (S, moves) => C.resolve(S, moves.map(m => typeof m === 'number' ? { c: m, d: 1, q: -1 } : m));
+// Lá c của ghế g: tới sạp của cảnh nếu lá đó tới được, không thì theo lối đầu tiên.
+const move = (S, g, c, q = -1) => { const w = C.ways(S.p[g].pos, c); return { c, to: w.has(S.dich) ? S.dich : w.keys().next().value, q }; };
+const go = (S, moves) => C.resolve(S, moves.map((m, g) => typeof m === 'number' ? move(S, g, m) : m));
 const kinds = ev => ev.map(e => e.t);
 
+// --- Bản đồ ---
+{
+    assert.equal(C.N, 45, 'chợ lớn 45 ô'); assert.equal(new Set(C.HOMES).size, 4);
+    C.NEXT.forEach((ke, i) => { assert.ok(ke.length >= 2, 'không có ngõ cụt'); ke.forEach(j => assert.ok(C.NEXT[j].includes(i))); });
+    for (let from = 0; from < C.N; from++) for (let c = 1; c <= 6; c++) {
+        const w = C.ways(from, c); assert.ok(w.size >= 1);
+        for (const [to, path] of w) {
+            assert.equal(path.length, c + 1); assert.equal(path[0], from); assert.equal(path[c], to);
+            path.forEach((o, k) => { if (k) assert.ok(C.NEXT[path[k - 1]].includes(o), 'đi từng ô kề nhau'); if (k > 1) assert.notEqual(o, path[k - 2], 'không quay đầu'); });
+        }
+    }
+    assert.ok(C.ways(C.HOMES[0], 6).size >= 3, 'đi xa thì có nhiều lối');
+}
 // --- Mở ván ---
 {
     const S = make(['ti', 'na', 'hai', 'bac']);
-    assert.equal(S.sap.filter(Boolean).length, 7, 'bốn người thì bảy sạp mở');
-    assert.equal(make(['ti', 'na']).sap.filter(Boolean).length, 5);
+    assert.equal(S.sap.filter(Boolean).length, 17, 'bốn người thì mười bảy sạp mở');
+    assert.equal(make(['ti', 'na']).sap.filter(Boolean).length, 13);
+    assert.ok(S.sap[S.vang], 'sạp vàng là một sạp đang mở'); assert.equal(S.p[3].loc, 2, 'Bác Cả mang sẵn 2 lộc');
     assert.deepEqual(S.p.map(p => p.pos), C.HOMES); assert.deepEqual(S.p[0].tay, [1, 2, 3, 4, 5, 6]);
     assert.equal(S.p[2].phao, 2, 'Anh Hai mang hai pháo'); assert.equal(Object.values(S.p[3].gio).reduce((a, b) => a + b, 0), 1, 'Bác Cả có sẵn một trái');
     assert.deepEqual(make(['ti', 'na', 'hai', 'bac']), S, 'cùng hạt giống thì bày như nhau');
@@ -33,30 +49,37 @@ const kinds = ev => ev.map(e => e.t);
     const S = scene(['chu', 'hai'], [3, 3]); r = go(S, [3, 3]);
     assert.equal(r.ev.find(e => e.t === 'chen').thang, -1, 'bằng bước thì không ai được'); assert.deepEqual([r.S.p[0].loc, r.S.p[1].loc], [1, 1]); assert.equal(r.S.sap[5].l, 1);
 
-    r = go(scene(['chu', 'ba'], [3, 3]), [3, 3]); assert.equal(r.S.p[1].gio.xoai, 1, 'Bà Nội mặc cả'); assert.equal(r.S.p[1].loc, 1);
+    r = go(scene(['chu', 'ba'], [3, 3]), [3, 3]); assert.equal(r.S.p[1].gio.xoai, 1, 'Bà Nội mặc cả'); assert.equal(r.S.p[1].loc, 0);
     r = go(scene(['ti', 'hai'], [3, 3]), [3, 3]); assert.equal(r.S.p[0].gio.xoai, 1, 'Tí nhanh nhảu');
     r = go(scene(['hai', 'co', 'chu', 'na'], [2, 2, 2, 6], { more: { doi: true } }), [2, 2, 2, 6]);
     assert.equal(r.ev.find(e => e.t === 'chen').thang, -1, 'hai đội bằng bước');
     r = go(scene(['hai', 'na', 'chu', 'ti'], [2, 6, 2, 5], { more: { doi: true } }), [2, 6, 2, 5]);
     assert.equal(r.ev.find(e => e.t === 'chen').thang, 0, 'cùng đội bằng bước thì một người cầm hàng'); assert.equal(r.S.p[2].loc, 0, 'đồng đội không bị tính là thua');
 }
+// --- Sạp vàng ---
+{
+    let S = scene(['na', 'co'], [2, 5]); S.vang = 5;
+    let r = go(S, [2, 4]); assert.equal(r.S.p[0].loc, 4, 'giành được sạp vàng thêm 4 lộc'); assert.equal(r.ev.find(e => e.t === 'hang').vang, true);
+    S = scene(['ti', 'hai'], [3, 3]); S.vang = 5; r = go(S, [3, 3]); assert.equal(r.ev.find(e => e.t === 'chen').thang, -1, 'ở sạp vàng Tí không được bớt bước');
+}
 // --- Pháo ---
 {
     const S = scene(['na', 'hai'], [2, 5]);
-    let r = go(S, [{ c: 2, d: 1, q: -1 }, { c: 4, d: 1, q: 5 }]);
+    let r = go(S, [2, move(S, 1, 4, 5)]);
     assert.equal(r.S.p[0].gio.xoai, undefined, 'dính pháo thì không mua được'); assert.deepEqual(r.ev.find(e => e.t === 'phao').sot, [0]); assert.equal(r.S.p[1].phao, 1);
-    r = go(S, [{ c: 2, d: 1, q: 5 }, 4]); assert.equal(r.S.p[0].gio.xoai, 1, 'pháo không nổ với chủ nó');
-    r = go(scene(['chu', 'hai'], [2, 5]), [{ c: 2, d: 1, q: -1 }, { c: 4, d: 1, q: 5 }]); assert.equal(r.S.p[0].loc, 2, 'Chú Ba được đền');
+    r = go(S, [move(S, 0, 2, 5), 4]); assert.equal(r.S.p[0].gio.xoai, 1, 'pháo không nổ với chủ nó');
+    const T = scene(['chu', 'hai'], [2, 5]); r = go(T, [2, move(T, 1, 4, 5)]); assert.equal(r.S.p[0].loc, 2, 'Chú Ba được đền');
 }
 // --- Hàng ế, lá bài, nước đi sai ---
 {
     const S = scene(['na', 'hai'], [6, 6]);
     let r = go(S, [1, 1]); assert.equal(r.S.sap[5].l, 1, 'không ai mua thì chủ sạp kèm lộc');
     assert.deepEqual(r.S.p[0].tay, [2, 3, 4, 5, 6]);
-    for (const c of [2, 3, 4, 5]) r = C.resolve(r.S, [{ c, d: 1, q: -1 }, { c, d: 1, q: -1 }]);
+    for (const c of [2, 3, 4, 5]) r = go(r.S, [c, c]);
     assert.deepEqual(r.S.p[0].tay, [1, 2, 3, 4, 5, 6], 'còn một lá thì nhận lại cả bộ'); assert.ok(kinds(r.ev).includes('botay'));
-    r = go(S, [{ c: 9, d: 1, q: -1 }, { c: 2, d: 3, q: 99 }]); assert.equal(r.ev.find(e => e.t === 'di').di[0].c, 6, 'lá không có thì đi lá to nhất'); assert.equal(r.ev.find(e => e.t === 'di').di[1].c, 6);
-    assert.equal(C.legal(S, 0, { c: 1, d: -1, q: -1 }), true); assert.equal(C.legal(S, 0, { c: 1, d: 1, q: 2 }), false, 'chỉ cài pháo ở sạp');
+    r = go(S, [{ c: 9, to: 1, q: -1 }, { c: 2, to: 99, q: -1 }]); assert.equal(r.ev.find(e => e.t === 'di').di[0].c, 6, 'lá không có thì đi lá to nhất'); assert.equal(r.ev.find(e => e.t === 'di').di[1].c, 6);
+    const ke = C.NEXT[S.p[0].pos][0];
+    assert.equal(C.legal(S, 0, { c: 1, to: ke, q: -1 }), true); assert.equal(C.legal(S, 0, { c: 2, to: ke, q: -1 }), false, 'lá 2 không dừng ở ô kề'); assert.equal(C.legal(S, 0, { c: 1, to: ke, q: 3 }), false, 'chỉ cài pháo ở sạp');
 }
 // --- Tính lộc ---
 {

@@ -1,17 +1,42 @@
 // Chen Chợ Tết: luật chơi và họ hàng do máy đi. Thuần tính toán nên chạy được bằng node.
-// Cả bàn cùng lúc chọn một lá bước và hướng đi, lật ra rồi đi. Tới sạp một mình thì được hàng, đụng nhau
+// Cả bàn cùng lúc chọn một lá bước và chỗ tới, lật ra rồi đi. Tới sạp một mình thì được hàng, đụng nhau
 // thì người đi ít bước hơn tới trước. Mọi may rủi đều sinh từ một hạt giống, nên máy nào tính cũng ra như nhau.
 const ChenCore = (() => {
-    // ---------- Bàn: vòng chợ 5 cột x 7 hàng, đi theo chiều kim đồng hồ, bắt đầu ở góc trên bên trái ----------
-    const TILES = [
-        { k: 'nha' }, { k: 'sap', loai: 'hoa' }, { k: 'dinh' }, { k: 'sap', loai: 'hoa' }, { k: 'nha' },
-        { k: 'sap', loai: 'qua' }, { k: 'sap', loai: 'qua' }, { k: 'baucua' }, { k: 'sap', loai: 'qua' }, { k: 'sap', loai: 'tap' },
-        { k: 'nha' }, { k: 'sap', loai: 'banh' }, { k: 'do' }, { k: 'sap', loai: 'banh' }, { k: 'nha' },
-        { k: 'sap', loai: 'qua' }, { k: 'sap', loai: 'banh' }, { k: 'phao' }, { k: 'sap', loai: 'qua' }, { k: 'sap', loai: 'tap' }
+    // ---------- Bàn: chợ lớn 45 ô, phố ngoài một vòng, hai phố giữa cắt nhau ở đình ----------
+    // Chữ: N nhà, D đình, O ông đồ, P pháo, B bầu cua, h q b t sạp hoa, quả, bánh, tạp. Dấu chấm là khoảng trống.
+    const BAN_DO = [
+        'NhhOqqN',
+        'h..h..q',
+        'B..q..q',
+        'h..t..P',
+        't..O..q',
+        'PqbDthO',
+        'b..b..t',
+        'b..t..t',
+        'B..q..B',
+        'b..b..t',
+        'NbbPttN'
     ];
+    const RONG = BAN_DO[0].length, CAO = BAN_DO.length;
+    const KIEU = { N: { k: 'nha' }, D: { k: 'dinh' }, O: { k: 'do' }, P: { k: 'phao' }, B: { k: 'baucua' }, h: { k: 'sap', loai: 'hoa' }, q: { k: 'sap', loai: 'qua' }, b: { k: 'sap', loai: 'banh' }, t: { k: 'sap', loai: 'tap' } };
+    const TILES = BAN_DO.flatMap((hang, y) => [...hang].flatMap((c, x) => c === '.' ? [] : [{ ...KIEU[c], x, y }]));
     const N = TILES.length;
-    const HOMES = [14, 4, 0, 10]; // ghế 0 góc dưới trái; hai người thì ngồi chéo góc
+    const oTai = (x, y) => TILES.findIndex(t => t.x === x && t.y === y);
+    const NEXT = TILES.map(t => [[0, -1], [1, 0], [0, 1], [-1, 0]].map(([dx, dy]) => oTai(t.x + dx, t.y + dy)).filter(i => i >= 0)); // ô kề
+    const HOMES = [oTai(0, CAO - 1), oTai(RONG - 1, 0), oTai(0, 0), oTai(RONG - 1, CAO - 1)]; // ghế 0 góc dưới trái; hai người thì ngồi chéo góc
     const STALLS = TILES.map((t, i) => t.k === 'sap' ? i : -1).filter(i => i >= 0);
+    // Đi đúng c bước, không quay ngược lại bước vừa đi. Trả về ô tới được, kèm đường đi (đường gặp trước).
+    const nho = new Map();
+    function ways(from, c) {
+        const key = from * 16 + c;
+        if (!nho.has(key)) {
+            const out = new Map();
+            const walk = (at, prev, path) => { if (path.length > c) { if (!out.has(at)) out.set(at, path.slice()); return; } for (const n of NEXT[at]) if (n !== prev) { path.push(n); walk(n, at, path); path.pop(); } };
+            walk(from, -1, [from]); nho.set(key, out);
+        }
+        return nho.get(key);
+    }
+    const path = (from, to, c) => ways(from, c).get(to);
 
     // ---------- Hàng Tết ----------
     const FRUITS = ['mangcau', 'dua', 'dudu', 'xoai']; // mâm "cầu vừa đủ xài"
@@ -24,15 +49,16 @@ const ChenCore = (() => {
     const FRUIT_POINTS = [0, 1, 3, 7, 12];
     const CAKE_POINTS = 10, PAIR_POINTS = 8, GA_POINTS = 4, HOA_FIRST = 6, HOA_SECOND = 3;
     const SWEET_MAX = 4, PHAO_MAX = 2;
-    const moHang = n => n + 3; // số sạp mở mỗi phiên: ít hơn số chỗ muốn tới thì mới có chen
+    const moHang = n => n * 2 + 9; // số sạp mở mỗi phiên
+    const VANG = 4; // sạp vàng: phiên nào cũng có một, ai giành được thêm lộc
 
     // ---------- Người đi chợ: mỗi người một mẹo ----------
     const CHARS = {
-        ba: { ten: 'Bà Nội', meo: 'Mặc cả', ta: 'Đụng nhau mà bằng bước thì Bà được hàng, kèm 1 lộc.' },
-        bac: { ten: 'Bác Cả', meo: 'Vườn nhà', ta: 'Vào chợ đã có sẵn một trái trong giỏ.' },
+        ba: { ten: 'Bà Nội', meo: 'Mặc cả', ta: 'Đụng nhau mà bằng bước thì Bà được hàng.' },
+        bac: { ten: 'Bác Cả', meo: 'Vườn nhà', ta: 'Vào chợ đã có sẵn một trái trong giỏ và 2 lộc.' },
         chu: { ten: 'Chú Ba', meo: 'Gan cóc tía', ta: 'Dính pháo thì được đền 2 lộc.' },
         co: { ten: 'Cô Út', meo: 'Duyên chợ', ta: 'Bị chen mất hàng vẫn được dúi 3 lộc.' },
-        ti: { ten: 'Tí', meo: 'Nhanh nhảu', ta: 'Khi đụng nhau, được tính như đi ít hơn một bước.' },
+        ti: { ten: 'Tí', meo: 'Nhanh nhảu', ta: 'Giành nhau ở sạp thường thì được tính như đi ít hơn một bước.' },
         na: { ten: 'Na', meo: 'Khéo tay', ta: 'Mỗi nồi bánh chưng được thêm 5 lộc.' },
         hai: { ten: 'Anh Hai', meo: 'Trùm pháo', ta: 'Mang sẵn 2 quả pháo.' },
         tu: { ten: 'Chị Tư', meo: 'Mát tay hoa', ta: 'Mỗi cành hoa được thêm 1 lộc.' }
@@ -62,7 +88,7 @@ const ChenCore = (() => {
     const same = (S, a, b) => teamOf(S, a) === teamOf(S, b);
     const fullHand = () => [1, 2, 3, 4, 5, 6];
     // Số bước đem ra so khi đụng nhau
-    const reach = (S, g, c) => c - (S.p[g].nv === 'ti' ? 1 : 0);
+    const reach = (S, g, c, i) => c - (S.p[g].nv === 'ti' && i !== S.vang ? 1 : 0); // i: ô đang giành
     const eventAt = (S, r) => {
         if (r === S.rounds) return 'giaothua';
         if (r % 3 !== 0) return '';
@@ -77,31 +103,35 @@ const ChenCore = (() => {
         const S = {
             n, rounds, doi: !!(doi && n === 4), hat: String(hat), seed: mix('chen', hat), r: 1, het: false,
             p: players.map((p, g) => ({ nv: CHARS[p.nv] ? p.nv : 'ti', pos: HOMES[g], nha: HOMES[g], tay: fullHand(), phao: p.nv === 'hai' ? 2 : 1, gio: {}, loc: 0, chen: 0 })),
-            sap: TILES.map(() => null), su: '', lan: -1
+            sap: TILES.map(() => null), su: '', lan: -1, vang: -1
         };
-        S.p.forEach((p, g) => { if (p.nv === 'bac') p.gio[FRUITS[below(FRUITS.length, S.hat, 'vuon', g)]] = 1; });
+        S.p.forEach((p, g) => { if (p.nv === 'bac') { p.gio[FRUITS[below(FRUITS.length, S.hat, 'vuon', g)]] = 1; p.loc = 2; } });
         open(S);
         return S;
     }
     // Mở một phiên: bày hàng lên sạp trống, công bố chuyện của phiên.
-    function open(S) {
+    function open(S, vua = []) { // vua: sạp vừa bán xong, phiên này chưa kịp bày lại
         S.su = eventAt(S, S.r);
         // Mở thêm sạp cho đủ số, ưu tiên sạp đang đóng lâu nhất (theo thứ tự xáo của phiên này)
-        const mo = STALLS.filter(i => S.sap[i]).length, dong = STALLS.filter(i => !S.sap[i]).sort((a, b) => mix(S.seed, 'mo', S.r, a) - mix(S.seed, 'mo', S.r, b));
+        // Chợ mở gần người: ô càng nhiều người tới được thì càng dễ mở sạp
+        const toi = S.p.map(p => new Set(p.tay.flatMap(c => [...ways(p.pos, c).keys()]))), dong_nguoi = i => toi.filter(t => t.has(i)).length;
+        const diem = i => Math.min(2, dong_nguoi(i)) * 900 + below(1400, S.seed, 'mo', S.r, i);
+        const mo = STALLS.filter(i => S.sap[i]).length, dong = STALLS.filter(i => !S.sap[i] && !vua.includes(i)).sort((a, b) => diem(b) - diem(a));
         for (const i of dong.slice(0, Math.max(0, moHang(S.n) - mo))) {
             const bag = BAG[TILES[i].loai];
             S.sap[i] = { h: bag[below(bag.length, S.seed, 'hang', S.r, i)], l: 0 };
         }
         const coHang = STALLS.filter(i => S.sap[i]);
+        const hot = i => dong_nguoi(i) * 1000 + below(900, S.seed, 'vang', S.r, i);
+        S.vang = coHang.reduce((a, b) => hot(b) > hot(a) ? b : a, coHang[0]);
         S.lan = S.su === 'lan' ? coHang[below(coHang.length, S.seed, 'lan', S.r)] : -1;
     }
 
-    // d = 1 đi xuôi (theo kim đồng hồ), d = -1 đi ngược. Một lá chỉ tới được hai ô.
-    const dest = (S, g, card, d = 1) => (S.p[g].pos + d * card + N * 2) % N;
-    const options = (S, g) => S.p[g].tay.flatMap(c => [1, -1].map(d => ({ c, d, to: dest(S, g, c, d) })));
-    const legal = (S, g, move) => !!move && S.p[g].tay.includes(move.c) && (move.d === 1 || move.d === -1) && (move.q == null || move.q < 0 || (S.p[g].phao > 0 && STALLS.includes(move.q)));
-    /** Lá mặc định khi ai đó để hết giờ: lá to nhất, đi xuôi, không đặt pháo. */
-    const fallback = (S, g) => ({ c: Math.max(...S.p[g].tay), d: 1, q: -1 });
+    // Một lá đi được tới vài ô, tuỳ rẽ lối nào.
+    const options = (S, g) => S.p[g].tay.flatMap(c => [...ways(S.p[g].pos, c).keys()].map(to => ({ c, to })));
+    const legal = (S, g, move) => !!move && S.p[g].tay.includes(move.c) && ways(S.p[g].pos, move.c).has(move.to) && (move.q == null || move.q < 0 || (S.p[g].phao > 0 && STALLS.includes(move.q)));
+    /** Nước mặc định khi ai đó để hết giờ: lá to nhất, lối đầu tiên, không đặt pháo. */
+    const fallback = (S, g) => { const c = Math.max(...S.p[g].tay); return { c, to: ways(S.p[g].pos, c).keys().next().value, q: -1 }; };
 
     // ---------- Tính lộc ----------
     /** Giỏ hàng của một người, hoặc cả đội nếu chơi đội. */
@@ -141,13 +171,13 @@ const ChenCore = (() => {
 
     // ---------- Lật bài: giải quyết một phiên ----------
     /**
-     * moves[g] = { c: lá bước, d: 1 hoặc -1, q: ô đặt pháo hoặc -1 }. muoi: số khó đoán trước (giờ máy chủ) trộn vào hạt giống phiên sau.
+     * moves[g] = { c: lá bước, to: ô tới, q: ô đặt pháo hoặc -1 }. muoi: số khó đoán trước (giờ máy chủ) trộn vào hạt giống phiên sau.
      * Trả về { S, ev }: trạng thái mới và diễn biến theo đúng thứ tự để màn hình diễn lại.
      */
     function resolve(prev, moves, muoi = 0) {
         const S = JSON.parse(JSON.stringify(prev)), ev = [];
         if (S.het) return { S, ev };
-        const play = S.p.map((_, g) => legal(prev, g, moves[g]) ? { c: moves[g].c, d: moves[g].d, q: moves[g].q ?? -1 } : fallback(prev, g));
+        const play = S.p.map((_, g) => legal(prev, g, moves[g]) ? { c: moves[g].c, to: moves[g].to, q: moves[g].q ?? -1 } : fallback(prev, g));
         if (S.su === 'phaomung') S.p.forEach((p, g) => { if (p.phao < PHAO_MAX) { p.phao++; ev.push({ t: 'muaphao', g, i: -1, them: 1, l: 0 }); } });
         if (S.su === 'giup') {
             const tong = S.p.map((_, g) => score(S, g, false).tong), min = Math.min(...tong);
@@ -155,11 +185,11 @@ const ChenCore = (() => {
             duoc.forEach(g => { S.p[g].loc += 4; ev.push({ t: 'giup', g, l: 4 }); });
         }
         play.forEach((m, g) => { if (m.q >= 0) S.p[g].phao--; });
-        const to = play.map((m, g) => dest(prev, g, m.c, m.d));
-        ev.push({ t: 'di', di: play.map((m, g) => ({ g, c: m.c, d: m.d, tu: prev.p[g].pos, to: to[g] })) });
+        const to = play.map(m => m.to);
+        ev.push({ t: 'di', di: play.map((m, g) => ({ g, c: m.c, tu: prev.p[g].pos, to: to[g], qua: path(prev.p[g].pos, to[g], m.c) })) });
         S.p.forEach((p, g) => { p.pos = to[g]; });
 
-        const at = i => S.p.map((_, g) => g).filter(g => to[g] === i);
+        const at = i => S.p.map((_, g) => g).filter(g => to[g] === i), vua = [];
         for (let i = 0; i < N; i++) {
             const den = at(i), tile = TILES[i];
             const phao = play.map((m, g) => m.q === i ? g : -1).filter(g => g >= 0);
@@ -190,11 +220,11 @@ const ChenCore = (() => {
             const stall = S.sap[i];
             if (!stall) continue; // sạp đóng cửa: tới thì ngắm thôi
             if (!tranh.length) { stall.l = Math.min(SWEET_MAX, stall.l + 1); continue; }
-            const nho = Math.min(...tranh.map(g => reach(S, g, play[g].c)));
-            let thang = tranh.filter(g => reach(S, g, play[g].c) === nho);
+            const nho = Math.min(...tranh.map(g => reach(prev, g, play[g].c, i)));
+            let thang = tranh.filter(g => reach(prev, g, play[g].c, i) === nho);
             if (thang.length > 1) {
                 const ba = thang.filter(g => S.p[g].nv === 'ba');
-                if (ba.length === 1) { thang = ba; S.p[ba[0]].loc += 1; }
+                if (ba.length === 1) { thang = ba; }
                 else if (thang.every(g => same(S, g, thang[0]))) thang = [thang[0]];
             }
             const winner = thang.length === 1 ? thang[0] : -1;
@@ -204,7 +234,7 @@ const ChenCore = (() => {
                 thua.forEach(g => { const l = S.p[g].nv === 'co' ? 3 : 1; S.p[g].loc += l; S.p[g].chen++; ev.push({ t: 'anui', g, i, l }); });
             }
             if (winner < 0) { stall.l = Math.min(SWEET_MAX, stall.l + 1); continue; }
-            const p = S.p[winner], them = stall.l + (S.su === 'giaothua' ? 3 : 0), count = S.su === 'hoa' && tile.loai === 'hoa' ? 2 : 1;
+            const p = S.p[winner], vang = i === prev.vang, them = stall.l + (vang ? VANG : 0) + (S.su === 'giaothua' ? 3 : 0), count = S.su === 'hoa' && tile.loai === 'hoa' ? 2 : 1;
             const gioNay = basket(S, winner), h = stall.h === 'banh' ? [...CAKE].sort((a, b) => (gioNay[a] || 0) - (gioNay[b] || 0))[0] : stall.h;
             const truoc = parts(S, winner);
             let lixi = 0;
@@ -212,18 +242,18 @@ const ChenCore = (() => {
             else p.gio[h] = (p.gio[h] || 0) + count;
             p.loc += them;
             const sau = parts(S, winner);
-            ev.push({ t: 'hang', g: winner, i, h, so: h === 'lixi' ? 0 : count, lixi, them });
+            ev.push({ t: 'hang', g: winner, i, h, so: h === 'lixi' ? 0 : count, lixi, them, vang });
             if (sau.noi > truoc.noi) ev.push({ t: 'noibanh', g: winner, so: sau.noi });
             const du = gio => FRUITS.every(f => (gio[f] || 0) >= 1);
             if (FRUITS.includes(h) && du(basket(S, winner)) && basket(S, winner)[h] === 1) ev.push({ t: 'ngu_qua', g: winner });
             if (h === 'do' && basket(S, winner).do % 2 === 0) ev.push({ t: 'doicau', g: winner });
-            S.sap[i] = null;
+            S.sap[i] = null; vua.push(i);
         }
         // Lá đã đi thì bỏ; còn một lá thì nhận lại cả bộ
         S.p.forEach((p, g) => { p.tay.splice(p.tay.indexOf(play[g].c), 1); if (p.tay.length <= 1) { p.tay = fullHand(); ev.push({ t: 'botay', g }); } });
         if (S.r >= S.rounds) { S.het = true; ev.push({ t: 'het' }); return { S, ev }; }
-        S.r++; S.seed = mix(S.seed, muoi, play.map(m => m.c + ':' + m.d + ':' + m.q).join(','));
-        open(S);
+        S.r++; S.seed = mix(S.seed, muoi, play.map(m => m.c + ':' + m.to + ':' + m.q).join(','));
+        open(S, vua);
         return { S, ev };
     }
 
@@ -246,7 +276,7 @@ const ChenCore = (() => {
         if (tile.k === 'sap') {
             const stall = S.sap[i];
             if (!stall) return 0;
-            return worth(S, g, stall.h, S.su === 'hoa' && tile.loai === 'hoa' ? 2 : 1) + stall.l + (S.su === 'giaothua' ? 3 : 0) + (i === S.lan ? 5 : 0);
+            return worth(S, g, stall.h, S.su === 'hoa' && tile.loai === 'hoa' ? 2 : 1) + (i === S.vang ? VANG : 0) + stall.l + (S.su === 'giaothua' ? 3 : 0) + (i === S.lan ? 5 : 0);
         }
         if (tile.k === 'do') return worth(S, g, 'do');
         if (tile.k === 'phao') return S.p[g].phao < PHAO_MAX ? WORTH.phao : 2;
@@ -259,6 +289,7 @@ const ChenCore = (() => {
         const w = opts.map(x => Math.exp(x.v / 2.2)), sum = w.reduce((a, b) => a + b, 0);
         return opts.map((x, k) => ({ ...x, p: w[k] / sum }));
     }
+    const near = (S, i) => [1, 2, 3].reduce((n, c) => n + [...ways(i, c).keys()].filter(to => S.sap[to]).length, 0);
     /** skill 0..1: càng cao càng ít đi ẩu. rnd: hàm số ngẫu nhiên [0, 1). */
     function bot(S, g, skill = .7, rnd = Math.random) {
         const foes = S.p.map((_, i) => i).filter(i => !same(S, i, g)).map(o => ({ o, opts: guess(S, o) }));
@@ -268,12 +299,13 @@ const ChenCore = (() => {
             if (stall) {
                 let win = 1;
                 for (const f of foes) {
-                    const mine = reach(S, g, x.c), beat = f.opts.filter(y => y.to === x.to && (reach(S, f.o, y.c) < mine || (reach(S, f.o, y.c) === mine && S.p[g].nv !== 'ba'))).reduce((s, y) => s + y.p, 0);
+                    const mine = reach(S, g, x.c, x.to), beat = f.opts.filter(y => y.to === x.to && (reach(S, f.o, y.c, x.to) < mine || (reach(S, f.o, y.c, x.to) === mine && S.p[g].nv !== 'ba'))).reduce((s, y) => s + y.p, 0);
                     win *= 1 - beat * (.35 + .65 * skill);
                 }
                 const lanBonus = x.to === S.lan ? 5 : 0;
                 v += lanBonus + (value - lanBonus) * win + (1 - win);
             } else v += value;
+            v += skill * .18 * near(S, x.to); // đứng chỗ gần nhiều sạp thì phiên sau dễ chọn
             // Lá nhỏ là vũ khí giành hàng: đừng phí vào chỗ rẻ
             v -= skill * Math.max(0, 4 - x.c) * (value < 3 ? .8 : .15);
             return { ...x, v: v + (rnd() - .5) * (1 - skill) * 9 };
@@ -289,9 +321,9 @@ const ChenCore = (() => {
             }).sort((a, b) => b.v - a.v);
             if (traps[0] && traps[0].v > (3.2 + 2.5 * skill) * urgency && rnd() < .3 + .5 * skill) q = traps[Math.min(traps.length - 1, rnd() < skill ? 0 : 1)].i;
         }
-        return { c: pick.c, d: pick.d, q };
+        return { c: pick.c, to: pick.to, q };
     }
 
-    return { TILES, N, HOMES, STALLS, reach, moHang, CHU, FRUITS, CAKE, FLOWERS, NAMES, CHARS, EVENTS, FRUIT_POINTS, CAKE_POINTS, PAIR_POINTS, GA_POINTS, HOA_FIRST, HOA_SECOND, create, resolve, options, dest, legal, fallback, score, ranking, basket, parts, flowerBonus, teamOf, same, bot, guess, tileValue, eventAt, mix, below };
+    return { TILES, N, HOMES, STALLS, NEXT, RONG, CAO, VANG, ways, path, reach, moHang, CHU, FRUITS, CAKE, FLOWERS, NAMES, CHARS, EVENTS, FRUIT_POINTS, CAKE_POINTS, PAIR_POINTS, GA_POINTS, HOA_FIRST, HOA_SECOND, create, resolve, options, legal, fallback, score, ranking, basket, parts, flowerBonus, teamOf, same, bot, guess, tileValue, eventAt, mix, below };
 })();
 if (typeof module !== 'undefined') module.exports = ChenCore;

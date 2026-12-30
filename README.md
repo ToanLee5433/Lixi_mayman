@@ -138,13 +138,15 @@ Lô tô, Bầu cua, Ô ăn quan và Đố vui mở được bàn chung tối đa
 
 ### Chen Chợ Tết: bàn cờ phiên chợ
 
-Trò tự nghĩ, mở bằng `?hoi=chencho` (thêm `&ban=MÃ` để vào thẳng bàn). Hai tới bốn nhà đi vòng chợ Tết 20 ô. Mỗi phiên ai cũng chọn một lá bước 1 tới 6 và hướng đi, lật cùng lúc: tới sạp một mình thì được hàng, đụng nhau thì người đi ít bước hơn được. Gom mâm cầu vừa đủ xài, nồi bánh chưng, câu đối, đào mai, gà; cài pháo lén để đuổi người khác. Phiên cuối là giao thừa.
+Trò tự nghĩ, mở bằng `?hoi=chencho` (thêm `&ban=MÃ` để vào thẳng bàn). Hai tới bốn nhà chạy ngựa trong chợ Tết 45 ô: một vòng phố ngoài, hai phố giữa cắt nhau ở đình, bốn khu vườn (phố hoa, phố quả, xóm bánh, sân hội). Mỗi phiên ai cũng chọn một lá bước 1 tới 6 rồi chọn ô tới (đi đúng số bước, rẽ lối nào cũng được, không quay đầu), lật cùng lúc: tới sạp một mình thì được hàng, đụng nhau thì người đi ít bước hơn được. Phiên nào cũng có một sạp vàng thêm 4 lộc, mở ở chỗ nhiều người tới được. Gom mâm cầu vừa đủ xài, nồi bánh chưng, câu đối, đào mai, gà; cài pháo lén để đuổi người khác. Phiên cuối là giao thừa.
 
-- `chen-core.js`: luật và máy đi chợ, thuần tính toán, mọi may rủi sinh từ hạt giống nên máy nào tính cũng như nhau. `chen-ban.js`: ván với máy, chuyền một máy, phiên chợ hôm nay và bàn nhiều máy. `chen.js`, `chen.css`: sảnh, phòng chờ, bàn cờ.
+- `chen-core.js`: bản đồ (`BAN_DO`, sửa chuỗi chữ là đổi được chợ), luật và máy đi chợ, thuần tính toán, mọi may rủi sinh từ hạt giống nên máy nào tính cũng như nhau. `chen-ban.js`: ván với máy, chuyền một máy, phiên chợ hôm nay và bàn nhiều máy. `chen.js`, `chen.css`: sảnh, phòng chờ, bàn cờ.
+- `chen-canh.js`: cả chợ dựng 3D bằng `three.js`, nạp khi vào bàn. Máy không có WebGL2 thì chơi trên bàn phẳng 7×11 (cùng nút bấm, cùng luật). Nút của từng ô là HTML đặt đè đúng chỗ sạp. Kéo để xem quanh, chụm hai ngón hay lăn chuột để phóng, nút "Cả chợ" để nhìn toàn cảnh.
+- Cân luật bằng máy đấu máy: sau khi đổi bản đồ, số sạp mở (`moHang`), sạp vàng hay mẹo từng người thì chạy lại vài trăm ván và xem tỉ lệ thắng theo ghế, theo người.
 - Bốn chế độ: đi chợ với họ hàng máy (8 hay 12 phiên, chia đội Nội Ngoại khi đủ bốn), **Phiên chợ hôm nay** (cả nước cùng hàng cùng đối thủ, so với Bà Nội), chuyền một máy (2 tới 4 người, che bài giữa các lượt), chơi chung qua link với nhắn tin và gọi thoại (dùng lại `bai-thoai.js`).
 - Bàn chung ở `chenBan/{mã}`: ghế, ván, cờ "đã chốt", tin nhắn. Lựa chọn kín ở `chenKin/{mã}/{ván}/{phiên}`: chỉ đọc được khi cả bàn đã chốt, chốt rồi không đổi được. Lời hẹn gọi thoại ở `chenThoai/{mã}`. Người cuối rời bàn thì ba chỗ này được xoá; bàn bỏ hoang quá một ngày không đọc được nữa.
 - Giới hạn cần biết: chủ bàn đi hộ ghế máy, ghế rớt mạng và người chốt quá lâu (khoảng 30 tới 45 giây), nên chủ bàn sửa trang có thể ép nước đi của người khác. Điểm chỉ để vui.
-- Hình 3D: `pip install bpy`, `python3 tools/art3d/chen.py <thư mục>` rồi `python3 tools/art3d/chen-webp.py <thư mục>`. Đổi hình thì tăng `?v=chen1` trong `chen.js`, `index.html`, `moi.js`.
+- Hình 3D: `pip install bpy`, `python3 tools/art3d/chen.py <thư mục>` rồi `python3 tools/art3d/chen-webp.py <thư mục>`. Đổi hình thì tăng `?v=chen1` trong `chen.js`, `index.html`, `moi.js`; đổi `chen-canh.js` thì tăng `?v=` trong dòng `import` ở `chen.js`.
 - Kiểm tra: `node tests/chen-core.cjs` (luật, máy đấu máy), `node tests/chen-emulator.cjs` (nhiều máy qua quy tắc thật, thử dòm lựa chọn và đi hộ); nằm trong `npm test` và `npm run test:rooms`.
 - Khi triển khai, đưa `database.rules.json` lên trước Hosting.
 

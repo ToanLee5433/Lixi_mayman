@@ -47,7 +47,7 @@ const ChenBan = (() => {
         };
         table.submit = async (g, move) => {
             if (busy || closed || !table.S || table.S.het || players[g].bot || chosen[g] || !C.legal(table.S, g, move)) return false;
-            chosen[g] = { c: move.c, d: move.d, q: move.q ?? -1 };
+            chosen[g] = { c: move.c, to: move.to, q: move.q ?? -1 };
             if (table.pending().length) { table.onChange?.(); return true; }
             busy = true;
             const prev = table.S, moves = players.map((p, i) => p.bot ? C.bot(prev, i, skillOf(p.nv), d ? seeded(hat, prev.r, i) : Math.random) : chosen[i]);
@@ -145,7 +145,7 @@ const ChenBan = (() => {
         };
         async function write(g, move) { // lựa chọn kín trước, cờ "đã chốt" sau
             const S = table.S, at = game;
-            await kin.child(`${at}/${S.r}/${g}`).set({ c: move.c, d: move.d, q: move.q ?? -1 });
+            await kin.child(`${at}/${S.r}/${g}`).set({ c: move.c, to: move.to, q: move.q ?? -1 });
             await ref.child(`xong/${at}/${S.r}/${g}`).set(stamp());
         }
         table.submit = async (g, move) => {
