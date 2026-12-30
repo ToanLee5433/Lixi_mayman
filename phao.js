@@ -492,7 +492,7 @@ const Phao = (() => {
                 ${host ? `${nut('kieu', [['bai', 'Úp bài'], ['xuc', 'Lắc bầu cua']], l.t, 'Trò chơi')}${cheDs(l.c)}
                     <label class="hoi-check"><input type="checkbox" data-k="may" ${l.m ? 'checked' : ''}> Cho họ hàng ngồi cho đủ ${nut('so', (hai ? [4, 6] : [3, 4, 5, 6]).map(n => [n, n]), hai ? du : l.so || 4, 'Số người')}</label>
                     ${hai && thieu ? '<p class="phao-bao">Hai phe cần số người chẵn. Bật cho họ hàng ngồi cho đủ nhé.</p>' : ''}
-                    <button class="btn btn-gold btn-lg btn-block" data-k="batdau" ${thieu ? 'disabled' : ''}>Bắt đầu</button>` : `<p class="phao-bao">${TEN_KIEU[l.t]}, ${TEN_CHE[l.c]}. ${CHE_GIAI[l.c][1]} Chờ chủ mâm bắt đầu nhé.</p>`}</div>`;
+                    <div class="phao-bd"><button class="btn btn-gold btn-lg btn-block" data-k="batdau" ${thieu ? 'disabled' : ''}>Bắt đầu</button></div>` : `<p class="phao-bao">${TEN_KIEU[l.t]}, ${TEN_CHE[l.c]}. ${CHE_GIAI[l.c][1]} Chờ chủ mâm bắt đầu nhé.</p>`}</div>`;
             const q = k => h.querySelector(`[data-k=${k}]`);
             q('gui').onclick = e => ChoiBan.gui('Nổ Như Pháo', `Vô chơi Nổ Như Pháo với cả nhà nè, mã bàn ${table.code}. Ai xạo bị bắt là châm pháo!`, url, e.currentTarget);
             h.querySelector('details').ontoggle = e => { const box = q('qr'); if (e.target.open && !box.childElementCount) ChoiBan.qr(box, url); };

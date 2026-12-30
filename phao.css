@@ -170,6 +170,8 @@
     .phao-minh {gap:6px} .phao-bua {gap:3px} .phao-bua i {padding:2px 4px;font-size:.62rem} .phao-ong.to {gap:1px} .phao-ong.to i {width:6px}
     .phao-bien {gap:6px;padding-inline:6px} .phao-bien b {font-size:.9rem} .phao-bien img {width:26px;height:26px} .phao-tren {gap:4px}
 }
+/* Sảnh chờ dài hơn bảng dưới thì nút Bắt đầu vẫn nằm trong tầm tay */
+.phao-bd {position:sticky;z-index:2;bottom:calc(-1 * max(10px,env(safe-area-inset-bottom)));margin-bottom:calc(-1 * max(10px,env(safe-area-inset-bottom)));padding:6px 0 max(10px,env(safe-area-inset-bottom));background:#2d040a}
 @media (prefers-reduced-motion:reduce) {
     .phao-san *,.phao-san *::before {animation:none!important;transition:none!important}
 }

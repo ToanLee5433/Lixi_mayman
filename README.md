@@ -152,7 +152,8 @@ Trò tự nghĩ, mở bằng `?hoi=chencho` (thêm `&ban=MÃ` để vào thẳng
 
 Trò nói xạo quanh mâm Tết. Giữa mâm có một dây pháo dài dần theo từng lượt; người bị bắt xạo, hoặc bắt trật, phải châm cả dây bằng ống 12 quả của mình, trong đó đúng một quả đùng.
 
-- Hai trò: **Úp bài** (úp 1 đến 3 lá, nói toàn món của vòng) và **Lắc bầu cua** (đoán cả bàn có ít nhất mấy con gì). Hai kiểu: **Đấu loại** và **Đêm giao thừa** (sáu vòng, không ai bị loại, vòng cuối dây pháo gấp đôi). Ba lá bùa mỗi ván một lần: gáo nước, kính lúp, châm dầu.
+- Hai trò: **Úp bài** (úp 1 đến 3 lá, nói toàn món của vòng) và **Lắc bầu cua** (đoán cả bàn có ít nhất mấy con gì). Ba lá bùa mỗi ván một lần: gáo nước, kính lúp, châm dầu.
+- Năm kiểu: **Đấu loại**; **Nội đấu Ngoại** (hai phe ngồi xen kẽ, 4 hoặc 6 người, mỗi người được đỡ pháo cho người nhà một lần); **Lộc trời** (mỗi vòng một biến cố trong sáu, không lặp hai vòng liền; Thần Tài chỉ trả gáo nước hoặc dầu vì quy tắc máy chủ chỉ cho soi một lần mỗi ván); **Pháo tép** (ống 6 quả); **Đêm giao thừa** (sáu vòng, không ai bị loại, vòng cuối dây pháo gấp đôi).
 - Luật ở `phao-core.js` (chạy được trong node), bàn chơi ở `phao-ban.js`, giao diện ở `phao.js` + `phao.css`, cảnh 3D dựng bằng mã ở `phao-canh.js` (dùng `three.js`, chỉ tải khi vào chơi). Chơi một mình với họ hàng máy không cần mạng.
 - Bàn trực tiếp: `phaoBan/{mã}` cho cả bàn đọc, nước đi chỉ được thêm vào cuối; bài và xúc xắc úp ở `phaoKin/{mã}` chỉ chính ghế đó và chủ bàn đọc được, lật ra thì quy tắc dữ liệu so với bản đã úp. May rủi của dây pháo lấy từ giờ máy chủ. Chủ bàn giữ bài của ghế máy và người vắng, nên chủ bàn sửa trang có thể xem các bài đó. Điểm chỉ để vui.
 - Nhắn tin, gọi thoại (`bai-thoai.js`, lời hẹn ở `phaoThoai/{mã}`), giọng nhân vật (`phao-giong.js`; sửa câu ở `tools/giong/phao-loi.json`, chạy `tools/giong/phao.py`, tăng `?v=`), link mời và ảnh "mặt nhọ" để khoe.

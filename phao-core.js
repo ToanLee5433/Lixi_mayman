@@ -13,7 +13,7 @@ const PhaoCore = (() => {
         { id: 'oan', ten: 'Kỵ vu oan', y: 'Hô “Xạo!” trật thì châm gấp đôi' },
         { id: 'nguoc', ten: 'Đi giật lùi', y: 'Vòng này đi ngược chiều' },
         { id: 'vang', ten: 'Dê Lộc đi chơi', y: 'Dê Lộc, con lộc hết thế được' },
-        { id: 'thantai', ten: 'Thần Tài gõ cửa', y: 'Châm không nổ được trả một bùa' }
+        { id: 'thantai', ten: 'Thần Tài gõ cửa', y: 'Châm không nổ được trả nước hoặc dầu' }
     ];
     const phe = g => g % 2; // ghế chẵn là phe Nội, ghế lẻ là phe Ngoại: ngồi xen kẽ quanh mâm
     const DE = 3; // lá Dê Lộc thế được mọi món
@@ -221,7 +221,8 @@ const PhaoCore = (() => {
             } else {
                 S.dot[g] += dayDot;
                 if (S.le === 'thantai' && S.coBua) { // lá bùa đã dùng từ trước, không trả ngay gáo nước vừa hắt
-                    tra = ['nuoc', 'soi', 'dau'].find(b => !S.bua[g][b] && !(b === 'nuoc' && m.nuoc)) || null;
+                    // Không trả kính lúp: quy tắc máy chủ chỉ cho mỗi người soi một lần mỗi ván.
+                    tra = ['nuoc', 'dau'].find(b => !S.bua[g][b] && !(b === 'nuoc' && m.nuoc)) || null;
                     if (tra) S.bua[g][tra] = true;
                 }
             }

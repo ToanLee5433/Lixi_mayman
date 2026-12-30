@@ -61,6 +61,7 @@ assert.strictEqual(vong('loc', 'gio').day, 3);
 for (const [le, xao] of [['vang', true], ['gio', false]]) { let T = vong('loc', le); T = P.di(T, { k: 'up', g: 0, c: [0] }).s; T = P.di(T, { k: 'bat', g: 1 }).s; T = P.di(T, { k: 'lat', g: 0, v: [P.DE] }).s; assert.strictEqual(T.thua, xao ? 0 : 1, 'Dê Lộc đi chơi thì hết thế được'); }
 { let T = vong('loc', 'oan'); T = P.di(T, { k: 'up', g: 0, c: [0] }).s; T = P.di(T, { k: 'bat', g: 1 }).s; T = P.di(T, { k: 'lat', g: 0, v: [0] }).s; assert.strictEqual(P.daiDay(T), 4, 'vu oan thì gấp đôi'); }
 { let T = vong('loc', 'thantai'); T = P.di(T, { k: 'up', g: 0, c: [0], dau: true }).s; T = P.di(T, { k: 'bat', g: 1 }).s; T = P.di(T, { k: 'lat', g: 0, v: [1] }).s; const r = P.di(T, { k: 'dot', g: 0, x: .999 }); assert.strictEqual(r.su[0].tra, 'dau'); assert(r.s.bua[0].dau); }
+{ let T = vong('loc', 'thantai'); T = P.di(T, { k: 'up', g: 0, c: [0] }).s; T = P.di(T, { k: 'bat', g: 1 }).s; T = P.di(T, { k: 'lat', g: 0, v: [1] }).s; T.bua[0].soi = false; const r = P.di(T, { k: 'dot', g: 0, x: .999 }); assert.strictEqual(r.su[0].tra, null, 'kính lúp mỗi ván một lần: máy chủ không cho soi lại nên Thần Tài không trả lá này'); assert(!r.s.bua[0].soi); }
 { let T = vong('tep'); assert.strictEqual(T.ong, 6); T = P.di(T, { k: 'up', g: 0, c: [0, 1, 2], dau: true }).s; assert.strictEqual(T.day, 6); assert.strictEqual(P.nguyCo(0, P.daiDay(T), T.ong), 1); }
 assert(!P.di(P.tao(3, { che: 'loc' }), { k: 'chia', mon: 0, dau: 0 }).ok, 'lộc trời phải có biến cố');
 

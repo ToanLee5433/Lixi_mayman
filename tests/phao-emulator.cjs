@@ -32,13 +32,14 @@ function auto(table) {
     table.onEvent = async su => { table.events.push(...su.map(e => e.k)); };
     table.onChange = () => {
         const S = table.S; if (busy || !S || table.me < 0) return;
-        const mine = (S.pha === 'choi' && S.luot === table.me && table.tay) || (S.pha === 'dot' && S.thua === table.me);
+        const do_ = P.coTheDo(S, table.me), mine = (S.pha === 'choi' && S.luot === table.me && table.tay) || (S.pha === 'dot' && S.thua === table.me) || do_;
         if (!mine) return; busy = true;
         setTimeout(async () => {
             try {
                 const s = table.S; if (!s) return;
                 let move = null;
                 if (s.pha === 'dot' && s.thua === table.me) move = { k: 'dot' };
+                else if (P.coTheDo(s, table.me)) move = { k: 'do' };
                 else if (s.pha === 'choi' && s.luot === table.me) {
                     if (s.cuoi && s.cuoi.g !== table.me && s.bua[table.me].soi && !table.nhin) move = { k: 'soi', p: s.kieu === 'bai' ? s.cuoi.c[0] : 2 };
                     else move = P.may(s, table.me, table.tay, 'bac', table.nhin ? { nhin: table.nhin.v } : {});
@@ -46,7 +47,7 @@ function auto(table) {
                 }
                 if (move && await table.send(move) && move.k === 'soi') table.soiThay.push(move.p);
             } finally { busy = false; setTimeout(() => table.onChange?.(), 20); }
-        }, 30);
+        }, S.pha === 'dot' && !do_ && S.che === 'phe' && P.nguoiSong(S).some(g => P.coTheDo(S, g)) ? 700 : 30); // người thua đợi một nhịp cho người nhà kịp đỡ
     };
 }
 async function gather(people, options) {
@@ -122,7 +123,8 @@ async function full(kieu, che, so, humans) { // Cả ván: mọi máy tính ra y
         if (che === 'giaothua') assert.equal(S.vong, P.VAN_GIAO_THUA);
     }
     const nuoc = Object.values(tables[0].data.van.nuoc);
-    console.log(`  ${kieu}/${che} ${so} ghế, ${humans} người: ${nuoc.length} nước, soi ${tables.reduce((n, t) => n + t.soiThay.length, 0)} lần`);
+    if (che === 'phe' && humans === so) assert.ok(nuoc.some(x => x.k === 'do'), 'cả bàn là người thật mà không ai đỡ pháo được');
+    console.log(`  ${kieu}/${che} ${so} ghế, ${humans} người: ${nuoc.length} nước, soi ${tables.reduce((n, t) => n + t.soiThay.length, 0)} lần, đỡ ${nuoc.filter(x => x.k === 'do').length} lần`);
     for (const t of tables) { assert.equal(t.lost, 0); await t.leave(); }
     for (const p of people) p.off();
 }
@@ -139,12 +141,26 @@ async function hostLeaves() { // Chủ bàn bỏ đi giữa ván: người khác
     for (const p of people) p.off();
 }
 
+async function allLeave() { // Cả bàn rời cùng một lúc: mâm, bài và lời hẹn gọi thoại đều phải được dọn
+    const people = await Promise.all(['An', 'Bình', 'Chi'].map(n => client(n))), tables = await gather(people, rule()), outsider = await client('Lạ'), code = tables[0].code;
+    await tables[0].start(); await until(() => tables.every(t => t.S?.pha === 'choi'), 'vào ván');
+    await Promise.all(tables.map(t => t.leave()));
+    assert.equal((await D.get(outsider.at('phaoBan/' + code))).val(), null, 'mâm còn nằm lại sau khi cả bàn rời đi');
+    for (const p of [...people, outsider]) p.off();
+}
+
 (async () => {
     await secrets(); console.log('  bài kín, chống gian lận, nhắn tin, gọi thoại: ok');
     await full('bai', 'loai', 4, 3);
     await full('xuc', 'giaothua', 3, 2);
     await full('xuc', 'loai', 6, 4);
     await full('bai', 'giaothua', 2, 2);
+    await full('bai', 'phe', 4, 4);
+    await full('xuc', 'phe', 6, 2);
+    await full('bai', 'loc', 4, 3);
+    await full('xuc', 'loc', 3, 2);
+    await full('bai', 'tep', 5, 3);
+    await allLeave(); console.log('  cả bàn rời cùng lúc, mâm được dọn: ok');
     await hostLeaves(); console.log('  chủ bàn bỏ đi, ván vẫn xong: ok');
     console.log('Nổ Như Pháo: bàn trực tiếp OK.'); process.exit(0);
 })().catch(error => { console.error(error); process.exit(1); });
