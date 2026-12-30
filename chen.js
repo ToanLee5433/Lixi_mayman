@@ -292,15 +292,16 @@ const Chen = (() => {
             if (!canh || !shown || busy || (!ep && (canh.tuDo || Date.now() < dungTay))) return;
             if (caCho || viewer < 0 || shown.het || t.chosen(viewer)) return canh.nhin();
             const tu = shown.p[viewer].pos, rong = $('#cc-vong').clientWidth >= 700; // màn rộng thì nhìn cả chợ đã đủ to
-            if (sel) return canh.nhin([tu, ...C.path(tu, sel.to, sel.c)], rong ? 1.7 : 2.6);
-            if (card) return canh.nhin([tu, ...C.ways(tu, card).keys()], rong ? 1.7 : 2.6);
+            const che = $('.cc-hud').offsetHeight + 10; // tấm chữ phía trên đang che ngần này
+            if (sel) return canh.nhin([tu, ...C.path(tu, sel.to, sel.c)], rong ? 1.7 : 2.6, che);
+            if (card) return canh.nhin([tu, ...C.ways(tu, card).keys()], rong ? 1.7 : 2.6, che);
             if (rong) return canh.nhin();
             canh.nhin(quanh(viewer), 2.3);
         }
         const look = (list, sat = 2.6) => { if (canh && !fast && !calm()) canh.nhin(list, sat); };
         if (coBaChieu()) {
             root.classList.add('cc-cho-canh');
-            import('./chen-canh.js?v=chen3').then(mod => {
+            import('./chen-canh.js?v=chen4').then(mod => {
                 if (closed) return;
                 canh = mod.dungCho($('#cc-canh'), { nhe: calm() || document.documentElement.dataset.canh === 'it', calm: calm(), nha: C.HOMES, o: C.TILES, ke: C.NEXT, mauGhe: COLOR, doi: place });
                 root.classList.remove('cc-cho-canh'); root.classList.add('cc-3d'); herd.innerHTML = ''; $('[data-c=xa]').hidden = false;

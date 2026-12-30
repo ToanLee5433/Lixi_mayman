@@ -584,7 +584,8 @@ export function dungCho(canvas, { nhe = false, calm = false, nha, o: CAC_O, ke: 
         Object.assign(toan, vua(ds, khung));
         canh.fog.near = toan.d * 1.12; canh.fog.far = toan.d * 2.3;
     }
-    const nhinO = (ds, sat = 2.8) => vua(ds.flatMap(i => goc(...toaDo(i))), khung, toan.d / sat);
+    /** tren: tấm chữ đang che bao nhiêu px phía trên, chừa ra cho khỏi khuất chỗ cần xem. */
+    const nhinO = (ds, sat = 2.8, tren = 0) => { const y = Math.max(khung.y, Math.min(tren, H * .45)); return vua(ds.flatMap(i => goc(...toaDo(i))), { ...khung, y, h: khung.y + khung.h - y }, toan.d / sat); };
     function ve_(c) { Object.assign(dich, c); tay = false; ban = true; }
 
     function doKhung(w, h, o) {
@@ -773,7 +774,7 @@ export function dungCho(canvas, { nhe = false, calm = false, nha, o: CAC_O, ke: 
         sang(ds) { dsSang = ds; datSang(); },
         phi,
         /** Đưa máy tới mấy ô này; không đưa gì thì về toàn cảnh. */
-        nhin(ds, sat) { ve_(ds?.length ? nhinO(ds, sat) : toan); },
+        nhin(ds, sat, tren) { ve_(ds?.length ? nhinO(ds, sat, tren) : toan); },
         get tuDo() { return tay; },
         keo, phong,
         gio: datGio,
