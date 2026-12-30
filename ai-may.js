@@ -23,6 +23,10 @@ const AiMay = (() => {
         ghi('lixi-ai-luot', nay + ':' + (da + 1));
         return true;
     }
+    const hetLuot = () => {
+        const [ngay, n] = (doc('lixi-ai-luot') || '').split(':');
+        return ngay === new Date().toISOString().slice(0, 10) && Number(n) >= TRAN_NGAY;
+    };
     /** viec: 'de' | 'cham' | 'viet'; tin: [{vai:'user'|'model', chu}]. Trả về đối tượng hoặc null. */
     async function hoi(viec, tin, thamSo) {
         if (!bat() || (typeof navigator === 'object' && navigator.onLine === false) || nghiDen > Date.now() || !conLuot()) return null;
@@ -55,5 +59,5 @@ const AiMay = (() => {
         p.textContent = bat() ? 'Chữ bạn gõ được gửi tới dịch vụ AI, đừng gõ thông tin riêng.' : chuTat;
         return p;
     }
-    return { bat, hoi, dong, riengTu, datUrl: v => { url = v; nghiDen = 0; } };
+    return { bat, hoi, dong, riengTu, hetLuot, datUrl: v => { url = v; nghiDen = 0; } };
 })();
