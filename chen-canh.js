@@ -677,7 +677,7 @@ export function dungCho(canvas, { nhe = false, calm = false, nha, o: CAC_O, ke: 
         let n = 0;
         for (let k = 1; k < qua.length; k++) { const [ax, az] = toaDo(qua[k - 1]), [bx, bz] = toaDo(qua[k]);
             for (const f of [.34, .66, 1]) {
-                let m = chan_[n]; if (!m) { m = chan_[n] = new T.Mesh(new T.CircleGeometry(.17, 14), new T.MeshBasicMaterial({ color: '#3dff9a', transparent: true, depthTest: false, fog: false })); m.rotation.x = -PI / 2; m.renderOrder = 4; }
+                let m = chan_[n]; if (!m) { m = chan_[n] = new T.Mesh(new T.CircleGeometry(.24, 16), new T.MeshBasicMaterial({ color: '#3dff9a', transparent: true, depthTest: false, fog: false })); m.rotation.x = -PI / 2; m.renderOrder = 4; }
                 if (m.parent !== the) the.add(m);
                 m.visible = true; m.position.set(ax + (bx - ax) * f, .16, az + (bz - az) * f + .86); m.scale.setScalar(f === 1 ? 1.5 : 1); n++;
             }
