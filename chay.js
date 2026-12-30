@@ -73,6 +73,7 @@ const Chay = (() => {
         const phu = () => o.kieu === 'ngay' ? 'Đường hôm nay' : o.kieu === 'ho' ? `Đua với ${o.doi.name}` : o.kieu === 'ban' ? 'Đua cả bàn' : o.moc ? `Vượt ${o.moc.ten}: ${vn(o.moc.diem)}` : nho.ky ? `Kỷ lục ${vn(nho.ky)}` : 'Lượt đầu tiên';
         function dayChoi() {
             const cam = matchMedia('(pointer:coarse)').matches, buoc = cam ? ['Vuốt trái, phải để đổi làn', 'Vuốt lên để nhảy', 'Vuốt xuống để trượt'] : ['← → để đổi làn', '↑ để nhảy', '↓ để trượt']; let i = 0; const e = $('day');
+            buoc.unshift('Dê tự chạy, bạn né và nhặt xu');
             const tiep = () => { if (dongRoi || che !== 'choi' || i >= buoc.length) { e.hidden = true; if (i >= buoc.length) { nho.day = true; luu(); } return; } e.textContent = buoc[i++]; e.hidden = false; setTimeout(tiep, 2300); }; tiep();
         }
 
@@ -129,12 +130,12 @@ const Chay = (() => {
             $('diem').textContent = dua ? `${Math.floor(g.d)} m` : vn(g.diem); $('xu').textContent = g.xu;
             const b = []; if (g.khien) b.push(['h-non', 1]); if (g.nam > 0) b.push(['h-namcham', g.nam / 9]); if (g.doi > 0) b.push(['h-hoamai', g.doi / 10]); if (g.bay > 0) b.push(['i-phao', g.bay / 5.2]);
             $('bua').innerHTML = b.map(q => `<li style="--con:${q[1].toFixed(2)}"><img src="art/3d/${q[0]}.webp" alt=""></li>`).join('');
-            if (dua) { const ds = [['Bạn', g.d, aoNay()[2], 1], ...(doi ? [[doi.name, doi.g.d, '#ff5f95']] : banGhe().map(([i, s]) => [s.n, noi[i]?.d ?? s.h, mauGhe[i]]))], hang = 1 + ds.filter(q => q[1] > g.d + .01).length; $('dua').innerHTML = `<b>Hạng ${hang}</b><div>${ds.reverse().map(q => `<i class="${q[3] ? 'toi' : ''}" style="left:${(q[1] / dua * 100).toFixed(1)}%;--m:${q[2]}">${esc([...q[0]][0])}</i>`).join('')}</div>`; }
+            if (dua) { const ds = [['Bạn', g.d, aoNay()[2], 1], ...(doi ? [[doi.name, doi.g.d, '#ff5f95']] : banGhe().map(([i, s]) => [s.n, noi[i]?.d ?? s.h, mauGhe[i]]))], hang = 1 + ds.filter(q => q[1] > g.d + .01).length; $('dua').innerHTML = `<b>Hạng ${hang}</b><div>${ds.reverse().map(q => `<i class="${q[3] ? 'toi' : Math.abs(q[1] - g.d) < dua * .06 ? 'ben' : ''}" style="left:${(q[1] / dua * 100).toFixed(1)}%;--m:${q[2]}">${q[3] ? 'Bạn' : esc([...q[0]][0])}</i>`).join('')}</div>`; }
             if (o.ban && che === 'choi' && now - guiLuc > 340) { guiLuc = now; o.ban.trangThai({ r: o.r, h: Math.floor(g.d), x: g.l + (g.truot > 0 ? -3 : g.y > .3 ? 3 : 0), o: 1 }); }
         }
 
         // ---------- Hết lượt ----------
-        function bangKet(html, gan) { const h = $('ket'); $('dua').hidden = true; $('hien').classList.remove('bat'); h.innerHTML = `<div class="khung chay-bangket">${html}</div>`; h.hidden = false; gan(s => h.querySelector(`[data-k=${s}]`)); h.querySelector('.btn')?.focus({ preventScroll: true }); }
+        function bangKet(html, gan) { const h = $('ket'); if (dua && g.xong) $('diem').textContent = `${dua} m`; $('dua').hidden = true; $('hien').classList.remove('bat'); h.innerHTML = `<div class="khung chay-bangket">${html}</div>`; h.hidden = false; gan(s => h.querySelector(`[data-k=${s}]`)); h.querySelector('.btn')?.focus({ preventScroll: true }); }
         function tongKet() {
             che = 'ket'; const met = Math.floor(g.d), diem = Math.floor(g.diem), ngay = o.kieu === 'ngay', kyCu = ngay ? homNay().cao : nho.ky, moiKy = diem > kyCu, vuot = o.moc && diem > o.moc.diem; const cuu = !g.cuuRoi && kit.seeds >= 50;
             const cau = g.boi?.hoi !== undefined ? C.hoi[g.boi.hoi] : C.hoi[Math.floor(Math.random() * C.hoi.length)];

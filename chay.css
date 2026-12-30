@@ -26,3 +26,5 @@
 @media (max-height:480px) {.chay-hien {top:22%} .chay-tu {inset:auto 4% 14px auto;margin:0;width:min(46%,380px)} .chay-day {bottom:8%} .chay-bua {top:64px;grid-auto-flow:column} .chay-dua {top:62px}}
 @media (min-width:900px) and (min-height:481px) {.chay-tu {inset:auto 10% 26% auto;margin:0}}
 @media (prefers-reduced-motion:reduce) {.chay-hien.bat {animation-timing-function:step-end} .chay-cauhoi,.chay-dem {animation:none}}
+/* Người chạy sát mình thì dấu tụt xuống, không đè lên dấu "Bạn" */
+.chay-dua .toi {font-size:.68rem} .chay-dua .ben {translate:0 22px}
