@@ -448,3 +448,4 @@ body.dang-to {overflow:hidden}
     .chung .hoi-loto .hoi-caller .chung-dem {display:none}
     .chung .hoi-loto .hoi-caller [data-c=ket] {grid-column:1/-1}
 }
+.hang-trung {display:block;font-weight:700} .hang-trung b {font-size:1.2em;color:var(--son)}
