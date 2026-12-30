@@ -403,22 +403,29 @@ const Bai = (() => {
         }
         // Vuốt ngang để nhấc nhiều lá, hất lên để đánh.
         const tay = $('#b-tay'); let drag = null;
-        tay.addEventListener('pointerdown', event => { const el = event.target.closest('[data-la]'); swiped = false; if (!el || event.button) return; const c = Number(el.dataset.la), [px, py] = Xoay.diem(event.clientX, event.clientY); drag = { c, x: px, y: py, on: !chosen.includes(c), seen: new Set(), had: chosen.includes(c), pan }; if (event.pointerType === 'touch') peek(el); });
+        tay.addEventListener('pointerdown', event => { const el = event.target.closest('[data-la]'); swiped = false; if (!el || event.button) return; const c = Number(el.dataset.la), [px, py] = Xoay.diem(event.clientX, event.clientY); drag = { c, x: px, y: py, on: !chosen.includes(c), seen: new Set(), had: chosen.includes(c), pan }; if (event.pointerType === 'touch') peek(el, 170); });
         // Chạm giữ một lá để soi to, khỏi bấm nhầm trên màn nhỏ.
         let peeking = 0;
-        function peek(el) { unpeek(); peeking = setTimeout(() => { const box = $('#b-xem'), b = Xoay.hop(el); box.innerHTML = card(id, Number(el.dataset.la)); box.hidden = false; box.style.left = Math.max(6, Math.min(Xoay.rong() - 128, b.left + b.width / 2 - 61)) + 'px'; box.style.top = Math.max(6, b.top - 196) + 'px'; swiped = true; }, 340); }
-        function unpeek() { clearTimeout(peeking); const box = $('#b-xem'); if (!box.hidden) { box.hidden = true; setTimeout(() => { swiped = false; }, 60); } }
+        // Lá đang nằm dưới ngón tay hiện to phía trên tay bài: ngón che mất chất vẫn đọc được, nhả tay là chọn đúng lá đó.
+        function soi(el) { const box = $('#b-xem'), b = Xoay.hop(el); if (box.hidden || box.dataset.la !== el.dataset.la) { box.dataset.la = el.dataset.la; box.innerHTML = card(id, Number(el.dataset.la)); box.hidden = false; } box.style.left = Math.max(6, Math.min(Xoay.rong() - 128, b.left + b.width / 2 - 61)) + 'px'; box.style.top = Math.max(6, b.top - 196) + 'px'; }
+        function peek(el, sau) { unpeek(); peeking = setTimeout(() => soi(el), sau); }
+        function unpeek() { clearTimeout(peeking); $('#b-xem').hidden = true; }
         tay.addEventListener('wheel', event => { if (id !== 'lacuoi') return; const was = pan; pan += event.deltaX || event.deltaY; drawHand(); if (pan !== was) event.preventDefault(); }, { passive: false });
         addEventListener('pointermove', slide); addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
         function slide(event) {
-            if (!drag || closed) return; const [px, py] = Xoay.diem(event.clientX, event.clientY), dx = px - drag.x, dy = py - drag.y; if (Math.abs(dx) + Math.abs(dy) > 10) unpeek();
+            if (!drag || closed) return; const [px, py] = Xoay.diem(event.clientX, event.clientY), dx = px - drag.x, dy = py - drag.y; if (Math.abs(dy) > 24 && Math.abs(dy) > Math.abs(dx) || id !== 'tienlen' && Math.abs(dx) > 10) unpeek(); /* hất lên để đánh, hay kéo trượt tay bài: thôi soi */
             if (id !== 'tienlen') { if (drag.wide || Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy)) { drag.wide = swiped = true; pan = drag.pan - dx; drawHand(); } return; } if (!drag.wide && (Math.abs(dx) < 14 || Math.abs(dy) > Math.abs(dx) * 1.3)) return;
             drag.wide = swiped = true; const at = document.elementFromPoint(event.clientX, event.clientY)?.closest?.('#b-tay [data-la]'); let changed = false;
+            if (at && event.pointerType === 'touch') { clearTimeout(peeking); soi(at); }
             for (const c of [drag.c, at && Number(at.dataset.la)]) if (c !== null && c !== undefined && !drag.seen.has(c)) { drag.seen.add(c); if (drag.on !== chosen.includes(c)) { chosen = drag.on ? [...chosen, c] : chosen.filter(x => x !== c); changed = true; } }
             if (changed) { play('bairut', { vol: .4, pitch: 1.1 }); drawHand(); drawButtons(); }
         }
         function drop(event) {
-            unpeek(); if (!drag) return; const d = drag, [px, py] = Xoay.diem(event.clientX, event.clientY), up = d.y - py; drag = null; if (event.type === 'pointercancel' || d.wide || up < 46 || Math.abs(px - d.x) > up * 1.2 || closed) { if (d.wide) setTimeout(() => { swiped = false; }, 60); return; }
+            const dangSoi = !$('#b-xem').hidden; unpeek(); if (!drag) return; const d = drag, [px, py] = Xoay.diem(event.clientX, event.clientY), up = d.y - py; drag = null; if (event.type === 'pointercancel' || d.wide || up < 46 || Math.abs(px - d.x) > up * 1.2 || closed) {
+                if (d.wide) setTimeout(() => { swiped = false; }, 60);
+                else if (dangSoi && event.type === 'pointerup' && !closed) { /* Giữ để soi rồi nhả là chọn. Giữ lâu thì điện thoại không báo "bấm" nên tự chọn ở đây. */ swiped = true; setTimeout(() => { swiped = false; }, 60); if (id === 'lacuoi') chosen = d.had ? [] : [d.c]; else pick(d.c); drawHand(); drawButtons(); }
+                return;
+            }
             swiped = true; setTimeout(() => { swiped = false; }, 60); if (!d.had) { if (id === 'lacuoi') chosen = [d.c]; else pick(d.c); } drawHand(); drawButtons(); const button = root.querySelector('[data-b=danh]'); if (button && !button.disabled) playCards();
         }
         root.addEventListener('click', event => {
@@ -547,7 +554,7 @@ const Bai = (() => {
             if (view === api) { view = null; document.body.classList.remove('gop-dang-choi'); if (silent) return; onClose?.(); }
         }
         table.onStart = begin; table.onMove = item => { queue.push(item); pump(); };
-        table.onChange = () => { if (closed || running || queue.length) { if (!closed && !running) pump(); return; } draw(); if (table.S?.phase === 'het' && table.stage !== 'xao') { result(); const slot = root.querySelector('#b-chohost'); if (slot && table.isDriver?.()) { root.querySelector('.bai-ket').remove(); counted = null; paid = true; result(); } } };
+        table.onChange = () => { if (closed || running || queue.length) { if (!closed && !running) pump(); return; } draw(); if (table.S?.phase === 'het' && table.stage !== 'xao') { result(); const slot = root.querySelector('#b-toi'); /* khách vừa được làm chủ bàn thì vẽ lại để có nút Ván nữa */ if (slot && table.isDriver?.()) { root.querySelector('.bai-ket').remove(); counted = null; paid = true; result(); } } };
         const api = { close, table, get chosen() { return chosen; }, draw }; view = api; begin(); $('[data-b=thoat]').focus({ preventScroll: true });
         return api;
     }
