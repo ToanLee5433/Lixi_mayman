@@ -41,7 +41,7 @@ const Xuan = (() => {
     const vatLay = { ongtre: 1, tuimuoi: 2, cuonchu: 4, canhloc: 8 };
 
     let canhMo = null, van = null;
-    const taiCanh = bao => canhMo ||= import('./xuan-canh.js?v=xuan3').then(async m => ({ m, kho: await m.tai(bao) })).catch(e => { canhMo = null; throw e; });
+    const taiCanh = bao => canhMo ||= import('./xuan-canh.js?v=xuan5').then(async m => ({ m, kho: await m.tai(bao) })).catch(e => { canhMo = null; throw e; });
 
     function choi(o = {}) { // o: { ban, tiep, lua: {lua, ten}, boc: chỉ ra đình bốc số rồi về }
         van?.dong(true);
@@ -67,7 +67,7 @@ const Xuan = (() => {
         const nhacMuc = m => { try { Nhac.level(m); } catch { /* không có nhạc */ } };
 
         // ---------- Tờ việc: một khung nhỏ phía dưới, mỗi chặng một thao tác ----------
-        function moViec(html, lop = '') { dangViec = true; catKe(); $('hien').classList.remove('bat'); nen.classList.add('dang-viec'); dan = null; cam = null; viec.className = 'xuan-viec ' + lop; viec.innerHTML = html; viec.hidden = false; $('tay').hidden = true; const b = viec.querySelector('.btn-gold,button,input'); if (matchMedia('(pointer:fine)').matches) b?.focus({ preventScroll: true }); return s => viec.querySelector(`[data-v=${s}]`); }
+        function moViec(html, lop = '') { dangViec = true; catKe(); $('hien').classList.remove('bat'); nen.classList.add('dang-viec'); dan = null; cam = null; viec.className = 'xuan-viec ' + lop; viec.innerHTML = html; viec.hidden = false; $('tay').hidden = true; const b = viec.querySelector('.btn-gold') || viec.querySelector('button,input'); if (matchMedia('(pointer:fine)').matches) b?.focus({ preventScroll: true }); return s => viec.querySelector(`[data-v=${s}]`); }
         function dongViec() { dangViec = false; nen.classList.remove('dang-viec'); viec.hidden = true; viec.innerHTML = ''; S.may = null; S.anToi = false; p.dang = ''; $('tay').hidden = false; ve.focus({ preventScroll: true }); if (tuDi) setTimeout(() => { if (!dongRoi && !dangViec && !dan && tuDi && buoc && buoc !== 'het') danDuong(); }, 700); }
         const bam = (nut, su = 'click') => new Promise(r => nut.addEventListener(su, r, { once: true }));
         const chon = ds => new Promise(r => ds.forEach((b, i) => { b.onclick = () => { ds.forEach(x => { x.onclick = null; }); r(i); }; }));
@@ -103,7 +103,7 @@ const Xuan = (() => {
         // ---------- Các việc trên đường ----------
         const lam = {
             async sucsac() {
-                const d = C.diem(nga, .46); quay(p.x + S.sucsac.nx, p.z + S.sucsac.nz); can(p.x - S.sucsac.nx * 2.2 + d.dx * 3.6, 2.3, p.z - S.sucsac.nz * 2.2 + d.dz * 3.6, p.x + S.sucsac.nx * 1.0, .62, p.z + S.sucsac.nz * 1.0, .6, 52); p.tay = 'ongtre'; toaSang(p.x + S.sucsac.nx, p.z + S.sucsac.nz, 6.5);
+                const d = C.diem(nga, .46); p.h = Math.atan2(S.sucsac.nx, S.sucsac.nz); can(S.sucsac.x - S.sucsac.nx * 2.2 + d.dx * 3.6, 2.3, S.sucsac.z - S.sucsac.nz * 2.2 + d.dz * 3.6, S.sucsac.x + S.sucsac.nx * 1.0, .62, S.sucsac.z + S.sucsac.nz * 1.0, .6, 52); p.tay = 'ongtre'; toaSang(S.sucsac.x + S.sucsac.nx, S.sucsac.z + S.sucsac.nz, 6.5);
                 const cau = [['Súc sắc', 'súc sẻ', 'nhà nào', 'còn đèn'], ['còn lửa', 'mở cửa', 'cho anh em', 'chúng tôi vào'], ['bước lên', 'giường cao', 'thấy đôi', 'rồng ấp']], nhip = 620;
                 const $v = moViec(`<h2>Gõ ống tre theo nhịp trống</h2><p class="xuan-cau" data-v="cau">Bấm khi vòng khép vừa nút.</p><button class="xuan-go" data-v="go"><i></i>Gõ</button><ol class="xuan-nhip" aria-hidden="true">${'<li></li>'.repeat(12)}</ol>`), cham = [...viec.querySelectorAll('li')], nut = $v('go'); let trung = 0, dau = 0; const da = new Set();
                 await cho(900); het(); const go = () => { keu('xucxac', { vol: .9, pitch: 1.05 }); keu('dap', { vol: .35, pitch: 1.6 }); if (!dau) return; const k = Math.round((performance.now() - dau) / nhip), lech = Math.abs(performance.now() - dau - k * nhip); if (k >= 0 && k < 12 && !da.has(k)) { da.add(k); const dung = lech < 185; if (dung) { trung++; not(2 + k % 5, { vol: .6 }); } cham[k].className = dung ? 'trung' : 'lo'; nut.classList.remove('no'); void nut.offsetWidth; nut.classList.add(dung ? 'no' : 'hut'); setTimeout(() => nut.classList.remove('hut'), 160); } };
@@ -132,7 +132,7 @@ const Xuan = (() => {
             },
             async chu() {
                 quay(-9.4, -46); can(-4.9, 2.3, -49.2, -9.3, .95, -46.2, .5, 44); let $v = moViec(`<h2>Thầy đồ Cóc hỏi: con xin chữ gì?</h2><div class="xuan-luoi">${C.chu.map(c => `<button data-chu>${c[0]}</button>`).join('')}</div>`);
-                const c = C.chu[await chon([...viec.querySelectorAll('[data-chu]')])]; het(); keu('giay'); kq.chu = c[0]; $v = moViec(`<h2>Đưa bút theo nét chữ</h2><canvas class="xuan-but" data-v="but" width="640" height="400" aria-label="Tờ giấy đỏ có chữ ${c[0]} mờ, đưa bút tô theo"></canvas><button class="text-button" data-v="ho">Nhờ thầy viết hộ</button>`); can(-5.6, 2.1, -48.6, -9.3, .75, -46.4, .5, 40); await veChu($v('but'), $v('ho'), c[0]); het();
+                const c = C.chu[await chon([...viec.querySelectorAll('[data-chu]')])]; het(); keu('giay'); kq.chu = c[0]; $v = moViec(`<h2>Tô mực cho kín chữ ${c[0]}</h2><canvas class="xuan-but" data-v="but" width="640" height="400" aria-label="Tờ giấy đỏ có chữ ${c[0]} mờ, đưa bút tô theo"></canvas><button class="text-button" data-v="ho">Nhờ thầy viết hộ</button>`); can(-5.6, 2.1, -48.6, -9.3, .75, -46.4, .5, 40); await veChu($v('but'), $v('ho'), c[0]); het();
                 p.deo.add('cuonchu'); ghiSo('chu', kq.chu); keu('dung'); await cho(750); het(); await tomTat('chu', `Chữ ${c[0]}. ${c[1]}`);
             },
             async loc() {
@@ -165,11 +165,11 @@ const Xuan = (() => {
             },
             async xong() { keu('phao'); canh.phun(0, 2.2, 91, 60, { m: ['#ffd263', '#ff5a3a'], luc: 4 }); hien('Bạn xông đất đầu năm cho nhà mình!', 2600); toaSang(0, 90, 13); await cho(1300); het(); dongViec(); xongBuoc('xong'); },
             async tho() {
-                p.h = Math.PI * 2; can(-1.9, 2.05, 91.4, .1, 1.5, 96.6, .5, 50); p.dang = 'giu'; const $v = moViec('<h2>Thắp bàn thờ gia tiên</h2><p>Lửa từ đình về tới nhà rồi. Thắp lên mời ông bà ăn Tết.</p><button class="btn btn-gold btn-lg btn-block xuan-giu" data-v="g">Giữ để thắp</button>'); await giuDay($v('g'), 2.4, x => { p.dang = x ? 'vai' : 'giu'; if (x) keu('len', { vol: .5 }); }); het();
+                p.h = Math.PI * 2; if (ve.clientWidth > ve.clientHeight * 1.2) can(-.9, 2.25, 92.3, .25, 1.3, 95.6, 0, 60); else can(-1.9, 2.05, 91.4, .1, 1.5, 96.6, .5, 50); p.dang = 'giu'; const $v = moViec('<h2>Thắp bàn thờ gia tiên</h2><p>Lửa từ đình về tới nhà rồi. Thắp lên mời ông bà ăn Tết.</p><button class="btn btn-gold btn-lg btn-block xuan-giu" data-v="g">Giữ để thắp</button>'); await giuDay($v('g'), 2.4, x => { p.dang = x ? 'vai' : 'giu'; if (x) keu('len', { vol: .5 }); }); het();
                 S.tho = true; keu('chuong', { pitch: .7 }); canh.phun(0, 2, 93.4, 40, { m: ['#ffd263', '#fff1c0'], luc: 2 }); viec.hidden = true; await cho(1200); het(); S.hop = true; for (const q of theo) { q.x = (Math.random() - .5) * 3; q.z = 85.5; } p.x = 0; p.z = 87.2; p.h = Math.PI; p.v = 0; p.dang = 'vui'; { const doc = ve.clientWidth < ve.clientHeight; S.may = doc ? { e: [0, 2.2, 77.9], n: [0, 6.6, 91], xa: 0, f: 66 } : { e: [0, 2.2, 77.9], n: [0, 4.4, 91], xa: 0, f: 60 }; } S.xuan = 1; toaSang(0, 40, 118, 5200); for (let i = 0; i < 12; i++) canh.thapNha(i); keu('bigwin'); nhacMuc(3); S.phao = true; hien('Giao thừa!', 4200); await cho(4600); het(); await muaLan(); await tomTat('tho', 'Cả làng bừng lên trong lửa ấm');
             },
             async chuc() {
-                p.x = 1.9; p.z = 88; quay(1.9, 90.2); S.ba = 'vui'; can(-2.6, 1.8, 87.4, 1.9, .8, 89.1, .75, 46); let $v = moViec(`<h2>Bạn chúc Bà câu nào?</h2><div class="xuan-chuc">${C.chuc.map(c => `<button data-chuc>${c[0]}</button>`).join('')}</div>`); kq.chuc = await chon([...viec.querySelectorAll('[data-chuc]')]); het(); p.dang = 'giu'; keu('dung'); S.ba = 'giu';
+                p.x = 1.9; p.z = 88; p.dang = ''; quay(1.9, 90.2); S.ba = 'vui'; can(-2.6, 1.8, 87.4, 1.9, .8, 89.1, .75, 46); let $v = moViec(`<h2>Bạn chúc Bà câu nào?</h2><div class="xuan-chuc">${C.chuc.map(c => `<button data-chuc>${c[0]}</button>`).join('')}</div>`); kq.chuc = await chon([...viec.querySelectorAll('[data-chuc]')]); het(); p.dang = 'giu'; keu('dung'); S.ba = 'giu';
                 $v = moViec(`<h2>“${C.chuc[kq.chuc][1]}”</h2><button class="btn btn-gold btn-lg btn-block" data-v="g">Hai tay nhận bao lì xì</button>`); S.bao = { x: 1.75, y: .95, z: 89.35, ry: -Math.PI / 2 - .4, ti: .5 }; await bam($v('g')); het(); keu('win'); Object.assign(S.bao, { y: 1.05, z: 88.75, ti: .62 }); canh.phun(1.75, 1.2, 88.8, 26, { m: ['#ffd263', '#ff5a3a'], luc: 3.4 }); kit.earn(40); const loi = C.mung[Math.floor(Math.random() * C.mung.length)]; p.dang = 'vui'; S.ba = 'vui';
                 $v = moViec(`<h2>Trong bao có 40 hạt dưa</h2><p>và một mẩu giấy Bà viết: “${loi}”</p><button class="btn btn-gold btn-lg btn-block" data-v="g">Xem chuyến đi của mình</button>`); await bam($v('g')); het(); S.bao = null; dongViec(); xongBuoc('chuc');
             }
@@ -211,6 +211,7 @@ const Xuan = (() => {
             if (b === 'het') { nho.chuyen++; nho.do = null; luu(); ketThuc(); }
         }
         function xongBuoc(b) { if (dongRoi) return; if (o.boc) { dong(); return; } if (b === 've') { S.mua = false; $('loc').hidden = true; S.hoa = []; } if (b === 'sucsac') setTimeout(() => { if (!dongRoi) S.sucsac = null; }, 9000); batDau(C.buoc[C.buoc.indexOf(b) + 1]); }
+        const timDuong = d => C.loi(p, d, buoc === 've' && !tatRoi ? nga : ['sucsac', 'muoi'].includes(buoc) ? C.nguoc(nga) : '', buoc === 'cuavao' ? 'trai' : buoc === 'cuara' ? 'phai' : '');
         const dich = () => tatRoi ? ganLua() : buoc && buoc !== 'het' ? C.toi(buoc, nga) : null;
         /** Lửa tắt thì về nơi có lửa gần nhất: nhà ven đường hoặc bồn lửa đình. */
         function ganLua() { const ds = [{ x: -2.7, z: -14.2 }, ...C.nha.map(n => ({ x: n.cx, z: n.cz }))]; return ds.reduce((a, b) => Math.hypot(b.x - p.x, b.z - p.z) < Math.hypot(a.x - p.x, a.z - p.z) ? b : a); }
@@ -220,8 +221,12 @@ const Xuan = (() => {
             if (buoc === 'cuara') { if (p.z > -30.4) { hien(p.x < 0 ? 'Ra cửa bên trái, thuận một vòng' : 'Cửa này để vào. Lần sau ra cửa bên trái nhé', 3200); keu('dung', { vol: .6 }); xongBuoc('cuara'); } return; }
             if (tatRoi) { if (xa < 1.6) { lua.cham(); p.lua = 1; tatRoi = false; keu('xoe', { vol: .7 }); hien('Hàng xóm mở cửa cho xin lại lửa'); canh.phun(p.x, 1.5, p.z, 40, { m: ['#ffd263', '#ff7a3a'], luc: 3 }); } return; }
             if (xa > (buoc === 've' || buoc === 'xong' ? 1.9 : 1.15)) return; if (buoc === 've') { dan = null; lua.muc = 1; $('che').hidden = $('lua').hidden = true; che = false; hien('Lửa về tới sân nhà rồi!'); keu('win', { vol: .7 }); xongBuoc('ve'); return; }
-            dan = null; cam = null; dangViec = true; p.v = 0; catKe(); $('tay').hidden = true; const b = buoc; dangLam = true; lam[b]().catch(e => { if (e.message !== 'dong') { console.warn(e); if (!dongRoi) { dongViec(); xongBuoc(b); } } }).finally(() => { dangLam = false; });
+            dan = null; cam = null; dangViec = true; p.v = 0; catKe(); $('tay').hidden = true; const b = buoc; dangLam = true; dungCho(d); lam[b]().catch(e => { if (e.message !== 'dong') { console.warn(e); if (!dongRoi) { dongViec(); xongBuoc(b); } } }).finally(() => { dangLam = false; });
         }
+        /** Tới nơi rồi thì bước nốt vào đúng chỗ đứng, để cận cảnh lúc nào cũng đủ mặt mọi người. */
+        function dungCho(d) { const x = p.x, z = p.z, l = performance.now(), f = () => { if (dongRoi) return; const u = Math.min(1, (performance.now() - l) / 420), e = u * (2 - u); p.x = x + (d.x - x) * e; p.z = z + (d.z - z) * e; if (u < 1) requestAnimationFrame(f); }; f(); }
+        /** Mũi tên chỉ theo khúc đường ngay phía trước, không chỉ thẳng qua ao hay qua tường. */
+        let keTiep = null, keLuc = -9; function khucToi(d) { if (t - keLuc > .3 || keTiep?.b !== buoc) { keLuc = t; const ds = Math.hypot(d.x - p.x, d.z - p.z) < 6 ? null : timDuong(d); keTiep = { b: buoc, q: ds?.find(q => Math.hypot(q.x - p.x, q.z - p.z) > 5) || d }; } return keTiep.q; }
         const nhaGan = () => lua && p.lua > 0 && buoc === 've' ? C.nha.find(n => !daThap.has(n.i) && Math.hypot(n.cx - p.x, n.cz - p.z) < 4.4) : null;
         const camOn = ['“Quý hóa quá, vào uống miếng nước!”', '“Nhà bác đang ngóng lửa, may có con.”', '“Cầm mấy cái mứt gừng mà ăn đường.”', '“Tối lửa tắt đèn có nhau là đây.”', '“Con cái nhà ai mà khéo thế!”', '“Năm mới nhà con phát tài nhé!”'];
         function chiaLua(n) { daThap.add(n.i); canh.thapNha(n.i); lua.muc = Math.min(1, lua.muc + .35); keu('xoe', { vol: .6 }); not(4 + daThap.size % 6, { vol: .7 }); rungMay(30); quay(n.x, n.z); nho.so.nha++; nhapDoan(n); hien(`${camOn[n.i % camOn.length]} ${C.giap[theo.at(-1).cg][1]} xách đèn đi theo bạn.`, 3200); if (theo.length === 6) { thayKy('doan'); setTimeout(() => { if (!dongRoi) { hien('Đoàn rước lửa đã đủ sáu bạn!', 3000); keu('win', { vol: .8 }); } }, 3300); } }
@@ -254,7 +259,7 @@ const Xuan = (() => {
         }
         async function cauDo(u) {
             quay(u.x, u.z); const h = Math.atan2(p.x - u.x, p.z - u.z); can(u.x + Math.sin(h + .5) * 3.6, 1.7, u.z + Math.cos(h + .5) * 3.6, u.x, .85, u.z, .6, 44); keu('nguyet', { vol: .7 }); const d = C.doVui[nho.chuyen / 2 % C.doVui.length | 0], thu = [0, 1, 2].sort(() => Math.random() - .5);
-            const $v = moViec(`<h2>Bác Trâu chặn đường ra câu đố</h2><p data-v="loi" role="status">“${d[0]}”</p><div class="xuan-chuc">${thu.map(i => `<button data-do="${i}">${d[1][i]}</button>`).join('')}</div>`), nut = [...viec.querySelectorAll('[data-do]')]; const k = thu[await chon(nut)]; het(); const dung = k === d[2]; thayKy('do'); u.vui = true; nut.forEach(b => { b.disabled = true; b.classList.toggle('dung', Number(b.dataset.do) === d[2]); });
+            const $v = moViec(`<h2>Bác Trâu chặn đường ra câu đố</h2><p data-v="loi" role="status">“${d[0]}”</p><div class="xuan-chuc">${thu.map(i => `<button data-do="${i}">${d[1][i]}</button>`).join('')}</div>`), nut = [...viec.querySelectorAll('[data-do]')]; const k = thu[await chon(nut)]; het(); const dung = k === d[2]; thayKy('do'); u.vui = true; nut.forEach(b => { b.disabled = true; const la = Number(b.dataset.do); b.classList.toggle('dung', la === d[2]); b.hidden = la !== d[2] && la !== k; });
             keu(dung ? 'win' : 'tut', { vol: .7 }); if (dung) { congHoa(12); canh.phun(u.x, 1.5, u.z, 40, { m: ['#ffd263', '#fff1a0'], luc: 3 }); } else congHoa(4); $v('loi').textContent = `“${d[3]}” Bác tặng bạn ${dung ? '12' : '4'} bông mai${dung ? '' : ' vì chịu khó nghĩ'}.`; const b = document.createElement('button'); b.className = 'btn btn-gold btn-block'; b.textContent = 'Cảm ơn bác, đi tiếp'; b.style.marginTop = '12px'; viec.append(b); await bam(b); het(); dongViec();
         }
         /** Múa lân ngoài sân lúc giao thừa: người chơi đánh trống, trống càng dồn lân càng bốc. */
@@ -290,7 +295,7 @@ const Xuan = (() => {
         let cuLam = '', cuGio = ''; function bang() {
             const n = dangViec ? null : nhaGan(), nut = $('lam2'), chu = n ? 'Chia lửa' : ''; if (chu !== cuLam) { cuLam = chu; nut.hidden = !chu; nut.textContent = chu; } $('di').classList.toggle('dang', !!dan); $('di').textContent = dan ? 'Dừng' : 'Dẫn đường';
             if (lua && buoc === 've') { $('muc').style.transform = `scaleX(${lua.muc.toFixed(3)})`; const g = tatRoi ? 'Lửa tắt, tới nhà gần nhất' : lua.pha === 'bao' ? 'Gió sắp tới, che đi!' : lua.pha === 'gio' ? (che ? 'Đang che kín' : 'Che lửa mau!') : che ? 'Thả ra cho lửa thở' : ''; if (g !== cuGio) { cuGio = g; $('gio').textContent = g; $('gio').hidden = !g; $('lua').classList.toggle('gap', lua.pha !== 'yen' && !tatRoi); $('che').classList.toggle('gap', lua.pha !== 'yen' && !che && !tatRoi); } $('che').hidden = tatRoi; }
-            const m = $('mui'), d = dangViec ? null : dich(); if (!d) { m.hidden = true; return; } const [x, y, truocMat] = canh.chieu(d.x, 1.6, d.z), W = ve.clientWidth, H = ve.clientHeight, trongKhung = truocMat && x > 24 && x < W - 24 && y > 90 && y < H - 150; m.hidden = trongKhung; if (!trongKhung) { let a = Math.atan2(d.x - p.x, d.z - p.z) - canh.huongMay; const r = Math.min(W * .4, H * .36); m.style.transform = `translate(${W / 2 - Math.sin(a) * r}px,${H * .52 - Math.cos(a) * r * .8}px) rotate(${-a}rad)`; }
+            const m = $('mui'), d = dangViec ? null : dich(); if (!d) { m.hidden = true; return; } const [x, y, truocMat] = canh.chieu(d.x, 1.6, d.z), W = ve.clientWidth, H = ve.clientHeight, trongKhung = truocMat && x > 24 && x < W - 24 && y > 90 && y < H - 150; m.hidden = trongKhung; if (!trongKhung) { const k = khucToi(d); let a = Math.atan2(k.x - p.x, k.z - p.z) - canh.huongMay; const r = Math.min(W * .4, H * .36); m.style.transform = `translate(${W / 2 - Math.sin(a) * r}px,${H * .52 - Math.cos(a) * r * .8}px) rotate(${-a}rad)`; }
         }
 
         // ---------- Cả làng ----------
@@ -339,7 +344,7 @@ const Xuan = (() => {
         });
         nen.addEventListener('keyup', e => { const k = dieu[e.key.toLowerCase()]; if (k) phim.delete(k); if (e.key === ' ') che = false; }); const boPhim = () => { phim.clear(); che = false; }; addEventListener('blur', boPhim);
         nutGiu($('che'), x => { che = x; }); $('lam2').onclick = () => { const n = nhaGan(); if (n) chiaLua(n); ve.focus({ preventScroll: true }); };
-        const danDuong = () => { if (dan) { dan = null; tuDi = false; return; } tuDi = true; const d = dich(); if (!d) return; const ve2 = buoc === 've' && !tatRoi; dan = C.loi(p, d, ve2 ? nga : ['sucsac', 'muoi'].includes(buoc) ? C.nguoc(nga) : '', buoc === 'cuavao' ? 'trai' : buoc === 'cuara' ? 'phai' : ''); ve.focus({ preventScroll: true }); }; $('di').onclick = danDuong; $('lang').onclick = moLang;
+        const danDuong = () => { if (dan) { dan = null; tuDi = false; return; } tuDi = true; const d = dich(); if (!d) return; dan = timDuong(d); ve.focus({ preventScroll: true }); }; $('di').onclick = danDuong; $('lang').onclick = moLang;
         App.nutAm($('tieng'));
         $('thoat').onclick = () => dong2(); const lui = () => { chan = false; dong2(); }; if (!history.state?.chay) history.pushState({ chay: true }, ''); chan = true; addEventListener('popstate', lui);
         const an = () => { if (document.hidden) boPhim(); truoc = performance.now(); }; document.addEventListener('visibilitychange', an); const dong2 = () => dong();
