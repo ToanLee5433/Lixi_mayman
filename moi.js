@@ -11,7 +11,11 @@ const Moi = (() => {
         dechay: { ten: 'Dê chạy Tết', goc: 'choiBan', ma: 'chay', ghe: 8, hinh: 'art/3d/chay-bia.webp?v=chay1', co: [960, 720], bia: true },
         vedoan: { ten: 'Vẽ đoán Tết', goc: 'choiBan', ma: 've', ghe: 8, hinh: 'art/3d/ve-bia.webp?v=ve1', co: [960, 720], bia: true },
         duxuan: { ten: 'Du xuân rước lộc', goc: 'choiBan', ma: 'xuan', ghe: 8, hinh: 'art/3d/xuan-bia.webp?v=xuan3', co: [960, 720], bia: true, loai: 'làng' },
-        phao: { ten: 'Nổ Như Pháo', goc: 'phaoBan', ghe: 6, hinh: 'art/3d/phao-bia.webp?v=1', co: [960, 720], bia: true, loai: 'mâm' }
+        phao: { ten: 'Nổ Như Pháo', goc: 'phaoBan', ghe: 6, hinh: 'art/3d/phao-bia.webp?v=1', co: [960, 720], bia: true, loai: 'mâm' },
+        loto: { ten: 'Lô tô', goc: 'choiBan', ma: 'loto', ghe: 8, hinh: 'art/3d/i-loto.webp?v=gam1', co: [360, 360] },
+        baucua: { ten: 'Bầu cua', goc: 'choiBan', ma: 'baucua', ghe: 8, hinh: 'art/3d/i-batlac.webp?v=gam1', co: [360, 360] },
+        oanquan: { ten: 'Ô ăn quan', goc: 'choiBan', ma: 'oanquan', ghe: 8, hinh: 'art/3d/i-banquan.webp?v=gam1', co: [360, 360] },
+        dovui: { ten: 'Đố vui Tết', goc: 'choiBan', ma: 'dovui', ghe: 8, hinh: 'art/3d/i-dovui.webp?v=gam1', co: [360, 360] }
     };
     const PHONG = { ten: 'Phòng lì xì', hinh: 'art/3d/i-boc.webp?v=gam1', co: [360, 360], loai: 'phòng' };
     const NGOI = 'lixi-dang-ngoi', vaoTro = {}, dungBan = ma => /^[A-HJ-NP-Z]{6}$/.test(ma), dungPhong = ma => /^\d{6,7}$/.test(ma);

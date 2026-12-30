@@ -123,13 +123,18 @@ Chuyến đi đêm giao thừa 3D (`?hoi=duxuan`): súc sắc súc sẻ, đong m
 - Mỗi lượt 25 giây. Rớt mạng 7 giây thì chủ bàn đánh hộ, có mạng lại thì lấy lại ghế. Chủ bàn mất thì người khác tự lên thay. Người vào giữa ván ngồi thay ghế máy.
 - Hình lá bài, lưng bài và mặt sập gụ dựng bằng Blender: `pip install bpy`, `python3 tools/art3d/bai.py <thư mục>` rồi `python3 tools/art3d/bai-webp.py <thư mục> la|ban`. Chiếu hoa vẽ bằng `python3 tools/art3d/chieu.py`. Mỗi trò chỉ tải một tấm chứa cả bộ lá, và chỉ khi mở màn bài. Đổi hình thì tăng `?v=` trong `bai.css`, `bai.js`.
 - **Ván bài hôm nay** (`?hoi=tienlen&van=homnay`): bộ bài sinh từ ngày trên máy nên ai cũng nhận cùng bài, không cần máy chủ. Điểm lần đầu được so với Bà Nội cầm đúng bài đó. Sửa cách máy tính nước đi thì điểm của Bà Nội cũng đổi.
+- Lá Cuối ngồi tối đa 6 (chơi với máy 1 đến 5 họ hàng; bàn mời bạn `luat.s` là 6 hoặc 4 ghế khi cho máy ngồi bù). Tiến lên tối đa 4.
 - Tiến lên có hai kiểu tính điểm (`luat.c`): **Đếm lá** (mặc định, ai hết bài trước là xong ván, ăn số lá còn lại của cả bàn) và Nhất nhì ba bét. Ván hôm nay luôn dùng kiểu sau.
 - Nhắn tin tự gõ ở `baiBan/{mã}/chat/{ghế}` (tối đa 100 ký tự, chuỗi 8 số trở lên bị che). Nhân vật người chơi là `ghe/{i}/m`.
-- **Gọi thoại** (`bai-thoai.js`): WebRTC đi thẳng giữa các máy, micro chỉ bật khi người chơi bấm. Máy chủ chỉ chuyển lời hẹn ở `baiThoai/{mã}/{ghế nhận}/{ghế gửi}`. Không có máy chủ TURN nên một số cặp mạng di động sẽ không nối được.
+- **Gọi thoại** (`bai-thoai.js`): WebRTC đi thẳng giữa các máy, micro chỉ bật khi người chơi bấm. Máy chủ chỉ chuyển lời hẹn ở `baiThoai/{mã}/{ghế nhận}/{ghế gửi}`. Cặp mạng không nối thẳng được thì đi qua trạm chuyển tiếp TURN (gói miễn phí). Trạm khai ở `cauHinh/turn` trong Realtime Database, dạng `{ "servers": [ { "urls": ["turn:<máy chủ>:3478"], "username": "…", "credential": "…" } ], "url": "https://<tên>.metered.live/api/v1/turn/credentials?apiKey=<khoá TURN credential>" }` (có một hoặc cả hai), đặt bằng Console hoặc CLI (trang không ghi được vào đó, và đừng dùng Secret key). Ai đăng nhập cũng đọc được, nên tệ nhất là người lạ dùng hết dung lượng miễn phí; khi đó đổi mật khẩu hay khoá bên nhà cung cấp. Chưa đặt hoặc lỗi thì gọi thẳng như trước.
 - **Lồng tiếng** (`bai-giong.js`): câu đọc sẵn trong `art/giong/`, sinh bằng `tools/giong/lam.py` từ giọng Piper `vi_VN-vais1000` (dữ liệu VAIS-1000, giấy phép CC BY 4.0). Sửa câu ở `tools/giong/loi.json` rồi chạy lại và tăng `?v=`.
 - Ném dép, tặng hoa đi chung ô câu nói nhanh `ghe/{i}/e`: số cuối dưới 10 là câu nói, từ 10 trở lên là `10 + món × 6 + ghế bị ném`. Không thêm quy tắc dữ liệu.
 - Lịch sử thắng thua, danh hiệu, mặt bàn và cách xếp bài chỉ lưu trên máy người chơi.
 - `node tests/bai-core.cjs` kiểm tra luật và cho máy đấu máy. `node tests/bai-emulator.cjs` cho nhiều máy khách chơi qua quy tắc thật trên Emulator và thử nhìn trộm bài; nằm trong `npm run test:rooms`.
+
+### Chơi chung nhiều máy và phóng to (`chung.js`)
+
+Lô tô, Bầu cua, Ô ăn quan và Đố vui mở được bàn chung tối đa 8 máy, mời bằng link, mã hoặc QR (dùng bàn `choiBan`, giá trị `tro` mới phải có trong `database.rules.json`, nên phát hành luật trước Hosting). Vé lô tô, lồng số và đề đố sinh từ hạt giống của ván; ô ăn quan truyền thế cờ qua mục `doan` của ghế. Điểm và hạt dưa do máy khách gửi, chỉ để vui. Nút "Phóng to màn hình" (thêm cả Đọc theo nhịp) dành cho cả nhà nhìn chung một máy.
 
 ## Nổ Như Pháo (`?hoi=phao`)
 

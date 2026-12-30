@@ -206,5 +206,12 @@ const server = http.createServer((request, response) => {
         });
         assert.deepEqual(khac, [true, true, true], 'nút đã bấm chờ ở bàn bài trông y như chưa bấm'); assert.deepEqual(page.errors, []); await page.context().close();
     }
+    for (const tro of ['tienlen', 'lacuoi']) { // Nút ✕ ở bàn bài phải đóng được chiếu, và đóng rồi thì bấm được thứ bên dưới.
+        const page = await open(); await page.evaluate(t => Hoi.open(t), tro); await page.locator('#b-may').click(); await page.locator('[data-b=thoat]').waitFor(); await page.waitForTimeout(600);
+        await page.locator('[data-b=thoat]').click(); await page.waitForTimeout(700);
+        assert.equal(await page.locator('.bai-san').count(), 0, tro + ': bấm ✕ mà chiếu vẫn nằm đó');
+        await page.locator('.wordmark').click({ timeout: 3000 }); await page.locator('#screen-home.active').waitFor();
+        assert.deepEqual(page.errors, []); await page.context().close();
+    }
     await browser.close(); server.close(); console.log('trai-nghiem: ok');
 })().catch(error => { console.error(error); process.exit(1); });

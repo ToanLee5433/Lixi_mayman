@@ -2,7 +2,7 @@
 // Không cho nói liên tục: câu thường cách nhau ít nhất vài giây, câu lớn (chặt, hô lá cuối) mới được chen ngang.
 const BaiGiong = (() => {
     // Họ hàng máy dùng chung giọng với bốn người chơi, chỉnh cao thấp một chút cho khác.
-    const vai = { ti: ['ti', 1], na: ['na', 1], hai: ['hai', 1], tu: ['tu', 1], ba: ['tu', .92], bac: ['hai', .93], chu: ['hai', 1.06], co: ['tu', 1.07] };
+    const vai = { ti: ['ti', 1], na: ['na', 1], hai: ['hai', 1], tu: ['tu', 1], ba: ['tu', .92], bac: ['hai', .93], chu: ['hai', 1.06], co: ['tu', 1.07], di: ['na', .9] };
     // Độ quan trọng: 3 luôn nói, 2 gần như luôn, 1 thỉnh thoảng.
     const nang = { lacuoi: 3, quenho: 3, toitrang: 3, chat: 3, tuquy: 2, thong: 2, nhat: 2, motla: 2, congto: 2, bichat: 2, heo: 1, sanh: 1, bet: 1, cong: 1, cam: 1, doichieu: 1, doimau: 1, chao: 1, bo: 0 };
     const kho = new Map(), vua = {};

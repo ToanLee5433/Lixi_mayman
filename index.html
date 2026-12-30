@@ -171,7 +171,7 @@
                 <li><b>Phòng lì xì:</b> tên bạn nhập và kết quả. Chủ phòng và người trong phòng xem được. Phần này không tự xoá.</li>
                 <li><b>Tài khoản ngân hàng:</b> chỉ khi bạn tự gửi. Chỉ chủ phòng và bạn xem được trên trang. Ở phòng mã 7 số, chủ phòng đánh dấu đã trao là nó tự bị xoá.</li>
                 <li><b>Bao giật, Cây lời chúc, bàn chơi online:</b> tên, phần giật được, lời chúc sau khi nở, điểm, và nét vẽ cùng câu đoán ở bàn Vẽ đoán. Người có link hoặc mã xem được.</li>
-                <li><b>Nhắn và nói ở bàn bài:</b> tin cuối của mỗi người nằm cùng bàn trên Firebase, ai có mã bàn xem được, chưa tự xoá. Tiếng nói đi thẳng giữa các máy, trang không ghi âm. Khi bật micro, người cùng nói có thể thấy địa chỉ mạng của bạn; máy chủ của Google và Cloudflare cũng nhận địa chỉ đó để giúp nối máy.</li>
+                <li><b>Nhắn và nói ở bàn bài:</b> tin cuối của mỗi người nằm cùng bàn trên Firebase, ai có mã bàn xem được, chưa tự xoá. Tiếng nói đi thẳng giữa các máy; mạng khó nối thì có thể đi vòng qua máy chủ chuyển tiếp của ExpressTURN hoặc Metered, vẫn mã hoá. Trang không ghi âm. Khi bật micro, người cùng nói có thể thấy địa chỉ mạng của bạn; máy chủ của Google, Cloudflare, ExpressTURN và Metered cũng nhận địa chỉ đó để giúp nối máy.</li>
             </ul>
             <p>Người quản trị trang có thể truy cập kho Firebase này. Khi bạn vào phòng, Google reCAPTCHA kiểm tra để chặn máy tự động.</p>
             <h3>Đếm số người vào</h3>
@@ -1180,13 +1180,13 @@
     <link rel="stylesheet" href="budget.css?v=son1">
     <link rel="stylesheet" href="studio.css?v=khach1">
     <link rel="stylesheet" href="photo.css?v=khach1">
-    <link rel="stylesheet" href="hoi.css?v=tro10">
+    <link rel="stylesheet" href="hoi.css?v=chung1">
     <link rel="stylesheet" href="xin-chu.css?v=phong1">
     <link rel="stylesheet" href="gop.css?v=tro9">
     <link rel="stylesheet" href="chay.css?v=chay1">
     <link rel="stylesheet" href="xuan.css?v=xuan4">
     <link rel="stylesheet" href="vedoan.css?v=tro9">
-    <link rel="stylesheet" href="bai.css?v=la2">
+    <link rel="stylesheet" href="bai.css?v=la3">
     <link rel="stylesheet" href="phao.css?v=1">
     <link rel="stylesheet" href="deloc.css?v=son2">
     <link rel="stylesheet" href="tv.css?v=dong4">
@@ -1217,7 +1217,7 @@
     <script defer src="am.js?v=thu2"></script>
     <script defer src="vfx.js?v=dong6"></script>
     <script defer src="reveal.js?v=dong6"></script>
-    <script defer src="moi.js?v=phao1"></script>
+    <script defer src="moi.js?v=phao2"></script>
     <script defer src="app.js?v=cho4"></script>
     <script defer src="rieng-tu.js?v=cho4"></script>
     <script defer src="hen-gio.js?v=dong3"></script>
@@ -1231,8 +1231,8 @@
     <script defer src="deloc-brain.js?v=cho3"></script>
     <script defer src="deloc.js?v=dong4"></script>
     <script defer src="hoi-art.js?v=tro8"></script>
-    <script defer src="hoi-data.js?v=chu3"></script>
-    <script defer src="hoi.js?v=tro10"></script>
+    <script defer src="hoi-data.js?v=chung1"></script>
+    <script defer src="hoi.js?v=chung1"></script>
     <script defer src="chu-net.js?v=chu1"></script>
     <script defer src="chu-mau.js?v=chu3"></script>
     <script defer src="chu-phong.js?v=phong1"></script>
@@ -1241,7 +1241,8 @@
     <script defer src="gop-core.js?v=gop1"></script>
     <script defer src="gop-ban.js?v=cho4"></script>
     <script defer src="gop.js?v=tro9"></script>
-    <script defer src="choi-ban.js?v=cho4"></script>
+    <script defer src="choi-ban.js?v=chung1"></script>
+    <script defer src="chung.js?v=chung1"></script>
     <script defer src="xuan-core.js?v=xuan3"></script>
     <script defer src="xuan-xam.js?v=xuan3"></script>
     <script defer src="xuan-to.js?v=xuan3"></script>
@@ -1251,16 +1252,16 @@
     <script defer src="vedoan-nao.js?v=ve1"></script>
     <script defer src="vedoan.js?v=tro9"></script>
     <script defer src="bai-core.js?v=la2"></script>
-    <script defer src="bai-ban.js?v=cho4"></script>
-    <script defer src="bai-thoai.js?v=la2"></script>
+    <script defer src="bai-ban.js?v=la3"></script>
+    <script defer src="bai-thoai.js?v=tram2"></script>
     <script defer src="bai-giong-moc.js?v=la2"></script>
-    <script defer src="bai-giong.js?v=la2"></script>
+    <script defer src="bai-giong.js?v=la3"></script>
     <script defer src="phao-core.js?v=1"></script>
     <script defer src="phao-ban.js?v=1"></script>
     <script defer src="phao-giong-moc.js?v=1"></script>
     <script defer src="phao-giong.js?v=1"></script>
     <script defer src="phao.js?v=1"></script>
-    <script defer src="bai.js?v=la2"></script>
+    <script defer src="bai.js?v=la3x"></script>
     <script defer src="cho.js?v=dong3"></script>
     <script defer src="tv.js?v=dong4"></script>
     <script defer src="lui.js?v=lui1"></script>

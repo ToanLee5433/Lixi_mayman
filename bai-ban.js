@@ -4,7 +4,7 @@
 // những ô dẫn tới bài của người hỏi, nên không điện thoại nào, kể cả chủ bàn, biết bài người khác.
 const BaiBan = (() => {
     const B = BaiCore, TURN = 25000, seatsMax = 6;
-    const relatives = [['co', 'Cô Út', .5], ['chu', 'Chú Ba', .7], ['bac', 'Bác Cả', .85], ['ba', 'Bà Nội', 1]];
+    const relatives = [['co', 'Cô Út', .5], ['chu', 'Chú Ba', .7], ['bac', 'Bác Cả', .85], ['ba', 'Bà Nội', 1], ['di', 'Dì Sáu', .6]]; // thêm người thì thêm cuối, ván hôm nay gọi theo số thứ tự
     const relative = name => relatives.find(r => r[1] === name);
     const faces = ['ti', 'na', 'hai', 'tu'], faceAt = m => faces[m] || null; // Nhân vật người chơi tự chọn
     const denied = error => /permission/i.test(error?.code || error?.message || '');
@@ -50,7 +50,7 @@ const BaiBan = (() => {
         table.start = () => {
             timers.forEach(clearTimeout); timers = [];
             if (table.S?.phase === 'het') { table.total = table.seats().map(s => s.total); last = table.S.rank[0]; }
-            if (!crew.length) crew = B.shuffled(4).slice(0, rivals).map(i => relatives[i]);
+            if (!crew.length) crew = B.shuffled(relatives.length).slice(0, rivals).map(i => relatives[i]);
             const n = crew.length + 1, map = B.owners(id, n);
             let order; do order = B.shuffled(G.cards); while (id === 'lacuoi' && G.badStart(order[n * G.deal]));
             table.ngay = ngay && !table.round ? ngay : null; if (table.ngay) order = dayOrder(ngay).order;
@@ -252,7 +252,8 @@ const BaiBan = (() => {
         async function redeal() { try { await van.child('het').set(true); await start(); } catch { /* Nhịp giây sau thử lại. */ } }
         function lineup() { // Ai sẽ ngồi ván kế: người đang có mặt, thiếu thì họ hàng do máy đánh.
             const rule = table.data.luat, game = B.games[rule.g], people = Object.keys(table.data.ghe || {}).map(Number).filter(i => ghe(i).on !== false).sort((a, b) => a - b).slice(0, game.max);
-            const list = [...people]; if (rule.m) for (let i = 0; list.length < 4 && i < seatsMax; i++) if (!list.includes(i) && !ghe(i)) list.push(i);
+            const list = [...people], fill = rule.g === 'lacuoi' ? rule.s || game.max : game.max; // Lá Cuối đủ sáu, chủ bàn muốn thì bốn
+            if (rule.m) for (let i = 0; list.length < fill && i < seatsMax; i++) if (!list.includes(i) && !ghe(i)) list.push(i);
             return { list: list.sort((a, b) => a - b), people };
         }
         async function start() {

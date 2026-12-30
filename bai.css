@@ -138,3 +138,7 @@
 .bai-to ul {list-style:none;overflow:auto} .bai-to ul li {display:flex;justify-content:space-between;gap:10px;padding:5px 2px;font-size:.9rem} .bai-to small {color:var(--text-muted);line-height:1.45} .bai-thoai-nut {display:flex;gap:8px} .bai-thoai-nut .btn {flex:1}
 .bai-nho.bat {background:#14805a;border-color:#8fe0bd}
 .mat.dang-noi {box-shadow:0 0 0 3px #4ee39a,0 0 14px #4ee39a!important}
+/* Bảng điểm: nút chơi tiếp luôn nằm trong tầm tay dù sáu người, tên không bị cụt trên máy hẹp */
+.bai-ket .bai-ketnut {position:sticky;bottom:-16px;z-index:2;margin:0 -6px -6px;padding:10px 6px 6px;background:var(--surface);box-shadow:0 -10px 14px -10px #3a152066}
+@media (max-width:420px) {.bai-ket {padding:10px} .bai-ket .khung {padding-inline:10px} .bai-ket h2 {font-size:1.6rem} .bai-ket ol {margin:8px 0} .bai-ket ol li {grid-template-columns:34px minmax(0,1fr) auto auto;gap:3px 8px;padding:6px} .bai-ket .mat {width:34px;height:34px} .bai-ket .so {font-size:1.15rem} .bai-ket ol li > i {font-size:.72rem}}
+@media (max-height:480px) and (orientation:landscape) {.bai-ket {padding:6px} .bai-ket .bai-ketnut {bottom:-6px} .bai-ket ol {margin:6px 0} .bai-ket ol li {padding:4px 8px} .bai-ketnut {grid-template-columns:1fr 1fr} .bai-ketnut #b-chohost {grid-column:1/-1}}

@@ -302,7 +302,7 @@
           ".validate": "newData.val() == data.val() || newData.val() == now"
         },
         "tro": {
-          ".validate": "newData.val() == 'chay' || newData.val() == 've' || newData.val() == 'xuan'"
+          ".validate": "newData.val() == 'chay' || newData.val() == 've' || newData.val() == 'xuan' || newData.val() == 'loto' || newData.val() == 'baucua' || newData.val() == 'oanquan' || newData.val() == 'dovui'"
         },
         "ghe": {
           "$i": {
@@ -460,6 +460,9 @@
           },
           "c": {
             ".validate": "newData.isBoolean()"
+          },
+          "s": {
+            ".validate": "newData.val() == 4 || newData.val() == 6"
           },
           "$other": {
             ".validate": false
@@ -959,6 +962,10 @@
           }
         }
       }
+    },
+    "cauHinh": {
+      ".read": "auth != null",
+      ".write": false
     },
     "thongKe": {
       ".read": true,
