@@ -81,6 +81,9 @@ async function secrets() {
     await denied(D.set(binh.at(`${G}/chat/${sa}`), { t: D.serverTimestamp(), s: 'giả giọng' }), 'nhắn thay người khác');
     await denied(D.set(outsider.at(`${G}/chat/${sb}`), { t: D.serverTimestamp(), s: 'x' }), 'người ngoài bàn nhắn');
     await denied(D.set(binh.at(`${G}/chat/${sb}`), { t: D.serverTimestamp(), s: 'x'.repeat(101) }), 'tin quá dài');
+    const heard = []; b.onChat = (i, text) => heard.push(text); // máy tự viết số tài khoản thẳng vào kho: máy nhận vẫn che
+    await wait(700); await D.set(an.at(`${G}/chat/${sa}`), { t: D.serverTimestamp(), s: 'stk 0123456789 nha' });
+    await until(() => heard.length, 'nhận tin viết thẳng'); assert.equal(heard[0], 'stk ••• nha');
     await b.voice(123456); await until(() => a.data.ghe[sb].v === 123456, 'bật micro');
     const offer = { k: 'offer', a: 1, b: 2, s: 'v=0' };
     await D.set(an.at(`${V}/${sb}/${sa}`), offer); assert.equal((await D.get(binh.at(`${V}/${sb}`))).val()[sa].s, 'v=0');

@@ -137,8 +137,9 @@ const ChenBan = (() => {
             table.data = snap.val();
             if (!table.data) { if (seated) table.onLost?.('Bàn đã dọn.'); return; }
             if (seated && !sitting && ghe(table.seat)?.u !== uid && table.connected) { table.onLost?.(); return; }
-            // Tin của mình đã hiện ngay lúc gửi, ở đây chỉ nhận tin người khác
-            for (const [i, m] of Object.entries(table.data.chat || {})) if (Number(i) !== table.seat && m && heard[i] !== m.t) { if (heard[i] !== undefined || now() - m.t < 8000) table.onChat?.(Number(i), m.s); heard[i] = m.t; }
+            // Tin của mình đã hiện ngay lúc gửi, ở đây chỉ nhận tin người khác.
+            // Che số lại lúc nhận: máy tự viết thẳng vào kho thì không qua bước che lúc gửi.
+            for (const [i, m] of Object.entries(table.data.chat || {})) if (Number(i) !== table.seat && m && heard[i] !== m.t) { if (heard[i] !== undefined || now() - m.t < 8000) table.onChat?.(Number(i), tidy(m.s)); heard[i] = m.t; }
             table.onChange?.();
             advance();
         };
