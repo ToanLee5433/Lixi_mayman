@@ -126,7 +126,7 @@ Chuyến đi đêm giao thừa 3D (`?hoi=duxuan`): súc sắc súc sẻ, đong m
 - Lá Cuối ngồi tối đa 6 (chơi với máy 1 đến 5 họ hàng; bàn mời bạn `luat.s` là 6 hoặc 4 ghế khi cho máy ngồi bù). Tiến lên tối đa 4.
 - Tiến lên có hai kiểu tính điểm (`luat.c`): **Đếm lá** (mặc định, ai hết bài trước là xong ván, ăn số lá còn lại của cả bàn) và Nhất nhì ba bét. Ván hôm nay luôn dùng kiểu sau.
 - Nhắn tin tự gõ ở `baiBan/{mã}/chat/{ghế}` (tối đa 100 ký tự, chuỗi 8 số trở lên bị che). Nhân vật người chơi là `ghe/{i}/m`.
-- **Gọi thoại** (`bai-thoai.js`): WebRTC đi thẳng giữa các máy, micro chỉ bật khi người chơi bấm. Máy chủ chỉ chuyển lời hẹn ở `baiThoai/{mã}/{ghế nhận}/{ghế gửi}`. Không có máy chủ TURN nên một số cặp mạng di động sẽ không nối được.
+- **Gọi thoại** (`bai-thoai.js`): WebRTC đi thẳng giữa các máy, micro chỉ bật khi người chơi bấm. Máy chủ chỉ chuyển lời hẹn ở `baiThoai/{mã}/{ghế nhận}/{ghế gửi}`. Cặp mạng không nối thẳng được thì đi qua trạm chuyển tiếp TURN (gói miễn phí). Trạm khai ở `cauHinh/turn` trong Realtime Database, dạng `{ "servers": [ { "urls": ["turn:<máy chủ>:3478"], "username": "…", "credential": "…" } ], "url": "https://<tên>.metered.live/api/v1/turn/credentials?apiKey=<khoá TURN credential>" }` (có một hoặc cả hai), đặt bằng Console hoặc CLI (trang không ghi được vào đó, và đừng dùng Secret key). Ai đăng nhập cũng đọc được, nên tệ nhất là người lạ dùng hết dung lượng miễn phí; khi đó đổi mật khẩu hay khoá bên nhà cung cấp. Chưa đặt hoặc lỗi thì gọi thẳng như trước.
 - **Lồng tiếng** (`bai-giong.js`): câu đọc sẵn trong `art/giong/`, sinh bằng `tools/giong/lam.py` từ giọng Piper `vi_VN-vais1000` (dữ liệu VAIS-1000, giấy phép CC BY 4.0). Sửa câu ở `tools/giong/loi.json` rồi chạy lại và tăng `?v=`.
 - Ném dép, tặng hoa đi chung ô câu nói nhanh `ghe/{i}/e`: số cuối dưới 10 là câu nói, từ 10 trở lên là `10 + món × 6 + ghế bị ném`. Không thêm quy tắc dữ liệu.
 - Lịch sử thắng thua, danh hiệu, mặt bàn và cách xếp bài chỉ lưu trên máy người chơi.
@@ -135,6 +135,18 @@ Chuyến đi đêm giao thừa 3D (`?hoi=duxuan`): súc sắc súc sẻ, đong m
 ### Chơi chung nhiều máy và phóng to (`chung.js`)
 
 Lô tô, Bầu cua, Ô ăn quan và Đố vui mở được bàn chung tối đa 8 máy, mời bằng link, mã hoặc QR (dùng bàn `choiBan`, giá trị `tro` mới phải có trong `database.rules.json`, nên phát hành luật trước Hosting). Vé lô tô, lồng số và đề đố sinh từ hạt giống của ván; ô ăn quan truyền thế cờ qua mục `doan` của ghế. Điểm và hạt dưa do máy khách gửi, chỉ để vui. Nút "Phóng to màn hình" (thêm cả Đọc theo nhịp) dành cho cả nhà nhìn chung một máy.
+
+### Chen Chợ Tết: bàn cờ phiên chợ
+
+Trò tự nghĩ, mở bằng `?hoi=chencho` (thêm `&ban=MÃ` để vào thẳng bàn). Hai tới bốn nhà đi vòng chợ Tết 20 ô. Mỗi phiên ai cũng chọn một lá bước 1 tới 6 và hướng đi, lật cùng lúc: tới sạp một mình thì được hàng, đụng nhau thì người đi ít bước hơn được. Gom mâm cầu vừa đủ xài, nồi bánh chưng, câu đối, đào mai, gà; cài pháo lén để đuổi người khác. Phiên cuối là giao thừa.
+
+- `chen-core.js`: luật và máy đi chợ, thuần tính toán, mọi may rủi sinh từ hạt giống nên máy nào tính cũng như nhau. `chen-ban.js`: ván với máy, chuyền một máy, phiên chợ hôm nay và bàn nhiều máy. `chen.js`, `chen.css`: sảnh, phòng chờ, bàn cờ.
+- Bốn chế độ: đi chợ với họ hàng máy (8 hay 12 phiên, chia đội Nội Ngoại khi đủ bốn), **Phiên chợ hôm nay** (cả nước cùng hàng cùng đối thủ, so với Bà Nội), chuyền một máy (2 tới 4 người, che bài giữa các lượt), chơi chung qua link với nhắn tin và gọi thoại (dùng lại `bai-thoai.js`).
+- Bàn chung ở `chenBan/{mã}`: ghế, ván, cờ "đã chốt", tin nhắn. Lựa chọn kín ở `chenKin/{mã}/{ván}/{phiên}`: chỉ đọc được khi cả bàn đã chốt, chốt rồi không đổi được. Lời hẹn gọi thoại ở `chenThoai/{mã}`. Người cuối rời bàn thì ba chỗ này được xoá; bàn bỏ hoang quá một ngày không đọc được nữa.
+- Giới hạn cần biết: chủ bàn đi hộ ghế máy, ghế rớt mạng và người chốt quá lâu (khoảng 30 tới 45 giây), nên chủ bàn sửa trang có thể ép nước đi của người khác. Điểm chỉ để vui.
+- Hình 3D: `pip install bpy`, `python3 tools/art3d/chen.py <thư mục>` rồi `python3 tools/art3d/chen-webp.py <thư mục>`. Đổi hình thì tăng `?v=chen1` trong `chen.js`, `index.html`, `moi.js`.
+- Kiểm tra: `node tests/chen-core.cjs` (luật, máy đấu máy), `node tests/chen-emulator.cjs` (nhiều máy qua quy tắc thật, thử dòm lựa chọn và đi hộ); nằm trong `npm test` và `npm run test:rooms`.
+- Khi triển khai, đưa `database.rules.json` lên trước Hosting.
 
 ## Thông tin của bạn và xoá tài khoản
 
