@@ -465,6 +465,12 @@ const Photo = (() => {
         });
         $('note').oninput = $('signature').oninput = schedule;
         $('close').onclick = () => dialog.close();
+        // Nút lùi hay Esc khi đã ghép ảnh thì hỏi lại, lỡ tay là mất công chọn từng tấm.
+        dialog.oncancel = event => {
+            if (!people.some(p => p.head)) return; // chưa ghép mặt nào thì đóng luôn
+            event.preventDefault();
+            App.ask('Ảnh đang ghép sẽ mất luôn. Đóng tiệm ảnh hả?', 'Đóng').then(ok => { if (ok) dialog.close(); });
+        };
         dialog.onclose = () => { if (!dialog.open) clearEditor(); };
         window.addEventListener('pagehide', () => { if (dialog.open) dialog.close(); clearEditor(); });
         for (const type of ['dragover', 'drop']) dialog.addEventListener(type, e => {

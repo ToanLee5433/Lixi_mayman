@@ -381,6 +381,5 @@ const PhongTo = (() => {
         if (len) nut.append(len);
         nut.append(to); stage.before(nut);
     });
-    addEventListener('popstate', thoat);
     return { thoat };
 })();
