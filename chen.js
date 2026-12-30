@@ -313,7 +313,7 @@ const Chen = (() => {
         const look = (list, sat = 2.1) => { if (canh && !fast && !calm()) canh.nhin(list, sat, 120); };
         if (coBaChieu()) {
             root.classList.add('cc-cho-canh');
-            import('./chen-canh.js?v=chen13').then(mod => {
+            import('./chen-canh.js?v=chen14').then(mod => {
                 if (closed) return;
                 canh = mod.dungCho($('#cc-canh'), { nhe: calm() || document.documentElement.dataset.canh === 'it', calm: calm(), nha: C.HOMES, o: C.TILES, ke: C.NEXT, mauGhe: COLOR, doi: place });
                 root.classList.remove('cc-cho-canh'); root.classList.add('cc-3d'); herd.innerHTML = ''; $('[data-c=xa]').hidden = false;
@@ -394,8 +394,11 @@ const Chen = (() => {
                 el.classList.toggle('cai', trapping && tile.k === 'sap');
                 const badge = el.querySelector('.cc-buoc'), show = !t.chosen(viewer) && (card ? mine : []);
                 badge.innerHTML = dich ? `${sel.c}` : show && show.length ? [...new Set(show.map(x => x.c))].join('·') : ''; badge.hidden = !badge.innerHTML;
+                // Đã chọn lá hay chỗ tới: ô nào đưa món đang thiếu, ô nào tới là đủ bộ
+                const gop = !S.het && !trapping && !t.chosen(viewer) && (dich || (card && mine.length)) ? gopBo(S, viewer, i) : null, can = el.querySelector('.cc-gop-o');
+                can.hidden = !gop; if (gop) { can.textContent = gop.xong ? `đủ +${gop.diem}` : 'cần'; can.classList.toggle('xong', gop.xong); }
                 el.querySelector('.cc-bay').hidden = trap !== i;
-                el.setAttribute('aria-label', label + (S.vang === i && S.sap[i] ? ', sạp vàng' : '') + (mine.length ? `, tới được bằng lá ${[...new Set(mine.map(x => x.c))].join(', ')}` : '') + (trap === i ? ', bạn đã cài pháo' : ''));
+                el.setAttribute('aria-label', label + (S.vang === i && S.sap[i] ? ', sạp vàng' : '') + (mine.length ? `, tới được bằng lá ${[...new Set(mine.map(x => x.c))].join(', ')}` : '') + (trap === i ? ', bạn đã cài pháo' : '') + (gop ? gop.xong ? `, tới là đủ ${TEN_BO[gop.loai]}` : ', có món đang thiếu' : ''));
             });
             board.classList.toggle('dang-chon', !!card && !trapping && !S.het && viewer >= 0 && !t.chosen(viewer)); // đang chọn đường: chỉ ghi tên ô tới được
             const chip = $('[data-c=vang]'), v = S.sap[S.vang];
@@ -410,7 +413,7 @@ const Chen = (() => {
         }
         function chips() {
             const S = shown, live = seats(), list = $('#cc-ghe');
-            if (list.children.length !== S.n) list.innerHTML = S.p.map((p, g) => `<li style="--mau:${COLOR[g]}"><button type="button" data-ghe="${g}"><span class="mat" ${g === t.me ? 'id="b-mat"' : ''}><img alt=""></span><b></b><strong></strong><span class="cc-la"></span><i class="cc-xong" hidden>✓</i></button><q hidden></q></li>`).join('');
+            if (list.children.length !== S.n) list.innerHTML = S.p.map((p, g) => `<li style="--mau:${COLOR[g]}"><button type="button" data-ghe="${g}"><span class="mat" ${g === t.me ? 'id="b-mat"' : ''}><img alt=""><em class="cc-may-nhan" hidden>máy</em></span><b></b><strong></strong><span class="cc-la"></span><i class="cc-xong" hidden>✓</i></button><q hidden></q></li>`).join('');
             S.p.forEach((p, g) => {
                 const li = list.children[g], img = li.querySelector('img'), src = face(p.nv, li.dataset.mood || 'hoi');
                 if (img.getAttribute('src') !== src) img.src = src;
@@ -418,19 +421,22 @@ const Chen = (() => {
                 li.querySelector('b').innerHTML = `<span>${esc(ten)}</span>${duoi ? `<em>${duoi}</em>` : ''}`;
                 li.querySelector('strong').textContent = scores[g] ?? 0;
                 li.querySelector('.cc-la').innerHTML = p.tay.map(c => `<i>${c}</i>`).join('');
+                const may = !!(live[g]?.bot || live[g]?.off); li.querySelector('.cc-may-nhan').hidden = !may; // máy đi, hoặc đang đi hộ người vắng
                 li.querySelector('.cc-xong').hidden = !(t.chosen(g) && !busy && !S.het && (t.kind === 'mang' || t.kind === 'chuyen'));
                 li.classList.toggle('minh', g === viewer); li.classList.toggle('vang', !!live[g]?.off);
-                li.querySelector('button').setAttribute('aria-label', `${nameOf(g)}, ${scores[g] ?? 0} lộc, còn lá ${p.tay.join(' ')}`);
+                li.querySelector('button').setAttribute('aria-label', `${nameOf(g)}${may ? ' (máy đi)' : ''}, ${scores[g] ?? 0} lộc, còn lá ${p.tay.join(' ')}`);
             });
         }
         const totals = S => S.p.map((_, g) => C.score(S, g).tong);
-        function basketRow(gio) {
-            const slot = (h, small) => `<i class="${gio[h] ? 'co' : ''}"><img src="${goods(h)}" alt="">${gio[h] > 1 && !small ? `<em>${gio[h]}</em>` : ''}</i>`;
+        function basketRow(gio, moi) {
+            const slot = (h, small) => `<i class="${gio[h] ? 'co' : ''}${h === moi ? ' moi' : ''}"><img src="${goods(h)}" alt="">${gio[h] > 1 && !small ? `<em>${gio[h]}</em>` : ''}</i>`;
             return `<span class="cc-bo"><small>Mâm</small>${C.FRUITS.map(h => slot(h)).join('')}</span><span class="cc-bo"><small>Bánh</small>${C.CAKE.map(h => slot(h)).join('')}</span>`;
         }
         function mam() {
             const g = viewer >= 0 ? viewer : 0, gio = C.basket(shown, g), x = C.parts(shown, g);
-            $('#cc-mam').innerHTML = `${basketRow(gio)}<span class="cc-bo cc-le"><small>Hoa <b>${x.canh}</b></small><small>Đối <b>${gio.do || 0}</b></small><small>Gà <b>${gio.ga || 0}</b></small></span>`;
+            const moi = !busy && viewer >= 0 && sel && !shown.het && !t.chosen(viewer) ? monToi(shown, viewer, sel.to) : null;
+            const le = (ten, n, ...mon) => `<small class="${mon.includes(moi) ? 'moi' : ''}">${ten} <b>${n}</b></small>`;
+            $('#cc-mam').innerHTML = `${basketRow(gio, moi)}<span class="cc-bo cc-le">${le('Hoa', x.canh, 'dao', 'mai')}${le('Đối', gio.do || 0, 'do')}${le('Gà', gio.ga || 0, 'ga')}</span>`;
         }
         function hand() {
             const box = $('#cc-tay'), S = shown;
@@ -465,13 +471,14 @@ const Chen = (() => {
                 const to = sel.to, tile = C.TILES[to], stall = tile.k === 'sap' && S.sap[to];
                 const rivals = S.p.map((_, o) => o).filter(o => !C.same(S, o, viewer)).map(o => ({ o, cards: [...new Set(C.options(S, o).filter(x => x.to === to).map(x => x.c))].sort((a, b) => a - b) })).filter(x => x.cards.length);
                 const my = C.reach(S, viewer, sel.c, to);
-                const gain = thuong(S, viewer, to).dai;
+                const { dai: gain, bo } = thuong(S, viewer, to);
+                const dongBo = !bo ? '' : `<p class="cc-gop${bo.xong ? ' xong' : ''}">${bo.mon.map(m => `<i class="${m.moi ? 'moi' : m.co ? 'co' : ''}"><img src="${goods(m.h)}" alt=""></i>`).join('')}<b>${bo.xong ? `Đủ ${TEN_BO[bo.loai]} +${bo.diem}` : conThieu(bo).replace(/^c/, 'C')}</b></p>`;
                 const risk = !stall ? '' : !rivals.length ? '<p class="cc-chac">Không ai tới được. Chắc ăn!</p>' : `<ul class="cc-dung">${rivals.map(({ o, cards }) => {
                     const best = Math.min(...cards.map(c => C.reach(S, o, c, to)));
                     const [cls, word] = best < my ? ['thua', 'giành mất'] : best === my ? (S.p[viewer].nv === 'ba' ? ['thang', 'bằng bước, Bà được'] : ['hoa', 'bằng bước']) : ['thang', 'chậm hơn bạn'];
                     return `<li class="${cls}" style="--mau:${COLOR[o]}"><img src="${face(S.p[o].nv)}" alt=""><span>${esc(nameOf(o))} <small>${word}, lá ${cards.join(', ')}</small></span></li>`;
                 }).join('')}</ul>`;
-                body = `<div class="cc-dich"><div class="cc-du${to === S.vang && stall ? ' vang' : ''}">${stall ? `<img src="${goods(stall.h)}" alt="">` : ''}<p><b>${to === S.vang && stall ? 'Sạp vàng: ' : ''}${esc(placeName(to))}</b><span>${gain}</span></p></div>${risk}</div>`;
+                body = `<div class="cc-dich"><div class="cc-du${to === S.vang && stall ? ' vang' : ''}">${stall ? `<img src="${goods(stall.h)}" alt="">` : ''}<p><b>${to === S.vang && stall ? 'Sạp vàng: ' : ''}${esc(placeName(to))}</b><span>${gain}</span></p></div>${dongBo}${risk}</div>`;
             } else if (trapping) body = '<p class="cc-to-nho">Ai tới sạp cài pháo phiên này sẽ bỏ chạy. Chỉ mình bạn thấy.</p>';
             else if (recap.length) { // gói lại một dòng (ưu tiên chuyện của mình), chạm mới xổ ra, khỏi che chợ
                 const cuaToi = viewer >= 0 && [...recap].reverse().find(x => x.includes(`>${esc(nameOf(viewer))}</b>`));
@@ -480,21 +487,45 @@ const Chen = (() => {
             $('.cc-hud').classList.toggle('day', !canh && viewer >= 0 && !!sel && !t.chosen(viewer) && C.TILES[sel.to].y < C.CAO / 2); // bàn phẳng: thẻ né nửa bàn đang định tới
             center.innerHTML = event + body;
         }
+        // Tới ô đó thì giỏ nhận món gì (sạp bánh đưa đúng nguyên liệu đang thiếu)
+        function monToi(S, g, i) {
+            const tile = C.TILES[i]; if (tile.k === 'do') return 'do';
+            const stall = tile.k === 'sap' && S.sap[i]; if (!stall || stall.h === 'lixi') return null;
+            if (stall.h !== 'banh') return stall.h;
+            const gio = C.basket(S, g); return [...C.CAKE].sort((a, b) => (gio[a] || 0) - (gio[b] || 0))[0];
+        }
+        // Món đó giúp gì cho bộ đang dở: đủ bộ (kèm số lộc tăng) hay thêm một món còn thiếu. Hoa, gà, lì xì không ghép bộ.
+        const TEN_BO = { banh: 'bộ bánh', mam: 'mâm quả', doi: 'đôi câu đối' };
+        const tenMon = h => C.NAMES[h].toLowerCase();
+        const conThieu = bo => bo.thieu.length === 1 ? `còn thiếu ${tenMon(bo.thieu[0].h)}` : `còn thiếu ${bo.thieu.length} món`;
+        function gopBo(S, g, i) {
+            const h = monToi(S, g, i); if (!h) return null;
+            const gio = C.basket(S, g), co = x => gio[x] || 0;
+            const loai = h === 'do' ? 'doi' : C.CAKE.includes(h) ? 'banh' : C.FRUITS.includes(h) ? 'mam' : null;
+            if (!loai || (loai === 'doi' && !(co('do') % 2))) return null; // một vế lẻ chưa phải món đang thiếu
+            const lop = co(h) + 1;
+            const mon = loai === 'doi' ? [{ h, co: true }, { h, moi: true }] : (loai === 'banh' ? C.CAKE : C.FRUITS).map(x => ({ h: x, moi: x === h, co: x !== h && co(x) >= lop }));
+            const thieu = mon.filter(m => !m.co && !m.moi);
+            if (thieu.length && loai === 'mam' && lop > 1) return null; // quả đã có rồi
+            const phan = loai === 'mam' ? 'qua' : loai, diem = C.parts(S, g, { ...gio, [h]: lop })[phan] - C.parts(S, g)[phan];
+            return { h, loai, mon, thieu, xong: !thieu.length, diem };
+        }
         // Tới ô đó thì được gì: thẻ giữa bàn đọc câu dài, nút chốt đọc câu ngắn
         function thuong(S, g, i) {
-            const tile = C.TILES[i];
+            const tile = C.TILES[i], bo = gopBo(S, g, i), du = bo?.xong ? `Đến đây đủ ${TEN_BO[bo.loai]} +${bo.diem}` : '';
             if (tile.k !== 'sap') {
                 const nha = C.HOMES.indexOf(i) === g, day = S.p[g].phao >= 2;
-                const [dai, nut] = { dinh: ['Thắp hương, được 3 lộc.', 'Được 3 lộc'], do: ['Ông đồ cho một vế đối.', 'Được một vế đối'], phao: day ? ['Túi pháo đã đầy, đổi ra lộc.', 'Đổi pháo ra lộc'] : ['Được thêm một quả pháo.', 'Được thêm một quả pháo'], baucua: ['Xóc bầu cua: 2 tới 8 lộc.', 'Được 2 tới 8 lộc'], nha: nha ? ['Về nhà được 3 lộc.', 'Được 3 lộc'] : ['Xông đất được lộc.', 'Xông đất được lộc'] }[tile.k];
-                return { dai, nut };
+                const [dai, nut] = { dinh: ['Thắp hương, được 3 lộc.', 'Được 3 lộc'], do: ['Ông đồ cho một vế đối.', du || 'Được một vế đối'], phao: day ? ['Túi pháo đã đầy, đổi ra lộc.', 'Đổi pháo ra lộc'] : ['Được thêm một quả pháo.', 'Được thêm một quả pháo'], baucua: ['Xóc bầu cua: 2 tới 8 lộc.', 'Được 2 tới 8 lộc'], nha: nha ? ['Về nhà được 3 lộc.', 'Được 3 lộc'] : ['Xông đất được lộc.', 'Xông đất được lộc'] }[tile.k];
+                return { dai, nut, bo };
             }
             const stall = S.sap[i]; if (!stall) return { dai: 'Sạp đang nghỉ, tới cũng không có gì mua.', nut: 'Sạp nghỉ, không được gì' };
-            const kem = stall.l + (i === S.vang ? C.VANG : 0);
+            const kem = stall.l + (i === S.vang ? C.VANG : 0) + (S.su === 'giaothua' ? 3 : 0), them = kem ? `, kèm ${kem} lộc` : '';
             if (stall.h === 'lixi') return { dai: 'Lì xì: 3 tới 8 lộc.' + (kem ? ` Kèm ${kem} lộc.` : ''), nut: `Được ${3 + kem} tới ${8 + kem} lộc` };
-            const h = stall.h === 'banh' ? [...C.CAKE].sort((a, b) => (C.basket(S, g)[a] || 0) - (C.basket(S, g)[b] || 0))[0] : stall.h;
+            const h = monToi(S, g, i), ten = tenMon(h);
+            if (bo) return { dai: `Được ${ten}${them}.`, nut: du ? du + them : `Được ${ten}${them}, ${conThieu(bo)}`, bo };
             const gio = C.basket(S, g), so = S.su === 'hoa' && (h === 'dao' || h === 'mai') ? 2 : 1;
-            const now = C.parts(S, g), next = C.parts(S, g, { ...gio, [h]: (gio[h] || 0) + so }), keys = ['qua', 'banh', 'doi', 'hoa', 'ga'], up = keys.reduce((a, k) => a + next[k] - now[k], 0) + kem + (S.su === 'giaothua' ? 3 : 0);
-            return { dai: `${stall.h === 'banh' ? `Được ${C.NAMES[h].toLowerCase()} đang thiếu` : C.NAMES[h]}: ${up > 0 ? `+${up} lộc ngay` : 'để dành ghép bộ'}.`, nut: `Được ${C.NAMES[h].toLowerCase()}${up > 0 ? `, +${up} lộc` : ' để ghép bộ'}` };
+            const now = C.parts(S, g), next = C.parts(S, g, { ...gio, [h]: (gio[h] || 0) + so }), up = ['qua', 'banh', 'doi', 'hoa', 'ga'].reduce((a, k) => a + next[k] - now[k], 0) + kem;
+            return { dai: `${C.NAMES[h]}: ${up > 0 ? `+${up} lộc ngay` : 'để dành ghép bộ'}.`, nut: `Được ${ten}${up > 0 ? `, +${up} lộc` : ' để ghép bộ'}` };
         }
         function header() {
             const S = shown, k = gioCua(S);
@@ -764,7 +795,7 @@ const Chen = (() => {
             const PART = [['qua', 'Mâm'], ['banh', 'Bánh'], ['doi', 'Đối'], ['hoa', 'Hoa'], ['thuong', 'Nhiều hoa'], ['ga', 'Gà'], ['loc', 'Lộc']];
             const par = t.kind === 'ngay' ? B.par(t.ngay, S.p[0].nv) : 0;
             box.innerHTML = `<div class="khung"><img class="cc-ket-ngua" src="${horse(winners[0], true)}" alt=""><h2>${esc(headline)}</h2>
-                <ol>${rows.map((r, k) => `<li class="${r.ghe.includes(me) ? 'minh' : ''}" style="--i:${k}"><em>${r.hang + 1}</em><span class="cc-mat-ket">${r.ghe.map(g => `<img src="${face(S.p[g].nv, r.hang === 0 ? 'ung' : 'hoi')}" alt="">`).join('')}</span><b>${esc(r.ghe.map(nameOf).join(' & '))}</b><strong data-tong="${r.tong}">0</strong><p>${PART.filter(([k2]) => r[k2]).map(([k2, n]) => `<i>${n} ${r[k2]}</i>`).join('')}</p>${bangDiem(rows, r)}</li>`).join('')}</ol>
+                <ol>${rows.map((r, k) => `<li class="${r.ghe.includes(me) ? 'minh' : ''}" style="--i:${k}"><em>${r.hang + 1}</em><span class="cc-mat-ket">${r.ghe.map(g => `<img src="${face(S.p[g].nv, r.hang === 0 ? 'ung' : 'hoi')}" alt="">`).join('')}</span><b>${r.ghe.map(g => esc(nameOf(g)) + (seats()[g]?.bot ? '<span class="cc-may-chu">máy</span>' : seats()[g]?.off ? '<span class="cc-may-chu">máy đi hộ</span>' : '')).join(' &amp; ')}</b><strong data-tong="${r.tong}">0</strong><p>${PART.filter(([k2]) => r[k2]).map(([k2, n]) => `<i>${n} ${r[k2]}</i>`).join('')}</p>${bangDiem(rows, r)}</li>`).join('')}</ol>
                 ${t.kind === 'ngay' && me >= 0 ? `<p class="cc-par">Bà Nội đi phiên này được ${par} lộc. ${mineRow.tong > par ? 'Bạn hơn cả Bà!' : mineRow.tong === par ? 'Ngang tay Bà.' : 'Mai quay lại phục thù nhé.'}</p>` : ''}
                 ${me >= 0 ? meoSau(S, me) : ''}${t.kind === 'mang' ? '<p class="cc-san-sang" role="status"></p>' : ''}
                 <div class="cc-hang-nut"><button class="btn btn-gold" data-k="lai">${t.kind === 'ngay' ? 'Đi lại' : 'Ván nữa'}</button><button class="btn" data-k="khoe">Khoe</button><button class="btn" data-k="ve">${t.kind === 'mang' ? 'Về bàn chờ' : 'Về sảnh'}</button></div></div>`;
@@ -897,7 +928,7 @@ const Chen = (() => {
             phao: () => `<img class="cc-hinh" src="art/3d/i-phao.webp?v=gam1" alt="" draggable="false"><small>Pháo</small>`,
             baucua: () => `<span class="cc-bc"><img src="art/3d/h-bau.webp?v=tro7" alt=""><img src="art/3d/h-cua.webp?v=tro7" alt=""></span><small>Bầu cua</small>`
         }[tile.k]();
-        return `<button type="button" class="cc-o cc-${tile.k}${tile.loai ? ' cc-' + tile.loai : ''}" data-o="${i}" style="grid-column:${x + 1};grid-row:${y + 1}${home >= 0 ? `;--mau:${COLOR[home]}` : ''}">${inner}<span class="cc-buoc" hidden></span><img class="cc-bay" src="art/3d/i-phao.webp?v=gam1" alt="" hidden></button>`;
+        return `<button type="button" class="cc-o cc-${tile.k}${tile.loai ? ' cc-' + tile.loai : ''}" data-o="${i}" style="grid-column:${x + 1};grid-row:${y + 1}${home >= 0 ? `;--mau:${COLOR[home]}` : ''}">${inner}<span class="cc-buoc" hidden></span><span class="cc-gop-o" hidden></span><img class="cc-bay" src="art/3d/i-phao.webp?v=gam1" alt="" hidden></button>`;
     }
 
     // ==================== GẮN VÀO HỘI XUÂN ====================
