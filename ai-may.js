@@ -4,7 +4,7 @@ const AiMay = (() => {
     let url = '';
     const CHO = 12000, TRAN_NGAY = 30, NGHI = 5 * 60000;
     let nghiDen = 0;
-    const local = ['localhost', '127.0.0.1'].includes(location.hostname);
+    const local = typeof location === 'object' && ['localhost', '127.0.0.1'].includes(location.hostname);
     const doc = k => { try { return localStorage.getItem(k); } catch { return null; } };
     const ghi = (k, v) => { try { localStorage.setItem(k, v); } catch { /* máy chặn lưu trữ thì thôi */ } };
     const bat = () => url !== '';
