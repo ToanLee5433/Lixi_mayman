@@ -48,7 +48,7 @@ const ChoiBan = (() => {
                 // Luật chỉ cho đọc bàn mở trong một ngày: bàn cũ hơn chỉ còn chờ người sau dọn, không để người lạ xem tên và nét vẽ.
                 const [co, loai] = await Promise.all([ref.child('tao').get(), ref.child('tro').get()]).catch(error => { if (tuChoi(error)) throw new Error('Bàn này mở đã hơn một ngày nên đóng rồi. Mở bàn mới nhé.'); throw error; });
                 if (!co.val()) throw new Error('Không thấy bàn này. Kiểm tra lại mã giúp mình nhé.');
-                if (loai.val() !== tro) throw new Error(`Mã này của trò ${{ ve: 'Vẽ đoán Tết', xuan: 'Du xuân rước lộc' }[loai.val()] || 'Dê chạy Tết'}. Bạn mở trò đó rồi nhập mã nhé.`);
+                if (loai.val() !== tro) throw new Error(`Mã này của trò ${{ ve: 'Vẽ đoán Tết', xuan: 'Du xuân rước lộc', loto: 'Lô tô', baucua: 'Bầu cua', oanquan: 'Ô ăn quan', dovui: 'Đố vui Tết' }[loai.val()] || 'Dê chạy Tết'}. Bạn mở trò đó rồi nhập mã nhé.`);
                 await ngoi(); await batNghe();
             },
             batDau(them = {}) { return ref.child('van').set({ r: (ban.data.van?.r || 0) + 1, s: crypto.getRandomValues(new Uint32Array(1))[0], b: gio(), ...them }); },
@@ -70,7 +70,7 @@ const ChoiBan = (() => {
             }
         });
     }
-    const HOI = { chay: 'dechay', ve: 'vedoan', xuan: 'duxuan' };
+    const HOI = { chay: 'dechay', ve: 'vedoan', xuan: 'duxuan', loto: 'loto', baucua: 'baucua', oanquan: 'oanquan', dovui: 'dovui' };
     async function moBan(tro, ten) {
         const uid = await dangNhap();
         for (let i = 0; ; i++) { const ban = mo(maMoi(), tro, uid, ten); try { await giuCho(ban, () => ban.tao()); donBan(ban.ma); Moi.ngoi(HOI[tro], ban.ma); return ban; } catch (error) { if (!tuChoi(error) || i > 3) throw error; } }
