@@ -850,22 +850,24 @@ const Chen = (() => {
             if (t.connected === false) $('#cc-chot').textContent = 'Mất mạng, đang nối lại…';
         }, 500);
 
-        let guarded = false;
-        const popped = () => { guarded = false; ask(); };
-        history.pushState({ cc: true }, ''); guarded = true; addEventListener('popstate', popped);
+        window.Lui?.lop(root, () => {
+            const xem = $('#cc-xem');
+            if (!xem.hidden || (chat && !chat.box.hidden) || (voice && !voice.hidden)) { xem.hidden = true; chat?.toggle(false); if (voice) voice.hidden = true; return; }
+            ask();
+        });
         async function ask() {
             const going = shown && !shown.het;
-            if (going && !(await App.ask(t.kind === 'mang' ? 'Về bàn chờ? Máy sẽ đi chợ hộ bạn.' : 'Bỏ phiên chợ đang dở?', t.kind === 'mang' ? 'Về bàn chờ' : 'Thoát'))) { if (!guarded && !closed) { history.pushState({ cc: true }, ''); guarded = true; } return; }
+            if (going && !(await App.ask(t.kind === 'mang' ? 'Về bàn chờ? Máy sẽ đi chợ hộ bạn.' : 'Bỏ phiên chợ đang dở?', t.kind === 'mang' ? 'Về bàn chờ' : 'Thoát'))) return;
             close();
         }
         function close(silent) {
-            if (closed) return; closed = true; run++; clearInterval(ticking); watch.disconnect(); removeEventListener('keydown', keys); removeEventListener('popstate', popped);
+            if (closed) return; closed = true; run++; clearInterval(ticking); watch.disconnect(); removeEventListener('keydown', keys);
             canh?.dong(); canh = null;
             t.onRound = null; if (t.local) t.leave(); else { t.onChange = null; if (typeof BaiThoai !== 'undefined' && silent) BaiThoai.stop(); }
             if (typeof App !== 'undefined') App.gameMusic(null);
             root.remove();
             if (!silent && document.fullscreenElement) document.exitFullscreen().catch(() => {});
-            if (view === api) { view = null; document.body.classList.remove('gop-dang-choi'); if (silent) return; if (guarded) { guarded = false; history.back(); } onClose?.(); }
+            if (view === api) { view = null; document.body.classList.remove('gop-dang-choi'); if (silent) return; onClose?.(); }
         }
         const api = { table: t, close, restart }; view = api;
         t.onRound = replay;

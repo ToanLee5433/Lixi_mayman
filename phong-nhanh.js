@@ -86,5 +86,5 @@ window.PhongNhanh = (() => {
     $('pn-tuy-chinh').addEventListener('input', summary);
     $('pn-so-nguoi').addEventListener('input', summary);
 
-    return { start, back };
+    return { start, back, get step() { return step; } };
 })();
