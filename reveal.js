@@ -160,7 +160,7 @@ const Reveal = {
         const esc = t => { const d = document.createElement('div'); d.textContent = t; return d.innerHTML; };
         return '<svg class="thiep-hoa" viewBox="0 0 200 200" aria-hidden="true">' + this.guilloche() + '</svg>' +
             '<img class="thiep-de" src="art/3d/dau-vui.webp?v=gam1" width="300" height="267" alt="">' +
-            '<div class="thiep-chu"><p class="thiep-gui">Gửi ' + esc(player || 'bạn') + '</p>' +
+            '<div class="thiep-chu"><p class="thiep-gui' + ([...String(player || '')].length > 12 ? ' dai' : '') + '">Gửi ' + esc(player || 'bạn') + '</p>' +
             '<p class="thiep-so" id="result-prize"><span>' + esc(PrizeLook.label(prize)) + '</span></p>' +
             '<p class="thiep-xuan">Xuân ' + this.lunarYear(new Date()) + '</p></div>' +
             '<svg class="thiep-mai" viewBox="0 0 120 120" aria-hidden="true"><use href="#canh-mai"></use></svg>';

@@ -644,15 +644,15 @@
                     <div class="prize-presets" role="group" aria-label="Mức lộc có sẵn">
                         <button class="pn-muc" type="button" id="preset-family" aria-pressed="false">
                             <img src="art/3d/bao-0.webp?v=gam1" alt="" loading="lazy">
-                            <b>Gia đình</b><span>10k đến 100k</span>
+                            <b>Gia đình</b><span>10k đến 100k<br>Trung bình 21.500 ₫/lượt</span>
                         </button>
                         <button class="pn-muc" type="button" id="preset-friends" aria-pressed="false">
                             <img src="art/3d/bao-1.webp?v=gam1" alt="" loading="lazy">
-                            <b>Bạn bè</b><span>10k đến 100k, dễ trúng to</span>
+                            <b>Bạn bè</b><span>10k đến 100k, dễ trúng to<br>Trung bình 32.500 ₫/lượt</span>
                         </button>
                         <button class="pn-muc" type="button" id="preset-office" aria-pressed="false">
                             <img src="art/3d/bao-2.webp?v=gam1" alt="" loading="lazy">
-                            <b>Công ty</b><span>20k đến 200k</span>
+                            <b>Công ty</b><span>20k đến 200k<br>Trung bình 72.500 ₫/lượt</span>
                         </button>
                         <button class="pn-muc" type="button" id="preset-kindness" aria-pressed="false">
                             <img src="art/3d/bao-3.webp?v=gam1" alt="" loading="lazy">
@@ -700,6 +700,7 @@
                     <h2 class="pn-hoi" id="pn-h3">Đặt tên rồi lấy mã</h2>
                     <p class="pn-tom" id="pn-tom"></p>
                     <p class="pn-quy" id="pn-quy" hidden></p>
+                    <label class="pn-nguoi" id="pn-nguoi" hidden><span>Chừng mấy người chơi?</span><input class="input-field" id="pn-so-nguoi" type="number" min="1" max="500" value="10" inputmode="numeric"><b id="pn-uoc" role="status"></b></label>
                     <div class="input-group">
                         <label>Tên phòng</label>
                         <input class="input-field" id="host-room-name" type="text" placeholder="VD: Lì Xì Công Ty ABC"
@@ -1112,6 +1113,7 @@
 
                 <div class="result-info">
                 <h2 class="result-title" id="result-title" tabindex="-1"></h2>
+                <p class="result-trao" id="result-trao" hidden></p>
                 <span class="player-tag" id="result-code"></span>
                 <p class="result-message" id="result-message">Bạn đã nhận được lì xì!</p>
                 <p class="result-greeting" id="result-greeting" style="display:none"></p>

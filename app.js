@@ -1631,7 +1631,9 @@ const App = {
         this.renderBankInfos(r);
     },
     playerLabel(name, uid) {
-        return this.esc(name) + ' <small class="player-tag">#' + this.esc(String(uid || '').slice(-6)) + '</small>';
+        // Hai người trùng tên thì làm nổi mã, chủ phòng khỏi trao nhầm.
+        const trung = (this.currentRoom?.history || []).some(h => h.uid !== uid && h.playerName === name);
+        return this.esc(name) + ' <small class="player-tag' + (trung ? ' trung' : '') + '">#' + this.esc(String(uid || '').slice(-6)) + '</small>';
     },
     renderRoomHistory(r) {
         const h = r.history || [];
@@ -2021,7 +2023,7 @@ const App = {
         const sent = this._bankInfos.some(info => info.uid === uid && !info.paid);
         const left = this.currentRoom && !this.isRoomExpired(this.currentRoom) && this.currentRoom.isOpen && this.currentRoom.prizes.length
             ? this.currentRoom.maxTurns + (this.currentRoom.members[uid]?.extraTurns || 0) - (this.currentRoom.members[uid]?.turnsUsed || 0) : 0;
-        if (!code || !name || !await this.ask('Bạn đã trao lộc cho ' + name + ' rồi chứ?' + (left > 0 ? ' Họ còn ' + left + ' lượt chơi, có thể trúng thêm.' : '') + (sent ? ' Số tài khoản và ảnh QR của họ sẽ bị xoá khỏi phòng.' : ''), 'Đã trao')) return;
+        if (!code || !name || !await this.ask('Bạn đã trao lộc cho ' + name + ' (#' + uid.slice(-6) + ') rồi chứ?' + (left > 0 ? ' Họ còn ' + left + ' lượt chơi, có thể trúng thêm.' : '') + (sent ? ' Số tài khoản và ảnh QR của họ sẽ bị xoá khỏi phòng.' : ''), 'Đã trao')) return;
         button.disabled = true;
         try {
             await Fair.online(Fair.payout(code, uid).set({ uid, playerName: name, paid: true, at: Fair.now() }));
@@ -2423,6 +2425,7 @@ const App = {
         $('result-code').textContent = r.preview ? 'Chơi thử · Không có giá trị nhận thưởng' : 'Mã người chơi #' + this.currentUser.uid.slice(-6);
         $('btn-share-result').hidden = !!r.preview;
         this.showReceipt(r);
+        this.traoLine(r, prize.value);
         if (r.preview) {
             $('result-message').textContent = 'Đây là chơi thử. Tạo phòng để mời người thân chơi thật nhé!';
             btn.textContent = 'Chơi thử lại';
@@ -2490,13 +2493,25 @@ const App = {
         for (const name of ['gate', 'form', 'other']) document.getElementById('payout-' + name).hidden = name !== step;
     },
     openPayout() {
+        const line = document.getElementById('result-trao');
+        line.hidden = !line.dataset.co;
         document.getElementById('payout-receipt').hidden = true;
         document.getElementById('payout-code').textContent = 'Phòng ' + this.currentRoom.code + ' · ' + this.currentPlayer + ' · #' + this.currentUser.uid.slice(-6);
         this.showPayoutStep('gate');
         document.getElementById('bank-info-section').style.display = 'block';
     },
+    // Ngay dưới tiêu đề: trúng bao nhiêu và tiền đang ở đâu, khỏi cuộn tìm.
+    traoLine(room, value) {
+        const line = document.getElementById('result-trao'), co = !!room && !room.preview && value > 0;
+        line.hidden = !co;
+        line.dataset.co = co ? '1' : '';
+        line.textContent = co ? 'Bạn trúng ' + this.formatMoney(value) + ' · Chờ chủ phòng trao' : '';
+    },
     // Show enough to recognise what was sent, without leaving the full number on screen.
     showPayoutReceipt(info) {
+        // Đã trao thì phiếu bên dưới nói rõ rồi, bỏ dòng "chờ trao" cho khỏi trái nhau.
+        const line = document.getElementById('result-trao');
+        line.hidden = !line.dataset.co || !!info.paid;
         document.getElementById('receipt-title').textContent = info.paid ? 'Chủ phòng đánh dấu đã trao' : 'Đã gửi cho chủ phòng';
         document.getElementById('receipt-note').textContent = info.paid
             ? 'Phòng không giữ số tài khoản của bạn. Trang không kiểm tra được tiền đã về hay chưa, nếu chưa nhận thì nhắn thẳng chủ phòng nha.'
@@ -2630,6 +2645,7 @@ const App = {
         const qrImage = this.getPlayerQR(info.uid, playerName);
         const details = `
             <div class="payment-card" style="text-align:left">
+                <div class="payment-card-name" style="margin-bottom:10px">${this.playerLabel(playerName, info.uid)}</div>
                 <div style="margin-bottom:8px"><strong>Ngân hàng:</strong> ${this.esc(info.bankName)}</div>
                 <div style="margin-bottom:8px"><strong>STK:</strong> ${this.esc(info.bankAccount)}</div>
                 <div style="margin-bottom:8px"><strong>Chủ TK:</strong> ${this.esc(info.bankHolder)}</div>

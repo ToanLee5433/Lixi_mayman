@@ -27,4 +27,8 @@
 .pn-tom {margin:-4px 0 16px;padding:10px 12px;border-radius:12px;background:var(--soft);font-weight:700;text-align:center}
 .pn-quy {margin:-8px 0 16px;padding:8px 12px;border-left:4px solid var(--accent);font-size:.92rem;line-height:1.5;font-weight:600}
 .pn-quy[hidden] {display:none}
+.pn-nguoi {display:grid;grid-template-columns:1fr 92px;align-items:center;gap:6px 10px;margin:-6px 0 16px;font-size:.92rem;font-weight:600}
+.pn-nguoi[hidden] {display:none}
+.pn-nguoi input {min-width:0;margin:0;text-align:center}
+.pn-nguoi b {grid-column:1/-1;font-weight:700}
 .pn-mac-dinh {margin:0 0 6px;font-size:.92rem;line-height:1.55;font-weight:600}
