@@ -80,8 +80,7 @@ const Chen = (() => {
         if (table) return waiting(stage);
         const day = B.dayKey(), mine = store.ngay[day], rivals = Math.min(3, Math.max(1, store.rivals));
         stage.innerHTML = `<div class="cc-sanh">
-            <section class="cc-bia"><img src="${art('bia')}" width="960" height="720" alt="Bốn chú ngựa đi chợ Tết đêm" draggable="false"><div><h2>Chen Chợ Tết</h2><p>Phiên chợ cuối năm, bốn mươi lăm ô phố. Đoán ý cả nhà, giành sạp vàng, chen cho được hàng về dọn mâm.</p></div></section>
-            <button type="button" class="btn btn-gold btn-lg btn-block cc-nhanh" id="cc-nhanh">Chơi ngay với họ hàng</button>
+            <section class="cc-bia"><img src="${art('bia')}" width="960" height="720" alt="Bốn chú ngựa đi chợ Tết đêm" draggable="false"><div><p>Phiên chợ cuối năm, bốn mươi lăm ô phố. Đoán ý cả nhà, giành sạp vàng, chen cho được hàng về dọn mâm.</p><button type="button" class="btn btn-gold btn-lg btn-block cc-nhanh" id="cc-nhanh">Chơi ngay với họ hàng</button></div></section>
             <section class="khung cc-cach"><ol>
                 <li><img src="${art('ngua-0')}" alt=""><p><b>Cả nhà chọn bước cùng lúc</b><span>Một lá từ 1 tới 6, gặp ngã rẽ thì rẽ đâu tuỳ bạn.</span></p></li>
                 <li><img src="${goods('xoai')}" alt=""><p><b>Đến một mình thì được hàng</b><span>Đụng nhau thì ai đi ít bước hơn được.</span></p></li>
@@ -298,7 +297,7 @@ const Chen = (() => {
         function frame(ep) {
             if (!canh || !shown || busy || (!ep && (canh.tuDo || Date.now() < dungTay))) return;
             const rong = $('#cc-vong').clientWidth >= 700; // màn rộng thì nhìn cả chợ đã đủ to
-            const che = Math.min(175, $('.cc-hud').offsetHeight + 10), chua = Math.min(che, 96, $('#cc-vong').clientHeight * .18); // tấm chữ phía trên đang che ngần này; tấm dài (kể chuyện phiên trước) thì vài giây là tắt, không thu nhỏ chợ vì nó
+            const che = Math.min(rong ? 240 : 175, $('.cc-hud').offsetHeight + 10), chua = Math.min(che, 96, $('#cc-vong').clientHeight * .18); // tấm chữ phía trên đang che ngần này; tấm dài (kể chuyện phiên trước) thì vài giây là tắt, không thu nhỏ chợ vì nó
             if (caCho || viewer < 0 || shown.het) return canh.nhin(null, 1, chua);
             if (t.chosen(viewer)) { if (rong) canh.nhin(null, 1, chua); return; } // đang đợi người khác: khỏi kéo máy đi đâu
             const tu = shown.p[viewer].pos;
@@ -310,7 +309,7 @@ const Chen = (() => {
         const look = (list, sat = 2.1) => { if (canh && !fast && !calm()) canh.nhin(list, sat, 120); };
         if (coBaChieu()) {
             root.classList.add('cc-cho-canh');
-            import('./chen-canh.js?v=chen10').then(mod => {
+            import('./chen-canh.js?v=chen11').then(mod => {
                 if (closed) return;
                 canh = mod.dungCho($('#cc-canh'), { nhe: calm() || document.documentElement.dataset.canh === 'it', calm: calm(), nha: C.HOMES, o: C.TILES, ke: C.NEXT, mauGhe: COLOR, doi: place });
                 root.classList.remove('cc-cho-canh'); root.classList.add('cc-3d'); herd.innerHTML = ''; $('[data-c=xa]').hidden = false;
