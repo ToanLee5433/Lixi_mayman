@@ -5,7 +5,7 @@ const PhaoGiong = (() => {
     const kho = new Map(), dang = new Set();
     let xong = 0, muc = 0;
     const tai = who => {
-        if (!kho.has(who)) kho.set(who, fetch('art/' + `giong/phao-${who}.mp3?v=1`).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(b => new Promise((ok, fail) => Sound.ctx.decodeAudioData(b, ok, fail))).catch(() => { kho.delete(who); return null; }));
+        if (!kho.has(who)) kho.set(who, fetch('art/' + `giong/phao-${who}.mp3?v=2`).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(b => new Promise((ok, fail) => Sound.ctx.decodeAudioData(b, ok, fail))).catch(() => { kho.delete(who); return null; }));
         return kho.get(who);
     };
     const nghe = () => { try { return Sound.on && Sound.init() && Sound.ctx && typeof PhaoGiongMoc !== 'undefined'; } catch { return false; } };

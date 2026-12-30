@@ -1,9 +1,21 @@
 // Luật của "Nổ Như Pháo": nói xạo đêm 30, dây pháo dài dần, ai thua kèo thì châm.
 // Hai trò: 'bai' (úp bài, kêu món) và 'xuc' (lắc bát xúc xắc bầu cua, hô số con).
-// Hai kiểu: 'loai' (nổ là ra, ai còn lại thì thắng) và 'giaothua' (không ai bị loại, đếm vết nhọ tới giao thừa).
+// Năm kiểu: 'loai' (nổ là ra, ai còn lại thì thắng), 'phe' (Nội đấu Ngoại, đỡ pháo cho nhau), 'loc' (mỗi vòng một biến cố),
+// 'tep' (ống sáu quả, ván ngắn) và 'giaothua' (không ai bị loại, đếm vết nhọ tới giao thừa).
 // Mọi máy tự tính ván từ cùng một danh sách nước đi, nên ở đây không có gì ngẫu nhiên: số may rủi nằm sẵn trong nước đi.
 const PhaoCore = (() => {
-    const ONG = 12, TAY = 5, TOI_DA = 3, MOI = 1, DAU = 2, VAN_GIAO_THUA = 6;
+    const ONG = 12, ONG_TEP = 6, TAY = 5, TOI_DA = 3, MOI = 1, DAU = 2, VAN_GIAO_THUA = 6;
+    const CHE = ['loai', 'phe', 'loc', 'tep', 'giaothua'];
+    // Biến cố của kiểu Lộc trời: ten hiện thành chữ to, y là dòng nói luật của vòng.
+    const BIEN_CO = [
+        { id: 'am', ten: 'Mưa phùn', y: 'Pháo ẩm, dây chỉ tính một nửa' },
+        { id: 'gio', ten: 'Gió lộng', y: 'Dây pháo mồi sẵn ba quả' },
+        { id: 'oan', ten: 'Kỵ vu oan', y: 'Hô “Xạo!” trật thì châm gấp đôi' },
+        { id: 'nguoc', ten: 'Đi giật lùi', y: 'Vòng này đi ngược chiều' },
+        { id: 'vang', ten: 'Dê Lộc đi chơi', y: 'Dê Lộc, con lộc hết thế được' },
+        { id: 'thantai', ten: 'Thần Tài gõ cửa', y: 'Châm không nổ được trả một bùa' }
+    ];
+    const phe = g => g % 2; // ghế chẵn là phe Nội, ghế lẻ là phe Ngoại: ngồi xen kẽ quanh mâm
     const DE = 3; // lá Dê Lộc thế được mọi món
     const MON = ['Bánh chưng', 'Hoa mai', 'Lì xì', 'Dê Lộc'];
     const CON = ['Nai', 'Bầu', 'Gà', 'Cá', 'Cua', 'Tôm']; // đúng thứ tự trên tờ bầu cua: hô bằng số con thì phải đứng sau mới được
@@ -35,24 +47,36 @@ const PhaoCore = (() => {
     function tao(n, { kieu = 'bai', che = 'loai', bua = true } = {}) {
         const khong = () => Array(n).fill(0);
         return {
-            n, kieu, che, vong: 0, mon: 0, day: 0, luot: 0, pha: 'cho', phaiBat: false,
+            n, kieu, che, ong: che === 'tep' ? ONG_TEP : ONG, coBua: !!bua, le: null, leSo: -1, chieu: 1,
+            do: Array(n).fill(che === 'phe'), daDo: false, duocDo: -1, truoc: [-1, -1], pheThang: -1,
+            vong: 0, mon: 0, day: 0, luot: 0, pha: 'cho', phaiBat: false,
             song: Array(n).fill(true), dot: khong(), nhot: khong(), con: khong(),
             bua: ghe(n).map(() => ({ nuoc: bua, soi: bua, dau: bua })),
             cuoi: null, up: [], mo: {}, bat: null, thua: -1, hang: [],
             ke: { xao: khong(), lot: khong(), bat: khong(), trung: khong(), hut: khong(), phao: khong() } // để trao danh hiệu cuối ván
         };
     }
-    const sao = S => ({ ...S, song: [...S.song], dot: [...S.dot], nhot: [...S.nhot], con: [...S.con], bua: S.bua.map(b => ({ ...b })), up: S.up.map(u => ({ ...u })), mo: { ...S.mo }, hang: [...S.hang], ke: Object.fromEntries(Object.entries(S.ke).map(([k, v]) => [k, [...v]])) });
+    const sao = S => ({ ...S, do: [...S.do], truoc: [...S.truoc], song: [...S.song], dot: [...S.dot], nhot: [...S.nhot], con: [...S.con], bua: S.bua.map(b => ({ ...b })), up: S.up.map(u => ({ ...u })), mo: { ...S.mo }, hang: [...S.hang], ke: Object.fromEntries(Object.entries(S.ke).map(([k, v]) => [k, [...v]])) });
     const nguoiSong = S => ghe(S.n).filter(g => S.song[g]);
     function ke(S, g, dk = () => true) { // ghế kế tiếp theo chiều đi thoả điều kiện
-        for (let i = 1; i <= S.n; i++) { const h = (g + i) % S.n; if (S.song[h] && dk(h)) return h; }
+        for (let i = 1; i <= S.n; i++) { const h = ((g + i * (S.chieu || 1)) % S.n + S.n) % S.n; if (S.song[h] && dk(h)) return h; }
         return -1;
     }
+    /** Người đi sau g. Chơi phe thì luôn sang phe bên kia, tiếp từ người vừa đi của phe đó để ai cũng tới lượt. */
+    function sauLuot(S, g, dk = () => true) {
+        if (S.che !== 'phe') return ke(S, g, x => x !== g && dk(x));
+        const kia = 1 - phe(g), tu = S.truoc[kia] >= 0 ? S.truoc[kia] : g;
+        return ke(S, tu, x => phe(x) === kia && dk(x));
+    }
+    /** Lá (hay con) có được tính là đúng món không. Dê Lộc đi chơi thì hết thế được. */
+    const dungLa = (S, x) => x === S.mon || (x === DE && S.le !== 'vang');
+    const conLoc = S => (S.le === 'vang' ? -1 : S.mon);
     /** Sau một lượt: úp bài thì tới người còn bài, không còn ai thì người kế buộc phải bắt. */
     function toiLuot(S, g) {
-        if (S.kieu === 'xuc') { S.luot = ke(S, g); S.phaiBat = !coTheHo(S); return; }
-        let h = ke(S, g, x => S.con[x] > 0 && x !== g);
-        if (h < 0) h = ke(S, g, x => x !== g);
+        S.truoc[phe(g)] = g;
+        if (S.kieu === 'xuc') { S.luot = sauLuot(S, g); S.phaiBat = !coTheHo(S); return; }
+        let h = sauLuot(S, g, x => S.con[x] > 0);
+        if (h < 0) h = sauLuot(S, g);
         S.luot = h;
         S.phaiBat = S.con[h] === 0 || (!!S.cuoi && !nguoiSong(S).some(x => x !== h && S.con[x] > 0));
     }
@@ -69,7 +93,9 @@ const PhaoCore = (() => {
     function sangVongMoi(S, su) {
         S.day = 0; S.cuoi = null; S.bat = null; S.mo = {}; S.con = S.con.map(() => 0); S.phaiBat = false;
         const song = nguoiSong(S);
-        if (S.che === 'loai' && song.length === 1) { S.pha = 'het'; S.hang.unshift(song[0]); su.push({ k: 'het', nhat: song[0] }); return; }
+        if (S.che === 'phe') {
+            if (new Set(song.map(phe)).size < 2) { S.pha = 'het'; S.pheThang = phe(song[0]); S.hang.unshift(...song); su.push({ k: 'het', nhat: song[0], phe: S.pheThang }); return; }
+        } else if (S.che !== 'giaothua' && song.length === 1) { S.pha = 'het'; S.hang.unshift(song[0]); su.push({ k: 'het', nhat: song[0] }); return; }
         if (S.che === 'giaothua' && S.vong >= VAN_GIAO_THUA) {
             S.pha = 'het';
             S.hang = ghe(S.n).sort((a, b) => S.nhot[a] - S.nhot[b] || S.ke.trung[b] - S.ke.trung[a] || S.ke.lot[b] - S.ke.lot[a] || S.dot[a] - S.dot[b] || a - b);
@@ -87,13 +113,19 @@ const PhaoCore = (() => {
             if (S.pha !== 'cho' && S.pha !== 'chia') return fail('chưa hết vòng');
             const song = nguoiSong(S); if (song.length < 2) return fail('hết người');
             if (!Number.isInteger(m.mon) || m.mon < 0 || m.mon >= (S.kieu === 'xuc' ? 6 : 3)) return fail('món lạ');
-            S.vong++; S.mon = m.mon; S.day = MOI; S.cuoi = null; S.up = []; S.mo = {}; S.bat = null;
+            if (S.che === 'loc') { // le trong [0,1) là số may rủi, biến cố không lặp hai vòng liền
+                if (!(m.le >= 0 && m.le < 1)) return fail('thiếu biến cố');
+                const so = BIEN_CO.length;
+                S.leSo = S.leSo < 0 ? Math.floor(m.le * so) : (S.leSo + 1 + Math.floor(m.le * (so - 1))) % so;
+                S.le = BIEN_CO[S.leSo].id; S.chieu = S.le === 'nguoc' ? -1 : 1;
+            }
+            S.vong++; S.mon = m.mon; S.day = S.le === 'gio' ? 3 : MOI; S.cuoi = null; S.up = []; S.mo = {}; S.bat = null; S.daDo = false; S.duocDo = -1;
             S.con = ghe(S.n).map(x => (S.song[x] ? TAY : 0));
             let dau = S.thua >= 0 ? S.thua : m.dau;
             if (!(Number.isInteger(dau) && dau >= 0 && dau < S.n)) dau = song[0];
             if (!S.song[dau]) dau = ke(S, dau);
             S.luot = dau; S.thua = -1; S.phaiBat = false; S.pha = 'choi';
-            su.push({ k: 'chia', mon: S.mon, luot: dau, vong: S.vong, cuoi: S.che === 'giaothua' && S.vong === VAN_GIAO_THUA });
+            su.push({ k: 'chia', mon: S.mon, luot: dau, vong: S.vong, le: S.le, cuoi: S.che === 'giaothua' && S.vong === VAN_GIAO_THUA });
             return { ok: true, s: S, su };
         }
         if (!(Number.isInteger(g) && g >= 0 && g < S.n && S.song[g])) return fail('ghế sai');
@@ -106,7 +138,7 @@ const PhaoCore = (() => {
             const them = c.length + (m.dau ? DAU : 0);
             if (m.dau) S.bua[g].dau = false;
             S.con[g] -= c.length;
-            S.day = Math.min(ONG, S.day + them);
+            S.day = Math.min(S.ong, S.day + them);
             S.cuoi = { g, c: [...c] };
             S.up.push({ g, c: [...c], mat: m.mat || 0, that: null });
             toiLuot(S, g);
@@ -119,7 +151,7 @@ const PhaoCore = (() => {
             if (m.dau && !S.bua[g].dau) return fail('hết bùa');
             const them = 1 + (m.dau ? DAU : 0);
             if (m.dau) S.bua[g].dau = false;
-            S.day = Math.min(ONG, S.day + them);
+            S.day = Math.min(S.ong, S.day + them);
             S.cuoi = { g, so: m.so, con: m.con };
             S.up.push({ g, so: m.so, con: m.con, mat: m.mat || 0, that: null });
             toiLuot(S, g);
@@ -146,7 +178,7 @@ const PhaoCore = (() => {
             if (!Array.isArray(v) || v.length !== can || v.some(x => !Number.isInteger(x) || x < 0 || x > tran)) return fail('bài lạ');
             if (S.kieu === 'bai') {
                 if (S.cuoi.g !== g) return fail('không phải bài của bạn');
-                const xao = v.some(x => x !== S.mon && x !== DE), thua = xao ? g : S.bat;
+                const xao = v.some(x => !dungLa(S, x)), thua = xao ? g : S.bat;
                 S.up[S.up.length - 1].that = !xao;
                 if (xao) S.ke.trung[S.bat]++; else S.ke.hut[S.bat]++;
                 S.thua = thua; S.pha = 'dot';
@@ -157,12 +189,19 @@ const PhaoCore = (() => {
             S.mo[g] = [...v];
             su.push({ k: 'mobat', g, v: [...v] });
             if (nguoiSong(S).every(x => S.mo[x])) {
-                const { so, con, g: d } = S.cuoi, dem = demCon(S.mo, con, S.mon), xao = dem < so, thua = xao ? d : S.bat;
+                const { so, con, g: d } = S.cuoi, dem = demCon(S.mo, con, conLoc(S)), xao = dem < so, thua = xao ? d : S.bat;
                 S.up[S.up.length - 1].that = !xao;
                 if (xao) S.ke.trung[S.bat]++; else S.ke.hut[S.bat]++;
                 S.thua = thua; S.pha = 'dot';
-                su.push({ k: 'lat', g: d, bat: S.bat, dem, so, con, loc: S.mon, mo: { ...S.mo }, xao, thua, day: S.day });
+                su.push({ k: 'lat', g: d, bat: S.bat, dem, so, con, loc: conLoc(S), mo: { ...S.mo }, xao, thua, day: S.day });
             }
+            return { ok: true, s: S, su };
+        }
+        if (m.k === 'do') { // đỡ pháo: người cùng phe nhận dây pháo về ống mình, mỗi người một lần mỗi ván
+            if (!coTheDo(S, g)) return fail('không đỡ được');
+            const cho = S.thua;
+            S.do[g] = false; S.daDo = true; S.duocDo = cho; S.thua = g;
+            su.push({ k: 'do', g, cho });
             return { ok: true, s: S, su };
         }
         if (m.k === 'dot') { // châm dây pháo. x trong [0,1) là số may rủi; nuoc: hắt gáo nước còn nửa dây
@@ -171,22 +210,37 @@ const PhaoCore = (() => {
             if (m.nuoc && !S.bua[g].nuoc) return fail('hết bùa');
             const goc = daiDay(S), dayDot = m.nuoc ? Math.ceil(goc / 2) : goc;
             if (m.nuoc) S.bua[g].nuoc = false;
-            const conLai = ONG - S.dot[g];
+            const conLai = S.ong - S.dot[g];
             const viTri = Math.floor(m.x * conLai); // quả đùng nằm đâu trong số pháo còn lại của người này
             const no = viTri < dayDot, truoc = S.dot[g];
             S.ke.phao[g] += no ? viTri + 1 : dayDot;
+            let tra = null;
             if (no) {
                 S.nhot[g]++;
-                if (S.che === 'loai') { S.song[g] = false; S.hang.unshift(g); S.dot[g] = ONG; } else S.dot[g] = 0;
-            } else S.dot[g] += dayDot;
-            su.push({ k: 'dot', g, day: dayDot, goc, nuoc: !!m.nuoc, no, qua: no ? viTri + 1 : dayDot, truoc, sau: S.dot[g] });
+                if (S.che !== 'giaothua') { S.song[g] = false; S.hang.unshift(g); S.dot[g] = S.ong; } else S.dot[g] = 0;
+            } else {
+                S.dot[g] += dayDot;
+                if (S.le === 'thantai' && S.coBua) { // lá bùa đã dùng từ trước, không trả ngay gáo nước vừa hắt
+                    tra = ['nuoc', 'soi', 'dau'].find(b => !S.bua[g][b] && !(b === 'nuoc' && m.nuoc)) || null;
+                    if (tra) S.bua[g][tra] = true;
+                }
+            }
+            su.push({ k: 'dot', g, day: dayDot, goc, nuoc: !!m.nuoc, no, qua: no ? viTri + 1 : dayDot, truoc, sau: S.dot[g], tra });
             sangVongMoi(S, su);
             return { ok: true, s: S, su };
         }
         return fail('nước lạ');
     }
-    /** Dây pháo phải châm: ván giao thừa thì gấp đôi. */
-    const daiDay = S => Math.min(ONG, S.che === 'giaothua' && S.vong === VAN_GIAO_THUA ? S.day * 2 : S.day);
+    /** Dây pháo phải châm: vòng giao thừa và hô trật ngày kỵ vu oan thì gấp đôi, mưa phùn thì còn một nửa. */
+    function daiDay(S) {
+        let n = S.day;
+        if (S.che === 'giaothua' && S.vong === VAN_GIAO_THUA) n *= 2;
+        if (S.le === 'am') n = Math.ceil(n / 2);
+        if (S.le === 'oan' && S.pha === 'dot' && S.thua === S.bat) n *= 2;
+        return Math.min(S.ong, n);
+    }
+    /** Ghế g có đỡ được dây pháo đang chờ châm không. */
+    const coTheDo = (S, g) => S.che === 'phe' && S.pha === 'dot' && !S.daDo && g !== S.thua && S.song[g] && S.do[g] && phe(g) === phe(S.thua);
 
     /** Vòng xong, bài được lật hết: ghi ai chém gió trót lọt. tay[g] là năm lá đã chia (chỉ dùng cho úp bài). */
     function soKet(S, tay) {
@@ -194,7 +248,7 @@ const PhaoCore = (() => {
         const s = sao(S);
         s.up.forEach(u => {
             if (!tay[u.g] || !u.c.every(p => Number.isInteger(tay[u.g][p]))) return;
-            const that = u.c.every(p => tay[u.g][p] === s.mon || tay[u.g][p] === DE);
+            const that = u.c.every(p => dungLa(s, tay[u.g][p]));
             const biBat = u.that !== null; u.that = that;
             if (!that) { s.ke.xao[u.g]++; if (!biBat) s.ke.lot[u.g]++; }
         });
@@ -205,15 +259,15 @@ const PhaoCore = (() => {
         if (S.kieu !== 'xuc') return S;
         const s = sao(S);
         s.up.forEach((u, i) => {
-            const that = demCon(bat, u.con, s.mon) >= u.so, biBat = i === s.up.length - 1 && u.that !== null;
+            const that = demCon(bat, u.con, conLoc(s)) >= u.so, biBat = i === s.up.length - 1 && u.that !== null;
             u.that = that; if (!that) { s.ke.xao[u.g]++; if (!biBat) s.ke.lot[u.g]++; }
         });
         return s;
     }
 
     // ---------- Xác suất ----------
-    /** Cơ nổ (0..1) khi châm một dây dài `day` mà người đó đã đốt `dot` quả. */
-    const nguyCo = (dot, day) => Math.min(1, Math.max(0, day) / Math.max(1, ONG - dot));
+    /** Cơ nổ (0..1) khi châm một dây dài `day` mà người đó đã đốt `dot` quả trong ống `ong` quả. */
+    const nguyCo = (dot, day, ong = ONG) => Math.min(1, Math.max(0, day) / Math.max(1, ong - dot));
     const toHop = (n, k) => { if (k < 0 || k > n) return 0; let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return r; };
     /** Khả năng một người cầm ít hơn `can` lá đúng, khi tay họ là TAY lá rút từ `tong` lá lạ trong đó có `dung` lá đúng. */
     function thieuLa(tong, dung, can) {
@@ -221,8 +275,8 @@ const PhaoCore = (() => {
         for (let k = 0; k < Math.min(can, TAY + 1); k++) p += toHop(dung, k) * toHop(tong - dung, TAY - k) / toHop(tong, TAY);
         return Math.min(1, p);
     }
-    /** Khả năng có ít nhất `can` viên trúng trong `n` viên úp, mỗi viên trúng 1/3 (đúng con hoặc con lộc). */
-    function duCon(n, can) { if (can <= 0) return 1; if (can > n) return 0; let p = 0; for (let k = can; k <= n; k++) p += toHop(n, k) * (1 / 3) ** k * (2 / 3) ** (n - k); return p; }
+    /** Khả năng có ít nhất `can` viên trúng trong `n` viên úp, mỗi viên trúng `q`: 1/3 khi có con lộc, 1/6 khi không. */
+    function duCon(n, can, q = 1 / 3) { if (can <= 0) return 1; if (can > n) return 0; let p = 0; for (let k = can; k <= n; k++) p += toHop(n, k) * q ** k * (1 - q) ** (n - k); return p; }
 
     // ---------- Họ hàng do máy chơi ----------
     // xao: hay chém cỡ nào. gan: dám hô "Xạo!" cỡ nào. tat: vẻ mặt lộ tẩy [lúc xạo, lúc thật]. ngo: đoán sai bao nhiêu.
@@ -248,29 +302,36 @@ const PhaoCore = (() => {
             return S.song[g] && !S.mo[g] ? { k: 'lat', g, v: [...tay] } : null;
         }
         if (S.pha === 'dot' && S.thua === g) {
-            const day = daiDay(S), co = nguyCo(S.dot[g], day);
-            return { k: 'dot', g, x: random(), nuoc: S.bua[g].nuoc && day >= 3 && (co >= .45 || day >= 7) };
+            const day = daiDay(S), co = nguyCo(S.dot[g], day, S.ong);
+            return { k: 'dot', g, x: random(), nuoc: S.bua[g].nuoc && day >= 3 && (co >= .45 || day >= S.ong * 7 / 12) };
         }
+        if (S.pha === 'dot') return mayDo(S, g);
         if (S.pha !== 'choi' || S.luot !== g) return null;
         return S.kieu === 'xuc' ? mayXuc(S, g, tay, nguoi, ai, random, nhin) : mayBai(S, g, tay, nguoi, ai, random, nhin);
     }
+    /** Máy cùng phe đỡ khi người kia nguy hơn mình hẳn. */
+    function mayDo(S, g) {
+        if (!coTheDo(S, g)) return null;
+        const day = daiDay(S), ho = nguyCo(S.dot[S.thua], day, S.ong), minh = nguyCo(S.dot[g], day, S.ong);
+        return ho >= .4 && minh <= ho - .2 ? { k: 'do', g } : null;
+    }
     function nguongBat(S, g, d, nguoi) { // đáng hô "Xạo!" khi khả năng họ chém cao hơn ngưỡng này
-        const day = daiDay(S), minhNo = nguyCo(S.dot[g], day), hoNo = nguyCo(S.dot[d], day);
+        const day = daiDay(S), minhNo = nguyCo(S.dot[g], day, S.ong), hoNo = nguyCo(S.dot[d], day, S.ong);
         return { minhNo, nguong: (minhNo + .12) / (minhNo + hoNo + .24) - nguoi.gan };
     }
     function mayBai(S, g, tay, nguoi, ai, random, nhin) {
-        const dungLa = x => x === S.mon || x === DE;
+        const dung = x => dungLa(S, x);
         const daUp = new Set(S.up.filter(u => u.g === g).flatMap(u => u.c));
         const conTay = tay.map((x, p) => p).filter(p => !daUp.has(p) && tay[p] !== null && tay[p] !== undefined);
-        const that = conTay.filter(p => dungLa(tay[p])), gia = conTay.filter(p => !dungLa(tay[p]));
+        const that = conTay.filter(p => dung(tay[p])), gia = conTay.filter(p => !dung(tay[p]));
         if (S.cuoi && S.cuoi.g !== g) {
-            const d = S.cuoi.g, bai = bo(S.n), tongDung = bai.filter(dungLa).length;
-            const minhDung = tay.filter(x => x !== null && x !== undefined && dungLa(x)).length;
+            const d = S.cuoi.g, bai = bo(S.n), tongDung = bai.filter(dung).length;
+            const minhDung = tay.filter(x => x !== null && x !== undefined && dung(x)).length;
             const daKeu = S.up.filter(u => u.g === d).reduce((n, u) => n + u.c.length, 0);
             // Cầm không đủ lá đúng so với số đã kêu thì chắc chắn có lá giả; còn lại tính thêm thói chém của người ta.
             const thieu = thieuLa(bai.length - TAY, Math.max(0, tongDung - minhDung), daKeu);
             let p = thieu + (1 - thieu) * (.2 + .06 * (S.cuoi.c.length - 1)) + (random() - .5) * nguoi.ngo * 2;
-            if (nhin !== null) p = dungLa(nhin) ? p * (S.cuoi.c.length > 1 ? .7 : 0) : 1;
+            if (nhin !== null) p = dung(nhin) ? p * (S.cuoi.c.length > 1 ? .7 : 0) : 1;
             const { minhNo, nguong: n0 } = nguongBat(S, g, d, nguoi), nguong = n0 + (that.length ? .06 : -.14);
             if (S.phaiBat || p > nguong) return { k: 'bat', g };
             if (S.bua[g].soi && nhin === null && p > nguong - .16 && minhNo >= .25) return { k: 'soi', g, p: S.cuoi.c[Math.floor(random() * S.cuoi.c.length)] };
@@ -285,16 +346,17 @@ const PhaoCore = (() => {
             c = tron(uuTien, random).slice(0, Math.max(1, Math.min(uuTien.length, random() < .55 ? 1 : random() < .75 ? 2 : 3)));
         }
         if (!c.length) c = [conTay[0]];
-        const xaoThat = c.some(p => !dungLa(tay[p]));
-        const dau = S.bua[g].dau && !xaoThat && c.length >= 2 && S.day <= 7 && random() < .45; // châm dầu lúc nói thật để gài
+        const xaoThat = c.some(p => !dung(tay[p]));
+        const dau = S.bua[g].dau && !xaoThat && c.length >= 2 && S.day <= S.ong * 7 / 12 && random() < .45; // châm dầu lúc nói thật để gài
         return { k: 'up', g, c, mat: vanMat(ai, xaoThat, random), dau };
     }
     function mayXuc(S, g, tay, nguoi, ai, random, nhin) {
-        const coMinh = con => tay.filter(v => v === con || v === S.mon).length;
+        const loc = conLoc(S), q = loc < 0 ? 1 / 6 : 1 / 3;
+        const coMinh = con => tay.filter(v => v === con || v === loc).length;
         const lạ = tongVien(S) - TAY;
         if (S.cuoi && S.cuoi.g !== g) {
             const { so, con, g: d } = S.cuoi;
-            let p = 1 - duCon(lạ - (nhin === null ? 0 : 1), so - coMinh(con) - (nhin === con || nhin === S.mon ? 1 : 0)); // khả năng lời hô trước là sai
+            let p = 1 - duCon(lạ - (nhin === null ? 0 : 1), so - coMinh(con) - (nhin === con || nhin === loc ? 1 : 0), q); // khả năng lời hô trước là sai
             // Người ta hô con nào thường vì có con đó trong bát.
             p = Math.max(0, p - .1) + (random() - .5) * nguoi.ngo * 2;
             const { minhNo, nguong } = nguongBat(S, g, d, nguoi);
@@ -306,8 +368,8 @@ const PhaoCore = (() => {
         for (let con = 0; con < 6; con++) {
             if (con === S.mon) continue;
             let thap = thapNhat(S, con); if (!thap) continue;
-            if (!S.cuoi) thap = Math.max(thap, coMinh(con) + Math.round(lạ / 3) - 2); // mở màn thì hô sát sức bát, đừng đếm từ một
-            for (let so = thap; so <= Math.min(thap + 1, tongVien(S)); so++) ung.push({ so, con, p: duCon(lạ, so - coMinh(con)) });
+            if (!S.cuoi) thap = Math.max(thap, coMinh(con) + Math.round(lạ * q) - 2); // mở màn thì hô sát sức bát, đừng đếm từ một
+            for (let so = thap; so <= Math.min(thap + 1, tongVien(S)); so++) ung.push({ so, con, p: duCon(lạ, so - coMinh(con), q) });
         }
         if (!ung.length) return { k: 'bat', g };
         ung.sort((a, b) => b.p - a.p || a.so - b.so);
@@ -316,10 +378,10 @@ const PhaoCore = (() => {
         // Đến lời hô chắc ăn cũng không còn thì bắt luôn còn hơn hô bừa.
         if (S.cuoi && S.cuoi.g !== g && ung[0].p < .14 && random() < .8) return { k: 'bat', g };
         const xao = chon.p < .5;
-        const dau = S.bua[g].dau && chon.p > .8 && S.day <= 7 && random() < .35;
+        const dau = S.bua[g].dau && chon.p > .8 && S.day <= S.ong * 7 / 12 && random() < .35;
         return { k: 'keu', g, so: chon.so, con: chon.con, mat: vanMat(ai, xao, random), dau };
     }
 
-    return { ONG, TAY, TOI_DA, MOI, DAU, DE, MON, CON, HINH_CON, MAT, VAN_GIAO_THUA, bo, bam, tiLe, tron, chia, tao, di, soKet, soKetXuc, daiDay, nguyCo, thieuLa, duCon, demCon, caoHon, thapNhat, tongVien, may, vanMat, HO_HANG, nguoiSong, ke };
+    return { ONG, ONG_TEP, TAY, TOI_DA, MOI, DAU, DE, MON, CON, HINH_CON, MAT, VAN_GIAO_THUA, CHE, BIEN_CO, phe, dungLa, conLoc, coTheDo, mayDo, bo, bam, tiLe, tron, chia, tao, di, soKet, soKetXuc, daiDay, nguyCo, thieuLa, duCon, demCon, caoHon, thapNhat, tongVien, may, vanMat, HO_HANG, nguoiSong, ke };
 })();
 if (typeof module !== 'undefined') module.exports = PhaoCore;

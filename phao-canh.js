@@ -301,8 +301,8 @@ export function dungCanh(canvas, { nhe = false, calm = false, ten = { mon: ['Bá
     const truc = new T.Vector3(0, 0, 1);
     const sat = (o, x, y, them = 0) => { const z = matTruoc(x, y); o.position.set(x, y, z + them); o.quaternion.setFromUnitVectors(truc, new T.Vector3(x / RX ** 2, y / RY ** 2, z / RZ ** 2).normalize()); return o; };
     const DA = '#ffc59a';
-    function taoNguoi(kieu) {
-        const d = NGUOI[kieu] || NGUOI.ti, goc = nhom(), than = nhom(0, 0, 0, goc), dem = dat(xoay([[0, 0], [.6, 0], [.7, .07], [.62, .13], [0, .15]], 24), mau('#a8131a', .7), 0, 0, 0, goc);
+    function taoNguoi(kieu, mauDem) {
+        const d = NGUOI[kieu] || NGUOI.ti, goc = nhom(), than = nhom(0, 0, 0, goc), dem = dat(xoay([[0, 0], [.6, 0], [.7, .07], [.62, .13], [0, .15]], 24), mau(mauDem || '#a8131a', .7), 0, 0, 0, goc);
         const da = new T.MeshStandardMaterial({ color: DA, roughness: .42 }), ao = mau(d.ao, .34), toc = new T.MeshStandardMaterial({ color: d.toc, roughness: .42 }), dam = mau('#3a1708', .35), son = mau('#c22a2a', .3);
         for (const s of [-1, 1]) cau(.3, mau(d.quan, .6), s * .34, .26, .28, goc, 1.3, .6, 1); // hai chân xếp bằng
         dat(xoay([[0, .16], [.5, .18], [.57, .42], [.53, .72], [.4, 1.02], [.22, 1.16], [0, 1.19]], 30), ao, 0, 0, 0, than);
@@ -390,7 +390,7 @@ export function dungCanh(canvas, { nhe = false, calm = false, ten = { mon: ['Bá
         nguoi.forEach((ng, g) => {
             if (g === toi) { ghe[g] = { x: 0, z: 2.5, n: null, bat: new T.Vector3(0, MAT_MAM, 1.38), tay: new T.Vector3(0, 1, 3) }; return; }
             const a = goc[khac.indexOf(g)] * PI / 180, x = Math.sin(a) * 3.08, z = -Math.cos(a) * 2.72 + .06;
-            const n = taoNguoi(ng.face); n.goc.position.set(x, 0, z); n.goc.rotation.y = Math.atan2(-x, -z) * .5; n.goc.scale.setScalar(khac.length > 3 ? .94 : 1.04);
+            const n = taoNguoi(ng.face, ng.mau); n.goc.position.set(x, 0, z); n.goc.rotation.y = Math.atan2(-x, -z) * .5; n.goc.scale.setScalar(khac.length > 3 ? .94 : 1.04);
             ghe[g] = { x, z, n, bat: new T.Vector3(x * .47, MAT_MAM, z * .47), tay: new T.Vector3(x * .72, 1, z * .72) };
         });
         taoBat(); vua();
@@ -655,6 +655,16 @@ export function dungCanh(canvas, { nhe = false, calm = false, ten = { mon: ['Bá
         veMat(n, t, dt);
     }
 
+    // ---------- Thời tiết của biến cố ----------
+    let kieuTroi = null, troiCho = 0;
+    function troiChay(dt) {
+        if (!kieuTroi || calm) return; troiCho -= dt; if (troiCho > 0) return;
+        if (kieuTroi === 'am') { troiCho = .03; phun(ngau(-5, 5), ngau(4, 5.6), ngau(-3, 2.4), 2, { mau: ['#9fd4ff', '#e6f6ff'], luc: .12, len: -4.6, co: nhe ? .07 : .06, song: .8, nang: 3 }); }
+        else if (kieuTroi === 'gio') { troiCho = .09; phaoGiay(ngau(-5, 2), ngau(3.6, 4.8), ngau(-2.4, 1.6), 1, .5, ['#ff86ac', '#ff5f8e', '#ffd0dd']); }
+        else if (kieuTroi === 'thantai') { troiCho = .1; phaoGiay(ngau(-3.4, 3.4), ngau(3.6, 4.8), ngau(-2, 1.4), 1, .3, ['#ffd25a', '#ffb31a', '#fff0b0']); phun(ngau(-3, 3), ngau(2, 4), ngau(-2, 1), 1, { mau: ['#ffe27a'], luc: .2, len: .1, co: .16, song: .5, nang: 0 }); }
+    }
+    function thoiTiet(kieu) { kieuTroi = ['am', 'gio', 'thantai'].includes(kieu) ? kieu : null; troiCho = 0; }
+
     // ---------- Vòng vẽ ----------
     let gio = 0, truocGio = 0, khung = 0, dung = false, demKhung = 0;
     function ve(ms) {
@@ -662,7 +672,7 @@ export function dungCanh(canvas, { nhe = false, calm = false, ten = { mon: ['Bá
         const dt = Math.min(.05, truocGio ? (ms - truocGio) / 1000 : .016); truocGio = ms; gio += dt; const t = gio;
         if (++demKhung % 20 === 0 && (canvas.clientWidth !== rong || canvas.clientHeight !== caoK) && canvas.clientWidth) vua();
         ghe.forEach((c, g) => c.n && nguoiChay(c.n, c, g, t, dt));
-        bayChay(dt); xucChay(dt, t); phaoHien(dt); dotChay(dt); hatChay(dt); khoiChay(dt); xacChay(dt); songChay(dt);
+        bayChay(dt); xucChay(dt, t); phaoHien(dt); dotChay(dt); troiChay(dt); hatChay(dt); khoiChay(dt); xacChay(dt); songChay(dt);
         for (const d of denLong) { d.g.rotation.z = Math.sin(t * .9 + d.pha) * .05; d.q.material.opacity = .3 + Math.sin(t * 3.1 + d.pha) * .05; }
         den.intensity = 14 + Math.sin(t * 7) * .5 + Math.sin(t * 13) * .35; chop.intensity *= Math.max(0, 1 - dt * 9); if (chop.intensity < .05) chop.intensity = 0;
         if (quang0.userData.t > 0) { quang0.userData.t -= dt; quang0.material.opacity = Math.max(0, quang0.userData.t) * .7; }
@@ -685,5 +695,5 @@ export function dungCanh(canvas, { nhe = false, calm = false, ten = { mon: ['Bá
         canh.traverse(o => { o.geometry?.dispose?.(); const m = o.material; if (m) (Array.isArray(m) ? m : [m]).forEach(x => { x.map?.dispose?.(); x.dispose?.(); }); });
         canh.environment?.dispose?.(); may.dispose(); may.forceContextLoss?.();
     }
-    return { xep, viTri, up, thuBai, lat, xepBat, lac, moBat, dayDai, tuoi, cham, bieuCam, noi, cuChi, nhinVe, nhot, chet, tinhLai, mung, phaoGiay, noHoa: n => { phaoHoaDay = n; phaoHoaCho = 0; }, vua, huy, veThu: () => ve(performance.now()), get dangDot() { return !!dot; } };
+    return { thoiTiet, xep, viTri, up, thuBai, lat, xepBat, lac, moBat, dayDai, tuoi, cham, bieuCam, noi, cuChi, nhinVe, nhot, chet, tinhLai, mung, phaoGiay, noHoa: n => { phaoHoaDay = n; phaoHoaCho = 0; }, vua, huy, veThu: () => ve(performance.now()), get dangDot() { return !!dot; } };
 }

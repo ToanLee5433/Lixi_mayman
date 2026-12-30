@@ -887,7 +887,7 @@
             ".validate": "newData.isString() && newData.val().matches(/^(bai|xuc)$/)"
           },
           "c": {
-            ".validate": "newData.isString() && newData.val().matches(/^(loai|giaothua)$/)"
+            ".validate": "newData.isString() && newData.val().matches(/^(loai|phe|loc|tep|giaothua)$/)"
           },
           "m": {
             ".validate": "newData.isBoolean()"
@@ -964,7 +964,7 @@
             ".validate": "newData.isString() && newData.val().matches(/^(bai|xuc)$/)"
           },
           "c": {
-            ".validate": "newData.isString() && newData.val().matches(/^(loai|giaothua)$/)"
+            ".validate": "newData.isString() && newData.val().matches(/^(loai|phe|loc|tep|giaothua)$/)"
           },
           "bm": {
             ".validate": "newData.isBoolean()"
@@ -1038,7 +1038,7 @@
                 ".validate": "newData.isString() && newData.val().matches(/^([0-5])$/)"
               },
               "k": {
-                ".validate": "newData.isString() && newData.val().matches(/^(chia|up|keu|soi|bat|lat|mo|dot)$/)"
+                ".validate": "newData.isString() && newData.val().matches(/^(chia|up|keu|soi|bat|lat|mo|dot|do)$/)"
               },
               "t": {
                 ".validate": "newData.val() == now"

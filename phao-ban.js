@@ -26,6 +26,7 @@ const PhaoBan = (() => {
 
     // ==================== CHƠI VỚI HỌ HÀNG, KHÔNG CẦN MẠNG ====================
     function solo({ kieu = 'bai', che = 'loai', soNguoi = 4, ten = 'Bạn', mat = 'ti', doiThu = null } = {}) {
+        if (che === 'phe') soNguoi = soNguoi >= 5 ? 6 : 4; // hai phe phải bằng người
         const ai = doiThu ? [...doiThu] : P.tron(HO.slice(0, 4)).concat(HO.slice(4)).map(h => h[0]).filter(k => k !== mat).slice(0, soNguoi - 1);
         const n = ai.length + 1;
         const table = { local: true, me: 0, S: P.tao(n, { kieu, che }), tay: null, hands: [], nhin: null, onEvent: null, onChange: null, connected: true };
@@ -56,7 +57,7 @@ const PhaoBan = (() => {
         function deal() {
             const mon = Math.floor(Math.random() * (kieu === 'xuc' ? 6 : 3));
             table.hands = P.chia(kieu, n, table.S.song); table.tay = null; table.nhin = null;
-            apply({ k: 'chia', mon, dau: 0 });
+            apply({ k: 'chia', mon, dau: 0, le: Math.random() });
         }
         function buoc() { // tới lượt máy thì máy đi, tới bạn thì chờ
             if (closed || busy) return;
@@ -65,13 +66,17 @@ const PhaoBan = (() => {
             if (S.pha === 'cho' || S.pha === 'chia') { later(deal, S.pha === 'cho' ? 300 : 900); return; }
             let g = S.pha === 'choi' ? S.luot : S.pha === 'dot' ? S.thua : kieu === 'bai' ? S.cuoi.g : P.nguoiSong(S).find(x => !S.mo[x]);
             if (S.pha === 'lat') { later(() => apply({ k: 'lat', g, v: kieu === 'bai' ? S.cuoi.c.map(p => table.hands[g][p]) : [...table.hands[g]] }), 120); return; }
+            if (S.pha === 'dot') { // máy cùng phe xem có nên đỡ trước khi người kia châm
+                const do_ = soGhe.map((x, h) => (x.bot ? P.mayDo(S, h) : null)).find(Boolean);
+                if (do_) { later(() => apply(do_), 1300); return; }
+            }
             if (g === 0) return; // người chơi tự bấm
             const k = soGhe[g].ai;
             let move = P.may(S, g, table.hands[g], k);
             if (!move) return;
             if (move.k === 'soi') { later(async () => { if (await apply(move)) { /* buoc() tính tiếp với lá đã soi */ } }, 800); table.soiMay = { g, v: table.hands[S.cuoi.g][move.p] }; return; }
             if (table.soiMay?.g === g) { move = P.may(S, g, table.hands[g], k, { nhin: table.soiMay.v }) || move; table.soiMay = null; if (move.k === 'soi') move = { k: 'bat', g }; }
-            later(() => apply(move), nghi(k, move));
+            later(() => apply(move), move.k === 'dot' && P.coTheDo(S, 0) ? 4500 : nghi(k, move)); // chờ bạn kịp bấm đỡ
         }
         /** Người chơi đi một nước. */
         table.send = async move => {
@@ -131,7 +136,7 @@ const PhaoBan = (() => {
         const rnd = raw => P.tiLe(code + ':' + raw.n + ':' + raw.t);
         const moveOf = raw => {
             const m = { k: raw.k, g: raw.g === undefined ? -1 : Number(raw.g) };
-            if (raw.k === 'chia') { m.mon = Math.floor(rnd(raw) * (table.S.kieu === 'xuc' ? 6 : 3)); m.dau = Math.floor(P.tiLe(code + 'dau' + raw.t) * table.S.n); }
+            if (raw.k === 'chia') { m.mon = Math.floor(rnd(raw) * (table.S.kieu === 'xuc' ? 6 : 3)); m.dau = Math.floor(P.tiLe(code + 'dau' + raw.t) * table.S.n); m.le = P.tiLe(code + 'le' + raw.t); }
             if (raw.k === 'up') { m.c = Object.keys(raw.c || {}).map(k => Number(k.slice(1))).sort((a, b) => a - b); m.dau = !!raw.d; m.mat = raw.m || 0; }
             if (raw.k === 'keu') { m.so = raw.so; m.con = raw.con; m.dau = !!raw.d; m.mat = raw.m || 0; }
             if (raw.k === 'soi') m.p = raw.p;
@@ -256,6 +261,10 @@ const PhaoBan = (() => {
                 plan(id('chia'), deal, S.pha === 'cho' ? 700 : 2600); return;
             }
             let g = S.pha === 'choi' ? S.luot : S.pha === 'dot' ? S.thua : S.kieu === 'bai' ? S.cuoi.g : P.nguoiSong(S).find(x => !S.mo[x]);
+            if (S.pha === 'dot') { // máy cùng phe đỡ trước, người thật cùng phe thì tự bấm
+                const do_ = P.nguoiSong(S).filter(h => seatOfS(h) >= GHE).map(h => P.mayDo(S, h)).find(Boolean);
+                if (do_) { plan(id('do' + do_.g), () => sendFor(do_.g, { k: 'do' }), 1300); return; }
+            }
             const bot = seatOfS(g) >= GHE, gone = !bot && g !== table.me && offline(seatOfS(g));
             const slow = g !== table.me && !bot && now() - turnStart > (S.pha === 'dot' ? CHAM : S.pha === 'lat' ? 5000 : LUOT);
             if (S.pha === 'dot' && g === table.me && now() - turnStart > CHAM) { plan(id('tu'), () => sendFor(g, { k: 'dot' }), 0); return; }
@@ -284,12 +293,14 @@ const PhaoBan = (() => {
         // ---------- Mở ván ----------
         function lineup() { // Ai ngồi ván này: người đang có mặt, thiếu thì họ hàng do máy đánh
             const rule = table.data.luat, people = Object.keys(table.data.ghe || {}).map(Number).filter(i => ghe(i).on !== false).sort((a, b) => a - b);
-            const want = rule.m ? Math.max(rule.so || 4, people.length) : people.length;
+            let want = rule.m ? Math.max(rule.so || 4, people.length) : people.length;
+            if (rule.c === 'phe' && rule.m) want = Math.max(4, want + want % 2); // hai phe phải bằng người, họ hàng bù cho đủ
             return { people, total: Math.min(GHE, want) };
         }
         async function start() {
             const rule = table.data.luat, { people, total } = lineup();
             if (total < 2) throw new Error('Cần ít nhất hai người, hoặc bật cho họ hàng ngồi cùng.');
+            if (rule.c === 'phe' && total % 2) throw new Error('Chơi hai phe cần số người chẵn. Bật cho họ hàng ngồi cho đủ nhé.');
             const cho = {}, names = {}, faces = {}, quyen = {};
             const taken = new Set(people.map(i => MAT_NGUOI[ghe(i).m]));
             const bots = P.tron(HO.slice(0, 4)).concat(HO.slice(4)).filter(([k]) => !taken.has(k));
