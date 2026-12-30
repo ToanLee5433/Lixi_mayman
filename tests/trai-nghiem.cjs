@@ -127,6 +127,10 @@ const server = http.createServer((request, response) => {
         const page = await open(); await page.goto(url + cut); await page.waitForFunction(() => typeof Moi !== 'undefined' && !document.documentElement.classList.contains('cho-link')); await page.waitForTimeout(300);
         assert.equal(await page.evaluate(() => location.search), '', 'trang chủ còn địa chỉ cụt ' + cut); assert.deepEqual(page.errors, []); await page.context().close();
     }
+    { // Link bàn cụt mã mà còn tên trò: vẫn mở sảnh trò đó, không quăng về trang chủ.
+        const page = await open(); await page.goto(url + '?hoi=tienlen&ban=ABCD'); await page.locator('#screen-hoi.active').waitFor({ timeout: 5000 }); await page.waitForTimeout(300);
+        assert.equal(await page.evaluate(() => [location.search, document.getElementById('screen-hoi').dataset.view].join('|')), '|tienlen'); assert.deepEqual(page.errors, []); await page.context().close();
+    }
     for (const [width, height] of [[320, 568], [360, 640]]) { // Màn Vào phòng trên máy thấp: nút vào nằm trọn trên thanh dưới.
         const page = await open({ width, height }); await page.locator('#btn-role-player').click(); await page.locator('#screen-player-join.active').waitFor(); await page.waitForTimeout(600);
         const [day, nut] = await page.evaluate(() => [document.querySelector('.site-header nav').getBoundingClientRect().top, document.getElementById('btn-join-room').getBoundingClientRect().bottom]);
