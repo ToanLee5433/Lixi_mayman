@@ -161,12 +161,12 @@ const Chung = (() => {
         function capNhat() {
             if (chuaDung) { chuaDung = false; dung(); dauVong = doc().bat ? doc().vong : 0; }
             const n = doc();
-            if (n.vong !== vong) { vong = n.vong; cuoc = {}; mo = 0; $('bat').className = 'hoi-bowl'; $('xx').innerHTML = ''; if (vong) { $('noi').textContent = 'Bát úp rồi, đặt đi bà con!'; keu('bat'); gui(); toiCho(box); } }
+            if (n.vong !== vong) { vong = n.vong; cuoc = {}; mo = 0; $('bat').className = 'hoi-bowl'; $('xx').innerHTML = ''; if (vong) { $('noi').textContent = `Vòng ${vong}: bát úp rồi, đặt đi bà con!`; keu('bat'); gui(); toiCho(box); } }
             if (!vong) $('noi').textContent = 'Đủ người thì úp bát. Ai cũng đặt trên máy của mình.';
             if (n.bat && mo !== vong) {
                 mo = vong; const d = moBat(n.bat); $('xx').innerHTML = d.map(m => `<i class="sang">${HoiArt.svg(m)}</i>`).join(''); $('bat').className = 'hoi-bowl open'; keu('bat');
                 const dat = tong(cuoc), ve2 = D.settle(cuoc, d), ten3 = d.map(m => D.faces.find(f => f[0] === m)[1]).join(', ');
-                let chu = ten3 + '.';
+                let chu = `Vòng ${vong}: ${ten3}.`;
                 if (dat && xong !== vong && dauVong !== vong) {
                     xong = vong; kit.earn(ve2 - dat);
                     if (ve2 > dat) { chu += ` Bạn lời ${ve2 - dat} hạt!`; mung(2, $('xx')); } else if (ve2 < dat) { chu += ` Bạn thua ${dat - ve2} hạt.`; keu('thua'); } else chu += ' Bạn huề vốn.';
