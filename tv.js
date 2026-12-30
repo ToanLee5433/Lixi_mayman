@@ -10,6 +10,7 @@ window.Tv = (() => {
             <div class="tv-ten"><span>Phòng lì xì</span><h2></h2></div>
             <p class="tv-mang" hidden>Mất mạng, đang chờ nối lại…</p>
             <div class="tv-nut">
+                <button type="button" class="btn btn-sm" data-xoay hidden></button>
                 <button type="button" class="btn btn-sm" data-tv="tieng"></button>
                 <button type="button" class="btn btn-sm" data-tv="toan">Toàn màn hình</button>
                 <button type="button" class="btn btn-sm" data-tv="dong">Thoát</button>
@@ -192,7 +193,8 @@ window.Tv = (() => {
     async function wake() {
         try { if (!root.hidden && !document.hidden) awake = await navigator.wakeLock?.request('screen'); } catch { /* máy không cho thì thôi */ }
     }
-    const full = () => root.requestFullscreen?.().catch(() => {});
+    // Điện thoại thì toàn màn cả trang: khung đã tự toàn màn hình không quay ngang được (xoay.js)
+    const full = () => (Xoay.cam() ? document.documentElement : root).requestFullscreen?.().catch(() => {});
     const soundLabel = () => { q('[data-tv="tieng"]').textContent = document.getElementById('game-sound').checked ? 'Tiếng: bật' : 'Tiếng: tắt'; };
     const online = () => { q('.tv-mang').hidden = navigator.onLine; };
     function stir() {
@@ -220,7 +222,7 @@ window.Tv = (() => {
         q('.tv-ten h2').textContent = r.name;
         q('.tv-moi strong').textContent = r.code;
         drawQr(q('.tv-qr'), 160);
-        Sound.init(); soundLabel(); online(); board(); rest(); stir(); full(); wake();
+        Sound.init(); soundLabel(); online(); board(); rest(); stir(); full(); wake(); Xoay.gan(root);
         root.focus();
     }
     function close() {
@@ -228,7 +230,7 @@ window.Tv = (() => {
         clearTimeout(timer); clearTimeout(idle); clearInterval(pulse); sky.clear(); if (tuned) { tuned = false; App.gameMusic(null); }
         root.hidden = true; document.documentElement.classList.remove('dang-chieu');
         for (const node of document.querySelectorAll('[data-tv-khoa]')) { node.inert = false; delete node.dataset.tvKhoa; }
-        if (document.fullscreenElement === root) document.exitFullscreen().catch(() => {});
+        Xoay.go(root); if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
         awake?.release().catch(() => {}); awake = null;
         opener?.focus?.();
     }

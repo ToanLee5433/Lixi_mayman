@@ -32,7 +32,7 @@ const Bai = (() => {
         const { c, v } = L.face(id); return c < 0 ? [1, v === 'gio' ? 0 : 1 / 3] : [({ ngu: 10, quay: 11, hai: 12 }[v] ?? Number(v)) / 13, c / 3];
     }
     const placed = (game, id) => { const [x, y] = cell(game, id); return `--x:${+(x * 100).toFixed(3)}%;--y:${+(y * 100).toFixed(3)}%`; };
-    const front = (game, id) => game === 'tienlen' ? `<i class="chu-la">${T.names[T.rank(id)]}${suitSvg[T.suit(id)]}</i>` : `<i class="chu-la">${{ ngu: 'Zz', quay: '⟲', hai: '+2', bon: '+4', gio: '★' }[L.face(id).v] ?? L.face(id).v}</i>`;
+    const front = (game, id) => game === 'tienlen' ? `<i class="chu-la">${T.names[T.rank(id)]}${suitSvg[T.suit(id)]}</i>` : `<i class="chu-la">${{ ngu: 'Zz', quay: '⟲', hai: '+2', bon: '+4', gio: '★' }[L.face(id).v] ?? L.face(id).v}</i>${L.face(id).c < 0 ? '' : `<i class="ky-mau">${flower[L.face(id).c]}</i>`}`;
     const classOf = (game, id) => game === 'tienlen' ? `la la-tl ${T.suit(id) > 1 ? 'do' : 'den'}` : `la la-lc mau-${L.face(id).c < 0 ? 'x' : L.face(id).c}`;
     const card = (game, id, extra = '') => `<span class="${classOf(game, id)} ${extra}" style="${placed(game, id)}" role="img" aria-label="${B.games[game].nameOf(id)}">${front(game, id)}</span>`;
     const back = '<span class="la la-lung" aria-hidden="true"></span>';
@@ -67,11 +67,11 @@ const Bai = (() => {
     let view = null, guarded = false;
     function open(table, onClose) {
         view?.close(true);
-        const root = document.createElement('div'); let id = table.id, G = B.games[id], shown = null, chosen = [], queue = [], running = false, closed = false, hint = 0, tray = [], notes = [], armed = false, asking = null, ghosts = [], said = {}, soonAt = 0, counted = null, paid = false, dealing = false, dealt = Promise.resolve(), early = false, moods = {}, hands = new Map(), warned = {}, thrownAt = 0, playable = null, swiped = false, pan = 0;
+        const root = document.createElement('div'); let id = table.id, G = B.games[id], shown = null, chosen = [], queue = [], running = false, closed = false, hint = 0, ai = null, moiRut = null, baoGoc = '', ready = new Set(), tray = [], notes = [], armed = false, asking = null, ghosts = [], said = {}, soonAt = 0, counted = null, paid = false, dealing = false, dealt = Promise.resolve(), early = false, moods = {}, hands = new Map(), warned = {}, thrownAt = 0, playable = null, swiped = false, pan = 0;
         root.className = 'bai-san'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true');
         root.dataset.ban = tables[store.ban] ? store.ban : 'coi';
         const icon = { noi: svg('<path d="M4 4h16v12H11l-5 4.500V16H4z" class="net"/>'), them: svg('<circle cx="5" cy="12" r="2.200"/><circle cx="12" cy="12" r="2.200"/><circle cx="19" cy="12" r="2.200"/>'), thoai: svg('<path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21" class="net"/>') };
-        root.innerHTML = `<header class="bai-tren"><button class="bai-nho" data-b="thoat" aria-label="Thoát ván">✕</button><p id="b-ten"></p>${table.local ? '' : `<button class="bai-nho" data-b="thoai" aria-label="Nói chuyện bằng giọng" aria-expanded="false">${icon.thoai}</button>`}<button class="bai-nho" data-b="noi" aria-label="Tin nhắn" aria-expanded="false">${icon.noi}<i id="b-moi" hidden></i></button><button class="bai-nho" data-b="them" aria-label="Mặt bàn, nhạc, tiếng" aria-expanded="false">${icon.them}</button></header>
+        root.innerHTML = `<header class="bai-tren"><button class="bai-nho" data-b="thoat" aria-label="Thoát ván">✕</button><p id="b-ten"></p><button class="bai-nho bai-xoay" data-xoay hidden></button>${table.local ? '' : `<button class="bai-nho" data-b="thoai" aria-label="Nói chuyện bằng giọng" aria-expanded="false">${icon.thoai}</button>`}<button class="bai-nho" data-b="noi" aria-label="Tin nhắn" aria-expanded="false">${icon.noi}<i id="b-moi" hidden></i></button><button class="bai-nho" data-b="them" aria-label="Mặt bàn, nhạc, tiếng" aria-expanded="false">${icon.them}</button></header>
             <ol class="bai-khach" id="b-khach"></ol>
             <div class="bai-chieu" id="b-chieu"><span class="bai-hoa" aria-hidden="true"></span><div class="bai-giua" id="b-giua"></div><p class="bai-bao" id="b-bao"></p></div>
             <div class="bai-toi"><div class="bai-hang-toi"><div class="mat" id="b-mat"></div><div class="bai-minh" id="b-minh"></div><q id="b-loi" hidden></q><div class="bai-hogoi" id="b-ho"></div></div><div class="bai-tay" id="b-tay" role="group" aria-label="Bài của bạn"></div><div class="bai-nut" id="b-nut"></div></div>
@@ -94,7 +94,7 @@ const Bai = (() => {
             if (line) setTimeout(() => { if (!closed) bubble(g, line); }, delay * 1000); else if (pool) speak(g, pool, chance);
             return line;
         };
-        const panOf = g => { const b = spotOf(g).getBoundingClientRect(); return Math.max(-.8, Math.min(.8, (b.left + b.width / 2) / innerWidth * 2 - 1)); };
+        const panOf = g => { const b = Xoay.hop(spotOf(g)); return Math.max(-.8, Math.min(.8, (b.left + b.width / 2) / Xoay.rong() * 2 - 1)); };
         const tell = text => { $('#b-doc').textContent = text; };
 
         // ---------- Vẽ ----------
@@ -134,7 +134,12 @@ const Bai = (() => {
             el.innerHTML = `<i></i><div class="nguoi">${faceOf(seat, 'ung')}</div><div class="chu"><b>${esc(text)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</div>`; $('#b-chieu').append(el); setTimeout(() => el.remove(), kit.calm() ? 1500 : 1900); tell(`${text}. ${sub}`);
         }
         // Số dưới 10 là câu nói nhanh, từ 10 trở đi là ném đồ: 10 + món * 6 + ghế trúng.
-        function heard(g, code) { if (code < 10) { bubble(g, phrases[code]); logged(nameAt(g), phrases[code]); play('tinnhan'); } else hurl(g, (code - 10) % 6, Math.floor((code - 10) / 6)); }
+        function showReady() {
+            const again = root.querySelector('#b-nua'); if (!again || table.local) return;
+            const guests = seats().map((x, g) => [x, g]).filter(([x, g]) => !x.bot && !x.off && g !== me()), n = guests.filter(([, g]) => ready.has(g)).length;
+            again.textContent = guests.length ? `Ván nữa · sẵn sàng ${n}/${guests.length}` : 'Ván nữa';
+        }
+        function heard(g, code) { if (code === 99) { ready.add(g); showReady(); return; } if (code < 10) { bubble(g, phrases[code]); logged(nameAt(g), phrases[code]); play('tinnhan'); } else hurl(g, (code - 10) % 6, Math.floor((code - 10) / 6)); }
         async function hurl(from, to, what) {
             const item = throws[what], a = spotOf(from), b = spotOf(to); if (!item || !a || !b || closed || from === to) return;
             const [x, y] = centre(a), [u, v] = centre(b), el = document.createElement('img'); el.className = 'bai-vatnem'; el.src = `art/3d/${item[0]}.webp?v=${item[0] === 'h-dep' ? 'la1' : 'tro1'}`; el.alt = ''; root.append(el); play('vut', { pan: panOf(from) });
@@ -149,13 +154,13 @@ const Bai = (() => {
             if (table.local && seats()[to]?.bot && Math.random() < .7) setTimeout(() => { if (closed) return; if (what > 1 && what < 5) bubble(to, ['Dễ thương ghê', 'Quà này nhận nha', 'Mua chuộc hả? Được đó'][what - 2]); else { speak(to, 'nem'); if (from === me() && Math.random() < .5) hurl(to, from, Math.random() < .7 ? 0 : 5); } }, 500);
         }
         function offer(g) {
-            const box = $('#b-nem'), spot = root.querySelector(`[data-ghe="${g}"]`).getBoundingClientRect(); if (!box.hidden && Number(box.dataset.g) === g) { box.hidden = true; return; }
+            const box = $('#b-nem'), spot = Xoay.hop(root.querySelector(`[data-ghe="${g}"]`)); if (!box.hidden && Number(box.dataset.g) === g) { box.hidden = true; return; }
             box.dataset.g = g; box.setAttribute('aria-label', 'Chọc ' + nameAt(g)); box.innerHTML = throws.map(([file, name], i) => `<button data-mon="${i}"><img src="art/3d/${file}.webp?v=${i ? 'tro1' : 'la1'}" alt=""><span>${name}</span></button>`).join(''); box.hidden = false;
-            const wide = box.offsetWidth; box.style.left = Math.max(8, Math.min(innerWidth - wide - 8, spot.left + spot.width / 2 - wide / 2)) + 'px'; box.style.top = Math.min(innerHeight - box.offsetHeight - 8, spot.bottom + 4) + 'px';
+            const wide = box.offsetWidth; box.style.left = Math.max(8, Math.min(Xoay.rong() - wide - 8, spot.left + spot.width / 2 - wide / 2)) + 'px'; box.style.top = Math.min(Xoay.cao() - box.offsetHeight - 8, spot.bottom + 4) + 'px';
         }
         function bubble(g, text) {
             const spot = g === me() ? $('#b-minh') : root.querySelector(`[data-ghe="${g}"]`); if (!spot) return;
-            const q = g === me() ? $('#b-loi') : spot.querySelector('q'); if (g !== me() && innerWidth < 900) root.querySelectorAll('.bai-khach q').forEach(x => { x.hidden = true; }); q.textContent = text; q.hidden = false; clearTimeout(q.timer); q.timer = setTimeout(() => { q.hidden = true; }, 2300 + text.length * 35);
+            const q = g === me() ? $('#b-loi') : spot.querySelector('q'); if (g !== me() && Xoay.rong() < 900) root.querySelectorAll('.bai-khach q').forEach(x => { x.hidden = true; }); q.textContent = text; q.hidden = false; clearTimeout(q.timer); q.timer = setTimeout(() => { q.hidden = true; }, 2300 + text.length * 35);
         }
 
         // ---------- Tin nhắn ----------
@@ -164,9 +169,10 @@ const Bai = (() => {
             const box = $('#b-tin'), li = document.createElement('li'); box.querySelector('.trong')?.remove(); li.className = own ? 'toi' : ''; li.innerHTML = `<b>${esc(name)}</b><span>${esc(text)}</span>`; box.append(li); while (box.children.length > 40) box.firstChild.remove(); box.scrollTop = box.scrollHeight;
             if (!own && $('#b-noi').hidden) { unread++; const dot = $('#b-moi'); dot.hidden = false; dot.textContent = unread > 9 ? '9+' : unread; }
         }
+        const seatName = i => { const all = Object.entries(table.data.ghe || {}); return BaiBan.labels(all.map(([k, x]) => [k, x.n]))[all.findIndex(([k]) => k === String(i))] || ''; };
         function hearChat() { // Tin của người cùng bàn, kể cả người đang ngồi xem
             if (table.local || !table.data) return; const all = table.data.chat || {}, first = !heardAt; heardAt ||= {};
-            for (const [i, m] of Object.entries(all)) { if (heardAt[i] === m.t) continue; const old = first || Number(i) === table.seat; heardAt[i] = m.t; if (old) continue; const who = table.data.ghe?.[i], g = Object.entries(table.data.van?.cho || {}).find(([, x]) => x === i), text = BaiBan.tidy(m.s); if (!who || !text) continue; if (g) bubble(Number(g[0]), text); logged(who.n, text); play('tinnhan'); }
+            for (const [i, m] of Object.entries(all)) { if (heardAt[i] === m.t) continue; const old = first || Number(i) === table.seat; heardAt[i] = m.t; if (old) continue; const who = table.data.ghe?.[i], g = Object.entries(table.data.van?.cho || {}).find(([, x]) => x === i), text = BaiBan.tidy(m.s); if (!who || !text) continue; if (g) bubble(Number(g[0]), text); logged(seatName(i), text); play('tinnhan'); }
         }
         async function speakUp(text) {
             text = BaiBan.tidy(text); if (!text) return; if (Date.now() - (speakUp.at || 0) < 700) { App.showToast('Từ từ, để cả bàn đọc kịp.'); return false; } speakUp.at = Date.now();
@@ -181,26 +187,31 @@ const Bai = (() => {
             const pile = ghosts.slice(-3).map((p, i, all) => `<div class="bo ${i < all.length - 1 ? 'cu' : ''}" style="--x:${p.x};--r:${p.r}">${p.c.map(c => card(id, c)).join('')}</div>`).join('');
             if (id === 'lacuoi') box.innerHTML = `<button class="noc" data-b="rut" aria-label="Rút bài, nọc còn ${L.left(s)} lá" ${canDraw() ? '' : 'disabled'}>${back}<span>${L.left(s)} lá</span></button><div class="dong">${pile}</div><div class="mau mau-${s.colour < 0 ? 'x' : s.colour}">${s.colour >= 0 ? flower[s.colour] : ''}<span>${s.colour >= 0 ? 'Màu ' + L.colours[s.colour] : 'Màu nào cũng được'}</span><i class="${s.dir < 0 ? 'nguoc' : ''}" role="img" aria-label="${s.dir < 0 ? 'Vòng ngược' : 'Vòng xuôi'}">${quayXe}</i></div>`;
             else box.innerHTML = `<div class="dong">${pile}</div>`;
-            const last = s.last, text = dealing ? '' : s.phase === 'cho3' ? 'Ai cầm 3 bích đi trước…' : s.phase === 'lat' ? `${nameAt(s.turn)} lật bài còn lại` : s.phase === 'het' ? '' : s.pend ? s.turn === me() ? `Bạn cần đỡ +${s.pend}, không thì rút ${s.pend} lá` : `${nameAt(s.turn)} phải đỡ +${s.pend}` : id === 'tienlen' ? last ? `${nameAt(last.g)} đánh ${describe(last)}. ${s.turn === me() ? 'Tới bạn.' : `Chờ ${nameAt(s.turn)}.`}` : s.turn === me() ? s.must === 0 ? 'Bạn cầm 3 bích, đánh trước, nhớ kèm lá đó' : 'Bạn mở vòng mới, đánh gì cũng được' : `${nameAt(s.turn)} mở vòng mới` : s.turn === me() ? s.drew ? 'Đánh lá vừa rút, hoặc giữ lại' : `Đánh màu ${L.colours[s.colour]} hoặc ${{ ngu: 'lá Ngủ nướng', quay: 'lá Quay xe', hai: 'lá +2' }[L.face(s.top).v] || (L.face(s.top).v.length > 1 ? 'lá đổi màu' : 'số ' + L.face(s.top).v)}` : `Chờ ${nameAt(s.turn)}`;
-            $('#b-bao').textContent = text; $('#b-bao').hidden = !text;
+            // Vừa đổi màu thì giữ dòng báo tới khi có người đánh tiếp.
+            const doiMau = id === 'lacuoi' && s.top >= 100 && ai !== null ? `${nameAt(ai)} đổi sang ${L.colours[s.colour]}` : '';
+            const last = s.last, text = dealing ? '' : s.phase === 'cho3' ? 'Ai cầm 3 bích đi trước…' : s.phase === 'lat' ? `${nameAt(s.turn)} lật bài còn lại` : s.phase === 'het' ? '' : s.pend ? s.turn === me() ? s.chong ? `Bạn đang nợ ${s.pend}. Chặn bằng lá ${L.face(s.top).v === 'hai' ? '+2 hoặc +4' : '+4'}, không thì rút.` : `Bạn đang nợ ${s.pend}. Bàn này không cho cộng dồn, rút thôi.` : `${nameAt(s.turn)} phải đỡ +${s.pend}` : id === 'tienlen' ? last ? `${nameAt(last.g)} đánh ${describe(last)}. ${s.turn === me() ? 'Tới bạn.' : `Chờ ${nameAt(s.turn)}.`}` : s.turn === me() ? s.must === 0 ? 'Bạn cầm 3 bích, đánh trước, nhớ kèm lá đó' : 'Bạn mở vòng mới, đánh gì cũng được' : `${nameAt(s.turn)} mở vòng mới` : s.turn === me() ? s.drew ? 'Đánh lá vừa rút, hoặc giữ lại' : doiMau ? `${doiMau}. Tới bạn.` : `Đánh màu ${L.colours[s.colour]} hoặc ${{ ngu: 'lá Ngủ nướng', quay: 'lá Quay xe', hai: 'lá +2' }[L.face(s.top).v] || (L.face(s.top).v.length > 1 ? 'lá đổi màu' : 'số ' + L.face(s.top).v)}` : doiMau ? `${doiMau}. Chờ ${nameAt(s.turn)}.` : `Chờ ${nameAt(s.turn)}`;
+            baoGoc = text; $('#b-bao').textContent = text; $('#b-bao').hidden = !text;
         }
         const describe = k => k.type === 'sanh' ? `sảnh ${k.len} lá` : k.type === 'thong' ? `${k.len} đôi thông` : `${{ le: '', doi: 'đôi ', ba: 'ba lá ', tu: 'tứ quý ' }[k.type]}${k.type === 'le' ? T.nameOf(k.top) : T.names[T.rank(k.top)] === '2' ? 'heo' : T.names[T.rank(k.top)]}`;
         function drawHand() {
             const box = $('#b-tay'), list = me() < 0 || S()?.phase === 'het' ? [] : hand(), width = box.clientWidth, n = list.length; chosen = chosen.filter(c => list.includes(c));
             // Luôn một hàng. Tiến lên 13 lá vừa màn hẹp; Lá Cuối đông bài thì giữ độ hở đủ đọc và cho vuốt ngang.
-            const low = innerHeight < 480, small = width < 620, w = Math.round(low ? 58 : small ? Math.max(62, Math.min(84, width * .208)) : Math.min(96, innerHeight * .13)), gap = id === 'lacuoi' ? w * .33 : 0, step = n > 1 ? Math.max(gap, Math.min(w * (small ? .64 : .84), (width - w - 6) / (n - 1))) : 0;
+            const ngang = root.classList.contains('ngang'), cao = Xoay.cao(), low = !ngang && cao < 480, small = !ngang && width < 620, w = Math.round(ngang ? Math.max(56, Math.min(92, cao * .2)) : low ? 58 : small ? Math.max(62, Math.min(84, width * .208)) : Math.min(96, cao * .13)), gap = id === 'lacuoi' ? w * .33 : 0, step = n > 1 ? Math.max(gap, Math.min(w * (small ? .64 : .84), (width - w - 6) / (n - 1))) : 0;
             const whole = w + step * (n - 1), over = Math.max(0, whole + 6 - width), tall = w * 1.452; pan = Math.max(0, Math.min(over, pan)); const left = over ? 3 - pan : (width - whole) / 2;
-            box.style.setProperty('--w', w + 'px'); box.style.height = tall + 32 + 'px'; const hid = over ? [Math.floor(pan / step + .4), Math.floor((over - pan) / step + .4)] : [0, 0]; box.dataset.trai = hid[0] ? '‹ ' + hid[0] : ''; box.dataset.phai = hid[1] ? hid[1] + ' ›' : '';
+            box.style.setProperty('--w', w + 'px'); box.style.height = (ngang ? Math.round(tall * .86) + 18 : tall + 32) + 'px'; const hid = over ? [Math.floor(pan / step + .4), Math.floor((over - pan) / step + .4)] : [0, 0]; box.dataset.trai = hid[0] ? '‹ ' + hid[0] : ''; box.dataset.phai = hid[1] ? hid[1] + ' ›' : '';
             const alive = new Map([...box.children].map(el => [Number(el.dataset.la), el])); alive.forEach((el, c) => { if (!list.includes(c)) el.remove(); });
             const turn = myTurn(), fresh = []; playable = id === 'tienlen' && turn && table.S.last ? new Set(T.legal(table.S, me(), table.hands[me()]).flat()) : null;
-            const deck = $('#b-chieu').getBoundingClientRect(), here = box.getBoundingClientRect(), mid = [deck.left + deck.width / 2 - here.left - w / 2, deck.top + deck.height / 2 - here.top - tall / 2];
+            const deck = Xoay.hop($('#b-chieu')), here = Xoay.hop(box), mid = [deck.left + deck.width / 2 - here.left - w / 2, deck.top + deck.height / 2 - here.top - tall / 2];
             list.forEach((c, i) => {
-                let el = alive.get(c); const x = left + step * i, y = 24, u = n > 1 ? i / (n - 1) * 2 - 1 : 0, arch = over ? 0 : u * u * Math.min(small ? 6 : 9, n);
+                let el = alive.get(c); const x = left + step * i, y = ngang ? 16 : 24, u = n > 1 ? i / (n - 1) * 2 - 1 : 0, arch = over ? 0 : u * u * Math.min(small || ngang ? 6 : 9, n);
                 if (!el) { el = document.createElement('button'); el.className = classOf(id, c); el.dataset.la = c; el.style.cssText = placed(id, c); el.innerHTML = front(id, c); el.setAttribute('aria-label', G.nameOf(c)); fresh.push([el, x, y + arch, i]); }
                 if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null);
-                const on = chosen.includes(c); const dim = id === 'lacuoi' ? turn && !L.fits(table.S, c) : !!playable && !playable.has(c); el.style.translate = `${x.toFixed(1)}px ${(y + arch - (on ? 20 : 0) + (dim && !on ? 7 : 0)).toFixed(1)}px`; el.style.rotate = arch ? `${(u * (small ? 1.6 : 2.6)).toFixed(2)}deg` : ''; el.setAttribute('aria-pressed', String(on));
+                const on = chosen.includes(c); const dim = id === 'lacuoi' ? turn && !L.fits(table.S, c) : !!playable && !playable.has(c); el.style.translate = `${x.toFixed(1)}px ${(y + arch - (on ? ngang ? 16 : 20 : 0) + (dim && !on ? 7 : 0)).toFixed(1)}px`; el.style.rotate = arch ? `${(u * (small || ngang ? 1.6 : 2.6)).toFixed(2)}deg` : ''; el.setAttribute('aria-pressed', String(on));
                 el.classList.toggle('mo', dim);
             });
+            // Lá Cuối: lá vừa rút sáng viền tới khi bạn quyết đánh hay giữ.
+            if (id === 'lacuoi' && !dealing && fresh.length === 1) moiRut = Number(fresh[0][0].dataset.la);
+            [...box.children].forEach(el => el.classList.toggle('vua-rut', turn && !!table.S.drew && Number(el.dataset.la) === moiRut));
             // Lá mới bay từ giữa bàn về tay, úp lưng rồi lật mặt.
             if (fresh.length && !kit.calm()) fresh.forEach(([el, x, y, i], k) => {
                 const gap = dealing ? 95 : 70, wait = k * gap; el.classList.add('up');
@@ -211,22 +222,34 @@ const Bai = (() => {
         }
         function flip(el) { if (!el.classList.contains('up')) return; const a = el.animate([{ transform: 'none' }, { transform: 'scaleX(.04) translateY(-6px)' }], { duration: 85, easing: 'ease-in' }); a.onfinish = () => { el.classList.remove('up'); el.animate([{ transform: 'scaleX(.04) translateY(-6px)' }, { transform: 'none' }], { duration: 130, easing: 'ease-out' }); }; }
         const canDraw = () => id === 'lacuoi' && myTurn() && !table.S.owe[me()] && L.left(table.S) > 0 && (table.S.pend || !table.S.drew);
+        // Chọn sai thì nói ngay đang phải đỡ gì, khỏi đợi bấm Đánh mới biết.
+        function wrong() {
+            const s = table.S; if (!chosen.length || !myTurn()) return '';
+            const got = G.check(s, me(), chosen); if (got.kind) return '';
+            if (id === 'lacuoi') return s.pend || s.owe[me()] ? got.why : `Lá này không khớp. Cần màu ${L.colours[s.colour]} hoặc cùng số, cùng loại.`;
+            const last = s.last, kind = T.classify(chosen);
+            if (last && (!kind || kind.type !== last.type || kind.len !== last.len)) return last.type === 'le' ? `Đang đỡ 1 lá. Chọn 1 lá cao hơn ${T.nameOf(last.top)}.` : `Đang đỡ ${describe(last)}. Chọn đúng kiểu đó và cao hơn.`;
+            if (last && s.must < 0) return `Chưa đủ lớn. Cần cao hơn ${describe(last)}.`;
+            return kind ? got.why : 'Chưa thành bộ: đánh 1 lá, đôi, ba lá hoặc sảnh từ 3 lá.';
+        }
         function drawButtons() {
             const box = $('#b-nut'), s = table.S; let html = '', call = '';
+            const warn = s && me() >= 0 && s.phase === 'choi' && !table.auto && table.stage !== 'xao' ? wrong() : '';
+            if (warn || warned.chon) { $('#b-bao').textContent = warn || baoGoc; $('#b-bao').hidden = !(warn || baoGoc); warned.chon = !!warn; if (warn) tell(warn); }
             if (!s || me() < 0 || s.phase === 'het' || table.stage === 'xao') { if (box.dataset.html !== '') { box.dataset.html = ''; box.innerHTML = ''; } $('#b-ho').innerHTML = $('#b-ho').dataset.html = ''; return; }
             if (table.auto) html = `<button class="btn btn-gold btn-lg" data-b="lai">Máy đang đánh hộ. Bấm để tự đánh</button>`;
             else if (id === 'tienlen') {
                 const free = s.phase === 'choi' && s.last && s.turn !== me() && T.check(s, me(), chosen).kind;
                 const mine = myTurn(), stuck = mine && s.last && playable && !playable.size, kind = chosen.length ? T.classify(chosen) : null, ahead = s.phase === 'choi' && s.last && !mine && !dealing && s.turn !== me() && !s.passed[me()] && s.counts[me()] > 0; if (!ahead && !mine) early = false;
-                html = `<button class="btn ${stuck ? 'btn-gold nhac' : ''}" data-b="${ahead ? 'truoc' : 'bo'}" ${ahead ? `aria-pressed="${early}"` : mine && s.last ? '' : 'disabled'}>${ahead ? early ? 'Sẽ bỏ ✓' : 'Bỏ trước' : 'Bỏ lượt'}</button><button class="btn" data-b="goi" ${mine && !stuck ? '' : 'disabled'}>Gợi ý</button><button class="btn btn-gold" data-b="danh" ${(mine || free) && chosen.length ? '' : 'disabled'}>${free || (mine && s.last && kind && ['tu', 'thong'].includes(kind.type) && T.check(s, me(), chosen).kind) ? 'Chặt!' : kind && chosen.length > 1 ? 'Đánh ' + describe(kind) : 'Đánh'}</button>`;
+                html = `<button class="btn ${stuck ? 'btn-gold nhac' : ''}" data-b="${ahead ? 'truoc' : 'bo'}" ${ahead ? `aria-pressed="${early}"` : mine && s.last ? '' : 'disabled'}>${ahead ? early ? 'Sẽ bỏ ✓' : 'Bỏ trước' : 'Bỏ lượt'}</button>${warn ? '<button class="btn" data-b="huy">Bỏ chọn</button>' : `<button class="btn" data-b="goi" ${mine && !stuck ? '' : 'disabled'}>Gợi ý</button>`}<button class="btn btn-gold" data-b="danh" ${(mine || free) && chosen.length && !warn ? '' : 'disabled'}>${free || (mine && s.last && kind && ['tu', 'thong'].includes(kind.type) && T.check(s, me(), chosen).kind) ? 'Chặt!' : kind && chosen.length > 1 ? 'Đánh ' + describe(kind) : 'Đánh'}</button>`;
             } else {
                 const left = s.counts[me()], own = s.vul === me() || (myTurn() && left === 2), prey = s.vul >= 0 && s.vul !== me() && live();
                 call = (prey ? `<button class="btn btn-red" data-b="bat">Bắt ${esc(nameAt(s.vul))} quên hô!</button>` : '') + (own ? `<button class="btn btn-red ${armed ? 'len' : ''}" data-b="ho" aria-pressed="${armed}">${armed ? 'Sẽ hô khi đánh' : 'Hô “Lá cuối!”'}</button>` : '');
                 html = (myTurn() && s.drew && !s.pend || (myTurn() && L.left(s) === 0) ? '<button class="btn" data-b="bo">Giữ lại, qua lượt</button>' : `<button class="btn" data-b="rut" ${canDraw() ? '' : 'disabled'}>${s.pend && s.turn === me() ? `Chịu rút ${s.pend} lá` : 'Rút bài'}</button>`)
-                    + `<button class="btn btn-gold" data-b="danh" ${myTurn() && chosen.length ? '' : 'disabled'}>Đánh</button>`;
+                    + `<button class="btn btn-gold" data-b="danh" ${myTurn() && chosen.length && !warn ? '' : 'disabled'}>Đánh</button>`;
             }
             const shoutBox = $('#b-ho'); if (shoutBox.dataset.html !== call) { shoutBox.dataset.html = call; shoutBox.innerHTML = call; }
-            if (box.dataset.html !== html) { const focus = document.activeElement?.dataset?.b; box.dataset.html = html; box.innerHTML = html; if (focus && root.contains(document.activeElement) === false) box.querySelector(`[data-b="${focus}"]:enabled`)?.focus({ preventScroll: true }); }
+            if (box.dataset.html !== html) { const focus = document.activeElement?.dataset?.b, giu = 'data-b="bo">Giữ lại', moiHien = html.includes(giu) && !box.dataset.html?.includes(giu); box.dataset.html = html; box.innerHTML = html; if (moiHien) { const b = box.querySelector('[data-b=bo]'); b.disabled = true; setTimeout(() => { b.disabled = false; }, 700); } /* Giữ lại nằm đúng chỗ Rút bài: khoá một nhịp để khỏi bấm nhầm. */ if (focus && root.contains(document.activeElement) === false) box.querySelector(`[data-b="${focus}"]:enabled`)?.focus({ preventScroll: true }); }
         }
         function draw() { if (closed || !table.S) return; if (table.id !== id) { id = table.id; G = B.games[id]; } root.dataset.tro = id; root.setAttribute('aria-label', titles[id]); drawPeople(); drawTable(); drawHand(); drawButtons(); asks(); }
         // Lá Cuối: vừa rút mà vẫn không đánh được thì tự qua lượt, đỡ phải bấm.
@@ -237,7 +260,7 @@ const Bai = (() => {
         }
 
         // ---------- Diễn lại từng nước đi ----------
-        const centre = el => { const b = el.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
+        const centre = el => { const b = Xoay.hop(el); return [b.left + b.width / 2, b.top + b.height / 2]; };
         const spotOf = g => (g === me() ? $('#b-tay') : root.querySelector(`[data-ghe="${g}"] .mat`)) || $('#b-chieu');
         function fly(from, to, html, ms = 320, count = 1) {
             if (kit.calm()) return Promise.resolve(); const [x, y] = centre(from), [u, v] = centre(to);
@@ -249,7 +272,7 @@ const Bai = (() => {
         function toss(pile, list, g) {
             const from = centre(g === 'm' ? $('.noc') || $('#b-chieu') : spotOf(g)), els = [...pile.children], gap = els.length > 5 ? 42 : 30, own = g === me(), time = own ? 250 : 330;
             els.forEach((el, i) => {
-                const box = el.getBoundingClientRect(), u = box.left + box.width / 2, v = box.top + box.height / 2, start = own && hands.get(list[i]), [x, y] = start || from, big = start ? start[2] / el.offsetWidth : .55, dx = x - u, dy = y - v;
+                const box = Xoay.hop(el), u = box.left + box.width / 2, v = box.top + box.height / 2, start = own && hands.get(list[i]), [x, y] = start || from, big = start ? start[2] / el.offsetWidth : .55, dx = x - u, dy = y - v;
                 el.style.zIndex = i; el.animate([{ transform: `translate(${dx}px,${dy}px) rotate(${own ? 0 : -50 + i * 6}deg) scale(${big})` }, { transform: `translate(${dx * .38}px,${dy * .38 - 34}px) rotate(${own ? 8 : -14}deg) scale(1.16)`, offset: .55, easing: 'cubic-bezier(.5,0,.9,.6)' }, { transform: 'none' }], { duration: time, delay: i * gap, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'backwards' });
                 if (!own && g !== 'm') { el.classList.add('up'); setTimeout(() => el.classList.remove('up'), i * gap + time * .5); }
             });
@@ -262,7 +285,7 @@ const Bai = (() => {
         }
         // Lá bị chặt đứt đôi, văng hai nửa.
         function slice(old) {
-            if (!old || kit.calm()) return; [...old.children].slice(-2).forEach((la, k) => { const b = la.getBoundingClientRect(); ['polygon(0 0,100% 0,100% 32%,0 68%)', 'polygon(0 68%,100% 32%,100% 100%,0 100%)'].forEach((clip, i) => { const half = la.cloneNode(true); half.style.cssText += `;position:fixed;z-index:6;left:${b.left}px;top:${b.top}px;margin:0;--w:${la.offsetWidth}px;clip-path:${clip}`; root.append(half); half.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${(i ? -1 : 1) * (60 + k * 30)}px,${i ? 150 : -90}px) rotate(${(i ? -1 : 1) * 75}deg)`, opacity: 1, offset: .7 }, { transform: `translate(${(i ? -1 : 1) * (90 + k * 30)}px,${i ? 240 : 40}px) rotate(${(i ? -1 : 1) * 130}deg)`, opacity: 0 }], { duration: 820, easing: 'cubic-bezier(.2,.6,.6,1)' }).finished.catch(() => {}).then(() => half.remove()); }); }); old.style.visibility = 'hidden';
+            if (!old || kit.calm()) return; [...old.children].slice(-2).forEach((la, k) => { const b = Xoay.hop(la); ['polygon(0 0,100% 0,100% 32%,0 68%)', 'polygon(0 68%,100% 32%,100% 100%,0 100%)'].forEach((clip, i) => { const half = la.cloneNode(true); half.style.cssText += `;position:fixed;z-index:6;left:${b.left}px;top:${b.top}px;margin:0;--w:${la.offsetWidth}px;clip-path:${clip}`; root.append(half); half.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${(i ? -1 : 1) * (60 + k * 30)}px,${i ? 150 : -90}px) rotate(${(i ? -1 : 1) * 75}deg)`, opacity: 1, offset: .7 }, { transform: `translate(${(i ? -1 : 1) * (90 + k * 30)}px,${i ? 240 : 40}px) rotate(${(i ? -1 : 1) * 130}deg)`, opacity: 0 }], { duration: 820, easing: 'cubic-bezier(.2,.6,.6,1)' }).finished.catch(() => {}).then(() => half.remove()); }); }); old.style.visibility = 'hidden';
         }
         const purse = g => g === me() ? $('#b-diem') || $('#b-minh') : spotOf(g);
         const coins = (from, to, n) => { if (kit.calm() || typeof Vfx === 'undefined') return; let k = 0; Vfx.fly(purse(from), purse(to), { n: Math.min(12, n * 2), each: () => { play('xu', { note: undefined, pitch: .95 + k++ * .035, pan: panOf(to), vol: .8 }); } }); };
@@ -271,7 +294,7 @@ const Bai = (() => {
             if (chosen.length && m.g === me()) chosen = [];
             if (played) {
                 const list = [...m.c].sort((a, b) => a - b); shown = s; drawPeople(); if (id === 'tienlen') kind = T.classify(list);
-                ghosts = [...ghosts.slice(-2), { c: list, x: (Math.random() - .5).toFixed(2), r: (Math.random() - .5).toFixed(2) }]; drawTable();
+                ghosts = [...ghosts.slice(-2), { c: list, x: (Math.random() - .5).toFixed(2), r: (Math.random() - .5).toFixed(2) }]; ai = m.g === 'm' ? null : m.g; drawTable();
                 const piles = root.querySelectorAll('.dong .bo'), newest = piles[piles.length - 1]; drawHand(); if (m.g !== me()) tell(`${nameAt(m.g)} đánh ${list.map(G.nameOf).join(', ')}`);
                 const strong = chop || kind && (kind.type === 'tu' || kind.type === 'thong') ? 3 : id === 'tienlen' && T.rank(list.at(-1)) === 12 || list.length > 4 ? 2 : 1;
                 if (newest && !kit.calm() && !hurry) {
@@ -279,7 +302,7 @@ const Bai = (() => {
                     const time = toss(newest, list, m.g), at = m.g === 'm' ? 0 : panOf(m.g) * .5;
                     await pause(time - 40); if (closed) return;
                     const [x, y] = centre(newest); if (!chop) play('baidat', { pan: at, vol: .8 + strong * .1 });
-                    fx('burst', x, y + 20, 'bui', { n: 4 + strong * 6, scale: .7 + strong * .2 }); if (strong > 1) { fx('shake', $('#b-chieu'), strong * 2, 240); buzz(12 * strong); } newest.animate([{ scale: 1 }, { scale: 1.05, offset: .3 }, { scale: 1 }], { duration: 170 });
+                    fx('burst', ...Xoay.ra(x, y + 20), 'bui', { n: 4 + strong * 6, scale: .7 + strong * .2 }); if (strong > 1) { fx('shake', $('#b-chieu'), strong * 2, 240); buzz(12 * strong); } newest.animate([{ scale: 1 }, { scale: 1.05, offset: .3 }, { scale: 1 }], { duration: 170 });
                     if (kind && T.rank(kind.top) === 12 && kind.type !== 'thong') { play('heo', { vol: .7 }); fx('ring', newest, { size: 220, colour: T.suit(kind.top) > 1 ? '#ff8fa3' : '#b9c4ff' }); voice(m.g, 'heo', 'heo', .6); }
                     else if (!chop && kind?.type === 'sanh' && kind.len > 4) { [...newest.children].forEach((el, i) => el.animate([{ translate: '0 0' }, { translate: '0 -16px' }, { translate: '0 0' }], { duration: 300, delay: i * 45 })); fx('burst', newest, 'sao', { n: 8 + kind.len }); if (kind.len > 6) parade(m.g, `Sảnh ${kind.len} lá!`, '', 'nhe'); voice(m.g, 'sanh', 'dai', .5); }
                     else if (!chop && kind && (kind.type === 'tu' || kind.type === 'thong')) { parade(m.g, kind.type === 'tu' ? 'Tứ quý!' : `${kind.len} đôi thông!`); fx('burst', newest, 'tia', { n: 24 }); voice(m.g, kind.type === 'tu' ? 'tuquy' : 'thong'); }
@@ -326,7 +349,7 @@ const Bai = (() => {
         }
         function begin() {
             if (typeof BaiGiong !== 'undefined' && store.long !== false) { const all = seats(), g = (me() + 1) % (all.length || 1); BaiGiong.warm(all.map(p => p.face)); voice(g, 'chao', null, 1, 1.4); }
-            paid = false; $('#b-nem').hidden = true; seats().forEach(s => { if (s.face) for (const mood of ['ung', 'gat']) new Image().src = `art/3d/n-${s.face}-${mood}.webp?v=tro1`; }); root.querySelector('.bai-ket')?.remove(); queue = []; ghosts = []; tray = []; notes = []; chosen = []; armed = false; early = false; hint = 0; shown = null; said = {}; moods = {}; warned = {}; hands.clear(); asking = null; root.querySelector('.bai-chon')?.remove(); $('#b-tay').innerHTML = '';
+            paid = false; $('#b-nem').hidden = true; seats().forEach(s => { if (s.face) for (const mood of ['ung', 'gat']) new Image().src = `art/3d/n-${s.face}-${mood}.webp?v=tro1`; }); root.querySelector('.bai-ket')?.remove(); queue = []; ghosts = []; tray = []; notes = []; chosen = []; armed = false; early = false; hint = 0; shown = null; said = {}; moods = {}; warned = {}; ready = new Set(); ai = moiRut = null; hands.clear(); asking = null; root.querySelector('.bai-chon')?.remove(); $('#b-tay').innerHTML = '';
             const round = table.round, late = table.S && Object.keys(table.S.used).length > 1; dealing = !late; draw();
             dealt = late ? Promise.resolve() : (async () => {
                 await warm(id, root); if (closed || table.round !== round) return; await deal(); if (closed || table.round !== round) return; dealing = false; draw();
@@ -346,7 +369,7 @@ const Bai = (() => {
         // ---------- Người chơi bấm ----------
         const tally = key => { store.so[key] = (store.so[key] || 0) + 1; save(); };
         const complain = text => { play('loi'); $('#b-bao').textContent = text; tell(text); const tay = $('#b-tay'); tay.classList.remove('lac'); void tay.offsetWidth; tay.classList.add('lac'); };
-        async function push(move) { hands.clear(); for (const c of move.c || []) { const el = root.querySelector(`#b-tay [data-la="${c}"]`); if (el) { const b = el.getBoundingClientRect(); hands.set(c, [b.left + b.width / 2, b.top + b.height / 2, el.offsetWidth]); } } early = false; chosen = []; hint = 0; const ok = await table.push(me(), move); if (!ok && !closed) draw(); }
+        async function push(move) { hands.clear(); for (const c of move.c || []) { const el = root.querySelector(`#b-tay [data-la="${c}"]`); if (el) { const b = Xoay.hop(el); hands.set(c, [b.left + b.width / 2, b.top + b.height / 2, el.offsetWidth]); } } early = false; chosen = []; hint = 0; const ok = await table.push(me(), move); if (!ok && !closed) draw(); }
         function playCards() {
             const got = G.check(table.S, me(), chosen); if (!got.kind) { complain(got.why); return; }
             if (id === 'tienlen') { push({ k: 'danh', c: [...chosen] }); return; }
@@ -363,22 +386,22 @@ const Bai = (() => {
         }
         // Vuốt ngang để nhấc nhiều lá, hất lên để đánh.
         const tay = $('#b-tay'); let drag = null;
-        tay.addEventListener('pointerdown', event => { const el = event.target.closest('[data-la]'); swiped = false; if (!el || event.button) return; const c = Number(el.dataset.la); drag = { c, x: event.clientX, y: event.clientY, on: !chosen.includes(c), seen: new Set(), had: chosen.includes(c), pan }; if (event.pointerType === 'touch') peek(el); });
+        tay.addEventListener('pointerdown', event => { const el = event.target.closest('[data-la]'); swiped = false; if (!el || event.button) return; const c = Number(el.dataset.la), [px, py] = Xoay.diem(event.clientX, event.clientY); drag = { c, x: px, y: py, on: !chosen.includes(c), seen: new Set(), had: chosen.includes(c), pan }; if (event.pointerType === 'touch') peek(el); });
         // Chạm giữ một lá để soi to, khỏi bấm nhầm trên màn nhỏ.
         let peeking = 0;
-        function peek(el) { unpeek(); peeking = setTimeout(() => { const box = $('#b-xem'), b = el.getBoundingClientRect(); box.innerHTML = card(id, Number(el.dataset.la)); box.hidden = false; box.style.left = Math.max(6, Math.min(innerWidth - 128, b.left + b.width / 2 - 61)) + 'px'; box.style.top = Math.max(6, b.top - 196) + 'px'; swiped = true; }, 340); }
+        function peek(el) { unpeek(); peeking = setTimeout(() => { const box = $('#b-xem'), b = Xoay.hop(el); box.innerHTML = card(id, Number(el.dataset.la)); box.hidden = false; box.style.left = Math.max(6, Math.min(Xoay.rong() - 128, b.left + b.width / 2 - 61)) + 'px'; box.style.top = Math.max(6, b.top - 196) + 'px'; swiped = true; }, 340); }
         function unpeek() { clearTimeout(peeking); const box = $('#b-xem'); if (!box.hidden) { box.hidden = true; setTimeout(() => { swiped = false; }, 60); } }
         tay.addEventListener('wheel', event => { if (id !== 'lacuoi') return; const was = pan; pan += event.deltaX || event.deltaY; drawHand(); if (pan !== was) event.preventDefault(); }, { passive: false });
         addEventListener('pointermove', slide); addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
         function slide(event) {
-            if (!drag || closed) return; const dx = event.clientX - drag.x, dy = event.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 10) unpeek();
+            if (!drag || closed) return; const [px, py] = Xoay.diem(event.clientX, event.clientY), dx = px - drag.x, dy = py - drag.y; if (Math.abs(dx) + Math.abs(dy) > 10) unpeek();
             if (id !== 'tienlen') { if (drag.wide || Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy)) { drag.wide = swiped = true; pan = drag.pan - dx; drawHand(); } return; } if (!drag.wide && (Math.abs(dx) < 14 || Math.abs(dy) > Math.abs(dx) * 1.3)) return;
             drag.wide = swiped = true; const at = document.elementFromPoint(event.clientX, event.clientY)?.closest?.('#b-tay [data-la]'); let changed = false;
             for (const c of [drag.c, at && Number(at.dataset.la)]) if (c !== null && c !== undefined && !drag.seen.has(c)) { drag.seen.add(c); if (drag.on !== chosen.includes(c)) { chosen = drag.on ? [...chosen, c] : chosen.filter(x => x !== c); changed = true; } }
             if (changed) { play('bairut', { vol: .4, pitch: 1.1 }); drawHand(); drawButtons(); }
         }
         function drop(event) {
-            unpeek(); if (!drag) return; const d = drag, up = d.y - event.clientY; drag = null; if (event.type === 'pointercancel' || d.wide || up < 46 || Math.abs(event.clientX - d.x) > up * 1.2 || closed) { if (d.wide) setTimeout(() => { swiped = false; }, 60); return; }
+            unpeek(); if (!drag) return; const d = drag, [px, py] = Xoay.diem(event.clientX, event.clientY), up = d.y - py; drag = null; if (event.type === 'pointercancel' || d.wide || up < 46 || Math.abs(px - d.x) > up * 1.2 || closed) { if (d.wide) setTimeout(() => { swiped = false; }, 60); return; }
             swiped = true; setTimeout(() => { swiped = false; }, 60); if (!d.had) { if (id === 'lacuoi') chosen = [d.c]; else pick(d.c); } drawHand(); drawButtons(); const button = root.querySelector('[data-b=danh]'); if (button && !button.disabled) playCards();
         }
         root.addEventListener('click', event => {
@@ -400,6 +423,7 @@ const Bai = (() => {
             if (nem !== undefined) { if (me() >= 0) offer(Number(nem)); return; }
             if (mon !== undefined) { const to = Number($('#b-nem').dataset.g); $('#b-nem').hidden = true; if (Date.now() - thrownAt < 1800) { App.showToast('Từ từ, tay chưa kịp nguội.'); return; } thrownAt = Date.now(); hurl(me(), to, Number(mon)); table.say?.(10 + Number(mon) * 6 + to); return; }
             if (b === 'thoat') leaveAsk();
+            if (b === 'huy') { chosen = []; drawHand(); drawButtons(); return; }
             if (b === 'xep') { store.xep = store.xep === 'bo' ? 'so' : 'bo'; save(); play('xoe'); drawPeople(); drawHand(); }
             if (b === 'truoc') { early = !early; play('nac', { pitch: early ? 1 : .8 }); drawButtons(); }
             if (b === 'tieng') { sound.click(); label(); if (sound.checked && music?.checked) App.gameMusic?.('hoi'); }
@@ -424,6 +448,17 @@ const Bai = (() => {
         });
 
         // ---------- Kết quả ----------
+        // Một dòng dưới tên: điểm ván này từ đâu ra.
+        function why(s, g) {
+            const t = tray.find(x => x.g === g), first = s.rank[0];
+            if (id === 'tienlen') {
+                if (s.win && !s.win.startsWith('Hết')) return g === first ? '' : s.dem ? `Còn ${s.counts[g]} lá × 1 = −${s.counts[g]}` : 'Tới trắng: −5';
+                return s.dem && g !== first && s.counts[g] ? `Còn ${s.counts[g]} lá × 1 = −${s.counts[g]}` : '';
+            }
+            const lost = s.points[g] - s.points[first]; if (g === first || !t?.c.length || lost <= 0) return '';
+            const label = c => { const f = L.face(c); return f.c < 0 ? (f.v === 'bon' ? 'cộng 4' : 'đổi màu') : ({ ngu: 'Ngủ nướng', quay: 'Quay xe', hai: '+2' }[f.v] || `số ${f.v}`); };
+            return `Còn ${t.c.length} lá${t.c.length < 5 ? ` (${t.c.map(label).join(', ')})` : ''} → −${lost}`;
+        }
         function result() {
             if (counted === table.S) return; const s = counted = table.S, list = seats(), won = s.rank[0] === me(), mine = me() >= 0 ? s.score[me()] : 0;
             let gain = '';
@@ -438,12 +473,17 @@ const Bai = (() => {
             const place = s.rank.indexOf(me()), bet = id === 'lacuoi' ? me() >= 0 && !won && s.score[me()] === Math.min(...s.score) : place === s.rank.length - 1, line = id === 'tienlen' && s.win && !won ? 'Chưa kịp đánh lá nào đã xong ván. Trời kêu ai nấy dạ.' : me() < 0 ? `${nameAt(s.rank[0])} thắng ván này.` : won ? ['Hội đồng gia đình công nhận tay bài.', 'Đánh vậy mai mốt ai dám rủ nữa.', 'Bà nội gật đầu, chú Ba cúi đầu.'][table.round % 3] : bet ? ['Bét thì rửa chén, luật bất thành văn.', 'Thua keo này bày keo khác, chén dĩa để đó.', 'Bài xấu chứ người không xấu.'][table.round % 3] : 'Không nhất cũng không bét, vừa đủ để khiêm tốn.';
             const box = document.createElement('div'); box.className = 'bai-ket';
             box.innerHTML = `<div class="khung" tabindex="-1"><h2>${me() < 0 ? `${esc(nameAt(s.rank[0]))} thắng` : won ? 'Bạn thắng!' : id === 'tienlen' && !s.win ? ['', 'Bạn về nhì', s.n === 3 ? 'Bạn về bét' : 'Bạn về ba', 'Bạn về bét'][place] : `${esc(nameAt(s.rank[0]))} ${id === 'tienlen' ? 'tới trắng' : 'thắng'}`}</h2><p>${esc(line)}</p>${gain ? `<p class="bai-hang">${gain}</p>` : ''}${today ? `<p class="bai-hang">Ván bài hôm nay: bạn <b>${signed(mine)}</b>, Bà Nội cầm bài này được <b>${signed(today.score)}</b>. ${mine > today.score ? 'Bà Nội nhìn bạn bằng con mắt khác.' : mine === today.score ? (mine > 0 ? 'Ngang tay cao thủ.' : 'Bộ bài này Bà còn chịu, không trách bạn được.') : 'Bà Nội cười mỉm.'}</p>` : ''}
-                <ol>${s.rank.map(g => { const t = tray.find(x => x.g === g); return `<li class="${g === me() ? 'toi' : ''}"><div class="mat">${faceOf(list[g], g === s.rank[0] ? 'ung' : 'gat')}</div><b>${esc(list[g].n)}${g === me() && list[g].n !== 'Bạn' ? ' (bạn)' : ''}</b><span class="so ${s.score[g] < 0 ? 'am' : ''}">${signed(s.score[g])}</span><i>tổng ${signed(list[g].total)}</i>${t ? `<div class="du">${t.c.map(c => card(id, c)).join('')}</div>` : ''}</li>`; }).join('')}</ol>
+                <ol>${s.rank.map(g => { const t = tray.find(x => x.g === g); return `<li class="${g === me() ? 'toi' : ''}"><div class="mat">${faceOf(list[g], g === s.rank[0] ? 'ung' : 'gat')}</div><b>${esc(list[g].n)}${g === me() && list[g].n !== 'Bạn' ? ' (bạn)' : ''}</b><span class="so ${s.score[g] < 0 ? 'am' : ''}">${signed(s.score[g])}</span><i>tổng ${signed(list[g].total)}</i>${why(s, g) ? `<small class="ly">${why(s, g)}</small>` : ''}${t ? `<div class="du" role="button" tabindex="0" aria-pressed="false" aria-label="Phóng to bài còn lại">${t.c.map(c => card(id, c, id === 'tienlen' && s.win && g === s.rank[0] && T.rank(c) === 12 ? 'heo' : '')).join('')}</div>` : ''}</li>`; }).join('')}</ol>
                 ${s.win && s.win.startsWith('Hết') ? `<p class="ghi">${esc(s.win)}.</p>` : ''}${notes.length ? `<ul class="ghi">${notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
-                <div class="bai-ketnut">${today ? '<button class="btn btn-gold btn-lg btn-block" id="b-khoe">Thách cả nhà ván này</button>' : ''}${table.local || table.isDriver() ? `<button class="btn ${today ? '' : 'btn-gold btn-lg'} btn-block" id="b-nua">Ván nữa</button>` : `<p id="b-chohost">Chờ chủ bàn chia ván mới.</p>`}<button class="btn btn-block" id="b-ve">${table.local ? 'Nghỉ, về sạp' : 'Về bàn chờ'}</button></div></div>`;
+                <div class="bai-ketnut">${today ? '<button class="btn btn-gold btn-lg btn-block" id="b-khoe">Thách cả nhà ván này</button>' : ''}${table.local || table.isDriver() ? `<button class="btn ${today ? '' : 'btn-gold btn-lg'} btn-block" id="b-nua">Ván nữa</button>` : `<button class="btn btn-gold btn-lg btn-block" id="b-toi">Chơi tiếp</button><p id="b-chohost">Chờ chủ bàn chia ván mới.</p>`}<button class="btn btn-block" id="b-ve">${table.local ? 'Nghỉ, về sạp' : 'Về bàn chờ'}</button></div></div>`;
             setTimeout(() => { if (closed || table.S !== s) return; root.append(box); box.querySelector('.khung').focus({ preventScroll: true }); const last = bet; if (won) { if (!s.win) play('win'); fx('burst', box.querySelector('h2'), 'hoa', { n: 26 }); buzz([50, 60, 120]); } else if (last) play('thua'); else play('dung'); box.querySelectorAll('ol li').forEach((li, i) => { if (!kit.calm()) li.animate([{ opacity: 0, translate: '-18px 0' }, { opacity: 1, translate: '0 0' }], { duration: 260, delay: 160 + i * 110, easing: 'ease-out', fill: 'backwards' }); const d = li.querySelector('.so'); if (typeof Vfx !== 'undefined') setTimeout(() => Vfx.count(d, 0, s.score[s.rank[i]], { ms: 500, show: n => signed(Math.round(n)) }), 160 + i * 110); }); }, kit.calm() ? 400 : won || s.win ? 1500 : 700);
             const boast = box.querySelector('#b-khoe'); if (boast) boast.onclick = event => send(`Ván bài hôm nay mình được ${signed(mine)} điểm, Bà Nội máy được ${signed(today.score)}. Cùng bộ bài đó, dám ngồi thử không?`, location.origin + location.pathname + '?hoi=tienlen&van=homnay', event.currentTarget);
             box.querySelector('#b-ve').onclick = () => close(false, true); const again = box.querySelector('#b-nua');
+            box.querySelectorAll('.du').forEach(du => { du.onclick = () => du.setAttribute('aria-pressed', String(du.classList.toggle('to'))); du.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); du.click(); } }; });
+            // Ảnh nhân vật chưa về thì hiện chữ cái đầu, đừng để cái vòng đỏ trống.
+            box.querySelectorAll('.mat img').forEach((img, i) => { const swap = () => { const chu = document.createElement('span'); chu.className = 'chu-cai'; chu.textContent = [...list[s.rank[i]].n][0].toUpperCase(); img.replaceWith(chu); }; if (img.complete && !img.naturalWidth) swap(); else img.addEventListener('error', () => setTimeout(() => { if (img.isConnected && !img.naturalWidth) swap(); }, 4000), { once: true }); });
+            const ready = box.querySelector('#b-toi'); if (ready) ready.onclick = () => { ready.disabled = true; ready.textContent = 'Đã báo, đợi chủ bàn chia…'; table.say(99); };
+            showReady();
             if (again) again.onclick = async () => { again.disabled = true; try { await table.start(); } catch (error) { again.disabled = false; App.showToast(/[À-ỹ]/.test(error.message) ? error.message : 'Chưa chia được bài. Thử lại sau vài giây nhé.', 'error'); } };
             tell(won ? 'Bạn thắng' : `${nameAt(s.rank[0])} thắng`);
         }
@@ -457,6 +497,8 @@ const Bai = (() => {
             if (table.connected === false && !table.local) $('#b-bao').textContent = 'Mất mạng, đang nối lại. Máy giữ chỗ cho bạn.';
         }, 250);
         const watch = new ResizeObserver(() => drawHand()); watch.observe($('#b-tay'));
+        // Điện thoại cầm dọc: được mời xoay ngang cho bài rộng ra, chọn rồi thì ván sau tự theo (xoay.js)
+        Xoay.gan(root, { luu: true, doi: () => { if (!closed) drawHand(); } }); Xoay.moi($('#b-chieu'));
         // Đang dở ván mà bấm ✕ hay vuốt lùi thì hỏi lại, lỡ tay là mất cả ván.
         const busy = () => me() >= 0 && !!table.S && table.S.phase !== 'het';
         let asking2 = false;
@@ -472,7 +514,7 @@ const Bai = (() => {
         if (!table.local && typeof BaiThoai !== 'undefined') BaiThoai.attach(table, { root, nameAt, matOf, seatOf: g => Number(table.data?.van?.cho?.[g]) });
         if (!guarded) { history.pushState({ bai: true }, ''); guarded = true; } addEventListener('popstate', popped);
         function close(silent) {
-            if (closed) return; closed = true; clearInterval(clock); watch.disconnect(); unpeek(); if (!table.local && typeof BaiThoai !== 'undefined') BaiThoai.stop(); if (typeof BaiGiong !== 'undefined') BaiGiong.stop(); // Rời màn bàn thì tắt micro, không để thu âm mà không thấy nút tắt
+            if (closed) return; closed = true; clearInterval(clock); watch.disconnect(); unpeek(); Xoay.go(root); if (!table.local && typeof BaiThoai !== 'undefined') BaiThoai.stop(); if (typeof BaiGiong !== 'undefined') BaiGiong.stop(); // Rời màn bàn thì tắt micro, không để thu âm mà không thấy nút tắt
             visualViewport?.removeEventListener('resize', lift); visualViewport?.removeEventListener('scroll', lift); removeEventListener('popstate', popped); removeEventListener('pointermove', slide); removeEventListener('pointerup', drop); removeEventListener('pointercancel', drop); App.gameMusic?.(null); root.remove();
             table.onMove = table.onStart = null; if (table.local) table.leave(); else { table.onChange = null; if (table.S && table.S.phase !== 'het' && table.me >= 0) table.setAuto(true); }
             if (view === api) { view = null; document.body.classList.remove('gop-dang-choi'); if (silent) return; if (guarded) { guarded = false; history.back(); } onClose?.(); }
@@ -560,11 +602,15 @@ const Bai = (() => {
             const data = t.data; if (table !== t || !data?.luat || !data.ghe || !$('#b-ghe')) return; const host = t.isDriver(), g = data.luat.g, running = data.van?.cho && !data.van.het && t.S?.phase !== 'het';
             if ((t.round > seen || t.fresh === undefined) && running && !view) { t.fresh = 1; enterGame(); return; } t.fresh = 1;
             $('#b-tro').textContent = titles[g];
+            // Chủ bàn đổi trò (hoặc khách vào bằng link cũ): tiêu đề lớn đổi theo và báo cho khách một tiếng.
+            const man = document.getElementById('screen-hoi');
+            if (man.dataset.view !== g) { man.dataset.view = g; document.getElementById('hoi-title').textContent = titles[g]; if (!host) App.showToast(`Chủ bàn đổi sang ${titles[g]} rồi nhé.`); }
             if (daVe !== g) { daVe = g; Moi.ngoi(g, t.code); const o = $('#b-qr'); o.replaceChildren(); o.hidden = false; qr(o, diaChi()); }
             const rule = host && !running ? `${segment('tro', 'Trò chơi', Object.entries(titles).map(([k, n]) => [k, k === 'tienlen' ? 'Tiến lên' : n]), g)}<label class="hoi-check"><input type="checkbox" id="b-m" ${data.luat.m ? 'checked' : ''}> Thiếu người thì họ hàng máy ngồi vào${g === 'lacuoi' ? '' : ' cho đủ bốn'}</label>${g === 'lacuoi' && data.luat.m ? segment('s', 'Đủ mấy người', [[6, 'Đủ sáu người'], [4, 'Bốn người thôi']], data.luat.s || 6) : ''}${g === 'lacuoi' ? `<label class="hoi-check"><input type="checkbox" id="b-c" ${data.luat.c ? 'checked' : ''}> Cho cộng dồn lá cộng 2, cộng 4</label>` : scorePick(data.luat.c !== false)}` : g === 'tienlen' ? `<p class="hoi-note">Kiểu tính điểm: ${data.luat.c !== false ? 'đếm lá, ai hết bài trước ăn số lá còn lại của cả bàn' : 'nhất nhì ba bét'}.</p>` : '';
             if (rule !== before) { before = rule; $('#b-luat').innerHTML = rule; $('#b-luat').querySelectorAll('[data-tro]').forEach(b => { b.onclick = () => t.setRule({ g: b.dataset.tro }).catch(() => {}); }); if ($('#b-m')) $('#b-m').onchange = e => t.setRule({ m: e.target.checked }).catch(() => {}); $('#b-luat').querySelectorAll('[data-s]').forEach(b => { b.onclick = () => t.setRule({ s: Number(b.dataset.s) }).catch(() => {}); }); $('#b-luat').querySelectorAll('[data-dem]').forEach(b => { b.onclick = () => t.setRule({ c: b.dataset.dem === '1' }).catch(() => {}); }); if ($('#b-c')) $('#b-c').onchange = e => t.setRule({ c: e.target.checked }).catch(() => {}); }
             const { list, people } = t.lineup(), max = B.games[g].max;
-            $('#b-ghe').innerHTML = [0, 1, 2, 3, 4, 5].map(i => { const s = data.ghe[i]; return s ? `<li class="co"><span class="chu-cai">${esc([...s.n][0].toUpperCase())}</span><b>${esc(s.n)}</b><span class="${s.on ? '' : 'mat-mang'}">${s.on === false ? 'Rớt mạng' : i === t.seat ? (String(i) === data.lai ? 'Bạn, chủ bàn' : 'Bạn') : String(i) === data.lai ? 'Chủ bàn' : list.includes(i) ? '' : 'Ngồi xem'}</span></li>` : list.includes(i) ? '<li class="may"><b>Họ hàng máy</b></li>' : i < max ? '<li class="trong"><span>Ghế trống</span></li>' : ''; }).join('');
+            const seated = Object.entries(data.ghe), names = BaiBan.labels(seated.map(([i, x]) => [i, x.n])), nameOf = i => names[seated.findIndex(([k]) => k === String(i))];
+            $('#b-ghe').innerHTML = [0, 1, 2, 3, 4, 5].map(i => { const s = data.ghe[i]; return s ? `<li class="co"><span class="chu-cai">${esc([...s.n][0].toUpperCase())}</span><b>${esc(nameOf(i))}</b><span class="${s.on ? '' : 'mat-mang'}">${s.on === false ? 'Đang nối lại' : i === t.seat ? (String(i) === data.lai ? 'Bạn, chủ bàn' : 'Bạn') : String(i) === data.lai ? 'Chủ bàn' : list.includes(i) ? '' : 'Ngồi xem'}</span></li>` : list.includes(i) ? '<li class="may"><b>Họ hàng máy</b></li>' : i < max ? '<li class="trong"><span>Ghế trống</span></li>' : ''; }).join('');
             $('#b-chia').hidden = !host && !running; $('#b-chia').textContent = running ? 'Vào lại ván đang chơi' : 'Chia bài'; $('#b-chia').disabled = !running && list.length < 2;
             $('#b-tinh').textContent = running ? 'Ván đang chơi, máy đánh hộ bạn.' : list.length < 2 ? 'Cần ít nhất hai người. Gửi link rủ thêm đi.' : host ? (people.length < 2 ? 'Bạn chơi trước với họ hàng máy cũng được, ai vào sau sẽ ngồi thay máy.' : 'Đủ tụ rồi, chia bài thôi.') : 'Chờ chủ bàn chia bài.';
         };
