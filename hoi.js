@@ -419,12 +419,12 @@ const Hoi = (() => {
     // net: bàn chung hai máy (chung.js): { ghe: 0 đi trước, 1, -1 là người coi; ten: [hai tên]; di(nước, thế cờ); het() }
     function oanquan(box = stage, net = null) {
         let cho = null;
-        let board = D.newBoard(), rival = net ? 'x' : '2', chosen = null, busy = false, speed = 190;
+        let board = D.newBoard(), rival = net ? 'x' : '2', chosen = null, busy = false, speed = 190, luot = 0; // luot: số nước đã đi
         const taunt = { gain: ['Ăn đậm! Đối thủ ngồi thẳng lưng lên rồi.', 'Quơ một mẻ, tay nhanh hơn mắt.', 'Nước này bà ngoại cũng phải gật gù.'], none: ['Rải cho vui cửa vui nhà.', 'Nước này gọi là chiến thuật dài hơi.', 'Chưa ăn được gì, nhưng thần thái ổn.'] };
         const spots = Array.from({ length: 24 }, (_, i) => { const a = i * 2.4, r = 5 + 6.1 * Math.sqrt(i); return [50 + r * Math.cos(a), 50 + r * Math.sin(a)]; });
         box.innerHTML = `<div class="khung hoi-quan">
             <p class="hoi-mc" id="hoi-say" role="status"></p>
-            <div class="hoi-score"><div data-score="1"><span></span><b></b></div><div data-score="0"><span></span><b></b></div></div>
+            <div class="hoi-score"><div data-score="1"><span></span><b></b></div><p class="vong hoi-luot" id="hoi-luot"><i class="vong-muiten" aria-hidden="true" hidden></i><span></span></p><div data-score="0"><span></span><b></b></div></div>
             <svg class="hoi-soi" aria-hidden="true"><defs><radialGradient id="hoi-soi" cx=".34" cy=".3" r=".8"><stop stop-color="#fffdf4"/><stop offset=".5" stop-color="#f6e2b8"/><stop offset="1" stop-color="#b07a36"/></radialGradient><radialGradient id="hoi-soi-to" cx=".36" cy=".28" r=".85"><stop stop-color="#ff8a70"/><stop offset=".45" stop-color="#d3121b"/><stop offset="1" stop-color="#5e040a"/></radialGradient></defs></svg><div class="hoi-board" id="hoi-board">${Array.from({ length: 12 }, (_, i) => `<button class="${D.quanCell(i) ? 'quan' : 'dan'}" data-cell="${i}" style="grid-area:c${i}"></button>`).join('')}<span class="hoi-tay" id="hoi-tay" hidden aria-hidden="true"></span></div>
             <div class="hoi-way" id="hoi-way" hidden><button class="btn" data-way="-1">← Sang trái</button><button class="btn" data-way="1">Sang phải →</button></div>
             <div class="hoi-quan-tools">${segmented('rival', 'Đối thủ', [['0', 'Máy dễ'], ['2', 'Máy vừa'], ['5', 'Máy khó'], ['x', 'Hai người']], rival)}<button class="btn btn-sm" id="hoi-new">Ván mới</button></div>
@@ -438,6 +438,12 @@ const Hoi = (() => {
             cell.disabled = !canPlay(i);
             cell.setAttribute('aria-label', (D.quanCell(i) ? 'Ô quan' : `Ô dân hàng ${i < 6 ? 'dưới' : 'trên'}, cột ${i < 6 ? i : 12 - i}`) + ', ' + (count + (big ? 10 : 0)) + ' điểm');
         }
+        // Đang rải thì mũi tên chỉ chiều quân đi (sang phải ở hàng dưới là ngược kim đồng hồ), rải xong chỉ còn số lượt.
+        function dauLuot(dir = 0) {
+            const mui = $('#hoi-luot i'); mui.hidden = !dir; mui.classList.toggle('nguoc', dir > 0);
+            $('#hoi-luot span').textContent = board.over ? `${luot} lượt` : `Lượt ${dir ? luot : luot + 1}`;
+            $('#hoi-luot').setAttribute('aria-label', $('#hoi-luot span').textContent + (dir ? `, đang rải ${dir > 0 ? 'ngược' : 'theo'} chiều kim đồng hồ` : ''));
+        }
         function paint() {
             for (let i = 0; i < 12; i++) paintCell(i, board.dan, board.quan);
             people().forEach((name, p) => {
@@ -445,6 +451,7 @@ const Hoi = (() => {
                 box.querySelector('span').textContent = name; box.querySelector('b').textContent = board.score[p] < 0 ? 'nợ ' + -board.score[p] : board.score[p];
                 box.classList.toggle('turn', !board.over && board.turn === p);
             });
+            dauLuot();
             $('#hoi-way').hidden = chosen === null;
             // Bên trên ngồi đối diện nên trái phải trên màn hình bị đảo so với chiều đi.
             $('#hoi-way').classList.toggle('top', chosen !== null && (net?.ghe === 1 ? chosen < 6 : chosen > 6));
@@ -461,7 +468,7 @@ const Hoi = (() => {
             const mine = game, mover = board.turn, result = D.play(board, cell, dir);
             if (!result) return;
             if (net && !tuXa) net.di(`${cell.toString(36)}${dir > 0 ? 'p' : 't'}`, result.board);
-            busy = true; chosen = null; $('#hoi-way').hidden = true;
+            busy = true; chosen = null; $('#hoi-way').hidden = true; luot++; dauLuot(dir);
             const dan = [...board.dan], quan = [...board.quan], score = [...board.score];
             let gained = 0, before = -1, held = 0, count = 0, meals = 0;
             // Chỉ vẽ lại ô vừa đổi. Tay bốc quân đi trước, tới ô nào thả xuống ô đó.
@@ -492,7 +499,7 @@ const Hoi = (() => {
             board = result.board; busy = false; paint();
             const cuoi = [...result.steps].reverse().find(s => s.type === 'drop'); // ô vừa rải tới, để người kia nhìn ra nước đi
             if (cuoi) $(`[data-cell="${cuoi.at}"]`).classList.add('cuoi');
-            if (cho) { const [n, c] = cho; cho = null; return nhan(n, c); }
+            if (cho) { const [n, c, so] = cho; cho = null; return nhan(n, c, so); }
             if (board.over) { ended(); return net?.het(); }
             const who = people()[mover];
             $('#hoi-say').textContent = (gained ? `${who} ăn ${gained} điểm. ${D.pick(taunt.gain)}` : `${who} không ăn được quân nào. ${D.pick(taunt.none)}`) + (net ? (board.turn === net.ghe ? ' Tới lượt bạn.' : ` Tới lượt ${net.ten[board.turn]}.`) : rival === 'x' ? ` Tới ${people()[board.turn].toLowerCase()}.` : '');
@@ -501,7 +508,7 @@ const Hoi = (() => {
                 const move = D.think(board, Number(rival)); busy = false; go(...move);
             }
         }
-        function restart() { game++; busy = false; $('#hoi-tay').hidden = true; chosen = null; board = D.newBoard(); $('#hoi-say').textContent = rival === 'x' ? 'Oẳn tù tì chọn người đi trước, người đó ngồi phía dưới.' : 'Bạn đi trước. Chọn một ô ở hàng dưới.'; paint(); }
+        function restart() { game++; luot = 0; busy = false; $('#hoi-tay').hidden = true; chosen = null; board = D.newBoard(); $('#hoi-say').textContent = rival === 'x' ? 'Oẳn tù tì chọn người đi trước, người đó ngồi phía dưới.' : 'Bạn đi trước. Chọn một ô ở hàng dưới.'; paint(); }
         $$('[data-cell]').forEach(button => { button.onclick = () => { const i = Number(button.dataset.cell); if (!canPlay(i)) return; chosen = chosen === i ? null : i; if (chosen !== null) requestAnimationFrame(() => $('#hoi-way button')?.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' })); song('hoi', 0); sound('hat', { pitch: chosen === null ? .8 : 1.1 }); note(5, { vol: .5 }); paint(); }; });
         $$('[data-way]').forEach(button => { button.onclick = () => { if (chosen === null) return; const way = Number(button.dataset.way); go(chosen, chosen > 6 ? -way : way); }; });
         cleanup.push(() => { game++; });
@@ -513,11 +520,11 @@ const Hoi = (() => {
         $('#hoi-board').classList.toggle('lat', net.ghe === 1); // người ngồi ghế hai thấy hàng của mình ở dưới
         $('#hoi-say').textContent = net.ghe < 0 ? `Đang xem (hai ghế đã có người): ${net.ten[0]} đấu với ${net.ten[1]}.` : net.ghe === 0 ? 'Bạn đi trước. Chọn một ô ở hàng dưới.' : `${net.ten[0]} đi trước. Hàng dưới là của bạn.`;
         // Nước của máy kia: đi lại được từ thế cờ đang thấy thì diễn, không thì đặt thẳng thế cờ mới.
-        function nhan(nuoc, moi) {
-            if (busy) { cho = [nuoc, moi]; return; }
+        function nhan(nuoc, moi, so) {
+            if (busy) { cho = [nuoc, moi, so]; return; }
             const cell = parseInt(nuoc[0], 36), dir = nuoc[1] === 'p' ? 1 : -1, thu = D.play(board, cell, dir);
-            if (thu && JSON.stringify(thu.board) === JSON.stringify(moi)) return go(cell, dir, true);
-            game++; busy = false; chosen = null; $('#hoi-tay').hidden = true; board = moi; paint();
+            if (thu && JSON.stringify(thu.board) === JSON.stringify(moi)) { luot = so - 1; return go(cell, dir, true); }
+            game++; luot = so; busy = false; chosen = null; $('#hoi-tay').hidden = true; board = moi; paint();
             if (board.over) { ended(); net.het(); }
         }
         return { nhan, dong() { game++; } };

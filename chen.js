@@ -191,7 +191,7 @@ const Chen = (() => {
         };
     }
     function voiceBox(host) {
-        const box = document.createElement('div'); box.className = 'cc-to bai-thoai-cc'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Nói chuyện bằng giọng'); host.append(box); return box;
+        const box = document.createElement('div'); box.className = 'cc-to bai-thoai-cc'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Nói chuyện bằng giọng'); box.dataset.dong = '1'; host.append(box); return box; // phòng chờ: khung che mất nút mở nó
     }
 
     let chatLog = []; // giữ tin nhắn khi qua lại giữa phòng chờ và bàn

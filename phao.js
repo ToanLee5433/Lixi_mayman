@@ -163,6 +163,9 @@ const Phao = (() => {
             const h = $('chu'), e = document.createElement('p'); e.className = lop; e.innerHTML = noiDung; h.replaceChildren(e); setTimeout(() => e.remove(), giay * 1000);
         }
 
+        // Người đi sau, chỉ chỉ ra khi còn từ ba người: còn hai thì ai cũng biết.
+        const nguoiKe = s => (s && P.nguoiSong(s).length > 2 ? P.keTiep(s) : -1);
+
         // ----- Thẻ tên trên đầu từng người -----
         function veThe() {
             const s = S(), ds = ngoiDs(), h = $('the'), minh = toiG(); if (!ds.length) { h.innerHTML = ''; h.dataset.k = ''; return; }
@@ -178,7 +181,7 @@ const Phao = (() => {
                 t.classList.toggle('luot', !!s && s.pha === 'choi' && s.luot === g); t.classList.toggle('chet', !!chet); t.classList.toggle('vang', !!x.off);
                 t.querySelector('.phao-ong').innerHTML = chet || !s ? '' : ong(con, tong); t.querySelector('.phao-ong').setAttribute('aria-label', `còn ${con} quả trong ống${hai ? ', phe ' + TEN_PHE[P.phe(g)] : ''}`);
                 t.querySelector('em').textContent = !s ? '' : chet ? 'Ám khói' : x.off ? 'đang nối lại' : s.che === 'giaothua' && s.nhot[g] ? `Nhọ ${s.nhot[g]}` : s.kieu === 'bai' && s.pha === 'choi' ? `${s.con[g]} lá` : '';
-                const ten_ = t.querySelector('.phao-ten'), ong_ = t.querySelector('.phao-ong'); t.dataset.w = Math.max(ten_.offsetWidth, ong_.offsetWidth); t.dataset.h = ten_.offsetHeight + ong_.offsetHeight + 3;
+                const ten_ = t.querySelector('.phao-ten'), ong_ = t.querySelector('.phao-ong'); ten_.classList.toggle('ke-sau', g === nguoiKe(s)); t.dataset.w = Math.max(ten_.offsetWidth, ong_.offsetWidth); t.dataset.h = ten_.offsetHeight + ong_.offsetHeight + 3;
             });
         }
         let mepTren = 56; // đáy của thanh trên cùng, tính trong khung mâm; thẻ tên không leo quá mép này
@@ -202,7 +205,8 @@ const Phao = (() => {
             const s = S(), b = $('bien');
             if (!s || !s.vong) { b.innerHTML = `<span><b>${TEN_KIEU[table.data?.luat?.t || s?.kieu || nho.kieu]}</b><small>${TEN_CHE[table.data?.luat?.c || s?.che || nho.che]}</small></span>`; $('day').hidden = true; return; }
             const cuoi = s.che === 'giaothua' && s.vong === P.VAN_GIAO_THUA;
-            const vong = s.che === 'giaothua' ? `vòng ${s.vong}/${P.VAN_GIAO_THUA}` : `vòng ${s.vong}`;
+            const chieu = P.nguoiSong(s).length > 2 ? ` <i class="vong-muiten${s.chieu < 0 ? ' nguoc' : ''}" role="img" aria-label="lượt đi ${s.chieu < 0 ? 'ngược' : 'theo'} chiều kim đồng hồ"></i>` : '';
+            const vong = (s.che === 'giaothua' ? `vòng ${s.vong}/${P.VAN_GIAO_THUA}` : `vòng ${s.vong}`) + chieu;
             b.innerHTML = s.kieu === 'bai' ? `<img src="${anhMon(s.mon)}" alt=""><span><b>${esc(P.MON[s.mon])}</b><small>Món ${vong}</small></span>` : `<img src="${anhCon(s.mon)}" alt=""><span><b>${esc(P.CON[s.mon])}</b><small>Con lộc ${vong}</small></span>`;
             const d = $('day'); d.hidden = !(s.pha === 'choi' || s.pha === 'lat' || s.pha === 'dot'); const n = P.daiDay(s), bc = bienCo(s.le);
             const doi = cuoi || (s.le === 'oan' && s.pha === 'dot' && s.thua === s.bat);
@@ -251,7 +255,7 @@ const Phao = (() => {
                 const co = !s || !!(k === 'do' ? s.do[g] : s.bua[g][k]), dung = !!s && co && !chet && dungDuoc(s, g, k), bat = co && ((k === 'nuoc' && nuoc) || (k === 'dau' && dau));
                 return `<button type="button" class="phao-chip${co ? '' : ' het'}${dung ? ' dung-duoc' : ''}" data-h="bua" data-b="${k}" aria-pressed="${!!bat}" aria-label="${TEN_BUA[k]}, ${co ? 'còn' : 'đã dùng'}"><svg viewBox="0 0 24 24" aria-hidden="true">${HINH_BUA[k]}</svg><span>${NGAN_BUA[k]}</span></button>`;
             }).join('');
-            return `<div class="phao-minh${hai ? ' phe' + P.phe(g) : ''}"><img id="b-mat" class="${nhot ? 'nhot' : ''}" src="${anhMat(mat(g), nhot ? 'gat' : 'hoi')}" alt=""><div><b>${chet ? 'Ám khói rồi' : hai ? `Phe ${TEN_PHE[P.phe(g)]}` : `Ống còn ${con}`}</b><span class="phao-ong to" role="img" aria-label="ống còn ${con} quả">${chet ? '' : ong(con, tong)}</span></div><div class="phao-bua" aria-label="Bùa, mỗi ván một lần">${bua}</div></div>`;
+            return `<div class="phao-minh${hai ? ' phe' + P.phe(g) : ''}${g === nguoiKe(s) ? ' ke-sau' : ''}"><img id="b-mat" class="${nhot ? 'nhot' : ''}" src="${anhMat(mat(g), nhot ? 'gat' : 'hoi')}" alt=""><div><b>${chet ? 'Ám khói rồi' : hai ? `Phe ${TEN_PHE[P.phe(g)]}` : `Ống còn ${con}`}</b><span class="phao-ong to" role="img" aria-label="ống còn ${con} quả">${chet ? '' : ong(con, tong)}</span></div><div class="phao-bua" aria-label="Bùa, mỗi ván một lần">${bua}</div></div>`;
         }
         // Câu nhắc luôn nhắc lại người vừa đi nói gì, khỏi phải nhớ bong bóng thoại đã tắt.
         const cauDoan = s => `<b>${esc(ten(s.cuoi.g))}</b> ${s.kieu === 'bai' ? `úp ${s.cuoi.c.length} lá, nói là <b>${esc(P.MON[s.mon])}</b>` : `đoán cả bàn có ít nhất <b>${s.cuoi.so} ${esc(P.CON[s.cuoi.con])}</b>`}.`;

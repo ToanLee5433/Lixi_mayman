@@ -1,6 +1,6 @@
 // AI mạnh trên máy chủ (may-chu/worker.mjs). Lỗi, hết lượt hay chưa cấu hình thì nơi gọi nhận null và dùng AI trên máy.
 const AiMay = (() => {
-    const CHO = 12000, TRAN_NGAY = 30, NGHI = 5 * 60000;
+    const CHO = 15000, TRAN_NGAY = 60, NGHI = 20000;
     let nghiDen = 0;
     const local = typeof location === 'object' && ['localhost', '127.0.0.1'].includes(location.hostname);
     // Máy chủ chỉ nhận trang thật, nên chạy thử trên máy thì để tắt.
@@ -23,9 +23,13 @@ const AiMay = (() => {
         ghi('lixi-ai-luot', nay + ':' + (da + 1));
         return true;
     }
+    const hetLuot = () => {
+        const [ngay, n] = (doc('lixi-ai-luot') || '').split(':');
+        return ngay === new Date().toISOString().slice(0, 10) && Number(n) >= TRAN_NGAY;
+    };
     /** viec: 'de' | 'cham' | 'viet'; tin: [{vai:'user'|'model', chu}]. Trả về đối tượng hoặc null. */
     async function hoi(viec, tin, thamSo) {
-        if (!bat() || nghiDen > Date.now() || !conLuot()) return null;
+        if (!bat() || (typeof navigator === 'object' && navigator.onLine === false) || nghiDen > Date.now() || !conLuot()) return null;
         const control = new AbortController();
         let timer;
         const het = new Promise((_, loi) => { timer = setTimeout(() => { control.abort(); loi(new Error('quá lâu')); }, CHO); });
@@ -35,12 +39,15 @@ const AiMay = (() => {
                 await RoomService.connect();
                 headers['x-firebase-appcheck'] = (await firebase.appCheck().getToken()).token;
             }
-            const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify({ viec, tin, thamSo }), signal: control.signal, credentials: 'omit' });
-            if (!res.ok) {
-                if (res.status !== 400 && res.status !== 413) nghiDen = Date.now() + NGHI;
-                return null;
+            // Máy chủ trục trặc thoáng qua thì thử thêm một lần rồi mới chịu.
+            for (let lan = 0; lan < 2; lan++) {
+                const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify({ viec, tin, thamSo }), signal: control.signal, credentials: 'omit' });
+                if (res.ok) return res.json();
+                if (res.status === 400 || res.status === 413) return null;
+                if (res.status !== 502) break;
             }
-            return res.json();
+            nghiDen = Date.now() + NGHI;
+            return null;
         };
         try { return await Promise.race([chay(), het]); }
         catch { return null; }
@@ -52,5 +59,5 @@ const AiMay = (() => {
         p.textContent = bat() ? 'Chữ bạn gõ được gửi tới dịch vụ AI, đừng gõ thông tin riêng.' : chuTat;
         return p;
     }
-    return { bat, hoi, dong, riengTu, datUrl: v => { url = v; nghiDen = 0; } };
+    return { bat, hoi, dong, riengTu, hetLuot, datUrl: v => { url = v; nghiDen = 0; } };
 })();

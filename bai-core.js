@@ -66,7 +66,7 @@ const BaiCore = (() => {
         // dem = true là kiểu Đếm lá: có người hết bài là xong ván, mỗi lá còn trên tay thì người đó mất 1 điểm cho người thắng.
         function create({ n, dau = -1, chong: dem = false }) {
             const fill = value => Array(n).fill(value);
-            return { game: 'tienlen', n, counts: fill(deal), turn: dau, phase: dau < 0 ? 'cho3' : 'choi', must: -1, last: null, passed: fill(false), played: fill(false), done: [], cong: [], dead: [], rank: [], chop: null, used: {}, score: fill(0), queue: [], win: '', ...(dem ? { dem: true } : {}) };
+            return { game: 'tienlen', n, counts: fill(deal), turn: dau, phase: dau < 0 ? 'cho3' : 'choi', must: -1, last: null, passed: fill(false), played: fill(false), done: [], cong: [], dead: [], rank: [], chop: null, used: {}, score: fill(0), queue: [], win: '', vong: 1, ...(dem ? { dem: true } : {}) };
         }
         const active = (s, g) => !s.done.includes(g) && !s.cong.includes(g) && !s.dead.includes(g);
         const actives = s => Array.from({ length: s.n }, (_, i) => i).filter(g => active(s, g));
@@ -87,7 +87,7 @@ const BaiCore = (() => {
         const pay = (s, from, to, amount) => { s.score[from] -= amount; s.score[to] += amount; };
         function settle(s, events) { if (s.chop) { pay(s, s.chop.v, s.chop.g, s.chop.pot); events.push({ t: 'tra', ...s.chop }); s.chop = null; } }
         function openTrick(s, lead, events) {
-            settle(s, events); s.last = null; s.passed.fill(false);
+            settle(s, events); s.last = null; s.passed.fill(false); s.vong++;
             for (let i = 0; i < s.n; i++) { const g = (lead + i) % s.n; if (active(s, g)) { s.turn = g; break; } }
             events.push({ t: 'vong', g: s.turn });
         }
@@ -98,6 +98,12 @@ const BaiCore = (() => {
                 if (active(s, g) && !s.passed[g]) { s.turn = g; return; }
             }
             openTrick(s, from, events);
+        }
+        // Ai đi sau người đang tới lượt, để bàn gắn nhãn "Kế". -1 là không có ai khác.
+        function after(s) {
+            if (s.phase !== 'choi' || s.turn < 0) return -1;
+            for (let i = 1; i < s.n; i++) { const g = (s.turn + i) % s.n; if (active(s, g) && !s.passed[g]) return g; }
+            return -1;
         }
         function finish(s, events) {
             settle(s, events);
@@ -255,7 +261,7 @@ const BaiCore = (() => {
                 out.push(Object.entries(best.take).flatMap(([r, k]) => by[r].splice(0, k)));
             }
         }
-        return { id: 'tienlen', cards, deal, max: 4, legal, split, rank, suit, names, suits, nameOf, classify, beats, check, instant, create, apply, kick, bot, ranked, timeout, cost: hand => cost(tally(hand)), start: n => n * deal };
+        return { after, id: 'tienlen', cards, deal, max: 4, legal, split, rank, suit, names, suits, nameOf, classify, beats, check, instant, create, apply, kick, bot, ranked, timeout, cost: hand => cost(tally(hand)), start: n => n * deal };
     })();
 
     // ==================== LÁ CUỐI ====================
@@ -292,6 +298,7 @@ const BaiCore = (() => {
             return { kind: face(id) };
         }
         const moveTurn = (s, times = 1) => { s.turn = step(s, s.turn, times); s.drew = false; };
+        const after = s => { if (s.phase !== 'choi' || s.turn < 0) return -1; const g = step(s, s.turn); return g === s.turn ? -1 : g; }; // người đi sau, theo chiều đang chơi
         function reveal(s, events) {
             if (s.queue.length) { s.phase = 'lat'; s.turn = s.queue[0]; return; }
             s.phase = 'het'; s.turn = -1;
@@ -385,7 +392,7 @@ const BaiCore = (() => {
             return left(s) === 0 || (s.drew && !s.pend) ? { k: 'bo' } : draw(s);
         }
         const badStart = id => face(id).v === 'bon'; // Họ hàng cộng 4 không được làm lá mở đầu, phải chia lại
-        return { id: 'lacuoi', badStart, cards, deal, max: 6, colours, titles, face, points, nameOf, check, fits, create, apply, kick, bot, ranked, timeout, draw, fine, left, bestColour, start: n => n * deal + 1 };
+        return { after, id: 'lacuoi', badStart, cards, deal, max: 6, colours, titles, face, points, nameOf, check, fits, create, apply, kick, bot, ranked, timeout, draw, fine, left, bestColour, start: n => n * deal + 1 };
     })();
 
     const games = { tienlen: TienLen, lacuoi: LaCuoi };

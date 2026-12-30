@@ -121,7 +121,9 @@
 
 /* Ô ăn quan */
 .hoi-quan .hoi-mc {min-height:3.1em}
-.hoi-score {display:flex;justify-content:space-between;gap:12px;margin-bottom:12px}
+.hoi-score {display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.hoi-score .hoi-luot {order:1}
+@media (max-width:379px) {.hoi-score {gap:4px} .hoi-score div {gap:6px;padding:6px 9px;white-space:nowrap;font-size:.92rem} .hoi-score .hoi-luot {padding-inline:6px 8px;gap:4px}}
 .hoi-score div {display:flex;align-items:center;gap:12px;padding:6px 16px;border:var(--vien);border-radius:12px;background:var(--giay)}
 .hoi-score div:first-child {order:2}
 .hoi-score b {font:700 1.35rem/1.2 var(--serif)}

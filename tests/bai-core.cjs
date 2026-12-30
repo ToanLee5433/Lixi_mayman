@@ -37,6 +37,11 @@ run(T, s, [{ g: 2, k: 'bo' }, { g: 3, k: 'bo' }]); assert.equal(s.turn, 2, 'ngư
 run(T, s, [{ g: 2, k: 'danh', c: C('4b 4c') }]); assert.deepEqual([s.phase, s.rank, s.turn], ['lat', [0, 2, 3, 1], 3]);
 assert.equal(T.apply(s, { g: 3, k: 'lat', c: C('5b') }), null, 'lật thiếu lá'); run(T, s, [{ g: 3, k: 'lat', c: C('2b 2h') }]); assert.deepEqual(s.score, [3 + 3 + 3, -3 - 3, 1, -1 - 3]);
 run(T, s, [{ g: 1, k: 'lat', c: C('3b 3c 3r 3h 5b 6b 7b 8b 10b Jb Qb Kb Ab') }]); assert.equal(s.phase, 'het'); assert.equal(s.score[1], -9); assert.equal(s.score.reduce((a, b) => a + b), 0);
+// --- Số vòng và người đi sau (chỉ để vẽ lên bàn) ---
+s = T.create({ n: 4, dau: 0 }); assert.deepEqual([s.vong, T.after(s)], [1, 1]);
+run(T, s, [{ g: 0, k: 'danh', c: C('5b') }, { g: 1, k: 'bo' }]); assert.deepEqual([s.vong, s.turn, T.after(s)], [1, 2, 3]);
+run(T, s, [{ g: 2, k: 'bo' }]); assert.equal(T.after(s), 0); run(T, s, [{ g: 3, k: 'bo' }]); assert.deepEqual([s.vong, s.turn, T.after(s)], [2, 0, 1], 'hết vòng thì ai cũng được đi lại');
+s = L.create({ n: 4 }); assert.equal(L.after(s), -1, 'chưa mở lá thì chưa có ai đi sau'); s.phase = 'choi'; s.turn = 0; assert.equal(L.after(s), 1); s.dir = -1; assert.equal(L.after(s), 3);
 // --- Gian lận: đánh sai luật thì bị mời ra, bàn vẫn chạy tiếp ---
 s = T.create({ n: 4, dau: 0 }); let r = B.play('tienlen', s, { g: 2, k: 'danh', c: C('5b') }); assert.equal(r.ok, false); assert.deepEqual([r.s.dead, r.s.turn], [[2], 0]);
 r = B.play('tienlen', s, { g: 0, k: 'danh', c: C('5b'), s: 3 }); assert.equal(r.ok, false, 'báo sai người đi kế'); assert.equal(r.s.turn, 1);
@@ -75,7 +80,13 @@ function match(game, n, skills, options = {}) {
         let acted = false;
         for (let g = 0; g < n && !acted; g++) {
             const move = G.bot(state, g, hands[g], skills[g]); if (!move) continue;
+            const luot = state.phase === 'choi' && state.turn === g, ke = luot ? G.after(state) : -1, vong = state.vong;
             const got = B.play(game, state, { ...move, g }); assert.ok(got.ok, JSON.stringify([state, move]));
+            // Nhãn "Kế" trên bàn phải đúng người thật sự đi sau, trừ khi vừa sang vòng mới hay lá vừa đánh đổi thứ tự.
+            if (luot && got.s.phase === 'choi' && (move.k === 'danh' || move.k === 'bo') && !(got.s.cong?.length > state.cong?.length)) { // có người vừa bị cóng thì lượt nhảy qua họ
+                if (got.s.vong !== vong) assert.equal(got.s.vong, vong + 1);
+                else if (!(game === 'lacuoi' && move.k === 'danh' && ['ngu', 'quay'].includes(B.LaCuoi.face(move.c[0]).v))) assert.equal(got.s.turn, ke, 'người đi sau khác nhãn Kế: ' + JSON.stringify([state, move]));
+            }
             if (move.k === 'danh') hands[g] = hands[g].filter(c => !move.c.includes(c));
             if (move.k === 'rut') hands[g].push(...order.slice(move.tu, move.den));
             state = got.s; acted = true;

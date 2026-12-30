@@ -222,7 +222,7 @@ const ChenBan = (() => {
             await sit(); await watch();
         };
         table.leave = async () => {
-            if (closed) return; closed = true; clearInterval(ticker);
+            if (closed) return; table.onGone?.(); closed = true; clearInterval(ticker);
             if (typeof Moi !== 'undefined') Moi.roi(code);
             drift.off('value', giay); online.off('value', back); ref.off('value', listen);
             try {

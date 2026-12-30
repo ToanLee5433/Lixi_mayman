@@ -26,7 +26,6 @@ const Bai = (() => {
         '<path d="M6.500 18.500a4.500 4.500 0 0 1-.6-9 6 6 0 0 1 11.300-1.700 5.400 5.400 0 0 1 .3 10.700z"/><path d="M5 14.500c2.500 1.600 5.500.2 5-2.200-.4-1.700-2.800-1.500-2.700.1M12.500 15.800c3 1 6-.8 5.300-3.300-.6-1.800-3.300-1.500-3 .3" class="xoan"/>'
     ].map(svg);
     const mauChu = ['hồng', 'vàng', 'xanh lá', 'xanh dương']; // Đào, Mai, Trúc, Mây: gọi thêm tên màu cho khỏi phải đoán
-    const quayXe = svg('<path d="M4 9.500h11a4.500 4.500 0 0 1 0 9H8M8 5 3.500 9.500 8 14" class="net"/>');
     // Mặt lá là một ô trong tấm hình ghép (tools/art3d/bai-webp.py). Chữ nằm dưới hình, chỉ lộ ra khi hình chưa tải được.
     function cell(game, id) {
         if (game === 'tienlen') return [T.rank(id) / 12, T.suit(id) / 3];
@@ -74,7 +73,7 @@ const Bai = (() => {
         const icon = { noi: svg('<path d="M4 4h16v12H11l-5 4.500V16H4z" class="net"/>'), them: svg('<circle cx="5" cy="12" r="2.200"/><circle cx="12" cy="12" r="2.200"/><circle cx="19" cy="12" r="2.200"/>'), thoai: svg('<path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21" class="net"/>') };
         root.innerHTML = `<header class="bai-tren"><button class="bai-nho" data-b="thoat" aria-label="Thoát ván">✕</button><p id="b-ten"></p><button class="bai-nho bai-xoay" data-xoay hidden></button>${table.local ? '' : `<button class="bai-nho" data-b="thoai" aria-label="Nói chuyện bằng giọng" aria-expanded="false">${icon.thoai}</button>`}<button class="bai-nho" data-b="noi" aria-label="Tin nhắn" aria-expanded="false">${icon.noi}<i id="b-moi" hidden></i></button><button class="bai-nho" data-b="them" aria-label="Mặt bàn, nhạc, tiếng" aria-expanded="false">${icon.them}</button></header>
             <ol class="bai-khach" id="b-khach"></ol>
-            <div class="bai-chieu" id="b-chieu"><span class="bai-hoa" aria-hidden="true"></span><div class="bai-giua" id="b-giua"></div><p class="bai-bao" id="b-bao"></p></div>
+            <div class="bai-chieu" id="b-chieu"><span class="bai-hoa" aria-hidden="true"></span><p class="vong bai-vong" id="b-vong" role="img" hidden><i class="vong-muiten" aria-hidden="true"></i><span></span></p><div class="bai-giua" id="b-giua"></div><p class="bai-bao" id="b-bao"></p></div>
             <div class="bai-toi"><div class="bai-hang-toi"><div class="mat" id="b-mat"></div><div class="bai-minh" id="b-minh"></div><q id="b-loi" hidden></q><div class="bai-hogoi" id="b-ho"></div></div><div class="bai-tay" id="b-tay" role="group" aria-label="Bài của bạn"></div><div class="bai-nut" id="b-nut"></div></div>
             <div class="bai-to" id="b-noi" role="dialog" aria-label="Tin nhắn" hidden><ol id="b-tin" aria-live="polite"><li class="trong">Chưa ai nói gì. Mở lời trước đi.</li></ol><div class="bai-cau">${phrases.map((p, i) => `<button data-noi="${i}">${p}</button>`).join('')}</div><form id="b-go"><input class="input-field" id="b-chu" maxlength="100" autocomplete="off" enterkeyhint="send" placeholder="Nhắn cả bàn…" aria-label="Tin nhắn"><button class="btn btn-gold">Gửi</button></form></div>
             <div class="bai-to" id="b-them" role="dialog" aria-label="Tuỳ chỉnh bàn" hidden><p>Mặt bàn</p><div class="bai-mat">${Object.entries(tables).map(([k, n]) => `<button data-ban="${k}"><i></i>${n}</button>`).join('')}</div><button class="bai-bat" data-b="nhac" role="switch">Nhạc nền</button><button class="bai-bat" data-b="tieng" role="switch">Tiếng đánh bài</button><button class="bai-bat" data-b="long" role="switch">Nhân vật lồng tiếng</button></div>
@@ -119,6 +118,20 @@ const Bai = (() => {
             const mine = list[me()]; $('#b-mat').hidden = !mine; if (mine) dress($('#b-mat'), mine, moods[me()] || 'hoi'); hearChat(); $('#b-minh').innerHTML = mine ? `<b>${esc(mine.n)}</b><span id="b-diem">${signed(mine.total)} điểm</span>${s.done?.includes(me()) ? `<span class="xong">${['Bạn về nhất!', 'Bạn về nhì', 'Bạn về ba'][s.done.indexOf(me())]}</span>` : s.cong?.includes(me()) ? '<span class="xong">Bạn bị cóng rồi</span>' : s.passed?.[me()] ? '<span>Đã bỏ vòng này</span>' : ''}${id === 'tienlen' && s.phase === 'choi' && s.counts[me()] > 2 ? `<button class="bai-xep" data-b="xep">${store.xep === 'bo' ? 'Xếp theo số' : 'Xếp theo bộ'}</button>` : ''}<i id="b-gio" hidden></i>` : '<span>Bạn đang ngồi xem. Ván sau vào chung nhé.</span>';
             $('.bai-toi').classList.toggle('luot', s.turn === me() && s.phase === 'choi' && me() >= 0);
             $('#b-ten').textContent = `${id === 'tienlen' ? 'Tiến lên' : titles[id]}, ${table.ngay ? 'ván hôm nay' : 'ván ' + table.round}`;
+            drawOrder();
+        }
+        // Góc chiếu ghi đang vòng mấy, đi chiều nào; người đi sau mang nhãn "Kế". Còn hai người thì chiều nào cũng vậy, khỏi vẽ.
+        function drawOrder() {
+            const s = S(), chip = $('#b-vong'), on = s.phase === 'choi' && !dealing && table.stage !== 'xao';
+            const con = id === 'tienlen' ? s.n - s.done.length - s.cong.length - s.dead.length : s.n - s.dead.length, nhieu = on && con > 2, ke = nhieu ? G.after(s) : -1, chieu = s.dir || 1;
+            root.querySelectorAll('.bai-khach li').forEach(li => li.querySelector('.mat').classList.toggle('ke-sau', Number(li.dataset.ghe) === ke));
+            $('#b-mat').classList.toggle('ke-sau', ke >= 0 && ke === me());
+            chip.hidden = !on || (id === 'lacuoi' && !nhieu); if (chip.hidden) { chip.dataset.k = ''; return; }
+            const chu = id === 'tienlen' ? `Vòng ${s.vong}` : chieu < 0 ? 'Chiều ngược' : 'Chiều xuôi';
+            const moi = chip.dataset.k && chip.dataset.k !== chu; chip.dataset.k = chu; chip.querySelector('span').textContent = chu;
+            chip.querySelector('i').hidden = !nhieu; chip.querySelector('i').classList.toggle('nguoc', chieu < 0);
+            chip.setAttribute('aria-label', `${chu}${nhieu ? `, lượt đi ${chieu < 0 ? 'ngược' : 'theo'} chiều kim đồng hồ` : ''}${ke >= 0 ? `, kế tiếp là ${ke === me() ? 'bạn' : nameAt(ke)}` : ''}`);
+            if (moi) fx('pop', chip, 1.25);
         }
         const matOf = g => g === me() ? $('#b-mat') : root.querySelector(`[data-ghe="${g}"] .mat`);
         const face = (g, mood, ms = 2600) => { moods[g] = mood; clearTimeout(moods['t' + g]); moods['t' + g] = setTimeout(() => { delete moods[g]; if (!closed) drawPeople(); }, ms); drawPeople(); const mat = matOf(g); if (mat && typeof Vfx !== 'undefined') Vfx.pop(mat, 1.22); };
@@ -188,7 +201,7 @@ const Bai = (() => {
             const chieu = $('#b-chieu'), sac = id === 'lacuoi' && table.stage !== 'xao' && s.phase !== 'het' ? s.colour : -1; chieu.classList.remove('co-sac', 'mau-0', 'mau-1', 'mau-2', 'mau-3'); if (sac >= 0) chieu.classList.add('co-sac', 'mau-' + sac);
             if (table.stage === 'xao') { if (!box.querySelector('.bai-xao')) { box.innerHTML = `<div class="bai-xao">${back.repeat(5)}</div>`; play('baitrang'); } $('#b-bao').textContent = 'Cả bàn đang cùng xáo bài…'; return; }
             const pile = ghosts.slice(-3).map((p, i, all) => `<div class="bo ${i < all.length - 1 ? 'cu' : ''}" style="--x:${p.x};--r:${p.r}">${p.c.map(c => card(id, c)).join('')}</div>`).join('');
-            if (id === 'lacuoi') box.innerHTML = `<button class="noc" data-b="rut" aria-label="Rút bài, nọc còn ${L.left(s)} lá" ${canDraw() ? '' : 'disabled'}>${back}<span>${L.left(s)} lá</span></button><div class="dong">${pile}${s.top >= 100 && s.colour >= 0 && pile ? `<span class="doi-thanh mau-${s.colour}" aria-hidden="true">${L.face(s.top).v === 'bon' ? '<i>+4</i>' : ''}${flower[s.colour]}<b>${L.colours[s.colour]}</b><small>${mauChu[s.colour]}</small></span>` : ''}</div><div class="mau mau-${s.colour < 0 ? 'x' : s.colour}">${s.colour >= 0 ? flower[s.colour] : ''}${s.colour >= 0 ? `<span class="sac">Đang đánh<b>${L.colours[s.colour]}</b><small>${mauChu[s.colour]}</small></span>` : '<span>Màu nào cũng được</span>'}<i class="${s.dir < 0 ? 'nguoc' : ''}" role="img" aria-label="${s.dir < 0 ? 'Vòng ngược' : 'Vòng xuôi'}">${quayXe}</i></div>`;
+            if (id === 'lacuoi') box.innerHTML = `<button class="noc" data-b="rut" aria-label="Rút bài, nọc còn ${L.left(s)} lá" ${canDraw() ? '' : 'disabled'}>${back}<span>${L.left(s)} lá</span></button><div class="dong">${pile}${s.top >= 100 && s.colour >= 0 && pile ? `<span class="doi-thanh mau-${s.colour}" aria-hidden="true">${L.face(s.top).v === 'bon' ? '<i>+4</i>' : ''}${flower[s.colour]}<b>${L.colours[s.colour]}</b><small>${mauChu[s.colour]}</small></span>` : ''}</div><div class="mau mau-${s.colour < 0 ? 'x' : s.colour}">${s.colour >= 0 ? flower[s.colour] : ''}${s.colour >= 0 ? `<span class="sac">Đang đánh<b>${L.colours[s.colour]}</b><small>${mauChu[s.colour]}</small></span>` : '<span>Màu nào cũng được</span>'}</div>`;
             else box.innerHTML = `<div class="dong">${pile}</div>`;
             // Vừa đổi màu thì giữ dòng báo tới khi có người đánh tiếp.
             const doiMau = id === 'lacuoi' && s.top >= 100 && ai !== null ? `${nameAt(ai)} đổi sang ${L.colours[s.colour]} (${mauChu[s.colour]})` : '';
