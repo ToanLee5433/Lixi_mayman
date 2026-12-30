@@ -406,3 +406,45 @@ body.dang-to {overflow:hidden}
 .chung-dau.gon p {min-width:0;gap:6px}
 .chung-dau.gon p span:first-child {display:none}
 .chung-dau.gon [data-c=them],.chung-dau.gon [data-c=roi] {flex:none;margin:0;white-space:nowrap;font-size:.88rem}
+
+/* Đánh giá trải nghiệm 31/12: đang tính giờ thì không phải cuộn (điện thoại thấp) */
+.chung-dau p span {white-space:nowrap}
+.hoi-mam-khung {position:relative;width:fit-content;max-width:100%;margin-inline:auto}
+.hoi-mam-to {position:absolute;right:0;bottom:0;display:none;place-items:center;width:44px;height:44px;border:1.5px solid var(--vang);border-radius:12px;background:#3d0307d9;color:var(--vang-nhat);font-size:1.2rem}
+.hoi-mam-hop {position:fixed;inset:0;margin:auto;height:fit-content;width:min(96vw,620px);max-width:96vw;padding:8px;border:2px solid #d9a045;border-radius:16px;background:var(--giay);text-align:center}
+.hoi-mam-hop::backdrop {background:#1a0103d9}
+.hoi-mam-hop svg {display:block;width:100%;height:auto;max-height:calc(100dvh - 130px)}
+.hoi-mam-hop .btn {min-height:44px;margin-top:8px}
+@media (max-width:860px) {.hoi-mam-to {display:grid}}
+@media (max-width:560px) {
+    .hoi-fruit .hoi-altar.mam-du .hoi-mam-khung {width:100%}
+    .hoi-fruit .hoi-altar.mam-du #hoi-scene {width:100%;margin:4px 0}
+    .hoi-fruit .hoi-altar.mam-du #hoi-scene svg {width:100%;height:auto}
+    .hoi-fruit .hoi-altar.mam-du #hoi-judge {display:flex;flex-direction:column;align-items:center;text-align:center}
+    .hoi-fruit .hoi-altar.mam-du #hoi-judge .btn {order:1;min-height:44px}
+    .hoi-fruit .hoi-altar.mam-du #hoi-judge p {order:2;margin-top:8px}
+}
+@media (max-width:560px) and (max-height:700px) {
+    .hoi-fruit .hoi-altar {padding:6px 10px}
+    .hoi-fruit #hoi-scene svg {height:27vh}
+    .hoi-fruit #hoi-scene {margin:4px auto}
+    .hoi-fruit .hoi-altar #hoi-judge p {font-size:.78rem}
+    /* Đang đố hoặc đang dò vé: dẹp tên trò và hàng nút phóng to, chừa chỗ cho phần phải bấm */
+    #screen-hoi:has(.hoi-answers,.hoi-ticket) #hoi-title,#screen-hoi:has(.hoi-answers,.hoi-ticket) .hoi-thanh {display:none}
+    #screen-hoi:has(.chung .hoi-answers) .hoi-back {display:none}
+    #hoi-stage .khung.hoi-quiz {padding:10px 12px}
+    #hoi-stage .hoi-quiz h2 {margin:4px 0;font-size:1.08rem;line-height:1.3}
+    .hoi-quiz .hoi-caumay {margin:0}
+    .hoi-quiz .hoi-answers {gap:8px;margin:8px 0}
+    .hoi-quiz .hoi-answers .btn {min-height:48px;padding-block:2px;font-size:.92rem;line-height:1.25}
+    /* Khung rao bàn chung: bóng, con số, hai số trước và nút Kinh gói trong hai dòng */
+    .hoi-loto .ve-rao {display:none}
+    .chung .hoi-loto .hoi-caller {display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px}
+    .chung .hoi-loto .hoi-caller .hoi-ball {grid-area:1/1/3/2}
+    .chung .hoi-loto .hoi-caller .hoi-mc {grid-area:1/2/2/3;min-height:0}
+    .chung .hoi-loto .hoi-caller .hoi-recent {grid-area:2/2/3/3;justify-content:flex-start}
+    .chung .hoi-loto .hoi-caller .hoi-actions {grid-area:1/3/3/4;margin:0;align-self:center}
+    .chung .hoi-loto .hoi-caller .hoi-actions [data-c=kinh] {min-width:84px}
+    .chung .hoi-loto .hoi-caller .chung-dem {display:none}
+    .chung .hoi-loto .hoi-caller [data-c=ket] {grid-column:1/-1}
+}
