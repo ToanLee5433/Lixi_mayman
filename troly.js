@@ -252,6 +252,7 @@ const TroLy = (() => {
     async function hoi(text) {
         bong('ban', text);
         ngungDoc();
+        const an = typeof An !== 'undefined' && An.de(text); if (an) return noi(an.loi, an.nut);
         // Đang chờ "đi luôn hay thôi"
         if (pending) {
             const y = dongY(text), cho = pending;
