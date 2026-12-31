@@ -153,7 +153,7 @@ window.Giai = (() => {
     function init() {
         list = $('prize-list'); goc = $('pn-tu-dat'); if (!list || !goc) return;
         const cot = document.createElement('div'); cot.className = 'giai-cot'; cot.setAttribute('aria-hidden', 'true');
-        cot.innerHTML = '<span>Số tiền hoặc món quà</span><span>Tỉ lệ %</span>';
+        cot.innerHTML = '<span>Tiền hoặc quà</span><span>Tỉ lệ %</span>';
         list.before(cot);
 
         nutCan = document.createElement('button'); nutCan.type = 'button'; nutCan.className = 'btn btn-gold btn-block giai-can'; nutCan.hidden = true;

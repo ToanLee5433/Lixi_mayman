@@ -43,3 +43,4 @@
 .phong-vua {display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:46px;margin:0 0 12px;padding:6px 12px;border-radius:12px;background:var(--soft);font-weight:800;line-height:1.4;text-align:center;overflow-wrap:anywhere}
 .phong-vua[hidden] {display:none}
 .phong-vua.dinh {background:linear-gradient(#ffe07a,#ffbe2e);color:#57030a}
+@media (max-width:340px) {#prize-list .prize-item, .giai-cot {grid-template-columns:minmax(0,1fr) 54px 40px;gap:4px} #prize-list .input-field {padding-inline:6px}}
