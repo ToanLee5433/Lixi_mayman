@@ -643,6 +643,7 @@ body:has(dialog[open]) {overflow:hidden}
     .dashboard-stats .stat-card {padding:6px 4px;border-radius:14px}
     .dashboard-stats .stat-value {font-size:1.15rem}
 }
+@media (max-width:560px) {#screen-auth .brand > img {width:84px}} /* dê nhỏ lại để nút Đăng nhập hiện ngay */
 /* Nút đi đôi thì rộng bằng nhau (NGUYEN-TAC-THIET-KE.md trong thư mục bàn giao). */
 /* Kết quả bốc: nút chính một hàng, các nút phụ chia đều; lẻ một nút thì nó rộng hết hàng. */
 #screen-result .result-actions .btn {flex:1 1 calc(50% - 6px);min-width:0}
