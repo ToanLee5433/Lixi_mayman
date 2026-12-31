@@ -67,7 +67,12 @@ const sum = list => list.reduce((n, [, bytes]) => n + bytes, 0);
         gone = true; const { context, page, errors } = await visit(), state = await look(page);
         assert.deepEqual(state.broken, []); assert.equal(state.fromKho, 0); assert.equal(state.back, 'nha');
         assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('image')].map(i => i.getAttribute('href') || i.dataset.href).filter(h => h.startsWith('http'))), [], 'hình trong SVG cũng đổi'); assert.ok(state.fonts >= 4);
-        await page.locator('#tab-choi').click(); await page.waitForTimeout(600); assert.deepEqual((await look(page)).broken, [], 'màn khác cũng đủ hình');
+        await page.locator('#tab-choi').click(); await page.waitForTimeout(600);
+        // Hình vừa được dựng thì đang tải là thường: cho vài giây, hết giờ mà còn hỏng mới là lỗi
+        let hong; for (let i = 0; i < 40 && (hong = (await look(page)).broken).length; i++) await page.waitForTimeout(100);
+        assert.deepEqual(hong, [], 'màn khác cũng đủ hình');
+        // Hình hỏng từ lúc chưa gắn vào trang (không báo lỗi tới trang được) thì gắn vào vẫn phải hiện
+        assert.ok(await page.evaluate(async src => { const img = new Image(); img.src = src; await img.decode().catch(() => {}); await new Promise(r => setTimeout(r, 200)); document.body.append(img); await new Promise(r => setTimeout(r, 800)); const rong = img.naturalWidth; img.remove(); return rong; }, `${kho}art/3d/canh-dao-lon.webp`) > 0, 'hình dựng rời cũng đổi nguồn');
         assert.deepEqual(errors, []); await context.close(); gone = false;
     }
     // 3. Có sw.js: hình vẽ lên canvas cũng tới từ kho, xuất ảnh vẫn được; mất cả hai máy chủ thì trang vẫn đủ hình.
@@ -80,7 +85,9 @@ const sum = list => list.reduce((n, [, bytes]) => n + bytes, 0);
             const img = new Image(); img.src = 'art/3d/canh-dao-lon.webp'; await img.decode();
             const canvas = Object.assign(document.createElement('canvas'), { width: 9, height: 9 }); canvas.getContext('2d').drawImage(img, 0, 0, 9, 9); return canvas.toDataURL().length;
         });
-        assert.ok(await draw() > 50, 'canvas không bị khoá'); assert.deepEqual([khoHits.length, nhaHits.length], [1, 0], 'sw.js lấy hình từ kho');
+        assert.ok(await draw() > 50, 'canvas không bị khoá'); // Trang có thể vẫn đang tải nền vài hình khác, nên chỉ đếm đúng hình vừa vẽ
+        const dem = hits => hits.filter(([file]) => /canh-dao-lon/.test(file)).length;
+        assert.deepEqual([dem(khoHits), dem(nhaHits)], [1, 0], 'sw.js lấy hình từ kho');
         const keys = await page.evaluate(async () => (await (await caches.open('lixi-1')).keys()).map(k => k.url));
         assert.equal(keys.filter(key => key.startsWith(kho)).length, 0, 'mỗi hình chỉ giữ một bản'); assert.ok(keys.some(key => /de-cool/.test(key)));
         await Promise.all([stop(khoServer), stop(nhaServer)]);
