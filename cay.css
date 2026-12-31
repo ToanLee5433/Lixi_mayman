@@ -39,7 +39,8 @@
 .cay-the-loi {font-size:1.15rem;font-weight:700;line-height:1.55;text-wrap:balance;overflow-wrap:anywhere}
 .cay-the-ai {margin-top:4px;font-weight:700;color:var(--accent);overflow-wrap:anywhere}
 .cay-dong {position:absolute;top:0;right:0;width:44px;height:44px;font-size:1.5rem;line-height:1;color:var(--deep)}
-.cay-nut {display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.cay-nut {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(100%,520px);margin-inline:auto}
+.cay-nut > :last-child:nth-child(odd) {grid-column:1/-1}
 .cay-nut:empty,.cay-lam:empty,.cay-ds:empty {display:none}
 .cay-lam {display:grid;gap:8px;text-align:center}
 .cay-lam .gui-form {text-align:left}

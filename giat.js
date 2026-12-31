@@ -111,7 +111,7 @@ const Giat = {
             </fieldset>
             <p class="gui-loi" id="giat-bao-loi" role="alert"></p>
             <p class="giat-cach" id="giat-cach">Lộc chia ngẫu nhiên, mỗi phần một số. Giật được ngay.</p>
-            <button type="submit" class="btn btn-red btn-lg btn-block" id="giat-goi">Gói bao</button>
+            <div class="gui-chot"><button type="submit" class="btn btn-red btn-lg btn-block" id="giat-goi">Gói bao</button></div>
             <p class="gui-nho">Trang chỉ chia số, không chuyển tiền và không hỏi số tài khoản. Bạn tự trao lộc rồi đánh dấu “đã trao”.</p>
             <details class="gui-cu" id="giat-cu" hidden><summary></summary><ul></ul></details>
         </form>`);
@@ -215,7 +215,7 @@ const Giat = {
         history.replaceState(null, '', '#giat=' + id);
         const root = this.frame(() => App.showScreen('screen-home'), 'Trang chủ');
         const view = this.node(`<div class="giat-xem">
-            <div class="khung giat-the"><p class="giat-ai">Đang mở bao…</p><p class="giat-loi"></p><p class="giat-tong"></p><p class="giat-con"></p><p class="giat-no" hidden></p></div>
+            <div class="khung giat-the"><p class="giat-ai">Đang mở bao…</p><p class="giat-loi"></p><p class="giat-tong"></p><div class="giat-phong" aria-hidden="true"></div><p class="giat-con"></p><p class="giat-no" hidden></p></div>
             <div class="giat-lam" aria-live="polite"></div>
             <ol class="giat-bang" aria-label="Bảng giật lộc"></ol>
             <div class="giat-moi"></div>
@@ -262,7 +262,12 @@ const Giat = {
         q('loi').textContent = Gui.clean(bag.message, 120);
         q('tong').textContent = this.money(bag.total);
         // Ai đã có phần thì xem phần của mình trước; "hết phần" chỉ nói với người chưa giật được.
-        q('con').textContent = left ? 'Còn ' + left + '/' + bag.count + ' phần' : owner ? '' : mine ? 'Đã chia đủ ' + bag.count + ' phần' : 'Đã hết phần (' + bag.count + '/' + bag.count + ' đã giật)';
+        // Mỗi phần một bao nhỏ: còn mấy cái sáng, mất mấy cái mờ, nhìn là biết.
+        const row = q('phong');
+        if (row.children.length !== bag.count) row.replaceChildren(...Array.from({ length: bag.count }, () => document.createElement('i')));
+        [...row.children].forEach((bao, i) => bao.classList.toggle('mat', i < bag.taken.length));
+        row.classList.toggle('it', left === 1);
+        q('con').textContent = left === 1 && !mine ? 'Còn đúng 1 phần, nhanh tay!' : left ? 'Còn ' + left + '/' + bag.count + ' phần' : owner ? '' : mine ? 'Đã chia đủ ' + bag.count + ' phần' : 'Đã hết phần (' + bag.count + '/' + bag.count + ' đã giật)';
         q('con').classList.toggle('xong', !left && !!mine);
         q('xem').classList.toggle('co-phan', !!mine);
         const no = q('no'), tong = paid => claims.filter(c => !!c.paid === paid).reduce((sum, c) => sum + c.amount, 0);
@@ -271,7 +276,9 @@ const Giat = {
         this.board(q('bang'), owner);
         this.action(q('lam'), { owner, mine, left });
         const invite = q('moi');
-        if (!invite.firstChild && left) {
+        // Người vừa giật đã có nút khoe kèm link, khỏi bày thêm một bộ nút gửi.
+        const inviting = left && !(mine && !owner);
+        if (!invite.firstChild && inviting) {
             const url = this.link(state.id);
             const text = Gui.clean(bag.ownerName, 24) + ' thả bao giật ' + this.money(bag.total) + ' nè, ai nhanh tay thì được 🧧';
             const field = this.node('<input class="input-field" id="giat-url" readonly aria-label="Link bao giật">');
@@ -280,7 +287,7 @@ const Giat = {
                 this.button('Gửi link vô nhóm', owner ? 'btn btn-gold btn-lg btn-block' : 'btn btn-block', async () => { if (!await Gui.share(text, url)) Gui.copy(url, 'Đã chép link. Dán vô nhóm Zalo là xong!'); }),
                 this.button('Sao chép link', 'text-button', () => Gui.copy(url, 'Đã chép link. Dán vô nhóm Zalo là xong!')),
                 field);
-        } else if (invite.firstChild && !left) invite.replaceChildren();
+        } else if (invite.firstChild && !inviting) invite.replaceChildren();
     },
     // Chỉ dựng lại khi tình huống đổi, để ô đang gõ tên không bị mất chữ.
     action(box, { owner, mine, left }) {
@@ -291,13 +298,8 @@ const Giat = {
         if (box.dataset.kind !== kind) {
             box.dataset.kind = kind;
             const line = text => { const p = document.createElement('p'); p.className = 'nhan-moi'; p.textContent = text; return p; };
-            if (kind === 'xong') {
-                const win = this.node('<div class="giat-trung"><span>Bạn giật được</span><b></b><small></small></div>');
-                win.querySelector('b').textContent = this.money(mine.amount);
-                box.replaceChildren(win);
-                // Vừa giật xong thì số chạy từ 0 lên; mở lại trang thì hiện luôn
-                if (this.grabbing) { this.grabbing = false; Vfx.pop(win, 1.08, 520); Vfx.count(win.querySelector('b'), 0, mine.amount, { ms: 1000, show: n => this.money(Math.round(n / 100) * 100), tick: i => Sound.play('hat', { pitch: 1 + i * .06 }) }).then(() => { win.querySelector('b').textContent = this.money(mine.amount); }); }
-            } else if (kind === 'chu') box.replaceChildren(line(''));
+            if (kind === 'xong') this.won(box, mine);
+            else if (kind === 'chu') box.replaceChildren(line(''));
             else if (kind === 'het') box.replaceChildren(line('Đã hết phần. Chậm tay mất rồi!'), this.button('Gói bao của bạn', 'btn btn-gold btn-block', () => this.open()));
             else if (kind === 'cho') box.replaceChildren(line(''), line('Hẹn mở lúc ' + Gui.whenText(bag.openAt.toMillis() / 60000) + '.'));
             else {
@@ -320,10 +322,51 @@ const Giat = {
         }
         if (kind === 'xong') {
             const all = this.state.claims.length === bag.count, rank = this.rank(this.state.claims);
-            box.querySelector('small').textContent = rank.king === uid ? (all ? 'Bạn là vua giật! Khao cả nhà đi.' : 'Đang làm vua giật.')
+            box.querySelector('.giat-khen').textContent = rank.king === uid ? (all ? 'Bạn là vua giật! Khao cả nhà đi.' : 'Đang làm vua giật.')
                 : rank.unlucky === uid ? (all ? 'Tay thối nhất bao này. Năm mới rửa tay cái coi.' : 'Đang đội sổ, cầu có người thối tay hơn.')
                 : 'Lộc đã về, nhớ cảm ơn người gói.';
         }
+    },
+    // Bao mình giật được: vừa giật thì bao bay tới, xé niêm rồi hé số; mở lại trang thì nằm mở sẵn.
+    async won(box, mine) {
+        const owner = Gui.clean(this.state.bag.ownerName, 24), money = this.money(mine.amount), fresh = this.grabbing;
+        this.grabbing = false;
+        const win = this.node('<div class="giat-trung"><div class="nhan-canh giat-canh"><div class="nhan-bao">'
+            + Bao.html('<div class="thiep"><div class="nhan-thiep"><small>Bạn giật được</small><b></b><span></span></div></div>')
+            + '</div></div><p class="giat-khen"></p><div class="gui-hai"></div></div>');
+        const scene = win.querySelector('.giat-canh'), amount = scene.querySelector('b');
+        amount.textContent = money;
+        amount.classList.toggle('dai', money.length > 9);
+        scene.querySelector('.nhan-thiep span').textContent = 'từ ' + owner;
+        const keep = this.button('Lưu thiệp', 'btn', () => Khoe.luu({ dau: 'Giật lộc đầu năm', tren: Gui.clean(mine.name, 24) + ' giật được', to: money, duoi: 'trong bao của ' + owner, loi: Gui.clean(this.state.bag.message, 120) }, keep));
+        const brag = this.button('Khoe vô nhóm', 'btn btn-gold', async () => {
+            const url = this.link(this.state.id), king = this.rank(this.state.claims).king === mine.uid;
+            const text = 'Giật được ' + money + ' trong bao của ' + owner + (king ? ', đang làm vua giật' : '') + ' nè 🧧';
+            if (!await Gui.share(text, url)) Gui.copy(text + ' ' + url, 'Đã chép lời khoe, dán vô nhóm nha.');
+        });
+        win.querySelector('.gui-hai').append(keep, brag);
+        box.replaceChildren(win);
+        if (!fresh || Motion.reduced) {
+            scene.classList.add('yen', 'mo-nap', 'rut');
+            scene.querySelector('.bao-flap').classList.add('is-back');
+            if (fresh) this.cheer(win, mine, money);
+            return;
+        }
+        amount.textContent = Khoe.che(money);
+        const run = this.run, alive = () => run === this.run && win.isConnected;
+        await Motion.wait(450);
+        if (!alive() || !await Gui.xe(scene, alive)) return;
+        await Khoe.mo(amount, money, alive);
+        if (!alive()) return;
+        Vfx.pop(amount, 1.25, 520);
+        this.cheer(win, mine, money);
+    },
+    // Pháo to nhỏ theo phần này so với chia đều, không chỉ theo số tiền.
+    cheer(win, mine, money) {
+        const { total, count } = this.state.bag, big = mine.amount >= 1.5 * total / count;
+        Motion.buzz([30, 40, 60]);
+        Vfx.celebrate(mine.amount >= 500000 ? 4 : big || mine.amount >= 100000 ? 3 : 2, win.querySelector('.giat-canh'));
+        Quay.reveal(money, Gui.clean(mine.name, 24) + ' giật được');
     },
     async tap(form) {
         const run = this.run, button = form.querySelector('button'), error = form.querySelector('.gui-loi');
@@ -335,11 +378,7 @@ const Giat = {
         // Mạng chậm thì nói rõ là chưa có kết quả, đừng để người chơi tưởng đã hụt
         const slow = setTimeout(() => { if (run === this.run) error.textContent = 'Mạng đang chậm, chưa có kết quả. Giữ nguyên trang nhé.'; }, 4000);
         try {
-            const amount = await this.grab(this.state.id, name);
-            if (run !== this.run) return;
-            Quay.reveal(this.money(amount), name + ' giật được');
-            Motion.buzz([30, 40, 60]);
-            Vfx.celebrate(amount >= 500000 ? 4 : amount >= 100000 ? 3 : 2, this.el('screen-giat').querySelector('.giat-lam'));
+            await this.grab(this.state.id, name);
         } catch (e) {
             if (run !== this.run) return;
             console.error(e);
