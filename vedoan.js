@@ -105,7 +105,7 @@ const VeDoan = (() => {
     function deMoi() { const chua = V.LOP.filter(x => !nho.so[x]), ds = [], het = [...V.LOP]; while (ds.length < SO) { const nguon = ds.length < 4 && chua.length ? chua : het, x = nguon.splice(Math.floor(Math.random() * nguon.length), 1)[0]; if (!ds.includes(x)) ds.push(x); } return ds; }
     async function motMinh(ngay = false) {
         const kieu = ngay || !KIEU[nho.kieu] ? 'ky' : nho.kieu, K = KIEU[kieu], GIAY_VE = K.giay;
-        const de = ngay ? deNgay() : deMoi(), kq = []; let i = -1, che = 'tai', bat = 0, lap = 0, doanLuc = 0, noiLuc = 0, nhacLuc = 0, chac = 0, daNoi = new Set(), ds = [], sua = false, dong = false, tiep = null, hoiLuc = 0;
+        const de = ngay ? deNgay() : deMoi(), kq = []; let i = -1, che = 'tai', bat = 0, lap = 0, doanLuc = 0, noiLuc = 0, nhacLuc = 0, chac = 0, daNoi = new Set(), ds = [], sua = false, dong = false, tiep = null, hoiLuc = 0, dangNgam = false;
         const s = moSan(`<header class="ve-tren"><button class="gop-nho" data-v="thoat" aria-label="Thoát">✕</button><div class="ve-de" data-v="de"></div><button class="btn btn-gold ve-xong" data-v="xong" hidden>Xong</button><button class="gop-nho" data-v="tieng" aria-label="Âm thanh">♪</button></header>
             <div class="ve-noi"><img data-v="mat" src="${mat('cool')}" alt="Dê Lộc" width="84" height="84"><p data-v="noi" aria-live="polite">Đợi tui lau kính cái.</p>${dongHo}</div>
             <div class="ve-to${kieu === 'nham' ? ' nham' : ''}"><canvas data-v="ve" aria-label="Giấy vẽ"></canvas><div class="ve-the" data-v="the"><b>Đang gọi Dê Lộc…</b></div></div>${bangMau(true)}<div class="ve-cham" data-v="cham" hidden></div>`, () => het(), () => che === 'het' || che === 'tai' ? null
@@ -127,7 +127,8 @@ const VeDoan = (() => {
         const sao = k => `<span class="ve-sao" aria-label="${k} sao">${[1, 2, 3].map(j => `<i class="${j <= k ? 'co' : ''}">★</i>`).join('')}</span>`;
         async function cham(qua = (performance.now() - bat) / 1000) {
             if (che !== 've') return; che = 'xong'; $('xong').hidden = true; $('ve').parentNode.classList.remove('nham');
-            const x = de[i], tranh = { net: g.tranh.net.map(n => ({ ...n, p: n.p })), giay: 0 }, top = tranh.net.length ? V.doan(tranh.net) : [], hang = top.findIndex(d => d[0] === x), p = hang < 0 ? 0 : top[hang][1];
+            const x = de[i], tranh = { net: g.tranh.net.map(n => ({ ...n, p: n.p })), giay: 0 }; const ngam = setTimeout(() => { if (!dong) noi('Khoan, để tui ngắm kỹ cái.', 'nghi'); }, 350);
+            const top = tranh.net.length ? await V.doan(tranh.net) : []; clearTimeout(ngam); if (dong) return; const hang = top.findIndex(d => d[0] === x), p = hang < 0 ? 0 : top[hang][1];
             const k = hang === 0 && p > .7 ? 3 : hang === 0 ? 2 : hang > 0 && hang < 3 && p > .05 ? 1 : 0, trung = k > 0;
             const diem = trung ? [0, 30, 55, 70][k] + Math.round(p * 30) + Math.round(Math.max(0, 1 - qua / GIAY_VE) * (K.chen ? 80 : 22)) : 0, tuong = !trung ? top[0]?.[0] || '' : '';
             kq.push({ x, trung, tranh, tuong, diem, sao: k });
@@ -144,7 +145,7 @@ const VeDoan = (() => {
             if (dong) return; lap = requestAnimationFrame(vong); const now = performance.now(); if (che !== 've' || document.hidden || hoiLuc) return; const qua = (now - bat) / 1000; gio($('gio'), (GIAY_VE - qua) * 1000, GIAY_VE);
             if (qua >= GIAY_VE) { cham(qua); return; }
             if (now - doanLuc < 350) return; doanLuc = now; const net = g.tranh.net; $('xong').disabled = !net.length;
-            if (sua) { sua = false; ds = muc(net) < 120 ? [] : V.doan(net); }
+            if (sua && !dangNgam) { sua = false; if (muc(net) < 120) ds = []; else { const j = i; dangNgam = true; V.doan(net).then(kq => { dangNgam = false; if (j === i && che === 've' && g.tranh.net.length) ds = kq; }); } }
             const x = de[i], hang = ds.findIndex(d => d[0] === x), p = hang < 0 ? 0 : ds[hang][1], nhiet = hang === 0 && p > .5 ? 3 : hang >= 0 && hang < 3 && p > .1 ? 2 : hang >= 0 && p > .03 ? 1 : 0;
             const o = $('de').querySelector('.ve-nhiet'); if (o && o.dataset.muc !== String(nhiet)) { o.dataset.muc = nhiet; o.textContent = NHIET[nhiet]; if (nhiet > 1) keu('nac'); }
             if (K.toiDa) { const sp = $('de').querySelector('span'); if (sp?.lastChild?.nodeType === 3) sp.lastChild.textContent = ` còn ${K.toiDa - net.length} nét`; }
@@ -229,14 +230,14 @@ const VeDoan = (() => {
             if (p.p === 'chon') { gio($('gio'), p.con, 15); if (p.g === b.ghe && p.con < 2500 && daChon !== p.k && $('the').tu) moDe($('the').tu[0], p); }
             else if (p.p === 've') {
                 gio($('gio'), p.con, p.tong); const m = p.con < 15000 ? 3 : p.con < p.tong * 500 ? 2 : 1; if (m !== nhacMuc) nhac('', nhacMuc = m); const de = p.g === b.ghe ? `<span>Bạn vẽ</span><b>${esc(tu)}</b>` : so.trung === p.k ? `<span>Bạn đoán ra</span><b>${esc(tu)}</b>` : o_(p); if ($('de').innerHTML !== de && $('de')._d !== de) { $('de').innerHTML = de; $('de')._d = de; }
-                if (p.g !== b.ghe && performance.now() > deLuc && V.san && g.tranh.net.length) { deLuc = performance.now() + 11000; const d = V.doan(g.tranh.net).find(q => q[1] > .12 && V.chuan(q[0]) !== V.chuan(tu) && !V.gan(q[0], tu || 'x')); if (d && tuK === p.k) loi(`<b>Dê Lộc</b> ${esc(cau(lung, d[0]))}`, 'de'); }
+                if (p.g !== b.ghe && performance.now() > deLuc && V.san && g.tranh.net.length) { deLuc = performance.now() + 11000; V.doan(g.tranh.net).then(kq => { if (dong || pNay?.p !== 've' || pNay.k !== p.k || so.trung === p.k || tuK !== p.k) return; const d = kq.find(q => q[1] > .12 && V.chuan(q[0]) !== V.chuan(tu) && !V.gan(q[0], tu || 'x')); if (d) loi(`<b>Dê Lộc</b> ${esc(cau(lung, d[0]))}`, 'de'); }); }
             } else if (p.con) gio($('gio'), p.con, 7);
         }
         $('form').onsubmit = async e => {
             e.preventDefault(); const o = $('doan'), t = B.tenSach2(o.value), p = pNay; if (!t || p?.p !== 've' || p.g === b.ghe || so.trung === p.k) return; o.value = '';
             if (await V.maHoa(`${b.ma}:${p.k}`, t) === p.h) { so.trung = p.k; tu = so.tu = V.chuan(t); tuK = p.k; const n = V.diemDoan(p.b, B.bayGio(), p.tong); b.trung(p.k); themDiem(n, p.k); $('doan').disabled = true; $('doan').blur(); loi(`Đúng rồi! +${n} điểm`, 'dung'); mung(2, $('de')); keu('dung'); $('form').hidden = true; return; }
             if (tuK === p.k && V.gan(t, tu)) { loi(`<b>${esc(t)}</b> gần đúng rồi, ráng chút!`, 'gan'); keu('hat'); return; }
-            b.doan(p.k, t); loi(`Bạn đoán “<b>${esc(t)}</b>” · thử lại`); keu('nac');
+            b.doan(p.k, t); if (tuK === p.k && V.chungChu(t, tu)) { loi(`<b>${esc(t)}</b> đúng được một chữ rồi đó!`, 'gan'); keu('hat'); return; } loi(`Bạn đoán “<b>${esc(t)}</b>” · thử lại`); keu('nac');
         };
         function doi(phan) {
             if (phan === 'doan') for (const [i, q] of Object.entries(b.data.doan || {})) { if (daXem[i] === q.n) continue; daXem[i] = q.n; if (Number(i) !== b.ghe && q.k === k0 && pNay?.p === 've') { loi(`<b style="color:${MAUGHE[i]}">${esc(ten(i))}</b> ${esc(q.t)}`); keu('hat', { vol: .5 }); } }

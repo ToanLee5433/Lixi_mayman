@@ -11,9 +11,36 @@ const VeNao = (() => {
     const LOAI = /^(con|cai|cay|qua|trai|chiec|cu|bong|hoa|doi|to|ly|chum|nai|canh|ngoi|mieng|to|dam|be|chu|ong|quyen|toa) (?=\S)/;
     const boDau = t => String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
     const gon = t => { const s = boDau(t); return s.replace(LOAI, '').replace(/ /g, '') || s; }; // "con cua", "Cua", "CON CUA!" là một
-    const vanAi = new Map(); DE.flat().forEach(tu => tu.forEach(t => { vanAi.set(boDau(t).replace(/ /g, ''), tu[0]); if (!vanAi.has(gon(t))) vanAi.set(gon(t), tu[0]); }));
+    const khoa = t => boDau(t).replace(/ /g, '');
+    const vanAi = new Map(); DE.flat().forEach(tu => tu.forEach(t => { vanAi.set(khoa(t), tu[0]); if (!vanAi.has(gon(t))) vanAi.set(gon(t), tu[0]); }));
+    // Cùng một thứ mà Bắc, Trung, Nam gọi khác nhau. Thay trên chữ còn dấu, để "hổ" không lẫn với "hồ".
+    const VUNG = 'heo,lợn|chén,bát|ly,cốc,li|muỗng,thìa|nĩa,dĩa|nón,mũ|dù,ô|bông,hoa|trái,quả|bắp,ngô|đậu phộng,lạc|cọp,hổ|ô tô,xe hơi|xe lửa,tàu hoả,tàu hỏa|kiếng,kính|nhang,hương|phong bì,bao thư|vớ,tất|đèn cầy,nến|cây viết,cây bút|mè,vừng|xà bông,xà phòng|té,ngã|bánh tráng,bánh đa|thuyền,ghe|mền,chăn|quẹt,diêm'.split('|').map(n => n.split(','));
+    const doiVung = t => { // mọi cách gọi của một từ, thay mỗi nhóm một lượt
+        let ds = [` ${t.toLowerCase().normalize('NFC')} `];
+        for (const nhom of VUNG) for (const x of [...ds]) for (const a of nhom) { const tim = a === 'ô' ? / ô (?!tô )/ : ` ${a} `; if (x.search(tim) >= 0) for (const b of nhom) if (b !== a) ds.push(x.replace(tim, ` ${b} `)); }
+        return ds.slice(1, 40).map(x => x.trim());
+    };
+    { const them = new Map(); DE.flat().forEach(tu => tu.forEach(t => doiVung(t).forEach(x => [khoa(x), gon(x)].forEach(k => { if (!vanAi.has(k)) them.set(k, them.has(k) && them.get(k) !== tu[0] ? '' : tu[0]); })))); them.forEach((tu, k) => { if (tu) vanAi.set(k, tu); }); }
+    // Chữ đệm quen miệng: "chắc là con gà đó nha" vẫn là "con gà". Xét trên chữ còn dấu, để "nhà" không bị coi là "nha".
+    const DAU = /^(?:(?:chắc chắn|chắc|chac|có lẽ|hình như|hinh nhu|có phải|co phai|phải|chẳng lẽ|là|la) )+/, DUOI = /(?: (?:đúng không|dung khong|phải không|phai khong|đúng ko|phải ko|đúng hông|không|khong|ko|hông|hả|đó|đấy|nha|nhé|nhe|nè|á|ạ|vậy|chứ|luôn|rồi))+$/;
+    const sach = t => String(t).normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    const tra = t => vanAi.get(khoa(t)) || vanAi.get(gon(t));
+    /** Gõ trượt một chữ ở từ dài: thiếu, dư hoặc đảo hai chữ cạnh nhau. Đổi hẳn sang chữ khác thì không tính ("đau lưng" không phải "đau bụng"). */
+    function truot(a, b) {
+        if (a.length === b.length) { let i = 0; while (i < a.length && a[i] === b[i]) i++; return i < a.length - 1 && a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2); }
+        const [ngan, dai] = a.length < b.length ? [a, b] : [b, a]; if (dai.length - ngan.length !== 1) return false; let i = 0; while (i < ngan.length && ngan[i] === dai[i]) i++; return ngan.slice(i) === dai.slice(i + 1);
+    }
+    const daTra = new Map();
+    function doanRa(t) {
+        const s = boDau(t), bo = boDau(sach(t).replace(DAU, '').replace(DUOI, '')); let ra = tra(s) || (bo && bo !== s && tra(bo));
+        if (!ra) { const k = (bo || s).replace(/ /g, ''); if (k.length >= 7) { const ung = new Set(); for (const [q, tu] of vanAi) if (q.length >= 7 && truot(k, q)) ung.add(tu); if (ung.size === 1) [ra] = ung; } }
+        return ra || s;
+    }
     /** Đưa câu đoán về tên chính của từ, để máy nào cũng tính ra cùng một mã. */
-    const chuan = t => vanAi.get(boDau(t).replace(/ /g, '')) || vanAi.get(gon(t)) || boDau(t);
+    const chuan = t => { const c = String(t ?? ''); let ra = daTra.get(c); if (ra === undefined) { if (daTra.size > 500) daTra.clear(); daTra.set(c, ra = tra(c) || doanRa(c)); } return ra; };
+    // Đúng được một chữ có nghĩa (bỏ qua "con", "cái", "quả"...), ví dụ "bánh tét" khi đề là "bánh chưng".
+    const chuChinh = t => boDau(t).split(' ').filter(c => c.length > 2 && !LOAI.test(c + ' x'));
+    const chungChu = (doan, tu) => { const b = new Set(chuChinh(tu)); return chuan(doan) !== chuan(tu) && chuChinh(doan).some(c => b.has(c)); };
     const muc = tu => { const g = DE.findIndex(d => d.some(t => t[0] === tu)); return g < 0 ? 0 : g; };
     function cach(a, b) { // số chữ phải sửa để a thành b
         let h = Array.from({ length: b.length + 1 }, (_, i) => i);
@@ -110,14 +137,31 @@ const VeNao = (() => {
         const X = x => (x - (x0 + x1) / 2) * k + S / 2, Y = y => (y - (y0 + y1) / 2) * k + S / 2; for (const n of net) { c.beginPath(); n.p.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](X(x), Y(y))); if (n.p.length === 1) c.lineTo(X(n.p[0][0]) + .1, Y(n.p[0][1])); c.stroke(); }
         const d = c.getImageData(0, 0, S, S).data, o = new Float32Array(784); for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) o[(y >> 3) * 28 + (x >> 3)] += d[(y * S + x) * 4]; for (let i = 0; i < 784; i++) o[i] /= 64 * 255; return o;
     }
-    let nao = null, dangTai = null;
+    // Một lần nhận hình tốn cả giây trên máy yếu, chạy ở luồng chính là khựng nét bút. Nên để một luồng phụ tính,
+    // luồng phụ chính là tệp này. Máy không mở được luồng phụ thì tính tại chỗ như cũ.
+    const NGUON = typeof document !== 'undefined' ? document.currentScript?.src : '';
+    let nao = null, tho = null, san = false, stt = 0, dangTai = null; const cho = new Map();
+    const namDau = kq => [...kq].map((p, i) => [LOP[i], p, i]).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const moTho = buf => new Promise((xong, hong) => {
+        const w = new Worker(NGUON), gio = setTimeout(() => bo(), 10000);
+        const bo = () => { clearTimeout(gio); w.terminate(); if (tho === w) { tho = null; nao = dungNao(buf); for (const f of cho.values()) f([]); cho.clear(); } hong(new Error('luồng phụ hỏng')); };
+        w.onerror = bo; w.onmessage = ({ data }) => { if (data.san) { clearTimeout(gio); tho = w; xong(); return; } const f = cho.get(data.so); cho.delete(data.so); f?.(namDau(data.kq)); };
+        w.postMessage({ nao: buf });
+    });
     const TEP = 'art/ve/nao.bin?v=ve1';
     /** Tải mạng (khoảng 130 KB) từ kho ảnh trước, không được thì từ trang. */
     const tai = () => dangTai ||= (async () => {
-        const kho = document.documentElement.dataset.kho; for (const u of [kho && new URL(TEP, kho).href, TEP]) { if (!u) continue; try { const r = await fetch(u); if (!r.ok) continue; nao = dungNao(await r.arrayBuffer()); return true; } catch { /* thử chỗ kế */ } }
+        const kho = document.documentElement.dataset.kho; for (const u of [kho && new URL(TEP, kho).href, TEP]) { if (!u) continue; try { const r = await fetch(u); if (!r.ok) continue; const buf = await r.arrayBuffer(); try { await moTho(buf); } catch { nao = dungNao(buf); } return san = true; } catch { /* thử chỗ kế */ } }
         dangTai = null; throw new Error('Chưa tải được con mắt của Dê Lộc.');
     })();
-    const doan = net => { const x = nao && thu(net); return x ? [...chay(nao, x)].map((p, i) => [LOP[i], p, i]).sort((a, b) => b[1] - a[1]).slice(0, 5) : []; };
-    return { LOP, DE, T, NHIP, boDau, gon, chuan, muc, cach, gan, maHoa, goiY, rng, hash, baTu, soLuot, pha, diemDoan, goiDiem, moDiem, ap, bot, cat, dungNao, chay, thu, tai, doan, get san() { return !!nao; } };
+    /** Năm thứ Dê thấy giống nhất: [tên, độ chắc, số lớp]. Trả lời sau, vì tính ở luồng phụ. */
+    const doan = net => {
+        const x = san && thu(net); if (!x) return Promise.resolve([]); if (!tho) return Promise.resolve(namDau(chay(nao, x)));
+        return new Promise(f => { cho.set(++stt, f); tho.postMessage({ so: stt, x }, [x.buffer]); });
+    };
+    return { LOP, DE, T, NHIP, boDau, gon, chuan, chungChu, muc, cach, gan, maHoa, goiY, rng, hash, baTu, soLuot, pha, diemDoan, goiDiem, moDiem, ap, bot, cat, dungNao, chay, thu, tai, doan, get san() { return san; } };
 })();
 if (typeof module !== 'undefined') module.exports = VeNao;
+else if (typeof document === 'undefined') { // đang ở luồng phụ
+    let lop; onmessage = ({ data }) => { if (data.nao) { lop = VeNao.dungNao(data.nao); postMessage({ san: 1 }); } else postMessage({ so: data.so, kq: VeNao.chay(lop, data.x) }); };
+}

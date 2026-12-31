@@ -60,6 +60,14 @@ const server = http.createServer((request, response) => {
     assert.ok(Date.now() - luc < 8000);
     assert.ok(await doan[0].evaluate(() => VeDoan.van.diem > 100 && VeDoan.van.diem <= 130), 'đoán sớm được gần tối đa 130 điểm');
     await chup(nguoiVe, 'dap-an');
+    // Vẽ một mình cho Dê đoán: con mắt của Dê chạy ở luồng phụ, chấm xong có bảng ba thứ Dê thấy.
+    const mot = await moMay('Út'); let tho = 0; mot.on('worker', () => tho++);
+    await mot.evaluate(() => VeDoan.motMinh()); await mot.locator('.ve-the button').click();
+    const g = await mot.locator('[data-v=ve]').boundingBox();
+    await mot.mouse.move(g.x + g.width * .5, g.y + g.height * .2); await mot.mouse.down(); for (let i = 1; i <= 30; i++) await mot.mouse.move(g.x + g.width * (.5 + Math.sin(i / 30 * 6.3) * .3), g.y + g.height * (.5 - Math.cos(i / 30 * 6.3) * .3)); await mot.mouse.up();
+    await mot.locator('[data-v=xong]').click(); await mot.locator('.ve-cham button').waitFor({ timeout: 20000 });
+    assert.equal(tho, 1, 'nhận hình phải chạy ở luồng phụ'); assert.equal(await mot.locator('.ve-cham ol li').count(), 3); await chup(mot, 'de-cham');
+    await mot.context().close();
     for (const m of may) await m.context().close();
     assert.deepEqual(loi, []);
     console.log('Ve doan ban: ok'); await browser.close(); server.close(); process.exit(0);

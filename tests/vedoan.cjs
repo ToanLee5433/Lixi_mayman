@@ -6,6 +6,11 @@ const moi = V.DE.flat().map(t => t[0]); assert.equal(new Set(moi).size, moi.leng
 for (const t of V.DE.flat()) for (const x of t) assert.equal(V.chuan(x), t[0], x + ' phải về đúng từ của nó');
 for (const [a, b] of [['CON CÁ!', 'ca'], ['trái thơm', 'quả dứa'], ['heo', 'con heo'], ['banh  chung', 'bánh chưng'], ['Đèn Lồng', 'đèn lồng'], ['hoa sen', 'bông sen']]) assert.equal(V.chuan(a), V.chuan(b), a);
 assert.notEqual(V.chuan('bánh tét'), V.chuan('bánh chưng')); assert.ok(V.gan('banh chun', 'bánh chưng')); assert.ok(!V.gan('con gà', 'bánh chưng')); assert.ok(!V.gan('bánh chưng', 'bánh chưng'));
+// Máy chấm: tên gọi vùng miền, chữ đệm quen miệng, gõ trượt một chữ ở từ dài.
+for (const [doan, tu] of [['con lợn', 'con heo'], ['lợn đất', 'heo đất'], ['nón bảo hiểm', 'mũ bảo hiểm'], ['rửa bát', 'rửa chén'], ['cái kính', 'gương'], ['bông mai', 'hoa mai'], ['bông đào', 'hoa đào'], ['trái xoài', 'quả xoài'], ['đèn cầy', 'cây nến'], ['cái chăn', 'cái chăn'],
+    ['chắc là con gà', 'con gà'], ['con gà đó nha', 'con gà'], ['hình như là bánh chưng phải không', 'bánh chưng'], ['ngoi nha', 'ngôi nhà'], ['banh chun', 'bánh chưng'], ['bánh chưgn', 'bánh chưng'], ['con chuộtt', 'con chuột']]) assert.equal(V.chuan(doan), V.chuan(tu), doan + ' = ' + tu);
+for (const [doan, tu] of [['đau lưng', 'đau bụng'], ['gà hay vịt', 'con gà'], ['bánh tét', 'bánh chưng'], ['ô tô', 'cái dù'], ['con gấu', 'con trâu'], ['nhảy dù', 'nhảy dây'], ['không phải con gà', 'con gà']]) assert.notEqual(V.chuan(doan), V.chuan(tu), doan + ' không phải ' + tu);
+assert.ok(V.chungChu('bánh tét', 'bánh chưng')); assert.ok(!V.chungChu('con gà', 'con trâu')); assert.ok(!V.chungChu('bánh chưng', 'bánh chưng')); assert.ok(!V.chungChu('pháo', 'bánh chưng'));
 assert.equal(V.goiY('bánh chưng'), '4 5'); assert.equal(V.baTu(() => 0).length, 3); assert.ok(!V.baTu(() => 0, ['bánh chưng']).includes('bánh chưng'));
 for (const t of moi) assert.ok(V.goiY(t).length <= 40 && t.length <= 40);
 
