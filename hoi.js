@@ -77,19 +77,33 @@ const Hoi = (() => {
     // ---------- Đọc theo nhịp ----------
     const beatRanks = [[6, 'Lưỡi không xương thật'], [5, 'MC đám cưới tương lai'], [4, 'Phát thanh viên của xóm'], [3, 'Người kể chuyện có tâm'], [2, 'Cần thêm một ly trà'], [0, 'Lưỡi đang nghỉ Tết sớm']];
     function nhip() {
-        let deck = 'tet', names = true, playing = false, level = 0;
+        let deck = 'tet', names = true, playing = false, level = 0, luat = 'thuong', cam = null; // cam: hình cấm gọi tên của vòng này
+        const nh = store.nhip = { ky: {}, nha: 'Bà Nội, Ba, Má, Út', ...store.nhip };
+        const nhaMinh = () => { const t = D.tenNha(nh.nha); return (t.length > 1 ? t : ['Bà Nội', 'Ba', 'Má', 'Út']).map(ten => [null, ten]); };
+        const boHinh = () => (deck === 'nha' ? nhaMinh() : D.decks[deck].items);
+        const tamHang = () => [...boHinh(), ...boHinh(), ...boHinh(), ...boHinh()].slice(0, 8); // hàng xem trước khi chưa chơi
         stage.innerHTML = `<div class="khung hoi-beat">
             <p class="hoi-mc" id="hoi-say" role="status">Nghe bốn tiếng trống lấy đà, rồi đọc to tên từng hình đúng nhịp. Mỗi vòng một nhanh.</p>
-            ${segmented('deck', 'Bộ hình', Object.entries(D.decks).map(([key, d]) => [key, d.name]), deck)}
+            <div class="nh-bo">${segmented('deck', 'Bộ hình', [...Object.entries(D.decks).map(([key, d]) => [key, d.name]), ['nha', 'Nhà mình']], deck)}</div>
+            <label class="hoi-field nh-nha" id="nh-nha" hidden>Tên người nhà, cách nhau bằng dấu phẩy<input class="input-field" id="nh-ten" maxlength="100" autocomplete="off"></label>
+            <div class="nh-luat" id="nh-luat" role="group" aria-label="Luật đọc"></div>
+            <p class="nh-cam" id="nh-cam" role="status" hidden></p>
             <div class="hoi-beat-grid" id="hoi-row"></div>
             <div class="hoi-actions"><button class="btn btn-gold btn-lg" id="hoi-go">Vào nhịp</button><button class="btn" id="hoi-oops" hidden>Líu lưỡi rồi!</button></div>
             <div class="hoi-options"><label class="hoi-check"><input type="checkbox" id="hoi-names" checked> Hiện tên dưới hình</label><label class="hoi-check"><input type="checkbox" id="hoi-slow"> Tập chậm (không tính kỷ lục)</label></div>
             <p class="hoi-note">Trang không nghe giọng đâu: đọc sai thì tự bấm “Líu lưỡi rồi!”. Chơi cả nhóm thì chuyền máy theo vòng tròn, cả nhà bấm giúp. Hình phạt do bà nội quyết.</p></div>`;
+        const chu = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        const hinh = ([picture, name]) => (picture ? art(picture) : `<span class="nh-ten">${chu(name)}</span>`);
         const show = row => {
-            $('#hoi-row').innerHTML = row.map(([picture, name], i) => `<figure style="--thu:${i}">${art(picture)}<figcaption>${name}</figcaption></figure>`).join('');
+            $('#hoi-row').innerHTML = row.map((o, i) => `<figure style="--thu:${i}">${hinh(o)}${o[0] ? `<figcaption>${chu(o[1])}</figcaption>` : ''}</figure>`).join('');
             $('#hoi-row').classList.toggle('no-names', !names);
+            $('#hoi-row').classList.remove('nh-up');
         };
-        show(D.decks[deck].items.slice(0, 8).concat(D.decks[deck].items).slice(0, 8));
+        function veLuat() {
+            $('#nh-luat').innerHTML = D.luatNhip.map(l => `<button type="button" data-luat="${l.id}" aria-pressed="${l.id === luat}" ${playing ? 'disabled' : ''}><span>${l.ten}</span><i>${nh.ky[l.id] ? `kỷ lục ${nh.ky[l.id]}/${D.rounds.length}` : 'chưa thử'}</i></button>`).join('');
+            $$('[data-luat]').forEach(b => { b.onclick = () => { luat = b.dataset.luat; cam = null; $('#nh-cam').hidden = true; $('#hoi-say').textContent = D.luatNhip.find(l => l.id === luat).loi; veLuat(); show(tamHang()); sound('hat', { pitch: 1.2 }); }; });
+        }
+        veLuat(); show(tamHang());
         const music = document.getElementById('bgMusic');
         let nhacTam = false; // nhạc nền chỉ tắt tạm cho rõ trống, hết lượt hay rời sạp thì mở lại
         const traNhac = () => { if (nhacTam) { nhacTam = false; App.playMusic(true); } };
@@ -111,19 +125,20 @@ const Hoi = (() => {
             return new Promise(resolve => {
                 const ctx = audio(), gap = 60 / bpm, begin = performance.now() + 140, base = ctx ? ctx.currentTime + 0.14 : 0;
                 let beat = -1, queued = 0, frame;
-                const cells = $$('#hoi-row figure');
+                const cells = $$('#hoi-row figure'), thuTu = luat === 'nguoc' ? [...cells].reverse() : cells;
                 const tick = () => {
                     const time = (performance.now() - begin) / 1000;
                     while (ctx && queued < 12 && base + queued * gap < ctx.currentTime + 0.12) { drum(Math.max(ctx.currentTime, base + queued * gap), queued, gap); queued++; }
                     const now = Math.floor(time / gap);
                     if (now !== beat && now >= 0) {
                         beat = now;
-                        if (beat < 4) { $('#hoi-say').innerHTML = `<b class="hoi-dem">${['Bốn', 'Ba', 'Hai', 'Đọc!'][beat]}</b>`; }
-                        else if (cells[beat - 4]) { Vfx.burst(cells[beat - 4], 'sao', { n: 5, power: 190, scale: .9 }); if (beat % 4 === 0) Vfx.ring(cells[beat - 4], { size: 170, life: .4, mo: .6 }); }
-                        cells.forEach((cell, i) => { cell.classList.toggle('on', i === beat - 4); cell.classList.toggle('past', i < beat - 4); });
+                        if (beat < 4) { $('#hoi-say').innerHTML = `<b class="hoi-dem">${['Bốn', 'Ba', 'Hai', 'Một'][beat]}</b>`; }
+                        if (beat >= 4 && thuTu[beat - 4]) { const o = thuTu[beat - 4]; Vfx.burst(o, 'sao', { n: 5, power: 190, scale: .9 }); if (beat % 4 === 0) Vfx.ring(o, { size: 170, life: .4, mo: .6 }); }
+                        if (beat === 4) { $('#hoi-say').innerHTML = `<b class="hoi-dem">Đọc!</b>`; if (luat === 'up') $('#hoi-row').classList.add('nh-up'); }
+                        thuTu.forEach((cell, i) => { cell.classList.toggle('on', i === beat - 4); cell.classList.toggle('past', i < beat - 4); });
                     }
                     if (!resume.live) { cancelAnimationFrame(frame); resolve(false); return; }
-                    if (time >= gap * 12) { cells.forEach(cell => cell.classList.remove('on')); resolve(true); return; }
+                    if (time >= gap * 12) { cells.forEach(cell => { cell.classList.remove('on'); cell.classList.add('past'); }); resolve(true); return; }
                     frame = requestAnimationFrame(tick);
                 };
                 tick();
@@ -135,17 +150,19 @@ const Hoi = (() => {
         const cheers = ['Ngon! Trống nhanh hơn nhé.', 'Chưa líu à? Bá khí đấy.', 'Hàng xóm bắt đầu ngó sang.', 'Cô MC hội chợ vừa xin số bạn.', 'Vòng cuối. Hít một hơi thật sâu.'];
         function finish(cleared) {
             playing = false; stop(); traNhac(); $('#hoi-row').closest('.khung').classList.remove('dang-nhip');
-            if (!$('#hoi-slow').checked) store.beat = Math.max(store.beat || 0, cleared);
-            $('#hoi-slow').disabled = false; save(); seal('nhip');
-            const rank = beatRanks.find(r => cleared >= r[0])[1];
-            $('#hoi-say').innerHTML = `${cleared === D.rounds.length ? `Đã chạy hết <b>${cleared} vòng</b>. Trang không nghe giọng, bạn đọc đúng cả thì nhận danh hiệu` : `Dừng sau <b>${cleared} trên ${D.rounds.length} vòng</b>. Danh hiệu:`} <b>${rank}</b>.${store.beat > cleared ? ` Kỷ lục của máy này là ${store.beat}.` : ''}`;
+            const chamQua = $('#hoi-slow').checked, moi = !chamQua && cleared > (nh.ky[luat] || 0);
+            if (moi) nh.ky[luat] = cleared;
+            if (!chamQua && luat === 'thuong') store.beat = Math.max(store.beat || 0, cleared);
+            $('#hoi-slow').disabled = false; $('#nh-ten').disabled = false; save(); seal('nhip'); veLuat(); $('#nh-cam').hidden = true; $('#hoi-row').classList.remove('nh-up');
+            const rank = beatRanks.find(r => cleared >= r[0])[1], tenLuat = D.luatNhip.find(l => l.id === luat).ten;
+            $('#hoi-say').innerHTML = `${cleared === D.rounds.length ? `Đã chạy hết <b>${cleared} vòng</b>. Trang không nghe giọng, bạn đọc đúng cả thì nhận danh hiệu` : `Dừng sau <b>${cleared} trên ${D.rounds.length} vòng</b>. Danh hiệu:`} <b>${rank}</b>.${moi && cleared > 1 ? ' Kỷ lục mới!' : nh.ky[luat] > cleared ? ` Kỷ lục luật này là ${nh.ky[luat]}.` : ''}${cleared < D.rounds.length ? ` <span class="nh-phat">Bà nội phạt: ${D.pick(D.phatNoi)}.</span>` : ''}`;
             $('#hoi-oops').hidden = true;
             $('#hoi-go').hidden = false; $('#hoi-go').textContent = 'Chơi lại';
             $$('[data-deck]').forEach(b => { b.disabled = false; });
             let button = $('#hoi-brag');
             if (!button) { button = document.createElement('button'); button.className = 'btn'; button.id = 'hoi-brag'; $('.hoi-actions').append(button); }
             button.hidden = false; button.textContent = 'Thách bạn bè';
-            button.onclick = () => share(`Tôi đọc theo nhịp Tết qua ${cleared}/${D.rounds.length} vòng, danh hiệu “${rank}”. Bạn trụ được mấy vòng?`, button);
+            button.onclick = () => share(`Tôi đọc theo nhịp Tết (luật ${tenLuat}) qua ${cleared}/${D.rounds.length} vòng, danh hiệu “${rank}”. Bạn trụ được mấy vòng?`, button);
             const row = $('#hoi-row');
             if (cleared === D.rounds.length) Vfx.celebrate(3, row); else if (cleared >= 3) Vfx.celebrate(2, row); else { sound('thua'); Vfx.shake(row, 9); }
         }
@@ -155,10 +172,14 @@ const Hoi = (() => {
             const mine = run;
             if (!music.paused || App._danNhac) { nhacTam = true; App.playMusic(false); }
             $('#hoi-go').hidden = true; $('#hoi-oops').hidden = false; if ($('#hoi-brag')) $('#hoi-brag').hidden = true;
-            $$('[data-deck]').forEach(b => { b.disabled = true; }); $('#hoi-slow').disabled = true;
+            $$('[data-deck],[data-luat]').forEach(b => { b.disabled = true; }); $('#hoi-slow').disabled = true; $('#nh-ten').disabled = true;
             const khung = $('#hoi-row').closest('.khung'); khung.classList.add('dang-nhip'); khung.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });
             while (mine.live && level < D.rounds.length) {
-                show(D.beatRow(deck, level));
+                const hang = D.beatRow(deck === 'nha' ? nhaMinh() : deck, level);
+                show(hang);
+                cam = luat === 'be' ? D.hinhCam(hang) : null;
+                $('#nh-cam').hidden = !cam;
+                if (cam) { $('#nh-cam').innerHTML = `Gặp ${hinh(cam)} <b>${chu(cam[1])}</b> thì kêu <b>Be!</b>`; Vfx.pop($('#nh-cam'), 1.08); }
                 const ok = await measure(D.rounds[level][0] * ($('#hoi-slow').checked ? .7 : 1), null, mine);
                 if (!ok || !mine.live) return;
                 level++;
@@ -168,7 +189,9 @@ const Hoi = (() => {
         };
         $('#hoi-oops').onclick = () => { if (playing) finish(level); };
         $('#hoi-names').onchange = event => { names = event.target.checked; $('#hoi-row').classList.toggle('no-names', !names); };
-        onSegment('deck', value => { deck = value; show([...D.decks[deck].items, ...D.decks[deck].items].slice(0, 8)); });
+        onSegment('deck', value => { deck = value; $('#nh-nha').hidden = deck !== 'nha'; show(tamHang()); });
+        $('#nh-ten').value = nh.nha;
+        $('#nh-ten').oninput = event => { nh.nha = event.target.value; save(); if (!playing) show(tamHang()); };
     }
 
     // ---------- Bầu cua ----------

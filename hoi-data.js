@@ -483,8 +483,20 @@ const HoiData = (() => {
     };
     // Vòng sau nhanh hơn và trộn nhiều hình hơn.
     const rounds = [[92, 2], [104, 3], [116, 4], [130, 5], [146, 6], [164, 8]];
-    function beatRow(deck, level) {
-        const pool = shuffle(decks[deck].items).slice(0, rounds[level][1]);
+    // Bốn luật đọc: cùng trống, cùng hình, khác cái đầu phải nghĩ.
+    const luatNhip = [
+        { id: 'thuong', ten: 'Đọc thường', loi: 'Trống gõ tới hình nào thì đọc tên hình đó.' },
+        { id: 'nguoc', ten: 'Đọc ngược', loi: 'Ô sáng chạy từ cuối về đầu. Mắt quen trái sang phải là líu ngay.' },
+        { id: 'be', ten: 'Dê kêu Be', loi: 'Mỗi vòng có một hình cấm gọi tên: gặp nó thì kêu “Be!”.' },
+        { id: 'up', ten: 'Úp hình', loi: 'Nhìn lúc đếm trống, vô nhịp là hình úp hết. Đọc theo trí nhớ, đọc xong ô nào lật ô đó.' }
+    ];
+    const phatNoi = ['uống một ly trà cho thông giọng', 'kêu tiếng dê ba lần thật to', 'chúc cả nhà một câu thật dài không được vấp', 'bóc quýt mời người ngồi bên', 'kể một chuyện Tết hồi nhỏ', 'đi rót nước cho bà', 'làm mặt dê cho cả nhà chụp một tấm'];
+    // Bộ “Nhà mình”: tách tên người nhà gõ vào, bỏ trùng, tối đa tám người.
+    const tenNha = chu => [...new Set(String(chu).split(/[,;\n]+/).map(t => t.trim().replace(/\s+/g, ' ').slice(0, 10)).filter(Boolean))].slice(0, 8);
+    // Hình cấm của luật “Dê kêu Be”: hình có mặt ít ô nhất trong hàng.
+    const hinhCam = row => { const dem = o => row.filter(x => x[1] === o[1]).length, it = Math.min(...row.map(dem)); return pick(row.filter(o => dem(o) === it)); };
+    function beatRow(deck, level) { // deck: khoá bộ hình, hoặc danh sách hình tự chọn
+        const pool = shuffle(Array.isArray(deck) ? deck : decks[deck].items).slice(0, rounds[level][1]);
         const row = Array.from({ length: 8 }, (_, i) => (i < pool.length ? pool[i] : pick(pool)));
         return shuffle(row);
     }
@@ -492,5 +504,5 @@ const HoiData = (() => {
     // Bộ số có hạt giống (mulberry32), dùng cho bàn chung.
     const seeded = seed => { let s = seed >>> 0; return n => { s = s + 0x6d2b79f5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return Math.floor(((t ^ t >>> 14) >>> 0) / 4294967296 * n); }; };
 
-    return { seeded, random, shuffle, pick, faces, settle, baCon, baConDat, bcViec, bcMoi, bcTinh, bcDanh, newBoard, play, moves, think, worth, quanCell, ticket, fullRow, verses, rao, dangCho, ltDanh, spell, fruits, regions, judgeTray, chuongMam, mamKhach, mamKiem, mamGiai, mamNgay, mamCho, tang, raDe, deNgay, words, newYear, calendar, customs, yearName, firstFoot, quiz, quizRanks, decks, rounds, beatRow };
+    return { seeded, random, shuffle, pick, faces, settle, baCon, baConDat, bcViec, bcMoi, bcTinh, bcDanh, newBoard, play, moves, think, worth, quanCell, ticket, fullRow, verses, rao, dangCho, ltDanh, spell, fruits, regions, judgeTray, chuongMam, mamKhach, mamKiem, mamGiai, mamNgay, mamCho, tang, raDe, deNgay, words, newYear, calendar, customs, yearName, firstFoot, quiz, quizRanks, decks, rounds, beatRow, luatNhip, phatNoi, tenNha, hinhCam };
 })();

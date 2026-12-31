@@ -150,4 +150,10 @@ for (let n = 1; n <= 90; n++) for (let k = 0; k < 3; k++) assert.equal(H.rao(n, 
 assert.equal(H.rao(21, () => 0), H.verses[1]);
 assert.deepEqual(plain(H.dangCho([[1, 0, 2], [3, 4, 0], [5, 6, 7]], n => [1, 3, 4, 5].includes(n))), [2]);
 assert.equal(H.ltDanh(0), 'Mới ngồi chiếu'); assert.equal(H.ltDanh(4), 'Tay dò có số');
+// Đọc theo nhịp: bộ tên người nhà và hàng tám ô.
+assert.deepEqual(plain(H.tenNha(' Bà Nội, Ba;Má,, Ba , ' + 'x'.repeat(30))), ['Bà Nội', 'Ba', 'Má', 'x'.repeat(10)]);
+assert.equal(H.tenNha('a,b,c,d,e,f,g,h,i,j').length, 8);
+for (let l = 0; l < H.rounds.length; l++) assert.equal(H.beatRow([[null, 'Ba'], [null, 'Má']], l).length, 8);
+assert.equal(H.luatNhip.length, 4);
+assert.equal(H.hinhCam([[1, 'a'], [1, 'a'], [2, 'b'], [1, 'a']])[1], 'b');
 console.log('Passed: bầu cua payouts, 420 ô ăn quan games, 500 lô tô tickets, lunar dates, content.');

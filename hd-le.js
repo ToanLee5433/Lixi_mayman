@@ -94,7 +94,8 @@
         m('Mỗi vòng một nhanh', 'Qua được càng nhiều vòng càng giỏi. Chơi nhóm thì chuyền máy theo vòng tròn.', v => [1, 2, 3, 4, 5].map((n, i) => v.o('', 18 + i * 16, 70 - i * 6, 11, 14 + i * 10, 'le-cot')).join('') + v.chu('nhanh dần', 50, 90, 'vang'))
     ], [
         { ten: 'Tuỳ chọn', muc: [
-            m('Đổi bộ hình', 'Đồ Tết, bộ líu lưỡi L và N, hoặc sáu con bầu cua.', v => v.hinh(H('non'), 30, 50, 40) + v.hinh(H('la'), 70, 50, 40)),
+            m('Bốn luật đọc', 'Đọc thường, đọc ngược, Dê kêu Be (gặp hình cấm thì kêu “Be!”), và Úp hình đọc theo trí nhớ.', v => ['Đọc thường', 'Đọc ngược', 'Dê kêu Be', 'Úp hình'].map((t, i) => v.chu(t, 28 + (i % 2) * 44, 34 + Math.floor(i / 2) * 30, i ? 'nhan' : 'vang')).join('')),
+            m('Đổi bộ hình', 'Đồ Tết, líu lưỡi L và N, sáu con bầu cua, hoặc “Nhà mình”: gõ tên người nhà vào mà đọc.', v => v.hinh(H('non'), 22, 40, 34) + v.hinh(H('la'), 52, 40, 34) + v.chu('Bà Nội', 80, 40, 'vang') + v.chu('Ba · Má · Út', 50, 76, 'nhan vua')),
             m('Tập chậm', 'Trống chậm hơn, không tính vào kỷ lục. Có thể tắt tên dưới hình cho khó hơn.', v => v.chu('chậm', 50, 50, 'nhan vua'))
         ] }
     ], (k) => {
