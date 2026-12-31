@@ -38,6 +38,12 @@ for (const cau of ['ừ', 'ok', 'mở đi', 'được', 'có']) assert.equal(don
 for (const cau of ['thôi', 'không', 'khoan đã', 'hủy']) assert.equal(dongY(cau), false, cau);
 assert.equal(dongY('cách chơi bầu cua'), null);
 
+// Chuyện và câu đố viết sẵn: ngắn, không trùng, câu đố nào cũng có đáp án
+const { truyen, do: cauDo } = require('../troly-chuyen.js');
+assert.ok(truyen.length >= 15 && new Set(truyen).size === truyen.length);
+for (const c of truyen) assert.ok(c.split(/\s+/).length <= 55, 'chuyện dài quá: ' + c.slice(0, 30));
+for (const [hoiDo, dap, giai] of cauDo) assert.ok(hoiDo.endsWith('?') && dap.length && giai, hoiDo);
+
 // Mỗi việc trong danh sách phải có chỗ thật trên web
 for (const [id, v] of Object.entries(VIEC)) {
     if (v.hoi) assert.ok(ma.includes("Hoi.add('" + v.hoi + "'") || ma.includes("['" + v.hoi + "', '"), id + ': không có màn Hội xuân ' + v.hoi);

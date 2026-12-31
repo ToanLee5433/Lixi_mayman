@@ -139,7 +139,7 @@ const TroLyLenh = (() => {
         if (/\b(dung|khong|hong) (mo|vao|choi)\b/.test(plain)) return null;
         if (!coTen && plain.split(' ').length <= 9) {
             const y = Y_DINH.find(([re]) => re.test(plain));
-            if (y) return { loai: 'goi-y', ids: y[1], nguoi: 0 };
+            if (y) return { loai: 'goi-y', ids: y[1], nguoi: 0, doan: true };
         }
 
         // Mã phòng đọc bằng giọng hay ra "12 34 567"
