@@ -381,6 +381,31 @@ body:has(dialog[open]) {overflow:hidden}
 .challenge-types button {min-height:46px;border:var(--vien);border-radius:12px;font-weight:700}
 .challenge-types [aria-pressed=true] {background:linear-gradient(#e5202a,#a90b15);color:#fff}
 #challenge-timer {font:900 2.1rem/1.2 var(--serif);color:var(--accent)}
+/* Thi cả nhà: chuyền máy, cần chữ to để đọc được cả bàn */
+.festival-dialog .cap-nut {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.festival-dialog .cap-nut > .btn {width:100%;min-width:0;min-height:50px;margin:0;padding-inline:8px}
+.thi {text-align:center}
+/* Nút bắt đầu dính đáy hộp, máy thấp khỏi phải cuộn mới thấy */
+.thi-day {position:sticky;bottom:-26px;z-index:2;margin:0 -4px -10px;padding:8px 4px 10px;background:var(--surface)}
+@media (max-width:620px) {.thi-day {bottom:-18px}}
+@media (max-height:640px) {#panel-challenge img {width:min(38%,130px)}}
+.thi-loi {color:var(--text-muted);line-height:1.5;text-wrap:balance}
+.thi-nhan {font-weight:700;text-align:left;margin-bottom:7px}
+.thi-hang {display:grid;grid-template-columns:1fr 46px 76px 46px;align-items:center;gap:8px} .thi-hang .thi-nhan {margin:0} .thi-so {font-weight:800}
+.thi-dem {height:46px;border:var(--vien);border-radius:12px;font-size:1.4rem;font-weight:800;background:#fff}
+.thi-ten {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} .thi-ten .input-field {min-height:48px;padding:9px 12px}
+.thi-chon {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.thi-chon button {min-height:46px;border:var(--vien);border-radius:12px;background:#fff;font-weight:700}
+.thi-chon [aria-pressed=true] {background:linear-gradient(#e5202a,#a90b15);color:#fff}
+.thi-vong {font-size:.86rem;font-weight:700;color:var(--text-muted);line-height:1.5}
+.thi-dua {margin-top:8px;font-weight:700;color:var(--text-muted)}
+.thi-nguoi {font:900 clamp(2rem,10vw,2.8rem)/1.15 var(--serif);color:var(--accent);overflow-wrap:anywhere}
+.thi-cau {padding:20px 16px;border:var(--vien);border-radius:18px;background:linear-gradient(#fff3cf,#ffd77e);font-size:1.2rem;font-weight:700;line-height:1.5;text-wrap:balance}
+.thi-gio {font:900 2.4rem/1.1 var(--serif);color:var(--deep)}
+.thi-bang {display:grid;gap:7px;margin:0;padding:0;list-style:none;text-align:left}
+.thi-bang li {display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+.thi-bang li.nhat {background:linear-gradient(#fff3cf,#ffd77e);border:var(--vien)}
+.thi-bang span {font-weight:700;overflow-wrap:anywhere}
 
 /* --- Màn hình nhỏ --- */
 /* Máy tính bảng nằm ngang, laptop nhỏ: thu gọn thanh trên cùng kẻo nút Đăng nhập tràn ra ngoài */

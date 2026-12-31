@@ -236,8 +236,10 @@
             <button class="btn btn-gold btn-block" id="challenge-start">Bấm giờ 30 giây</button>
             <button class="btn btn-block" id="challenge-lai" hidden>Thử lại 30 giây</button>
             <button class="btn btn-outline btn-block" id="challenge-next">Đổi thử thách</button>
+            <button class="btn btn-red btn-block" type="button" id="thi-vao">Thi cả nhà, có tính điểm</button>
             <button class="text-button" data-studio="challenge">✦ Tạo thử thách bằng AI</button>
         </section>
+        <section id="panel-thi" data-heading="Thi cả nhà" class="thi" hidden></section>
         <section id="panel-card" data-heading="Thiệp chúc Tết" hidden>
             <canvas id="card-preview" width="1080" height="810" aria-label="Xem trước thiệp Tết"></canvas>
             <button type="button" class="text-button" id="card-zoom">Chạm thiệp để xem lớn</button>
@@ -1226,7 +1228,7 @@
     <link rel="stylesheet" href="huong-dan.css?v=hd11">
 
     <script defer src="dem.js?v=boc1"></script>
-    <script defer src="tet.js?v=xc1"></script>
+    <script defer src="tet.js?v=thi1"></script>
     <script defer src="fair.js?v=phong1"></script>
     <script defer src="ai.js?v=tet27.10"></script>
     <script defer src="ai-may.js?v=gm8-tl"></script>
