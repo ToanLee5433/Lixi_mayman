@@ -120,7 +120,7 @@ const HuongDan = (() => {
     // hoặc null (đang không có gì để chỉ), hoặc 'het'. Thêm rong: bề ngang lộ ra của đích; vung: vùng bóng nói phải tránh.
     // keo: { dx, dy, man } thì bàn tay làm mẫu cú vuốt (px), không khoanh đích; loi rỗng thì không có bóng nói.
     let lop = null, dongHo = 0;
-    const daThay = new Set(), daCuon = new Set();
+    const daThay = new Set(), daCuon = {}; // daCuon: số lần đã cuộn tới đích, đủ 3 nghĩa là đã chỉ được hoặc thôi
     function tatChi(id) { if (id) { nho.chi[id] = 1; luu(); } lop?.remove(); lop = null; }
     function dayLo() { // mép dưới còn nhìn thấy: trừ thanh điều hướng, trừ khi màn chơi phủ kín lên nó
         const thanh = document.querySelector('nav[aria-label="Điều hướng chính"]'), r = thanh?.getBoundingClientRect();
@@ -134,13 +134,16 @@ const HuongDan = (() => {
         // Thanh dưới của điện thoại đè lên trang: đích khuất thì cuộn tới một lần, không bao giờ chỉ vào chỗ bị che
         const day = dayLo();
         if (!g.keo) {
-            if ((r.bottom > day + 4 || r.top < 0) && r.height < day - 90 && !daCuon.has(id + g.khoa)) {
-                daCuon.add(id + g.khoa);
+            const k = id + g.khoa, cu = daCuon[k] ||= { n: 0, luc: 0 };
+            if ((r.bottom > day + 4 || r.top < 0) && r.height < day - 90 && cu.n < 3) {
+                if (performance.now() - cu.luc < 900) return; // đang cuộn, chờ tới nơi
+                cu.n++; cu.luc = performance.now(); // trang có thể tự cuộn chỗ khác ngay lúc này, nên thử vài lần
                 o.scrollIntoView({ block: 'center', behavior: document.documentElement.dataset.motion === 'reduce' || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
                 return;
             }
             const giua = r.top + r.height / 2;
             if (giua > day - 6 || giua < 6) { lop?.remove(); lop = null; return; }
+            cu.n = 3; // đã chỉ được một lần thì người chơi cuộn đi đâu cũng không kéo lại nữa
         }
         const rongDich = g.rong ? Math.min(r.width, g.rong) : r.width; // lá xếp chồng: chỉ vào phần còn lộ ra
         if (!lop?.isConnected) {
