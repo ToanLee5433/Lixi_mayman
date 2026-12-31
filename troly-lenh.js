@@ -22,7 +22,7 @@ const TroLyLenh = (() => {
         baucua: { ten: 'Bầu cua', hoi: 'baucua', goi: 'bau cua|bau cua tom ca|lac bau cua', cach: 'Chạm vào con muốn đặt hạt dưa rồi bấm Lắc bát. Ra một con ăn một, hai con ăn hai, ba con ăn ba. Hạt dưa chỉ để vui thôi nha.' },
         loto: { ten: 'Lô tô', hoi: 'loto', goi: 'lo to|choi lo to|loto', cach: 'Mỗi người lấy một vé trên máy mình. Có người gọi số thì đánh dấu, đủ năm số một hàng thì hô “Kinh!” rồi dò lại trên bảng.' },
         oanquan: { ten: 'Ô ăn quan', hoi: 'oanquan', goi: 'o an quan|an quan', cach: 'Chọn một ô dân bên mình rồi chọn chiều để rải từng viên. Hết sỏi mà sau đó là một ô trống thì ăn ô kế tiếp. Ai gom nhiều dân quan hơn thì thắng.' },
-        dovui: { ten: 'Đố vui Tết', hoi: 'dovui', goi: 'do vui|do vui tet|cau do', cach: 'Tám câu hỏi về Tết, chọn đáp án. Chơi chung thì cả bàn thi xem ai đáp đúng và nhanh.' },
+        dovui: { ten: 'Đố vui Tết', hoi: 'dovui', goi: 'do vui|do vui tet|cau do', cach: 'Leo năm tầng mâm, mỗi tầng năm câu, đúng ba câu là lên. Có trợ giúp và đề mỗi ngày. Chơi chung thì cả bàn thi xem ai đáp đúng và nhanh.' },
         nhip: { ten: 'Đọc theo nhịp', hoi: 'nhip', goi: 'doc theo nhip|liu luoi|doc nhanh', cach: 'Trống đánh tới đâu, hình sáng tới đó, bạn đọc to đúng nhịp. Nhịp dồn dần, líu lưỡi thì tự bấm và chịu phạt của bà nội.' },
         nguqua: { ten: 'Mâm ngũ quả', hoi: 'nguqua', goi: 'mam ngu qua|ngu qua|bay mam', cach: 'Khách dặn gì thì bày quả đúng ý đó rồi bấm Dâng mâm, có 12 khách và đơn mỗi ngày. Thích thì chuyển sang Bày tự do để bày theo miền và tải ảnh.' },
         xinchu: { ten: 'Xin chữ ông đồ', hoi: 'xinchu', goi: 'xin chu|ong do|xuong chu|thu phap|viet chu', cach: 'Chọn chữ, ông đồ viết từng nét cho xem; muốn thì tự tô theo. Xong lưu ảnh về treo.' },

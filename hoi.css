@@ -527,3 +527,26 @@ body.dang-to {overflow:hidden}
 }
 .hoi-fruit.co-khach .hoi-altar #hoi-judge :is(h2,.mam-sao) {order:0}
 .hoi-fruit.co-khach .hoi-altar #hoi-judge .mam-nut {order:1;width:100%}
+
+/* Đường lên mâm trên */
+.do-ban h2 {margin:0 0 6px}
+.do-thang {list-style:none;margin:12px 0;padding:0;display:grid;gap:6px}
+.do-thang button {display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-height:48px;padding:4px 12px;border:1.5px solid #e3ad4e;border-radius:12px;background:#fff;text-align:left;font-weight:700}
+.do-thang b {display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--soft)}
+.do-thang i {font-style:normal;color:#c07a00;font-size:.95rem;white-space:nowrap}
+.do-thang button.toi {background:var(--mai);border-color:var(--ink)}
+.do-thang button.toi b {background:#fff}
+.do-thang button:disabled {opacity:.5;background:var(--soft)}
+.do-thang button:disabled i {font-size:.76rem}
+.do-ban .btn-block {margin-top:8px}
+.do-dau {display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;font-size:.86rem;color:var(--paper)}
+.do-dau .text-button {min-height:40px;margin:0;padding:0 4px}
+.do-loc {display:inline-block;margin-left:6px;padding:2px 10px;border-radius:999px;background:var(--son);color:#fff6e0;font-size:.78rem}
+.do-giup {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.do-giup .btn {width:100%;min-width:0;min-height:44px;margin:0;padding:4px;font-size:.84rem}
+.hoi-answers button.bo {opacity:.3;text-decoration:line-through}
+.do-nha {list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.do-nha li {display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:12px;background:var(--soft);font-size:.9rem;line-height:1.35;text-align:left}
+.do-nha img {flex:none;width:36px;height:auto}
+.do-o {font-size:1.6rem;letter-spacing:4px;margin:4px 0}
+.hoi-quiz:has(#hoi-why p) .do-giup {display:none}

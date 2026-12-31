@@ -334,29 +334,90 @@ const HoiData = (() => {
     // ---------- Đố vui ----------
     // Đáp án đầu tiên là đáp án đúng, giao diện tự xáo.
     const quiz = [
-        ['Giao thừa đón năm Đinh Mùi rơi vào đêm nào của tháng Chạp?', ['Đêm 29', 'Đêm 30', 'Đêm 31', 'Đêm nào sếp cho nghỉ'], 'Tháng Chạp năm nay thiếu, chỉ có 29 ngày. Ai hẹn “30 Tết trả nợ” là có tính toán cả đấy.'],
-        ['Ông Táo về trời bằng gì?', ['Cá chép', 'Ngựa sắt', 'Rùa vàng', 'Xe công nghệ, đang tăng giá'], 'Cá chép đưa Táo quân lên trời ngày 23 tháng Chạp, gợi tích cá chép hóa rồng.'],
-        ['“Mùng một Tết cha, mùng hai Tết mẹ, mùng ba Tết...”?', ['Thầy', 'Bạn', 'Xóm', 'Ở nhà ngủ'], 'Mùng ba là ngày học trò nhớ ơn thầy cô.'],
-        ['Vì sao nhiều nhà miền Nam không bày chuối trên mâm ngũ quả?', ['Nghe giống “chúi nhủi”', 'Chuối nhanh chín', 'Chuối nặng quá', 'Khỉ sẽ tới xông đất'], 'Ở miền Bắc thì ngược lại, nải chuối xanh nằm dưới đỡ cả mâm.'],
-        ['Mãng cầu, dừa, đu đủ, xoài đọc lái thành câu gì?', ['Cầu vừa đủ xài', 'Cầu đủ vừa xoay', 'Mãn nguyện đủ đầy', 'Mua đi đừng xót'], 'Người Nam đọc “dừa” gần như “vừa”, “xoài” gần như “xài”.'],
-        ['Vì sao nhiều nhà kiêng đổ rác ba ngày đầu năm?', ['Sợ đổ mất lộc', 'Xe rác nghỉ Tết', 'Sợ hàng xóm nhìn', 'Do người trẻ tự nghĩ ra để lười'], 'Rác được gom vào góc nhà, chờ qua những ngày đầu năm mới đem đi.'],
-        ['Trong truyền thuyết, ai làm ra bánh chưng, bánh giầy?', ['Lang Liêu', 'Mai An Tiêm', 'Thạch Sanh', 'Bà Năm đầu ngõ'], 'Lang Liêu dâng vua Hùng bánh vuông tượng đất và bánh tròn tượng trời.'],
-        ['Mai An Tiêm gắn với loại quả nào?', ['Dưa hấu', 'Khế', 'Thị', 'Quả báo'], 'Bị đày ra đảo hoang, ông trồng được giống dưa ruột đỏ. Khởi nghiệp từ con số không đúng nghĩa.'],
-        ['Cây nêu thường được hạ vào ngày nào?', ['Mùng 7 tháng Giêng', 'Mùng 1 tháng Giêng', '23 tháng Chạp', 'Khi nào hàng xóm hạ thì hạ'], 'Lễ hạ nêu, còn gọi là khai hạ, khép lại những ngày Tết.'],
-        ['Lễ hóa vàng thường làm vào ngày nào nhất?', ['Mùng 3', 'Mùng 10', 'Rằm tháng Giêng', 'Ngày lĩnh lương'], 'Đây là lễ tiễn ông bà sau ba ngày Tết. Tùy nhà, tùy vùng có thể làm hôm khác.'],
-        ['Bánh tét thường gói bằng lá gì?', ['Lá chuối', 'Lá dong', 'Lá sen', 'Lá thư tay'], 'Bánh chưng miền Bắc thường dùng lá dong, bánh tét thường dùng lá chuối.'],
-        ['Mặt nào không có trên xúc xắc bầu cua?', ['Mực', 'Nai', 'Bầu', 'Tôm'], 'Sáu mặt là nai, bầu, gà, cá, cua, tôm. Mực đang bận nằm trên bếp than.'],
-        ['Con giáp nào người Việt có mà người Trung Quốc dùng con vật khác?', ['Mèo', 'Dê', 'Rồng', 'Con nhà người ta'], 'Tuổi Mão ở Việt Nam là mèo, ở Trung Quốc là thỏ.'],
-        ['Trước năm 2027, năm Đinh Mùi gần nhất là năm nào?', ['1967', '1979', '2015', 'Năm mẹ bảo “hồi mẹ bằng tuổi con”'], 'Can chi lặp lại sau 60 năm. 2015 cũng là năm Mùi nhưng là Ất Mùi.'],
-        ['Năm con dê này nối tiếp năm con gì?', ['Ngựa', 'Khỉ', 'Rắn', 'Con deadline'], 'Bính Ngọ nhường chỗ cho Đinh Mùi, sau đó tới Mậu Thân.'],
-        ['“Mỗi năm hoa đào nở, lại thấy...”?', ['Ông đồ già', 'Bà bán mứt', 'Cô hàng xóm', 'Quảng cáo nước ngọt'], 'Hai câu mở đầu bài “Ông đồ” của Vũ Đình Liên.'],
-        ['Bàn ô ăn quan có bao nhiêu ô dân?', ['10', '8', '12', 'Tùy hôm đó còn phấn không'], 'Mười ô dân và hai ô quan ở hai đầu.'],
-        ['Màu trắng óng ánh trên giấy tranh Đông Hồ đến từ đâu?', ['Vỏ con điệp', 'Bột gạo nếp', 'Nhũ bạc', 'Kim tuyến móng tay'], 'Vỏ điệp nghiền mịn, trộn hồ rồi quét lên giấy dó, gọi là giấy điệp.'],
-        ['“Đầu năm mua muối, cuối năm mua...”?', ['Vôi', 'Vàng', 'Gạo', 'Vé về quê, giá chát'], 'Muối đầu năm cho mặn mà. Vôi cuối năm để quét lại nhà cửa.'],
-        ['Rằm tháng Giêng còn gọi là gì?', ['Tết Nguyên tiêu', 'Tết Đoan ngọ', 'Tết Hàn thực', 'Tết bù'], 'Tết Đoan ngọ là mùng 5 tháng 5, Tết Hàn thực là mùng 3 tháng 3 âm lịch.'],
-        ['Xông đất nghĩa là gì?', ['Bước vào nhà người khác đầu tiên trong năm', 'Đi mua đất đầu năm', 'Đốt trầm quanh vườn', 'Chạy vào nhà lấy mứt'], 'Người xông đất được tin là mang vía của mình tới cho cả năm.'],
-        ['Hoa nào hay chưng Tết ở miền Nam?', ['Mai vàng', 'Hoa sữa', 'Hoa gạo', 'Hoa mắt vì dọn nhà'], 'Miền Nam chuộng mai vàng, miền Bắc chuộng hoa đào.']
+        ['Giao thừa đón năm Đinh Mùi rơi vào đêm nào của tháng Chạp?', ['Đêm 29', 'Đêm 30', 'Đêm 31', 'Đêm nào sếp cho nghỉ'], 'Tháng Chạp năm nay thiếu, chỉ có 29 ngày. Ai hẹn “30 Tết trả nợ” là có tính toán cả đấy.', 2],
+        ['Ông Táo về trời bằng gì?', ['Cá chép', 'Ngựa sắt', 'Rùa vàng', 'Xe công nghệ, đang tăng giá'], 'Cá chép đưa Táo quân lên trời ngày 23 tháng Chạp, gợi tích cá chép hóa rồng.', 1],
+        ['“Mùng một Tết cha, mùng hai Tết mẹ, mùng ba Tết...”?', ['Thầy', 'Bạn', 'Xóm', 'Ở nhà ngủ'], 'Mùng ba là ngày học trò nhớ ơn thầy cô.', 1],
+        ['Vì sao nhiều nhà miền Nam không bày chuối trên mâm ngũ quả?', ['Nghe giống “chúi nhủi”', 'Chuối nhanh chín', 'Chuối nặng quá', 'Khỉ sẽ tới xông đất'], 'Ở miền Bắc thì ngược lại, nải chuối xanh nằm dưới đỡ cả mâm.', 2],
+        ['Mãng cầu, dừa, đu đủ, xoài đọc lái thành câu gì?', ['Cầu vừa đủ xài', 'Cầu đủ vừa xoay', 'Mãn nguyện đủ đầy', 'Mua đi đừng xót'], 'Người Nam đọc “dừa” gần như “vừa”, “xoài” gần như “xài”.', 1],
+        ['Vì sao nhiều nhà kiêng đổ rác ba ngày đầu năm?', ['Sợ đổ mất lộc', 'Xe rác nghỉ Tết', 'Sợ hàng xóm nhìn', 'Do người trẻ tự nghĩ ra để lười'], 'Rác được gom vào góc nhà, chờ qua những ngày đầu năm mới đem đi.', 1],
+        ['Trong truyền thuyết, ai làm ra bánh chưng, bánh giầy?', ['Lang Liêu', 'Mai An Tiêm', 'Thạch Sanh', 'Bà Năm đầu ngõ'], 'Lang Liêu dâng vua Hùng bánh vuông tượng đất và bánh tròn tượng trời.', 2],
+        ['Mai An Tiêm gắn với loại quả nào?', ['Dưa hấu', 'Khế', 'Thị', 'Quả báo'], 'Bị đày ra đảo hoang, ông trồng được giống dưa ruột đỏ. Khởi nghiệp từ con số không đúng nghĩa.', 2],
+        ['Cây nêu thường được hạ vào ngày nào?', ['Mùng 7 tháng Giêng', 'Mùng 1 tháng Giêng', '23 tháng Chạp', 'Khi nào hàng xóm hạ thì hạ'], 'Lễ hạ nêu, còn gọi là khai hạ, khép lại những ngày Tết.', 2],
+        ['Lễ hóa vàng thường làm vào ngày nào nhất?', ['Mùng 3', 'Mùng 10', 'Rằm tháng Giêng', 'Ngày lĩnh lương'], 'Đây là lễ tiễn ông bà sau ba ngày Tết. Tùy nhà, tùy vùng có thể làm hôm khác.', 2],
+        ['Bánh tét thường gói bằng lá gì?', ['Lá chuối', 'Lá dong', 'Lá sen', 'Lá thư tay'], 'Bánh chưng miền Bắc thường dùng lá dong, bánh tét thường dùng lá chuối.', 2],
+        ['Mặt nào không có trên xúc xắc bầu cua?', ['Mực', 'Nai', 'Bầu', 'Tôm'], 'Sáu mặt là nai, bầu, gà, cá, cua, tôm. Mực đang bận nằm trên bếp than.', 1],
+        ['Con giáp nào người Việt có mà người Trung Quốc dùng con vật khác?', ['Mèo', 'Dê', 'Rồng', 'Con nhà người ta'], 'Tuổi Mão ở Việt Nam là mèo, ở Trung Quốc là thỏ.', 2],
+        ['Trước năm 2027, năm Đinh Mùi gần nhất là năm nào?', ['1967', '1979', '2015', 'Năm mẹ bảo “hồi mẹ bằng tuổi con”'], 'Can chi lặp lại sau 60 năm. 2015 cũng là năm Mùi nhưng là Ất Mùi.', 3],
+        ['Năm con dê này nối tiếp năm con gì?', ['Ngựa', 'Khỉ', 'Rắn', 'Con deadline'], 'Bính Ngọ nhường chỗ cho Đinh Mùi, sau đó tới Mậu Thân.', 1],
+        ['“Mỗi năm hoa đào nở, lại thấy...”?', ['Ông đồ già', 'Bà bán mứt', 'Cô hàng xóm', 'Quảng cáo nước ngọt'], 'Hai câu mở đầu bài “Ông đồ” của Vũ Đình Liên.', 2],
+        ['Bàn ô ăn quan có bao nhiêu ô dân?', ['10', '8', '12', 'Tùy hôm đó còn phấn không'], 'Mười ô dân và hai ô quan ở hai đầu.', 1],
+        ['Màu trắng óng ánh trên giấy tranh Đông Hồ đến từ đâu?', ['Vỏ con điệp', 'Bột gạo nếp', 'Nhũ bạc', 'Kim tuyến móng tay'], 'Vỏ điệp nghiền mịn, trộn hồ rồi quét lên giấy dó, gọi là giấy điệp.', 3],
+        ['“Đầu năm mua muối, cuối năm mua...”?', ['Vôi', 'Vàng', 'Gạo', 'Vé về quê, giá chát'], 'Muối đầu năm cho mặn mà. Vôi cuối năm để quét lại nhà cửa.', 1],
+        ['Rằm tháng Giêng còn gọi là gì?', ['Tết Nguyên tiêu', 'Tết Đoan ngọ', 'Tết Hàn thực', 'Tết bù'], 'Tết Đoan ngọ là mùng 5 tháng 5, Tết Hàn thực là mùng 3 tháng 3 âm lịch.', 3],
+        ['Xông đất nghĩa là gì?', ['Bước vào nhà người khác đầu tiên trong năm', 'Đi mua đất đầu năm', 'Đốt trầm quanh vườn', 'Chạy vào nhà lấy mứt'], 'Người xông đất được tin là mang vía của mình tới cho cả năm.', 2],
+        ['Hoa nào hay chưng Tết ở miền Nam?', ['Mai vàng', 'Hoa sữa', 'Hoa gạo', 'Hoa mắt vì dọn nhà'], 'Miền Nam chuộng mai vàng, miền Bắc chuộng hoa đào.', 1],
+        ['Tết Nguyên đán bắt đầu từ ngày nào âm lịch?', ['Mùng 1 tháng Giêng', 'Rằm tháng Chạp', '23 tháng Chạp', 'Ngày được nghỉ làm'], 'Nguyên đán nghĩa là buổi sớm đầu tiên của năm.', 1],
+        ['Hoa nào là biểu tượng Tết miền Bắc?', ['Hoa đào', 'Hoa phượng', 'Hoa sen', 'Hoa tay'], 'Miền Bắc chuộng đào, miền Nam chuộng mai.', 1],
+        ['Bánh chưng có hình gì?', ['Vuông', 'Tròn', 'Tam giác', 'Hình trái tim cho lãng mạn'], 'Bánh chưng vuông tượng cho đất.', 1],
+        ['Phong bao lì xì quen thuộc nhất có màu gì?', ['Đỏ', 'Tím than', 'Xám tro', 'Màu tùy lương'], 'Đỏ là màu của may mắn và niềm vui.', 1],
+        ['Năm Đinh Mùi là năm con gì?', ['Dê', 'Khỉ', 'Chó', 'Con ngoan trò giỏi'], 'Mùi là Dê, nên năm nay Dê Lộc được làm chủ.', 1],
+        ['Cây nêu ngày Tết thường làm bằng cây gì?', ['Tre', 'Chuối', 'Phượng', 'Cột điện đầu ngõ'], 'Người xưa chọn cây tre cao, thẳng để dựng nêu.', 1],
+        ['Món muối chua nào hay ăn kèm bánh chưng?', ['Dưa hành', 'Dưa leo dầm đá', 'Kim chi xoài', 'Mứt tắc'], '“Thịt mỡ, dưa hành” là cặp bài trùng ngày Tết.', 1],
+        ['Con giáp nào đứng đầu mười hai con giáp?', ['Chuột', 'Rồng', 'Hổ', 'Heo, vì ăn trước'], 'Thứ tự mở đầu bằng Tý, tức là chuột.', 1],
+        ['Ở miền Nam, ngày Tết hay nấu canh gì mong “khổ” đi qua?', ['Canh khổ qua', 'Canh chua me', 'Canh bí đỏ', 'Canh gì cũng khổ'], 'Khổ qua nhồi thịt: mong cái khổ qua đi.', 1],
+        ['Loại hạt nào hay được cắn tách tách khi tiếp khách ngày Tết?', ['Hạt dưa', 'Hạt gạo', 'Hạt mưa', 'Hạt giống tâm hồn'], 'Hạt dưa đỏ, vừa cắn vừa chuyện trò.', 1],
+        ['Mứt dừa làm từ phần nào của quả dừa?', ['Cùi dừa', 'Vỏ dừa', 'Gáo dừa', 'Nước dừa'], 'Cùi dừa bào mỏng, ngâm đường rồi sên khô.', 1],
+        ['Trong mười hai con giáp, sau Mùi là con gì?', ['Thân (khỉ)', 'Dậu (gà)', 'Ngọ (ngựa)', 'Tỵ (rắn)'], 'Mùi rồi tới Thân, nên 2028 là năm Mậu Thân.', 1],
+        ['Ông Công, ông Táo về trời ngày nào?', ['23 tháng Chạp', 'Mùng 3 tháng Giêng', '30 tháng Chạp', 'Rằm tháng Tám'], 'Nhà nhà tiễn Táo quân hôm 23 tháng Chạp.', 2],
+        ['Tranh dân gian Đông Hồ ra đời ở tỉnh nào?', ['Bắc Ninh', 'Nam Định', 'Quảng Nam', 'Lâm Đồng'], 'Làng Đông Hồ thuộc vùng Kinh Bắc, tỉnh Bắc Ninh.', 2],
+        ['Làng hoa đào nổi tiếng nhất Hà Nội là làng nào?', ['Nhật Tân', 'Bát Tràng', 'Vạn Phúc', 'Đồng Xuân'], 'Đào Nhật Tân có tiếng từ lâu đời.', 2],
+        ['“Thịt mỡ, dưa hành, câu đối đỏ. Cây nêu, tràng pháo, bánh chưng...” gì?', ['Xanh', 'Vàng', 'Thơm', 'Ngon'], 'Đôi câu đối gói đủ hương vị Tết xưa.', 2],
+        ['Ở TP. Hồ Chí Minh, đường hoa Tết quen thuộc nằm trên phố nào?', ['Nguyễn Huệ', 'Hàng Mã', 'Lê Duẩn', 'Tạ Hiện'], 'Đường hoa Nguyễn Huệ mở mỗi dịp Tết.', 2],
+        ['Làng hoa Sa Đéc nổi tiếng thuộc tỉnh nào?', ['Đồng Tháp', 'Lâm Đồng', 'Hải Dương', 'Thanh Hóa'], 'Sa Đéc cung cấp hoa Tết cho khắp miền Tây và hơn thế.', 2],
+        ['Tháng Chạp là tháng nào trong năm âm lịch?', ['Tháng 12', 'Tháng 1', 'Tháng 10', 'Tháng lĩnh thưởng'], 'Tháng Giêng mở đầu năm, tháng Chạp khép lại.', 2],
+        ['Ngũ hành gồm những gì?', ['Kim, Mộc, Thủy, Hỏa, Thổ', 'Xuân, Hạ, Thu, Đông, Tết', 'Đông, Tây, Nam, Bắc, Giữa', 'Chua, Cay, Mặn, Ngọt, Đắng'], 'Mâm ngũ quả miền Bắc hay chọn màu theo ngũ hành.', 2],
+        ['Bánh giầy tròn tượng trưng cho gì?', ['Trời', 'Đất', 'Mặt trống', 'Cái bụng sau Tết'], 'Bánh giầy tượng trời, bánh chưng tượng đất.', 2],
+        ['Lễ hội gò Đống Đa mở vào mùng mấy Tết?', ['Mùng 5', 'Mùng 1', 'Mùng 10', 'Mùng 15'], 'Hội nhớ chiến thắng của vua Quang Trung đầu xuân Kỷ Dậu.', 2],
+        ['Hội chùa Hương khai hội vào ngày nào?', ['Mùng 6 tháng Giêng', 'Mùng 1 tháng Giêng', 'Rằm tháng Bảy', '23 tháng Chạp'], 'Từ mùng 6, khách đi đò suối Yến vào động Hương Tích.', 2],
+        ['Hội Lim, hội quan họ nổi tiếng, diễn ra vào tháng mấy âm lịch?', ['Tháng Giêng', 'Tháng Tư', 'Tháng Tám', 'Tháng Chạp'], 'Liền anh liền chị hát quan họ giữa mùa xuân.', 2],
+        ['“Khai bút” đầu năm là làm gì?', ['Viết những chữ đầu tiên của năm', 'Mua bút mới', 'Khoe chữ ký', 'Mở hộp bút cũ'], 'Người đi học hay khai bút để cầu học hành tấn tới.', 2],
+        ['“Tống cựu nghinh tân” nghĩa là gì?', ['Tiễn cái cũ, đón cái mới', 'Tổng vệ sinh nhà mới', 'Tặng quà cho người thân', 'Tân trang xe cũ'], 'Đúng tinh thần đêm giao thừa.', 2],
+        ['Trong truyền thuyết, cá chép vượt Vũ Môn thì hóa thành gì?', ['Rồng', 'Phượng', 'Lân', 'Món kho riềng'], 'Vì vậy cá chép gợi ý chí vươn lên và chở được Táo quân.', 2],
+        ['Ai là người trồng ra giống dưa hấu trong sự tích?', ['Mai An Tiêm', 'Lang Liêu', 'Sơn Tinh', 'Cuội'], 'Chuyện kể từ thời Hùng Vương.', 1],
+        ['Chiến thắng Ngọc Hồi, Đống Đa đầu xuân diễn ra năm nào?', ['1789', '1771', '1802', '1954'], 'Vua Quang Trung đại phá quân Thanh dịp Tết Kỷ Dậu 1789.', 3],
+        ['Bài thơ “Chợ Tết” tả phiên chợ quê là của ai?', ['Đoàn Văn Cừ', 'Xuân Quỳnh', 'Huy Cận', 'Tản Đà'], 'Thơ Đoàn Văn Cừ như một bức tranh chợ Tết đủ màu.', 3],
+        ['Bài thơ “Mùa xuân nho nhỏ” là của ai?', ['Thanh Hải', 'Nguyễn Du', 'Tố Hữu', 'Trần Đăng Khoa'], 'Sau này được Trần Hoàn phổ nhạc.', 3],
+        ['“Xuân đương tới, nghĩa là xuân đương qua” là câu thơ của ai?', ['Xuân Diệu', 'Hàn Mặc Tử', 'Nguyễn Bính', 'Chế Lan Viên'], 'Câu trong bài “Vội vàng”.', 3],
+        ['Nhạc sĩ nào viết bài “Ly rượu mừng”?', ['Phạm Đình Chương', 'Trịnh Công Sơn', 'Văn Cao', 'Phạm Tuyên'], 'Bài hát chúc mọi nhà, mọi nghề một mùa xuân vui.', 3],
+        ['Bài “Mùa xuân đầu tiên” quen thuộc là của nhạc sĩ nào?', ['Văn Cao', 'Hoàng Vân', 'An Thuyên', 'Trần Tiến'], 'Văn Cao viết bài này cho mùa xuân 1976.', 3],
+        ['Ban nhạc nào hát “Happy New Year”, bài cứ Tết là vang khắp phố?', ['ABBA', 'The Beatles', 'Boney M', 'Westlife'], 'ABBA là ban nhạc Thụy Điển.', 3],
+        ['Đinh Mùi thuộc mệnh nạp âm nào?', ['Thiên Hà Thủy', 'Lư Trung Hỏa', 'Đại Lâm Mộc', 'Sa Trung Kim'], 'Thiên Hà Thủy là nước trên trời, chung với Bính Ngọ.', 3],
+        ['Có bao nhiêu thiên can?', ['10', '12', '8', '60'], 'Mười can ghép với mười hai chi thành vòng 60 năm.', 3],
+        ['Làng tranh Sình nổi tiếng ở đâu?', ['Huế', 'Hà Nội', 'Bắc Ninh', 'Cần Thơ'], 'Tranh làng Sình chủ yếu dùng để thờ cúng.', 3],
+        ['Tranh Hàng Trống là dòng tranh Tết của nơi nào?', ['Hà Nội', 'Huế', 'Hội An', 'Vũng Tàu'], 'Phố Hàng Trống ở khu phố cổ Hà Nội.', 3],
+        ['Hội xuân Yên Tử khai hội vào ngày nào?', ['Mùng 10 tháng Giêng', 'Mùng 2 tháng Giêng', 'Rằm tháng Giêng', 'Mùng 3 tháng Ba'], 'Khách hành hương leo núi lên chùa Đồng.', 3],
+        ['Người Tày, người Thái hay chơi trò gì trong hội xuân, tung quả vải qua vòng trên cao?', ['Ném còn', 'Đánh đáo', 'Kéo co', 'Bịt mắt bắt dê'], 'Quả còn khâu bằng vải, tua nhiều màu.', 2]
     ];
+    // ---------- Đường lên mâm trên ----------
+    // Mỗi tầng năm câu; muc là số câu lấy từ mức dễ, vừa, khó.
+    const tang = [
+        { ten: 'Bàn trẻ con', muc: [5, 0, 0] }, { ten: 'Mâm ngoài hiên', muc: [3, 2, 0] }, { ten: 'Mâm giữa nhà', muc: [1, 4, 0] },
+        { ten: 'Mâm trên', muc: [0, 3, 2] }, { ten: 'Ghế Trạng nguyên', muc: [0, 1, 4] }
+    ];
+    // Bốc đề cho một tầng, ưu tiên câu chưa từng trả lời đúng (biet). Trả về số thứ tự câu.
+    function raDe(muc, biet = [], r = random) {
+        const da = new Set(biet);
+        return muc.flatMap((n, m) => {
+            const ca = quiz.map((q, i) => i).filter(i => quiz[i][3] === m + 1);
+            return [...shuffle(ca.filter(i => !da.has(i)), r), ...shuffle(ca.filter(i => da.has(i)), r)].slice(0, n);
+        });
+    }
+    // Đề của một ngày: cả xóm chung một đề, từ dễ tới khó.
+    function deNgay(key) {
+        let hat = 7;
+        for (const ch of key) hat = Math.imul(hat, 31) + ch.charCodeAt(0) | 0;
+        return raDe([2, 2, 1], [], seeded(hat));
+    }
     const quizRanks = [[8, 'Trạng nguyên bánh chưng', 'Trả lời đúng hết. Tết này được miễn rửa bát.'], [6, 'Thám hoa mứt dừa', 'Hiểu Tết hơn nhiều người lớn trong họ.'], [4, 'Cử nhân hạt dưa', 'Đủ kiến thức để ngồi mâm trên.'], [2, 'Thí sinh bàn trẻ con', 'Ngồi gần ông bà thêm ít hôm là lên hạng.'], [0, 'Du khách mới đáp', 'Không sao, Tết năm nào cũng có, học dần.']];
 
     // ---------- Đọc theo nhịp ----------
@@ -376,5 +437,5 @@ const HoiData = (() => {
     // Bộ số có hạt giống (mulberry32), dùng cho bàn chung.
     const seeded = seed => { let s = seed >>> 0; return n => { s = s + 0x6d2b79f5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return Math.floor(((t ^ t >>> 14) >>> 0) / 4294967296 * n); }; };
 
-    return { seeded, random, shuffle, pick, faces, settle, newBoard, play, moves, think, worth, quanCell, ticket, fullRow, verses, spell, fruits, regions, judgeTray, chuongMam, mamKhach, mamKiem, mamGiai, mamNgay, mamCho, words, newYear, calendar, customs, yearName, firstFoot, quiz, quizRanks, decks, rounds, beatRow };
+    return { seeded, random, shuffle, pick, faces, settle, newBoard, play, moves, think, worth, quanCell, ticket, fullRow, verses, spell, fruits, regions, judgeTray, chuongMam, mamKhach, mamKiem, mamGiai, mamNgay, mamCho, tang, raDe, deNgay, words, newYear, calendar, customs, yearName, firstFoot, quiz, quizRanks, decks, rounds, beatRow };
 })();

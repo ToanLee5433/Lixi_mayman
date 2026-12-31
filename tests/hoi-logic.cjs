@@ -123,4 +123,15 @@ for (let i = 0; i < 400; i++) {
     assert.equal(new Set(don.dk.map(d => d.q[0])).size, 5); assert.ok(don.dk.filter(d => d.o).length <= 2);
     if (i < 20) assert.ok(H.mamGiai(don), key);
 }
+// Đố vui: câu không trùng, tầng nào cũng ra đủ năm câu khác nhau, đề mỗi ngày ai cũng giống ai.
+assert.equal(new Set(H.quiz.map(q => q[0])).size, H.quiz.length);
+for (const q of H.quiz) assert.ok([1, 2, 3].includes(q[3]), q[0]);
+for (const t of H.tang) {
+    assert.equal(t.muc.reduce((a, b) => a + b), 5);
+    const de = H.raDe(t.muc); assert.equal(new Set(de).size, 5, t.ten);
+    assert.equal(H.raDe(t.muc, H.quiz.map((q, i) => i)).length, 5);
+    const moi = H.raDe(t.muc, de); assert.ok(moi.every(i => !de.includes(i)), 'ưu tiên câu chưa biết: ' + t.ten);
+}
+assert.deepEqual(plain(H.deNgay('2027-01-01')), plain(H.deNgay('2027-01-01')));
+assert.notDeepEqual(plain(H.deNgay('2027-01-01')), plain(H.deNgay('2027-01-02')));
 console.log('Passed: bầu cua payouts, 420 ô ăn quan games, 500 lô tô tickets, lunar dates, content.');

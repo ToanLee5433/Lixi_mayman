@@ -63,10 +63,14 @@
     const dap = (v, ds, y) => ds.map(([chu, lop], i) => the(v, `<b>${chu}</b>`, i % 2 ? 74 : 26, y + Math.floor(i / 2) * 21, 44, 15, lop)).join('');
     let daDap = false;
     them('dovui', [
-        m('Đọc câu đố, chạm câu bạn chọn', 'Một lượt tám câu về Tết. Không tính giờ khi chơi một mình.', v => v.chu('Bánh chưng gói bằng lá gì?', 50, 24, 'nhan vua') + dap(v, [['Lá chuối'], ['Lá dong'], ['Lá sen'], ['Lá tre']], 56) + v.tay(79, 59)),
+        m('Đọc câu đố, chạm câu bạn chọn', 'Mỗi tầng năm câu về Tết. Chơi một mình không tính giờ.', v => v.chu('Bánh chưng gói bằng lá gì?', 50, 24, 'nhan vua') + dap(v, [['Lá chuối'], ['Lá dong'], ['Lá sen'], ['Lá tre']], 56) + v.tay(79, 59)),
         m('Đúng thì xanh, sai thì đỏ', 'Có lời giải ngay dưới câu hỏi, đọc xong bấm “Câu tiếp theo”.', v => dap(v, [['Lá chuối', 'sai'], ['Lá dong', 'dung'], ['Lá sen'], ['Lá tre']], 28) + v.nut('Câu tiếp theo', 50, 80, 62)),
-        m('Đúng càng nhiều, danh hiệu càng oai', 'Cuối lượt xem lại được những câu đã sai.', v => v.hinh(H('banhchung'), 50, 38, 36) + v.chu('Trạng nguyên bánh chưng', 50, 68, 'vang vua') + v.chu('đúng cả 8 câu', 50, 86, 'be'))
+        m('Đúng ba câu là lên tầng', 'Năm tầng từ Bàn trẻ con tới Ghế Trạng nguyên, đúng càng nhiều càng nhiều sao.', v => [1, 2, 3, 4, 5].map((n, i) => v.o('', 18 + i * 16, 62 - i * 6, 11, 14 + i * 10, 'le-cot')).join('') + v.chu('Trạng nguyên', 70, 16, 'vang vua') + v.chu('★★★', 50, 86, 'vang'))
     ], [
+        { ten: 'Trợ giúp và đề mỗi ngày', muc: [
+            m('Bí thì nhờ', 'Mỗi lượt có một lần “Bỏ hai”, một lần “Hỏi cả nhà”, một lần “Đổi câu”. Cả nhà cũng có lúc nhớ nhầm.', v => v.nut('Bỏ hai', 22, 50, 28, '') + v.nut('Hỏi cả nhà', 52, 50, 28, '') + v.nut('Đổi câu', 82, 50, 26, '')),
+            m('Đề hôm nay', 'Mỗi ngày một đề năm câu, ai cũng giống ai. Làm xong khoe kết quả cho cả nhà.', v => v.chu('Đề hôm nay', 50, 34, 'nhan vua') + v.chu('🟩🟩🟥🟩🟩', 50, 70, 'vang vua'))
+        ] },
         { ten: 'Chơi chung nhiều máy', muc: [
             m('Đúng và nhanh', 'Chọn “Chơi chung”: mỗi câu 15 giây, đúng được 100 điểm, trả lời sớm được thêm.', v => v.chu('15s', 50, 36, 'do to') + v.chu('+100', 50, 72, 'vang vua'))
         ] }

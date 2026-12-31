@@ -31,8 +31,8 @@ const Hoi = (() => {
         ['baucua', 'batlac', 'son', 'Bầu cua', 'Lắc bát chơi một mình, hoặc mỗi người một máy.'],
         ['loto', 'loto', 'mai', 'Lô tô', 'Mỗi người một vé trên máy mình, ai Kinh trước ăn.'],
         ['oanquan', 'banquan', 'dong', 'Ô ăn quan', 'Đấu với máy, hoặc với người ở máy khác.'],
-        ['dovui', 'dovui', 'cham', 'Đố vui Tết', 'Tám câu, cả bàn thi xem ai nhanh.'],
-        ['nguqua', 'nguqua', 'mai', 'Bày mâm ngũ quả', 'Ba miền ba kiểu, chụp gửi nhóm nhà.'],
+        ['dovui', 'dovui', 'cham', 'Đố vui Tết', 'Leo năm tầng mâm, hoặc cả bàn thi nhanh.'],
+        ['nguqua', 'nguqua', 'mai', 'Bày mâm ngũ quả', 'Khách dặn sao bày vậy, đố cả xóm.'],
         ['xinchu', 'but', 'son', 'Xin chữ ông đồ', 'Thầy viết từng nét, bạn cũng tự tô được.'],
         ['lich', 'neu', 'dong', 'Lịch Tết', 'Đếm ngược, việc cần làm, tuổi xông đất.'],
         ['phaohoa', 'phao', 'cham', 'Bắn pháo hoa', 'Viết tên ai đó lên trời. Hợp pháp.']
@@ -540,37 +540,114 @@ const Hoi = (() => {
 
     // ---------- Đố vui ----------
     function dovui() {
-        let questions, index, right, run = 0;
-        const good = ['Chuẩn không cần chỉnh.', 'Ông bà gật đầu.', 'Đúng rồi, thưởng miếng mứt.', 'Kiến thức này ngồi mâm trên được.'], bad = ['Sai rồi, nhưng tự tin là tốt.', 'Bác cả vừa ho nhẹ một tiếng.', 'Chưa đúng. Giả vờ bấm nhầm đi.', 'Trượt, mà trượt rất nghệ.'];
+        store.quiz = { sao: [], biet: [], ...store.quiz };
+        const so = store.quiz, good = ['Chuẩn không cần chỉnh.', 'Ông bà gật đầu.', 'Đúng rồi, thưởng miếng mứt.', 'Kiến thức này ngồi mâm trên được.'], bad = ['Chưa đúng, nhưng tự tin là tốt.', 'Bác cả vừa ho nhẹ một tiếng.', 'Giả vờ bấm nhầm đi.', 'Trượt, mà trượt rất nghệ.'];
+        const nhaBan = [['ba', 'Bà Nội'], ['chu', 'Chú Năm'], ['co', 'Cô Út']];
+        let tang = -1, ds, index, right, run, dung, giup, loc, khoa = null; // tang: -1 là đề hôm nay; loc: câu nào có phong bao
+        // Vẽ trong một khung riêng để nút và thẻ "Chơi chung" (chung.js thêm vào sạp) không bị xóa mỗi lần sang câu
+        stage.innerHTML = '<div id="do-than"></div>';
+        const than = $('#do-than'), chon = [];
+        const moTang = i => !i || (so.sao[i - 1] || 0) > 0;
+        const tiepTheo = () => { const i = D.tang.findIndex((t, k) => !so.sao[k]); return i < 0 ? D.tang.findIndex((t, k) => so.sao[k] < 3) : i; };
+        const sao = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+        const ngayGon = k => k.slice(8, 10).replace(/^0/, '') + '/' + k.slice(5, 7).replace(/^0/, '');
+        const veDinh = () => $('.hoi-quiz').scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' });
+
+        function banDo() {
+            const nay = so.ngay?.k === today() ? so.ngay : null, goi = tiepTheo();
+            than.innerHTML = `<div class="khung hoi-quiz do-ban"><h2>Đường lên mâm trên</h2><p>Mỗi tầng năm câu, đúng ba câu là được lên. Đúng cả năm được ba sao.</p>
+                <ol class="do-thang">${D.tang.map((t, i) => `<li><button type="button" data-tang="${i}" class="${i === goi ? 'toi' : ''}" ${moTang(i) ? '' : 'disabled'}><b>${i + 1}</b><span>${t.ten}</span><i>${moTang(i) ? sao(so.sao[i] || 0) : 'chưa mở'}</i></button></li>`).reverse().join('')}</ol>
+                <button class="btn btn-gold btn-lg btn-block" id="do-leo">${goi < 0 ? 'Leo lại từ tầng 1' : `Leo tầng ${goi + 1}: ${D.tang[goi].ten}`}</button>
+                <button class="btn btn-block" id="do-ngay">${nay ? `Đề ngày ${ngayGon(nay.k)}: đúng ${nay.d}/5, làm lại` : `Đề hôm nay ${ngayGon(today())}`}</button>
+                <p class="hoi-note">Sổ hiểu biết Tết: đã trả lời đúng <b>${so.biet.length}/${D.quiz.length}</b> câu.</p></div>`;
+            $$('[data-tang]').forEach(b => { b.onclick = () => choi(Number(b.dataset.tang)); });
+            $('#do-leo').onclick = () => choi(Math.max(0, goi));
+            $('#do-ngay').onclick = () => choi(-1);
+        }
+        function choi(i) {
+            clearTimeout(khoa); tang = i; index = right = run = 0; dung = [];
+            ds = i < 0 ? D.deNgay(today()) : D.raDe(D.tang[i].muc, so.biet);
+            giup = { bo: true, nha: true, doi: true };
+            loc = D.random(ds.length);
+            song('hoi', 1); ask(); veDinh();
+        }
         function ask() {
-            const [question, answers] = questions[index], order = D.shuffle(answers);
-            stage.innerHTML = `<div class="khung hoi-quiz"><div class="hoi-dots" role="img" aria-label="Câu ${index + 1} trên ${questions.length}">${questions.map((q, i) => `<i class="${i < index ? (q.ok ? 'ok' : 'no') : i === index ? 'now' : ''}"></i>`).join('')}</div>
-                <p class="hoi-caumay">Câu ${index + 1}/${questions.length}</p><h2>${question}</h2><div class="hoi-answers">${order.map(a => `<button class="btn">${a}</button>`).join('')}</div><div id="hoi-why" role="status"></div></div>`;
-            $$('.hoi-answers button').forEach((button, i) => {
+            const id = ds[index], [question, answers] = D.quiz[id], order = D.shuffle(answers);
+            than.innerHTML = `<div class="khung hoi-quiz"><div class="do-dau"><button type="button" class="text-button" id="do-ra">‹ Bản đồ</button><span>${tang < 0 ? `Đề ngày ${ngayGon(today())}` : `Tầng ${tang + 1} · ${D.tang[tang].ten}`}</span></div>
+                <div class="hoi-dots" role="img" aria-label="Câu ${index + 1} trên ${ds.length}">${ds.map((q, i) => `<i class="${i < index ? (dung[i] ? 'ok' : 'no') : i === index ? 'now' : ''}"></i>`).join('')}</div>
+                <p class="hoi-caumay">Câu ${index + 1}/${ds.length}${index === loc ? ' <b class="do-loc">Câu có lộc: đúng được 20 hạt dưa</b>' : ''}</p><h2>${question}</h2><div class="hoi-answers">${order.map(a => `<button class="btn">${a}</button>`).join('')}</div>
+                <div class="do-giup" role="group" aria-label="Trợ giúp, mỗi thứ một lần một lượt">${[['bo', 'Bỏ hai'], ['nha', 'Hỏi cả nhà'], ['doi', 'Đổi câu']].map(([k, ten]) => `<button type="button" class="btn" data-giup="${k}" ${giup[k] ? '' : 'disabled'}>${ten}</button>`).join('')}</div><div id="hoi-why" role="status"></div></div>`;
+            $('#do-ra').onclick = () => banDo();
+            const nut = $$('.hoi-answers button');
+            $$('[data-giup]').forEach(b => { b.onclick = () => {
+                const loai = b.dataset.giup; if (!giup[loai]) return;
+                giup[loai] = false; b.disabled = true; sound('lat');
+                if (loai === 'bo') D.shuffle(order.map((a, i) => i).filter(i => order[i] !== answers[0] && !nut[i].disabled)).slice(0, 2).forEach(i => { nut[i].disabled = true; nut[i].classList.add('bo'); });
+                if (loai === 'doi') {
+                    const moi = D.raDe([1, 2, 3].map(m => (m === D.quiz[id][3] ? ds.length + 1 : 0)), so.biet).find(k => !ds.includes(k));
+                    if (moi !== undefined) { ds[index] = moi; ask(); }
+                }
+                if (loai === 'nha') {
+                    // Cả nhà thường đúng ở câu dễ, câu khó thì cãi nhau loạn lên
+                    const tin = [.9, .75, .55][D.quiz[id][3] - 1];
+                    $('#hoi-why').innerHTML = `<ul class="do-nha">${nhaBan.map(([nv, ten]) => {
+                        const con = order.filter((a, i) => !nut[i].disabled), sai = con.filter(a => a !== answers[0]);
+                        const chon = D.random(100) < tin * 100 || !sai.length ? answers[0] : D.pick(sai);
+                        return `<li><img src="art/3d/n-${nv}-hoi.webp?v=tro1" width="40" height="44" alt=""><span><b>${ten}:</b> “${D.pick(['Chắc luôn là', 'Theo tui thì', 'Hồi đó người ta nói'])} ${chon}”</span></li>`;
+                    }).join('')}</ul>`;
+                    $('#hoi-why').scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' });
+                }
+            }; });
+            nut.forEach((button, i) => {
                 button.onclick = () => {
                     const ok = order[i] === answers[0];
-                    questions[index].ok = ok; questions[index].chon = order[i]; run = ok ? run + 1 : 0; if (ok) right++;
+                    dung[index] = ok; run = ok ? run + 1 : 0; if (ok) { right++; if (!so.biet.includes(id)) so.biet.push(id); if (index === loc) { store.seeds += 20; } save(); }
                     $('.hoi-dots .now').className = ok ? 'ok nhay' : 'no nhay';
-                    $$('.hoi-answers button').forEach((b, j) => { b.disabled = true; b.classList.toggle('ok', order[j] === answers[0]); b.classList.toggle('no', b === button && !ok); });
-                    $('#hoi-why').innerHTML = `<p><b>${D.pick(ok ? good : bad)}</b> ${questions[index][2]}</p><button class="btn btn-gold">${index + 1 < questions.length ? 'Câu tiếp theo' : 'Xem danh hiệu'}</button>`;
+                    nut.forEach((b, j) => { b.disabled = true; b.classList.remove('bo'); b.classList.toggle('ok', order[j] === answers[0]); b.classList.toggle('no', b === button && !ok); });
+                    $$('[data-giup]').forEach(b => { b.disabled = true; });
+                    chon[index] = order[i];
+                    $('#hoi-why').innerHTML = `<p><b>${D.pick(ok ? good : bad)}</b> ${D.quiz[id][2]}</p><button class="btn btn-gold">${index + 1 < ds.length ? 'Câu tiếp theo' : 'Xem kết quả'}</button>`;
                     // Đúng liền mấy câu thì tiếng đàn leo cao dần
-                    if (ok) { for (let i = 0; i < Math.min(5, 1 + run); i++) note(4 + run + i * 2, { delay: i * .06 }); sound('chuong', { note: 9 + run, delay: .12 }); Vfx.burst(button, 'hoa', { n: 8 + run * 4 }); Vfx.burst(button, 'sao', { n: 6 + run * 3 }); if (run >= 3) { sound('lenbac', { delay: .3 }); Vfx.burst(button, 'xu', { n: run * 4 }); } }
+                    if (ok) { for (let i = 0; i < Math.min(5, 1 + run); i++) note(4 + run + i * 2, { delay: i * .06 }); sound('chuong', { note: 9 + run, delay: .12 }); Vfx.burst(button, 'hoa', { n: 8 + run * 4 }); Vfx.burst(button, 'sao', { n: 6 + run * 3 }); if (run >= 3 || index === loc) { sound('lenbac', { delay: .3 }); Vfx.burst(button, 'xu', { n: index === loc ? 22 : run * 4 }); } }
                     else { sound('error'); Vfx.shake(button, 9); }
-                    const next = $('#hoi-why button'); next.onclick = () => { index++; if (index < questions.length) ask(); else result(); }; next.focus({ preventScroll: true });
+                    const next = $('#hoi-why button'); next.onclick = () => { index++; if (index < ds.length) { ask(); veDinh(); } else result(); }; next.focus({ preventScroll: true });
                     next.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' });
                 };
             });
         }
         function result() {
-            const [, title, text] = D.quizRanks.find(rank => right >= rank[0]); seal('dovui');
-            const sai = questions.filter(q => !q.ok);
-            stage.innerHTML = `<div class="khung hoi-quiz hoi-result">${art(right > 5 ? 'banhchung' : 'hatdua')}<p>Đúng <b id="hoi-dung">${right}</b> trên ${questions.length} câu${right > 2 ? '' : ', nhưng vui là chính'}</p><h2>${title}</h2><p>${text}</p><div class="hoi-actions"><button class="btn btn-gold" id="hoi-again">Làm đề khác</button><button class="btn" id="hoi-share">Thách cả họ</button></div></div>`;
-            if (sai.length) $('.hoi-result').insertAdjacentHTML('beforeend', `<details class="chung-bang"><summary>Xem lại ${sai.length} câu sai</summary><ol class="chung-sai">${sai.map(q => `<li><b>${q[0]}</b><br>Bạn chọn: ${q.chon}. Đáp án: <b>${q[1][0]}</b>.<br>${q[2]}</li>`).join('')}</ol></details>`);
-            Vfx.celebrate(right === 8 ? 4 : right > 5 ? 3 : right > 2 ? 2 : 1, $('.hoi-result .hoi-art')); Vfx.count($('#hoi-dung'), 0, right, { ms: 800 }); $('#hoi-again').onclick = () => { song('hoi', 1); start(); };
-            $('#hoi-share').onclick = event => share(`Tôi đạt “${title}”, đúng ${right}/${questions.length} câu đố vui Tết. Cả nhà thử xem ai ngồi mâm trên.`, event.currentTarget);
+            seal('dovui');
+            const n = right < 3 ? 0 : right - 2, sai = ds.map((id, i) => [D.quiz[id], chon[i], dung[i]]).filter(x => !x[2]);
+            let thuong = 0, tren = '', loi = '';
+            if (tang < 0) {
+                const truoc = so.ngay?.k === today();
+                if (!truoc) thuong = 10 + right * 4;
+                so.ngay = { k: today(), d: Math.max(right, truoc ? so.ngay.d : 0) };
+                tren = `Đề ngày ${ngayGon(today())}`; loi = right === 5 ? 'Trúng cả năm, khỏi bàn!' : 'Mai có đề mới, nhớ ghé.';
+            } else {
+                const cu = so.sao[tang] || 0;
+                if (n > cu) { thuong = (n - cu) * 15; so.sao[tang] = n; }
+                tren = !n ? 'Còn thiếu chút xíu' : tang === D.tang.length - 1 ? 'Trạng nguyên bánh chưng!' : `Được lên ${D.tang[tang + 1].ten.toLowerCase()}!`;
+                loi = !n ? `Đúng ${3 - right} câu nữa là lên. Đề sau đổi câu khác, không ai tính sổ.` : n === 3 ? 'Ba sao tròn trịa. Tết này được miễn rửa bát.' : 'Lên được rồi. Muốn đủ ba sao thì làm lại tầng này.';
+            }
+            store.seeds += thuong; save();
+            const len = tang >= 0 && n && tang + 1 < D.tang.length ? tang + 1 : null;
+            const o = dung.map(d => (d ? '🟩' : '🟥')).join('');
+            than.innerHTML = `<div class="khung hoi-quiz hoi-result">${art(right > 3 ? 'banhchung' : 'hatdua')}<p>Đúng <b id="hoi-dung">${right}</b> trên ${ds.length} câu</p><h2>${tren}</h2>
+                ${tang >= 0 ? `<p class="mam-sao" role="img" aria-label="${n} trên 3 sao">${[0, 1, 2].map(i => `<span class="${i < n ? 'on' : ''}" style="--thu:${i}">★</span>`).join('')}</p>` : `<p class="do-o" role="img" aria-label="Đúng ${right} trên 5">${o}</p>`}
+                <p>${loi}${thuong ? ` <b>+${thuong} hạt dưa.</b>` : ''}</p>
+                <div class="hoi-actions"><button class="btn btn-gold" id="hoi-again">${len !== null ? 'Lên tầng tiếp' : tang >= 0 ? (n ? 'Làm lại' : 'Thử đề khác') : 'Leo mâm'}</button><button class="btn" id="hoi-share">Thách cả họ</button></div>
+                <button type="button" class="text-button" id="do-ra">‹ Về bản đồ</button></div>`;
+            if (sai.length) $('.hoi-result').insertAdjacentHTML('beforeend', `<details class="chung-bang"><summary>Xem lại ${sai.length} câu chưa đúng</summary><ol class="chung-sai">${sai.map(([q, c]) => `<li><b>${q[0]}</b><br>Bạn chọn: ${c}. Đáp án: <b>${q[1][0]}</b>.<br>${q[2]}</li>`).join('')}</ol></details>`);
+            const hinh = $('.hoi-result .hoi-art');
+            if (tang === D.tang.length - 1 && n) Vfx.celebrate(4, hinh); else if (right > 2) Vfx.celebrate(right === 5 ? 3 : 2, hinh); else sound('ankhach');
+            Vfx.count($('#hoi-dung'), 0, right, { ms: 700 }); veDinh();
+            $('#hoi-again').onclick = () => (len !== null ? choi(len) : tang >= 0 ? choi(tang) : choi(Math.max(0, tiepTheo())));
+            $('#do-ra').onclick = () => banDo();
+            $('#hoi-share').onclick = event => share(tang < 0 ? `Đố vui Tết ngày ${ngayGon(today())}: ${o} ${right}/5. Cả nhà làm thử coi.` : `Tôi ${n ? 'leo tới' : 'đang leo'} “${D.tang[tang].ten}” trong đố vui Tết, đúng ${right}/5 câu. Ai ngồi mâm cao hơn tôi nào?`, event.currentTarget);
         }
-        function start() { questions = D.shuffle(D.quiz).slice(0, 8).map(q => [...q]); index = right = run = 0; ask(); }
-        start();
+        // Khách mới vào là có câu hỏi ngay; khách quen thấy bản đồ để chọn
+        if (so.sao.length || so.biet.length) banDo(); else { tang = 0; index = right = run = 0; dung = []; ds = D.raDe(D.tang[0].muc); giup = { bo: true, nha: true, doi: true }; loc = 1 + D.random(ds.length - 1); ask(); }
     }
 
     // ---------- Mâm ngũ quả ----------
