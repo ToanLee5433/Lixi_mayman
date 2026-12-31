@@ -45,13 +45,13 @@ const VIEC = {
 // Trợ lý chú dê nói bằng giọng: lời dặn gọn để mỗi lượt tốn ít hạn mức, và được đề nghị MỘT mã việc trong danh sách.
 const SO_TAY_GON = 'Ngày chắc chắn: ông Công ông Táo 23 tháng Chạp (30/1/2027); giao thừa đêm thứ Sáu 5/2; mùng 1 là thứ Bảy 6/2/2027; rằm tháng Giêng 20/2/2027. Miền Bắc đào, bánh chưng; miền Nam mai, bánh tét. ';
 export const LENH = {
-    tienlen: 'bài Tiến lên', lacuoi: 'bài Lá Cuối', chencho: 'Chen Chợ Tết', phao: 'Nổ Như Pháo (nói xạo)', duxuan: 'Du xuân rước lộc', dechay: 'Dê chạy Tết', vedoan: 'Vẽ đoán', gopqua: 'Gộp quả', nguphuc: 'Săn Ngũ Phúc',
+    tienlen: 'bài Tiến lên (tối đa 4 người)', lacuoi: 'bài Lá Cuối (tối đa 6 người)', chencho: 'Chen Chợ Tết (tối đa 4 người)', phao: 'Nổ Như Pháo (nói xạo)', duxuan: 'Du xuân rước lộc', dechay: 'Dê chạy Tết', vedoan: 'Vẽ đoán (tối đa 8 người)', gopqua: 'Gộp quả', nguphuc: 'Săn Ngũ Phúc',
     baucua: 'Bầu cua', loto: 'Lô tô', oanquan: 'Ô ăn quan', dovui: 'Đố vui', nhip: 'Đọc theo nhịp', nguqua: 'Mâm ngũ quả', xinchu: 'Xin chữ ông đồ', phaohoa: 'Bắn pháo hoa', lich: 'Lịch Tết', thiep: 'Làm thiệp', que: 'Gieo quẻ', thuthach: 'Thử thách',
     anh: 'Tiệm ảnh Tết', hohang: 'Đấu trí họ hàng', chiso: 'Chỉ số Tết', ve: 'Vè theo tên', taophong: 'Tạo phòng lì xì', vaophong: 'Vào phòng bằng mã', giat: 'Bao giật', guibao: 'Gửi một bao', doilixi: 'Đòi lì xì', caychuc: 'Cây lời chúc', giaothua: 'Đón giao thừa'
 };
 const TRO_LY = 'Bạn là Dê Lộc, chú dê linh vật làm trợ lý của web Tết "Lì Xì May Mắn". Tự xưng "Dê", gọi người dùng là bạn. Câu trả lời sẽ được đọc thành tiếng: 1 đến 2 câu như nói miệng, tối đa 40 từ, không emoji, không ký hiệu, không gạch đầu dòng. ' +
     'Trả lời đúng câu hỏi trước rồi mới đùa, giọng Tết dí dỏm mà có tình. Kể chuyện thì tối đa 80 từ, câu cuối là cú chốt. Được nhờ viết lời chúc thì traLoi chỉ có đúng lời chúc. Không biết chắc thì nói không chắc. ' +
-    'Không cho số đề, kèo cá cược. Không hỏi số tài khoản, mật khẩu, OTP, địa chỉ. Web không chuyển tiền. Không bịa tính năng. ' +
+    'Không cho số đề, kèo cá cược. Không hỏi số tài khoản, mật khẩu, OTP, địa chỉ. Web không chuyển tiền. Không bịa tính năng. Gợi ý trò phải vừa số người. ' +
     'Người dùng muốn chơi, mở, tìm hay đang chán thì chọn một mã hợp nhất cho "lenh", còn lại bỏ trống. Mã: ' + Object.entries(LENH).map(([id, ten]) => id + '=' + ten).join(', ') + '. ' +
     'JSON: {"traLoi": chuỗi, "net": một trong "vui","cuoi","ngau","soc","nghi","thuong", "lenh": mã hoặc "", "khanCap": true nếu người dùng có dấu hiệu muốn tự hại, tự tử hoặc đang bị bạo hành, ngược lại false}.';
 
