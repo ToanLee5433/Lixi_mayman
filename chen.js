@@ -45,16 +45,6 @@ const Chen = (() => {
     };
     const icon = name => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[name]}</svg>`;
 
-    const LUAT = `<dl>
-        <div><dt>Mỗi phiên</dt><dd>Ai cũng chọn một lá bước (1 tới 6) rồi chọn chỗ tới: đi đúng số bước, gặp ngã rẽ thì rẽ lối nào cũng được, không quay đầu. Cả bàn lật cùng lúc. Lá đã đi thì bỏ, còn một lá thì được nhận lại cả bộ.</dd></div>
-        <div><dt>Sạp vàng</dt><dd>Phiên nào cũng có một sạp vàng, thường ở chỗ nhiều người tới được. Ai giành được thì thêm 4 lộc.</dd></div>
-        <div><dt>Chen hàng</dt><dd>Tới sạp một mình thì được hàng. Nhiều người cùng tới thì ai đi <b>ít bước hơn</b> được. Bằng bước thì hàng nằm lại. Bị chen có lộc an ủi.</dd></div>
-        <div><dt>Hàng ế</dt><dd>Sạp không ai mua thì chủ sạp kèm thêm lộc, tối đa 4.</dd></div>
-        <div><dt>Pháo</dt><dd>Cài lén một quả ở sạp bất kỳ. Ai tới đúng sạp đó trong phiên này giật mình bỏ chạy, không mua được. Pháo không nổ với người nhà mình.</dd></div>
-        <div><dt>Tính lộc</dt><dd>Mâm Cầu Vừa Đủ Xài: 1 món 1 lộc, 2 món 3, 3 món 7, đủ 4 món 12. Nồi bánh chưng (lá dong, gạo nếp, nhân thịt) 10. Đôi câu đối 8. Gà cúng 4. Mỗi cành đào, mai 1; nhà nhiều cành nhất thêm 6.</dd></div>
-        <div><dt>Ghé chỗ khác</dt><dd>Đình +3. Ông đồ cho một vế đối. Quầy pháo phát thêm pháo. Bầu cua được 2 tới 8 lộc. Về nhà mình +3, xông đất nhà người ta +2 (chủ nhà +1).</dd></div>
-    </dl>`;
-
     let table = null, view = null; // table: bàn chơi chung đang ngồi; view: bàn đang mở
     const active = () => document.getElementById('screen-hoi').classList.contains('active') && document.getElementById('screen-hoi').dataset.view === 'chencho';
 
@@ -81,11 +71,7 @@ const Chen = (() => {
         const day = B.dayKey(), mine = store.ngay[day], rivals = Math.min(3, Math.max(1, store.rivals));
         stage.innerHTML = `<div class="cc-sanh">
             <section class="cc-bia"><img src="${art('bia')}" width="960" height="720" alt="Bốn chú ngựa đi chợ Tết đêm" draggable="false"><div><p>Phiên chợ cuối năm, bốn mươi lăm ô phố. Đoán ý cả nhà, giành sạp vàng, chen cho được hàng về dọn mâm.</p><div class="cc-hang-nut cc-choi"><button type="button" class="btn btn-gold btn-lg" id="cc-nhanh">Chơi với máy</button><button type="button" class="btn btn-red btn-lg" id="cc-moi">Mời người nhà</button></div></div></section>
-            <section class="khung cc-cach"><ol>
-                <li><img src="${art('ngua-0')}" alt=""><p><b>Cả nhà chọn bước cùng lúc</b><span>Một lá từ 1 tới 6, gặp ngã rẽ thì rẽ đâu tuỳ bạn.</span></p></li>
-                <li><img src="${goods('xoai')}" alt=""><p><b>Đến một mình thì được hàng</b><span>Đụng nhau thì ai đi ít bước hơn được.</span></p></li>
-                <li><img src="art/3d/h-banhchung.webp?v=tro7" alt=""><p><b>Gom cho đủ bộ</b><span>Mâm cầu vừa đủ xài, bánh chưng, đào mai, câu đối.</span></p></li>
-            </ol><details><summary>Luật đầy đủ</summary>${LUAT}</details></section>
+            <section class="khung cc-cach"><button type="button" class="btn btn-gold btn-block hd-nut-hinh" data-hd-mo="chencho"><i aria-hidden="true">?</i> Cách chơi bằng hình</button></section>
             <section class="khung cc-chon"><h2>Bạn là ai trong nhà?</h2>${charPick()}</section>
             <section class="khung cc-may"><h2>Chơi với máy</h2><p>Họ hàng do máy đi, khỏi đăng nhập.</p>
                 ${segment('doi', 'Số người máy', [1, 2, 3].map(n => [n, `${n} người`]), rivals)}
@@ -582,8 +568,8 @@ const Chen = (() => {
             if (!box.hidden && box.dataset.kind === kind + who) { box.hidden = true; return; }
             box.dataset.kind = kind + who; chat?.toggle(false); if (voice) voice.hidden = true;
             const close = '<button type="button" class="cc-dong" aria-label="Đóng">×</button>';
-            if (kind === 'luat') box.innerHTML = `<header><h3>Luật chơi</h3>${close}</header><div class="cc-luat">${LUAT}<h4>Mẹo từng người</h4><ul>${shown.p.map((q, i) => `<li><b>${esc(nameOf(i))}</b> ${C.CHARS[q.nv].meo}: ${C.CHARS[q.nv].ta}</li>`).join('')}</ul></div>`;
-            else box.innerHTML = `<header><img src="${face(p.nv)}" alt=""><h3>Giỏ của ${esc(nameOf(who))}${shown.doi ? ' và đồng đội' : ''}</h3>${close}</header><p class="cc-meo-nho">${meo(p.nv)}</p><div class="cc-mam">${basketRow(gio)}</div>
+            if (kind === 'luat') { box.hidden = true; HuongDan.mo('chencho'); return; }
+            box.innerHTML = `<header><img src="${face(p.nv)}" alt=""><h3>Giỏ của ${esc(nameOf(who))}${shown.doi ? ' và đồng đội' : ''}</h3>${close}</header><p class="cc-meo-nho">${meo(p.nv)}</p><div class="cc-mam">${basketRow(gio)}</div>
                 <dl class="cc-tinh-loc">${[['Mâm cầu vừa đủ xài', x.qua], [`Bánh chưng (${x.noi} nồi)`, x.banh], [`Câu đối (${gio.do || 0} vế)`, x.doi], [`Đào mai (${x.canh} cành)`, x.hoa], ['Gà cúng', x.ga], ['Lộc nhặt được', x.loc]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}<div class="tong"><dt>Cộng</dt><dd>${C.score(shown, who).tong}</dd></div></dl><small>Cuối chợ, nhà nhiều cành hoa nhất được thêm 6 lộc.</small>`;
             box.hidden = false; box.querySelector('.cc-dong').onclick = () => { box.hidden = true; };
         }
