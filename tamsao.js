@@ -9,6 +9,8 @@ const TamSao = (() => {
     const CX = [['😂', 'Cười xỉu'], ['❤️', 'Dễ thương'], ['👏', 'Vẽ đỉnh'], ['😱', 'Hết hồn'], ['🧧', 'Đáng lì xì'], ['🐐', 'Dê chịu thua']];
 
     // ---------- Luật (không đụng giao diện, chạy được bằng node) ----------
+    // Câu gợi ý: thường chỉ là một đồ vật, con vật, món ăn (lấy từ hai mức đầu của bộ từ); đề Khó mới dùng cả câu.
+    const goiYDe = kho => kho ? CAU : VeNaoChung().DE.slice(0, 2).flat().map(t => t[0]);
     const laVe = s => s % 2 === 1; // bước lẻ thì vẽ, bước chẵn thì viết
     const giayBuoc = (s, t) => laVe(s) ? t : Math.max(45, Math.round(t / 2));
     const cuonCua = (s, p, n) => ((p - s) % n + n) % n; // bước s, người ở chỗ p đang giữ cuốn nào
@@ -25,7 +27,8 @@ const TamSao = (() => {
     }
     /** So câu đầu với câu cuối để Dê bình một câu. */
     function loiDe(dau, cuoi) {
-        const tach = x => new Set(VeNaoChung().boDau(x).split(' ').filter(Boolean)), a = tach(dau), b = tach(cuoi), chung = [...a].filter(x => b.has(x)).length, giong = chung / Math.max(1, a.size, b.size);
+        const V = VeNaoChung(); if (V.chuan(dau) === V.chuan(cuoi)) return 'Trời đất, y chang luôn! Nhà này thần giao cách cảm.';
+        const tach = x => new Set(V.boDau(x).split(' ').filter(c => c && !/^(con|cai|cay|qua|trai|chiec|cu|bong|doi|ngoi)$/.test(c))), a = tach(dau), b = tach(cuoi), chung = [...a].filter(x => b.has(x)).length, giong = chung / Math.max(1, a.size, b.size);
         return giong >= .7 ? 'Trời đất, y chang luôn! Nhà này thần giao cách cảm.' : giong >= .25 ? 'Còn dính lại chút xíu. Vậy cũng giỏi rồi.' : `Từ “${dau}” mà ra “${cuoi}”. Tam sao thất bản đúng nghĩa!`;
     }
     const VeNaoChung = () => typeof VeNao !== 'undefined' ? VeNao : require('./vedoan-nao.js');
@@ -41,12 +44,12 @@ const TamSao = (() => {
     const sachCau = t => String(t ?? '').normalize('NFC').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
 
     // ---------- Bắt đầu ván (chủ bàn) ----------
-    async function batDau(ban, t, m = 'ts') {
+    async function batDau(ban, t, kho, m = 'ts') {
         const ds = Object.values(ban.data.ghe || {}).filter((q, i, a) => a.findIndex(x => x.u === q.u) === i).map(q => ({ u: q.u, n: q.n }));
         if (ds.length < 3) throw new Error('Cần ít nhất ba người.');
         for (let i = ds.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ds[i], ds[j]] = [ds[j], ds[i]]; }
         const cu = ban.data.van?.r || 0, r = cu + 1, gio = firebase.database.ServerValue.TIMESTAMP, ref = db.ref('choiBan/' + ban.ma);
-        const ghi = { van: { r, s: crypto.getRandomValues(new Uint32Array(1))[0], b: gio, n: ds.length, t, m }, ...Object.fromEntries(ds.map((q, i) => [`chuyen/${r}/ng/${i}`, q])), [`chuyen/${r}/buoc`]: { s: 0, b: gio } };
+        const ghi = { van: { r, s: crypto.getRandomValues(new Uint32Array(1))[0], b: gio, n: ds.length, t, m, ...(kho && { k: 1 }) }, ...Object.fromEntries(ds.map((q, i) => [`chuyen/${r}/ng/${i}`, q])), [`chuyen/${r}/buoc`]: { s: 0, b: gio } };
         if (cu) await ref.child('chuyen/' + cu).remove().catch(() => {}); // dọn sổ ván trước cho nhẹ bàn
         await ref.update(ghi);
     }
@@ -54,7 +57,7 @@ const TamSao = (() => {
     // ---------- Màn chơi ----------
     /** o: { ban, dan(viec) làm sau khi màn đã vẽ, giay, bangMau, ganDo, veTranh, net, moSan, dongHo, gio, keu, no, mung, nhac, mau, ve(lobby), vanNua() } */
     function vao(o) {
-        const { ban: b, keu, veTranh } = o, B = ChoiBan, esc = B.esc, v = b.data.van, r = v.r, N = v.n, t = v.t || 120, ref = db.ref(`choiBan/${b.ma}/chuyen/${r}`);
+        const { ban: b, keu, veTranh } = o, B = ChoiBan, esc = B.esc, v = b.data.van, r = v.r, N = v.n, kho = v.k === 1, t = Math.round((v.t || 150) * (kho ? 1.5 : 1)), DS = goiYDe(kho), ref = db.ref(`choiBan/${b.ma}/chuyen/${r}`);
         let d = {}, dong = false, lap = 0, khoa = '', dangNop = -1, daNop = new Set(), nhap = {}, henQua = 0, moCu = '', daCx = {}, tim = {}, g = null, macDinh = null;
         const s = o.moSan(`<header class="ve-tren"><button class="gop-nho" data-v="thoat" aria-label="Rời ván">✕</button><div class="ve-de" data-v="de"></div>${o.dongHo}<button class="gop-nho" data-v="tieng" aria-label="Âm thanh">♪</button></header>
             <ul class="ve-hang ts-hang" data-v="hang"></ul><p class="ts-cau" data-v="cau" hidden></p><div class="ve-to"><canvas data-v="ve" aria-label="Tờ giấy"></canvas><div class="ve-the" data-v="the"></div></div>${o.bangMau(false).replace('data-v="do"', 'data-v="do" hidden')}
@@ -69,7 +72,7 @@ const TamSao = (() => {
             try { await ref.child(`bai/${buoc}/${p}`).set(noiDung); } catch { if (!d.bai?.[buoc]?.[p]) { daNop.delete(buoc); khoa = ''; App.showToast('Chưa gửi được, thử bấm lại nhé.', 'error'); } }
         };
         /** Hết giờ: có gì nộp nấy, để người sau khỏi nhận tờ trắng. */
-        const nopGap = buoc => nop(buoc, laVe(buoc) ? goiTranh(g.tranh) : (sachCau($('duoi').querySelector('input')?.value) ? 't' + sachCau($('duoi').querySelector('input').value) : 't' + CAU[Math.floor(Math.random() * CAU.length)]));
+        const nopGap = buoc => nop(buoc, laVe(buoc) ? goiTranh(g.tranh) : (sachCau($('duoi').querySelector('input')?.value) ? 't' + sachCau($('duoi').querySelector('input').value) : 't' + DS[Math.floor(Math.random() * DS.length)]));
 
         function hang() {
             const buoc = d.buoc?.s ?? 0, xong = buoc >= N, ds = Object.entries(d.ng || {});
@@ -78,21 +81,21 @@ const TamSao = (() => {
         function manBuoc(buoc) {
             const p = toi(), ve = laVe(buoc), cuon = p < 0 ? -1 : cuonCua(buoc, p, N), truoc = buoc && p >= 0 ? bai(buoc - 1, nguoiGiu(buoc - 1, cuon, N)) : '', xong = p >= 0 && (daNop.has(buoc) || !!bai(buoc, p));
             s.nen.dataset.p = 'ts'; $('cau').hidden = true; $('so').hidden = true; $('ve').parentNode.hidden = false; $('do').hidden = true; $('gio').hidden = false;
-            $('de').innerHTML = `<span>Bước ${buoc + 1}/${N}</span><b>${p < 0 ? 'Đợi nha' : xong ? 'Gửi rồi!' : ve ? 'Vẽ nha' : buoc ? 'Đoán tranh' : 'Viết câu'}</b>`;
+            $('de').innerHTML = `<span>Bước ${buoc + 1}/${N}</span><b>${p < 0 ? 'Đợi nha' : xong ? 'Gửi rồi!' : ve ? 'Vẽ nha' : buoc ? 'Đoán tranh' : kho ? 'Viết câu' : 'Ra đề'}</b>`;
             if (p < 0 || xong) { g.moi(); the(`<b>${p < 0 ? 'Đợi ván sau nha' : 'Đã chuyền đi'}</b><span>${p < 0 ? 'Bàn đang chơi dở. Cuối ván bạn coi sổ chung với cả nhà.' : 'Đợi cả nhà làm xong là qua bước liền.'}</span>`); $('duoi').innerHTML = ''; return; }
             if (ve) {
-                const cau = truoc.startsWith('t') ? truoc.slice(1) : CAU[(v.s + buoc * 7 + cuon) % CAU.length];
+                const cau = truoc.startsWith('t') ? truoc.slice(1) : DS[(v.s + buoc * 7 + cuon) % DS.length];
                 g.moi(); macDinh(); the(''); $('do').hidden = false; $('cau').textContent = cau; $('cau').hidden = false;
                 $('duoi').innerHTML = '<button class="btn btn-gold btn-lg btn-block" data-v="xong" disabled>Vẽ xong, chuyền đi</button>';
                 $('duoi').querySelector('button').onclick = () => { const c = goiTranh(g.tranh); if (c) { keu('giay'); nop(buoc, c); } };
                 return;
             }
             let goiY = [];
-            const doiGoiY = () => { goiY = [...CAU].sort(() => Math.random() - .5).slice(0, 3); the(`<span>Viết một câu cho người sau vẽ. Bí thì chọn:</span><div class="ve-ba">${goiY.map((c, i) => `<button type="button" class="btn" data-g="${i}">${esc(c)}</button>`).join('')}</div><button type="button" class="text-button" data-g="doi">Đổi ba câu khác</button>`); $('the').querySelectorAll('[data-g]').forEach(x => { x.onclick = () => { if (x.dataset.g === 'doi') { keu('lat'); doiGoiY(); return; } $('duoi').querySelector('input').value = goiY[x.dataset.g]; keu('nac'); }; }); };
+            const doiGoiY = () => { goiY = [...DS].sort(() => Math.random() - .5).slice(0, 3); the(`<span>${kho ? 'Viết một câu cho người sau vẽ.' : 'Nghĩ một đồ vật, con vật hay món ăn cho người sau vẽ.'} Bí thì chọn:</span><div class="ve-ba">${goiY.map((c, i) => `<button type="button" class="btn" data-g="${i}">${esc(c)}</button>`).join('')}</div><button type="button" class="text-button" data-g="doi">Đổi ba gợi ý khác</button>`); $('the').querySelectorAll('[data-g]').forEach(x => { x.onclick = () => { if (x.dataset.g === 'doi') { keu('lat'); doiGoiY(); return; } $('duoi').querySelector('input').value = goiY[x.dataset.g]; keu('nac'); }; }); };
             if (buoc === 0) { g.moi(); doiGoiY(); }
             else if (truoc.startsWith('v')) { the(''); tranhVao(truoc); }
             else { g.moi(); the('<b>Tờ này bị bỏ trống</b><span>Viết đại một câu cho người sau vẽ nha.</span>'); }
-            $('duoi').innerHTML = `<form><input class="input-field" maxlength="60" autocomplete="off" enterkeyhint="send" aria-label="${buoc ? 'Đoán bức tranh' : 'Câu của bạn'}" placeholder="${buoc ? 'Đoán: tranh này vẽ gì?' : 'Câu của bạn'}"><button class="btn btn-gold">Gửi</button></form>`;
+            $('duoi').innerHTML = `<form><input class="input-field" maxlength="60" autocomplete="off" enterkeyhint="send" aria-label="${buoc ? 'Đoán bức tranh' : 'Đề của bạn'}" placeholder="${buoc ? 'Đoán: tranh này vẽ gì?' : kho ? 'Câu của bạn' : 'Ví dụ: con mèo'}"><button class="btn btn-gold">Gửi</button></form>`;
             const o2 = $('duoi').querySelector('input'); o2.value = nhap[buoc] || ''; o2.oninput = () => { nhap[buoc] = o2.value; };
             $('duoi').querySelector('form').onsubmit = e => { e.preventDefault(); const c = sachCau(o2.value); if (!c) { o2.focus(); return; } o2.blur(); keu('giay'); nop(buoc, 't' + c); };
         }
@@ -202,7 +205,7 @@ const TamSao = (() => {
             dong() { if (dong) return; dong = true; clearInterval(lap); ref.off('value', nghe); g?.bo(); s.dong(true); o.dong?.(); }
         };
         s.bo = () => api.dong();
-        b.trangThai({ r, o: 1, s: 0, h: 0 }); the('<b>Tam sao thất bản!</b><span>Viết một câu, chuyền nhau vẽ rồi đoán. Cuối ván mở sổ cười chung.</span>');
+        b.trangThai({ r, o: 1, s: 0, h: 0 }); the('<b>Tam sao thất bản!</b><span>Ra đề, chuyền nhau vẽ rồi đoán. Cuối ván mở sổ cười chung.</span>');
         // Dựng màn qua vài khung hình: khung đầu hiện ngay, tờ giấy và dữ liệu vào sau, máy yếu không đứng hình.
         o.dan(() => {
             if (dong) return;
@@ -211,6 +214,6 @@ const TamSao = (() => {
         });
         return api;
     }
-    return { CAU, CX, laVe, giayBuoc, cuonCua, nguoiGiu, choCua, coMat, quaBuoc, loiDe, goiTranh, moTranh, sachCau, batDau, vao };
+    return { CAU, goiYDe, CX, laVe, giayBuoc, cuonCua, nguoiGiu, choCua, coMat, quaBuoc, loiDe, goiTranh, moTranh, sachCau, batDau, vao };
 })();
 if (typeof module !== 'undefined') module.exports = TamSao;

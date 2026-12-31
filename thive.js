@@ -1,7 +1,10 @@
 // Thi vẽ bầu chọn: cả bàn vẽ cùng một đề, treo tranh giấu tên, bầu tranh khoái nhất. Ba vòng.
 // Dùng chung bàn, sổ chuyền (chuyen/{ván}) và luật qua bước với tamsao.js; bước s: s%3 = 0 vẽ, 1 bầu, 2 coi kết quả.
 const ThiVe = (() => {
-    const DE = ('Ông Táo đi trễ|Con dê diện đồ Tết|Nồi bánh chưng khổng lồ|Cái mặt lúc nhận lì xì|Cái mặt khi bị hỏi bao giờ cưới|Con mèo phá mâm cỗ|Cây mai đẹp nhất xóm|Bà Nội múa lân|Heo đất đòi nghỉ việc|'
+    // Đề thường: một đồ vật, con vật, món ăn. Đề Khó (chủ bàn chọn) mới dùng cả câu chuyện.
+    const DE = ('nồi bánh chưng|cây mai|con dê|bao lì xì|mâm ngũ quả|xe máy|cá chép|heo đất|đèn lồng|quả dưa hấu|pháo hoa|con rồng|bình hoa|ấm trà|nón lá|áo dài|con gà trống|đầu lân|cây quất|hộp mứt|'
+        + 'ngôi nhà|con mèo|bánh tét|con trâu|cái quạt|tô phở|cây kem|xe đạp|chiếc thuyền|con cá|cành đào|ông mặt trời|con voi|cái trống|chiếc ô tô|con bướm|bông sen|quả dứa|máy bay|con cua').split('|');
+    const CAU = ('Ông Táo đi trễ|Con dê diện đồ Tết|Nồi bánh chưng khổng lồ|Cái mặt lúc nhận lì xì|Cái mặt khi bị hỏi bao giờ cưới|Con mèo phá mâm cỗ|Cây mai đẹp nhất xóm|Bà Nội múa lân|Heo đất đòi nghỉ việc|'
         + 'Chợ hoa ngày ba mươi|Pháo hoa đêm giao thừa|Con rồng chúc Tết|Ông đồ bí chữ|Mâm ngũ quả lạ đời|Xe máy chở cả cái Tết|Em bé diện áo dài|Con gà gáy sai giờ|Bữa cơm tất niên|Dọn nhà đón Tết|'
         + 'Con chuột nhà giàu|Lì xì to nhất thế giới|Ông nội hát karaoke|Kẹt xe về quê|Con cá chép tập bay|Con trâu du xuân|Cây quất biết đi|Ván bầu cua cháy túi|Người tuyết ăn Tết|Dê Lộc xông đất|'
         + 'Cái bụng sau ba ngày Tết|Mẹ đi chợ Tết|Con khỉ bán dưa|Chị Hai chụp hình du xuân|Hộp mứt chỉ còn mứt gừng|Con voi mặc áo mới|Thằng Tí đốt pháo|Cả nhà chen một tấm hình|Ngôi nhà mơ ước năm mới').split('|');
@@ -9,7 +12,7 @@ const ThiVe = (() => {
 
     // ---------- Luật (không đụng giao diện, chạy được bằng node) ----------
     const phaCua = s => ['ve', 'bau', 'kq'][s % 3], vongCua = s => Math.floor(s / 3), giayBuoc = (s, t) => [t, BAU, KQ][s % 3];
-    const deCua = (hat, k) => DE[(hat % DE.length + k * 13) % DE.length];
+    const deCua = (hat, k, kho) => { const ds = kho ? CAU : DE; return ds[(hat % ds.length + k * 13) % ds.length]; };
     /** Số phiếu của từng tranh ở vòng k: {chỗ: phiếu}. Phiếu cho chính mình hay cho chỗ không có tranh thì bỏ. */
     function demPhieu(d, k) {
         const phieu = {}; for (const [p, c] of Object.entries(d.bai?.[k * 3] || {})) if (c) phieu[p] = 0;
@@ -25,11 +28,11 @@ const ThiVe = (() => {
     /** Treo tranh theo thứ tự xáo giống nhau ở mọi máy, để khỏi đoán ra ai vẽ theo chỗ ngồi. */
     const thuTu = (ds, hat, k) => { const bam = p => { let h = 2166136261; for (const c of `${hat}:${k}:${p}`) h = Math.imul(h ^ c.codePointAt(0), 16777619); return h >>> 0; }; return [...ds].sort((a, c) => bam(a) - bam(c)); };
 
-    async function batDau(ban, t) { await TamSao.batDau(ban, t, 'thi'); }
+    async function batDau(ban, t, kho) { await TamSao.batDau(ban, t, kho, 'thi'); }
 
     // ---------- Màn chơi ----------
     function vao(o) {
-        const { ban: b, keu, veTranh } = o, B = ChoiBan, esc = B.esc, v = b.data.van, r = v.r, t = v.t || 120, ref = db.ref(`choiBan/${b.ma}/chuyen/${r}`);
+        const { ban: b, keu, veTranh } = o, B = ChoiBan, esc = B.esc, v = b.data.van, r = v.r, kho = v.k === 1, t = Math.round((v.t || 150) * (kho ? 1.5 : 1)), ref = db.ref(`choiBan/${b.ma}/chuyen/${r}`);
         let d = {}, dong = false, lap = 0, khoa = '', daNop = new Set(), henQua = 0, moCu = false, daCx = {}, g = null, macDinh = null, chon = null, daKeu = -1;
         const s = o.moSan(`<header class="ve-tren"><button class="gop-nho" data-v="thoat" aria-label="Rời ván">✕</button><div class="ve-de" data-v="de"></div>${o.dongHo}<button class="gop-nho" data-v="tieng" aria-label="Âm thanh">♪</button></header>
             <ul class="ve-hang ts-hang thi-hang" data-v="hang"></ul><p class="ts-cau" data-v="cau" hidden></p><div class="ve-to"><canvas data-v="ve" aria-label="Tờ giấy"></canvas><div class="ve-the" data-v="the"></div></div>${o.bangMau(false).replace('data-v="do"', 'data-v="do" hidden')}
@@ -54,7 +57,7 @@ const ThiVe = (() => {
 
         function manVe(buoc, p) {
             const k = vongCua(buoc), xong = p >= 0 && (daNop.has(buoc) || !!d.bai?.[buoc]?.[p]);
-            $('so').hidden = true; $('ve').parentNode.hidden = false; $('do').hidden = true; $('cau').hidden = false; $('cau').textContent = deCua(v.s, k);
+            $('so').hidden = true; $('ve').parentNode.hidden = false; $('do').hidden = true; $('cau').hidden = false; $('cau').textContent = deCua(v.s, k, kho);
             $('de').innerHTML = `<span>Vòng ${k + 1}/${VONG}</span><b>${p < 0 ? 'Đợi nha' : xong ? 'Nộp rồi!' : 'Vẽ nha'}</b>`;
             if (p < 0 || xong) { g.moi(); the(`<b>${p < 0 ? 'Đợi ván sau nha' : 'Đã nộp tranh'}</b><span>${p < 0 ? 'Bàn đang thi dở. Ván sau bạn vào thi chung.' : 'Đợi cả nhà vẽ xong là treo tranh liền.'}</span>`); $('duoi').innerHTML = ''; return; }
             g.moi(); macDinh(); the(''); $('do').hidden = false;
@@ -64,7 +67,7 @@ const ThiVe = (() => {
         function manBau(buoc, p) {
             const k = vongCua(buoc), ds = tranhVong(k), daBau = p >= 0 ? d.bai?.[buoc]?.[p] : '', xong = p >= 0 && (daNop.has(buoc) || !!daBau), duoc = ds.filter(q => q !== String(p));
             if (daBau) chon = daBau.slice(1);
-            $('so').hidden = false; $('ve').parentNode.hidden = true; $('do').hidden = true; $('cau').hidden = false; $('cau').textContent = deCua(v.s, k);
+            $('so').hidden = false; $('ve').parentNode.hidden = true; $('do').hidden = true; $('cau').hidden = false; $('cau').textContent = deCua(v.s, k, kho);
             $('de').innerHTML = `<span>Vòng ${k + 1}/${VONG}</span><b>${p < 0 ? 'Cả nhà đang bầu' : xong ? 'Bầu rồi!' : 'Bầu tranh'}</b>`;
             let ul = $('so').querySelector('.thi-phong');
             if (!ul || ul.dataset.k !== `bau${k}` || Number(ul.dataset.n) !== ds.length) {
@@ -84,7 +87,7 @@ const ThiVe = (() => {
         }
         function manKq(buoc) {
             const k = vongCua(buoc), phieu = demPhieu(d, k), ds = Object.keys(phieu).sort((a, c) => phieu[c] - phieu[a]), nhat = Math.max(0, ...Object.values(phieu)), dan = ds.filter(p => nhat && phieu[p] === nhat), cuoi = buoc >= CUOI;
-            $('so').hidden = false; $('ve').parentNode.hidden = true; $('do').hidden = true; $('cau').hidden = false; $('cau').textContent = deCua(v.s, k);
+            $('so').hidden = false; $('ve').parentNode.hidden = true; $('do').hidden = true; $('cau').hidden = false; $('cau').textContent = deCua(v.s, k, kho);
             $('de').innerHTML = `<span>Vòng ${k + 1}/${VONG}</span><b>${cuoi ? 'Chung cuộc' : 'Kết quả'}</b>`;
             const loi = !ds.length ? 'Vòng này trắng tay, vòng sau vẽ lẹ nha.' : !dan.length ? 'Không ai bầu hết trơn. Dê bầu cho cả làng.' : dan.length > 1 ? `Hoà rồi, ${dan.map(ten).join(' với ')} đều đỉnh.` : `${ten(dan[0])} ăn đậm nhất vòng này.`;
             const diem = tinhDiem(d, k + 1), bang = Object.keys(diem).sort((a, c) => diem[c] - diem[a]), quan = bang.filter(p => diem[p] === diem[bang[0]]);
@@ -112,7 +115,7 @@ const ThiVe = (() => {
             let y = 200; const hinh = document.createElement('canvas'); hinh.width = hinh.height = 520;
             for (const q of thang) {
                 x.fillStyle = '#fffaf0'; x.beginPath(); x.roundRect(150, y, W - 300, 660, 24); x.fill(); veTranh(hinh.getContext('2d'), TamSao.moTranh(q.c), 520); x.drawImage(hinh, (W - 520) / 2, y + 30);
-                x.fillStyle = '#4a0a10'; x.font = '700 32px "Be Vietnam Pro"'; x.fillText(deCua(v.s, q.k), W / 2, y + 596, W - 340); x.fillStyle = '#8a5230'; x.font = '600 28px "Be Vietnam Pro"'; x.fillText(`${tenThat(q.p)} vẽ, ${q.n} phiếu`, W / 2, y + 638); y += 684;
+                x.fillStyle = '#4a0a10'; x.font = '700 32px "Be Vietnam Pro"'; x.fillText(deCua(v.s, q.k, kho), W / 2, y + 596, W - 340); x.fillStyle = '#8a5230'; x.font = '600 28px "Be Vietnam Pro"'; x.fillText(`${tenThat(q.p)} vẽ, ${q.n} phiếu`, W / 2, y + 638); y += 684;
             }
             x.font = '700 34px "Be Vietnam Pro"'; bang.forEach((p, i) => { x.fillStyle = i ? '#fff3cf' : '#ffe08a'; x.fillText(`${i + 1}. ${tenThat(p)}: ${diem[p]} điểm`, W / 2, y + 40 + i * 56); });
             x.fillStyle = '#ffe08a'; x.font = '600 30px "Be Vietnam Pro"'; x.fillText(location.host || 'lixi-may-man.web.app', W / 2, c.height - 52);
@@ -171,6 +174,6 @@ const ThiVe = (() => {
         });
         return api;
     }
-    return { DE, VONG, CUOI, BAU, KQ, phaCua, vongCua, giayBuoc, deCua, demPhieu, tinhDiem, thuTu, batDau, vao };
+    return { DE, CAU, VONG, CUOI, BAU, KQ, phaCua, vongCua, giayBuoc, deCua, demPhieu, tinhDiem, thuTu, batDau, vao };
 })();
 if (typeof module !== 'undefined') module.exports = ThiVe;

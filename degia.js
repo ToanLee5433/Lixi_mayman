@@ -3,21 +3,23 @@
 // Dùng chung bàn và sổ chuyền (chuyen/{ván}) với tamsao.js. N người: bước 0..2N-1 là các nét, 2N bầu, 2N+1 đoán từ, sau đó coi kết quả.
 const DeGia = (() => {
     const CHU_DE = {
-        'Món ngày Tết': 'bánh chưng|bánh tét|mứt dừa|dưa hành|giò lụa|xôi gấc|nem rán|hạt dưa|thịt kho|củ kiệu',
+        'Món ăn': 'bánh chưng|bánh tét|tô phở|bánh mì|quả trứng|xúc xích|cây kem|bánh kem|ly trà|kẹo mút',
         'Con vật': 'con dê|con gà|con heo|con trâu|con mèo|con rồng|con voi|con khỉ|con cá|con cua|con rắn|con ngựa',
         'Đồ trong nhà': 'cái quạt|nồi cơm điện|tủ lạnh|đồng hồ|cái chổi|bình hoa|đôi đũa|cái ghế|cái giường|ấm trà|cái thang|đèn lồng',
-        'Chơi Tết': 'bầu cua|lô tô|múa lân|pháo hoa|kéo co|đánh đu|thả diều|cờ tướng|hát karaoke|bịt mắt bắt dê|lì xì|chợ hoa',
+        'Đồ ngày Tết': 'bao lì xì|cây mai|cành đào|đèn lồng|nón lá|mâm ngũ quả|pháo hoa|câu đối|cây nêu|đầu lân|hộp mứt|cây quất',
         'Hoa trái': 'hoa mai|hoa đào|dưa hấu|quả quất|nải chuối|quả dứa|quả bưởi|quả xoài|chùm nho|hoa sen|quả dừa|quả táo',
         'Đi lại': 'xe đạp|xe máy|ô tô|xe buýt|máy bay|tàu hoả|thuyền buồm|xích lô|trực thăng|khinh khí cầu'
     };
-    const NET = 30, BAU = 45, DOAN = 25, VONG = 2;
+    // Chỉ có khi chủ bàn chọn đề Khó.
+    const CHU_DE_KHO = { ...CHU_DE, 'Việc làm ngày Tết': 'múa lân|gói bánh|đếm tiền|kéo co|đánh đu|câu cá|nhảy dây|hát karaoke|quét nhà|rửa chén' };
+    const NET = 45, BAU = 45, DOAN = 25, VONG = 2;
     const MUC = [1, 4, 5, 6, 2, 7, 8, 0]; // mỗi người một màu mực (chỉ số trong bảng màu chung), để soi được ai vẽ nét nào
 
     // ---------- Luật (không đụng giao diện, chạy được bằng node) ----------
     const bam = c => { let h = 2166136261; for (const x of String(c)) h = Math.imul(h ^ x.codePointAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822519); return (h ^ h >>> 13) >>> 0; };
     /** Đề của ván, mọi máy tính giống nhau từ số ngẫu nhiên của ván. */
-    function deCua(hat, n) {
-        const ten = Object.keys(CHU_DE)[bam(hat + ':chu-de') % Object.keys(CHU_DE).length], ds = CHU_DE[ten].split('|'), tu = ds[bam(hat + ':tu') % ds.length];
+    function deCua(hat, n, kho) {
+        const bo = kho ? CHU_DE_KHO : CHU_DE, ten = Object.keys(bo)[bam(hat + ':chu-de') % Object.keys(bo).length], ds = bo[ten].split('|'), tu = ds[bam(hat + ':tu') % ds.length];
         const xep = a => [...a].sort((x, y) => bam(hat + ':' + x) - bam(hat + ':' + y));
         return { chuDe: ten, tu, gia: bam(hat + ':de-gia') % n, chon: xep([tu, ...xep(ds.filter(x => x !== tu)).slice(0, 5)]) };
     }
@@ -29,11 +31,11 @@ const DeGia = (() => {
     const biBat = (ph, gia) => ph[gia] > 0 && ph.every((x, p) => p === gia || x < ph[gia]);
     function pha(d, n, s, gia) { return s < VONG * n ? 've' : s === VONG * n ? 'bau' : s === VONG * n + 1 && biBat(demPhieu(d, n), gia) ? 'doan' : 'kq'; }
 
-    async function batDau(ban, t) { await TamSao.batDau(ban, t, 'gia'); }
+    async function batDau(ban, t, kho) { await TamSao.batDau(ban, t, kho, 'gia'); }
 
     // ---------- Màn chơi ----------
     function vao(o) {
-        const { ban: b, keu, veTranh } = o, B = ChoiBan, esc = B.esc, v = b.data.van, r = v.r, N = v.n, ref = db.ref(`choiBan/${b.ma}/chuyen/${r}`), de = deCua(v.s, N);
+        const { ban: b, keu, veTranh } = o, B = ChoiBan, esc = B.esc, v = b.data.van, r = v.r, N = v.n, ref = db.ref(`choiBan/${b.ma}/chuyen/${r}`), de = deCua(v.s, N, v.k === 1);
         let d = {}, dong = false, lap = 0, khoa = '', daNop = new Set(), henQua = 0, g = null, chon = null, daKeu = -1, soNet = 0, chay = 0;
         const s = o.moSan(`<header class="ve-tren"><button class="gop-nho" data-v="thoat" aria-label="Rời ván">✕</button><div class="ve-de" data-v="de"></div>${o.dongHo}<button class="gop-nho" data-v="tieng" aria-label="Âm thanh">♪</button></header>
             <ul class="ve-hang ts-hang gia-hang" data-v="hang"></ul><button type="button" class="gia-vai" data-v="vai"></button><div class="ve-to"><canvas data-v="ve" aria-label="Tờ giấy chung"></canvas><div class="ve-the" data-v="the"></div></div>
@@ -184,6 +186,6 @@ const DeGia = (() => {
         });
         return api;
     }
-    return { CHU_DE, NET, BAU, DOAN, VONG, MUC, deCua, demPhieu, biBat, pha, batDau, vao };
+    return { CHU_DE, CHU_DE_KHO, NET, BAU, DOAN, VONG, MUC, deCua, demPhieu, biBat, pha, batDau, vao };
 })();
 if (typeof module !== 'undefined') module.exports = DeGia;

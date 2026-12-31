@@ -42,16 +42,16 @@ const server = http.createServer((request, response) => {
     await chu.locator('[data-nhip=tha]').click(); await chu.locator('.ve-nhip').scrollIntoViewIfNeeded(); await chup(chu, 'phong-cho-chu'); await chu.setViewportSize({ width: 390, height: 740 });
     await chu.locator('[data-b=batdau]').click();
     for (const m of may) await m.locator('.ve-san').waitFor();
-    // Người tới lượt chọn từ, lượt dài đúng 180 giây.
+    // Người tới lượt chọn từ, lượt dài đúng 210 giây.
     const nguoiVe = await Promise.any(may.map(m => m.locator('.ve-ba').waitFor({ timeout: 15000 }).then(() => m)));
-    await nguoiVe.locator('.ve-ba [data-t="0"]').click();
+    await chup(nguoiVe, 'chon-tu'); await nguoiVe.locator('.ve-ba [data-t="0"]').click();
     await nguoiVe.waitForFunction(() => VeDoan.van?.pha?.p === 've');
-    const tong = await nguoiVe.evaluate(() => VeDoan.van.pha.tong); assert.equal(tong, 180);
+    const tong = await nguoiVe.evaluate(() => VeDoan.van.pha.tong); assert.equal(tong, 210);
     const tu = await nguoiVe.evaluate(() => VeDoan.van.tu), doan = may.filter(m => m !== nguoiVe);
     const o = await nguoiVe.locator('[data-v=ve]').boundingBox();
     await nguoiVe.mouse.move(o.x + o.width * .2, o.y + o.height * .3); await nguoiVe.mouse.down(); for (let i = 1; i <= 24; i++) await nguoiVe.mouse.move(o.x + o.width * (.2 + i * .025), o.y + o.height * (.3 + Math.sin(i / 4) * .2)); await nguoiVe.mouse.up();
     for (const d of doan) await d.waitForFunction(() => VeDoan.van?.pha?.p === 've' && VeDoan.van.g.tranh.net.length === 1);
-    assert.ok(Number(await doan[0].locator('[data-v=gio] b').textContent()) > 150, 'đồng hồ phải còn rộng rãi');
+    assert.ok(Number(await doan[0].locator('[data-v=gio] b').textContent()) > 180, 'đồng hồ phải còn rộng rãi');
     await chup(doan[1], 'dang-doan');
     // Đoán hết thì qua đáp án ngay, không bắt ai chờ hết giờ.
     const luc = Date.now();

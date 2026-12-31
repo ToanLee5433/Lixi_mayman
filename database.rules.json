@@ -361,6 +361,9 @@
           "m": {
             ".validate": "newData.val() == 'ts' || newData.val() == 'thi' || newData.val() == 'gia'"
           },
+          "k": {
+            ".validate": "newData.val() == 1"
+          },
           "$other": {
             ".validate": false
           }
@@ -402,6 +405,9 @@
           },
           "b": {
             ".validate": "newData.val() == now"
+          },
+          "x": {
+            ".validate": "newData.isNumber() && newData.val() >= 30 && newData.val() <= 300 && newData.val() % 1 == 0"
           },
           "$other": {
             ".validate": false

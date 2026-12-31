@@ -11,7 +11,10 @@ for (const [doan, tu] of [['con lợn', 'con heo'], ['lợn đất', 'heo đất
     ['chắc là con gà', 'con gà'], ['con gà đó nha', 'con gà'], ['hình như là bánh chưng phải không', 'bánh chưng'], ['ngoi nha', 'ngôi nhà'], ['banh chun', 'bánh chưng'], ['bánh chưgn', 'bánh chưng'], ['con chuộtt', 'con chuột']]) assert.equal(V.chuan(doan), V.chuan(tu), doan + ' = ' + tu);
 for (const [doan, tu] of [['đau lưng', 'đau bụng'], ['gà hay vịt', 'con gà'], ['bánh tét', 'bánh chưng'], ['ô tô', 'cái dù'], ['con gấu', 'con trâu'], ['nhảy dù', 'nhảy dây'], ['không phải con gà', 'con gà']]) assert.notEqual(V.chuan(doan), V.chuan(tu), doan + ' không phải ' + tu);
 assert.ok(V.chungChu('bánh tét', 'bánh chưng')); assert.ok(!V.chungChu('con gà', 'con trâu')); assert.ok(!V.chungChu('bánh chưng', 'bánh chưng')); assert.ok(!V.chungChu('pháo', 'bánh chưng'));
-assert.equal(V.goiY('bánh chưng'), '4 5'); assert.equal(V.baTu(() => 0).length, 3); assert.ok(!V.baTu(() => 0, ['bánh chưng']).includes('bánh chưng'));
+assert.equal(V.goiY('bánh chưng'), '4 5'); assert.equal(V.baTu(() => 0).length, 3);
+// Đề mặc định chỉ lấy ba mức đồ vật; mức việc làm, cảnh chỉ ra khi chủ bàn chọn Khó. Đề càng khó càng nhiều giờ.
+for (let i = 0; i < 300; i++) { assert.ok(V.baTu(Math.random).every(t => V.muc(t) < 3)); assert.deepEqual(V.baTu(Math.random, [], true).map(V.muc), [1, 2, 3]); }
+assert.deepEqual([0, 1, 2, 3].map(m => V.giayDe(150, m)), [150, 188, 225, 263]); assert.equal(V.giayDe(210, 3), 300); assert.ok(!V.baTu(() => 0, ['bánh chưng']).includes('bánh chưng'));
 for (const t of moi) assert.ok(V.goiY(t).length <= 40 && t.length <= 40);
 
 // Nét: gói rồi mở ra không đổi, tin hỏng không làm sập.
@@ -31,7 +34,7 @@ d.ghe[0] = g(); d.ghe[6] = g({ h: 100 }); d.trung = { 100: { 2: t0 + 12000, 5: t
 d.luot.k = 105; d.luot.g = 6; d.trung = {}; assert.equal(V.pha(d, t0 + 9000 + V.T * 1000 + 8000).p, 'het'); d.van.r = 2; for (const i in d.ghe) d.ghe[i].r = 2; assert.equal(V.pha(d, t0 + 9000).i, 0, 'ván mới bắt đầu lại từ lượt đầu');
 assert.equal(V.diemDoan(0, 0), 50 + V.T);
 // Nhịp chơi ghi ở van.t: lượt dài đúng như chủ bàn chọn, điểm đoán vẫn cùng một thang.
-assert.deepEqual(Object.values(V.NHIP).map(x => x[1]), [75, 120, 180]);
+assert.deepEqual(Object.values(V.NHIP).map(x => x[1]), [90, 150, 210]);
 assert.equal(V.diemDoan(0, 0, 180), 130); assert.equal(V.diemDoan(0, 90000, 180), 90); assert.equal(V.diemDoan(0, 200000, 180), 50);
 { const d2 = { van: { r: 1, s: 0, b: t0, n: 2, t: 120 }, ghe: { 0: g(), 1: g() }, luot: { k: 100, g: 0, h: 'x', d: '3', b: t0 } }; let k = V.pha(d2, t0 + 119000); assert.deepEqual([k.p, k.tong, k.con], ['ve', 120, 1000]); assert.equal(V.pha(d2, t0 + 121000).p, 'lo'); d2.trung = { 100: { 1: t0 + 30000 } }; assert.equal(V.pha(d2, t0 + 31000).p, 'lo', 'cả bàn đoán ra thì qua lượt sớm'); } assert.equal(V.diemDoan(0, 1e9), 50); assert.ok(V.soLuot(8) <= 24);
 (async () => {

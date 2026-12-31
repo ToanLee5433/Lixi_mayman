@@ -1,7 +1,9 @@
 // Thể lệ Thi vẽ bầu chọn: đề, phiếu, điểm, thứ tự treo tranh, qua bước.
 const assert = require('node:assert/strict');
 const T = require('../thive.js'), S = require('../tamsao.js');
-assert.ok(T.DE.length >= 36 && new Set(T.DE).size === T.DE.length);
+assert.ok(T.DE.length >= 36 && new Set(T.DE).size === T.DE.length && T.CAU.length >= 36);
+assert.ok(T.DE.every(t => t.split(' ').length <= 4), 'đề thường chỉ là một thứ');
+assert.ok(T.CAU.includes(T.deCua(5, 0, true)) && T.DE.includes(T.deCua(5, 0)));
 for (const hat of [0, 7, 4294967295]) assert.equal(new Set([0, 1, 2].map(k => T.deCua(hat, k))).size, 3, 'ba vòng ba đề khác nhau');
 assert.deepEqual([0, 1, 2, 3, 8].map(T.phaCua), ['ve', 'bau', 'kq', 've', 'kq']); assert.equal(T.CUOI, 8);
 assert.deepEqual([0, 1, 2].map(s => T.giayBuoc(s, 120)), [120, T.BAU, T.KQ]);

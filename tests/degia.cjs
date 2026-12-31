@@ -8,6 +8,8 @@ for (let hat = 1; hat < 400; hat++) {
     assert.ok(d.gia >= 0 && d.gia < 5 && d.chon.length === 6 && new Set(d.chon).size === 6 && d.chon.includes(d.tu) && d.chon.every(x => T.CHU_DE[d.chuDe].split('|').includes(x)));
     assert.deepEqual(T.deCua(hat, 5), d, 'máy nào tính cũng ra như nhau');
 }
+assert.ok(!('Việc làm ngày Tết' in T.CHU_DE) && 'Việc làm ngày Tết' in T.CHU_DE_KHO);
+assert.ok(Array.from({ length: 200 }, (_, h) => T.deCua(h, 4, true).chuDe).includes('Việc làm ngày Tết'));
 assert.equal(vai.size, 5, 'ai cũng có lúc làm Dê giả'); assert.equal(cd.size, Object.keys(T.CHU_DE).length);
 const d = { bai: { 8: { 0: 't2', 1: 't2', 2: 't0', 3: 't3' } } }; // người 3 tự bầu mình: bỏ
 assert.deepEqual(T.demPhieu(d, 4), [1, 0, 2, 0]); assert.ok(T.biBat([1, 0, 2, 0], 2)); assert.ok(!T.biBat([2, 0, 2, 0], 2), 'hoà thì thoát'); assert.ok(!T.biBat([0, 0, 0, 0], 0));
