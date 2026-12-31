@@ -10,6 +10,11 @@
 #screen-result.is-sealed.is-held .quay-cho:not(:empty) { visibility: hidden; }
 @media (max-height: 500px) { #screen-result.is-sealed .quay-cho:not(:empty) { right: auto; max-width: 190px; } }
 #screen-result.is-sealed .quay-ghi { padding: 2px 8px; border-radius: 6px; background: #2a0104d9; color: #fff4d6; }
+/* Điện thoại thấp: nút camera nằm dưới Quay ngay nên thu vòng quay lại cho nút khỏi rớt ra ngoài màn. */
+@media (max-width: 700px) and (max-height: 700px) and (orientation: portrait) {
+    #screen-game-wheel .lucky-stage:has(~ .quay-cho:not(:empty)) { width: min(94%, max(202px, calc(100svh - 420px))); margin: 24px auto 12px; }
+    #screen-game-wheel .quay-cho { margin-top: 4px; }
+}
 .quay-khung { position: fixed; z-index: 1200; top: calc(8px + env(safe-area-inset-top)); right: 8px; width: clamp(84px, 24vw, 160px); border: 2px solid #ffd263; border-radius: 12px; overflow: hidden; background: #2a0104; box-shadow: 0 8px 22px #1f010399; pointer-events: none; }
 .quay-khung canvas { display: block; width: 100%; height: auto; }
 .quay-mat { position: absolute; width: 1px; height: 1px; opacity: 0; }

@@ -169,7 +169,7 @@ const Quay = {
         rec.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
         rec.onstop = () => {
             const mime = (rec.mimeType || type || 'video/webm').split(';')[0];
-            this.cancel();
+            if (this.rec === rec) this.cancel(); // đã dọn từ trước (rời màn) thì chỉ còn việc đưa video ra
             if (chunks.length) this.sheet(new Blob(chunks, { type: mime }));
         };
         this.status.textContent = '● Đang quay';
@@ -189,14 +189,14 @@ const Quay = {
         if (this.rec && this.rec.state !== 'inactive') this.rec.stop();
     },
 
-    // Tắt camera và bỏ đoạn đang quay dở.
+    // Tắt camera. Đoạn chưa thấy số lộc thì bỏ; đã thấy rồi (bấm chơi tiếp sớm) thì vẫn đưa video ra.
     cancel() {
         this.turn++;
         this.timers.forEach(clearTimeout); this.timers = [];
         cancelAnimationFrame(this.raf);
-        const rec = this.rec;
+        const rec = this.rec, keep = Boolean(this.prize);
         this.rec = null; this.prize = null;
-        if (rec && rec.state !== 'inactive') { rec.onstop = null; rec.stop(); }
+        if (rec && rec.state !== 'inactive') { if (!keep) rec.onstop = null; rec.stop(); }
         this.cam?.getTracks().forEach(track => track.stop());
         this.cam = null;
         this.box?.remove(); this.box = null;
