@@ -120,11 +120,28 @@ const HuongDan = (() => {
     // hoặc null (đang không có gì để chỉ), hoặc 'het'. Thêm rong: bề ngang lộ ra của đích; vung: vùng bóng nói phải tránh.
     // keo: { dx, dy, man } thì bàn tay làm mẫu cú vuốt (px), không khoanh đích; loi rỗng thì không có bóng nói.
     let lop = null, dongHo = 0;
-    const daThay = new Set();
+    const daThay = new Set(), daCuon = new Set();
     function tatChi(id) { if (id) { nho.chi[id] = 1; luu(); } lop?.remove(); lop = null; }
+    function dayLo() { // mép dưới còn nhìn thấy: trừ thanh điều hướng, trừ khi màn chơi phủ kín lên nó
+        const thanh = document.querySelector('nav[aria-label="Điều hướng chính"]'), r = thanh?.getBoundingClientRect();
+        if (!r?.height || r.top < innerHeight / 2) return innerHeight;
+        const tren = document.elementsFromPoint(r.left + 12, r.top + r.height / 2).find(e => !e.closest('.hd-chi'));
+        return thanh.contains(tren) ? r.top : innerHeight;
+    }
     function ve1(id, g, khung) {
         const o = g.o, r = o.getBoundingClientRect();
         if (!r.width || !r.height || getComputedStyle(o).visibility === 'hidden') { lop?.remove(); lop = null; return; }
+        // Thanh dưới của điện thoại đè lên trang: đích khuất thì cuộn tới một lần, không bao giờ chỉ vào chỗ bị che
+        const day = dayLo();
+        if (!g.keo) {
+            if ((r.bottom > day + 4 || r.top < 0) && r.height < day - 90 && !daCuon.has(id + g.khoa)) {
+                daCuon.add(id + g.khoa);
+                o.scrollIntoView({ block: 'center', behavior: document.documentElement.dataset.motion === 'reduce' || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+                return;
+            }
+            const giua = r.top + r.height / 2;
+            if (giua > day - 6 || giua < 6) { lop?.remove(); lop = null; return; }
+        }
         const rongDich = g.rong ? Math.min(r.width, g.rong) : r.width; // lá xếp chồng: chỉ vào phần còn lộ ra
         if (!lop?.isConnected) {
             lop = document.createElement('div'); lop.className = 'hd-chi';
@@ -153,7 +170,7 @@ const HuongDan = (() => {
         vong.style.cssText = `left:${r.left - 5}px;top:${r.top - 5}px;width:${rongDich + 10}px;height:${r.height + 10}px`;
         if (p.textContent !== g.loi) p.textContent = g.loi;
         bong.querySelector('.hd-hieu').hidden = !g.hieu;
-        const rong = innerWidth, cao = innerHeight, tren = r.top + r.height / 2 > cao / 2; // đích ở nửa dưới thì bóng nói nằm phía trên
+        const rong = innerWidth, cao = day, tren = r.top + r.height / 2 > cao / 2; // đích ở nửa dưới thì bóng nói nằm phía trên
         // Ngón chỉ vào phần dưới của đích; đích sát đáy quá thì chỉ từ trên xuống
         const nguoc = r.top + r.height * .6 + 62 > cao;
         tay.classList.toggle('hd-nguoc', nguoc);
