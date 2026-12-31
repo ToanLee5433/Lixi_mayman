@@ -52,10 +52,10 @@ const TamSao = (() => {
     }
 
     // ---------- Màn chơi ----------
-    /** o: { ban, giay, bangMau, ganDo, veTranh, moSan, dongHo, gio, keu, no, mung, nhac, mau, ve(lobby), vanNua() } */
+    /** o: { ban, giay, bangMau, ganDo, veTranh, net, moSan, dongHo, gio, keu, no, mung, nhac, mau, ve(lobby), vanNua() } */
     function vao(o) {
         const { ban: b, keu, veTranh } = o, B = ChoiBan, esc = B.esc, v = b.data.van, r = v.r, N = v.n, t = v.t || 120, ref = db.ref(`choiBan/${b.ma}/chuyen/${r}`);
-        let d = {}, dong = false, lap = 0, khoa = '', dangNop = -1, daNop = new Set(), nhap = {}, henQua = 0, moCu = '', phat = 0, daCx = {}, tim = {}, g = null, macDinh = null;
+        let d = {}, dong = false, lap = 0, khoa = '', dangNop = -1, daNop = new Set(), nhap = {}, henQua = 0, moCu = '', daCx = {}, tim = {}, g = null, macDinh = null;
         const s = o.moSan(`<header class="ve-tren"><button class="gop-nho" data-v="thoat" aria-label="Rời ván">✕</button><div class="ve-de" data-v="de"></div>${o.dongHo}<button class="gop-nho" data-v="tieng" aria-label="Âm thanh">♪</button></header>
             <ul class="ve-hang ts-hang" data-v="hang"></ul><p class="ts-cau" data-v="cau" hidden></p><div class="ve-to"><canvas data-v="ve" aria-label="Tờ giấy"></canvas><div class="ve-the" data-v="the"></div></div>${o.bangMau(false)}
             <div class="ts-so" data-v="so" hidden></div><div class="ts-duoi" data-v="duoi"></div>`, () => thoat(), () => d.buoc && d.buoc.s < N && toi() >= 0 ? { cau: 'Cả bàn đang chuyền tay dở. Rời ván hả?' } : null);
@@ -99,11 +99,23 @@ const TamSao = (() => {
         }
 
         // ---------- Mở sổ ----------
+        // Tranh tự vẽ lại từng nét. Mỗi khung chỉ vẽ thêm đoạn mới, không vẽ lại cả tờ, để máy yếu khỏi khựng.
         const tranhNho = (canvas, c, chay) => {
-            const tr = moTranh(c), x = canvas.getContext('2d');
-            if (!chay || matchMedia('(prefers-reduced-motion:reduce)').matches) { veTranh(x, tr, canvas.width); return; }
-            const tong = tr.net.reduce((a, n) => a + n.p.length, 0), bd = performance.now(), id = ++phat;
-            const khung = now => { if (dong || id !== phat || !canvas.isConnected) return; let con = Math.ceil(tong * Math.min(1, (now - bd) / 1400)); const phan = []; for (const n of tr.net) { if (con <= 0) break; phan.push({ ...n, p: n.p.slice(0, con) }); con -= n.p.length; } veTranh(x, { giay: tr.giay, net: phan }, canvas.width); if (now - bd < 1400) requestAnimationFrame(khung); };
+            const tr = moTranh(c), x = canvas.getContext('2d'), S = canvas.width;
+            if (!chay || matchMedia('(prefers-reduced-motion:reduce)').matches) { veTranh(x, tr, S); return; }
+            veTranh(x, { giay: tr.giay, net: [] }, S);
+            const tong = tr.net.reduce((a, n) => a + n.p.length, 0), bd = performance.now(); let k = 0, da = 0; // nét đang vẽ và số điểm đã vẽ của nét đó
+            let xong = 0;
+            const khung = now => {
+                if (dong || !canvas.isConnected) return;
+                const den = Math.ceil(tong * Math.min(1, (now - bd) / 1400));
+                while (k < tr.net.length && xong + da < den) {
+                    const n = tr.net[k], them = Math.min(n.p.length, den - xong);
+                    if (them > da) o.net(x, { ...n, p: n.p.slice(0, them) }, S, Math.max(1, da - 1));
+                    da = them; if (da < n.p.length) break; xong += da; da = 0; k++;
+                }
+                if (den < tong) requestAnimationFrame(khung);
+            };
             requestAnimationFrame(khung);
         };
         const to = (cuon, i, chay) => {

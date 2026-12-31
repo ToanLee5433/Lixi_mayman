@@ -182,7 +182,7 @@ const VeDoan = (() => {
     function moVan() {
         if (ban.data.van?.m !== 'ts') { vaoVan(); return; }
         const b = ban, r = b.data.van.r;
-        napTS().then(() => { if (ban !== b || vanChoi || b.data.van.r !== r) return; vanChoi = TamSao.vao({ ban: b, giay, bangMau, ganDo, veTranh, moSan, dongHo, gio, keu, mung, nhac, mau: MAUGHE, ve: () => ban && choBan(document.getElementById('hoi-stage')), vanNua: () => batDau(), dong: () => { vanChoi = null; } }); vanChoi.r = r; }, e => App.showToast(e.message, 'error'));
+        napTS().then(() => { if (ban !== b || vanChoi || b.data.van.r !== r) return; vanChoi = TamSao.vao({ ban: b, giay, bangMau, ganDo, veTranh, net, moSan, dongHo, gio, keu, mung, nhac, mau: MAUGHE, ve: () => ban && choBan(document.getElementById('hoi-stage')), vanNua: () => batDau(), dong: () => { vanChoi = null; } }); vanChoi.r = r; }, e => App.showToast(e.message, 'error'));
     }
     function vaoVan() {
         const b = ban, v = b.data.van, me = b.ghe; let g, lap = 0, dong = false, cu = '', tu = '', daChon = 0, roiLuc = 0, tuK = 0, daXem = {}, cong = {}, deLuc = 0, k0 = 0, nhacMuc = -1, daRa = [], guiCuoi = 0;
