@@ -36,6 +36,16 @@ const server = http.createServer((request, response) => {
         assert.equal(await page.locator('.dl-noi-goc').isVisible(), false, 'vừa mở trang thì nút Dê nổi chưa được che chữ');
         await done(page, `nha-${width}x${height}`);
     });
+    await thu('nút Đăng nhập trên đầu trang không bị cắt chữ ở mọi bề ngang điện thoại', async () => {
+        const page = await open(375, 667), cat = [];
+        for (const width of [320, 360, 365, 366, 370, 375, 384, 389, 390, 414, 430, 700]) {
+            await page.setViewportSize({ width, height: 700 }); await page.waitForTimeout(150);
+            const [co, can, giua] = await page.evaluate(() => { const n = document.getElementById('account-name'), r = e => e.getBoundingClientRect(); return [n.clientWidth, n.scrollWidth, r(document.querySelector('.site-tools')).left - r(document.querySelector('.wordmark')).right]; });
+            if (can > co || giua < 4) cat.push(`${width}px: chữ cần ${can}, chỉ có ${co}, cách tên trang ${Math.round(giua)}`);
+        }
+        assert.deepEqual(cat, []);
+        await done(page, 'dau-trang');
+    });
     await thu('lời chú dê chỉ lối đánh bài và chạm vào là tới', async () => {
         const page = await open(360, 640);
         assert.match(await page.locator('.hc-thoai').innerText(), /bài/i);
