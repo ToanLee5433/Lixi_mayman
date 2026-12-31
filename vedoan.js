@@ -65,6 +65,7 @@ const VeDoan = (() => {
     function moSan(html, thoat, hoi) {
         san?.dong(true);
         const nen = document.createElement('div'); nen.className = 've-san'; nen.setAttribute('role', 'dialog'); nen.setAttribute('aria-modal', 'true'); nen.setAttribute('aria-label', 'Vẽ đoán Tết'); nen.innerHTML = html; document.body.append(nen); document.body.classList.add('gop-dang-choi');
+        nen.tabIndex = -1; nen.style.outline = 'none'; nen.focus({ preventScroll: true }); // phím Esc ăn ngay cả khi không có ô nào đang chọn
         const vv = window.visualViewport, cao = () => { if (!vv) return; nen.style.height = vv.height + 'px'; nen.style.top = vv.offsetTop + 'px'; nen.classList.toggle('go', innerHeight - vv.height > 120); }; vv?.addEventListener('resize', cao); vv?.addEventListener('scroll', cao); cao();
         let het = false;
         // Nút ✕, phím Esc và nút lùi của máy đi cùng một đường: đang dở ván thì hỏi trước.
@@ -178,7 +179,7 @@ const VeDoan = (() => {
     function vaoVan() {
         const b = ban, v = b.data.van, me = b.ghe; let g, lap = 0, dong = false, cu = '', tu = '', daChon = 0, roiLuc = 0, tuK = 0, daXem = {}, cong = {}, deLuc = 0, k0 = 0, nhacMuc = -1, daRa = [], guiCuoi = 0;
         // Sổ điểm của ván nằm trên bàn: rời ván giữa chừng rồi "Vào ván đang vẽ" không mất điểm, cũng không được cộng hai lần.
-        const so = b.so?.r === v.r ? b.so : (b.so = { r: v.r, diem: 0, trung: 0, daTinh: new Set(), luot: [] });
+        const so = b.so?.r === v.r ? b.so : (b.so = { r: v.r, diem: 0, trung: 0, daTinh: new Set(), luot: [] }); if (so.trung) { tu = so.tu; tuK = so.trung; }
         const p0 = V.pha(b.data, B.bayGio()); b.trangThai({ r: v.r, s: Math.min(999999, so.diem), o: 1, h: p0.p === 've' ? p0.k : 0, x: 0 });
         const s = moSan(`<header class="ve-tren"><button class="gop-nho" data-v="thoat" aria-label="Rời ván">✕</button><div class="ve-de" data-v="de"></div>${dongHo}<button class="gop-nho" data-v="tieng" aria-label="Âm thanh">♪</button></header><ul class="ve-hang" data-v="hang"></ul>
             <div class="ve-to"><canvas data-v="ve" aria-label="Tranh đang vẽ"></canvas><div class="ve-the" data-v="the"></div></div>${bangMau(false)}
@@ -222,7 +223,7 @@ const VeDoan = (() => {
         }
         $('form').onsubmit = async e => {
             e.preventDefault(); const o = $('doan'), t = B.tenSach2(o.value), p = pNay; if (!t || p?.p !== 've' || p.g === b.ghe || so.trung === p.k) return; o.value = '';
-            if (await V.maHoa(`${b.ma}:${p.k}`, t) === p.h) { so.trung = p.k; tu = V.chuan(t); tuK = p.k; const n = V.diemDoan(p.b, B.bayGio()); b.trung(p.k); themDiem(n, p.k); $('doan').disabled = true; $('doan').blur(); loi(`Đúng rồi! +${n} điểm`, 'dung'); mung(2, $('de')); keu('dung'); $('form').hidden = true; return; }
+            if (await V.maHoa(`${b.ma}:${p.k}`, t) === p.h) { so.trung = p.k; tu = so.tu = V.chuan(t); tuK = p.k; const n = V.diemDoan(p.b, B.bayGio()); b.trung(p.k); themDiem(n, p.k); $('doan').disabled = true; $('doan').blur(); loi(`Đúng rồi! +${n} điểm`, 'dung'); mung(2, $('de')); keu('dung'); $('form').hidden = true; return; }
             if (tuK === p.k && V.gan(t, tu)) { loi(`<b>${esc(t)}</b> gần đúng rồi, ráng chút!`, 'gan'); keu('hat'); return; }
             b.doan(p.k, t); loi(`Bạn đoán “<b>${esc(t)}</b>” · thử lại`); keu('nac');
         };
