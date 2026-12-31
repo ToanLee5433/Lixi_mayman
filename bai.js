@@ -466,7 +466,7 @@ const Bai = (() => {
         root.addEventListener('keydown', event => {
             if (event.key === 'Escape' && sheets.some(k => !$('#b-' + k).hidden)) { event.preventDefault(); sheet(); return; }
             if (event.target.matches?.('input')) return;
-            if (event.key === 'Escape') { event.preventDefault(); if (asking) { asking = null; root.querySelector('.bai-chon')?.remove(); } else close(); return; }
+            if (event.key === 'Escape') { event.preventDefault(); if (asking) { asking = null; root.querySelector('.bai-chon')?.remove(); } else leaveAsk(); return; }
             if (event.key === 'Tab') { const all = [...root.querySelectorAll('button:enabled')].filter(el => el.offsetParent !== null), first = all[0], last = all.at(-1); if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); } else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); } return; }
             if (['ArrowLeft', 'ArrowRight'].includes(event.key) && document.activeElement?.dataset?.la) { const el = event.key === 'ArrowLeft' ? document.activeElement.previousElementSibling : document.activeElement.nextElementSibling; el?.focus({ preventScroll: true }); }
         });
