@@ -149,7 +149,7 @@ const Moi = (() => {
         } catch (error) {
             if (!con()) { if (the?.luot === luot) { the.dang = false; nut(); soat(); } return; } // khách đã bỏ đi giữa chừng
             const chu = /[À-ỹ]/.test(error?.message || '') ? error.message : 'Chưa vào được. Kiểm tra mạng rồi bấm lại nhé.';
-            the.dang = false; nut(); loi(chu); $('moi-google').hidden = !(k === 'phong' && /Google/.test(chu));
+            the.dang = false; nut(); if (/Thử lại nhé/.test(chu)) $('moi-vao').textContent = 'Thử lại'; loi(chu); $('moi-google').hidden = !(k === 'phong' && /Google/.test(chu));
         }
     }
 

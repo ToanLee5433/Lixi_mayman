@@ -30,12 +30,17 @@ const ChoiBan = (() => {
         const gheCua = () => ref.child('ghe/' + ban.ghe), moi = () => ({ u: uid, n: ten, at: gio(), r: 0, s: 0, h: 0, x: 0, o: 0 });
         async function ngoi() {
             toi = { ...moi(), ...(toi ? { r: toi.r, s: toi.s, h: toi.h, x: toi.x, o: toi.o, ...(toi.p ? { p: toi.p } : {}) } : {}) };
-            const nay = (await ref.child('ghe').get()).val() || {}, thu = Array.from({ length: GHE }, (_, i) => i), cu = thu.find(i => nay[i]?.u === uid);
-            for (const i of cu === undefined ? thu.filter(i => !nay[i]) : [cu]) {
-                const cho = ref.child('ghe/' + i); await cho.onDisconnect().remove();
-                try { await cho.set(toi); ban.ghe = i; muon = true; return; } catch (error) { await cho.onDisconnect().cancel().catch(() => {}); if (!tuChoi(error)) throw error; }
+            // Bị từ chối chưa chắc là hết ghế: đọc lại, còn ghế thì thử thêm một lượt rồi mới báo chưa nối được.
+            for (let lan = 0; ; lan++) {
+                const nay = (await ref.child('ghe').get()).val() || {}, thu = Array.from({ length: GHE }, (_, i) => i), cu = thu.find(i => nay[i]?.u === uid);
+                const trong = cu === undefined ? thu.filter(i => !nay[i]) : [cu];
+                if (!trong.length) throw new Error('Bàn đã đủ tám người. Rủ nhau mở bàn khác nhé.');
+                if (lan > 1) throw new Error('Chưa kết nối được với bàn. Thử lại nhé.');
+                for (const i of trong) {
+                    const cho = ref.child('ghe/' + i); await cho.onDisconnect().remove();
+                    try { await cho.set(toi); ban.ghe = i; muon = true; return; } catch (error) { await cho.onDisconnect().cancel().catch(() => {}); if (!tuChoi(error)) throw error; }
+                }
             }
-            throw new Error('Bàn đã đủ tám người. Rủ nhau mở bàn khác nhé.');
         }
         const nghe = Object.fromEntries(phan.map(p => [p, snap => { ban.data[p] = snap.val(); if (!dongLai) ban.khiDoi?.(p); }]));
         const mat = snap => { if (!snap.val() && !dongLai && muon) ban.khiMat?.(); };
