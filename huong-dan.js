@@ -15,7 +15,14 @@ const HuongDan = (() => {
         dechay: ['Dê chạy Tết', 'art/3d/chay-bia.webp?v=chay1', 'hd-chay.js?v=hd1'],
         vedoan: ['Vẽ đoán Tết', 'art/3d/ve-bia.webp?v=ve1', 'hd-vedoan.js?v=hd1'],
         gopqua: ['Gộp quả', 'art/3d/q-duahau.webp?v=tro4', 'hd-gop.js?v=hd1'],
-        nguphuc: ['Săn Ngũ Phúc', 'art/3d/bao-0.webp?v=gam1', 'hd-gop.js?v=hd1']
+        nguphuc: ['Săn Ngũ Phúc', 'art/3d/bao-0.webp?v=gam1', 'hd-gop.js?v=hd1'],
+        baucua: ['Bầu cua', 'art/3d/i-batlac.webp?v=tro7', 'hd-le.js?v=hd1'],
+        loto: ['Lô tô', 'art/3d/i-loto.webp?v=tro7', 'hd-le.js?v=hd1'],
+        dovui: ['Đố vui Tết', 'art/3d/i-dovui.webp?v=tro7', 'hd-le.js?v=hd1'],
+        nhip: ['Đọc theo nhịp', 'art/3d/i-nhip.webp?v=tro7', 'hd-le.js?v=hd1'],
+        nguqua: ['Bày mâm ngũ quả', 'art/3d/i-nguqua.webp?v=tro7', 'hd-le.js?v=hd1'],
+        phaohoa: ['Bắn pháo hoa', 'art/3d/i-phao.webp?v=tro7', 'hd-le.js?v=hd1'],
+        xinchu: ['Xin chữ ông đồ', 'art/3d/i-but.webp?v=tro7', 'hd-le.js?v=hd1']
     };
     let nho = { xem: {}, chi: {} };
     try { nho = { ...nho, ...JSON.parse(localStorage.getItem(KHOA)) }; } catch { /* Máy chặn lưu thì lần nào cũng như lần đầu. */ }

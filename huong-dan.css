@@ -131,6 +131,19 @@
 .hd-canh .hd-gop-ngoc {border-radius:50%;background:radial-gradient(circle,#0c5a43,#03241b);box-shadow:0 0 0 1.200cqw #b9f0cf}
 .hd-canh .hd-gop-kim {border-radius:50%;background:radial-gradient(circle,#8a5a12,#3a1f04);box-shadow:0 0 0 1.200cqw #fff0b8}
 
+/* Các sạp nhỏ: thẻ, bóng số, cột nhịp, mâm, ô gõ, liễn */
+.hd-canh .hd-le-the {gap:.6cqw;border-radius:2.500cqw;background:#fffaf0;color:#4a1208;box-shadow:inset 0 0 0 .5cqw #e3ad4e;font-size:3.600cqw}
+.hd-canh .hd-le-the img {width:auto;height:14cqw;max-width:100%}
+.hd-canh .hd-le-the.hd-chon {background:linear-gradient(#fff3b0,#ffc43a);box-shadow:inset 0 0 0 .8cqw #d3121b}
+.hd-canh .hd-le-the.hd-sang {background:#ffb627;box-shadow:inset 0 0 0 .5cqw #fff6e0,0 0 4cqw #ffc94d}
+.hd-canh .hd-le-the.hd-dung {background:#0f7a52;color:#fff}
+.hd-canh .hd-le-the.hd-sai {background:#a80f16;color:#fff}
+.hd-canh .hd-le-bong {border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffe29a 60%,#e39a24);color:#7a0a10;font:900 10cqw var(--serif)}
+.hd-canh .hd-le-cot {border-radius:2cqw;background:linear-gradient(#ffd263,#d3121b);translate:-50% -50%}
+.hd-canh .hd-le-mam {border-radius:99px;background:linear-gradient(#ffcf6a,#9a5a1a)}
+.hd-canh .hd-le-o {justify-content:start;padding-left:3cqw;border-radius:3cqw;background:#fffaf0;color:#7a4a3a;font-size:4cqw}
+.hd-canh .hd-le-lien {border-radius:2cqw;background:linear-gradient(#e5202a,#9a0a12);box-shadow:inset 0 0 0 1.200cqw #ffcf6a;color:#ffe29a;font:900 8cqw var(--serif)}
+
 /* Ngón tay: đầu ngón nằm đúng toạ độ đặt */
 .hd-tay {position:absolute;z-index:8;width:0;height:0;pointer-events:none}
 .hd-tay svg {position:absolute;left:-4.500cqw;top:-1.200cqw;width:13cqw;height:auto;filter:drop-shadow(0 1.200cqw 1.200cqw #0008)}
