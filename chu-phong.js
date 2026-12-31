@@ -51,6 +51,13 @@ const ChuPhong = (() => {
         return { l: m.actualBoundingBoxLeft, r: m.actualBoundingBoxRight, a: m.actualBoundingBoxAscent, d: m.actualBoundingBoxDescent, rong: m.width };
     }
 
+    const daDo = new Map(); // đo chữ cỡ 1000 tốn thời gian trên máy yếu: nhớ lại
+    function doNho(chu, phong) {
+        const k = phong + '|' + chu; let m = daDo.get(k);
+        if (!m) { if (daDo.size > 600) daDo.clear(); daDo.set(k, m = do_(chu, phong, 1000)); }
+        return m;
+    }
+
     /** Chữ lớn trong khung {x, y, w, h}: mỗi tiếng một mảnh. Chưa có phông thì trả về null. */
     function xep(chu, khung) {
         if (!san) return null;
@@ -200,6 +207,16 @@ const ChuPhong = (() => {
         return d;
     }
 
+    /** Xếp các điểm theo lúc mực tới, đếm theo từng khắc thay vì so từng cặp (nhanh hơn hẳn trên máy yếu). */
+    function theoLuc(d, ds) {
+        let lon = 0; for (const i of ds) if (d[i] > lon) lon = d[i];
+        const dem = new Int32Array((lon * 2 | 0) + 2), ra = new Int32Array(ds.length);
+        for (const i of ds) dem[(d[i] * 2 | 0) + 1]++;
+        for (let k = 1; k < dem.length; k++) dem[k] += dem[k - 1];
+        for (const i of ds) ra[dem[d[i] * 2 | 0]++] = i;
+        return ra;
+    }
+
     /**
      * alpha (w × h) và hành trình đầu bút → d: lúc mực hiện ở từng điểm (-1 là không có mực).
      * Đầu bút quét đĩa mực rộng theo bề dày nét tại chỗ đó; chỗ đĩa không tới (xơ cọ) theo điểm mực liền kề.
@@ -228,16 +245,21 @@ const ChuPhong = (() => {
         }
         const d = new Float32Array(N).fill(-1), hut = Math.round(em * .0143);
         const min = Math.max(2, em * .0129), max = Math.max(3, em * .0857), them = Math.max(1.2, em * .0071);
-        for (const [t, mx, my, , ep] of ht.moc) {
+        let nx = -1e9, ny = -1e9, nr = 0, net = -1;
+        for (let n = 0; n < ht.moc.length; n++) {
+            const [t, mx, my, so, ep] = ht.moc[n];
+            // Đĩa mực sát đĩa trước gần như không thêm gì: bỏ qua cho máy yếu đỡ tính
+            if (so === net && ht.moc[n + 1]?.[3] === so && (mx - nx) ** 2 + (my - ny) ** 2 < (nr * .3) ** 2) continue;
             // Bắt đầu đĩa mực ở giữa bề dày nét gần đầu bút nhất
             let cx = Math.round(mx), cy = Math.round(my), tot = -1e9;
             for (let y = cy - hut, y1 = cy + hut; y <= y1; y++) for (let x = Math.round(mx) - hut; x <= Math.round(mx) + hut; x++) {
                 if (x < 0 || y < 0 || x >= w || y >= h || !day[y * w + x]) continue;
-                const diem = day[y * w + x] - .35 * Math.hypot(x - mx, y - my);
+                const diem = day[y * w + x] - .35 * Math.sqrt((x - mx) * (x - mx) + (y - my) * (y - my));
                 if (diem > tot) { tot = diem; cx = x; cy = y; }
             }
             const trong = cx >= 0 && cy >= 0 && cx < w && cy < h, id = trong ? nhan[cy * w + cx] : 0;
             const r = ep || Math.max(min, Math.min(max, (trong ? day[cy * w + cx] : 0) * 1.25 + them));
+            nx = mx; ny = my; nr = r; net = so;
             for (let y = Math.max(0, Math.ceil(cy - r)); y <= Math.min(h - 1, cy + r); y++) for (let x = Math.max(0, Math.ceil(cx - r)); x <= Math.min(w - 1, cx + r); x++) {
                 const i = y * w + x;
                 if (d[i] < 0 && muc[i] && (ep || !id || nhan[i] === id) && (x - cx) ** 2 + (y - cy) ** 2 <= r * r) d[i] = t;
@@ -245,7 +267,7 @@ const ChuPhong = (() => {
         }
         let cuoi = 0;
         for (let i = 0; i < N; i++) if (d[i] >= 0) hang[cuoi++] = i;
-        hang.subarray(0, cuoi).sort((a, b) => d[a] - d[b]);
+        hang.set(theoLuc(d, hang.subarray(0, cuoi)));
         for (let dau = 0; dau < cuoi; dau++) { const j = hang[dau]; quanh(j, q => { if (muc[q] && d[q] < 0) { d[q] = d[j] + 1; hang[cuoi++] = q; } }); }
         // Mảng mực rời đường bút không chạm tới: hiện theo mốc gần nó nhất
         for (let i = 0; i < N; i++) {
@@ -258,7 +280,7 @@ const ChuPhong = (() => {
     }
 
     const to_ = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
-    const thuTuCua = d => { const ds = []; d.forEach((v, i) => { if (v >= 0) ds.push(i); }); return ds.sort((a, b) => d[a] - d[b]); };
+    const thuTuCua = d => { const ds = []; for (let i = 0; i < d.length; i++) if (d[i] >= 0) ds.push(i); return theoLuc(d, ds); };
     /**
      * Chuẩn bị một mảnh để viết dần: ảnh mực đúng màu, hành trình đầu bút, và nap() tính lúc hiện của từng điểm khi tới lượt.
      * mau: hàm đặt fillStyle cho một context cỡ W×H.
@@ -268,7 +290,7 @@ const ChuPhong = (() => {
         const w = Math.max(1, Math.min(W, Math.ceil(m.hop.x1)) - x), h = Math.max(1, Math.min(H, Math.ceil(m.hop.y1)) - y);
         const ca = to_(W, H), cc = ca.getContext('2d'); cc.fillStyle = mau(cc); ve(cc, m);
         const muc = to_(w, h); muc.getContext('2d').drawImage(ca, -x, -y);
-        const nets = duong(m.chu, m.phong === LON ? 'lon' : 'nho', s => do_(s, m.phong, 1000));
+        const nets = duong(m.chu, m.phong === LON ? 'lon' : 'nho', s => doNho(s, m.phong));
         // Dòng chữ nhỏ giữ nguyên cỡ; chữ lớn thu lại cho máy yếu đỡ nặng
         const s = m.dong ? 1 : Math.min(1, (nets ? 320 : 230) / Math.max(w, h)), sw = Math.max(1, Math.round(w * s)), sh = Math.max(1, Math.round(h * s));
         const alpha = () => {
@@ -301,17 +323,21 @@ const ChuPhong = (() => {
         const bai = manh.map(m => soan(m, W, H, mau));
         const tong = bai.reduce((s, b) => s + b.dai + 30, 0) || 1, thoi = ms || Math.min(5200, 900 + tong * 2.2);
         let i = 0, batDau = 0, qua = 0, but = null, tam = null, anh = null, nhoCtx = null, daLoang = 0, cumSau = 0;
-        const xep = () => { c.clearRect(0, 0, W, H); c.drawImage(daCo, 0, 0); };
+        // Chỉ vẽ lại vùng của mảnh đang viết, không vẽ lại cả tờ mỗi khung hình
+        const veLai = b => { c.clearRect(b.x, b.y, b.w, b.h); c.drawImage(daCo, b.x, b.y, b.w, b.h, b.x, b.y, b.w, b.h); };
+        let lanVe = 0;
         let oBut = 0;
-        const xongManh = b => { cu.drawImage(b.muc, b.x, b.y); qua += b.dai + 30; i++; tam = null; daLoang = 0; cumSau = 0; oBut = 0; };
+        const xongManh = b => { cu.drawImage(b.muc, b.x, b.y); veLai(b); qua += b.dai + 30; i++; tam = null; daLoang = 0; cumSau = 0; oBut = 0; };
         const buoc = now => {
             if (huy) return;
             batDau ||= now;
+            if (!hienLuon && now - lanVe < 30) { khung = requestAnimationFrame(buoc); return; } // 30 hình mỗi giây là đủ mượt
+            lanVe = now;
             const t = hienLuon ? tong : (now - batDau) / thoi * tong;
             while (i < bai.length && t >= qua + bai[i].dai) xongManh(bai[i]);
-            xep();
             const b = bai[i];
             if (b) {
+                veLai(b);
                 const u = Math.max(0, Math.min(1, (t - qua) / b.dai));
                 if (!b.nap) { // không có đường bút cho dòng nhỏ: mực đi từ trái sang phải
                     const rong = Math.max(1, Math.round(b.w * u));
@@ -320,9 +346,11 @@ const ChuPhong = (() => {
                 } else {
                     if (!tam) { b.nap(); tam = to_(b.w, b.h); nhoCtx = to_(b.sw, b.sh); anh = nhoCtx.getContext('2d').createImageData(b.sw, b.sh); keu?.(); }
                     const toi = u * b.max;
-                    let gan = null, xaGan = 1e9;
+                    let gan = null, xaGan = 1e9, x0 = b.sw, y0 = b.sh, x1 = -1, y1 = -1; // vùng mực mới hiện
                     while (daLoang < b.thuTu.length && b.d[b.thuTu[daLoang]] <= toi) {
                         const p = b.thuTu[daLoang++]; anh.data[p * 4 + 3] = 255;
+                        const cot = p % b.sw, dongAnh = (p - cot) / b.sw;
+                        if (cot < x0) x0 = cot; if (cot > x1) x1 = cot; if (dongAnh < y0) y0 = dongAnh; if (dongAnh > y1) y1 = dongAnh;
                         const x = b.x + (p % b.sw + .5) * b.w / b.sw, y = b.y + (Math.floor(p / b.sw) + .5) * b.h / b.sh;
                         const l = but ? Math.hypot(x - but.x, y - but.y) : 0;
                         if (b.d[p] > toi - 4 && l < xaGan) { xaGan = l; gan = { x, y }; }
@@ -333,10 +361,14 @@ const ChuPhong = (() => {
                         but = { x: b.x + (x0 + (x1 - x0) * f) / b.s, y: b.y + (y0 + (y1 - y0) * f) / b.s };
                     } else if (gan) but = but && xaGan < 60 ? { x: but.x + (gan.x - but.x) * .5, y: but.y + (gan.y - but.y) * .5 } : gan;
                     if (cumSau < b.moc.length && toi >= b.moc[cumSau]) { if (cumSau) keu?.(); cumSau++; }
-                    nhoCtx.getContext('2d').putImageData(anh, 0, 0);
-                    const x = tam.getContext('2d');
-                    x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, b.w, b.h); x.drawImage(nhoCtx, 0, 0, b.w, b.h);
-                    x.globalCompositeOperation = 'source-in'; x.drawImage(b.muc, 0, 0);
+                    if (x1 >= 0) { // chỉ ghép lại đúng vùng vừa đổi, không ghép cả mảnh mỗi khung hình
+                        nhoCtx.getContext('2d').putImageData(anh, 0, 0, x0, y0, x1 - x0 + 1, y1 - y0 + 1);
+                        const x = tam.getContext('2d'), kx = b.w / b.sw, ky = b.h / b.sh;
+                        const ax = Math.max(0, Math.floor((x0 - 1) * kx)), ay = Math.max(0, Math.floor((y0 - 1) * ky));
+                        x.save(); x.beginPath(); x.rect(ax, ay, Math.ceil((x1 + 2) * kx) - ax, Math.ceil((y1 + 2) * ky) - ay); x.clip();
+                        x.clearRect(0, 0, b.w, b.h); x.drawImage(nhoCtx, 0, 0, b.w, b.h);
+                        x.globalCompositeOperation = 'source-in'; x.drawImage(b.muc, 0, 0); x.restore();
+                    }
                     c.drawImage(tam, b.x, b.y);
                 }
             }

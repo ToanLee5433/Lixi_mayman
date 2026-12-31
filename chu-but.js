@@ -563,7 +563,7 @@ const ChuBut = (() => {
         }
         function thayViet() {
             nhoHo = true; tay = null; choHo = false;
-            dangViet = viet(thay, nets, { mau: kieuMuc, ms: 2400, moi: but => { ban = true; hienKhung(); if (but) veBut(c, but.x, but.y, 0, 1, W / 900); } });
+            dangViet = viet(thay, nets, { mau: kieuMuc, ms: nets[0]?.phong ? 1800 + nets.length * 1500 : 2400, moi: but => { ban = true; hienKhung(); if (but) veBut(c, but.x, but.y, 0, 1, W / 900); } });
             dangViet.xong.then(ok => { if (!ok || huy) return; dangViet = null; hoanTat(); });
         }
 
