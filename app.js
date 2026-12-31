@@ -2578,7 +2578,7 @@ const App = {
         line.hidden = !line.dataset.co || xong;
         document.getElementById('receipt-title').textContent = them ? 'Còn lộc chưa trao' : xong ? 'Chủ phòng đánh dấu đã trao' : 'Đã gửi cho chủ phòng';
         document.getElementById('receipt-note').textContent = them
-            ? 'Chủ phòng đã đánh dấu trao phần trước đó, phần trúng thêm này thì chưa. Đưa họ mã trên là trao đúng người. Muốn gửi lại số tài khoản thì nhờ họ bỏ dấu đã trao.'
+            ? 'Chủ phòng đã đánh dấu trao phần trước đó, phần trúng thêm này thì chưa. Đưa họ mã trên, khi gặp mặt hoặc nhắn riêng, là họ trao đúng người.'
             : xong ? 'Phòng không giữ số tài khoản của bạn. Trang không kiểm tra được tiền đã về hay chưa, nếu chưa nhận thì nhắn thẳng chủ phòng nha.'
             : this.currentRoom?.fair ? 'Tiền thưởng do chủ phòng tự chuyển. Khi họ đánh dấu đã trao, số tài khoản này tự bị xoá khỏi phòng. Bạn cũng xoá được bất cứ lúc nào.'
                 : 'Tiền thưởng do chủ phòng tự chuyển. Khi tiền đã về, bạn nên xoá thông tin này.';
