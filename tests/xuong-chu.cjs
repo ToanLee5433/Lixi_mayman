@@ -68,6 +68,8 @@ const server = http.createServer((request, response) => {
         // Nút từ nơi khác: Dê Lộc giữ hàng nút của Dê, lời mời và thử thách không kèm thanh đổi
         await vao('');
         await page.evaluate(() => DeLoc.open('chat')); await yen();
+        assert.deepEqual(await o(), { hop: ['tl-hop'], man: 'screen-home', thanh: [] }); // chuyện trò mở khung trợ lý
+        await page.evaluate(() => { document.getElementById('tl-hop').close(); DeLoc.open('hohang'); }); await yen();
         assert.deepEqual(await o(), { hop: ['dl-hop'], man: 'screen-home', thanh: [] });
         await page.locator('[data-dl-tab=ve]').click(); assert.equal(await page.locator('.dl-tab').isVisible(), true); assert.deepEqual((await o()).thanh, []);
         await page.evaluate(() => { document.getElementById('dl-hop').close(); Studio.open('invite'); }); await yen();
