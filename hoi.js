@@ -366,7 +366,7 @@ const Hoi = (() => {
             grid = D.ticket(); bots = rivals.map(() => D.ticket()); marked = new Set(); called = new Set();
             bag = D.shuffle(Array.from({ length: 90 }, (_, i) => i + 1));
             $('#hoi-ball').textContent = '?'; $('#hoi-ball').classList.remove('da-kinh'); $('#hoi-recent').innerHTML = '';
-            $('#hoi-verse').textContent = mode === 'call' ? 'Máy làm người rao. Cả nhà cầm vé sẵn chưa?' : 'Vé của bạn đây. Nghe rao, chạm số trùng, đủ năm số một hàng thì bấm Kinh trước ba đối thủ.';
+            $('#hoi-verse').textContent = mode === 'call' ? 'Máy làm người rao. Cả nhà cầm vé sẵn chưa?' : 'Chạm số trùng khi nghe rao. Đủ năm số một hàng thì Kinh trước ba đối thủ.';
             $('#hoi-start').textContent = 'Bắt đầu rao'; $('#hoi-start').hidden = false; $('#hoi-next').hidden = true;
             drawSheet();
         }
@@ -414,6 +414,8 @@ const Hoi = (() => {
         };
         $('#hoi-next').onclick = () => { if (live) draw(); };
         $('#hoi-fast').onchange = event => { speed = event.target.checked ? 2400 : 4200; };
+        // Điện thoại thấp: mở ra là đưa bàn lên đầu, thấy đủ tờ vé trước khi bấm rao. Nút lùi của máy vẫn về sạp.
+        if (innerWidth <= 560 && innerHeight <= 700) later(() => $('.hoi-loto')?.scrollIntoView({ block: 'start' }), 150);
         onSegment('mode', value => { mode = value; reset(); });
         reset();
     }

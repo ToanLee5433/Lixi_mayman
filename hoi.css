@@ -449,3 +449,7 @@ body.dang-to {overflow:hidden}
     .chung .hoi-loto .hoi-caller [data-c=ket] {grid-column:1/-1}
 }
 .hang-trung {display:block;font-weight:700} .hang-trung b {font-size:1.2em;color:var(--son)}
+/* Trả lời xong ở điện thoại thấp thì chỉ giữ đáp án đúng và câu mình chọn, câu hỏi khỏi bị đẩy khuất */
+@media (max-width:560px) and (max-height:700px) {
+    .hoi-quiz:has(#hoi-why p,[data-c=giai] p) .hoi-answers .btn:not(.ok,.no) {display:none}
+}
