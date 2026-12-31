@@ -68,7 +68,7 @@
     function goiY(khung) {
         const e = khung.querySelector('[data-c=day]');
         if (!e || e.hidden) return daVuot ? 'het' : null;
-        const chu = e.textContent, keo = /trái|← →/.test(chu) ? { dx: 90, dy: 0 } : /nhảy/.test(chu) ? { dx: 0, dy: -90 } : /trượt/.test(chu) ? { dx: 0, dy: 90 } : null;
+        const chu = e.textContent, keo = /trái|← →/.test(chu) ? { dx: 90, dy: 0, man: true } : /nhảy/.test(chu) ? { dx: 0, dy: -90, man: true } : /trượt/.test(chu) ? { dx: 0, dy: 90, man: true } : null;
         if (!keo) return null;
         daVuot = true;
         return { khoa: `vuot${keo.dx}${keo.dy}`, o: e, keo, loi: '' };

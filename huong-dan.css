@@ -109,6 +109,13 @@
 .hd-canh .hd-chay-bang {display:block;width:60cqw;padding:2cqw 0;border-block:.8cqw solid #ffd263;background:#d3121b;font:900 4.400cqw/1.3 var(--serif);color:#ffe29a}
 .hd-canh .hd-chay-met {border-radius:3cqw;background:#1c0609cc;box-shadow:inset 0 0 0 .5cqw #e3ad4e;font:900 6cqw var(--serif);color:#ffe29a}
 
+/* Vẽ đoán: tờ giấy, màu mực, ô gõ đáp án */
+.hd-canh .hd-ve-to {border-radius:2.500cqw;background:#fffdf6;box-shadow:0 0 0 .6cqw #e3ad4e,0 2cqw 4cqw #0006}
+.hd-canh .hd-ve-mau {border-radius:50%;box-shadow:0 0 0 .5cqw #fff6e6}
+.hd-canh .hd-ve-mau.hd-ve-chon {box-shadow:0 0 0 .5cqw #fff6e6,0 0 0 1.600cqw #ffb627}
+.hd-canh .hd-ve-go {justify-items:start;padding-left:3cqw;border-radius:3cqw;background:#fffaf0;color:#3a0d0a;font-size:4.600cqw}
+.hd-canh .hd-tay.hd-ve {--dx:-4cqw;--dy:-9cqw}
+
 /* Ngón tay: đầu ngón nằm đúng toạ độ đặt */
 .hd-tay {position:absolute;z-index:8;width:0;height:0;pointer-events:none}
 .hd-tay svg {position:absolute;left:-4.500cqw;top:-1.200cqw;width:13cqw;height:auto;filter:drop-shadow(0 1.200cqw 1.200cqw #0008)}
