@@ -35,21 +35,23 @@ const server = http.createServer((request, response) => {
     assert.equal(await chu.locator('.ve-nhip').isVisible(), true); for (const k of khach) assert.equal(await k.locator('.ve-nhip').isVisible(), false);
     assert.equal(await chu.locator('[data-nhip=vua]').getAttribute('aria-pressed'), 'true');
     await chu.setViewportSize({ width: 320, height: 640 });
-    const nut = await chu.locator('.ve-nhip button').evaluateAll(ds => ds.map(d => { const r = d.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.width), Math.round(r.height), d.scrollWidth <= d.clientWidth]; }));
+    const che = await chu.locator('[data-che]').evaluateAll(ds => ds.map(d => { const r = d.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.width), Math.round(r.height)]; }));
+    assert.ok(che[0][0] === che[1][0] && Math.abs(che[0][1] - che[1][1]) <= 1 && che[0][2] === che[1][2], 'hai nút kiểu chơi bằng nhau ' + JSON.stringify(che));
+    const nut = await chu.locator('[data-nhip]').evaluateAll(ds => ds.map(d => { const r = d.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.width), Math.round(r.height), d.scrollWidth <= d.clientWidth]; }));
     assert.ok(nut.every(n => n[0] === nut[0][0] && Math.abs(n[1] - nut[0][1]) <= 1 && n[2] === nut[0][2] && n[2] >= 44 && n[3]), 'ba nút giờ vẽ bằng nhau, thẳng hàng ở máy 320px ' + JSON.stringify(nut));
     await chu.locator('[data-nhip=tha]').click(); await chu.locator('.ve-nhip').scrollIntoViewIfNeeded(); await chup(chu, 'phong-cho-chu'); await chu.setViewportSize({ width: 390, height: 740 });
     await chu.locator('[data-b=batdau]').click();
     for (const m of may) await m.locator('.ve-san').waitFor();
-    // Người tới lượt chọn từ, lượt dài đúng 180 giây.
+    // Người tới lượt chọn từ, lượt dài đúng 210 giây.
     const nguoiVe = await Promise.any(may.map(m => m.locator('.ve-ba').waitFor({ timeout: 15000 }).then(() => m)));
-    await nguoiVe.locator('.ve-ba [data-t="0"]').click();
+    await chup(nguoiVe, 'chon-tu'); await nguoiVe.locator('.ve-ba [data-t="0"]').click();
     await nguoiVe.waitForFunction(() => VeDoan.van?.pha?.p === 've');
-    const tong = await nguoiVe.evaluate(() => VeDoan.van.pha.tong); assert.equal(tong, 180);
+    const tong = await nguoiVe.evaluate(() => VeDoan.van.pha.tong); assert.equal(tong, 210);
     const tu = await nguoiVe.evaluate(() => VeDoan.van.tu), doan = may.filter(m => m !== nguoiVe);
     const o = await nguoiVe.locator('[data-v=ve]').boundingBox();
     await nguoiVe.mouse.move(o.x + o.width * .2, o.y + o.height * .3); await nguoiVe.mouse.down(); for (let i = 1; i <= 24; i++) await nguoiVe.mouse.move(o.x + o.width * (.2 + i * .025), o.y + o.height * (.3 + Math.sin(i / 4) * .2)); await nguoiVe.mouse.up();
     for (const d of doan) await d.waitForFunction(() => VeDoan.van?.pha?.p === 've' && VeDoan.van.g.tranh.net.length === 1);
-    assert.ok(Number(await doan[0].locator('[data-v=gio] b').textContent()) > 150, 'đồng hồ phải còn rộng rãi');
+    assert.ok(Number(await doan[0].locator('[data-v=gio] b').textContent()) > 180, 'đồng hồ phải còn rộng rãi');
     await chup(doan[1], 'dang-doan');
     // Đoán hết thì qua đáp án ngay, không bắt ai chờ hết giờ.
     const luc = Date.now();
@@ -58,6 +60,14 @@ const server = http.createServer((request, response) => {
     assert.ok(Date.now() - luc < 8000);
     assert.ok(await doan[0].evaluate(() => VeDoan.van.diem > 100 && VeDoan.van.diem <= 130), 'đoán sớm được gần tối đa 130 điểm');
     await chup(nguoiVe, 'dap-an');
+    // Vẽ một mình cho Dê đoán: con mắt của Dê chạy ở luồng phụ, chấm xong có bảng ba thứ Dê thấy.
+    const mot = await moMay('Út'); let tho = 0; mot.on('worker', () => tho++);
+    await mot.evaluate(() => VeDoan.motMinh()); await mot.locator('.ve-the button').click();
+    const g = await mot.locator('[data-v=ve]').boundingBox();
+    await mot.mouse.move(g.x + g.width * .5, g.y + g.height * .2); await mot.mouse.down(); for (let i = 1; i <= 30; i++) await mot.mouse.move(g.x + g.width * (.5 + Math.sin(i / 30 * 6.3) * .3), g.y + g.height * (.5 - Math.cos(i / 30 * 6.3) * .3)); await mot.mouse.up();
+    await mot.locator('[data-v=xong]').click(); await mot.locator('.ve-cham button').waitFor({ timeout: 20000 });
+    assert.equal(tho, 1, 'nhận hình phải chạy ở luồng phụ'); assert.equal(await mot.locator('.ve-cham ol li').count(), 3); await chup(mot, 'de-cham');
+    await mot.context().close();
     for (const m of may) await m.context().close();
     assert.deepEqual(loi, []);
     console.log('Ve doan ban: ok'); await browser.close(); server.close(); process.exit(0);

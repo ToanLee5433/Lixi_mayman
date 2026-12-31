@@ -72,7 +72,7 @@ const ChoiBan = (() => {
             trangThai(moiNhat) { Object.assign(toi, moiNhat); return gheCua().update(moiNhat).catch(() => {}); },
             nem(den, cau, r) { if (nemDa.r !== r) nemDa = { r }; nemDa[den] = Math.min(500, (nemDa[den] || 0) + 1); return ref.child(`nem/${den}/${ban.ghe}`).set({ n: nemDa[den], q: cau, r }).catch(() => {}); },
             // Vẽ đoán: người tới lượt tự mở lượt của mình, nét vẽ gửi thành từng mẩu chữ ngắn.
-            moLuot(k, h, d) { return ref.child('luot').set({ k, g: ban.ghe, h, d, b: gio() }); },
+            moLuot(k, h, d, x) { return ref.child('luot').set({ k, g: ban.ghe, h, d, b: gio(), ...(x && { x }) }); },
             guiNet(k, i, chu) { return ref.child(`net/${k}/${i}`).set(chu).catch(() => {}); },
             xoaNet(k) { return ref.child('net/' + k).remove().catch(() => {}); },
             ngheNet(k, them) { netNghe?.(); const r = ref.child('net/' + k).orderByKey(), f = snap => them(Number(snap.key), snap.val()); r.on('child_added', f); netNghe = () => { r.off('child_added', f); netNghe = null; }; },
