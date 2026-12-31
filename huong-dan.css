@@ -82,6 +82,26 @@
 /* Bàn Nổ Như Pháo trên điện thoại: nút dấu hỏi nằm dưới hàng nút, để tên món không bị ép */
 @media (max-width:520px) { .phao-tren [data-c=luat] {position:absolute;right:0;top:50px;width:40px;height:40px} }
 
+/* Du xuân: nền đêm và các đồ trên màn đi */
+.hd-canh.hd-dem {background:radial-gradient(130% 100% at 50% 0%,#34407a,#141333 60%,#0a0818)}
+.hd-canh.hd-dem .hd-tay.hd-keo {--dx:14cqw;--dy:-14cqw}
+.hd-canh .hd-xuan-can {border:.8cqw solid #ffdf9a90;border-radius:50%;background:#1c060960}
+.hd-canh .hd-xuan-can i {width:12cqw;height:12cqw;border-radius:50%;background:#ffdf9a}
+.hd-canh .hd-xuan-chang {gap:1cqw;padding:2cqw 4cqw;border-radius:3cqw;background:#1c0609cc;box-shadow:inset 0 0 0 .4cqw #e3ad4e}
+.hd-canh .hd-xuan-chang b {font:900 5.600cqw/1.2 var(--serif);color:#ffe29a}
+.hd-canh .hd-xuan-chang span {font-size:4cqw}
+.hd-canh .hd-xuan-chang u {width:74cqw;height:1.400cqw;border-radius:99px;background:#ffffff30;text-align:left}
+.hd-canh .hd-xuan-chang u i {display:block;width:40%;height:100%;border-radius:99px;background:#ffcf4a}
+.hd-canh .hd-day {box-shadow:inset 22cqw 0 0 #ff8a2a99!important}
+.hd-canh .hd-xuan-go {border:1.200cqw solid #ffcf6a;border-radius:50%;background:radial-gradient(circle at 40% 30%,#e8b65a,#9a5a1a);font:900 8cqw/1 var(--serif);color:#3a1204}
+.hd-canh .hd-xuan-khep {border:1cqw solid #fff3a0;border-radius:50%;animation:hd-khep 1.3s linear infinite}
+@keyframes hd-khep {0% {scale:1;opacity:.2} 80% {scale:.6;opacity:1} 100% {scale:.57;opacity:0}}
+.hd-canh .hd-xuan-che {border:1cqw solid #ffd263;border-radius:50%;background:radial-gradient(circle at 50% 35%,#ff8a3a,#a81a10);font:900 5.400cqw/1.15 var(--serif)}
+.hd-canh .hd-xuan-lua {place-content:stretch;justify-items:start;border-radius:99px;background:#ffffff30;overflow:hidden}
+.hd-canh .hd-xuan-lua i {height:100%;background:linear-gradient(90deg,#ff7a3a,#ffd263)}
+.hd-canh .hd-hop-o svg {width:100%;height:auto}
+.hd-canh .hd-sang-o {filter:drop-shadow(0 0 3cqw #ffd263)}
+
 /* Ngón tay: đầu ngón nằm đúng toạ độ đặt */
 .hd-tay {position:absolute;z-index:8;width:0;height:0;pointer-events:none}
 .hd-tay svg {position:absolute;left:-4.500cqw;top:-1.200cqw;width:13cqw;height:auto;filter:drop-shadow(0 1.200cqw 1.200cqw #0008)}
