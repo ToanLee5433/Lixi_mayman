@@ -182,26 +182,27 @@ const Chay = (() => {
         };
         ve.onpointerup = ve.onpointercancel = () => { nam = null; };
         nen.addEventListener('keydown', e => {
-            if (e.key === 'Escape') { dong2(); return; }
+            if (e.key === 'Escape') { e.preventDefault(); raSan(); return; }
             if (e.key === 'Tab') { const all = [...nen.querySelectorAll('button:not(:disabled),input,canvas')].filter(x => x.offsetParent !== null), mep = e.shiftKey ? all[0] : all.at(-1); if (document.activeElement === mep) { e.preventDefault(); (e.shiftKey ? all.at(-1) : all[0])?.focus(); } return; }
             if (che !== 'choi' || e.repeat) { if (che === 'choi' && /^(Arrow| )/.test(e.key)) e.preventDefault(); return; }
             const k = e.key.toLowerCase(); if (k === 'arrowleft' || k === 'a') g.sang(-1); else if (k === 'arrowright' || k === 'd') g.sang(1); else if (k === 'arrowup' || k === 'w' || k === ' ') g.nhay(); else if (k === 'arrowdown' || k === 's') g.cui(); else if (k === 'e' || k === 'enter') nemDi(); else return; e.preventDefault();
         });
         $('nem').onclick = () => { nemDi(); ve.focus({ preventScroll: true }); };
         App.nutAm($('tieng')); $('tieng').addEventListener('click', () => ve.focus({ preventScroll: true }));
-        $('thoat').onclick = () => dong2();
+        $('thoat').onclick = () => raSan();
         const an = () => { if (document.hidden && che === 'choi' && !dua) { che = 'nghi'; bangKet('<h2>Dê đang thở</h2><p class="gop-cau">Họ hàng cũng dừng lại uống nước.</p><div class="gop-nut"><button class="btn btn-gold btn-lg" data-k="tiep">Chạy tiếp</button></div>', q => { q('tiep').onclick = () => { $('ket').hidden = true; g.mien = Math.max(g.mien, 1.2); truoc = performance.now(); che = 'choi'; ve.focus({ preventScroll: true }); }; }); } };
         document.addEventListener('visibilitychange', an);
         let giuLui = false;
-        // Vuốt từ mép màn để đổi làn rất dễ thành "lùi", nên đang chạy thì dừng lại hỏi trước.
-        window.Lui?.lop(nen, async () => {
+        // Nút ✕, phím Esc và vuốt lùi (vuốt đổi làn từ mép màn rất dễ dính) đi chung một đường: đang chạy thì dừng lại hỏi trước.
+        async function raSan() {
             if (che !== 'choi' && che !== 'dem' && che !== 'nghi') return dong2();
             const dung = che === 'choi'; dangHoi = true; if (dung) che = 'nghi';
             const ok = await App.ask('Đang chạy dở, về sạp luôn hả?', 'Về sạp'); dangHoi = false;
             if (ok) return dong2();
             // Đang dừng vì chính câu hỏi này thì chạy tiếp; dừng vì tắt màn thì để nút "Chạy tiếp" lo.
             if (che === 'nghi' && $('ket').hidden) { g.mien = Math.max(g.mien, 1.2); truoc = performance.now(); che = 'choi'; ve.focus({ preventScroll: true }); }
-        });
+        }
+        window.Lui?.lop(nen, raSan);
         const dong2 = () => { nen._ghi?.(); dong(); };
         function dong(im) {
             if (dongRoi) return; dongRoi = true; cancelAnimationFrame(khung); kichThuoc.disconnect(); document.removeEventListener('visibilitychange', an); canh?.bo(); nhac(null);

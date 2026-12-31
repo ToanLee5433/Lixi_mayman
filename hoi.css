@@ -453,3 +453,21 @@ body.dang-to {overflow:hidden}
 @media (max-width:560px) and (max-height:700px) {
     .hoi-quiz:has(#hoi-why p,[data-c=giai] p) .hoi-answers .btn:not(.ok,.no) {display:none}
 }
+
+/* Laptop màn thấp (1366×768 trở xuống): tiêu đề gọn, bàn và sạp thu theo chiều cao để khỏi phải cuộn tìm nút */
+@media (min-width:861px) and (min-height:520px) and (max-height:820px) {
+    #hoi-title {font-size:2.2rem;margin:0 0 10px}
+    #hoi-stage:not(.hoi-to) .khung {padding-block:18px}
+    #hoi-stage:not(.hoi-to) .hoi-quan .hoi-mc {min-height:1.6em;margin-bottom:8px}
+    #hoi-stage:not(.hoi-to) .hoi-score {margin-bottom:6px}
+    #hoi-stage:not(.hoi-to) .hoi-board {width:100%;max-width:max(600px,calc((100svh - 370px) * 3));margin-inline:auto}
+    #hoi-stage:not(.hoi-to) .hoi-beat-grid {grid-template-columns:repeat(8,1fr);gap:8px;margin:10px 0}
+    #hoi-stage:not(.hoi-to) .hoi-beat-grid figure {padding:8px 4px}
+    #hoi-stage:not(.hoi-to) .hoi-beat .hoi-actions {margin-top:10px}
+    #hoi-stage:not(.hoi-to) .hoi-mat .hoi-art {width:min(50%,68px)}
+    #hoi-stage:not(.hoi-to) .hoi-mat button {padding-block:6px 4px}
+    #hoi-stage:not(.hoi-to) .hoi-plate {width:min(100%,250px);margin-bottom:12px}
+    #hoi-stage:not(.hoi-to) .hoi-chips,#hoi-stage:not(.hoi-to) .hoi-betside .btn-block {margin-top:8px}
+    #hoi-stage:not(.hoi-to) .hoi-caller .hoi-ball {width:108px;height:108px;margin-bottom:8px;font-size:2.5rem}
+    #hoi-stage:not(.hoi-to) .hoi-caller .hoi-mc {min-height:4.4em;margin-bottom:8px}
+}

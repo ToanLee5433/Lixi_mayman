@@ -91,6 +91,8 @@ const Hoi = (() => {
         };
         show(D.decks[deck].items.slice(0, 8).concat(D.decks[deck].items).slice(0, 8));
         const music = document.getElementById('bgMusic');
+        let nhacTam = false; // nhạc nền chỉ tắt tạm cho rõ trống, hết lượt hay rời sạp thì mở lại
+        const traNhac = () => { if (nhacTam) { nhacTam = false; App.playMusic(true); } };
         const audio = () => { try { return document.getElementById('game-sound').checked && Sound.init() ? Sound.ctx : null; } catch { return null; } };
         // Vòng càng sau dàn trống càng đông: trống cái, thêm phách, trống con, rồi chập choã
         const under = [2, 4, 1, 3];
@@ -129,10 +131,10 @@ const Hoi = (() => {
         }
         let run = { live: false };
         const stop = () => { run.live = false; };
-        cleanup.push(stop);
+        cleanup.push(() => { stop(); traNhac(); });
         const cheers = ['Ngon! Trống nhanh hơn nhé.', 'Chưa líu à? Bá khí đấy.', 'Hàng xóm bắt đầu ngó sang.', 'Cô MC hội chợ vừa xin số bạn.', 'Vòng cuối. Hít một hơi thật sâu.'];
         function finish(cleared) {
-            playing = false; stop(); $('#hoi-row').closest('.khung').classList.remove('dang-nhip');
+            playing = false; stop(); traNhac(); $('#hoi-row').closest('.khung').classList.remove('dang-nhip');
             if (!$('#hoi-slow').checked) store.beat = Math.max(store.beat || 0, cleared);
             $('#hoi-slow').disabled = false; save(); seal('nhip');
             const rank = beatRanks.find(r => cleared >= r[0])[1];
@@ -151,7 +153,7 @@ const Hoi = (() => {
             if (playing) return;
             playing = true; level = 0; run = { live: true };
             const mine = run;
-            music?.pause();
+            if (!music.paused || App._danNhac) { nhacTam = true; App.playMusic(false); }
             $('#hoi-go').hidden = true; $('#hoi-oops').hidden = false; if ($('#hoi-brag')) $('#hoi-brag').hidden = true;
             $$('[data-deck]').forEach(b => { b.disabled = true; }); $('#hoi-slow').disabled = true;
             const khung = $('#hoi-row').closest('.khung'); khung.classList.add('dang-nhip'); khung.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });

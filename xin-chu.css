@@ -48,6 +48,11 @@
     #xc-lien {width:min(100%,300px);height:auto}
     .xc-chu {grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+/* Điện thoại nhỏ: chữ "Bình An", "Vượng" vẫn nằm trong ô */
+@media (max-width:380px) {
+    .xc-chu {gap:6px}
+    .xc-chu button {padding-inline:0;font-size:.92rem}
+}
 /* Màn hẹp hoặc thấp: mực chỉ còn chấm màu (tên vẫn đọc được bằng trình đọc màn hình), nhường chỗ cho tờ giấy */
 @media (max-width:420px),(max-height:700px) {
     .xc-muc button {justify-content:center;gap:0;width:48px;padding:0;font-size:0}
