@@ -14,7 +14,6 @@
     }
     const la = (v, n, x, y, lop = '', w = 13) => v.o(`<b>${n}</b><small>bước</small>`, x, y, w, w * 1.3, 'the ' + lop);
     const boLa = (v, y, chon, mat = []) => [1, 2, 3, 4, 5, 6].map((n, i) => la(v, n, 8 + i * 16.8, y, n === chon ? 'chon' : mat.includes(n) ? 'mo' : '')).join('');
-    const nut = (v, text, x, y, w) => v.o(`<span class="btn btn-gold" style="width:${w}cqw;min-height:12cqw;padding:1cqw 2cqw;font-size:4.200cqw">${text}</span>`, x, y, w, 12);
 
     const buoc = [
         {
@@ -47,7 +46,7 @@
             ten: 'Bấm Chốt, cả nhà lật cùng lúc',
             loi: 'Ai cũng chọn kín rồi mới lật. Trước khi chốt thì đổi ý thoải mái, chốt rồi là thôi.',
             hinh: v => [['ti', 4], ['ba', 2], ['chu', 6], ['bac', 3]].map(([nv, n], i) => v.hinh(mat(nv), 14 + i * 24, 15, 17) + la(v, n, 14 + i * 24, 41, i ? '' : 'chon', 15)).join('')
-                + nut(v, 'Chốt: 4 bước tới sạp mãng cầu', 50, 76, 84) + v.tay(84, 77)
+                + v.nut('Chốt: 4 bước tới sạp mãng cầu', 50, 76, 84) + v.tay(88, 80)
         },
         {
             ten: 'Tới sạp một mình thì được hàng',
@@ -60,7 +59,7 @@
         },
         {
             ten: 'Đụng nhau: ai đi ít bước hơn được',
-            loi: 'Để dành lá nhỏ lúc cần giành. Bằng bước thì không ai được, hàng nằm lại. Bị chen mất vẫn được 1 lộc an ủi.',
+            loi: 'Bằng bước thì không ai được. Bị chen mất vẫn có 1 lộc an ủi. Nhớ để dành lá nhỏ.',
             hinh: v => sap(v, 50, 27, 'xoai', 'Xài', 'chon', 24)
                 + v.hinh(ngua(0), 20, 58, 26) + v.hinh(ngua(2), 80, 58, 26, '', 'scale:-1 1')
                 + v.mui('M25 46 Q30 27 36 26') + v.mui('M75 46 Q70 27 64 26')
@@ -84,7 +83,7 @@
         },
         {
             ten: 'Cài pháo để đuổi người khác',
-            loi: 'Bấm nút pháo, chạm một sạp, rồi chọn đường đi như thường. Ai tới sạp đó trong phiên này sẽ bỏ chạy, không mua được. Pháo không nổ với người nhà mình.',
+            loi: 'Bấm pháo, chạm một sạp rồi đi như thường. Ai tới sạp đó phiên này phải bỏ chạy, trừ người nhà mình.',
             hinh: v => v.o(`<img src="${h('phao')}" alt="" style="width:12cqw">`, 14, 74, 18, 20, 'khoi') + v.chu('1. Bấm pháo', 17, 56, 'nhan')
                 + sap(v, 50, 42, 'ga', 'Gà', 'chon', 24) + v.hinh(h('phao'), 40, 55, 13) + v.chu('2. Chạm sạp', 50, 14, 'nhan')
                 + v.hinh(ngua(1), 82, 48, 25) + v.chu('ĐOÀNG!', 74, 24, 'do vua') + v.sai(90, 70) + v.tay(14, 76)
@@ -166,7 +165,7 @@
     }
 
     HuongDan.them('chencho', {
-        ten: 'Chen Chợ Tết', bia: cc('bia'), buoc, luat,
+        buoc, luat,
         chi: { khung: '.cc-san', goiY },
         choiThu: () => { const nut = document.getElementById('cc-nhanh'); return nut && !document.querySelector('.cc-san') ? () => nut.click() : null; }
     });

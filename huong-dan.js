@@ -1,9 +1,15 @@
-// Cách chơi bằng hình, dùng chung cho mọi trò. Nội dung từng trò nằm ở các tệp hd-*.js.
+// Cách chơi bằng hình, dùng chung cho mọi trò. Nội dung từng trò nằm ở các tệp hd-*.js, mở tới trò nào mới tải tệp đó
+// (đổi nội dung thì tăng ?v ở bảng DS và ở thẻ huong-dan.js trong index.html).
 // Ba lớp: sổ tay mỗi bước một hình (tự mở lần đầu, bỏ qua được), trang "đủ luật" cũng bằng hình,
 // và bàn tay chỉ ngay trên màn chơi thật trong lượt đầu.
 const HuongDan = (() => {
     const KHOA = 'lixi-huong-dan';
-    const so = {};
+    const so = {}, dangTai = {};
+    const DS = { // trò: tên, hình ở mục lục, tệp nội dung
+        chencho: ['Chen Chợ Tết', 'art/3d/cc-bia.webp?v=chen1', 'hd-chen.js?v=hd1'],
+        tienlen: ['Tiến lên', 'art/3d/bai-quat-tl.webp?v=la1', 'hd-bai.js?v=hd1'],
+        lacuoi: ['Lá Cuối', 'art/3d/bai-quat-lc.webp?v=la1', 'hd-bai.js?v=hd1']
+    };
     let nho = { xem: {}, chi: {} };
     try { nho = { ...nho, ...JSON.parse(localStorage.getItem(KHOA)) }; } catch { /* Máy chặn lưu thì lần nào cũng như lần đầu. */ }
     const luu = () => { try { localStorage.setItem(KHOA, JSON.stringify(nho)); } catch { /* như trên */ } };
@@ -25,6 +31,7 @@ const HuongDan = (() => {
         tay: (x, y, lop = 'nhap') => `<span class="hd-tay ${lp(lop)}" style="${cho(x, y)}"><i></i>${TAY}</span>`,
         // Đường mũi tên, toạ độ 0..100 theo cả hai chiều của khung
         mui: (d, mau = '#fff3a0', lop = '') => `<svg class="hd-mui ${lp(lop)}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="${mau}" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 9" vector-effect="non-scaling-stroke"/></svg>`,
+        nut: (text, x, y, w, lop = 'btn-gold') => ve.o(`<span class="btn ${lop}" style="width:${w}cqw;min-height:11cqw;padding:1cqw 2cqw;font-size:4.200cqw">${text}</span>`, x, y, w, 11),
         dung: (x, y) => ve.chu('✓', x, y, 'dau dung'),
         sai: (x, y) => ve.chu('✕', x, y, 'dau sai')
     };
@@ -33,7 +40,8 @@ const HuongDan = (() => {
     let hop = null;
     function dong() { if (hop?.open) hop.close(); }
     function mo(id, { tu = '', luat = false } = {}) {
-        const tro = so[id]; if (!tro) return false;
+        const tro = so[id];
+        if (!tro) { if (DS[id]) nap(id).then(() => so[id] && mo(id, { tu, luat })); return !!DS[id]; }
         dong();
         nho.xem[id] = 1; luu();
         const truocDo = document.activeElement;
@@ -46,17 +54,19 @@ const HuongDan = (() => {
         const choiThu = () => { const fn = tro.choiThu?.(); dong(); if (fn) { delete nho.chi[id]; luu(); fn(); } };
         function buoc(k) {
             i = Math.max(0, Math.min(tro.buoc.length - 1, k));
+            hop.style.height = '';
             const b = tro.buoc[i], cuoi = i === tro.buoc.length - 1, coThu = !!tro.choiThu?.();
-            than.innerHTML = `<figure class="hd-canh ${lp(b.nen || tro.nen || '')}" aria-hidden="true">${b.hinh(ve)}</figure><div class="hd-loi" aria-live="polite"><b>${i + 1}</b><div><h3>${b.ten}</h3>${b.loi ? `<p>${b.loi}</p>` : ''}</div></div>`;
+            than.innerHTML = `<figure class="hd-canh ${lp(b.nen || tro.nen || '')}" aria-hidden="true">${b.hinh(ve)}</figure><div class="hd-chong">${tro.buoc.map((s, n) => `<div class="hd-loi" ${n === i ? 'aria-live="polite"' : 'aria-hidden="true" data-an'}><h3>${s.ten}</h3>${s.loi ? `<p>${s.loi}</p>` : ''}</div>`).join('')}</div>`;
             than.scrollTop = 0;
             chan.innerHTML = `<div class="hd-cham-buoc" role="group" aria-label="Bước ${i + 1} trên ${tro.buoc.length}">${tro.buoc.map((_, n) => `<button type="button" data-hd="den" data-k="${n}" aria-label="Bước ${n + 1}" ${n === i ? 'aria-current="step"' : ''}></button>`).join('')}</div>
-                <div class="hd-nut"><button type="button" class="btn" data-hd="lui" ${i ? '' : 'disabled'}>Lùi</button><button type="button" class="btn ${cuoi ? 'btn-red' : 'btn-gold'}" data-hd="${cuoi ? (coThu ? 'thu' : 'dong') : 'toi'}">${cuoi ? (coThu ? 'Chơi thử, có chỉ tay' : 'Hiểu rồi') : 'Tiếp'}</button></div>
-                <div class="hd-phu">${tro.luat?.length ? '<button type="button" class="hd-link" data-hd="luat">Luật đầy đủ, có hình</button>' : ''}<button type="button" class="hd-link" data-hd="dong">${tu === 'dau' ? 'Bỏ qua' : 'Đóng'}</button></div>`;
+                <div class="hd-nut"><button type="button" class="btn" data-hd="lui" ${i ? '' : 'disabled'}>Lùi</button><button type="button" class="btn ${cuoi ? 'btn-red' : 'btn-gold'}" data-hd="${cuoi ? (coThu ? 'thu' : 'dong') : 'toi'}">${cuoi ? (coThu ? 'Chơi thử' : 'Hiểu rồi') : 'Tiếp'}</button></div>
+                <div class="hd-phu">${tro.luat?.length ? '<button type="button" class="hd-link" data-hd="luat">Luật đầy đủ</button>' : ''}<button type="button" class="hd-link" data-hd="dong">${tu === 'dau' ? 'Bỏ qua' : 'Đóng'}</button></div>`;
         }
         function dayDu() {
+            if (hop.open) hop.style.height = `${hop.offsetHeight}px`; // đổi sang trang luật thì hộp không co giãn
             than.innerHTML = `<div class="hd-luat">${tro.luat.map(nhom => `<section><h3>${nhom.ten}</h3>${nhom.muc.map(m => `<article><figure class="hd-canh hd-nho ${lp(m.nen || tro.nen || '')}" aria-hidden="true">${m.hinh(ve)}</figure><div><h4>${m.ten}</h4><p>${m.loi}</p></div></article>`).join('')}</section>`).join('')}</div>`;
             than.scrollTop = 0;
-            chan.innerHTML = '<div class="hd-nut"><button type="button" class="btn" data-hd="den" data-k="0">Xem từng bước</button><button type="button" class="btn btn-gold" data-hd="dong">Đóng</button></div>';
+            chan.innerHTML = '<div class="hd-nut"><button type="button" class="btn" data-hd="den" data-k="0">Từng bước</button><button type="button" class="btn btn-gold" data-hd="dong">Đóng</button></div>';
         }
         hop.addEventListener('click', event => {
             if (event.target === hop || event.target.closest('.hd-x')) return dong();
@@ -83,6 +93,9 @@ const HuongDan = (() => {
         const cai = hop;
         cai.addEventListener('close', () => { cai.remove(); if (hop === cai) hop = null; truocDo?.focus?.({ preventScroll: true }); });
         if (luat && tro.luat) dayDu(); else buoc(0);
+        // Tải trước hình của cả sổ tay, lật trang không bị trống trên mạng chậm
+        const anh = new Set(tro.buoc.flatMap(b => [...b.hinh(ve).matchAll(/<img[^>]*? src="([^"]+)"/g)].map(m => m[1])));
+        anh.forEach(src => { new Image().src = src; });
         hop.showModal();
         hop.focus({ preventScroll: true });
         return true;
@@ -97,6 +110,7 @@ const HuongDan = (() => {
     function ve1(id, g, khung) {
         const o = g.o, r = o.getBoundingClientRect();
         if (!r.width || !r.height || getComputedStyle(o).visibility === 'hidden') { lop?.remove(); lop = null; return; }
+        const rongDich = g.rong ? Math.min(r.width, g.rong) : r.width; // lá xếp chồng: chỉ vào phần còn lộ ra
         if (!lop?.isConnected) {
             lop = document.createElement('div'); lop.className = 'hd-chi';
             lop.innerHTML = `<i class="hd-vong"></i><span class="hd-tay hd-nhap"><i></i>${TAY}</span><div class="hd-bong" role="status"><p></p><div><button type="button" class="hd-hieu">Hiểu rồi</button><button type="button" class="hd-tat">Tắt chỉ tay</button></div></div>`;
@@ -104,22 +118,26 @@ const HuongDan = (() => {
             lop.querySelector('.hd-tat').onclick = event => { event.stopPropagation(); tatChi(lop.dataset.tro); };
             lop.querySelector('.hd-hieu').onclick = event => { event.stopPropagation(); daThay.add(lop.dataset.tro + lop.dataset.khoa); lop.remove(); lop = null; };
         }
-        lop.dataset.tro = id; lop.dataset.khoa = g.khoa;
+        const dau = [id, g.khoa, g.loi, !!g.hieu, r.left | 0, r.top | 0, rongDich | 0, r.height | 0, innerWidth, innerHeight].join();
+        if (lop.dataset.dau === dau) return; // không đổi gì thì khỏi tính lại bố cục
+        lop.dataset.dau = dau; lop.dataset.tro = id; lop.dataset.khoa = g.khoa;
         const vong = lop.querySelector('.hd-vong'), tay = lop.querySelector('.hd-tay'), bong = lop.querySelector('.hd-bong'), p = bong.querySelector('p');
-        vong.style.cssText = `left:${r.left - 5}px;top:${r.top - 5}px;width:${r.width + 10}px;height:${r.height + 10}px`;
+        vong.style.cssText = `left:${r.left - 5}px;top:${r.top - 5}px;width:${rongDich + 10}px;height:${r.height + 10}px`;
         if (p.textContent !== g.loi) p.textContent = g.loi;
         bong.querySelector('.hd-hieu').hidden = !g.hieu;
         const rong = innerWidth, cao = innerHeight, tren = r.top + r.height / 2 > cao / 2; // đích ở nửa dưới thì bóng nói nằm phía trên
         // Ngón chỉ vào phần dưới của đích; đích sát đáy quá thì chỉ từ trên xuống
         const nguoc = r.top + r.height * .6 + 62 > cao;
         tay.classList.toggle('hd-nguoc', nguoc);
-        tay.style.left = `${r.left + r.width / 2}px`; tay.style.top = `${r.top + r.height * (nguoc ? .35 : .6)}px`;
+        tay.style.left = `${r.left + rongDich / 2}px`; tay.style.top = `${r.top + r.height * (nguoc ? .35 : .6)}px`;
         const bw = bong.offsetWidth, bh = bong.offsetHeight;
-        bong.style.left = `${Math.max(8, Math.min(rong - bw - 8, r.left + r.width / 2 - bw / 2))}px`;
+        bong.style.left = `${Math.max(8, Math.min(rong - bw - 8, r.left + rongDich / 2 - bw / 2))}px`;
         bong.style.top = `${Math.max(8, Math.min(cao - bh - 8, tren ? r.top - bh - (nguoc ? 66 : 14) : r.bottom + 56))}px`;
     }
     function canChi() {
         const hopDangMo = document.querySelector('dialog[open]');
+        const man = document.getElementById('screen-hoi'), dang = man?.classList.contains('active') && man.dataset.view;
+        if (dang && !so[dang] && !nho.chi[dang] && tuBat()) nap(dang); // bàn chờ đổi trò không báo hoi:mo
         for (const [id, tro] of Object.entries(so)) {
             if (!tro.chi) continue;
             const khung = document.querySelector(tro.chi.khung);
@@ -137,7 +155,7 @@ const HuongDan = (() => {
     function themNutTrang(id) { // nút "Cách chơi" cạnh tên trò trên trang của trò
         const ten = document.getElementById('hoi-title'); if (!ten) return;
         document.getElementById('hd-nut-trang')?.remove();
-        if (!so[id]) return;
+        if (!DS[id]) return;
         const nut = document.createElement('button');
         nut.type = 'button'; nut.id = 'hd-nut-trang'; nut.className = 'hd-nut-trang'; nut.dataset.hdMo = id;
         nut.innerHTML = `<i aria-hidden="true">?</i> Cách chơi bằng hình`;
@@ -145,24 +163,35 @@ const HuongDan = (() => {
     }
     function mucLuc() { // trong hộp "Hướng dẫn" của cả trang
         const box = document.getElementById('hd-muc-luc'); if (!box) return;
-        box.innerHTML = Object.entries(so).map(([id, tro]) => `<button type="button" data-hd-mo="${id}"><img src="${tro.bia}" alt="" width="120" height="120" loading="lazy"><span>${tro.ten}</span></button>`).join('');
+        box.innerHTML = Object.entries(DS).map(([id, [ten, bia]]) => `<button type="button" data-hd-mo="${id}"><img src="${bia}" alt="" width="120" height="120" loading="lazy"><span>${ten}</span></button>`).join('');
     }
-    function them(id, tro) { so[id] = tro; }
+    function them(id, tro) { so[id] = { ten: DS[id][0], bia: DS[id][1], ...tro }; }
+    function nap(id) { // tải nội dung của một trò khi cần tới
+        if (so[id] || !DS[id]) return Promise.resolve();
+        const tep = DS[id][2];
+        return dangTai[tep] ||= new Promise(xong => {
+            const s = document.createElement('script');
+            s.src = tep; s.onload = xong; s.onerror = () => { delete dangTai[tep]; s.remove(); xong(); };
+            document.head.append(s);
+        });
+    }
 
     document.addEventListener('click', event => {
         const nut = event.target.closest('[data-hd-mo]');
-        if (nut) { event.preventDefault(); mo(nut.dataset.hdMo); return; }
+        if (nut) { // nút đầu trang theo trò đang mở, vì bàn chờ đổi trò được
+            event.preventDefault(); const dang = nut.id === 'hd-nut-trang' && document.getElementById('screen-hoi').dataset.view; mo(dang && DS[dang] ? dang : nut.dataset.hdMo); return;
+        }
         if (event.target.closest('[data-panel=guide]')) mucLuc();
     });
     document.addEventListener('hoi:mo', event => {
         const id = event.detail;
         themNutTrang(id);
-        if (so[id] && !nho.xem[id] && tuBat()) setTimeout(() => {
+        if (DS[id] && (!nho.xem[id] || !nho.chi[id]) && tuBat()) nap(id).then(() => setTimeout(() => {
             const man = document.getElementById('screen-hoi');
             if (man.classList.contains('active') && man.dataset.view === id && !document.querySelector('dialog[open]') && !nho.xem[id]) mo(id, { tu: 'dau' });
-        }, 450);
+        }, 450));
     });
     document.addEventListener('DOMContentLoaded', () => { dongHo ||= setInterval(canChi, 300); mucLuc(); });
 
-    return { them, mo, dong, ve, tinh, co: id => !!so[id], get tro() { return so; }, batLaiChi: id => { delete nho.chi[id]; daThay.clear(); luu(); } };
+    return { them, mo, dong, ve, tinh, nap, co: id => !!DS[id], get tro() { return so; }, batLaiChi: id => { delete nho.chi[id]; daThay.clear(); luu(); } };
 })();

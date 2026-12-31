@@ -71,7 +71,6 @@ const Chen = (() => {
         const day = B.dayKey(), mine = store.ngay[day], rivals = Math.min(3, Math.max(1, store.rivals));
         stage.innerHTML = `<div class="cc-sanh">
             <section class="cc-bia"><img src="${art('bia')}" width="960" height="720" alt="Bốn chú ngựa đi chợ Tết đêm" draggable="false"><div><p>Phiên chợ cuối năm, bốn mươi lăm ô phố. Đoán ý cả nhà, giành sạp vàng, chen cho được hàng về dọn mâm.</p><div class="cc-hang-nut cc-choi"><button type="button" class="btn btn-gold btn-lg" id="cc-nhanh">Chơi với máy</button><button type="button" class="btn btn-red btn-lg" id="cc-moi">Mời người nhà</button></div></div></section>
-            <section class="khung cc-cach"><button type="button" class="btn btn-gold btn-block hd-nut-hinh" data-hd-mo="chencho"><i aria-hidden="true">?</i> Cách chơi bằng hình</button></section>
             <section class="khung cc-chon"><h2>Bạn là ai trong nhà?</h2>${charPick()}</section>
             <section class="khung cc-may"><h2>Chơi với máy</h2><p>Họ hàng do máy đi, khỏi đăng nhập.</p>
                 ${segment('doi', 'Số người máy', [1, 2, 3].map(n => [n, `${n} người`]), rivals)}
