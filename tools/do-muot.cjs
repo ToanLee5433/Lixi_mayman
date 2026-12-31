@@ -1,9 +1,9 @@
 // So độ mượt và tốc độ tải của hai bản web đã đóng gói, giả lập máy yếu và mạng chậm.
-// Chạy: node tools/do-muot.cjs <thư-mục-mốc> <thư-mục-mới> [số-lần=3]
+// Chạy: node tools/do-muot.cjs <thư-mục-mốc> <thư-mục-mới> [số-lần=3] ["máy yếu"]
 // Máy yếu ở đây là CPU chậm 6 lần, 2 nhân, 2 GB; card hình không giả lập được nên vẫn cần thử trên máy thật.
 const fs = require('node:fs'), http = require('node:http'), path = require('node:path'), zlib = require('node:zlib');
 const { chromium } = require('playwright');
-const [moc, moi, lan = 3] = process.argv.slice(2);
+const [moc, moi, lan = 3, chi] = process.argv.slice(2);
 if (!moc || !moi) { console.error('Thiếu thư mục mốc và thư mục mới'); process.exit(2); }
 const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', webp: 'image/webp', woff2: 'font/woff2', svg: 'image/svg+xml', png: 'image/png', json: 'application/json', webmanifest: 'application/json', mp3: 'audio/mpeg', jpg: 'image/jpeg' };
 const nen = new Map();
@@ -67,7 +67,7 @@ async function motLan(browser, url, m) {
 (async () => {
     const A = await mo(path.resolve(moc)), B = await mo(path.resolve(moi)), dia = s => `http://127.0.0.1:${s.address().port}/`;
     const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-proxy-server', '--enable-gpu', ...(process.platform === 'win32' ? ['--use-angle=d3d11'] : [])] });
-    for (const [ten, m] of Object.entries(MAY)) {
+    for (const [ten, m] of Object.entries(MAY).filter(([k]) => !chi || k === chi)) {
         const a = [], b = [];
         for (let i = 0; i < Number(lan); i++) { a.push(await motLan(browser, dia(A), m)); b.push(await motLan(browser, dia(B), m)); } // xen kẽ để hai bên chịu tải máy như nhau
         console.log('\n### ' + ten + `, giữa ${lan} lần\n\n| Mục | Mốc | Mới |\n|---|---|---|`);
