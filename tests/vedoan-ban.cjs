@@ -35,7 +35,9 @@ const server = http.createServer((request, response) => {
     assert.equal(await chu.locator('.ve-nhip').isVisible(), true); for (const k of khach) assert.equal(await k.locator('.ve-nhip').isVisible(), false);
     assert.equal(await chu.locator('[data-nhip=vua]').getAttribute('aria-pressed'), 'true');
     await chu.setViewportSize({ width: 320, height: 640 });
-    const nut = await chu.locator('.ve-nhip button').evaluateAll(ds => ds.map(d => { const r = d.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.width), Math.round(r.height), d.scrollWidth <= d.clientWidth]; }));
+    const che = await chu.locator('[data-che]').evaluateAll(ds => ds.map(d => { const r = d.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.width), Math.round(r.height)]; }));
+    assert.ok(che[0][0] === che[1][0] && Math.abs(che[0][1] - che[1][1]) <= 1 && che[0][2] === che[1][2], 'hai nút kiểu chơi bằng nhau ' + JSON.stringify(che));
+    const nut = await chu.locator('[data-nhip]').evaluateAll(ds => ds.map(d => { const r = d.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.width), Math.round(r.height), d.scrollWidth <= d.clientWidth]; }));
     assert.ok(nut.every(n => n[0] === nut[0][0] && Math.abs(n[1] - nut[0][1]) <= 1 && n[2] === nut[0][2] && n[2] >= 44 && n[3]), 'ba nút giờ vẽ bằng nhau, thẳng hàng ở máy 320px ' + JSON.stringify(nut));
     await chu.locator('[data-nhip=tha]').click(); await chu.locator('.ve-nhip').scrollIntoViewIfNeeded(); await chup(chu, 'phong-cho-chu'); await chu.setViewportSize({ width: 390, height: 740 });
     await chu.locator('[data-b=batdau]').click();
