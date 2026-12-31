@@ -578,6 +578,11 @@ const Hoi = (() => {
     const CHO_QUA = /*nq-cho*/{"buoi-a":[313,325,251,339],"buoi-b":[521,325,254,339],"buoi-c":[417,327,253,340],"buoi-g":[399,137,290,396],"buoi-p":[582,232,276,369],"buoi-t":[233,232,270,369],"cam-a":[320,419,236,242],"cam-b":[527,420,235,238],"cam-c":[423,422,237,236],"cam-g":[406,254,271,276],"cam-p":[588,338,254,258],"cam-t":[241,338,255,258],"chuoi-n":[240,190,593,353],"dua-a":[324,388,231,270],"dua-b":[531,387,231,271],"dua-c":[427,390,232,272],"dua-g":[411,212,265,314],"dua-p":[592,301,250,294],"dua-t":[245,301,249,294],"duahau-a":[309,385,254,275],"duahau-b":[517,385,254,274],"duahau-c":[412,387,256,276],"duahau-g":[394,209,292,318],"duahau-p":[577,298,275,298],"duahau-t":[227,298,276,298],"dudu-a":[335,391,205,264],"dudu-b":[542,391,207,270],"dudu-c":[438,394,207,266],"dudu-g":[424,219,236,307],"dudu-p":[604,306,224,295],"dudu-t":[257,306,220,289],"hong-a":[314,464,242,197],"hong-b":[520,464,243,197],"hong-c":[416,467,244,195],"hong-g":[399,303,278,227],"hong-p":[580,385,264,214],"hong-t":[233,385,261,212],"mangcau-a":[322,383,229,272],"mangcau-b":[530,383,228,272],"mangcau-c":[425,385,230,274],"mangcau-g":[409,209,262,313],"mangcau-p":[591,297,247,295],"mangcau-t":[242,297,247,295],"phatthu-a":[288,406,302,257],"phatthu-b":[504,405,300,260],"phatthu-c":[391,408,310,260],"phatthu-g":[370,238,354,295],"phatthu-p":[578,323,310,279],"phatthu-t":[206,323,317,277],"sung-a":[288,444,285,223],"sung-b":[495,444,285,224],"sung-c":[391,447,286,223],"sung-g":[370,280,327,257],"sung-p":[554,364,308,242],"sung-t":[205,363,308,243],"thanhlong-a":[320,352,229,303],"thanhlong-b":[527,351,229,303],"thanhlong-c":[422,354,231,304],"thanhlong-g":[406,170,262,352],"thanhlong-p":[588,262,249,330],"thanhlong-t":[240,262,247,328],"thom-a":[285,261,266,395],"thom-b":[497,261,267,395],"thom-c":[391,262,267,397],"thom-g":[369,65,306,459],"thom-p":[557,164,289,430],"thom-t":[198,164,290,425],"trang":[193,525,695,165],"xoai-a":[290,465,316,195],"xoai-b":[498,465,319,200],"xoai-c":[393,468,319,197],"xoai-g":[372,304,365,231],"xoai-p":[557,386,346,225],"xoai-t":[207,386,341,216]};
     function nguqua() {
         let region = 'nam', cho = {}, fresh = [], chon = null; // cho: quả nào ngồi chỗ nào; chon: quả đang cầm để đổi chỗ
+        let che = 'khach', don = null, man = 0, dau = [], truot = 0, mach = 0, xong = 0, dang = false, deChua = false, moSo = false; // man: thứ tự khách, -1 là đơn hôm nay, -2 khách vãng lai
+        store.mam = { sao: {}, ...store.mam };
+        const sao = () => store.mam.sao, moKhoa = i => !i || sao()[i - 1], daQua = () => D.mamKhach.filter((k, i) => sao()[i]).length;
+        const ngayGon = k => k.slice(8, 10).replace(/^0/, '') + '/' + k.slice(5, 7).replace(/^0/, '');
+        const sachSao = n => '★'.repeat(n) + '☆'.repeat(3 - n);
         const tep = (qua, c) => `art/3d/nq-${qua}-${c}.webp?v=nq1`, dat = () => Object.keys(cho);
         const TO = 'buoi phatthu thom duahau dudu'.split(' '), NHO = 'cam hong sung'.split(' ');
         const uu = qua => (cho.chuoi ? ['g', 't', 'p', 'c'] : TO.includes(qua) ? ['g', 't', 'p', 'a', 'b'] : NHO.includes(qua) ? ['a', 'b', 't', 'p', 'g'] : ['t', 'p', 'g', 'a', 'b']);
@@ -590,11 +595,12 @@ const Hoi = (() => {
             delete cho[qua]; if (qua !== 'chuoi') return;
             const khac = dat(); cho = {}; khac.forEach(q => { cho[q] = trong(q); });
         }
-        stage.innerHTML = `<div class="hoi-table hoi-fruit"><div class="khung hoi-altar">${segmented('region', 'Vùng miền', Object.entries(D.regions).map(([key, r]) => [key, r.name]), region)}<div class="hoi-mam-khung"><div id="hoi-scene"></div><button type="button" class="hoi-mam-to" id="hoi-mam-to" aria-label="Xem mâm to">⛶</button></div><div id="hoi-judge" role="status"></div></div>
+        stage.innerHTML = `${segmented('che', 'Cách chơi', [['khach', 'Khách nhờ bày'], ['tudo', 'Bày tự do']], che)}
+            <div class="hoi-table hoi-fruit"><section class="khung mam-don" id="mam-don"></section><div class="khung hoi-altar">${segmented('region', 'Vùng miền', Object.entries(D.regions).map(([key, r]) => [key, r.name]), region)}<div class="hoi-mam-khung"><div id="hoi-scene"></div><button type="button" class="hoi-mam-to" id="hoi-mam-to" aria-label="Xem mâm to">⛶</button></div><div id="hoi-judge" role="status"></div></div>
             <div class="khung"><p class="hoi-mc" id="hoi-say"></p><div class="hoi-basket">${Object.entries(D.fruits).map(([key, [name]]) => `<button data-fruit="${key}" aria-pressed="false">${art(key)}<span>${name}</span></button>`).join('')}</div><button class="btn btn-sm" id="hoi-empty">Bày lại từ đầu</button></div></div><button type="button" class="hoi-xem-mam" id="hoi-xem-mam" hidden></button>`;
         // Chọn quả ở hàng dưới mà mâm đã trôi khỏi màn hình thì có nút đưa về xem.
         const xem = $('#hoi-xem-mam');
-        const canh = new IntersectionObserver(([o]) => { xem.hidden = o.isIntersecting || !dat().length; }, { threshold: .35 });
+        const canh = new IntersectionObserver(([o]) => { xem.hidden = o.isIntersecting || !dat().length || !!xong; }, { threshold: .35 });
         canh.observe($('#hoi-scene')); cleanup.push(() => canh.disconnect());
         xem.onclick = () => $('.hoi-altar').scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });
         // Mâm trên điện thoại nhỏ: chạm ⛶ để ngắm cả mâm cho rõ (nút lùi của máy cũng đóng được).
@@ -621,20 +627,29 @@ const Hoi = (() => {
         function paint(message) {
             const tray = dat();
             $('#hoi-scene').innerHTML = scene(true);
-            $$('.qua-nut').forEach(n => { n.onclick = () => doiCho(n.dataset.qua); });
+            // Quả trước che quả sau, nên chạm đâu thì lấy quả có tâm gần ngón tay nhất, không lấy lớp nằm trên
+            $('#hoi-scene svg').onclick = e => {
+                let trung = null, gan = 1.6;
+                $$('#hoi-scene .qua-nut').forEach(n => { const r = n.getBoundingClientRect(), k = ((e.clientX - r.x) * 2 / r.width - 1) ** 2 + ((e.clientY - r.y) * 2 / r.height - 1) ** 2; if (k < gan) { gan = k; trung = n; } });
+                trung ||= e.target.closest('.qua-nut');
+                if (trung) doiCho(trung.dataset.qua);
+            };
             $$('[data-fruit]').forEach(b => b.setAttribute('aria-pressed', String(tray.includes(b.dataset.fruit))));
-            xem.textContent = `Xem mâm · ${tray.length}/5 quả ↑`; if (!tray.length) xem.hidden = true;
-            $('#hoi-say').textContent = message || D.regions[region].note + ' Chọn năm loại quả.';
+            const khach = che === 'khach';
+            xem.textContent = khach && dang ? 'Về sửa mâm ↑' : khach && tray.length === 5 ? 'Đủ 5 quả · Dâng mâm ↑' : `Xem mâm · ${tray.length}/5 quả ↑`; if (!tray.length || xong) xem.hidden = true;
+            $('#hoi-say').textContent = message || (khach ? 'Chạm quả để bày, mỗi quả có một ý nghĩa. Chạm 2 quả trên mâm để đổi chỗ.' : D.regions[region].note + ' Chọn năm loại quả.');
             const altar = $('.hoi-altar'), vuaDu = tray.length === 5 && !altar.classList.contains('mam-du');
             altar.classList.toggle('mam-du', tray.length === 5);
             if (vuaDu) later(() => altar.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' }), 120);
+            if (khach) { chamDon(); return; }
             if (tray.length < 5) { $('#hoi-judge').innerHTML = `<p>Đã bày ${tray.length}/5 quả.${tray.length > 1 ? ' Chạm 2 quả để đổi chỗ.' : ''}</p>`; return; }
             const [title, text] = D.judgeTray(region, tray); seal('nguqua');
             $('#hoi-judge').innerHTML = `<h2>${title}</h2><p>${text}</p><button class="btn btn-gold" id="hoi-photo">Tải ảnh mâm quả</button>`;
             $('#hoi-photo').onclick = () => photo(title);
         }
         function doiCho(qua) {
-            fresh = [];
+            if (xong) return;
+            fresh = []; dau = []; dang = false;
             if (!chon || chon === qua) { chon = chon ? null : qua; sound('vut', { vol: .4, pitch: 1.4 }); paint(chon ? `Đang cầm ${D.fruits[qua][0].toLowerCase()}. Chạm quả khác để đổi chỗ.` : ''); return; }
             const a = chon; chon = null; [cho[a], cho[qua]] = [cho[qua], cho[a]]; fresh = [a, qua]; sound('roi', { vol: .5 });
             nap([a, qua]).then(() => paint('Đổi chỗ rồi. Ngắm lại coi thuận mắt chưa.'));
@@ -653,25 +668,123 @@ const Hoi = (() => {
             const canvas = document.createElement('canvas'), c = canvas.getContext('2d'); canvas.width = 1200; canvas.height = 1260;
             c.fillStyle = '#fffaf0'; c.fillRect(0, 0, 1200, 1260); c.drawImage(picture, 0, 0, 1200, 1067); c.fillStyle = '#e39a24'; c.fillRect(0, 1067, 1200, 8); c.fillStyle = '#3a0d0a';
             c.textAlign = 'center'; c.font = '900 66px "Phudu", sans-serif'; c.fillText(title, 600, 1160, 1100);
-            c.font = '600 32px "Be Vietnam Pro", sans-serif'; c.fillText('Mâm ngũ quả ' + D.regions[region].name + ', Tết Đinh Mùi 2027', 600, 1220, 1100);
+            c.font = '600 32px "Be Vietnam Pro", sans-serif'; c.fillText('Mâm ngũ quả ' + (che === 'khach' ? 'bày cho ' + don.ten : D.regions[region].name) + ', Tết Đinh Mùi 2027', 600, 1220, 1100);
             savePng(canvas, 'mam-ngu-qua.png');
         }
         $$('[data-fruit]').forEach(button => {
             button.onclick = async () => {
                 const key = button.dataset.fruit, [name, meaning] = D.fruits[key];
                 fresh = []; chon = null;
+                if (xong) return;
+                button.classList.remove('mach'); dau = []; dang = false;
                 if (cho[key]) { bo(key); sound('vut', { vol: .5, pitch: 1.3 }); await nap(dat()); paint(`Đã lấy ${name.toLowerCase()} xuống. Ăn vụng thì nhớ để lại vỏ.`); return; }
                 if (dat().length === 5) { $('#hoi-say').textContent = 'Đủ năm quả rồi. Chạm một quả trên danh sách để đổi.'; return; }
                 fresh = them(key); song('dem'); sound('vut', { vol: .5 });
                 await nap(fresh); if (!cho[key]) return;
                 const so = dat().length; sound('roi', { delay: beat(260) / 1000, pitch: 1.25 - so * .06 }); note(3 + so, { delay: beat(260) / 1000 });
-                paint(`${name}: ${meaning}${D.regions[region].avoid[key] ? ' Nhưng khoan: ' + D.regions[region].avoid[key] : ''}`);
-                later(() => { const box = $('#hoi-scene').getBoundingClientRect(); if (box.bottom < 0) return; Vfx.burst(box.left + box.width / 2, box.top + box.height * .68, 'bui', { n: 10, power: 200 }); if (so === 5 && dat().length === 5) { const clash = dat().some(f => D.regions[region].avoid[f]); Vfx.celebrate(clash ? 1 : 3, $('#hoi-scene')); } }, beat(300));
+                const ky = che === 'tudo' && D.regions[region].avoid[key];
+                paint(`${name}: ${meaning}${ky ? ' Nhưng khoan: ' + ky : ''}`);
+                if (che === 'khach' && so === 3 && deChua) later(deAnVung, 500);
+                later(() => { const box = $('#hoi-scene').getBoundingClientRect(); if (box.bottom < 0) return; Vfx.burst(box.left + box.width / 2, box.top + box.height * .68, 'bui', { n: 10, power: 200 }); if (che === 'tudo' && so === 5 && dat().length === 5) { const clash = dat().some(f => D.regions[region].avoid[f]); Vfx.celebrate(clash ? 1 : 3, $('#hoi-scene')); } }, beat(300));
             };
         });
-        $('#hoi-empty').onclick = () => { cho = {}; fresh = []; chon = null; sound('chia'); paint(); };
+        $('#hoi-empty').onclick = () => { if (xong) { moDon(man); return; } cho = {}; fresh = []; chon = null; dau = []; dang = false; sound('chia'); paint(); };
         onSegment('region', value => { region = value; fresh = []; chon = null; paint(); });
-        paint();
+        onSegment('che', value => { che = value; sound('lat', { vol: .6 }); if (che === 'khach') moDon(man); else veTuDo(); });
+
+        // ----- Khách nhờ bày: đọc lời dặn, bày mâm, dâng lên nghe chấm -----
+        const mat = (nv, mood) => nv === 'deloc' ? `art/3d/dau-${{ hoi: 'nghi', ung: 'vui', gat: 'soc' }[mood]}.webp?v=gam1` : `art/3d/n-${nv}-${mood}.webp?v=tro1`;
+        function banDo() {
+            const nut = (i, chu, nhan, mo) => `<button type="button" data-man="${i}" aria-pressed="${i === man}" aria-label="${nhan}" ${mo ? '' : 'disabled'}>${chu}</button>`;
+            const tong = Object.values(sao()).reduce((a, b) => a + b, 0);
+            return `<div class="mam-them"><button type="button" id="mam-so" aria-expanded="${moSo}">Sổ khách · ${tong}/36 ★</button>${nut(-1, `Đơn hôm nay${store.mam.ngay?.k === today() ? ' ✓' : ''}`, 'Đơn hôm nay', daQua())}${daQua() === D.mamKhach.length ? nut(-2, 'Vãng lai', 'Khách vãng lai', true) : ''}</div>
+                <div class="mam-ban-do" id="mam-ban-do" role="group" aria-label="Chọn khách" ${moSo ? '' : 'hidden'}>${D.mamKhach.map((k, i) => nut(i, `<b>${i + 1}</b><i>${sao()[i] ? '★'.repeat(sao()[i]) : ''}</i>`, `Khách ${i + 1}, ${k.ten}${sao()[i] ? `, ${sao()[i]} sao` : moKhoa(i) ? '' : ', chưa mở'}`, moKhoa(i))).join('')}</div>`;
+        }
+        function veDon() {
+            const tren = man >= 0 ? `Khách ${man + 1}/${D.mamKhach.length} · ${D.chuongMam[man / 4 | 0]}` : man === -1 ? `Đơn ngày ${ngayGon(today())}` : 'Khách vãng lai';
+            $('#mam-don').innerHTML = `<div class="mam-khach"><img id="mam-mat" src="${mat(don.nv, 'hoi')}" width="72" height="80" alt=""><div><small>${tren}</small><h2>${don.ten}</h2><p>${don.mo}</p></div></div>
+                <ul class="mam-dan">${don.dk.map(dk => `<li>${dk.chu}</li>`).join('')}</ul>${banDo()}`;
+            $$('[data-man]').forEach(b => { b.onclick = () => { sound('lat', { vol: .6 }); moSo = false; moDon(Number(b.dataset.man)); }; });
+            $('#mam-so').onclick = e => { moSo = !moSo; $('#mam-ban-do').hidden = !moSo; e.currentTarget.setAttribute('aria-expanded', String(moSo)); sound('lat', { vol: .5 }); };
+        }
+        function datLai() { cho = {}; fresh = []; chon = null; dau = []; truot = 0; mach = 0; xong = 0; dang = false; $$('.mach').forEach(b => b.classList.remove('mach')); $('.mam-de')?.remove(); }
+        function moDon(i) {
+            man = i; datLai();
+            don = i >= 0 ? D.mamKhach[i] : i === -1 ? D.mamNgay(today()) : D.mamNgay(String(D.random(1e9)), 'Ghé ngang nhờ bày giùm một mâm. Đoán đúng quả, đặt đúng chỗ nghen!');
+            deChua = (i >= 3 || i < 0) && D.random(3) === 0;
+            $('#mam-don').hidden = false; $('.hoi-altar .hoi-seg').hidden = true; $('.hoi-fruit').classList.add('co-khach'); $('#hoi-empty').textContent = 'Bày lại từ đầu';
+            veDon(); paint();
+        }
+        function veTuDo() {
+            datLai(); $('#mam-don').hidden = true; $('.hoi-altar .hoi-seg').hidden = false; $('.hoi-fruit').classList.remove('co-khach'); $('#hoi-empty').textContent = 'Bày lại từ đầu'; paint();
+        }
+        function chamDon() {
+            const so = dat().length, box = $('#hoi-judge');
+            $$('.mam-dan li').forEach((li, i) => { li.className = dau[i] === undefined ? '' : dau[i] ? 'ok' : 'no'; });
+            if (xong) return;
+            const dung = dau.filter(Boolean).length, anh = $('#mam-mat');
+            if (anh && !dang) anh.src = mat(don.nv, 'hoi');
+            box.innerHTML = `${dang ? `<p><b>Gần rồi!</b> Đúng ${dung}/${don.dk.length} điều. Xem dấu ✗ rồi sửa.</p>` : `<p>Đã bày ${so}/5 quả.</p>`}
+                <div class="mam-nut"><button class="btn" id="mam-mach">Mách nước</button><button class="btn btn-gold" id="mam-dang" ${so < 5 ? 'disabled' : ''}>Dâng mâm</button></div>`;
+            $('#mam-mach').onclick = machNuoc;
+            $('#mam-dang').onclick = dangMam;
+        }
+        function machNuoc() {
+            const dich = D.mamGiai(don, cho); if (!dich) return;
+            const ten = q => D.fruits[q][0].toLowerCase(), thua = dat().find(q => !dich[q]), thieu = Object.keys(dich).find(q => !cho[q]);
+            const lech = dat().find(q => dich[q] && dich[q] !== cho[q] && don.dk.some(dk => dk.o && dk.q.includes(q)));
+            let loi, nut;
+            if (thua && (dat().length === 5 || !thieu)) { loi = `Chị Tư mách nhỏ: cất ${ten(thua)} đi.`; nut = thua; }
+            else if (thieu) { loi = `Chị Tư mách nhỏ: thêm ${ten(thieu)}.`; nut = thieu; }
+            else if (lech) { const kia = dat().find(q => cho[q] === dich[lech]); loi = kia ? `Chị Tư mách nhỏ: chạm ${ten(lech)} rồi chạm ${ten(kia)} trên mâm để đổi chỗ.` : `Chị Tư mách nhỏ: ${ten(lech)} chưa ngồi đúng chỗ, cất xuống rồi bày lại.`; }
+            else { $('#hoi-say').textContent = 'Mâm đang đúng rồi đó, dâng lên đi!'; return; }
+            mach++; sound('chuong', { note: 12 }); $$('.mach').forEach(b => b.classList.remove('mach'));
+            $('#hoi-say').textContent = loi;
+            if (nut) { const b = $(`[data-fruit="${nut}"]`); b.classList.add('mach'); b.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }); }
+        }
+        function dangMam() {
+            if (xong || dat().length < 5) return;
+            dau = D.mamKiem(don, cho); dang = true; chon = null; fresh = [];
+            const anh = $('#mam-mat');
+            if (!dau.every(Boolean)) {
+                truot++; anh.src = mat(don.nv, 'gat'); Vfx.shake(anh, 7); sound('ankhach'); paint('Khách lắc đầu nhẹ. Sửa mâm rồi dâng lại, không ai tính sổ đâu.');
+                $('#mam-don').scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });
+                return;
+            }
+            xong = Math.max(1, 3 - truot - mach); seal('nguqua');
+            anh.src = mat(don.nv, 'ung'); Vfx.pop(anh, 1.25);
+            let thuong = 0, len = '';
+            const truoc = daQua();
+            if (man >= 0) {
+                if (xong > (sao()[man] || 0)) { thuong = (xong - (sao()[man] || 0)) * 10; sao()[man] = xong; }
+                if (daQua() > truoc && daQua() % 4 === 0) len = ['Phụ bếp nhà ngoại', 'Tay bày mâm có hạng', 'Nghệ nhân mâm cỗ'][daQua() / 4 - 1];
+            } else if (man === -1) { if (store.mam.ngay?.k !== today()) thuong = 30; store.mam.ngay = { k: today(), sao: Math.max(xong, store.mam.ngay?.k === today() ? store.mam.ngay.sao : 0) }; }
+            else thuong = 5;
+            store.seeds += thuong; save();
+            veDon(); $('#mam-mat').src = mat(don.nv, 'ung'); paint(`${don.ten}: “${don.khen}”`);
+            const tiep = man >= 0 && man + 1 < D.mamKhach.length ? man + 1 : man >= 0 || man === -2 ? -2 : null;
+            $('#hoi-judge').innerHTML = `<p class="mam-sao" role="img" aria-label="${xong} trên 3 sao">${[0, 1, 2].map(i => `<span class="${i < xong ? 'on' : ''}" style="--thu:${i}">★</span>`).join('')}</p>
+                ${len ? `<h2>Lên chức: ${len}!</h2>` : ''}<p>“${don.khen}”${thuong ? ` <b>+${thuong} hạt dưa.</b>` : ''}</p>
+                <div class="mam-nut"><button class="btn" id="hoi-photo">Tải ảnh</button>${tiep === null ? '<button class="btn btn-gold" id="mam-khoe">Khoe cả nhà</button>' : `<button class="btn btn-gold" id="mam-tiep">${tiep === -2 ? 'Khách vãng lai' : 'Khách kế tiếp'}</button>`}</div>`;
+            $('#hoi-photo').onclick = () => photo(`${don.ten} chấm ${xong}/3 sao`);
+            if ($('#mam-tiep')) $('#mam-tiep').onclick = () => { moDon(tiep); $('#mam-don').scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' }); };
+            if ($('#mam-khoe')) $('#mam-khoe').onclick = e => share(`Đơn mâm ngũ quả ngày ${ngayGon(today())}: tôi được ${sachSao(xong)}. Cả nhà giải thử coi.`, e.currentTarget);
+            for (let i = 0; i < 3 + xong * 2; i++) note(4 + i * 2, { delay: i * .07 });
+            sound('chuong', { note: 14, delay: .3 }); Vfx.celebrate(len ? 4 : xong + 1, $('#hoi-scene')); Vfx.burst($('#hoi-scene'), 'hoa', { n: 14 + xong * 8 });
+        }
+        // Dê ăn vụng: thò đầu ra xin quả, chạm vào đuổi thì được hạt dưa. Không lấy mất gì của mâm.
+        function deAnVung() {
+            if (xong || che !== 'khach' || !deChua || $('.mam-de')) return;
+            deChua = false;
+            const de = document.createElement('button'); de.type = 'button'; de.className = 'mam-de';
+            de.innerHTML = '<span>Cho Dê xin trái!</span><img src="art/3d/dau-vui.webp?v=gam1" width="76" height="68" alt="">';
+            de.setAttribute('aria-label', 'Dê ăn vụng, chạm để đuổi');
+            de.onclick = () => { if (de.disabled) return; de.disabled = true; store.seeds += 5; save(); sound('bop', { pitch: 1.3 }); Vfx.burst(de, 'sao', { n: 10 }); de.querySelector('span').textContent = 'Be! +5 hạt dưa đền nè'; later(() => de.remove(), 1400); };
+            $('.hoi-mam-khung').append(de); sound('bat', { pitch: 1.6, vol: .6 });
+            later(() => { if (!de.disabled) de.remove(); }, 6000);
+        }
+        const dau1 = D.mamKhach.findIndex((k, i) => !sao()[i]);
+        moDon(dau1 >= 0 ? dau1 : -1);
     }
 
     // ---------- Lịch Tết ----------

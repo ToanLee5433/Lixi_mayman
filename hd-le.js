@@ -99,10 +99,16 @@
     const qua = (v, ds, y, w, sang) => ds.map(([id, ten], i) => the(v, `<img src="${H(id)}" alt=""><b>${ten}</b>`, 12 + i * 19, y, w, w * 1.3, i === sang ? 'chon' : '')).join('');
     const QUA = [['chuoi', 'Chuối'], ['buoi', 'Bưởi'], ['cam', 'Cam'], ['hong', 'Hồng'], ['sung', 'Sung']];
     them('nguqua', [
-        m('Chọn miền của nhà mình', 'Mỗi miền một lối bày, lời chấm cũng theo miền.', v => ['Miền Bắc', 'Miền Trung', 'Miền Nam'].map((t, i) => v.chu(t, 18 + i * 32, 45, i === 0 ? 'vang' : 'nhan')).join('') + v.tay(20, 49)),
-        m('Chạm quả để bày lên mâm', 'Chọn đủ năm loại. Chạm lại quả đó là lấy xuống.', v => v.o('', 50, 30, 76, 6, 'le-mam') + v.hinh(H('buoi'), 37, 20, 22) + v.hinh(H('cam'), 62, 22, 17) + qua(v, QUA, 72, 17, 2) + v.tay(52, 76)),
-        m('Chạm hai quả trên mâm để đổi chỗ', 'Chạm quả thứ nhất rồi quả thứ hai.', v => v.o('', 50, 74, 76, 6, 'le-mam') + v.hinh(H('buoi'), 30, 55, 32) + v.hinh(H('hong'), 70, 59, 24) + v.mui('M32 34 Q50 12 68 36') + v.tay(33, 58)),
-        m('Đủ năm quả thì được chấm', 'Xem lời khen chê rồi tải ảnh mâm quả gửi nhóm nhà.', v => v.o('', 50, 52, 80, 6, 'le-mam') + [['chuoi', 24, 39, 24], ['buoi', 43, 36, 24], ['cam', 58, 41, 17], ['hong', 70, 41, 17], ['sung', 80, 43, 13]].map(([id, x, y, w]) => v.hinh(H(id), x, y, w)).join('') + v.nut('Tải ảnh mâm quả', 50, 80, 66))
+        m('Khách dặn gì, bày nấy', 'Đọc lời dặn và từng điều khách muốn. Có điều nói thẳng, có điều là câu đố.', v => v.hinh('art/3d/n-ba-hoi.webp?v=tro1', 22, 34, 28) + v.chu('Một quả đọc lên là “cầu”', 64, 26, 'nhan') + v.chu('Một quả đọc lên là “đủ”', 64, 44, 'nhan') + v.chu('12 khách đang đợi', 50, 80, 'vang vua')),
+        m('Chạm quả để bày lên mâm', 'Chọn đủ năm loại, chạm lại là cất xuống. Mỗi quả báo cho bạn ý nghĩa của nó.', v => v.o('', 50, 30, 76, 6, 'le-mam') + v.hinh(H('buoi'), 37, 20, 22) + v.hinh(H('cam'), 62, 22, 17) + qua(v, QUA, 72, 17, 2) + v.tay(52, 76)),
+        m('Khách dặn chỗ ngồi thì đổi chỗ', 'Chạm quả thứ nhất rồi quả thứ hai trên mâm.', v => v.o('', 50, 74, 76, 6, 'le-mam') + v.hinh(H('buoi'), 30, 55, 32) + v.hinh(H('hong'), 70, 59, 24) + v.mui('M32 34 Q50 12 68 36') + v.tay(33, 58)),
+        m('Bấm “Dâng mâm” nghe khách chấm', 'Điều đúng có dấu ✓, điều sai dấu ✗, sửa rồi dâng lại. Đúng ngay lần đầu được ba sao.', v => v.chu('✓ Đúng rồi', 50, 20, 'vang') + v.chu('✗ Sửa chút', 50, 38, 'nhan') + v.chu('★★★', 50, 58, 'vang to') + v.nut('Dâng mâm', 50, 80, 52) + v.tay(64, 83))
+    ], [
+        { ten: 'Thêm để chơi', muc: [
+            m('Bí thì hỏi', '“Mách nước” chỉ cho một bước. Mỗi lần mách bớt một sao.', v => v.nut('Mách nước', 50, 50, 60, '') + v.tay(64, 53)),
+            m('Đơn hôm nay', 'Qua khách đầu tiên là mở: mỗi ngày một đề mới, giải xong khoe cả nhà. Đủ 12 khách thì thêm khách vãng lai.', v => v.chu('Đơn hôm nay', 50, 34, 'nhan vua') + v.chu('+30 hạt dưa', 50, 70, 'vang vua')),
+            m('Bày tự do', 'Chọn miền của nhà mình, bày tùy thích, nghe lời chấm và tải ảnh mâm quả.', v => ['Miền Bắc', 'Miền Trung', 'Miền Nam'].map((t, i) => v.chu(t, 18 + i * 32, 30, i === 0 ? 'vang' : 'nhan')).join('') + v.nut('Tải ảnh mâm quả', 50, 72, 66))
+        ] }
     ], null, (k) => {
         const chon = k.querySelectorAll('[data-fruit][aria-pressed="true"]').length, o = k.querySelector('.hoi-basket');
         return chon ? 'het' : o ? { khoa: 'qua', o, loi: 'Chạm một quả để bày lên mâm.' } : null;

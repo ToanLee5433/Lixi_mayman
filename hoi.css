@@ -472,3 +472,58 @@ body.dang-to {overflow:hidden}
     #hoi-stage:not(.hoi-to) .hoi-caller .hoi-ball {width:108px;height:108px;margin-bottom:8px;font-size:2.5rem}
     #hoi-stage:not(.hoi-to) .hoi-caller .hoi-mc {min-height:4.4em;margin-bottom:8px}
 }
+
+/* Khách nhờ bày mâm */
+#hoi-stage > .hoi-seg[aria-label="Cách chơi"] {color:var(--ink);margin-bottom:12px}
+@media (min-width:861px) {
+    .hoi-fruit.co-khach {grid-template-rows:auto 1fr}
+    .hoi-fruit.co-khach .hoi-altar {grid-column:1;grid-row:1 / span 2}
+    .hoi-fruit.co-khach .mam-don {grid-column:2;grid-row:1}
+}
+.hoi-fruit .mam-don {grid-column:1/-1}
+.hoi-fruit .mam-don[hidden] {display:none}
+.mam-khach {display:flex;gap:12px;align-items:flex-start}
+.mam-khach img {flex:none;width:68px;height:auto}
+.mam-khach small {display:block;font-weight:700;font-size:.76rem;color:var(--paper);text-transform:uppercase;letter-spacing:.02em}
+.mam-khach h2 {margin:2px 0 4px;font-size:1.2rem}
+.mam-khach p {margin:0;font-size:.95rem;line-height:1.5;text-wrap:pretty}
+.mam-dan {list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:6px}
+.mam-dan li {position:relative;padding:8px 10px 8px 36px;border-radius:10px;background:var(--soft);font-weight:600;font-size:.92rem;line-height:1.4}
+.mam-dan li::before {content:'';position:absolute;left:11px;top:calc(50% - 8px);width:16px;height:16px;border:2px solid #b8862f;border-radius:50%;box-sizing:border-box}
+.mam-dan li.ok {background:#d8f0dc}
+.mam-dan li.ok::before {content:'✓';border:0;top:calc(50% - 11px);color:var(--dong);font-size:1.1rem;line-height:22px;font-weight:800}
+.mam-dan li.no {background:#ffe0dc}
+.mam-dan li.no::before {content:'✗';border:0;top:calc(50% - 11px);color:var(--son);font-size:1.1rem;line-height:22px;font-weight:800}
+.mam-ban-do {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;max-width:420px;margin:8px auto 0}
+.mam-ban-do[hidden] {display:none}
+.mam-ban-do button {display:grid;justify-items:center;align-content:center;min-width:0;height:44px;padding:0;border:1.5px solid #e3ad4e;border-radius:10px;background:#fff;line-height:1}
+.mam-ban-do button i {font-style:normal;font-size:.62rem;color:#c07a00;min-height:.7rem;letter-spacing:-1px}
+.mam-ban-do button[aria-pressed=true],.mam-them button[aria-pressed=true] {background:var(--mai);border-color:var(--ink)}
+.mam-ban-do button:disabled {opacity:.42;background:var(--soft)}
+.mam-them {display:flex;justify-content:center;gap:8px;margin-top:10px}
+.mam-them button {flex:1 1 0;min-width:0;max-width:210px;min-height:44px;padding:4px 8px;border:1.5px solid #e3ad4e;border-radius:999px;background:#fff;font-weight:700;font-size:.86rem}
+.mam-them button[aria-expanded=true] {background:var(--soft)}
+.mam-them button:disabled {opacity:.45}
+.mam-nut {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:380px;margin-inline:auto}
+.mam-nut .btn {width:100%;min-width:0;min-height:48px;margin:0;padding-inline:8px}
+.mam-sao {display:flex;justify-content:center;gap:8px;margin:0;font-size:2rem;line-height:1;color:#d9c29a}
+.mam-sao .on {color:#f0a010;animation:mam-sao .5s cubic-bezier(.3,1.7,.5,1) both;animation-delay:calc(var(--thu) * .18s)}
+@keyframes mam-sao {from {opacity:0;transform:scale(2.4) rotate(-40deg)}}
+.hoi-basket button.mach {border-color:var(--son);animation:mam-mach .5s ease-in-out 6 alternate}
+@keyframes mam-mach {to {transform:scale(1.1)}}
+.mam-de {position:absolute;left:-4px;bottom:-6px;z-index:3;display:flex;align-items:flex-end;gap:4px;min-height:48px;padding:0;border:0;background:none;animation:mam-de .45s cubic-bezier(.3,1.5,.5,1)}
+.mam-de span {align-self:center;padding:6px 10px;border-radius:12px;background:#fff;border:1.5px solid #e3ad4e;font-weight:700;font-size:.82rem;white-space:nowrap;order:2}
+.mam-de img {width:64px;height:auto}
+@keyframes mam-de {from {opacity:0;transform:translate(-60%,30%) rotate(-30deg)}}
+[data-motion=reduce] .mam-sao .on,[data-motion=reduce] .mam-de,[data-motion=reduce] .hoi-basket button.mach {animation:none}
+@media (prefers-reduced-motion:reduce) {.mam-sao .on,.mam-de,.hoi-basket button.mach {animation:none}}
+@media (max-width:860px) {
+    .hoi-fruit .mam-don {padding:12px}
+    .mam-khach img {width:58px}
+    .mam-khach p {font-size:.9rem}
+    .mam-dan li {padding-block:6px;font-size:.86rem}
+    .hoi-fruit.co-khach .hoi-altar #hoi-judge p {margin-bottom:6px}
+    .hoi-fruit.co-khach .hoi-altar #hoi-judge .btn {order:0}
+}
+.hoi-fruit.co-khach .hoi-altar #hoi-judge :is(h2,.mam-sao) {order:0}
+.hoi-fruit.co-khach .hoi-altar #hoi-judge .mam-nut {order:1;width:100%}

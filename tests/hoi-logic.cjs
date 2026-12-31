@@ -109,4 +109,18 @@ const count = line => line.trim().split(/\s+/).length;
 for (const [six, eight] of [...H.verses, ...H.words.map(w => w.slice(2))]) assert.deepEqual([count(six), count(eight)], [6, 8], six);
 for (const [key, region] of Object.entries(H.regions)) assert.match(H.judgeTray(key, region.suggest)[0], key === 'nam' ? /Cầu sung vừa đủ xài/ : /Mâm chuẩn/);
 for (let i = 0; i < H.rounds.length; i++) assert.equal(H.beatRow('tet', i).length, 8);
+// Khách nhờ bày mâm: đơn nào cũng giải được, mách nước ra mâm đúng, câu đố đơn mỗi ngày không lẫn quả.
+assert.equal(H.mamKhach.length, 12);
+for (const don of H.mamKhach) {
+    const mam = H.mamGiai(don); assert.ok(mam, don.ten); assert.equal(Object.keys(mam).length, 5);
+    assert.ok(H.mamKiem(don, mam).every(Boolean), don.ten); assert.ok(!H.mamKiem(don, {}).every(Boolean), don.ten);
+    for (const dk of don.dk) for (const q of dk.q) assert.ok(H.fruits[q], q);
+    const chuoi = !!mam.chuoi; for (const [q, o] of Object.entries(mam)) assert.ok(q === 'chuoi' ? o === 'n' : H.mamCho(chuoi).includes(o), don.ten);
+}
+for (let i = 0; i < 400; i++) {
+    const key = new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10), don = H.mamNgay(key);
+    assert.equal(don.dk.length, 5); assert.deepEqual(plain(H.mamNgay(key).dk), plain(don.dk));
+    assert.equal(new Set(don.dk.map(d => d.q[0])).size, 5); assert.ok(don.dk.filter(d => d.o).length <= 2);
+    if (i < 20) assert.ok(H.mamGiai(don), key);
+}
 console.log('Passed: bầu cua payouts, 420 ô ăn quan games, 500 lô tô tickets, lunar dates, content.');

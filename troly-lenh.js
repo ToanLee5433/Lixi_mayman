@@ -24,7 +24,7 @@ const TroLyLenh = (() => {
         oanquan: { ten: 'Ô ăn quan', hoi: 'oanquan', goi: 'o an quan|an quan', cach: 'Chọn một ô dân bên mình rồi chọn chiều để rải từng viên. Hết sỏi mà sau đó là một ô trống thì ăn ô kế tiếp. Ai gom nhiều dân quan hơn thì thắng.' },
         dovui: { ten: 'Đố vui Tết', hoi: 'dovui', goi: 'do vui|do vui tet|cau do', cach: 'Tám câu hỏi về Tết, chọn đáp án. Chơi chung thì cả bàn thi xem ai đáp đúng và nhanh.' },
         nhip: { ten: 'Đọc theo nhịp', hoi: 'nhip', goi: 'doc theo nhip|liu luoi|doc nhanh', cach: 'Trống đánh tới đâu, hình sáng tới đó, bạn đọc to đúng nhịp. Nhịp dồn dần, líu lưỡi thì tự bấm và chịu phạt của bà nội.' },
-        nguqua: { ten: 'Mâm ngũ quả', hoi: 'nguqua', goi: 'mam ngu qua|ngu qua|bay mam', cach: 'Chọn miền Bắc, Trung hay Nam rồi bày quả lên mâm cho đúng kiểu, xong chụp gửi nhóm nhà khoe.' },
+        nguqua: { ten: 'Mâm ngũ quả', hoi: 'nguqua', goi: 'mam ngu qua|ngu qua|bay mam', cach: 'Khách dặn gì thì bày quả đúng ý đó rồi bấm Dâng mâm, có 12 khách và đơn mỗi ngày. Thích thì chuyển sang Bày tự do để bày theo miền và tải ảnh.' },
         xinchu: { ten: 'Xin chữ ông đồ', hoi: 'xinchu', goi: 'xin chu|ong do|xuong chu|thu phap|viet chu', cach: 'Chọn chữ, ông đồ viết từng nét cho xem; muốn thì tự tô theo. Xong lưu ảnh về treo.' },
         phaohoa: { ten: 'Bắn pháo hoa', hoi: 'phaohoa', goi: 'phao hoa|ban phao hoa|ban phao', cach: 'Chạm lên trời là pháo nổ, gõ tên ai đó để viết lên trời. Hợp pháp một trăm phần trăm.' },
         lich: { ten: 'Lịch Tết', hoi: 'lich', goi: 'lich tet|lich|xem lich|ngay tet' },

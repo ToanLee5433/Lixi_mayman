@@ -163,6 +163,100 @@ const HoiData = (() => {
         return ['Mâm phá cách', 'Không giống ai nhưng đủ năm quả, đủ lòng thành. Cổ điển để người khác lo.'];
     }
 
+    // ---------- Khách nhờ bày mâm ----------
+    // Chỗ trên mâm: n là nải chuối nằm đáy; g giữa trên cùng, t trái, p phải; c, a, b phía trước.
+    const mamCho = coChuoi => (coChuoi ? ['g', 't', 'p', 'c'] : ['g', 't', 'p', 'a', 'b']);
+    const tenCho = { g: 'giữa, cao nhất', t: 'bên trái', p: 'bên phải' };
+    // Mỗi điều khách dặn: q là các quả được tính, n là số quả tối thiểu, o là chỗ phải ngồi, khong là tuyệt đối đừng.
+    const d = (chu, q, them) => ({ chu, q: q.split(' '), n: 1, ...them });
+    const chuongMam = ['Chợ sớm 23 Tết', 'Chiều 29, ai cũng vội', 'Đêm giao thừa'];
+    const mamKhach = [
+        { nv: 'ba', ten: 'Bà Nội', mo: 'Bà dặn nghen: bày sao cho đọc lên thành câu “cầu sung vừa đủ xài”. Chạm quả nào là biết nghĩa quả đó.',
+            dk: [d('Một quả đọc lên là “cầu”', 'mangcau'), d('Một quả đọc lên là “sung”', 'sung'), d('Một quả đọc lên là “vừa”', 'dua'), d('Một quả đọc lên là “đủ”', 'dudu'), d('Một quả đọc lên là “xài”', 'xoai')],
+            khen: 'Đúng ý bà! Năm nay tiêu gì cũng có, mà vẫn còn dư.' },
+        { nv: 'bac', ten: 'Bác Cả', mo: 'Mâm nhà bác kiểu Bắc. Làm cho ngay ngắn, bác còn mời khách.',
+            dk: [d('Nải chuối xanh đỡ dưới đáy', 'chuoi'), d('Quả tròn căng như cái trống con, ngồi giữa trên cao', 'buoi', { o: 'g' }), d('Thêm quả cam rực rỡ', 'cam'), d('Và quả đỏ thắm, tên trùng một màu', 'hong')],
+            khen: 'Chuẩn mâm Bắc. Bác gật đầu ba cái, hiếm lắm đấy.' },
+        { nv: 'ti', ten: 'Bé Tí', mo: 'Con thích quả nào “ngầu” cơ! Mà đừng có chuối, con lỡ ăn hết rồi.',
+            dk: [d('Quả mang tên con rồng', 'thanhlong'), d('Quả bự Mai An Tiêm trồng ngoài đảo', 'duahau'), d('Quả đội chùm lá trên đầu như tóc con', 'thom'), d('Không có chuối (con ăn rồi)', 'chuoi', { khong: true })],
+            khen: 'Ngầu quá trời! Mâm này con được ăn trước hông?' },
+        { nv: 'co', ten: 'Cô Út', mo: 'Cô mới đi làm tóc, mâm cũng phải đẹp đôi: đỏ hai bên cho cân.',
+            dk: [d('Bên trái một quả vỏ đỏ hồng', 'hong thanhlong', { o: 't' }), d('Bên phải cũng một quả vỏ đỏ hồng', 'hong thanhlong', { o: 'p' }), d('Giữa trên cao là quả như bàn tay Phật', 'phatthu', { o: 'g' })],
+            khen: 'Cân hai bên như mới đo. Cô chụp đăng liền!' },
+        { nv: 'chu', ten: 'Chú Năm', mo: 'Chú ở miền Nam. Năm ngoái chú “chúi nhủi” đủ rồi, “cam chịu” cũng đủ rồi.',
+            dk: [d('Đừng cho chuối vào', 'chuoi', { khong: true }), d('Đừng cho cam vào', 'cam', { khong: true }), d('Quả có chữ “đủ” ngồi giữa trên cao', 'dudu', { o: 'g' }), d('Cầu được ước thấy: có quả đọc là “cầu”', 'mangcau')],
+            khen: 'Ngon lành! Năm nay chú chỉ có đủ và được, không có cam chịu.' },
+        { nv: 'na', ten: 'Bé Na', mo: 'Con tên Na đó! Quả trùng tên con phải ngồi cao nhất, không thì con dỗi.',
+            dk: [d('Quả trùng tên con ngồi giữa trên cao (người Bắc gọi là na)', 'mangcau', { o: 'g' }), d('Quả nhiều mắt, đội lá, đứng bên trái con', 'thom', { o: 't' }), d('“Há miệng chờ...” quả gì thì cho con quả đó', 'sung'), d('Đừng có chuối, chuối che mất con', 'chuoi', { khong: true })],
+            khen: 'Con ngồi cao nhất! Con hết dỗi rồi, thưởng cô chú một cái ôm.' },
+        { nv: 'di', ten: 'Dì Bảy', mo: 'Dì xem ngũ hành: xanh đỡ dưới, hai quả vàng cho ấm, một quả đỏ cho vượng.',
+            dk: [d('Nải xanh đỡ dưới đáy', 'chuoi'), d('Hai quả màu vàng tươi (không tính cam)', 'phatthu thom', { n: 2 }), d('Một quả vỏ đỏ hồng', 'hong thanhlong'), d('Một quả xanh ngồi giữa trên cao', 'mangcau dua duahau', { o: 'g' })],
+            khen: 'Xanh vàng đỏ đủ cả, dì thấy nhà sáng lên một nấc.' },
+        { nv: 'hai', ten: 'Anh Hai', mo: 'Em bày kiểu tiết kiệm giùm anh: vừa đủ thôi, đừng “xài” nữa, anh hết lương rồi.',
+            dk: [d('Đừng cho xoài (xài) vào mâm', 'xoai', { khong: true }), d('Quả đọc là “vừa” ngồi bên trái', 'dua', { o: 't' }), d('Quả đọc là “đủ” ngồi bên phải', 'dudu', { o: 'p' }), d('Cho sếp tăng lương: quả đỏ thắm mong việc hồng phát', 'hong'), d('Một quả tên nghe là thấy sung túc', 'sung')],
+            khen: 'Vừa đủ, không xài! Anh sống sót qua Tết rồi em ơi.' },
+        { nv: 'tu', ten: 'Chị Tư hàng quả', mo: 'Tui bán quả hai chục năm, đố mà tui chịu. Bày theo đúng lời rao của tui coi.',
+            dk: [d('Quýt làm, ai chịu? Quả đó đứng giữa trên cao', 'cam', { o: 'g' }), d('Quả ruột đỏ như son, ngồi bên phải', 'duahau', { o: 'p' }), d('Quả bên trong tên có chữ “thanh”', 'thanhlong'), d('Quả Trung thu trẻ con gọt làm chó bông', 'buoi'), d('Quả thơm mà ở Bắc gọi là dứa, ngồi bên trái', 'thom', { o: 't' })],
+            khen: 'Trời đất, giải được thiệt hả? Tui cho thêm bó rau thơm!' },
+        { nv: 'bac', ten: 'Bác Cả', mo: 'Khách quý sắp tới. Hai quả đỏ, hai quả vàng, một quả xanh đặt chính giữa.',
+            dk: [d('Hai quả vỏ đỏ hồng', 'hong thanhlong', { n: 2 }), d('Hai quả vàng tươi (không tính cam)', 'phatthu thom', { n: 2 }), d('Quả xanh đặt giữa trên cao', 'mangcau dua duahau', { o: 'g' })],
+            khen: 'Bác mời khách ngắm mâm trước rồi mới mời nước.' },
+        { nv: 'ba', ten: 'Bà Nội', mo: 'Giao thừa rồi, bà đố câu cuối. Nghĩ cho kỹ, trật thì bà cười thôi chứ không la.',
+            dk: [d('Bàn tay Phật che chở, ngồi giữa trên cao', 'phatthu', { o: 'g' }), d('Quả đựng nước ngọt, đọc nghe như “vừa”, ngồi bên trái', 'dua', { o: 't' }), d('Quả Mai An Tiêm, ngồi bên phải', 'duahau', { o: 'p' }), d('Mong việc hồng phát', 'hong'), d('Há miệng ra là chờ được', 'sung')],
+            khen: 'Cháu bà giỏi nhất xóm. Vô đây bà lì xì cái nào!' },
+        { nv: 'deloc', ten: 'Dê Lộc', mo: 'Be be! Dê muốn mâm nào không bị Dê ăn mất trước giao thừa. Bí mật nằm trong lời Dê.',
+            dk: [d('Chuối là Dê ăn mất, đừng cho vào', 'chuoi', { khong: true }), d('Mâm phải “cầu vừa đủ”: đủ ba quả ấy', 'mangcau dua dudu', { n: 3 }), d('Đủ lên cao nhất cho Dê với không tới', 'dudu', { o: 'g' }), d('Cầu đứng bên trái', 'mangcau', { o: 't' }), d('Vừa đứng bên phải', 'dua', { o: 'p' }), d('Thêm một quả vàng tươi (không tính cam)', 'phatthu thom'), d('Và một quả vỏ đỏ hồng', 'hong thanhlong')],
+            khen: 'Be! Dê chịu thua, mâm này để cúng giao thừa đã.' }
+    ];
+    // Xét từng điều khách dặn trên mâm đang bày; cho là { quả: chỗ }.
+    const mamKiem = (don, cho) => don.dk.map(dk => {
+        const co = dk.q.filter(q => cho[q] && (!dk.o || cho[q] === dk.o)).length;
+        return dk.khong ? !dk.q.some(q => cho[q]) : co >= dk.n;
+    });
+    // Tìm một mâm làm vừa lòng khách, ưu tiên gần với mâm đang bày (để mách một bước nhỏ).
+    function mamGiai(don, dang = {}) {
+        const ids = Object.keys(fruits);
+        let tot = null, diem = -1;
+        const chon = (start, set) => {
+            if (set.length === 5) {
+                const coChuoi = set.includes('chuoi'), cho = coChuoi ? { chuoi: 'n' } : {}, con = set.filter(q => q !== 'chuoi'), o = mamCho(coChuoi);
+                if (don.dk.some(dk => !dk.o && (dk.khong ? dk.q.some(q => set.includes(q)) : dk.q.filter(q => set.includes(q)).length < dk.n))) return;
+                const xep = (i, used) => {
+                    if (i === con.length) {
+                        if (!mamKiem(don, cho).every(Boolean)) return;
+                        const s = set.filter(q => dang[q]).length * 10 + set.filter(q => dang[q] === cho[q]).length;
+                        if (s > diem) { diem = s; tot = { ...cho }; }
+                        return;
+                    }
+                    for (const slot of o) if (!used.has(slot)) { cho[con[i]] = slot; used.add(slot); xep(i + 1, used); used.delete(slot); delete cho[con[i]]; }
+                };
+                xep(0, new Set());
+                return;
+            }
+            for (let i = start; i <= ids.length - (5 - set.length); i++) chon(i + 1, [...set, ids[i]]);
+        };
+        chon(0, []);
+        return tot;
+    }
+    // Câu đố mỗi quả chỉ khớp đúng một quả: dùng cho đơn mỗi ngày.
+    const mamDo = {
+        chuoi: 'Cả nải như bàn tay ngửa đỡ cả mâm', buoi: 'Tép mọng, Trung thu gọt làm chó bông', phatthu: 'Nhìn như bàn tay Phật', cam: 'Quýt làm, quả này chịu',
+        hong: 'Tên quả trùng tên một màu', mangcau: 'Người Bắc gọi quả này là na', dua: 'Đựng nước ngọt, đọc nghe như “vừa”', dudu: 'Trong tên có chữ “đủ”',
+        xoai: 'Đọc lên nghe như “xài”', sung: 'Há miệng chờ quả này rụng', thom: 'Nhiều mắt, đầu đội chùm lá nhọn', duahau: 'Mai An Tiêm trồng ngoài đảo hoang', thanhlong: 'Trong tên có con rồng'
+    };
+    const khachNgay = [['ba', 'Bà Nội'], ['bac', 'Bác Cả'], ['chu', 'Chú Năm'], ['co', 'Cô Út'], ['di', 'Dì Bảy'], ['hai', 'Anh Hai'], ['na', 'Bé Na'], ['ti', 'Bé Tí'], ['tu', 'Chị Tư hàng quả']];
+    // Đơn của một ngày: ai mở trang hôm đó cũng gặp cùng khách, cùng câu đố.
+    function mamNgay(key, mo = 'Đơn riêng hôm nay, cả xóm cùng giải một đề. Đoán đúng quả, đặt đúng chỗ nghen!') {
+        let hat = 0;
+        for (const ch of key) hat = Math.imul(hat, 31) + ch.charCodeAt(0) | 0;
+        const r = seeded(hat), set = shuffle(Object.keys(fruits), r).slice(0, 5), coChuoi = set.includes('chuoi');
+        const con = set.filter(q => q !== 'chuoi'), cho = shuffle(mamCho(coChuoi), r), [nv, ten] = khachNgay[r(khachNgay.length)];
+        let dinh = 0;
+        const dk = con.map((q, i) => (tenCho[cho[i]] && dinh < 2 ? (dinh++, d(`${mamDo[q]}, ngồi ${tenCho[cho[i]]}`, q, { o: cho[i] })) : d(mamDo[q], q)));
+        if (coChuoi) dk.unshift(d(mamDo.chuoi, 'chuoi'));
+        return { nv, ten, mo, dk, khen: 'Giải trúng phóc! Tết này mâm nhà ai cũng nhờ tới bạn.' };
+    }
+
     // ---------- Xin chữ ----------
     const words = [
         ['Bình An', 'Chữ cho cả nhà: đi đâu cũng yên, về nhà là vui.', 'Trước sân hoa nở đầy cành', 'Cả nhà khỏe mạnh, yên lành quanh năm'],
@@ -282,5 +376,5 @@ const HoiData = (() => {
     // Bộ số có hạt giống (mulberry32), dùng cho bàn chung.
     const seeded = seed => { let s = seed >>> 0; return n => { s = s + 0x6d2b79f5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return Math.floor(((t ^ t >>> 14) >>> 0) / 4294967296 * n); }; };
 
-    return { seeded, random, shuffle, pick, faces, settle, newBoard, play, moves, think, worth, quanCell, ticket, fullRow, verses, spell, fruits, regions, judgeTray, words, newYear, calendar, customs, yearName, firstFoot, quiz, quizRanks, decks, rounds, beatRow };
+    return { seeded, random, shuffle, pick, faces, settle, newBoard, play, moves, think, worth, quanCell, ticket, fullRow, verses, spell, fruits, regions, judgeTray, chuongMam, mamKhach, mamKiem, mamGiai, mamNgay, mamCho, words, newYear, calendar, customs, yearName, firstFoot, quiz, quizRanks, decks, rounds, beatRow };
 })();
