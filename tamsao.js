@@ -52,15 +52,14 @@ const TamSao = (() => {
     }
 
     // ---------- Màn chơi ----------
-    /** o: { ban, giay, bangMau, ganDo, veTranh, net, moSan, dongHo, gio, keu, no, mung, nhac, mau, ve(lobby), vanNua() } */
+    /** o: { ban, dan(viec) làm sau khi màn đã vẽ, giay, bangMau, ganDo, veTranh, net, moSan, dongHo, gio, keu, no, mung, nhac, mau, ve(lobby), vanNua() } */
     function vao(o) {
         const { ban: b, keu, veTranh } = o, B = ChoiBan, esc = B.esc, v = b.data.van, r = v.r, N = v.n, t = v.t || 120, ref = db.ref(`choiBan/${b.ma}/chuyen/${r}`);
         let d = {}, dong = false, lap = 0, khoa = '', dangNop = -1, daNop = new Set(), nhap = {}, henQua = 0, moCu = '', daCx = {}, tim = {}, g = null, macDinh = null;
         const s = o.moSan(`<header class="ve-tren"><button class="gop-nho" data-v="thoat" aria-label="Rời ván">✕</button><div class="ve-de" data-v="de"></div>${o.dongHo}<button class="gop-nho" data-v="tieng" aria-label="Âm thanh">♪</button></header>
-            <ul class="ve-hang ts-hang" data-v="hang"></ul><p class="ts-cau" data-v="cau" hidden></p><div class="ve-to"><canvas data-v="ve" aria-label="Tờ giấy"></canvas><div class="ve-the" data-v="the"></div></div>${o.bangMau(false)}
+            <ul class="ve-hang ts-hang" data-v="hang"></ul><p class="ts-cau" data-v="cau" hidden></p><div class="ve-to"><canvas data-v="ve" aria-label="Tờ giấy"></canvas><div class="ve-the" data-v="the"></div></div>${o.bangMau(false).replace('data-v="do"', 'data-v="do" hidden')}
             <div class="ts-so" data-v="so" hidden></div><div class="ts-duoi" data-v="duoi"></div>`, () => thoat(), () => d.buoc && d.buoc.s < N && toi() >= 0 ? { cau: 'Cả bàn đang chuyền tay dở. Rời ván hả?' } : null);
         const { $ } = s, toi = () => choCua(d.ng, b.uid), ten = p => d.ng?.[p]?.u === b.uid ? 'Bạn' : d.ng?.[p]?.n || 'Ai đó', laChu = () => b.chu() === b.ghe;
-        g = o.giay($('ve'), { duoc: () => !dong && khoa.startsWith('ve:') && daNop.has(d.buoc.s) === false, sua: () => { const x = $('duoi').querySelector('[data-v=xong]'); if (x) x.disabled = !g.tranh.net.length; } }); macDinh = o.ganDo($('do'), g);
         const thoat = () => { b.trangThai({ o: 3 }); api.dong(); o.ve(); };
         const the = html => { const x = $('the'); x.hidden = !html; if (html) x.innerHTML = html; };
         const tranhVao = c => { const tr = moTranh(c), x = $('ve'); g.moi(); g.tranh.giay = tr.giay; g.tranh.net = tr.net; g.lai(); return x; };
@@ -198,13 +197,18 @@ const TamSao = (() => {
             moCu = 'roi'; hang(); nhip();
         };
         const api = {
-            r, get tranh() { return g.tranh; }, get buoc() { return d.buoc?.s; }, get cho() { return toi(); },
+            r, get tranh() { return g?.tranh; }, get buoc() { return d.buoc?.s; }, get cho() { return toi(); },
             doi(phan) { if (phan === 'ghe') { hang(); if (khoa.startsWith('so:')) { khoa = ''; } choVan(); nhip(); } },
-            dong() { if (dong) return; dong = true; clearInterval(lap); ref.off('value', nghe); g.bo(); s.dong(true); o.dong?.(); }
+            dong() { if (dong) return; dong = true; clearInterval(lap); ref.off('value', nghe); g?.bo(); s.dong(true); o.dong?.(); }
         };
         s.bo = () => api.dong();
-        b.trangThai({ r, o: 1, s: 0, h: 0 }); g.moi(); the('<b>Tam sao thất bản!</b><span>Viết một câu, chuyền nhau vẽ rồi đoán. Cuối ván mở sổ cười chung.</span>'); o.nhac('hoi');
-        ref.on('value', nghe); lap = setInterval(nhip, 250);
+        b.trangThai({ r, o: 1, s: 0, h: 0 }); the('<b>Tam sao thất bản!</b><span>Viết một câu, chuyền nhau vẽ rồi đoán. Cuối ván mở sổ cười chung.</span>');
+        // Dựng màn qua vài khung hình: khung đầu hiện ngay, tờ giấy và dữ liệu vào sau, máy yếu không đứng hình.
+        o.dan(() => {
+            if (dong) return;
+            g = o.giay($('ve'), { duoc: () => !dong && khoa.startsWith('ve:') && daNop.has(d.buoc.s) === false, sua: () => { const x = $('duoi').querySelector('[data-v=xong]'); if (x) x.disabled = !g.tranh.net.length; } }); macDinh = o.ganDo($('do'), g);
+            o.dan(() => { if (dong) return; o.nhac('hoi'); ref.on('value', nghe); lap = setInterval(nhip, 250); });
+        });
         return api;
     }
     return { CAU, CX, laVe, giayBuoc, cuonCua, nguoiGiu, choCua, quaBuoc, loiDe, goiTranh, moTranh, sachCau, batDau, vao };

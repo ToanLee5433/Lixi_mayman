@@ -12,6 +12,7 @@ const VeDoan = (() => {
     const no = (el, kieu, o) => { try { Vfx.burst(el, kieu, o); } catch { /* không có hiệu ứng */ } }, mung = (bac, el) => { try { Vfx.celebrate(bac, el); } catch { /* như trên */ } };
     const nhac = (ten, muc) => { try { if (muc !== undefined) Nhac.level(muc); else App.gameMusic(ten); } catch { /* như trên */ } };
     const chon = ds => ds[Math.floor(Math.random() * ds.length)];
+    const dan = viec => requestAnimationFrame(() => setTimeout(viec)); // đợi trình duyệt vẽ xong khung hiện tại rồi mới làm tiếp
 
     // ---------- Tờ giấy ----------
     function net(c, n, S, tu = 0) { // vẽ một nét, đường cong đi qua trung điểm nên không gãy khúc
@@ -179,10 +180,12 @@ const VeDoan = (() => {
     // Tam sao thất bản chỉ tải khi có người vào bàn vẽ, trang chủ khỏi nặng thêm.
     let dangNap = null;
     const napTS = () => dangNap ||= new Promise((xong, hong) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'tamsao.css?v=ts1'; const s = document.createElement('script'); s.src = 'tamsao.js?v=ts1'; s.onload = xong; s.onerror = () => { dangNap = null; s.remove(); l.remove(); hong(new Error('Chưa tải được trò. Kiểm tra mạng rồi thử lại.')); }; document.head.append(l, s); });
+    let lanMo = 0;
     function moVan() {
-        if (ban.data.van?.m !== 'ts') { vaoVan(); return; }
-        const b = ban, r = b.data.van.r;
-        napTS().then(() => { if (ban !== b || vanChoi || b.data.van.r !== r) return; vanChoi = TamSao.vao({ ban: b, giay, bangMau, ganDo, veTranh, net, moSan, dongHo, gio, keu, mung, nhac, mau: MAUGHE, ve: () => ban && choBan(document.getElementById('hoi-stage')), vanNua: () => batDau(), dong: () => { vanChoi = null; } }); vanChoi.r = r; }, e => App.showToast(e.message, 'error'));
+        const b = ban, r = b.data.van.r, lan = ++lanMo, ts = b.data.van.m === 'ts';
+        // Mở màn ở khung hình sau: cú bấm "Bắt đầu" kịp hiện phản hồi trước, máy yếu không đứng hình.
+        const mo = () => dan(() => { if (lan !== lanMo || ban !== b || vanChoi || b.data.van.r !== r) return; if (!ts) { vaoVan(); return; } vanChoi = TamSao.vao({ ban: b, dan, giay, bangMau, ganDo, veTranh, net, moSan, dongHo, gio, keu, mung, nhac, mau: MAUGHE, ve: () => ban && choBan(document.getElementById('hoi-stage')), vanNua: () => batDau(), dong: () => { vanChoi = null; } }); vanChoi.r = r; });
+        if (ts) napTS().then(mo, e => App.showToast(e.message, 'error')); else mo();
     }
     function vaoVan() {
         const b = ban, v = b.data.van, me = b.ghe; let g, lap = 0, dong = false, cu = '', tu = '', daChon = 0, roiLuc = 0, tuK = 0, daXem = {}, cong = {}, deLuc = 0, k0 = 0, nhacMuc = -1, daRa = [], guiCuoi = 0;
@@ -190,12 +193,12 @@ const VeDoan = (() => {
         const so = b.so?.r === v.r ? b.so : (b.so = { r: v.r, diem: 0, trung: 0, daTinh: new Set(), luot: [] }); if (so.trung) { tu = so.tu; tuK = so.trung; }
         const p0 = V.pha(b.data, B.bayGio()); b.trangThai({ r: v.r, s: Math.min(999999, so.diem), o: 1, h: p0.p === 've' ? p0.k : 0, x: 0 });
         const s = moSan(`<header class="ve-tren"><button class="gop-nho" data-v="thoat" aria-label="Rời ván">✕</button><div class="ve-de" data-v="de"></div>${dongHo}<button class="gop-nho" data-v="tieng" aria-label="Âm thanh">♪</button></header><ul class="ve-hang" data-v="hang"></ul>
-            <div class="ve-to"><canvas data-v="ve" aria-label="Tranh đang vẽ"></canvas><div class="ve-the" data-v="the"></div></div>${bangMau(false)}
+            <div class="ve-to"><canvas data-v="ve" aria-label="Tranh đang vẽ"></canvas><div class="ve-the" data-v="the"></div></div>${bangMau(false).replace('data-v="do"', 'data-v="do" hidden')}
             <div class="ve-duoi" data-v="duoi"><ol class="ve-loi" data-v="loi" aria-live="polite"></ol><form data-v="form"><input class="input-field" data-v="doan" maxlength="40" autocomplete="off" autocapitalize="off" autocorrect="off" enterkeyhint="send" placeholder="Đoán đi, không cần bỏ dấu" aria-label="Câu đoán"><button class="btn btn-gold">Đoán</button></form></div>`, () => thoat(),
             () => pNay && pNay.p !== 'het' ? { cau: 'Cả bàn đang chơi dở. Rời ván hả?' } : null);
-        const { $ } = s; g = giay($('ve'), { duoc: () => pNay?.p === 've' && pNay.g === b.ghe, tin: t => { if (pNay && pNay.k === k0) b.guiNet(k0, guiCuoi++, t); } }); const macDinh = ganDo($('do'), g); let pNay = null;
+        const { $ } = s; let pNay = null, macDinh;
         const thoat = () => { if (vanChoi !== api) return; b.trangThai({ o: 3 }); s.dong(); ban && choBan(document.getElementById('hoi-stage')); };
-        s.bo = () => { dong = true; clearInterval(lap); g.bo(); vanChoi = null; };
+        s.bo = () => { dong = true; clearInterval(lap); g?.bo(); vanChoi = null; };
         const ten = i => i === b.ghe ? 'Bạn' : b.data.ghe?.[i]?.n || 'Ai đó', loi = (html, lop = '') => { const o = $('loi'), li = document.createElement('li'); li.className = lop; li.innerHTML = html; o.append(li); while (o.children.length > 30) o.firstChild.remove(); o.scrollTop = 1e6; };
         const the = html => { const t = $('the'); t.hidden = !html; if (html) t.innerHTML = html; };
         // so.luot: điểm của mình theo từng lượt, để cuối ván biết điểm từ đâu ra
@@ -221,7 +224,7 @@ const VeDoan = (() => {
             if (p.p === 'lo' || p.p === 'chon') nhac('', 0);
         }
         function nhip() {
-            if (dong) return; const nay = B.bayGio(), l = b.data.luot, r2 = b.data.ghe || {}; if (l && typeof l.b !== 'number') return; roiLuc = l && r2[l.g]?.r === v.r && r2[l.g]?.o === 1 ? 0 : roiLuc || nay;
+            if (dong || !g) return; const nay = B.bayGio(), l = b.data.luot, r2 = b.data.ghe || {}; if (l && typeof l.b !== 'number') return; roiLuc = l && r2[l.g]?.r === v.r && r2[l.g]?.o === 1 ? 0 : roiLuc || nay;
             const p = pNay = V.pha(b.data, nay, roiLuc); if (p.p === 'cho') return; const ma = `${p.p}:${p.k ?? ''}:${p.p === 'chon' ? p.g : ''}`; if (ma !== cu) { cu = ma; doiPha(p); hang(); if (dong) return; }
             if (p.p === 'chon') { gio($('gio'), p.con, 15); if (p.g === b.ghe && p.con < 2500 && daChon !== p.k && $('the').tu) moDe($('the').tu[0], p); }
             else if (p.p === 've') {
@@ -255,7 +258,9 @@ const VeDoan = (() => {
             const n = o.querySelector('[data-v=nua]'); if (n) n.onclick = () => { n.disabled = true; batDau().catch(() => { n.disabled = false; App.showToast('Chờ vài giây rồi bấm lại nhé.', 'error'); }); };
             const t = o.querySelector('[data-v=san]'); if (t) t.onclick = () => { t.disabled = true; b.trangThai({ x: dau }); };
         }
-        const api = { doi, r: v.r, dong: () => s.dong(true), get pha() { return pNay; }, get g() { return g; }, get tu() { return tu; }, get diem() { return so.diem; }, moDe }; vanChoi = api; V.tai().catch(() => {}); lap = setInterval(nhip, 200); hang(); nhip();
+        const api = { doi, r: v.r, dong: () => s.dong(true), get pha() { return pNay; }, get g() { return g; }, get tu() { return tu; }, get diem() { return so.diem; }, moDe }; vanChoi = api; hang();
+        // Khung đầu hiện ngay; tờ giấy và nhịp ván vào ở khung sau, máy yếu không đứng hình.
+        dan(() => { if (dong) return; g = giay($('ve'), { duoc: () => pNay?.p === 've' && pNay.g === b.ghe, tin: t => { if (pNay && pNay.k === k0) b.guiNet(k0, guiCuoi++, t); } }); macDinh = ganDo($('do'), g); dan(() => { if (dong) return; V.tai().catch(() => {}); lap = setInterval(nhip, 200); nhip(); }); });
         return api;
     }
     const nhip = () => V.NHIP[nho.nhip] ? nho.nhip : 'vua';
