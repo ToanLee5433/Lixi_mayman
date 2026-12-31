@@ -1,0 +1,18 @@
+/* Ô Xưởng chữ: một tấm biển dài trọn hàng, hình bên trái, chữ bên phải */
+.khu .day-sap > .sap-rong {grid-column:1/-1;justify-self:center;width:min(100%,660px);flex-direction:row;justify-content:center;gap:14px;padding:14px 16px 16px;text-align:left}
+.khu .sap-rong .sap-hinh {flex:none;width:clamp(92px,28vw,150px);margin:-34px 0 -4px}
+.xuong-loi {display:flex;flex-direction:column;min-width:0}
+.sap .xuong-loi > span {margin-top:5px}
+
+/* Thanh đổi món: bốn tấm biển nhỏ, món đang mở là biển sơn son */
+.xuong-doi {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;flex:none}
+.xuong-doi[hidden] {display:none}
+:root:not(#_):not(#__) :where(.xuong-doi button) {min-width:0;min-height:44px;padding:2px;border:1px solid transparent;border-radius:0;background:none;box-shadow:none;border-image:var(--bien) 16 fill / 13px;--bien:var(--bien-kem);color:var(--deep);font-size:.86rem;font-weight:800;line-height:1.2}
+:root:not(#_):not(#__) :where(.xuong-doi [aria-current]) {--bien:var(--bien-son);color:#ffe9b8}
+:root:not(#_):not(#__) :where(.xuong-doi button):active {transform:translateY(2px)}
+@media(max-width:359px) {:root:not(#_):not(#__) :where(.xuong-doi button) {font-size:.78rem}}
+#festival-dialog > .xuong-doi,#studio-dialog > .xuong-doi {margin:0 0 14px}
+.dl-hop > .xuong-doi {padding:9px 12px;background:var(--surface);border-bottom:var(--vien)}
+/* Mở vè từ Xưởng chữ thì một hàng nút là đủ, các trò khác của Dê Lộc vẫn vào từ ô của chúng */
+.dl-hop > .xuong-doi:not([hidden]) ~ .dl-tab {display:none}
+#hoi-stage > .xuong-doi {width:min(520px,100%);margin:0 auto 14px}
