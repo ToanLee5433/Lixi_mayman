@@ -314,15 +314,15 @@ const SoiCore = (() => {
         S.chat.push(t); if (S.chat.length > 90) S.chat.shift();
         return t;
     }
-    // Đêm thì ai cũng có ba câu bấm sẵn: sói bấm là cả bầy đọc, người khác bấm là "nói mớ" chỉ Táo nghe. Nhìn tay không biết ai là sói.
+    // Đêm không ai gõ chữ (gõ là lộ). Ai cũng có đúng ba câu bấm sẵn giống hệt nhau: sói bấm thì cả bầy đọc,
+    // người khác bấm thì thành "nói mớ" chỉ Táo nghe. Nhìn tay, nhìn màn hình đều không biết ai là sói.
     const CAU_DEM = ['Người này nè', 'Đổi người đi', 'Ừ, chốt'];
-    const NOI_MO = ['Bánh chưng ơi…', 'Lì xì đâu rồi…', 'Con chưa cưới đâu…'];
     function kenhDuoc(S, i) { // kênh chat ghế i được viết lúc này
         const v = S.van, p = v?.p[i];
         if (!v || v.pha === 'het') return 'lang';
         if (!p) return ''; // khách vào giữa ván chỉ xem
         if (!p.song) return 'tao';
-        if (v.pha === 'dem' || v.pha === 'dem2') return laSoi(p.vai) ? 'soi' : '';
+        if (v.pha === 'dem' || v.pha === 'dem2') return ''; // đêm chỉ dùng câu bấm sẵn
         return v.pha === 'chia' ? '' : 'lang';
     }
     const docDuoc = (S, i, k) => {
@@ -343,7 +343,8 @@ const SoiCore = (() => {
             const k = kenhDuoc(S, i);
             if (Number.isInteger(m.cau) && v && (v.pha === 'dem' || v.pha === 'dem2') && p?.song) {
                 const soi = laSoi(p.vai);
-                return { ok: true, chat: ghiChat(S, soi ? 'soi' : 'tao', i, (soi ? CAU_DEM : NOI_MO)[m.cau % 3]) };
+                const cau = CAU_DEM[((m.cau % 3) + 3) % 3];
+                return { ok: true, chat: ghiChat(S, soi ? 'soi' : 'tao', i, soi ? cau : cau + ' (nói mớ)') };
             }
             if (!k || !chu) return ko('chat');
             return { ok: true, chat: ghiChat(S, k, i, chu) };
@@ -429,6 +430,7 @@ const SoiCore = (() => {
                 if (!q.song) o.ra = q.ra;
                 if (q.lat || cuoi || thien || k === i) o.vai = q.vai;
                 else if (soiXem && laSoi(q.vai)) o.vai = q.vai; // bầy sói biết nhau
+                if (q.lat || cuoi) o.lat = true; // thẻ đã lật cho cả làng
                 if (q.truong) o.truong = true;
                 if (q.thangRieng) o.thangRieng = true;
             }
@@ -463,6 +465,6 @@ const SoiCore = (() => {
         return o;
     }
 
-    return { TOI_DA, IT_NHAT, VAI, DAC_BIET, GIO, CAU_DEM, NOI_MO, laSoi, boVai, soSoi, taoPhong, vao, roi, rot, lam, den, han, xem, gheCua, sach };
+    return { TOI_DA, IT_NHAT, VAI, DAC_BIET, GIO, CAU_DEM, laSoi, boVai, soSoi, taoPhong, vao, roi, rot, lam, den, han, xem, gheCua, sach };
 })();
 if (typeof module !== 'undefined') module.exports = SoiCore;

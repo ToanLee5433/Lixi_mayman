@@ -151,7 +151,7 @@ const Cho = (() => {
     }
     // Chơi tiếp: ba trò vừa mở, để khách quen khỏi dò lại cả danh sách
     const TRO = {
-        chencho: ['Chen Chợ Tết', 'cc-bia', 'chen1'], phao: ['Nổ Như Pháo', 'phao-bia', '1'], duxuan: ['Du xuân', 'xuan-bia', 'xuan3'], dechay: ['Dê chạy Tết', 'chay-bia', 'chay1'],
+        chencho: ['Chen Chợ Tết', 'cc-bia', 'chen1'], phao: ['Nổ Như Pháo', 'phao-bia', '1'], soi: ['Sói Về Ăn Tết', 'soi-bia', '1'], duxuan: ['Du xuân', 'xuan-bia', 'xuan3'], dechay: ['Dê chạy Tết', 'chay-bia', 'chay1'],
         vedoan: ['Vẽ đoán', 've-bia', 've1'], gopqua: ['Gộp quả', 'q-duahau', 'tro4'], tienlen: ['Tiến lên', 'bai-quat-tl', 'la1'], lacuoi: ['Lá Cuối', 'bai-quat-lc', 'la1'],
         baucua: ['Bầu cua', 'i-batlac', 'gam1'], loto: ['Lô tô', 'i-loto', 'gam1'], oanquan: ['Ô ăn quan', 'i-banquan', 'gam1'], nhip: ['Đọc theo nhịp', 'i-nhip', 'gam1'],
         dovui: ['Đố vui', 'i-dovui', 'gam1'], nguqua: ['Mâm ngũ quả', 'i-nguqua', 'gam1'], phaohoa: ['Pháo hoa', 'i-phao', 'gam1'], xinchu: ['Xin chữ', 'i-but', 'gam1']

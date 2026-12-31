@@ -10,6 +10,7 @@ const HuongDan = (() => {
         tienlen: ['Tiến lên', 'art/3d/bai-quat-tl.webp?v=la1', 'hd-bai.js?v=hd1'],
         lacuoi: ['Lá Cuối', 'art/3d/bai-quat-lc.webp?v=la1', 'hd-bai.js?v=hd1'],
         phao: ['Nổ Như Pháo', 'art/3d/phao-bia.webp?v=1', 'hd-phao.js?v=hd1'],
+        soi: ['Sói Về Ăn Tết', 'art/3d/soi-bia.webp?v=1', 'hd-soi.js?v=1'],
         oanquan: ['Ô ăn quan', 'art/3d/i-banquan.webp?v=tro7', 'hd-quan.js?v=hd1'],
         duxuan: ['Du xuân rước lộc', 'art/3d/xuan-bia.webp?v=xuan3', 'hd-xuan.js?v=hd1'],
         dechay: ['Dê chạy Tết', 'art/3d/chay-bia.webp?v=chay1', 'hd-chay.js?v=hd1'],
