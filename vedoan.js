@@ -71,7 +71,7 @@ const VeDoan = (() => {
         const raSan = async () => { const h = hoi?.(); if (h) { h.dung?.(); if (!(await App.ask(h.cau, 'Thoát'))) return h.tiep?.(); } thoat(); };
         window.Lui?.lop(nen, raSan);
         nen.addEventListener('keydown', e => {
-            if (e.key === 'Escape') { raSan(); return; } if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && e.target.tagName !== 'INPUT') { e.preventDefault(); nen.querySelector('[data-v=lui]')?.click(); return; }
+            if (e.key === 'Escape') { e.preventDefault(); raSan(); return; } if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && e.target.tagName !== 'INPUT') { e.preventDefault(); nen.querySelector('[data-v=lui]')?.click(); return; }
             if (e.key !== 'Tab') return; const all = [...nen.querySelectorAll('button:not(:disabled),input')].filter(x => x.offsetParent !== null), mep = e.shiftKey ? all[0] : all.at(-1); if (document.activeElement === mep) { e.preventDefault(); (e.shiftKey ? all.at(-1) : all[0])?.focus(); }
         });
         App.nutAm(nen.querySelector('[data-v=tieng]'));

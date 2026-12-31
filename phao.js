@@ -698,7 +698,7 @@ const Phao = (() => {
         }
         const doiCo = () => { if (!closed && !dien) veDuoi(); };
         thap.addEventListener('change', doiCo);
-        const phim = e => { if (e.key === 'Escape') { if (!$('bang').hidden) $('bang').hidden = true; else hoiRoi(); } };
+        const phim = e => { if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return; e.preventDefault(); if (!$('bang').hidden) $('bang').hidden = true; else hoiRoi(); };
         $('thoat').onclick = hoiRoi; addEventListener('keydown', phim);
         window.Lui?.lop(nen, () => { if (!$('bang').hidden) $('bang').hidden = true; else if (!$('bthoai').hidden) $('bthoai').hidden = true; else hoiRoi(); });
         App.nutAm($('tieng')); nhac('dem'); muc(1);
