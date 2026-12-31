@@ -937,6 +937,9 @@
             "s": {
               ".validate": "newData.isNumber() && newData.val() == root.child('phaoBan').child($ban).child('van').child('b').val()"
             },
+            "q": {
+              ".validate": "newData.isNumber() && newData.val() == root.child('phaoBan').child($ban).child('van').child('b').val()"
+            },
             "$other": {
               ".validate": false
             }

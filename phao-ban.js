@@ -33,6 +33,7 @@ const PhaoBan = (() => {
         let closed = false, busy = false, timer = 0, xong = null;
         const soGhe = [{ n: ten, face: mat, bot: false }, ...ai.map(k => ({ n: HO.find(h => h[0] === k)?.[1] || TEN_MAT[k] || k, face: k, bot: true, ai: P.HO_HANG[k] ? k : 'chu' }))];
         table.seats = () => soGhe.map(s => ({ ...s, off: false }));
+        table.dangTua = () => !!table.nhanh && table.S.pha !== 'het';
         table.remaining = () => null;
         const later = (fn, ms) => { clearTimeout(timer); timer = setTimeout(() => { if (!closed) fn(); }, table.nhanh ? ms * .35 : ms); };
         async function apply(m) {
@@ -246,7 +247,14 @@ const PhaoBan = (() => {
             const cu = {}; for (const s of Array.from({ length: table.S.n }, (_, i) => i)) { const h = await readHand(key, s).catch(() => null); if (h) cu[s] = packVals([0, 1, 2, 3, 4], h); }
             return push({ k: 'mo', ...(Object.keys(cu).length ? { cu } : {}) });
         }
-        const plan = (id, fn, ms) => { if (timers.has(id)) return; timers.set(id, setTimeout(async () => { if (closed) return; if (!(await fn().catch(() => false))) timers.delete(id); }, ms)); };
+        // Người thật đang ngồi ván này (còn ở bàn). Ai cũng ám khói rồi thì rủ nhau tua phần máy đấu, đủ cả mới tua.
+        function nguoiThat() {
+            const v = V(), S = table.S; if (!v || !S) return null;
+            const ds = Object.entries(v.cho || {}).map(([s, i]) => ({ s: Number(s), i: Number(i) })).filter(x => x.i < GHE && ghe(x.i)?.u === v.quyen?.[x.s] && ghe(x.i).on !== false);
+            return { ngoai: ds.length > 0 && ds.every(x => !S.song[x.s]), tong: ds.length, da: ds.filter(x => ghe(x.i).q === v.b).length, toi: ghe(table.seat)?.q === v.b };
+        }
+        const dangTua = () => { const n = table.S?.pha === 'het' ? null : nguoiThat(); return !!n && n.ngoai && n.da === n.tong; };
+        const plan = (id, fn, ms) => { if (timers.has(id)) return; timers.set(id, setTimeout(async () => { if (closed) return; if (!(await fn().catch(() => false))) timers.delete(id); }, dangTua() ? ms * .3 : ms)); };
         const opened = () => { const nuoc = V()?.nuoc || {}; return Object.values(nuoc).filter(x => x.k === 'mo').length; };
         const rounds = () => Object.values(V()?.nuoc || {}).filter(x => x.k === 'dot').length;
         function act() {
@@ -266,7 +274,7 @@ const PhaoBan = (() => {
                 if (do_) { plan(id('do' + do_.g), () => sendFor(do_.g, { k: 'do' }), 1300); return; }
             }
             const bot = seatOfS(g) >= GHE, gone = !bot && g !== table.me && offline(seatOfS(g));
-            const slow = g !== table.me && !bot && now() - turnStart > (S.pha === 'dot' ? CHAM : S.pha === 'lat' ? 5000 : LUOT);
+            const slow = !bot && now() - turnStart > (S.pha === 'dot' ? CHAM : S.pha === 'lat' ? 5000 : LUOT); // cả chủ bàn: bỏ máy đi đâu thì bàn vẫn đi tiếp
             if (S.pha === 'dot' && g === table.me && now() - turnStart > CHAM) { plan(id('tu'), () => sendFor(g, { k: 'dot' }), 0); return; }
             if (!bot && !gone && !slow) return;
             const ai = bot ? (P.HO_HANG[v.mat?.[g]] ? v.mat[g] : 'chu') : 'bac';
@@ -316,7 +324,9 @@ const PhaoBan = (() => {
         }
 
         return Object.assign(table, {
-            start, lineup, isHost, tidy,
+            start, lineup, isHost, tidy, nguoiThat, dangTua,
+            // Đồng ý tua: ghi mã ván vào ghế mình, sang ván sau tự hết hiệu lực. Bỏ ý thì xoá.
+            tua: on => ref.child('ghe/' + table.seat).update({ q: on ? V().b : null }),
             async create(rule) {
                 await ref.set({ tao: stamp(), luat: rule, lai: '0', ghe: { 0: person() } });
                 table.seat = 0; await ref.child('ghe/0').onDisconnect().update({ on: false, t: stamp() }); watch();
