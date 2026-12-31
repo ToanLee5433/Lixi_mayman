@@ -24,7 +24,7 @@ window.PhongNhanh = (() => {
         $('pn-giai').replaceChildren(...ke.map(p => {
             const o = document.createElement('li');
             o.textContent = p.name;
-            if (p.value > 0) o.className = 'tien';
+            if (p.value > 0) o.className = Giai.bac(p.value, prizes) === 4 ? 'tien dinh' : 'tien';
             return o;
         }));
         if (ke.length < prizes.length) $('pn-giai').append(Object.assign(document.createElement('li'), { textContent: `và ${prizes.length - ke.length} món nữa` }));
