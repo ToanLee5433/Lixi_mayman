@@ -287,7 +287,8 @@ const Gop = (() => {
             const next = { r: options.round, s: Math.min(99999, g.score), h: Math.round(Math.min(100, Math.max(0, (C.FLOOR - g.height()) / (C.FLOOR - C.LINE) * 100))), b: g.biggest, o: g.over && g.reason === 'tran' ? 1 : final ? 2 : 0 };
             const key = JSON.stringify(next); if (key === status.last && !final) return; status.last = key; statusAt = now; options.table.status(next);
         }
-        const onTable = () => { pull(); people(); };
+        let sanSang = null;
+        const onTable = () => { pull(); people(); sanSang?.(); };
 
         // ---------- Vòng lặp ----------
         function loop(now) {
@@ -372,14 +373,27 @@ const Gop = (() => {
         }
         function finalTable() {
             if (closed || state === 'bang') return; state = 'bang'; status(true);
-            const table = options.table, show = () => {
+            // Ghế đã chốt ván dùng ô h làm cờ "sẵn sàng ván nữa": 0 là chưa, 1 là rồi.
+            const table = options.table, som = !!limit && elapsed() < limit - 1, dongHo = $('#gop-clock'); if (dongHo) dongHo.style.visibility = 'hidden'; table.status({ r: options.round, h: 0 });
+            const choVan = () => {
+                const o = $('#gop-end [data-gop-cho]'); if (!o || closed) return;
+                const ghe = table.data?.ghe || {}, chu = table.host(), laChu = chu === table.seat, khach = Object.entries(ghe).filter(([i, s]) => Number(i) !== chu && s.r === options.round), du = khach.filter(([, s]) => s.o && s.h === 1).length, roi = ghe[table.seat]?.h === 1, k = `${chu}:${du}/${khach.length}:${roi}`;
+                if (o.dataset.k === k) return;
+                o.dataset.k = k;
+                o.innerHTML = laChu ? `<button class="btn btn-gold btn-lg" data-gop-nua>Ván nữa</button>${khach.length ? `<p>Sẵn sàng ${du}/${khach.length}</p>` : ''}` : roi ? `<p>Đã sẵn sàng. Đợi ${esc(ghe[chu]?.n || 'chủ bàn')} mở ván.</p>` : '<button class="btn btn-gold btn-lg" data-gop-san>Sẵn sàng ván nữa</button><p>Về bàn chờ vẫn được chia ván.</p>';
+                const nua = o.querySelector('[data-gop-nua]'); if (nua) nua.onclick = () => { nua.disabled = true; table.start().catch(() => { nua.disabled = false; App.showToast('Chờ vài giây rồi bấm lại nhé.', 'error'); }); };
+                const san = o.querySelector('[data-gop-san]'); if (san) san.onclick = () => { san.disabled = true; table.status({ r: options.round, h: 1 }); choVan(); };
+            };
+            sanSang = choVan;
+            const show = () => {
                 if (closed) return;
                 const rows = Object.entries(table.data?.ghe || {}).filter(([, s]) => s.r === options.round).map(([i, s]) => Number(i) === table.seat ? [i, { ...s, s: g.score, o: g.over ? 1 : 2 }] : [i, s]);
                 const out = ([, s]) => s.o === 1;
                 rows.sort((a, b) => out(a) - out(b) || b[1].s - a[1].s);
-                const mine = rows.findIndex(r => Number(r[0]) === table.seat); if (!show.done) { show.done = true; if (!mine) Vfx.celebrate(3, $('.gop-giua')); else ring(mine === rows.length - 1 ? 'thua' : 'dung'); } const host = table.host() === table.seat;
-                panel(`<h2>${mine === 0 ? 'Bạn vô địch!' : `Bạn hạng ${mine + 1}`}</h2><ol class="gop-hang">${rows.map((r, i) => `<li class="${i === mine ? 'toi' : ''}"><img src="${sprites[r[1].b]?.file}" alt=""><b>${esc(r[1].n)}</b><i>${vn(r[1].s)}${out(r) ? ', tràn mâm' : ''}</i></li>`).join('')}</ol>${rows.some(out) ? '<p>Ai chưa tràn mâm xếp trên người đã tràn, rồi mới so điểm.</p>' : ''}${reward()}<div class="gop-nut">${host ? '<button class="btn btn-gold btn-lg" id="g-again">Ván nữa</button>' : `<p>Chờ ${esc(table.data?.ghe?.[table.host()]?.n || 'chủ bàn')} mở ván nữa. Về bàn chờ vẫn được chia ván.</p>`}<button class="text-button" id="g-out">Về bàn chờ</button></div>`, q => {
-                    if (host) q('#g-again').onclick = e => { e.currentTarget.disabled = true; table.start().catch(() => { App.showToast('Chờ vài giây rồi bấm lại nhé.', 'error'); show(); }); }; q('#g-out').onclick = () => close();
+                const mine = rows.findIndex(r => Number(r[0]) === table.seat), bang = (a, c) => out(a) === out(c) && a[1].s === c[1].s, hang = rows.findIndex(r => bang(r, rows[mine])), hoa = rows.filter(r => bang(r, rows[mine])).length > 1, con = rows.filter(r => !out(r)); if (!show.done) { show.done = true; if (!hang) Vfx.celebrate(3, $('.gop-giua')); else ring(mine === rows.length - 1 && !hoa ? 'thua' : 'dung'); }
+                const tieuDe = !hang ? (hoa ? 'Đồng hạng nhất!' : 'Bạn vô địch!') : hoa ? `Bạn đồng hạng ${hang + 1}` : `Bạn hạng ${hang + 1}`, lyDo = !som || rows.length < 2 ? '' : con.length === 1 ? `Kết thúc sớm: chỉ ${Number(con[0][0]) === table.seat ? 'bạn' : esc(con[0][1].n)} còn trụ.` : con.length ? '' : 'Kết thúc sớm: cả bàn tràn mâm.';
+                panel(`<h2>${tieuDe}</h2>${lyDo ? `<p>${lyDo}</p>` : ''}<ol class="gop-hang">${rows.map((r, i) => `<li class="${i === mine ? 'toi' : ''}"><img src="${sprites[r[1].b]?.file}" alt=""><b>${esc(r[1].n)}</b><i>${vn(r[1].s)}${out(r) ? ', tràn mâm' : ''}</i></li>`).join('')}</ol>${rows.some(out) ? '<p>Ai chưa tràn mâm xếp trên người đã tràn, rồi mới so điểm.</p>' : ''}${reward()}<div class="gop-nut"><div data-gop-cho></div><button class="text-button" id="g-out">Về bàn chờ</button></div>`, q => {
+                    q('#g-out').onclick = () => close(); choVan();
                 });
             };
             show(); setTimeout(() => { if (state === 'bang' && !$('#gop-end').hidden) show(); }, 1800);
