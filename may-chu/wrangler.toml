@@ -7,8 +7,8 @@ workers_dev = true
 [ai]
 binding = "AI"
 
-# Mỗi địa chỉ mạng tối đa 20 câu một phút.
+# Chỉ chặn máy tự gọi dồn dập: mỗi địa chỉ mạng tối đa 60 lượt một phút.
 [[ratelimits]]
 name = "NHIP"
 namespace_id = "2027"
-simple = { limit = 20, period = 60 }
+simple = { limit = 60, period = 60 }

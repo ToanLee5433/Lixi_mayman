@@ -93,6 +93,8 @@ const DeLoc = (() => {
     const bleat = () => { sound('be'); Vfx.burst(el('mat'), 'not', { n: 5 }); };
     function show(tab) {
         stopVe();
+        // Chuyện trò giờ ở trợ lý chú dê (troly.js); hộp này giữ các trò.
+        if (tab === 'chat' && typeof TroLy !== 'undefined') { dialog.close(); return TroLy.open(); }
         for (const key of Object.keys(tabs)) el('p-' + key).hidden = key !== tab;
         dialog.querySelectorAll('[data-dl-tab]').forEach(b => {
             if (b.dataset.dlTab === tab) { b.setAttribute('aria-current', 'page'); b.scrollIntoView({ block: 'nearest', inline: 'center' }); }
@@ -106,6 +108,7 @@ const DeLoc = (() => {
         if (tab === 've') formScreen('ve');
     }
     function open(tab = 'chat') {
+        if (tab === 'chat' && typeof TroLy !== 'undefined') return TroLy.open();
         build();
         document.querySelectorAll('dialog[open]').forEach(d => { if (d !== dialog) d.close(); });
         if (!dialog.open) dialog.showModal();
