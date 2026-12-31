@@ -2529,14 +2529,15 @@ const App = {
     watchOwnPayout(room, uid) {
         this._stopOwnPayout?.();
         return new Promise(resolve => {
-            let paid;
+            let mark;
             const stop = Fair.payout(room.code, uid).onSnapshot({ includeMetadataChanges: true }, s => {
                 if (s.metadata.fromCache || s.metadata.hasPendingWrites) return;
-                const data = s.data() || false, before = paid;
-                paid = !!data.paid;
+                const raw = s.data(), data = raw ? { ...raw, time: raw.at?.toDate().toISOString() } : false, before = mark;
+                // Chủ phòng trao thêm đợt nữa thì dấu vẫn là "đã trao", chỉ giờ đánh dấu đổi.
+                mark = data.paid ? data.time || true : false;
                 if (before === undefined) return resolve(data);
-                if (before === paid || this.currentRoom?.code !== room.code) return;
-                if (paid) { this.clearBankFields(); this.showPayoutReceipt(data); this.showToast('Chủ phòng vừa đánh dấu đã trao lộc cho bạn.', 'success'); }
+                if (before === mark || this.currentRoom?.code !== room.code) return;
+                if (mark) { this.clearBankFields(); this.showPayoutReceipt(data); this.showToast('Chủ phòng vừa đánh dấu đã trao lộc cho bạn.', 'success'); }
                 else this.openPayout();
             }, () => resolve(null));
             this._stopOwnPayout = () => { stop(); this._stopOwnPayout = null; resolve(null); };
@@ -2562,18 +2563,27 @@ const App = {
         line.dataset.co = co ? '1' : '';
         line.textContent = co ? 'Bạn trúng ' + this.formatMoney(value) + ' · Chờ chủ phòng trao' : '';
     },
+    // Phòng nhiều lượt: trúng thêm sau lúc chủ phòng đánh dấu đã trao thì phần đó vẫn chưa trao (giống thẻ
+    // "Trúng thêm" bên chủ phòng). Người chơi không ghi đè được dấu, nên chỉ còn cách đưa mã cho chủ phòng.
+    trungThem(mark) {
+        if (!mark.paid || !mark.time) return 0;
+        return (this.currentRoom?.history || []).reduce((sum, x) => sum + (x.uid === mark.uid && x.value > 0 && x.time > mark.time ? x.value : 0), 0);
+    },
     // Show enough to recognise what was sent, without leaving the full number on screen.
     showPayoutReceipt(info) {
-        // Đã trao thì phiếu bên dưới nói rõ rồi, bỏ dòng "chờ trao" cho khỏi trái nhau.
+        const them = this.trungThem(info), xong = !!info.paid && !them;
+        // Trao hết rồi thì phiếu bên dưới nói rõ, bỏ dòng "chờ trao" cho khỏi trái nhau.
         const line = document.getElementById('result-trao');
-        line.hidden = !line.dataset.co || !!info.paid;
-        document.getElementById('receipt-title').textContent = info.paid ? 'Chủ phòng đánh dấu đã trao' : 'Đã gửi cho chủ phòng';
-        document.getElementById('receipt-note').textContent = info.paid
-            ? 'Phòng không giữ số tài khoản của bạn. Trang không kiểm tra được tiền đã về hay chưa, nếu chưa nhận thì nhắn thẳng chủ phòng nha.'
+        line.hidden = !line.dataset.co || xong;
+        document.getElementById('receipt-title').textContent = them ? 'Còn lộc chưa trao' : xong ? 'Chủ phòng đánh dấu đã trao' : 'Đã gửi cho chủ phòng';
+        document.getElementById('receipt-note').textContent = them
+            ? 'Chủ phòng đã đánh dấu trao phần trước đó, phần trúng thêm này thì chưa. Đưa họ mã trên là trao đúng người. Muốn gửi lại số tài khoản thì nhờ họ bỏ dấu đã trao.'
+            : xong ? 'Phòng không giữ số tài khoản của bạn. Trang không kiểm tra được tiền đã về hay chưa, nếu chưa nhận thì nhắn thẳng chủ phòng nha.'
             : this.currentRoom?.fair ? 'Tiền thưởng do chủ phòng tự chuyển. Khi họ đánh dấu đã trao, số tài khoản này tự bị xoá khỏi phòng. Bạn cũng xoá được bất cứ lúc nào.'
                 : 'Tiền thưởng do chủ phòng tự chuyển. Khi tiền đã về, bạn nên xoá thông tin này.';
         document.getElementById('withdraw-details').hidden = !!info.paid;
-        const rows = info.paid ? [] : [['Ngân hàng', info.bankName], ['Số tài khoản', Payout.mask(info.bankAccount)], ['Chủ tài khoản', info.bankHolder], ['Ảnh QR', info.qrImage && 'Đã gửi']];
+        const rows = them ? [['Chưa trao', this.formatMoney(them)], ['Mã đối chiếu', this.maNhan()]]
+            : info.paid ? [] : [['Ngân hàng', info.bankName], ['Số tài khoản', Payout.mask(info.bankAccount)], ['Chủ tài khoản', info.bankHolder], ['Ảnh QR', info.qrImage && 'Đã gửi']];
         const list = document.getElementById('receipt-details');
         list.replaceChildren();
         for (const [label, value] of rows) {
