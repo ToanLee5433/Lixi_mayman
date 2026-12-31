@@ -109,17 +109,26 @@ const headers = Object.fromEntries(config.map(h => [h.key.toLowerCase(), h.value
     };
     // Kim dừng hay lớp bạc vừa bong là số lộc đã lên video, lúc đó vẫn còn ở màn chơi.
     const seen = page => page.waitForFunction(() => Quay.prize && document.body.dataset.screen !== 'screen-result' && { ...Quay.prize }, null, { timeout: 20000, polling: 'raf' });
-    for (const [width, height] of [[390, 844], [320, 568], [1280, 800], [844, 390]]) for (const [mode, game] of Object.entries(games)) {
+    for (const [width, height] of [[390, 844], [320, 568], [390, 664], [1280, 800], [844, 390]]) for (const [mode, game] of Object.entries(games)) {
         const play = await open(width, height, '');
+        // Máy đang bận thì màn kết quả mở chậm hơn 5 giây quay thêm, nên ở đây phép thử tự bấm dừng.
+        // Đoạn tự dừng sau 5 giây đã được thử ở bao gửi link và bốc bao phía trên.
+        await play.page.evaluate(() => { Quay.TAIL = Quay.LIMIT = 600000; });
         await play.page.evaluate(mode => { App.previewGame(mode); }, mode);
         await play.page.waitForSelector(game.screen + '.active .quay-nut');
         await play.shot(mode + '-moi');
+        // Nút camera của vòng quay phải thấy được ngay, khỏi kéo
+        if (mode === 'wheel' && width < height) {
+            await play.page.waitForTimeout(1200);
+            const nut = await play.page.locator(game.screen + ' .quay-nut').boundingBox();
+            assert.ok(nut.y + nut.height <= height, 'nút camera rớt ngoài màn ' + width + 'x' + height + ' ' + JSON.stringify(nut));
+        }
         await play.page.click(game.screen + ' .quay-nut');
         await play.page.waitForFunction(() => Quay.eye?.videoWidth > 0);
         await play.shot(mode + '-bat');
         const shown = seen(play.page); // canh từ trước: vé cào chỉ đứng lại chưa tới một giây
         await game.play(play.page);
-        const prize = await (await shown).jsonValue(); // lấy ngay lúc thấy, máy bận thì hỏi lại đã muộn
+        const prize = await (await shown).jsonValue(); // lấy ngay lúc thấy, máy chậm thì đoạn quay thêm có thể hết trước
         assert.equal(prize.caption, game.caption);
         await play.shot(mode + '-so');
         // Sang màn kết quả vẫn đang ghi, số trên video trùng số trên thiệp.
@@ -128,6 +137,7 @@ const headers = Object.fromEntries(config.map(h => [h.key.toLowerCase(), h.value
         assert.ok(await play.page.evaluate(() => Quay.rec?.state === 'recording' || !!document.querySelector('dialog.quay-xem[open]')), 'sang màn kết quả thì mất đoạn đang ghi');
         await play.page.waitForFunction(amount => document.querySelector('#result-prize').textContent === amount, prize.amount);
         await play.shot(mode + '-ket-qua');
+        await play.page.evaluate(() => Quay.stop());
         await video(play.page, play.shot);
 
         // Chơi tiếp: nút hiện lại, không bật camera thì chơi như thường
@@ -138,8 +148,20 @@ const headers = Object.fromEntries(config.map(h => [h.key.toLowerCase(), h.value
         assert.equal(await play.page.evaluate(() => Quay.cam), null);
         assert.equal(await play.page.locator('.quay-khung, dialog.quay-xem').count(), 0);
 
-        // Bật camera rồi rời màn chơi: camera phải tắt
+        // Thấy số rồi bấm chơi tiếp ngay, chưa hết đoạn quay thêm: video vẫn đưa ra, camera tắt
         await play.page.click('#btn-play-again');
+        await play.page.click(game.screen + ' .quay-nut');
+        await play.page.waitForFunction(() => Quay.eye?.videoWidth > 0);
+        await game.play(play.page);
+        await play.page.waitForSelector('#screen-result.active.is-open', { timeout: 20000 });
+        assert.equal(await play.page.evaluate(() => Quay.rec?.state), 'recording');
+        // Nút còn đang chạy hiệu ứng, chờ nó đứng yên thì đoạn quay thêm đã hết: gửi thẳng cú bấm.
+        await play.page.locator('#btn-play-again').dispatchEvent('click');
+        assert.equal(await play.page.evaluate(() => Quay.rec), null);
+        await video(play.page, play.shot);
+        await play.page.waitForSelector(game.screen + '.active .quay-nut:enabled');
+
+        // Bật camera rồi rời màn chơi: camera phải tắt
         await play.page.click(game.screen + ' .quay-nut');
         await play.page.waitForSelector('.quay-khung');
         await play.page.evaluate(() => { window.tracks = Quay.cam.getTracks(); App.showScreen('screen-home'); });
