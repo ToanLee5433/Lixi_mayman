@@ -47,15 +47,17 @@ const TroLy = (() => {
         canvas.setAttribute('aria-hidden', 'true');
         el.san.prepend(canvas);
         // Khung chat hiện ra trước, chú dê 3D tới sau.
+        let boDi = false;
         dangDung = new Promise(xong => setTimeout(xong, 250))
             .then(() => import('./troly-de.js?v=1'))
             .then(m => m.dungDe(canvas, { nhe: muc === 'nhe', tinh: calm(), ep: epBaChieu(), onYeu: thoiDe }))
             .then(d => {
-                if (!dialog.open || !canvas.isConnected) { d.huy(); canvas.remove(); return; }
+                if (!dialog.open || !canvas.isConnected) { boDi = true; d.huy(); canvas.remove(); return; }
                 de = d; el.san.classList.add('co-3d'); d.trangThai(trang);
             })
-            .catch(() => canvas.remove()) // máy không vẽ được 3D hay mất mạng: giữ hình vẽ sẵn
-            .finally(() => { dangDung = null; });
+            .catch(e => { console.warn('tl3d', e); canvas.remove(); }) // máy không vẽ được 3D hay mất mạng: giữ hình vẽ sẵn
+            // Đóng rồi mở lại trong lúc đang dựng thì dựng lại cho khung mới.
+            .finally(() => { dangDung = null; if (boDi && dialog.open) dungHinh(); });
     }
 
     // ---------- Giọng đọc ----------
@@ -113,7 +115,7 @@ const TroLy = (() => {
             <div class="tl-goi" role="group" aria-label="Câu gợi ý"></div>
             <form class="tl-hoi">
                 <button type="button" class="tl-mic" data-tl="mic" aria-pressed="false" aria-label="Nói cho Dê nghe">${ICON.mic}</button>
-                <input class="input-field" maxlength="160" autocomplete="off" enterkeyhint="send" aria-label="Nhắn cho Dê Lộc" placeholder="Nhắn hoặc nói với Dê…">
+                <input class="input-field" maxlength="160" autocomplete="off" enterkeyhint="send" aria-label="Nhắn cho Dê Lộc" placeholder="Nhắn cho Dê…">
                 <button class="tl-gui" aria-label="Gửi">${ICON.gui}</button>
             </form>
             <p class="tl-nho">Chữ và giọng bạn có thể được gửi tới dịch vụ AI, dịch vụ nghe của trình duyệt. Đừng đọc số tài khoản, mật khẩu.</p>`;
@@ -130,7 +132,8 @@ const TroLy = (() => {
             if (!text) return el.cau.focus();
             el.cau.value = ''; moGiong(); hoi(text);
         };
-        dialog.addEventListener('close', () => { ngungDoc(); ngungNghe(true); pending = null; luot++; thoiDe(); trangThai('cho'); });
+        // Sự kiện đóng tới trễ: nếu khung đã mở lại rồi thì không dọn nữa.
+        dialog.addEventListener('close', () => { if (dialog.open) return; ngungDoc(); ngungNghe(true); pending = null; luot++; thoiDe(); trangThai('cho'); });
         dialog.addEventListener('click', e => {
             const r = dialog.getBoundingClientRect();
             if (e.target === dialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) dialog.close();
@@ -220,9 +223,10 @@ const TroLy = (() => {
         const v = VIEC[id];
         vien = make('div', 'tl-vien'); vien.setAttribute('role', 'status');
         const dau = make('img'); dau.src = 'art/3d/dau-vui.webp?v=gam1'; dau.alt = ''; dau.width = 38; dau.height = 34;
-        vien.append(dau, make('span', '', ma ? 'Mã đã điền, nhập tên rồi bấm Vào phòng.' : v.ten + ' đây nè!'));
-        if (v.cach) vien.append(button('Cách chơi', 'btn btn-sm', () => { open(); chiCach(id); }));
-        vien.append(button('Gọi Dê', 'btn btn-sm btn-red', open));
+        const nut = make('div', 'tl-vien-nut');
+        if (v.cach) nut.append(button('Cách chơi', 'btn btn-sm', () => { open(); chiCach(id); }));
+        nut.append(button('Gọi Dê', 'btn btn-sm btn-red', open));
+        vien.append(dau, make('span', '', ma ? 'Mã đã điền, nhập tên rồi bấm Vào phòng.' : v.ten + ' đây nè!'), nut);
         document.body.append(vien);
         hetVien = setTimeout(an, 7000);
     }

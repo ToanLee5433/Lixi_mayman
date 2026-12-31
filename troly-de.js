@@ -19,6 +19,23 @@ function chatLieu() {
     return m;
 }
 
+// Máy yếu: bộ tô bóng tự viết, ngắn nên dựng nhanh và vẽ nhẹ; ánh sáng cộng sẵn trong đó, màu gần như bản đầy đủ.
+function chatLieuNhe() {
+    return new T.ShaderMaterial({
+        vertexShader: `attribute vec4 aC;varying vec4 vC;varying vec3 vN,vV;
+void main(){vC=vec4(pow(aC.rgb/255.,vec3(2.2)),aC.a);vN=normalMatrix*normal;vec4 mv=modelViewMatrix*vec4(position,1.);vV=-mv.xyz;gl_Position=projectionMatrix*mv;}`,
+        fragmentShader: `varying vec4 vC;varying vec3 vN,vV;
+void main(){vec3 n=normalize(vN),v=normalize(vV),l=normalize(vec3(.37,.55,.75));float k=floor(vC.a+.5);
+vec3 sang=mix(vec3(.19,.01,.01),vec3(1.,.9,.79),.5+.5*n.y)*.67+vec3(1.,.76,.43)*max(dot(n,l),0.)*.7+vec3(1.,.68,.19)*max(dot(n,vec3(-.64,.43,-.64)),0.)*.45;
+vec3 c=vC.rgb*sang+vC.rgb*(k>2.5?1.25:k>1.5?.2:.07);
+if(k>.5&&k<2.5)c+=pow(max(dot(n,normalize(l+v)),0.),28.)*(k>1.5?vC.rgb*1.6:vec3(.35));
+gl_FragColor=vec4(c,1.);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}`
+    });
+}
+
 // Tìm các đỉnh lòng miệng và lưỡi trên khúc đầu để uốn chúng khi nói. Mắt dê núp sau kính nên khỏi chớp.
 function vungMieng(g) {
     const p = g.attributes.position.array, c = g.attributes.aC.array, mieng = [];
@@ -37,22 +54,32 @@ function vungMieng(g) {
  */
 export async function dungDe(canvas, { tinh = false, nhe = false, ep = false, onYeu } = {}) {
     // Máy chỉ vẽ được 3D bằng CPU thì thà dùng hình còn hơn giật.
+    (globalThis.__do ||= []).push(['bat dau', Math.round(performance.now())]);
     const may = new T.WebGLRenderer({ canvas, alpha: true, antialias: !nhe, powerPreference: 'low-power', failIfMajorPerformanceCaveat: !ep });
+    (globalThis.__do ||= []).push(['tao renderer', Math.round(performance.now())]);
     let netToiDa = nhe ? 1 : 2, cham = 0;
     let kho;
     try { kho = await tai(null, 'art/3d/de-noi.bin?v=1'); }
     catch (error) { may.dispose(); throw error; }
+    (globalThis.__do ||= []).push(['tai mo hinh', Math.round(performance.now())]);
     may.outputColorSpace = T.SRGBColorSpace; may.toneMapping = T.NeutralToneMapping; may.setClearColor(0, 0);
     const canh = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, .1, 40);
     canh.add(new T.HemisphereLight('#fff4e6', '#7a1a20', 2.1));
     const nang = new T.DirectionalLight('#ffe2b0', 2.2); nang.position.set(2.5, 4, 5); canh.add(nang);
     const sau = new T.DirectionalLight('#ffd27a', 1.4); sau.position.set(-3, 2, -3); canh.add(sau);
-    const mat = chatLieu(), de = new T.Group(), k = {};
+    const mat = nhe ? chatLieuNhe() : chatLieu(), de = new T.Group(), k = {};
     for (const q of kho.de) {
         const g = q.g.clone(); g.setAttribute('position', q.g.attributes.position.clone()); // bản riêng để uốn, không đụng trò Dê chạy
         const m = new T.Mesh(g, mat); m.position.set(...q.goc); m.userData.goc = q.goc; k[q.n] = m; de.add(m);
     }
     canh.add(de);
+    // Dựng bộ tô bóng ở nền để khung chat và trò đang mở không bị khựng.
+    cam.position.set(0, .95, 6); cam.lookAt(0, .74, 0);
+    (globalThis.__do ||= []).push(['truoc bien dich', Math.round(performance.now())]);
+    may.compile(canh, cam);
+    (globalThis.__do ||= []).push(['compile goi xong', Math.round(performance.now())]);
+    await may.compileAsync(canh, cam);
+    (globalThis.__do ||= []).push(['bien dich xong', Math.round(performance.now())]);
     const vung = vungMieng(k.dau.geometry);
 
     let trang = 'cho', tu = performance.now(), mo = .15, dich = .15, khung = 0, chay = true, nhip = 0, huy = false, veLuc = 0;
@@ -111,7 +138,9 @@ export async function dungDe(canvas, { tinh = false, nhe = false, ep = false, on
     const tiep = () => { if (chay && !huy && !khung && !tinh) khung = requestAnimationFrame(vong); };
     const rs = new ResizeObserver(() => { if (co() && (tinh || !khung)) ve(performance.now()); });
     rs.observe(canvas);
+    (globalThis.__do ||= []).push(['truoc khung dau', Math.round(performance.now())]);
     if (co()) ve(performance.now());
+    (globalThis.__do ||= []).push(['khung dau xong', Math.round(performance.now())]);
     tiep();
     return {
         trangThai(ten) { trang = ten; tu = performance.now(); if (tinh) { mo = ten === 'noi' || ten === 'vui' ? .7 : .2; ve(tu); } },

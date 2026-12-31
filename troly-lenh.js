@@ -59,10 +59,12 @@ const TroLyLenh = (() => {
     const timViec = plain => goiTen.find(([t]) => (' ' + plain + ' ').includes(' ' + t + ' '));
 
     const MO = /\b(mo|vao|choi|toi|den|qua|sang|chuyen|bat|dan|dua|cho xem|xem|lam|di)\b/;
-    const CACH = /\b(cach choi|choi sao|choi the nao|choi nhu the nao|choi kieu gi|choi ra sao|luat choi|luat|huong dan|chi cach|chi cho|day|cach|la tro gi|la gi|the nao|lam sao)\b/;
+    const CACH = /\b(cach choi|choi sao|choi the nao|choi nhu the nao|choi kieu gi|choi ra sao|luat choi|luat|huong dan|chi cach|chi cho|day|cach|la tro gi|la gi|the nao|lam sao|sao$|kieu gi$|ra sao$)\b/;
     const DEM = new Set(('de loc oi a ạ nha nhe nhi voi nao di giup ho cho toi minh to tui ban em anh chi con chau bac co chu cai tro game man muc phan trang ti xiu muon thu duoc khong dc ko k hong luon ngay gio bay mot choi mo vao toi den qua sang chuyen bat dan dua xem lam ' +
         'cach sao the nhu kieu gi ra luat huong day la tro chi').split(' '));
-    const thua = (plain, ten) => (' ' + plain + ' ').replace(' ' + ten + ' ', ' ').split(' ').filter(w => w && !DEM.has(w));
+    // Bỏ tên việc vừa khớp, cả những tên khác của chính việc đó ("xin chữ ông đồ"), rồi xem còn lại chữ gì.
+    const thua = (plain, id) => VIEC[id].goi.split('|').sort((a, b) => b.length - a.length)
+        .reduce((s, t) => s.replace(' ' + t + ' ', ' '), ' ' + plain + ' ').split(' ').filter(w => w && !DEM.has(w));
 
     /**
      * Nghe ra lệnh trong một câu. Trả về null nếu đó là chuyện trò (để Dê trả lời).
@@ -85,7 +87,7 @@ const TroLyLenh = (() => {
 
         const found = timViec(plain);
         if (!found) return null;
-        const [ten, id] = found, rest = thua(plain, ten);
+        const [ten, id] = found, rest = thua(plain, id);
         // Hỏi cách chơi: cho phép vài chữ thừa
         if (CACH.test(plain) && rest.length <= 2) return { loai: 'chi', id };
         // Lệnh mở: câu gần như chỉ có động từ và tên trò. Câu dài là chuyện trò.
