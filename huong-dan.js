@@ -13,7 +13,9 @@ const HuongDan = (() => {
         oanquan: ['Ô ăn quan', 'art/3d/i-banquan.webp?v=tro7', 'hd-quan.js?v=hd1'],
         duxuan: ['Du xuân rước lộc', 'art/3d/xuan-bia.webp?v=xuan3', 'hd-xuan.js?v=hd1'],
         dechay: ['Dê chạy Tết', 'art/3d/chay-bia.webp?v=chay1', 'hd-chay.js?v=hd1'],
-        vedoan: ['Vẽ đoán Tết', 'art/3d/ve-bia.webp?v=ve1', 'hd-vedoan.js?v=hd1']
+        vedoan: ['Vẽ đoán Tết', 'art/3d/ve-bia.webp?v=ve1', 'hd-vedoan.js?v=hd1'],
+        gopqua: ['Gộp quả', 'art/3d/q-duahau.webp?v=tro4', 'hd-gop.js?v=hd1'],
+        nguphuc: ['Săn Ngũ Phúc', 'art/3d/bao-0.webp?v=gam1', 'hd-gop.js?v=hd1']
     };
     let nho = { xem: {}, chi: {} };
     try { nho = { ...nho, ...JSON.parse(localStorage.getItem(KHOA)) }; } catch { /* Máy chặn lưu thì lần nào cũng như lần đầu. */ }
@@ -109,7 +111,7 @@ const HuongDan = (() => {
     // ---------- Bàn tay chỉ trên màn chơi thật ----------
     // tro.chi = { khung: '.lớp-bàn', goiY(khung, daXem) } trả về { khoa, o: phần tử cần chỉ, loi, hieu: có nút "Hiểu rồi" }
     // hoặc null (đang không có gì để chỉ), hoặc 'het'. Thêm rong: bề ngang lộ ra của đích; vung: vùng bóng nói phải tránh.
-    // keo: { dx, dy, man } thì bàn tay làm mẫu cú vuốt (px), không khoanh đích và không có bóng nói.
+    // keo: { dx, dy, man } thì bàn tay làm mẫu cú vuốt (px), không khoanh đích; loi rỗng thì không có bóng nói.
     let lop = null, dongHo = 0;
     const daThay = new Set();
     function tatChi(id) { if (id) { nho.chi[id] = 1; luu(); } lop?.remove(); lop = null; }
@@ -129,11 +131,16 @@ const HuongDan = (() => {
         if (lop.dataset.dau === dau) return; // không đổi gì thì khỏi tính lại bố cục
         lop.dataset.dau = dau; lop.dataset.tro = id; lop.dataset.khoa = g.khoa;
         const vong = lop.querySelector('.hd-vong'), tay = lop.querySelector('.hd-tay'), bong = lop.querySelector('.hd-bong'), p = bong.querySelector('p');
-        vong.hidden = bong.hidden = !!g.keo;
+        vong.hidden = !!g.keo; bong.hidden = !!g.keo && !g.loi;
         tay.classList.toggle('hd-keo', !!g.keo); tay.classList.toggle('hd-nhap', !g.keo);
         if (g.keo) { // vuốt ở khoảng giữa dưới màn hình, ngang tầm ngón cái
             const x = g.keo.man ? innerWidth / 2 : r.left + r.width / 2, y = g.keo.man ? innerHeight * .68 : r.top + r.height / 2; // man: theo màn hình, không theo đích
             tay.classList.remove('hd-nguoc'); tay.style.cssText = `left:${x - g.keo.dx / 2}px;top:${y - g.keo.dy / 2}px;--dx:${g.keo.dx}px;--dy:${g.keo.dy}px`;
+            if (g.loi) { // lời nhắc nằm dưới ngón tay
+                p.textContent = g.loi; bong.querySelector('.hd-hieu').hidden = true;
+                bong.style.left = `${Math.max(8, Math.min(innerWidth - bong.offsetWidth - 8, x - bong.offsetWidth / 2))}px`;
+                bong.style.top = `${Math.min(innerHeight - bong.offsetHeight - 8, y + 56)}px`;
+            }
             return;
         }
         vong.style.cssText = `left:${r.left - 5}px;top:${r.top - 5}px;width:${rongDich + 10}px;height:${r.height + 10}px`;

@@ -116,6 +116,21 @@
 .hd-canh .hd-ve-go {justify-items:start;padding-left:3cqw;border-radius:3cqw;background:#fffaf0;color:#3a0d0a;font-size:4.600cqw}
 .hd-canh .hd-tay.hd-ve {--dx:-4cqw;--dy:-9cqw}
 
+/* Gộp quả và Ngũ Phúc: mâm, vạch, bóng câu hỏi, nút Dê, thẻ chữ */
+.hd-canh .hd-gop-mam {border:1.400cqw solid #ffcf6a;border-top:0;border-radius:0 0 9cqw 9cqw;background:linear-gradient(#5c0a12,#260307)}
+.hd-canh .hd-gop-vach {background:#ffcf6a}
+.hd-canh .hd-gop-vach.hd-do {padding:0;background:#ff4a3a;box-shadow:0 0 3cqw #ff4a3a}
+.hd-canh .hd-gop-hoi {border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffd9c2);box-shadow:0 0 0 .7cqw #d3121b;color:#8a0a10;font-size:3.800cqw}
+.hd-canh .hd-gop-de {grid-auto-flow:column;align-items:center;gap:3cqw;padding:1cqw 4cqw;border-radius:99px;background:linear-gradient(#fff3b0,#ffb627);color:#57030a;font:900 5.400cqw var(--serif);box-shadow:0 1cqw 0 #8a4a05}
+.hd-canh .hd-gop-de img {width:14cqw;height:auto}
+.hd-canh .hd-gop-de i {position:absolute;left:10cqw;right:10cqw;bottom:1.600cqw;height:1.200cqw;border-radius:99px;background:#d3121b}
+.hd-canh .hd-tay.hd-ngang2 {--dx:16cqw;--dy:0cqw}
+.hd-canh .hd-gop-chu {border-radius:2.500cqw;background:linear-gradient(#e5202a,#8a0a10);box-shadow:0 0 0 .7cqw #ffcf6a;font:900 6cqw var(--serif);color:#ffe29a}
+.hd-canh .hd-gop-chu.hd-gop-trong {background:#3a0d0a;box-shadow:0 0 0 .5cqw #e3ad4e80}
+.hd-canh .hd-gop-viec {justify-items:start;text-align:left;gap:2cqw;padding:3cqw;border-radius:3cqw;background:#fff6e6;color:#3a0d0a;font-size:3.900cqw}
+.hd-canh .hd-gop-ngoc {border-radius:50%;background:radial-gradient(circle,#0c5a43,#03241b);box-shadow:0 0 0 1.200cqw #b9f0cf}
+.hd-canh .hd-gop-kim {border-radius:50%;background:radial-gradient(circle,#8a5a12,#3a1f04);box-shadow:0 0 0 1.200cqw #fff0b8}
+
 /* Ngón tay: đầu ngón nằm đúng toạ độ đặt */
 .hd-tay {position:absolute;z-index:8;width:0;height:0;pointer-events:none}
 .hd-tay svg {position:absolute;left:-4.500cqw;top:-1.200cqw;width:13cqw;height:auto;filter:drop-shadow(0 1.200cqw 1.200cqw #0008)}
