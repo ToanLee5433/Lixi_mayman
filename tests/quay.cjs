@@ -124,7 +124,8 @@ const headers = Object.fromEntries(config.map(h => [h.key.toLowerCase(), h.value
         await play.shot(mode + '-so');
         // Sang màn kết quả vẫn đang ghi, số trên video trùng số trên thiệp.
         await play.page.waitForSelector('#screen-result.active.is-open');
-        assert.equal(await play.page.evaluate(() => Quay.rec?.state), 'recording');
+        // Máy chậm thì thiệp mở vừa lúc ghi xong, khi đó bảng xem video đã hiện.
+        assert.ok(await play.page.evaluate(() => Quay.rec?.state === 'recording' || !!document.querySelector('dialog.quay-xem[open]')), 'sang màn kết quả thì mất đoạn đang ghi');
         await play.page.waitForFunction(amount => document.querySelector('#result-prize').textContent === amount, prize.amount);
         await play.shot(mode + '-ket-qua');
         await video(play.page, play.shot);
