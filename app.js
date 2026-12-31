@@ -2502,9 +2502,8 @@ const App = {
     async playAgain() {
         if (this.currentRoom?.preview) return this.previewGame(this.currentRoom.mode);
         const room = await Storage.getRoom(this.currentRoom.code);
-        if (!room || !room.isOpen || this.isRoomExpired(room)) {
-            this.showToast('Phòng không còn khả dụng.'); return;
-        }
+        if (!room) return this.showToast('Chưa đọc được phòng. Kiểm tra mạng rồi bấm lại.', 'error');
+        if (!room.isOpen || this.isRoomExpired(room)) return this.showToast('Phòng đã khóa hoặc hết thời hạn.');
         this.currentRoom = room;
         this.enterGame(room);
     },
