@@ -174,17 +174,7 @@ window.Tv = (() => {
     // ---------- Mã QR, toàn màn hình, giữ màn hình sáng ----------
     async function drawQr(box, size) {
         const url = location.origin + location.pathname + '?room=' + room.code;
-        if (typeof QRCode === 'undefined') {
-            App._qrPromise ||= new Promise(resolve => {
-                const script = document.createElement('script');
-                script.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
-                script.crossOrigin = 'anonymous';
-                script.integrity = 'sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU';
-                script.onload = script.onerror = resolve;
-                document.head.append(script);
-            });
-            await App._qrPromise;
-        }
+        await App.loadQR(); // tải hỏng thì lần sau thử lại, đừng giữ mãi lần hỏng
         box.replaceChildren();
         if (typeof QRCode === 'undefined') { box.hidden = true; return; }
         box.hidden = false;
@@ -196,7 +186,11 @@ window.Tv = (() => {
     // Điện thoại thì toàn màn cả trang: khung đã tự toàn màn hình không quay ngang được (xoay.js)
     const full = () => (Xoay.cam() ? document.documentElement : root).requestFullscreen?.().catch(() => {});
     const soundLabel = () => { q('[data-tv="tieng"]').textContent = document.getElementById('game-sound').checked ? 'Tiếng: bật' : 'Tiếng: tắt'; };
-    const online = () => { q('.tv-mang').hidden = navigator.onLine; };
+    const online = () => {
+        q('.tv-mang').hidden = navigator.onLine;
+        // Lúc rớt mạng mà mã QR chưa tải được thì có mạng lại là vẽ luôn
+        if (navigator.onLine && !root.hidden) for (const box of root.querySelectorAll('.tv-qr, .tv-qr-to')) if (box.hidden) drawQr(box, box.classList.contains('tv-qr') ? 160 : 360);
+    };
     function stir() {
         root.classList.remove('lang'); clearTimeout(idle);
         idle = setTimeout(() => root.classList.add('lang'), 3500);
