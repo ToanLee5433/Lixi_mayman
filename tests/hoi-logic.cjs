@@ -145,4 +145,9 @@ assert.notDeepEqual(plain(H.deNgay('2027-01-01')), plain(H.deNgay('2027-01-02'))
     for (let i = 0; i < 300; i++) { let v = []; while (v.length < 3) v.push(H.bcMoi(v)); assert.equal(new Set(v).size, 3); assert.ok(v.filter(id => H.faces.some(f => f[0] === id)).length <= 1); }
     assert.equal(H.baConDat({ ba: 'cua', thua: 0 }).ba, 'cua'); assert.equal(H.bcDanh(0), 'Khách ghé chiếu'); assert.equal(H.bcDanh(9), 'Dân chơi đầu xuân');
 }
+// Lô tô: câu rao đủ cho mọi số, số đang chờ tính đúng.
+for (let n = 1; n <= 90; n++) for (let k = 0; k < 3; k++) assert.equal(H.rao(n, () => k).length, 2);
+assert.equal(H.rao(21, () => 0), H.verses[1]);
+assert.deepEqual(plain(H.dangCho([[1, 0, 2], [3, 4, 0], [5, 6, 7]], n => [1, 3, 4, 5].includes(n))), [2]);
+assert.equal(H.ltDanh(0), 'Mới ngồi chiếu'); assert.equal(H.ltDanh(4), 'Tay dò có số');
 console.log('Passed: bầu cua payouts, 420 ô ăn quan games, 500 lô tô tickets, lunar dates, content.');

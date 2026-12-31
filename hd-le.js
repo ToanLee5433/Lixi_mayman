@@ -49,6 +49,8 @@
     ], [
         { ten: 'Cách chơi khác', muc: [
             m('Rao cho cả nhà', 'Chọn “Rao cho cả nhà”: máy làm người rao, mọi người dò trên vé giấy.', v => bong(v, 90, 50, 50)),
+            m('Số ruột', 'Trước khi rao, chạm một số trên vé. Số đó ra là được thêm hạt dưa.', v => ve(v, 30, [41]) + v.tay(55, 33) + v.chu('Số ruột +10', 50, 9, 'vang vua')),
+            m('Đang chờ và sổ Kinh', 'Đủ bốn số là máy báo số bạn đang chờ, bà con cũng vậy. Thắng được lộc, thắng liền được thêm.', v => v.chu('Bạn đang chờ số 41!', 50, 34, 'do vua') + v.chu('Bà Năm chờ số 7', 50, 56, 'nhan vua') + v.chu('Vua lô tô của xóm', 50, 80, 'vang vua')),
             m('Đổi vé, đổi nhịp', 'Trước khi rao được đổi vé khác. Có nút rao nhanh và đọc thành tiếng.', v => v.chu('Đổi vé', 50, 32, 'nhan vua') + v.chu('Rao nhanh', 50, 68, 'vang vua')),
             m('Mỗi người một máy', 'Chọn “Chơi chung”: cả bàn nghe chung một lồng số, ai đủ hàng hô Kinh sớm nhất thì ăn.', v => v.hinh('art/3d/dau-vui.webp?v=net1', 30, 50, 40) + v.hinh('art/3d/dau-cool.webp?v=net1', 70, 50, 40))
         ] }

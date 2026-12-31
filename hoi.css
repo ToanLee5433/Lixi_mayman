@@ -613,3 +613,15 @@ body.dang-to {overflow:hidden}
 }
 [data-motion=reduce] .bc-viec li.moi {animation:none}
 @media (prefers-reduced-motion:reduce) {.bc-viec li.moi {animation:none}}
+
+/* Lô tô: số ruột, số đang chờ, sổ Kinh */
+.lt-cho {min-height:1.5em;margin:0 0 6px;color:var(--son);font-weight:800}
+.hoi-ticket .ruot {box-shadow:inset 0 0 0 4px #e8a200}
+.hoi-ticket .cho {outline:3px dashed var(--son);outline-offset:-5px;background:var(--mai);animation:lt-cho .7s ease-in-out 8 alternate}
+@keyframes lt-cho {to {transform:scale(1.12)}}
+.hoi-rivals span.gay {color:var(--son);font-weight:700}
+.lt-so {margin-top:10px;font-size:.9rem;text-align:center}
+.lt-ruot {color:#a35f00}
+[data-motion=reduce] .hoi-ticket .cho {animation:none}
+@media (prefers-reduced-motion:reduce) {.hoi-ticket .cho {animation:none}}
+@media (max-width:860px) and (min-height:701px) {.hoi-caller .lt-cho {grid-column:1/-1;margin:0;text-align:center}}

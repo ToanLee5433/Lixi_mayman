@@ -336,12 +336,14 @@ const Hoi = (() => {
     function vietVoice() { try { return speechSynthesis.getVoices().find(v => /^vi/i.test(v.lang)); } catch { return null; } }
     function loto() {
         const rivals = ['Bà Năm', 'Chú Tư', 'Bé Na'];
-        let mode = 'play', grid, bots, bag, called, marked, live = false, timer, speed = 4200, winner = null;
+        let mode = 'play', grid, bots, bag, called, marked, live = false, timer, speed = 4200, winner = null, ruot = 0; // ruot: số ruột chọn trước khi rao
+        const so = store.lt = { van: 0, thang: 0, chuoi: 0, nhanh: 0, ...store.lt };
         cleanup.push(() => { clearTimeout(timer); try { speechSynthesis.cancel(); } catch { /* Không có giọng đọc. */ } });
         stage.innerHTML = `<div class="hoi-table hoi-loto">
             <div class="khung hoi-caller">
                 <div class="hoi-ball" id="hoi-ball" aria-live="polite"></div>
                 <p class="hoi-mc" id="hoi-verse"></p>
+                <p class="lt-cho" id="lt-cho" role="status"></p>
                 <div class="hoi-recent" id="hoi-recent" role="group" aria-label="Các số vừa ra"></div>
                 <div class="hoi-actions"><button class="btn btn-gold" id="hoi-start"></button><button class="btn" id="hoi-next" hidden>Số tiếp</button></div>
             </div>
@@ -362,25 +364,31 @@ const Hoi = (() => {
         function drawSheet() {
             $('.hoi-caller #hoi-kinh')?.remove();
             if (mode === 'call') {
+                $('#lt-cho').textContent = '';
                 $('#hoi-sheet').innerHTML = `<div class="hoi-ninety">${Array.from({ length: 90 }, (_, i) => `<span class="${called.has(i + 1) ? 'on' : ''}">${i + 1}</span>`).join('')}</div>`;
                 $('#hoi-sheet-tools').innerHTML = '<p class="hoi-note">Dùng tờ lô tô giấy ở nhà, hoặc mỗi người mở trang này để lấy một tờ vé riêng. Ai đủ năm số một hàng thì hô “Kinh!”, rồi dò lại trên bảng.</p>';
                 return;
             }
-            $('#hoi-sheet').innerHTML = `<div class="hoi-ticket">${grid.map((row, r) => row.map((n, c) => n ? `<button data-cell="${r}-${c}" aria-pressed="${marked.has(n)}">${n}</button>` : '<i></i>').join('')).join('')}</div>`;
+            $('#hoi-sheet').innerHTML = `<div class="hoi-ticket">${grid.map((row, r) => row.map((n, c) => n ? `<button data-cell="${r}-${c}" aria-pressed="${marked.has(n)}"${n === ruot ? ' class="ruot"' : ''}>${n}</button>` : '<i></i>').join('')).join('')}</div>`;
             $('#hoi-sheet-tools').innerHTML = `<div class="hoi-actions"><button class="btn btn-gold" id="hoi-kinh" ${called.size ? '' : 'disabled'}>${called.size ? 'Kinh!' : 'Chờ số'}</button><button class="btn" id="hoi-swap" ${called.size && !winner ? 'disabled' : ''}>Đổi vé khác</button></div>
-                <ul class="hoi-rivals">${rivals.map((name, i) => `<li><b>${name}</b> <span data-bot="${i}"></span></li>`).join('')}</ul>`;
+                <ul class="hoi-rivals">${rivals.map((name, i) => `<li><b>${name}</b> <span data-bot="${i}"></span></li>`).join('')}</ul><p class="lt-so" id="lt-so"></p>`;
             $('.hoi-caller .hoi-actions').append($('#hoi-kinh'));
             $$('[data-cell]').forEach(button => {
                 const r = Number(button.dataset.cell[0]);
                 button.onclick = () => {
                     const n = Number(button.textContent);
+                    if (!called.size) { // chưa rao: chạm để chọn số ruột
+                        ruot = ruot === n ? 0 : n; $$('.hoi-ticket .ruot').forEach(x => x.classList.remove('ruot')); if (ruot) { button.classList.add('ruot'); Vfx.pop(button, 1.25); } sound('hat', { pitch: 1.3 });
+                        $('#hoi-verse').textContent = ruot ? `Số ruột của bạn là ${n}. Ra số đó có lộc 10 hạt dưa.` : 'Bỏ số ruột rồi. Chạm số khác cũng được.';
+                        return;
+                    }
                     if (!live && !called.has(n)) return;
                     if (!called.has(n)) { $('#hoi-verse').textContent = `Số ${n} chưa ra mà. Dò kỹ lại nào, đừng nôn.`; return; }
                     if (marked.has(n)) marked.delete(n); else marked.add(n);
                     const on = marked.has(n); button.setAttribute('aria-pressed', String(on));
-                    if (!on) { sound('lat', { vol: .6 }); return; }
+                    if (!on) { sound('lat', { vol: .6 }); veCho(); return; }
                     // Hàng càng gần đủ thì nốt đàn càng cao; đủ năm số thì nút Kinh nhảy lên gọi
-                    const near = grid[r].filter(x => x && marked.has(x)).length;
+                    const near = grid[r].filter(x => x && marked.has(x)).length; veCho();
                     button.classList.add('dau'); sound('dap', { vol: .5, pitch: 1.7 }); note(3 + near * 2, { vol: .8 }); Vfx.burst(button, 'nhu', { n: 6, power: 200 }); Vfx.ring(button, { size: 70, life: .32, colour: '#ff9a7a' });
                     if (near === 4) { Nhac.level(2); sound('tim', { delay: .2 }); }
                     if (near === 5) { $('#hoi-kinh').classList.add('goi'); Vfx.burst($('#hoi-kinh'), 'sao', { n: 10 }); sound('dung', { delay: .15 }); }
@@ -393,17 +401,28 @@ const Hoi = (() => {
                 if (row >= 0) return finish('Bạn', row);
                 $('#hoi-verse').textContent = 'Kinh hụt! Cả hội cười nghiêng ngả. Phải đủ năm số đã ra trên cùng một hàng.'; sound('error'); Vfx.shake($('.hoi-ticket'), 8); $('#hoi-kinh').classList.remove('goi');
             };
-            drawRivals();
+            drawRivals(); veCho(); veSo();
         }
         function drawRivals() {
             if (mode === 'call') return;
             bots.forEach((sheet, i) => {
-                const best = Math.max(...sheet.map(row => row.filter(n => n && called.has(n)).length));
-                $(`[data-bot="${i}"]`).textContent = best >= 5 ? 'Kinh rồi!' : best === 4 ? 'chờ một số, tay run run' : `trúng nhiều nhất ${best} số một hàng`;
+                const best = Math.max(...sheet.map(row => row.filter(n => n && called.has(n)).length)), cho = D.dangCho(sheet, n => called.has(n));
+                $(`[data-bot="${i}"]`).textContent = best >= 5 ? 'Kinh rồi!' : cho.length ? `đang chờ số ${cho.slice(0, 3).join(', ')}` : `trúng nhiều nhất ${best} số một hàng`;
+                $(`[data-bot="${i}"]`).classList.toggle('gay', cho.length > 0);
             });
         }
+        // Đủ bốn số đã đánh trên một hàng thì hiện số đang chờ, ô đó nhấp nháy.
+        function veCho() {
+            const cho = mode === 'play' && !winner ? D.dangCho(grid, n => called.has(n) && marked.has(n)) : [];
+            $('#lt-cho').textContent = cho.length ? `Bạn đang chờ số ${cho.join(', ')}!` : '';
+            $$('[data-cell]').forEach(b => b.classList.toggle('cho', cho.includes(Number(b.textContent))));
+        }
+        function veSo() {
+            const o = $('#lt-so'); if (!o) return;
+            o.innerHTML = so.van ? `<b>${D.ltDanh(so.thang)}</b> · thắng ${so.thang}/${so.van} ván${so.chuoi > 1 ? ` · đang thắng liền ${so.chuoi}` : ''}${so.nhanh ? ` · nhanh nhất ${so.nhanh} số` : ''}` : 'Chưa rao thì chạm một số trên vé để làm số ruột.';
+        }
         function reset() {
-            clearTimeout(timer); live = false; winner = null;
+            clearTimeout(timer); live = false; winner = null; ruot = 0;
             grid = D.ticket(); bots = rivals.map(() => D.ticket()); marked = new Set(); called = new Set();
             bag = D.shuffle(Array.from({ length: 90 }, (_, i) => i + 1));
             $('#hoi-ball').textContent = '?'; $('#hoi-ball').classList.remove('da-kinh'); $('#hoi-recent').innerHTML = '';
@@ -415,7 +434,7 @@ const Hoi = (() => {
         function draw() {
             if (!live) return;
             if (!bag.length) { live = false; $('#hoi-verse').textContent = 'Hết 90 số rồi. Nghỉ tay ăn miếng mứt đã.'; $('#hoi-start').textContent = 'Ván mới'; $('#hoi-next').hidden = true; return; }
-            const n = bag.pop(), verse = D.verses[n % 10];
+            const n = bag.pop(), verse = D.rao(n);
             called.add(n);
             { const kinh = $('#hoi-kinh'); if (kinh?.disabled) { kinh.disabled = false; kinh.textContent = 'Kinh!'; } }
             $('#hoi-ball').textContent = n; $('#hoi-ball').classList.remove('pop'); void $('#hoi-ball').offsetWidth; $('#hoi-ball').classList.add('pop'); Vfx.ring($('#hoi-ball'), { size: 230, life: .5, mo: .6, wait: .2 }); Vfx.burst($('#hoi-ball'), 'nhu', { n: 8, power: 260 });
@@ -424,7 +443,12 @@ const Hoi = (() => {
             sound('xucxac', { vol: .7 }); sound('bop', { delay: .2, pitch: 1.1 }); note(3 + n % 6, { delay: .22, vol: .8 }); speak((speed < 3500 ? '' : verse.join(' ') + ' ') + 'Số ' + D.spell(n));
             if (mode === 'call') { const spot = $$('.hoi-ninety span')[n - 1]; spot.classList.add('on'); Vfx.pop(spot, 1.5); }
             else {
-                drawRivals(); $('#hoi-swap').disabled = true;
+                if (n === ruot) {
+                    store.seeds += 10; save();
+                    $('#hoi-verse').insertAdjacentHTML('beforeend', '<br><b class="lt-ruot">Số ruột của bạn đó! +10 hạt dưa.</b>');
+                    later(() => { Vfx.burst($(`.hoi-ticket .ruot`), 'xu', { n: 12 }); sound('chuong', { note: 12 }); }, beat(250));
+                }
+                drawRivals(); veCho(); $('#hoi-swap').disabled = true;
                 const done = bots.findIndex(sheet => D.fullRow(sheet, x => called.has(x)) >= 0);
                 // Đối thủ hô sau một nhịp, để người chơi kịp giành phần thắng.
                 if (done >= 0) { clearTimeout(timer); timer = setTimeout(() => { if (live) finish(rivals[done]); }, speed * 0.85); return; }
@@ -433,13 +457,17 @@ const Hoi = (() => {
         }
         function finish(name, row) {
             live = false; clearTimeout(timer); winner = name; seal('loto');
+            let thuong = 0;
+            so.van++;
+            if (name === 'Bạn') { so.thang++; so.chuoi++; so.nhanh = so.nhanh ? Math.min(so.nhanh, called.size) : called.size; thuong = 15 + 5 * Math.min(4, so.chuoi); store.seeds += thuong; } else so.chuoi = 0;
+            save(); veCho(); veSo();
             $('#hoi-ball').textContent = 'Kinh!'; $('#hoi-ball').classList.add('da-kinh');
             $('#hoi-start').textContent = 'Ván mới'; $('#hoi-start').hidden = false; $('#hoi-next').hidden = true; $('#hoi-swap').disabled = false;
             const to = name === 'Bạn' ? grid : bots[rivals.indexOf(name)], trung = to[name === 'Bạn' ? row : D.fullRow(to, x => called.has(x))].filter(Boolean), cuoi = [...called].at(-1);
             const hangTrung = `<span class="hang-trung">Hàng trúng: ${trung.map(x => x === cuoi ? `<b>${x}</b>` : x).join(' · ')}</span>`;
             if (name === 'Bạn') {
                 $('#hoi-kinh').classList.remove('goi'); $$(`[data-cell^="${row}-"]`).forEach((b, i) => later(() => { b.classList.add('win'); Vfx.pop(b, 1.3); note(4 + i * 2); Vfx.burst(b, 'sao', { n: 7 }); }, beat(i * 110))); later(() => Vfx.celebrate(3, $('.hoi-ticket')), beat(620));
-                $('#hoi-verse').innerHTML = `<b>Kinh! Bạn thắng sau ${called.size} số.</b>${hangTrung}`; speak('Kinh! Có người kinh rồi bà con ơi!');
+                $('#hoi-verse').innerHTML = `<b>Kinh! Bạn thắng sau ${called.size} số, lộc ${thuong} hạt dưa.</b>${hangTrung}`; speak('Kinh! Có người kinh rồi bà con ơi!');
             } else {
                 $('#hoi-verse').innerHTML = `<b>${name} hô Kinh mất rồi!</b>${hangTrung}${D.pick(['Chậm một nhịp thôi. Ván sau gỡ.', 'Nghi có buff nhưng không có bằng chứng.', 'Ngồi cạnh người may, hy vọng lây chút vía.'])}`; sound('thua');
             }

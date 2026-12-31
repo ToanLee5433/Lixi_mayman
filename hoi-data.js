@@ -458,6 +458,24 @@ const HoiData = (() => {
     const quizRanks = [[8, 'Trạng nguyên bánh chưng', 'Trả lời đúng hết. Tết này được miễn rửa bát.'], [6, 'Thám hoa mứt dừa', 'Hiểu Tết hơn nhiều người lớn trong họ.'], [4, 'Cử nhân hạt dưa', 'Đủ kiến thức để ngồi mâm trên.'], [2, 'Thí sinh bàn trẻ con', 'Ngồi gần ông bà thêm ít hôm là lên hạng.'], [0, 'Du khách mới đáp', 'Không sao, Tết năm nào cũng có, học dần.']];
 
     // ---------- Đọc theo nhịp ----------
+    // Thêm câu rao cho đỡ lặp: mỗi đuôi số ba câu.
+    const raoThem = [
+        [['Mười ngày đếm ngược chờ mong,', 'áo hồng em diện, má hồng em xinh.'], ['Mười năm xa xứ nay về,', 'mẹ ra đầu ngõ khóc nhè mới vui.']],
+        [['Một năm mới lại bắt đầu,', 'lì xì chưa thấy đã cầu bình an.'], ['Một nồi thịt kho thơm lừng,', 'ăn hoài không ngán, xin đừng nhắc cân.']],
+        [['Hai tay bưng đĩa mứt gừng,', 'cay cay đầu lưỡi, xin đừng chê nha.'], ['Hai bên câu đối đỏ tươi,', 'ông đồ múa bút, miệng cười hề hà.']],
+        [['Ba hôm chưa rửa chén đâu,', 'mẹ lườm một cái, cúi đầu đi ngay.'], ['Ba con gà trống gáy vang,', 'cả làng thức dậy rộn ràng đón xuân.']],
+        [['Bốn phương con cháu sum vầy,', 'bà ngoại cười móm cả ngày không thôi.'], ['Bốn giờ đã dậy gói nem,', 'tới trưa ngủ gật, cho em làm giùm.']],
+        [['Năm nay Đinh Mùi là đây,', 'dê vàng gõ cửa, lộc đầy quanh sân.'], ['Năm anh năm chị năm nơi,', 'Tết về đủ mặt, cả trời tiếng vui.']],
+        [['Sáu giờ trống đánh đầu thôn,', 'con Vàng sợ quá chạy dồn vô mùng.'], ['Sáu đòn bánh tét treo cao,', 'ăn hoài chưa hết, chẳng sao để dành.']],
+        [['Bảy giờ mẹ gọi dậy đi,', 'chúc Tết ông nội, còn gì ngủ thêm.'], ['Bảy bà chuyện vãn ngoài hiên,', 'hỏi con lương tháng có tiền chưa con.']],
+        [['Tám giờ mở sòng bầu cua,', 'thua vài hột dưa cũng đùa cho vui.'], ['Tám giờ cụ vẫn còn dai,', 'kinh liền ba ván không ai sánh bằng.']],
+        [['Chín tầng mây đỏ ráng chiều,', 'nhà ai nổi lửa, khói nhiều bánh chưng.'], ['Chín giờ còn chửa thấy chồng,', 'đi mua lá chuối hay rong chợ hoa.']]
+    ];
+    const rao = (n, r = random) => [verses[n % 10], ...raoThem[n % 10]][r(3)];
+    // Những số còn thiếu để một hàng đủ, tính trên các hàng chỉ còn đúng một số.
+    const dangCho = (grid, has) => grid.map(row => row.filter(n => n && !has(n))).filter(thieu => thieu.length === 1).map(thieu => thieu[0]);
+    const ltDanh = n => [[10, 'Vua lô tô của xóm'], [3, 'Tay dò có số'], [1, 'Đã biết mùi Kinh'], [0, 'Mới ngồi chiếu']].find(x => n >= x[0])[1];
+
     const decks = {
         tet: { name: 'Đồ Tết', items: [['banhchung', 'Bánh chưng'], ['lixi', 'Lì xì'], ['hoadao', 'Hoa đào'], ['hoamai', 'Hoa mai'], ['denlong', 'Lồng đèn'], ['de', 'Con dê'], ['duahau', 'Dưa hấu'], ['nhip', 'Cái trống']] },
         ln: { name: 'Líu lưỡi L và N', items: [['non', 'Nón'], ['la', 'Lá'], ['nai', 'Nai'], ['lon', 'Lợn'], ['nen', 'Nến'], ['lua', 'Lửa'], ['noi', 'Nồi'], ['mangcau', 'Na']] },
@@ -474,5 +492,5 @@ const HoiData = (() => {
     // Bộ số có hạt giống (mulberry32), dùng cho bàn chung.
     const seeded = seed => { let s = seed >>> 0; return n => { s = s + 0x6d2b79f5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return Math.floor(((t ^ t >>> 14) >>> 0) / 4294967296 * n); }; };
 
-    return { seeded, random, shuffle, pick, faces, settle, baCon, baConDat, bcViec, bcMoi, bcTinh, bcDanh, newBoard, play, moves, think, worth, quanCell, ticket, fullRow, verses, spell, fruits, regions, judgeTray, chuongMam, mamKhach, mamKiem, mamGiai, mamNgay, mamCho, tang, raDe, deNgay, words, newYear, calendar, customs, yearName, firstFoot, quiz, quizRanks, decks, rounds, beatRow };
+    return { seeded, random, shuffle, pick, faces, settle, baCon, baConDat, bcViec, bcMoi, bcTinh, bcDanh, newBoard, play, moves, think, worth, quanCell, ticket, fullRow, verses, rao, dangCho, ltDanh, spell, fruits, regions, judgeTray, chuongMam, mamKhach, mamKiem, mamGiai, mamNgay, mamCho, tang, raDe, deNgay, words, newYear, calendar, customs, yearName, firstFoot, quiz, quizRanks, decks, rounds, beatRow };
 })();
