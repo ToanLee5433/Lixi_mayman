@@ -54,14 +54,11 @@ function vungMieng(g) {
  */
 export async function dungDe(canvas, { tinh = false, nhe = false, ep = false, onYeu } = {}) {
     // Máy chỉ vẽ được 3D bằng CPU thì thà dùng hình còn hơn giật.
-    (globalThis.__do ||= []).push(['bat dau', Math.round(performance.now())]);
     const may = new T.WebGLRenderer({ canvas, alpha: true, antialias: !nhe, powerPreference: 'low-power', failIfMajorPerformanceCaveat: !ep });
-    (globalThis.__do ||= []).push(['tao renderer', Math.round(performance.now())]);
     let netToiDa = nhe ? 1 : 2, cham = 0;
     let kho;
     try { kho = await tai(null, 'art/3d/de-noi.bin?v=1'); }
     catch (error) { may.dispose(); throw error; }
-    (globalThis.__do ||= []).push(['tai mo hinh', Math.round(performance.now())]);
     may.outputColorSpace = T.SRGBColorSpace; may.toneMapping = T.NeutralToneMapping; may.setClearColor(0, 0);
     const canh = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, .1, 40);
     canh.add(new T.HemisphereLight('#fff4e6', '#7a1a20', 2.1));
@@ -75,11 +72,8 @@ export async function dungDe(canvas, { tinh = false, nhe = false, ep = false, on
     canh.add(de);
     // Dựng bộ tô bóng ở nền để khung chat và trò đang mở không bị khựng.
     cam.position.set(0, .95, 6); cam.lookAt(0, .74, 0);
-    (globalThis.__do ||= []).push(['truoc bien dich', Math.round(performance.now())]);
     may.compile(canh, cam);
-    (globalThis.__do ||= []).push(['compile goi xong', Math.round(performance.now())]);
     await may.compileAsync(canh, cam);
-    (globalThis.__do ||= []).push(['bien dich xong', Math.round(performance.now())]);
     const vung = vungMieng(k.dau.geometry);
 
     let trang = 'cho', tu = performance.now(), mo = .15, dich = .15, khung = 0, chay = true, nhip = 0, huy = false, veLuc = 0;
@@ -138,9 +132,7 @@ export async function dungDe(canvas, { tinh = false, nhe = false, ep = false, on
     const tiep = () => { if (chay && !huy && !khung && !tinh) khung = requestAnimationFrame(vong); };
     const rs = new ResizeObserver(() => { if (co() && (tinh || !khung)) ve(performance.now()); });
     rs.observe(canvas);
-    (globalThis.__do ||= []).push(['truoc khung dau', Math.round(performance.now())]);
     if (co()) ve(performance.now());
-    (globalThis.__do ||= []).push(['khung dau xong', Math.round(performance.now())]);
     tiep();
     return {
         trangThai(ten) { trang = ten; tu = performance.now(); if (tinh) { mo = ten === 'noi' || ten === 'vui' ? .7 : .2; ve(tu); } },
