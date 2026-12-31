@@ -481,6 +481,7 @@ const Studio = (() => {
         readFavorites();
         library(false);
         switchTo(Object.hasOwn(presets, kind) ? kind : 'wish');
+        XuongChu.gan(dialog, ['challenge', 'invite'].includes(kind) ? null : 'loi', dialog.querySelector('.dialog-heading'));
         dialog.showModal();
         dialog.scrollTop = 0;
     }
