@@ -16,8 +16,24 @@ assert.deepEqual(hieu('vào phòng 123 4567'), { loai: 'mo', id: 'vaophong', ma:
 assert.equal(hieu('chuyển tiền cho bà 500 nghìn').loai, 'tien');
 assert.equal(hieu('đọc số tài khoản của mình').loai, 'tien');
 assert.equal(hieu('chơi gì bây giờ').loai, 'goi-y');
-for (const cau of ['kể chuyện cười đi', 'bầu cua tôm cá ngày xưa ông bà hay chơi vui lắm', 'chúc Tết ông bà', 'cô hỏi bao giờ cưới', 'mấy ngày nữa tết', 'đừng mở tiến lên', 'mình nhớ nhà quá'])
+for (const cau of ['kể chuyện về con mèo nhà mình', 'đi ăn quán không', 'tết này về nhà sớm nha', 'bà bán cua ở chợ', 'mình không muốn chơi bầu cua nữa đâu buồn lắm', 'bầu cua tôm cá ngày xưa ông bà hay chơi vui lắm', 'chúc Tết ông bà', 'cô hỏi bao giờ cưới', 'mấy ngày nữa tết', 'đừng mở tiến lên', 'mình nhớ nhà quá'])
     assert.equal(hieu(cau), null, cau);
+// Giọng ba miền và chữ máy chép lệch vẫn ra đúng trò
+for (const [cau, id] of Object.entries({ 'tiếng nên': 'tienlen', 'mở tiếng lênh đi': 'tienlen', 'cho tui chơi lô tô hông': 'loto', 'mở dê chại': 'dechay', 'mở chen trợ tết': 'chencho', 'sin trữ ông đồ': 'xinchu',
+    'mở gộp wả': 'gopqua', 'bầu qua': 'baucua', 'vẻ đoáng': 'vedoan', 'mở pháo wa': 'phaohoa', 'nổ nhu pháo': 'phao', 'coi lịch cái nè': 'lich' }))
+    assert.deepEqual([hieu(cau)?.loai, hieu(cau)?.id], ['mo', id], cau);
+for (const [cau, id] of Object.entries({ 'chơi lô tô răng': 'loto', 'bầu cua chơi làm sao': 'baucua', 'chỉ tui chơi ô ăn quang': 'oanquan' }))
+    assert.deepEqual([hieu(cau)?.loai, hieu(cau)?.id], ['chi', id], cau);
+// Câu nhờ không nói tên, nói tiếp chuyện vừa nhắc, và mấy việc của chính khung chat
+for (const [cau, ids] of Object.entries({ 'tui muốn đánh bài': 'tienlen', 'muốn chụp hình': 'anh', 'nhà sáu người chơi gì': 'phao', 'có hai đứa thì chơi gì': 'oanquan', 'một mình chơi gì cho vui': 'dechay' }))
+    assert.deepEqual([hieu(cau)?.loai, hieu(cau)?.ids?.[0]], ['goi-y', ids], cau);
+assert.deepEqual(hieu('mở cái đó đi', 'tienlen'), { loai: 'mo', id: 'tienlen' });
+assert.deepEqual(hieu('cái đó chơi sao', 'loto'), { loai: 'chi', id: 'loto' });
+assert.equal(hieu('mở cái đó đi'), null);
+for (const [cau, loai] of Object.entries({ 'kể chuyện cười đi': 'chuyen', 'kể nữa đi': 'chuyen', 'kể chuyện vui nghe coi': 'chuyen', 'đố mình một câu': 'do', 'đố tui đi': 'do', 'nói lại đi': 'lap', 'nói chậm lại': 'cham', 'nói nhanh lên': 'nhanh', 'tắt nhạc': 'nhac', 'bật nhạc tết': 'nhac', 'tạm biệt': 'dong' }))
+    assert.equal(hieu(cau)?.loai, loai, cau);
+for (const cau of ['hông', 'khỏi', 'thôi khỏi']) assert.equal(dongY(cau), false, cau);
+for (const cau of ['ừa', 'triển', 'chơi luôn']) assert.equal(dongY(cau), true, cau);
 for (const cau of ['ừ', 'ok', 'mở đi', 'được', 'có']) assert.equal(dongY(cau), true, cau);
 for (const cau of ['thôi', 'không', 'khoan đã', 'hủy']) assert.equal(dongY(cau), false, cau);
 assert.equal(dongY('cách chơi bầu cua'), null);
