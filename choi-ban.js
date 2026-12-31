@@ -128,20 +128,28 @@ const ChoiBan = (() => {
         $('mo').onclick = e => vao(e.currentTarget, ten => moBan(giu.tro, ten));
         $('vao').onsubmit = e => { e.preventDefault(); const ma = sach($('ma').value); if (!dung(ma)) { App.showToast('Mã bàn gồm 6 chữ cái.', 'error'); return; } vao(e.target.querySelector('button'), ten => vaoBan(ma, giu.tro, ten)); };
     }
+    /** Phòng chờ: đã có người ngồi cùng thì điện thoại gấp mã QR lại (gop.css) để ghế và nút bắt đầu nằm trong tầm mắt; chủ bàn được báo khi có thêm người. */
+    function dongNguoi(hop, ghe, chuBan, minh) {
+        const truoc = hop.daNgoi, nay = Object.keys(ghe), nut = hop.querySelector('.gop-them');
+        hop.daNgoi = nay; hop.classList.toggle('co-ban', nay.length > 1);
+        const dan = () => { const mo = hop.classList.contains('mo-ma'), khach = hop.classList.contains('khach'); nut.textContent = mo ? (khach ? 'Thu gọn mã mời' : 'Ẩn mã QR') : (khach ? 'Mời thêm người' : 'Hiện mã QR'); nut.setAttribute('aria-expanded', String(mo)); };
+        nut.onclick = () => { hop.classList.toggle('mo-ma'); dan(); }; dan();
+        if (truoc && chuBan) for (const i of nay) if (!truoc.includes(i) && Number(i) !== minh) App.showToast(`${ghe[i].n} vừa vào bàn.`);
+    }
     /** Phòng chờ. Trả về hàm vẽ lại danh sách ghế. */
     function phongCho(stage, ban, o) { // o: {hoi, tieuDe, moi, mau[], nut, batDau, roi, dangBan, toiThieu}
         const url = link({ hoi: o.hoi, ban: ban.ma });
-        stage.innerHTML = `<div class="khung gop-cho"><div class="gop-ma"><p>Mã bàn</p><b>${ban.ma}</b><div class="gop-qr" data-b="qr"></div><button class="btn btn-block" data-b="gui">Gửi link vào nhóm nhà</button></div><div><h2>Ai đang ngồi</h2><ol class="gop-ghe" data-b="ghe"></ol><p data-b="cho" role="status"></p><button class="btn btn-gold btn-lg btn-block" data-b="batdau">${o.nut}</button><button class="text-button" data-b="roi">Rời bàn</button></div></div>`;
+        stage.innerHTML = `<div class="khung gop-cho"><div class="gop-ma"><p>Mã bàn</p><b>${ban.ma}</b><div class="gop-qr" data-b="qr"></div><button class="btn btn-block" data-b="gui">Gửi link vào nhóm nhà</button><button type="button" class="text-button gop-them" aria-expanded="false"></button></div><div><h2>Ai đang ngồi</h2><ol class="gop-ghe" data-b="ghe"></ol><p data-b="cho" role="status"></p><button class="btn btn-gold btn-lg btn-block" data-b="batdau">${o.nut}</button><button class="text-button" data-b="roi">Rời bàn</button></div></div>`;
         const $ = s => stage.querySelector(`[data-b=${s}]`);
         const ve = () => {
             if (!$('ghe')) return; const ghe = ban.data.ghe || {}, chu = ban.chu(), dong = Object.keys(ghe).length, it = o.toiThieu || 2;
             $('ghe').innerHTML = Array.from({ length: GHE }, (_, i) => ghe[i] ? `<li class="co"><img src="${o.anh[i]}" alt=""><b>${esc(ghe[i].n)}</b><span>${i === ban.ghe ? 'Bạn' : ''}${i === chu ? (i === ban.ghe ? ', chủ bàn' : 'Chủ bàn') : ''}</span></li>` : '<li><span>Ghế trống</span></li>').join('');
-            const ban2 = o.dangBan?.(); $('batdau').hidden = chu !== ban.ghe; $('batdau').disabled = dong < it || !!ban2;
+            const ban2 = o.dangBan?.(); dongNguoi(stage.querySelector('.gop-cho'), ghe, chu === ban.ghe, ban.ghe); $('batdau').hidden = chu !== ban.ghe; $('batdau').disabled = dong < it || !!ban2;
             $('cho').textContent = ban2 ? 'Bàn đang dở ván. Ván sau bạn vào chung.' : dong < it ? 'Cần ít nhất hai người. Gửi link rủ thêm đi.' : chu === ban.ghe ? 'Đông rồi đó, bắt đầu thôi.' : `Chờ ${ghe[chu]?.n || 'chủ bàn'} bắt đầu.`;
         };
         ve(); qr($('qr'), url); $('gui').onclick = e => gui(o.tieuDe, o.moi(ban.ma), url, e.currentTarget); $('roi').onclick = o.roi;
         $('batdau').onclick = async e => { e.currentTarget.disabled = true; try { await o.batDau(); } catch { App.showToast('Chưa bắt đầu được. Đợi vài giây rồi thử lại.', 'error'); ve(); } };
         return ve;
     }
-    return { qr, moBan, vaoBan, sach, dung, esc, tenSach, tenSach2, link, gui, khungBan, gan, phongCho, bayGio };
+    return { qr, moBan, vaoBan, sach, dung, esc, tenSach, tenSach2, link, gui, khungBan, gan, phongCho, dongNguoi, bayGio };
 })();

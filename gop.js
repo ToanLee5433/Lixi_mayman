@@ -503,7 +503,7 @@ const Gop = (() => {
     }
     function waiting(stage) {
         const url = link({ hoi: 'gopqua', ban: table.code });
-        stage.innerHTML = `<div class="khung gop-cho"><div class="gop-ma"><p>Mã bàn</p><b>${table.code}</b><div class="gop-qr" id="g-qr"></div><button class="btn btn-block" id="g-gui">Gửi link vào nhóm nhà</button></div><div><h2>Ai đang ngồi</h2><ol class="gop-ghe" id="g-ghe"></ol><p id="g-cho" role="status"></p><button class="btn btn-gold btn-lg btn-block" id="g-batdau">Bắt đầu ván</button><button class="text-button" id="g-roi">Rời bàn</button><p class="hoi-note">Một ván hai phút rưỡi. Gộp chuỗi x3 trở lên hoặc ra quả to thì ném câu hỏi sang người khác, họ gộp sát bên thì câu hỏi tan.</p></div></div>`;
+        stage.innerHTML = `<div class="khung gop-cho"><div class="gop-ma"><p>Mã bàn</p><b>${table.code}</b><div class="gop-qr" id="g-qr"></div><button class="btn btn-block" id="g-gui">Gửi link vào nhóm nhà</button><button type="button" class="text-button gop-them" aria-expanded="false"></button></div><div><h2>Ai đang ngồi</h2><ol class="gop-ghe" id="g-ghe"></ol><p id="g-cho" role="status"></p><button class="btn btn-gold btn-lg btn-block" id="g-batdau">Bắt đầu ván</button><button class="text-button" id="g-roi">Rời bàn</button><p class="hoi-note">Một ván hai phút rưỡi. Gộp chuỗi x3 trở lên hoặc ra quả to thì ném câu hỏi sang người khác, họ gộp sát bên thì câu hỏi tan.</p></div></div>`;
         const $ = s => stage.querySelector(s); let count = 0;
         people = () => {
             if (!table?.data || !$('#g-ghe')) return;
@@ -511,6 +511,7 @@ const Gop = (() => {
             if (names.length > count && count) ring('dung'); count = names.length;
             $('#g-ghe').innerHTML = Array.from({ length: 8 }, (_, i) => seats[i] ? `<li class="co"><img src="${sprites[i + 1].file}" alt=""><b>${esc(seats[i].n)}</b><span>${i === table.seat ? 'Bạn' : ''}${i === host ? (i === table.seat ? ', chủ bàn' : 'Chủ bàn') : ''}</span></li>` : '<li><span>Ghế trống</span></li>').join('');
             const busy = table.data.van && names.some(([i, s]) => Number(i) !== table.seat && s.r === table.data.van.r && !s.o);
+            ChoiBan.dongNguoi(stage.querySelector('.gop-cho'), seats, host === table.seat, table.seat);
             $('#g-batdau').hidden = host !== table.seat; $('#g-batdau').disabled = names.length < 2 || !!busy;
             $('#g-cho').textContent = busy ? 'Bàn đang dở ván. Ván sau bạn vào chung.' : names.length < 2 ? 'Cần ít nhất hai người. Gửi link rủ thêm đi.' : host === table.seat ? 'Đông rồi đó, bắt đầu thôi.' : `Chờ ${seats[host]?.n || 'chủ bàn'} bắt đầu.`;
         };

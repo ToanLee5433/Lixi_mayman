@@ -630,13 +630,13 @@ const Bai = (() => {
     function waiting(stage) {
         const t = table, seen = t.round, diaChi = () => location.origin + location.pathname + '?' + new URLSearchParams({ hoi: t.data?.luat?.g || t.id, ban: t.code });
         let daVe = '';
-        stage.innerHTML = `<div class="khung gop-cho bai-cho"><div class="gop-ma"><p>Mã bàn</p><b>${t.code}</b><div class="gop-qr" id="b-qr"></div><button class="btn btn-block" id="b-gui">Gửi link vào nhóm nhà</button><button type="button" class="text-button" id="b-them" aria-expanded="false" hidden>Mời thêm người</button></div><div><h2 id="b-tro"></h2><div id="b-luat"></div><ol class="gop-ghe" id="b-ghe"></ol><p id="b-tinh" role="status"></p><button class="btn btn-gold btn-lg btn-block" id="b-chia">Chia bài</button><button class="text-button" id="b-roi">Rời bàn</button></div></div>`;
+        stage.innerHTML = `<div class="khung gop-cho bai-cho"><div class="gop-ma"><p>Mã bàn</p><b>${t.code}</b><div class="gop-qr" id="b-qr"></div><button class="btn btn-block" id="b-gui">Gửi link vào nhóm nhà</button><button type="button" class="text-button gop-them" aria-expanded="false"></button></div><div><h2 id="b-tro"></h2><div id="b-luat"></div><ol class="gop-ghe" id="b-ghe"></ol><p id="b-tinh" role="status"></p><button class="btn btn-gold btn-lg btn-block" id="b-chia">Chia bài</button><button class="text-button" id="b-roi">Rời bàn</button></div></div>`;
         const $ = s => stage.querySelector(s); let before = '';
         const paint = () => {
             const data = t.data; if (table !== t || !data?.luat || !data.ghe || !$('#b-ghe')) return; const host = t.isDriver(), g = data.luat.g, running = data.van?.cho && !data.van.het && t.S?.phase !== 'het';
             if ((t.round > seen || t.fresh === undefined) && running && !view) { t.fresh = 1; enterGame(); return; } t.fresh = 1;
             $('#b-tro').textContent = titles[g];
-            stage.querySelector('.bai-cho').classList.toggle('khach', !host); $('#b-them').hidden = host;
+            stage.querySelector('.bai-cho').classList.toggle('khach', !host);
             // Chủ bàn đổi trò (hoặc khách vào bằng link cũ): tiêu đề lớn đổi theo và báo cho khách một tiếng.
             const man = document.getElementById('screen-hoi');
             if (man.dataset.view !== g) { man.dataset.view = g; document.getElementById('hoi-title').textContent = titles[g]; if (!host) App.showToast(`Chủ bàn đổi sang ${titles[g]} rồi nhé.`); }
@@ -645,12 +645,12 @@ const Bai = (() => {
             if (rule !== before) { before = rule; $('#b-luat').innerHTML = rule; $('#b-luat').querySelectorAll('[data-tro]').forEach(b => { b.onclick = () => t.setRule({ g: b.dataset.tro }).catch(() => {}); }); if ($('#b-m')) $('#b-m').onchange = e => t.setRule({ m: e.target.checked }).catch(() => {}); $('#b-luat').querySelectorAll('[data-s]').forEach(b => { b.onclick = () => t.setRule({ s: Number(b.dataset.s) }).catch(() => {}); }); $('#b-luat').querySelectorAll('[data-dem]').forEach(b => { b.onclick = () => t.setRule({ c: b.dataset.dem === '1' }).catch(() => {}); }); if ($('#b-c')) $('#b-c').onchange = e => t.setRule({ c: e.target.checked }).catch(() => {}); }
             const { list, people } = t.lineup(), max = B.games[g].max;
             const seated = Object.entries(data.ghe), names = BaiBan.labels(seated.map(([i, x]) => [i, x.n])), nameOf = i => names[seated.findIndex(([k]) => k === String(i))];
+            ChoiBan.dongNguoi(stage.querySelector('.bai-cho'), data.ghe, host, t.seat);
             $('#b-ghe').innerHTML = [0, 1, 2, 3, 4, 5].map(i => { const s = data.ghe[i]; return s ? `<li class="co"><span class="chu-cai">${esc([...s.n][0].toUpperCase())}</span><b>${esc(nameOf(i))}</b><span class="${s.on ? '' : 'mat-mang'}">${s.on === false ? 'Đang nối lại' : i === t.seat ? (String(i) === data.lai ? 'Bạn, chủ bàn' : 'Bạn') : String(i) === data.lai ? 'Chủ bàn' : list.includes(i) ? '' : 'Ngồi xem'}</span></li>` : list.includes(i) ? '<li class="may"><b>Họ hàng máy</b></li>' : i < max ? '<li class="trong"><span>Ghế trống</span></li>' : ''; }).join('');
             $('#b-chia').hidden = !host && !running; $('#b-chia').textContent = running ? 'Vào lại ván đang chơi' : 'Chia bài'; $('#b-chia').disabled = !running && list.length < 2;
             $('#b-tinh').textContent = running ? 'Ván đang chơi, máy đánh hộ bạn.' : list.length < 2 ? 'Cần ít nhất hai người. Gửi link rủ thêm đi.' : host ? (people.length < 2 ? 'Bạn chơi trước với họ hàng máy cũng được, ai vào sau sẽ ngồi thay máy.' : 'Đủ tụ rồi, chia bài thôi.') : `Bạn đã vào bàn, đang chờ ${nameOf(data.lai) || 'chủ bàn'} chia bài.`;
         };
         t.onChange = t.onStart = paint; t.onMove = null; paint();
-        $('#b-them').onclick = event => { const mo = stage.querySelector('.bai-cho').classList.toggle('mo-ma'); event.currentTarget.setAttribute('aria-expanded', String(mo)); event.currentTarget.textContent = mo ? 'Thu gọn mã mời' : 'Mời thêm người'; };
         $('#b-gui').onclick = event => send(`Vào chiếu ${titles[t.data.luat.g]} ${t.code} với ${store.name || 'mình'}. Bét thì rửa chén.`, diaChi(), event.currentTarget);
         $('#b-chia').onclick = async event => { const b = event.currentTarget, running = t.data?.van?.cho && !t.data.van.het && t.S?.phase !== 'het'; if (running) { t.resume(); enterGame(); return; } b.disabled = true; try { await t.start(); } catch (error) { App.showToast(/[À-ỹ]/.test(error.message) ? error.message : 'Chưa chia được bài. Đợi vài giây rồi thử lại.', 'error'); paint(); } };
         $('#b-roi').onclick = () => { const g = t.data?.luat?.g || t.id; leaveTable(); lobby(g, stage); }; kit.onLeave(leaveTable);

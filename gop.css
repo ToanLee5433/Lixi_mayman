@@ -52,6 +52,7 @@
 .gop-cho {display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:clamp(20px,4vw,48px)}
 .gop-ma {text-align:center} .gop-ma > b {display:block;font:900 clamp(2.2rem,6vw,3.2rem)/1.2 var(--serif);letter-spacing:.06em;color:var(--deep)}
 .gop-qr {display:grid;place-items:center;width:192px;min-height:192px;margin:12px auto 18px;padding:12px;border:var(--vien);border-radius:16px;background:#fff}
+.gop-cho .gop-them {display:none} .bai-cho.khach .gop-them {display:inline-block}
 .gop-ghe {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0;list-style:none}
 .gop-ghe li {display:flex;align-items:center;gap:8px;min-height:52px;min-width:0;padding:6px 12px;border:1.5px dashed #dcb27a;border-radius:12px;font-size:.9rem;color:var(--text-muted)}
 .gop-ghe .co {border-style:solid;background:#fff;color:var(--ink)} .gop-ghe img {width:34px;height:auto;flex:none} .gop-ghe b {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .gop-ghe .co span {margin-left:auto;font-size:.8rem;white-space:nowrap}
@@ -114,6 +115,8 @@ body.gop-dang-choi {overflow:hidden}
     .gop-bien-phu {padding-right:120px!important} .gop-bien-phu img {position:absolute;right:20px;top:14px;width:78px;margin:0}
     .gop-the {grid-template-columns:repeat(6,minmax(0,1fr))} .gop-chu {grid-column:span 2;min-height:176px;padding:14px 8px 12px;font-size:.8rem} .gop-chu:nth-child(n+4) {grid-column:span 3} .gop-mams {grid-template-columns:repeat(2,minmax(0,1fr))}
     .gop-ghe {grid-template-columns:minmax(0,1fr)} .gop-ghe li:not(.co) {display:none}
+    .gop-cho.co-ban .gop-them {display:inline-block} .gop-cho.co-ban:not(.mo-ma) .gop-qr {display:none} .gop-cho.co-ban:not(.mo-ma) .gop-ma > .btn {margin-top:12px}
+    .gop-cho.co-ban > div:last-child {display:flex;flex-direction:column} .gop-cho.co-ban #b-luat {order:1} .gop-cho.co-ban > div:last-child > .text-button {order:2;align-self:center}
 }
 @media (max-width:420px) {.gop-ho {grid-template-columns:minmax(0,1fr)}}
 @media (min-width:900px) and (min-height:560px) {
