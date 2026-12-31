@@ -431,7 +431,7 @@ const Gop = (() => {
 
         function close(silent) {
             if (closed) return; closed = true; cancelAnimationFrame(frame); watch.disconnect();
-            if (options.table && state !== 'bang') { g.over = true; status(true); }
+            if (options.table && state !== 'bang') { if (state === 'choi' || state === 'dem') g.reason = 'tran'; g.over = true; status(true); } // thoát lúc đang đấu là tính thua, như câu đã hỏi
             root.remove(); if (match === api) { match = null; document.body.classList.remove('gop-dang-choi'); if (silent) return; App.gameMusic(null); options.onClose ? options.onClose() : Hoi.open('gopqua'); }
         }
         const api = { close, onTable, round: options.round, mode, g, get state() { return state; }, rival, receive, get rows() { return options.table?.data?.ghe; } };
