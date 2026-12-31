@@ -177,13 +177,23 @@ const Cho = (() => {
         if (!document.getElementById('tho-bai')?.offsetParent) return; // chọc dê rồi thì bóng nói câu khác
         document.getElementById('tab-choi').click(); document.querySelector('[data-nhay=khu-bai]').click();
     });
+    // Ngăn Chơi rất dài: mới mở chỉ bày khu đang thấy (style.css), các khu dưới bày dần sau đó để cuộn tới là có sẵn.
+    // Nhảy bằng lối tắt thì bày đủ trước, kẻo chiều cao còn ước chừng làm nhảy lệch.
+    const khuChoi = [...document.querySelectorAll('#ngan-choi > .khu')], bayHet = () => khuChoi.forEach(khu => khu.classList.add('bay'));
+    let dangBay = false;
+    function bayDan() {
+        if (dangBay) return;
+        dangBay = true;
+        khuChoi.forEach((khu, i) => setTimeout(() => khu.classList.add('bay'), 700 + i * 130));
+    }
     // Lối tắt đầu ngăn Chơi: nhảy tới đúng nhóm trò
     for (const chip of document.querySelectorAll('[data-nhay]')) chip.addEventListener('click', () => {
         const calm = App.lite || document.documentElement.dataset.motion === 'reduce' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+        bayHet();
         document.getElementById(chip.dataset.nhay).closest('.khu').scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
     });
     for (const [i, tab] of tabs.entries()) {
-        tab.addEventListener('click', () => { show(tab); reveal(); });
+        tab.addEventListener('click', () => { show(tab); reveal(); if (tab.id === 'tab-choi') bayDan(); });
         tab.addEventListener('keydown', event => {
             const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
             if (step) show(tabs[(i + step + tabs.length) % tabs.length], true);

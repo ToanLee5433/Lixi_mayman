@@ -166,7 +166,7 @@ const Nhac = (() => {
         hoi: { bpm: 92, phach: 128, low: 1, nhip: [0, 0, .8, 1.1] }, dem: { bpm: 68, phach: 64, low: 0, nhip: [0, 0, .6, .9] }, gay: { bpm: 116, phach: 128, low: 2, nhip: [0, 0, .8, 1.1] }
     };
     const daGiai = new Map(); // giữ tối đa hai bản đã giải nén cho đỡ tốn bộ nhớ
-    let cur = null, wanted = null, aim = 1, master = null, pending = 0;
+    let cur = null, wanted = null, aim = 1, master = null, pending = 0, truoc = null;
     const full = () => Sound.musicVolume * 1.1 * (document.hidden ? 0 : 1);
     function tai(name) {
         if (!daGiai.has(name)) {
@@ -202,9 +202,11 @@ const Nhac = (() => {
             ramp(full(), .05);
             if (cur?.name === name) { api.level(aim); return true; }
             const ticket = ++pending;
-            tai(name).then(buffers => { if (ticket !== pending || wanted !== name) return; dung(cur, .9); phat(name, buffers); }, () => { if (ticket === pending) wanted = null; });
+            new Promise(xong => setTimeout(xong)).then(() => truoc).then(() => ticket === pending ? tai(name) : Promise.reject(new Error('đã đổi bản'))).then(buffers => { if (ticket !== pending || wanted !== name) return; dung(cur, .9); phat(name, buffers); }, () => { if (ticket === pending) wanted = null; });
             return true;
         },
+        /** Cảnh 3D đang tải thì nhạc đợi, kẻo mạng chậm phải chia đường. Đợi nhiều nhất 15 giây. */
+        nhuong(viec) { const doi = truoc = Promise.race([viec.catch(() => {}), new Promise(xong => setTimeout(xong, 15000))]).then(() => { if (truoc === doi) truoc = null; }); return viec; },
         level(n) { aim = Math.max(0, Math.min(3, Math.round(n))); if (cur) cur.beat.gain.setTargetAtTime(bai[cur.name].nhip[aim], Sound.ctx.currentTime, .5); },
         stop() { wanted = null; pending++; dung(cur, .7); cur = null; },
         hush(k, seconds) { if (!cur) return; ramp(full() * k, .05); const t = Sound.ctx.currentTime; master.gain.setTargetAtTime(full(), t + seconds, .5); }

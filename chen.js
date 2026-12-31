@@ -66,7 +66,16 @@ const Chen = (() => {
     }
     const others = (nv, n) => { const pool = Object.keys(C.CHARS).filter(k => k !== nv); return Array.from({ length: n }, () => pool.splice(Math.floor(Math.random() * pool.length), 1)[0]); };
 
+    // Khách còn chọn đối thủ thì lấy sẵn hai tệp vẽ chợ 3D về, bấm Vào chợ là dựng luôn. Chỉ tải, chưa chạy.
+    let daLay = false;
+    function laySan() {
+        if (daLay || navigator.connection?.saveData || !coBaChieu()) return;
+        daLay = true;
+        for (const tep of ['chen-canh.js?v=tro3', 'three.js?v=188']) document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href: tep }));
+    }
+
     function lobby(stage) {
+        setTimeout(laySan, 1200);
         if (table) return waiting(stage);
         const day = B.dayKey(), mine = store.ngay[day], rivals = Math.min(3, Math.max(1, store.rivals));
         stage.innerHTML = `<div class="cc-sanh">
@@ -298,7 +307,7 @@ const Chen = (() => {
         const look = (list, sat = 2.1) => { if (canh && !fast && !calm()) canh.nhin(list, sat, 120); };
         if (coBaChieu()) {
             root.classList.add('cc-cho-canh');
-            import('./chen-canh.js?v=tro3').then(mod => {
+            Nhac.nhuong(import('./chen-canh.js?v=tro3')).then(mod => {
                 if (closed) return;
                 canh = mod.dungCho($('#cc-canh'), { nhe: calm() || document.documentElement.dataset.canh === 'it', calm: calm(), nha: C.HOMES, o: C.TILES, ke: C.NEXT, mauGhe: COLOR, doi: place });
                 root.classList.remove('cc-cho-canh'); root.classList.add('cc-3d'); herd.innerHTML = ''; $('[data-c=xa]').hidden = false;

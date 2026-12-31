@@ -556,6 +556,8 @@ body:has(dialog[open]) {overflow:hidden}
 .chon-nhom span {font-size:.74rem}
 .ngan > .khu:first-child, .chon-nhom + .khu {margin-top:30px}
 .ngan > .khu {scroll-margin-top:12px}
+/* Ngăn Chơi có hơn 400 món: khu nào chưa cuộn tới thì chưa bày (cho.js gắn .bay dần dần), bấm sang ngăn đỡ khựng trên máy yếu. */
+#ngan-choi > .khu:not(.bay) {content-visibility:auto;contain-intrinsic-size:auto 640px}
 .ngan .khu .day-sap {justify-content:center}
 [data-moi] {position:relative}
 [data-moi].chua-mo::after,.ngan-chon button.co-moi::after {content:"Mới";position:absolute;top:4px;right:4px;padding:1px 8px;border-radius:4px;background:var(--mai);color:#57030a;font:700 .72rem/1.5 var(--sans);text-shadow:none}
