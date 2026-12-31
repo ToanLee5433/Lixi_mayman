@@ -100,4 +100,3 @@
 
 /* --- Lối vào dễ thấy --- */
 .gui-tat {display:flex;width:100%;justify-content:center;align-items:center;min-height:46px;margin:0 0 12px;padding:6px 14px;border:1.5px dashed var(--vang-nhat);border-radius:99px;color:var(--tren-nen);font-weight:700;text-wrap:balance}
-@media(max-width:700px) {
