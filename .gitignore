@@ -19,3 +19,5 @@ Thumbs.db
 .history/
 
 __pycache__/
+
+.wrangler/
