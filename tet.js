@@ -361,6 +361,7 @@ const Tet = (() => {
                 el('fortune-copy').textContent = 'Đã sao chép';
             } catch { el('fortune-copy').textContent = 'Chọn lời quẻ để sao chép'; }
         };
+        el('fortune-xam').onclick = () => { dialog.close(); Hoi.open('duxuan'); };
         el('challenge-next').onclick = nextChallenge;
         el('challenge-lai').onclick = () => { stopTimer(); startTimer(); };
         el('challenge-start').onclick = startTimer;
