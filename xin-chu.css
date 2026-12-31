@@ -39,7 +39,8 @@
 .xc-muc {justify-content:center}
 .xc-muc button {min-height:44px;padding:4px 10px;font-size:.84rem}
 .xc-chan .xc-hai {width:100%;margin:0}
-.xc-phu.xong .xc-chan .xc-hai,.xc-phu.xong .xc-muc {display:none}
+.xc-phu.xong .xc-muc {display:none}
+.xc-chan .xc-hai .btn {min-height:52px}
 
 @media (max-width:760px) {
     .xc {grid-template-columns:minmax(0,1fr)}

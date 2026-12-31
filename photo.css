@@ -6,6 +6,8 @@
 .photo-frame {position:relative;overflow:hidden;border-radius:14px;border:var(--vien);background:#4d070d;width:min(100%,calc((96dvh - 130px)*.8));margin:0 auto}
 #photo-canvas {display:block;width:100%;height:auto;aspect-ratio:4/5}
 #photo-canvas:focus-visible {outline:3px solid #ffd76a;outline-offset:-5px}
+.photo-frame.dang-dung::after {content:"Dê đang dựng ảnh…";position:absolute;left:50%;top:50%;translate:-50% -50%;padding:10px 16px;border-radius:99px;background:#1f0103e6;color:#ffe2a0;font-weight:700;font-size:.92rem;white-space:nowrap;pointer-events:none;animation:photo-hien .2s .18s both}
+@keyframes photo-hien {from {opacity:0} to {opacity:1}}
 #photo-shuffle {position:absolute;right:4.5%;top:3.6%;display:flex;align-items:center;gap:7px;min-height:44px;padding:6px 15px 6px 12px;border-radius:99px;background:#5d050de6;border:1px solid #ffd98a;color:#ffe9bd;font-weight:700;font-size:.88rem}
 #photo-shuffle:hover {background:#8a0812}
 .photo-controls {display:grid;gap:13px;min-width:0}
