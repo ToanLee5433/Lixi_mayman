@@ -274,7 +274,7 @@ const BaiCore = (() => {
             const c = Math.floor(id / 25), i = id % 25;
             return { c, v: i < 19 ? String(i > 9 ? i - 9 : i) : i < 21 ? 'ngu' : i < 23 ? 'quay' : 'hai' };
         };
-        const points = id => { const { c, v } = face(id); return c < 0 ? 50 : v.length > 1 ? 20 : Number(v); };
+        const points = id => ({ bon: 4, hai: 2 })[face(id).v] || 1; // đếm lá: mỗi lá 1 điểm, cộng 2 là 2, cộng 4 là 4
         const nameOf = id => { const { c, v } = face(id); return c < 0 ? titles[v] + (v === 'bon' ? ' cộng 4' : '') : `${titles[v] || v} ${colours[c]}${v === 'hai' ? ' cộng 2' : ''}`; };
         function create({ n, dau = 0, chong = true }) {
             const fill = value => Array(n).fill(value);
@@ -303,7 +303,7 @@ const BaiCore = (() => {
             if (s.queue.length) { s.phase = 'lat'; s.turn = s.queue[0]; return; }
             s.phase = 'het'; s.turn = -1;
             const order = actives(s).sort((a, b) => s.points[a] - s.points[b] || s.counts[a] - s.counts[b]), first = order[0];
-            s.rank = [...order, ...s.dead]; s.dead.forEach(g => { s.points[g] = 50; });
+            s.rank = [...order, ...s.dead]; s.dead.forEach(g => { s.points[g] = 10; });
             s.score.fill(0); s.rank.slice(1).forEach(g => { const pay = s.points[g] - s.points[first]; s.score[g] -= pay; s.score[first] += pay; });
             events.push({ t: 'xong' });
         }

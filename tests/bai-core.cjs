@@ -60,7 +60,9 @@ s = begin(2); run(L, s, [{ g: 0, k: 'danh', c: [F(0, 'quay')] }]); assert.equal(
 s = begin(3); s.counts = [2, 2, 2]; run(L, s, [{ g: 0, k: 'danh', c: [F(0, '1')] }]); assert.equal(s.vul, 0); assert.equal(L.apply(s, { g: 0, k: 'bat', d: 0 }), null); run(L, s, [{ g: 2, k: 'bat', d: 0 }]); assert.equal(s.owe[0], 2);
 assert.equal(L.apply(s, { g: 0, k: 'ho' }), null, 'hô trễ'); run(L, s, [{ g: 1, k: 'danh', c: [F(0, '2')], h: 1 }, { g: 0, k: 'rut', tu: s.next, den: s.next + 2 }]); assert.deepEqual([s.counts[0], s.vul, s.turn], [3, -1, 2]);
 run(L, s, [{ g: 2, k: 'danh', c: [F(0, '3')], h: 1 }]); s.counts[0] = 1; run(L, s, [{ g: 0, k: 'danh', c: [F(0, '4')] }]); assert.equal(s.phase, 'lat');
-run(L, s, [{ g: 1, k: 'lat', c: [F(1, '9')] }, { g: 2, k: 'lat', c: [F(-1, 'gio')] }]); assert.deepEqual([s.phase, s.score], ['het', [59, -9, -50]]);
+run(L, s, [{ g: 1, k: 'lat', c: [F(1, '9')] }, { g: 2, k: 'lat', c: [F(-1, 'gio')] }]); assert.deepEqual([s.phase, s.score], ['het', [2, -1, -1]]);
+// Đếm lá: mỗi lá 1 điểm, lá cộng 2 là 2, cộng 4 là 4
+assert.deepEqual([F(0, '0'), F(1, '9'), F(2, 'ngu'), F(3, 'quay'), F(-1, 'gio'), F(0, 'hai'), F(-1, 'bon')].map(L.points), [1, 1, 1, 1, 1, 2, 4]);
 // --- Xáo nhiều lớp: đủ lá, không trùng, chiều ngược đúng, và phân bố đều ---
 const tallyTop = Array(52).fill(0);
 for (let t = 0; t < 4000; t++) {
