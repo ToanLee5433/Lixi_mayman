@@ -65,7 +65,7 @@ const Tet = (() => {
         el('fortune-body').textContent = body;
         el('fortune-luck').textContent = item ? color + '  ·  Số may mắn ' + item.number + '  ·  Mai gieo tiếp nhé!' : '';
         el('fortune-next').hidden = !!item;
-        el('fortune-copy').hidden = !item;
+        el('fortune-copy').hidden = !item; el('fortune-copy').textContent = 'Sao chép lời quẻ';
     }
     function stopTimer() {
         clearInterval(timer);
