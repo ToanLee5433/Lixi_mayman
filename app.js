@@ -628,6 +628,7 @@ const ScratchCard = {
 
         this.canvas.onmousedown = this.canvas.ontouchstart = (e) => {
             e.preventDefault();
+            Quay.start(); // camera bật rồi thì ghi từ cái cào đầu tiên
             this.scratching = true;
             drawing = true;
             lastX = null; lastY = null;
@@ -653,6 +654,7 @@ const ScratchCard = {
         for (let i = 3; i < d.length; i += 4) { t++; if (d[i] < 128) c++; }
         if (force || c / t > 0.35) {
             this.revealed = true;
+            Quay.reveal(PrizeLook.label(this.prize), App.currentPlayer + ' cào được');
             const stage = document.querySelector('.scratch-stage');
             if (App.lite) this.ctx.clearRect(0, 0, 320, 200); // xoá nốt lớp bạc còn lại
             else this.canvas.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-out' }).onfinish = () => { this.canvas.style.opacity = 0; };
@@ -2461,6 +2463,7 @@ const App = {
         this.showScreen('screen-game-scratch');
         ScratchCard.revealed = false;
         ScratchCard.renderGrid();
+        Quay.offer(document.getElementById('quay-scratch'), 'cao');
     },
 
     // view: from (bao vừa chọn, bay lên giữa màn hình), auto (tự mở)

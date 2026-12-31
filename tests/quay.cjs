@@ -85,6 +85,27 @@ const headers = Object.fromEntries(config.map(h => [h.key.toLowerCase(), h.value
     // Vòng quay và cào thẻ chơi thử: bật camera ở màn chơi, ghi liền sang màn kết quả
     const games = {
         wheel: { screen: '#screen-game-wheel', caption: 'Khách du xuân quay được', play: page => page.click('#spinBtn') },
+        scratch: {
+            screen: '#screen-game-scratch', caption: 'Khách du xuân cào được',
+            play: async page => {
+                await page.locator('.scratch-card-item').first().click();
+                // Cào bằng chuột thật, chà ngang cho tới khi lớp bạc bong
+                await page.waitForSelector('#scratch-overlay.active');
+                // Khung camera không được đè lên thẻ đang cào, và chưa chạm thì chưa ghi.
+                if (await page.locator('.quay-khung').count()) {
+                    const [cam, card] = await Promise.all(['.quay-khung', '#scratchCanvas'].map(s => page.locator(s).boundingBox()));
+                    assert.ok(cam.x >= card.x + card.width || cam.y >= card.y + card.height || cam.y + cam.height <= card.y, 'khung camera đè thẻ cào ' + JSON.stringify({ cam, card }));
+                    assert.equal(await page.evaluate(() => Quay.rec), null);
+                }
+                const box = await page.locator('#scratchCanvas').boundingBox();
+                await page.mouse.move(box.x + box.width * .2, box.y + box.height * .2);
+                await page.mouse.down();
+                for (const y of [.2, .4, .6]) for (const x of [.2, .5, .8, .5]) await page.mouse.move(box.x + box.width * x, box.y + box.height * y, { steps: 3 });
+                // Nét cào được vẽ ở khung hình kế tiếp, nhấc tay ngay thì chưa kịp vẽ.
+                await page.waitForTimeout(100);
+                await page.mouse.up();
+            }
+        }
     };
     // Kim dừng hay lớp bạc vừa bong là số lộc đã lên video, lúc đó vẫn còn ở màn chơi.
     const seen = page => page.waitForFunction(() => Quay.prize && document.body.dataset.screen !== 'screen-result', null, { timeout: 20000, polling: 'raf' });
@@ -96,8 +117,9 @@ const headers = Object.fromEntries(config.map(h => [h.key.toLowerCase(), h.value
         await play.page.click(game.screen + ' .quay-nut');
         await play.page.waitForFunction(() => Quay.eye?.videoWidth > 0);
         await play.shot(mode + '-bat');
+        const shown = seen(play.page); // canh từ trước: vé cào chỉ đứng lại chưa tới một giây
         await game.play(play.page);
-        await seen(play.page);
+        await shown;
         const prize = await play.page.evaluate(() => ({ ...Quay.prize }));
         assert.equal(prize.caption, game.caption);
         await play.shot(mode + '-so');

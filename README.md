@@ -212,7 +212,7 @@ Không cần đăng nhập. Toàn bộ nội dung nằm sau `#bao=` trong link n
 
 ## Quay mặt lúc bóc bao
 
-Trước khi bóc bao (bốc bao trong phòng, bao gửi qua link, bao giật) người chơi bật camera, trang vẽ hình camera và số lộc lên một canvas rồi ghi thành video dọc ngay trên máy, sau đó cho gửi hoặc lưu. Video không tải lên đâu cả. `firebase.json` mở `camera`, `microphone` cho chính trang này và cho phát video `blob:`. Vòng quay và cào thẻ chưa có vì kết quả lộ trước màn bóc. Trình duyệt trong Zalo, Facebook có thể chặn camera; chưa thử trên điện thoại thật. Mã ở `quay.js`, `quay.css`, kiểm tra bằng `node tests/quay.cjs`.
+Trước khi bóc bao (bốc bao trong phòng, bao gửi qua link, bao giật) người chơi bật camera, trang vẽ hình camera và số lộc lên một canvas rồi ghi thành video dọc ngay trên máy, sau đó cho gửi hoặc lưu. Video không tải lên đâu cả. `firebase.json` mở `camera`, `microphone` cho chính trang này và cho phát video `blob:`. Vòng quay và cào thẻ có nút này ngay ở màn chơi: máy ghi từ lúc vòng bắt đầu chạy hoặc từ cái cào đầu tiên, số lộc lên video đúng lúc kim dừng hay lớp bạc bong, rồi ghi tiếp sang màn kết quả. Trình duyệt trong Zalo, Facebook có thể chặn camera; chưa thử trên điện thoại thật. Mã ở `quay.js`, `quay.css`, kiểm tra bằng `node tests/quay.cjs`.
 
 ## Đón giao thừa cùng nhà
 
