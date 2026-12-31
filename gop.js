@@ -411,27 +411,28 @@ const Gop = (() => {
         area.onpointerup = event => { if (!holding) return; holding = false; place(event); dropNow(); };
         area.onpointercancel = () => { holding = false; };
         root.addEventListener('keydown', event => {
-            if (event.key === 'Escape') { close(); return; }
+            if (event.key === 'Escape') { event.preventDefault(); raSan(); return; }
             if (event.key === 'Tab') { const all = [...root.querySelectorAll('button:not(:disabled),input,canvas')].filter(e => e.offsetParent !== null); const edge = event.shiftKey ? all[0] : all.at(-1); if (document.activeElement === edge) { event.preventDefault(); (event.shiftKey ? all.at(-1) : all[0])?.focus(); } return; }
             if (event.target !== canvas) return;
             if (event.key === 'ArrowLeft') aim = Math.max(0, aim - 12); else if (event.key === 'ArrowRight') aim = Math.min(C.W, aim + 12); else if (event.key === ' ' || event.key === 'ArrowDown') { if (!event.repeat) dropNow(); } else return;
             event.preventDefault();
         });
         App.nutAm($('[data-gop=tieng]'));
-        $('[data-gop=thoat]').onclick = () => close(); $('#gop-goat').onclick = () => { eat(); canvas.focus({ preventScroll: true }); };
+        $('[data-gop=thoat]').onclick = () => raSan(); $('#gop-goat').onclick = () => { eat(); canvas.focus({ preventScroll: true }); };
         root.addEventListener('click', event => { const b = event.target.closest('[data-hoilan]'); if (!b || !watching()) return; const now = performance.now(); if (now - ghostAt < 7000) { tell('Từ từ, hỏi dồn quá người ta bỏ về quê.'); return; } ghostAt = now; const q = Math.floor(Math.random() * C.questions.length); options.table.hit(b.dataset.hoilan, 1, q, options.round); tell(`Bạn hỏi ${options.table.data?.ghe?.[b.dataset.hoilan]?.n || 'họ'}: “${C.questions[q][1]}”`); });
-        // Vuốt lùi giữa mâm dễ lỡ tay nên hỏi lại, đang chơi một mình thì dừng đồng hồ trong lúc hỏi.
-        window.Lui?.lop(root, async () => {
+        // Nút ✕, phím Esc và vuốt lùi giữa mâm dễ lỡ tay nên hỏi lại, đang chơi một mình thì dừng đồng hồ trong lúc hỏi.
+        async function raSan() {
             if (state !== 'choi' && state !== 'dem') return close();
             const dung = state === 'choi' && !versus, luc = performance.now(); if (dung) state = 'hoi';
             const ok = await App.ask(versus ? 'Đang đấu dở, thoát là tính thua. Thoát hả?' : 'Mâm đang gộp dở sẽ bỏ luôn. Thoát hả?', 'Thoát');
             if (ok) return close();
             if (dung && state === 'hoi') { state = 'choi'; began += performance.now() - luc; last = performance.now(); }
-        });
+        }
+        window.Lui?.lop(root, raSan);
 
         function close(silent) {
             if (closed) return; closed = true; cancelAnimationFrame(frame); watch.disconnect();
-            if (options.table && state !== 'bang') { g.over = true; status(true); }
+            if (options.table && state !== 'bang') { if (state === 'choi' || state === 'dem') g.reason = 'tran'; g.over = true; status(true); } // thoát lúc đang đấu là tính thua, như câu đã hỏi
             root.remove(); if (match === api) { match = null; document.body.classList.remove('gop-dang-choi'); if (silent) return; App.gameMusic(null); options.onClose ? options.onClose() : Hoi.open('gopqua'); }
         }
         const api = { close, onTable, round: options.round, mode, g, get state() { return state; }, rival, receive, get rows() { return options.table?.data?.ghe; } };

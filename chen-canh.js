@@ -745,6 +745,8 @@ export function dungCho(canvas, { nhe = false, calm = false, nha, o: CAC_O, ke: 
     }
     canvas.addEventListener('webglcontextrestored', () => { may.shadowMap.needsUpdate = true; ban = true; }); // máy lấy lại card đồ hoạ thì nướng lại bóng
     khungHinh = requestAnimationFrame(lap);
+    // Tab bị ẩn hay cửa sổ bị che thì vòng vẽ dừng, mà màn chơi còn đợi diễn xong: lúc ấy cho các việc đang diễn xong luôn.
+    const giuNhip = setInterval(() => { if (!document.hidden && performance.now() - truoc < 300) return; for (let i = viec.length - 1; i >= 0; i--) if (viec[i](1e3)) viec.splice(i, 1); }, 250);
 
     return {
         khung: doKhung,
@@ -774,6 +776,6 @@ export function dungCho(canvas, { nhe = false, calm = false, nha, o: CAC_O, ke: 
         xu(i, n = 26) { const [x, z] = toaDo(i); lua.phun(x, 1.2, z + .3, n, { mau: ['#ffd263', '#fff2c0', '#ffb02a'], luc: 2.6, len: 2.6, co: .2, song: .8, nang: 8 }); },
         mung(i) { const [x, z] = i >= 0 ? toaDo(i) : [hien.x, hien.z]; giay.phun(x, 2.2, z, 90, { mau: ['#e3161d', '#ffd25a', '#22c58a', '#4f8dff', '#ff86ac'], luc: 4.5, len: 3, co: .2, song: 2.2, nang: 5, keo: 1, rong: 1 }); phaoHoa(3); },
         phaoHoa,
-        dong() { dong_ = true; cancelAnimationFrame(khungHinh); the?.traverse(o => o.geometry?.dispose?.()); may.dispose(); may.forceContextLoss?.(); }
+        dong() { dong_ = true; cancelAnimationFrame(khungHinh); clearInterval(giuNhip); the?.traverse(o => o.geometry?.dispose?.()); may.dispose(); may.forceContextLoss?.(); }
     };
 }

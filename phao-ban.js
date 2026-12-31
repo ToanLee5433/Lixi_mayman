@@ -112,8 +112,10 @@ const PhaoBan = (() => {
 
         // ---------- Ghế ngồi và kết nối ----------
         async function take(i) {
+            if (closed) return; // đã rời bàn thì không ngồi lại
             const spot = ref.child('ghe/' + i);
             await spot.set(person());
+            if (closed) return spot.remove().catch(() => {}); // rời đúng lúc đang ghi: dọn ngay
             await spot.onDisconnect().update({ on: false, t: stamp() });
             table.seat = i;
         }
@@ -128,10 +130,13 @@ const PhaoBan = (() => {
             for (const i of tryOrder) try { await take(i); return; } catch (error) { if (!denied(error)) throw error; }
             }
         }
+        // Chỉ ngồi lại sau một lần rớt mạng thật: lần báo "đã nối" đầu tiên là lúc vừa ngồi xong.
+        let rot = false;
         const back = async snap => {
             table.connected = !!snap.val(); if (closed) return;
-            if (!table.connected || !seated || sitting) { table.onChange?.(); return; }
-            sitting = true;
+            if (!table.connected) rot = true;
+            if (!table.connected || !rot || !seated || sitting) { table.onChange?.(); return; }
+            rot = false; sitting = true;
             try { await sit(); sync(); } catch { if (!closed) table.onLost?.(); } finally { sitting = false; }
         };
         const listen = snap => { table.data = snap.val(); if (!closed) sync(); };

@@ -37,17 +37,28 @@ const ChoiBan = (() => {
                 if (!trong.length) throw new Error('Bàn đã đủ tám người. Rủ nhau mở bàn khác nhé.');
                 if (lan > 1) throw new Error('Chưa kết nối được với bàn. Thử lại nhé.');
                 for (const i of trong) {
+                    if (dongLai) return; // đã rời bàn thì không ngồi lại
                     const cho = ref.child('ghe/' + i);
                     // Gửi lời dặn dọn ghế rồi ghi ghế luôn, không đợi trả lời: máy chủ vẫn nhận đúng thứ tự mà đỡ một vòng mạng.
-                    try { await Promise.all([cho.onDisconnect().remove(), cho.set(toi)]); ban.ghe = i; muon = true; return; } catch (error) { await cho.onDisconnect().cancel().catch(() => {}); if (!tuChoi(error)) throw error; }
+                    try {
+                        await Promise.all([cho.onDisconnect().remove(), cho.set(toi)]);
+                        if (dongLai) { await cho.onDisconnect().cancel(); await cho.remove(); return; } // rời đúng lúc đang ghi: dọn ngay
+                        ban.ghe = i; muon = true; return;
+                    } catch (error) { await cho.onDisconnect().cancel().catch(() => {}); if (!tuChoi(error)) throw error; }
                 }
             }
         }
         const nghe = Object.fromEntries(phan.map(p => [p, snap => { ban.data[p] = snap.val(); if (!dongLai) ban.khiDoi?.(p); }]));
         const mat = snap => { if (!snap.val() && !dongLai && muon) ban.khiMat?.(); };
-        const noi = async snap => { if (!snap.val() || !muon || dangNgoi || dongLai) return; dangNgoi = true; try { await ngoi(); } catch { if (!dongLai) ban.khiMat?.(); } finally { dangNgoi = false; } };
+        // Chỉ ngồi lại sau một lần rớt mạng thật: lần báo "đã nối" đầu tiên là lúc vừa ngồi xong.
+        let rot = false;
+        const noi = async snap => { if (!snap.val()) { rot = true; return; } if (!rot || !muon || dangNgoi || dongLai) return; rot = false; dangNgoi = true; try { await ngoi(); } catch { if (!dongLai) ban.khiMat?.(); } finally { dangNgoi = false; } };
         const giay = snap => { lech = snap.val() || 0; };
-        const batNghe = async () => { [ban.data.ghe, ban.data.van] = (await Promise.all(['ghe', 'van'].map(p => ref.child(p).get()))).map(s => s.val()); phan.forEach(p => ref.child(p).on('value', nghe[p])); ref.child('tao').on('value', mat); mang.on('value', noi); dong.on('value', giay); };
+        const batNghe = async () => {
+            mang.on('value', noi); // nghe mạng trước khi đọc: rớt đúng lúc đang đọc vẫn biết mà ngồi lại
+            try { [ban.data.ghe, ban.data.van] = (await Promise.all(['ghe', 'van'].map(p => ref.child(p).get()))).map(s => s.val()); } catch (error) { mang.off('value', noi); throw error; }
+            phan.forEach(p => ref.child(p).on('value', nghe[p])); ref.child('tao').on('value', mat); dong.on('value', giay);
+        };
         return Object.assign(ban, {
             async tao() { toi = moi(); await ref.set({ tao: gio(), tro, ghe: { 0: toi } }); ban.ghe = 0; muon = true; await gheCua().onDisconnect().remove(); await batNghe(); },
             async vao() {
@@ -70,8 +81,11 @@ const ChoiBan = (() => {
             chu: () => Number(Object.keys(ban.data.ghe || {}).sort((a, b) => a - b)[0]),
             async roi() {
                 if (dongLai) return; dongLai = true; muon = false; Moi.roi(ma); netNghe?.(); phan.forEach(p => ref.child(p).off('value', nghe[p])); ref.child('tao').off('value', mat); mang.off('value', noi); dong.off('value', giay);
-                const con = Object.values(ban.data.ghe || {}).filter(s => s.u !== uid).length;
-                try { await gheCua().onDisconnect().cancel(); if (con) await gheCua().remove(); else await xoaBan(ma).catch(() => gheCua().remove()); } catch { /* Máy chủ tự dọn ghế khi mất kết nối. */ }
+                // Rời ghế trước rồi mới hỏi máy chủ còn ai: mấy người rời sát nhau thì bản trên máy chưa kịp biết nhau đã đi.
+                try {
+                    await gheCua().onDisconnect().cancel(); await gheCua().remove();
+                    if (!(await ref.child('ghe').get().then(s => s.exists(), () => false))) await xoaBan(ma);
+                } catch { /* Máy chủ tự dọn ghế khi mất kết nối. */ }
                 ban.nha?.(); // nhường chỗ nối cho bàn khác
             }
         });

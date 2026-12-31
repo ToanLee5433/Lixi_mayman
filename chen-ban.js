@@ -10,6 +10,12 @@ const ChenBan = (() => {
     const tenSach = text => String(text ?? '').normalize('NFC').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 20);
     const denied = error => /permission/i.test(error?.code || error?.message || '');
     const stamp = () => firebase.database.ServerValue.TIMESTAMP;
+    // Tab bị ẩn thì trình duyệt ngừng diễn cảnh. Bàn nhiều máy không được đứng đợi: máy chủ bàn còn phải đi hộ ghế máy.
+    const anTab = () => typeof document !== 'undefined' && document.hidden;
+    const doiDien = dien => {
+        let hen;
+        return Promise.race([dien, new Promise(xong => { hen = setInterval(() => { if (anTab()) xong(); }, 500); })]).finally(() => clearInterval(hen));
+    };
     const seeded = (...parts) => { let a = C.mix(...parts); return () => { a = a + 0x6D2B79F5 | 0; let x = Math.imul(a ^ a >>> 15, 1 | a); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; };
     const hatMoi = () => Math.floor(Math.random() * 4294967296).toString(36) + Date.now().toString(36);
 
@@ -75,7 +81,14 @@ const ChenBan = (() => {
 
         // ---------- Ghế và kết nối ----------
         const person = () => ({ u: uid, n: name, nv, on: true, t: stamp() });
-        async function take(i) { const spot = ref.child('ghe/' + i); await spot.set(person()); await spot.onDisconnect().update({ on: false, t: stamp() }); table.seat = i; }
+        async function take(i) {
+            if (closed) return; // đã rời bàn thì không ngồi lại
+            const spot = ref.child('ghe/' + i);
+            await spot.set(person());
+            if (closed) return spot.remove().catch(() => {}); // rời đúng lúc đang ghi: dọn ngay
+            await spot.onDisconnect().update({ on: false, t: stamp() });
+            table.seat = i;
+        }
         async function sit() { // Bị từ chối chưa chắc là hết ghế: đọc lại, còn ghế thì thử thêm một lượt rồi mới báo chưa nối được.
             for (let attempt = 0; ; attempt++) {
             const [people, playing] = (await Promise.all(['ghe', 'van'].map(p => ref.child(p).get()))).map(x => x.val() || {});
@@ -135,7 +148,7 @@ const ChenBan = (() => {
                 table.S = out.S;
                 // Vừa vào lại giữa ván thì các phiên cũ tính nhanh, không diễn lại
                 const behind = !out.S.het && seatsOfGame().every((_, g) => flags(out.S.r)[g]);
-                await table.onRound?.({ prev, S: out.S, ev: out.ev, moves, nhanh: behind });
+                await doiDien(table.onRound?.({ prev, S: out.S, ev: out.ev, moves, nhanh: behind || anTab() }));
                 roundAt = Date.now();
                 if (!closed && at === game) { table.onChange?.(); advance(); }
             }).catch(() => { queued = 0; if (!closed) table.onChange?.(); });
@@ -204,10 +217,13 @@ const ChenBan = (() => {
         table.setChar = next => { nv = next; return table.seat >= 0 ? ref.child(`ghe/${table.seat}/nv`).set(next).catch(() => {}) : Promise.resolve(); };
         table.mail = () => db.ref('chenThoai/' + code);
         table.voice = v => ref.child(`ghe/${table.seat}/v`).set(v);
+        // Chỉ ngồi lại sau một lần rớt mạng thật: lần báo "đã nối" đầu tiên là lúc vừa ngồi xong.
+        let rot = false;
         const back = async snap => {
             table.connected = !!snap.val(); if (closed) return;
-            if (!table.connected || !seated || sitting) { table.onChange?.(); return; }
-            sitting = true;
+            if (!table.connected) rot = true;
+            if (!table.connected || !rot || !seated || sitting) { table.onChange?.(); return; }
+            rot = false; sitting = true;
             try { await sit(); } catch { if (!closed) table.onLost?.(); } finally { sitting = false; }
         };
         const giay = snap => { offset = snap.val() || 0; };
@@ -231,10 +247,12 @@ const ChenBan = (() => {
             drift.off('value', giay); online.off('value', back); ref.off('value', listen);
             try {
                 if (table.seat >= 0) {
-                    const spot = ref.child('ghe/' + table.seat); await spot.onDisconnect().cancel();
-                    const rest = Object.entries(table.data?.ghe || {}).filter(([i, s]) => Number(i) !== table.seat && s.on !== false);
-                    if (!rest.length) await db.ref().update({ ['chenBan/' + code]: null, ['chenKin/' + code]: null, ['chenThoai/' + code]: null }).catch(() => spot.remove());
-                    else { if (table.data.lai === String(table.seat)) await ref.child('lai').set(String(rest[0][0])).catch(() => {}); await spot.remove(); }
+                    const spot = ref.child('ghe/' + table.seat);
+                    // Rời ghế trước rồi mới hỏi máy chủ còn ai: mấy người rời sát nhau thì bản trên máy chưa kịp biết nhau đã đi.
+                    // Chủ bàn mới do người còn lại tự nhận (quy tắc chỉ cho ghi "lai" là ghế của chính mình).
+                    await spot.onDisconnect().cancel(); await spot.remove();
+                    const left = Object.values((await ref.child('ghe').get()).val() || {}).some(s => s.u !== uid && s.on !== false);
+                    if (!left) await db.ref().update({ ['chenBan/' + code]: null, ['chenKin/' + code]: null, ['chenThoai/' + code]: null });
                 }
             } catch { /* Máy chủ tự đánh dấu vắng mặt khi mất kết nối. */ }
             table.release?.(); // nhường chỗ nối cho bàn khác

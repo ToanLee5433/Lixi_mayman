@@ -23,9 +23,11 @@ const GopBan = (() => {
         let mine = null, wantSeat = false, sitting = false, hits = {}, closed = false;
         const seatRef = () => ref.child('ghe/' + table.seat);
         const put = async index => {
+            if (closed) return; // đã rời bàn thì không ngồi lại
             const spot = ref.child('ghe/' + index);
             // Gửi lời dặn dọn ghế rồi ghi ghế luôn, không đợi trả lời: máy chủ vẫn nhận đúng thứ tự mà đỡ một vòng mạng.
             try { await Promise.all([spot.onDisconnect().remove(), spot.set(mine)]); } catch (error) { await spot.onDisconnect().cancel().catch(() => {}); throw error; }
+            if (closed) { await spot.onDisconnect().cancel(); await spot.remove(); return; } // rời đúng lúc đang ghi: dọn ngay
             table.seat = index;
         };
         async function sit(seen) { // seen: danh sách ghế vừa đọc cùng lúc với tao, khỏi hỏi lại một vòng
@@ -50,9 +52,11 @@ const GopBan = (() => {
             table.onChange?.(table.data);
         };
         // Mất mạng thì máy chủ dọn ghế, có mạng lại thì ngồi vào lại.
+        let rot = false; // lần báo "đã nối" đầu tiên là lúc vừa ngồi xong, không ngồi lại
         const back = async snap => {
-            if (!snap.val() || !wantSeat || sitting || closed) return;
-            sitting = true;
+            if (!snap.val()) { rot = true; return; }
+            if (!rot || !wantSeat || sitting || closed) return;
+            rot = false; sitting = true;
             try { await sit(); } catch { if (!closed) table.onLost?.(); } finally { sitting = false; }
         };
         return Object.assign(table, {
@@ -86,8 +90,11 @@ const GopBan = (() => {
             async leave() {
                 if (closed) return; closed = true; wantSeat = false;
                 ref.off('value', listen); online.off('value', back);
-                const others = Object.values(table.data?.ghe || {}).filter(s => s.u !== uid).length;
-                try { await seatRef().onDisconnect().cancel(); if (others) await seatRef().remove(); else await ref.remove().catch(() => seatRef().remove()); } catch { /* Máy chủ tự dọn ghế khi mất kết nối. */ }
+                // Rời ghế trước rồi mới hỏi máy chủ còn ai: mấy người rời sát nhau thì bản trên máy chưa kịp biết nhau đã đi.
+                try {
+                    await seatRef().onDisconnect().cancel(); await seatRef().remove();
+                    if (!(await ref.child('ghe').get()).exists()) await ref.remove();
+                } catch { /* Máy chủ tự dọn ghế khi mất kết nối. */ }
                 table.release?.();
             }
         });
