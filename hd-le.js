@@ -24,7 +24,7 @@
         { ten: 'Hạt dưa và cách chơi khác', muc: [
             m('Chỉ để vui', 'Hạt dưa không đổi ra tiền. Chơi một mình mà hết sạch thì được cho thêm 100.', v => v.hinh(H('hatdua'), 50, 50, 56)),
             m('Bà con ngồi chung chiếu', 'Bà Năm, Chú Tư, Bé Na cũng chọn con mỗi ván, cho rôm rả. Không ăn hạt của ai.', v => v.hinh('art/3d/n-ba-hoi.webp?v=tro1', 20, 50, 28) + v.hinh('art/3d/n-chu-hoi.webp?v=tro1', 50, 50, 28) + v.hinh('art/3d/n-ti-hoi.webp?v=tro1', 80, 50, 28)),
-            m('Việc xin lộc', 'Luôn có ba việc nhỏ. Xong việc nào được thêm hạt dưa, lên danh hiệu, rồi có việc mới.', v => v.chu('Đặt Cua và trúng +15', 50, 28, 'nhan vua') + v.chu('Thắng hai ván liền +30', 50, 52, 'nhan vua') + v.chu('Trùm bầu cua', 50, 78, 'vang vua')),
+            m('Việc xin lộc', 'Luôn có ba việc nhỏ. Xong việc nào được thêm hạt dưa, lên danh hiệu, rồi có việc mới.', v => v.chu('✓ +15', 50, 26, 'nhan vua') + v.chu('✓ +30', 50, 52, 'nhan vua') + v.chu('Trùm!', 50, 78, 'vang vua')),
             m('Đổi ý trước khi lắc', 'Bấm “Rút hết về” để lấy lại phần đã đặt, hoặc đặt y như ván trước.', v => v.nut('Rút hết', 50, 50, 70, '')),
             m('Chỉ lắc cho cả nhà', 'Đặt máy giữa chiếu, mọi người đặt kẹo bên ngoài, máy lo phần lắc.', v => v.hinh(H('bat'), 50, 50, 78)),
             m('Mỗi người một máy', 'Chọn “Chơi chung”: chủ bàn úp bát, ai cũng đặt trên máy mình, cả bàn thấy cùng một bát.', v => v.hinh('art/3d/dau-vui.webp?v=net1', 30, 50, 40) + v.hinh('art/3d/dau-cool.webp?v=net1', 70, 50, 40))
@@ -50,7 +50,7 @@
         { ten: 'Cách chơi khác', muc: [
             m('Rao cho cả nhà', 'Chọn “Rao cho cả nhà”: máy làm người rao, mọi người dò trên vé giấy.', v => bong(v, 90, 50, 50)),
             m('Số ruột', 'Trước khi rao, chạm một số trên vé. Số đó ra là được thêm hạt dưa.', v => ve(v, 30, [41]) + v.tay(55, 33) + v.chu('Số ruột +10', 50, 9, 'vang vua')),
-            m('Đang chờ và sổ Kinh', 'Đủ bốn số là máy báo số bạn đang chờ, bà con cũng vậy. Thắng được lộc, thắng liền được thêm.', v => v.chu('Bạn đang chờ số 41!', 50, 34, 'do vua') + v.chu('Bà Năm chờ số 7', 50, 56, 'nhan vua') + v.chu('Vua lô tô của xóm', 50, 80, 'vang vua')),
+            m('Đang chờ và sổ Kinh', 'Đủ bốn số là máy báo số bạn đang chờ, bà con cũng vậy. Thắng được lộc, thắng liền được thêm.', v => v.chu('Chờ 41!', 50, 28, 'do vua') + v.chu('Chờ 7', 50, 54, 'nhan vua') + v.chu('Kinh!', 50, 80, 'vang vua')),
             m('Đổi vé, đổi nhịp', 'Trước khi rao được đổi vé khác. Có nút rao nhanh và đọc thành tiếng.', v => v.chu('Đổi vé', 50, 32, 'nhan vua') + v.chu('Rao nhanh', 50, 68, 'vang vua')),
             m('Mỗi người một máy', 'Chọn “Chơi chung”: cả bàn nghe chung một lồng số, ai đủ hàng hô Kinh sớm nhất thì ăn.', v => v.hinh('art/3d/dau-vui.webp?v=net1', 30, 50, 40) + v.hinh('art/3d/dau-cool.webp?v=net1', 70, 50, 40))
         ] }
@@ -94,8 +94,8 @@
         m('Mỗi vòng một nhanh', 'Qua được càng nhiều vòng càng giỏi. Chơi nhóm thì chuyền máy theo vòng tròn.', v => [1, 2, 3, 4, 5].map((n, i) => v.o('', 18 + i * 16, 70 - i * 6, 11, 14 + i * 10, 'le-cot')).join('') + v.chu('nhanh dần', 50, 90, 'vang'))
     ], [
         { ten: 'Tuỳ chọn', muc: [
-            m('Bốn luật đọc', 'Đọc thường, đọc ngược, Dê kêu Be (gặp hình cấm thì kêu “Be!”), và Úp hình đọc theo trí nhớ.', v => ['Đọc thường', 'Đọc ngược', 'Dê kêu Be', 'Úp hình'].map((t, i) => v.chu(t, 28 + (i % 2) * 44, 34 + Math.floor(i / 2) * 30, i ? 'nhan' : 'vang')).join('')),
-            m('Đổi bộ hình', 'Đồ Tết, líu lưỡi L và N, sáu con bầu cua, hoặc “Nhà mình”: gõ tên người nhà vào mà đọc.', v => v.hinh(H('non'), 22, 40, 34) + v.hinh(H('la'), 52, 40, 34) + v.chu('Bà Nội', 80, 40, 'vang') + v.chu('Ba · Má · Út', 50, 76, 'nhan vua')),
+            m('Bốn luật đọc', 'Đọc thường, đọc ngược, Dê kêu Be (gặp hình cấm thì kêu “Be!”), và Úp hình đọc theo trí nhớ.', v => ['Xuôi', 'Ngược', 'Be!', 'Úp'].map((t, i) => v.chu(t, 27 + (i % 2) * 47, 34 + Math.floor(i / 2) * 32, i ? 'nhan vua' : 'vang vua')).join('')),
+            m('Đổi bộ hình', 'Đồ Tết, líu lưỡi L và N, sáu con bầu cua, hoặc “Nhà mình”: gõ tên người nhà vào mà đọc.', v => v.hinh(H('non'), 22, 40, 34) + v.hinh(H('la'), 52, 40, 34) + v.chu('Má', 80, 40, 'vang') + v.chu('Nhà mình', 50, 76, 'nhan vua')),
             m('Tập chậm', 'Trống chậm hơn, không tính vào kỷ lục. Có thể tắt tên dưới hình cho khó hơn.', v => v.chu('chậm', 50, 50, 'nhan vua'))
         ] }
     ], (k) => {
