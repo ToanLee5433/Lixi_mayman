@@ -1,4 +1,4 @@
-// Quay mặt lúc bóc bao, với camera giả của Chromium và đúng các header của trang thật.
+// Quay mặt lúc bóc bao, quay vòng và cào thẻ, với camera giả của Chromium và đúng các header của trang thật.
 // Chạy: node tests/quay.cjs [thư mục lưu ảnh chụp]
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -78,6 +78,83 @@ const headers = Object.fromEntries(config.map(h => [h.key.toLowerCase(), h.value
         await play.page.focus('#reveal-scene');
         await play.page.keyboard.press('Enter');
         await video(play.page, play.shot);
+        assert.deepEqual(play.errors, []);
+        await play.context.close();
+    }
+
+    // Vòng quay và cào thẻ chơi thử: bật camera ở màn chơi, ghi liền sang màn kết quả
+    const games = {
+        wheel: { screen: '#screen-game-wheel', caption: 'Khách du xuân quay được', play: page => page.click('#spinBtn') },
+        scratch: {
+            screen: '#screen-game-scratch', caption: 'Khách du xuân cào được',
+            play: async page => {
+                await page.locator('.scratch-card-item').first().click();
+                // Cào bằng chuột thật, chà ngang cho tới khi lớp bạc bong
+                await page.waitForSelector('#scratch-overlay.active');
+                // Khung camera không được đè lên thẻ đang cào, và chưa chạm thì chưa ghi.
+                if (await page.locator('.quay-khung').count()) {
+                    const [cam, card] = await Promise.all(['.quay-khung', '#scratchCanvas'].map(s => page.locator(s).boundingBox()));
+                    assert.ok(cam.x >= card.x + card.width || cam.y >= card.y + card.height || cam.y + cam.height <= card.y, 'khung camera đè thẻ cào ' + JSON.stringify({ cam, card }));
+                    assert.equal(await page.evaluate(() => Quay.rec), null);
+                }
+                const box = await page.locator('#scratchCanvas').boundingBox();
+                await page.mouse.move(box.x + box.width * .2, box.y + box.height * .2);
+                await page.mouse.down();
+                for (const y of [.2, .4, .6]) for (const x of [.2, .5, .8, .5]) await page.mouse.move(box.x + box.width * x, box.y + box.height * y, { steps: 3 });
+                // Nét cào được vẽ ở khung hình kế tiếp, nhấc tay ngay thì chưa kịp vẽ.
+                await page.waitForTimeout(100);
+                await page.mouse.up();
+            }
+        }
+    };
+    // Kim dừng hay lớp bạc vừa bong là số lộc đã lên video, lúc đó vẫn còn ở màn chơi.
+    const seen = page => page.waitForFunction(() => Quay.prize && document.body.dataset.screen !== 'screen-result', null, { timeout: 20000, polling: 'raf' });
+    for (const [width, height] of [[390, 844], [320, 568], [1280, 800], [844, 390]]) for (const [mode, game] of Object.entries(games)) {
+        const play = await open(width, height, '');
+        await play.page.evaluate(mode => { App.previewGame(mode); }, mode);
+        await play.page.waitForSelector(game.screen + '.active .quay-nut');
+        await play.shot(mode + '-moi');
+        await play.page.click(game.screen + ' .quay-nut');
+        await play.page.waitForFunction(() => Quay.eye?.videoWidth > 0);
+        await play.shot(mode + '-bat');
+        const shown = seen(play.page); // canh từ trước: vé cào chỉ đứng lại chưa tới một giây
+        await game.play(play.page);
+        await shown;
+        const prize = await play.page.evaluate(() => ({ ...Quay.prize }));
+        assert.equal(prize.caption, game.caption);
+        await play.shot(mode + '-so');
+        // Sang màn kết quả vẫn đang ghi, số trên video trùng số trên thiệp.
+        await play.page.waitForSelector('#screen-result.active.is-open');
+        assert.equal(await play.page.evaluate(() => Quay.rec?.state), 'recording');
+        await play.page.waitForFunction(amount => document.querySelector('#result-prize').textContent === amount, prize.amount);
+        await play.shot(mode + '-ket-qua');
+        await video(play.page, play.shot);
+
+        // Chơi tiếp: nút hiện lại, không bật camera thì chơi như thường
+        await play.page.click('#btn-play-again');
+        await play.page.waitForSelector(game.screen + '.active .quay-nut:enabled');
+        await game.play(play.page);
+        await play.page.waitForSelector('#screen-result.active.is-open', { timeout: 20000 });
+        assert.equal(await play.page.evaluate(() => Quay.cam), null);
+        assert.equal(await play.page.locator('.quay-khung, dialog.quay-xem').count(), 0);
+
+        // Bật camera rồi rời màn chơi: camera phải tắt
+        await play.page.click('#btn-play-again');
+        await play.page.click(game.screen + ' .quay-nut');
+        await play.page.waitForSelector('.quay-khung');
+        await play.page.evaluate(() => { window.tracks = Quay.cam.getTracks(); App.showScreen('screen-home'); });
+        await play.page.waitForFunction(() => window.tracks.every(t => t.readyState === 'ended') && !document.querySelector('.quay-khung'));
+
+        // Máy không cho quay: vẫn chơi ra kết quả
+        await play.page.evaluate(mode => {
+            navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('no', 'NotAllowedError'));
+            App.previewGame(mode);
+        }, mode);
+        await play.page.click(game.screen + ' .quay-nut');
+        await play.page.waitForFunction(screen => /Chưa mở được camera/.test(document.querySelector(screen + ' .quay-ghi').textContent), game.screen);
+        await game.play(play.page);
+        await play.page.waitForSelector('#screen-result.active.is-open', { timeout: 20000 });
+        assert.equal(await play.page.locator('dialog.quay-xem').count(), 0);
         assert.deepEqual(play.errors, []);
         await play.context.close();
     }

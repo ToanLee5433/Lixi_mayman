@@ -100,7 +100,10 @@ const Reveal = {
         this.render(); this.born = performance.now();
         Sound.play('vut', { vol: .9 });
         const slot = document.getElementById('quay-reveal');
-        if (opts.auto) Quay.clear(slot); else Quay.offer(slot);
+        // Tự mở là từ vòng quay hay vé cào: camera đã bật ở màn chơi thì quay tiếp sang đây.
+        if (!opts.auto) Quay.offer(slot);
+        else if (Quay.cam) Quay.follow(this.screen);
+        else Quay.clear(slot);
         const alive = fn => v => { if (run === this.run) fn(v); };
         Motion.tween(opts.from ? 620 : 520, Motion.back, alive(v => { this.s.enter = v; this.render(); })).then(() => {
             if (run !== this.run) return;
