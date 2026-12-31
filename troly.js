@@ -163,8 +163,11 @@ const TroLy = (() => {
     function noi(text, nut = [], { im = false } = {}) {
         el.loi.querySelectorAll('.tl-viec').forEach(n => n.remove());
         loiCuoi = { text, nut };
-        bong('de', text);
+        const loi = bong('de', text);
         if (nut.length) { const row = make('div', 'tl-viec'); row.append(...nut); el.loi.append(row); el.loi.scrollTop = el.loi.scrollHeight; }
+        // Lời dài hơn khung thì đứng ở đầu câu để đọc từ đầu, đừng nhảy xuống cuối.
+        const dauCau = loi.getBoundingClientRect().top - el.loi.getBoundingClientRect().top + el.loi.scrollTop - 8;
+        if (dauCau < el.loi.scrollTop) el.loi.scrollTop = dauCau;
         if (!im) docTo(text);
     }
 
