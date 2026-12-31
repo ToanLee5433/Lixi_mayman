@@ -204,6 +204,62 @@ const server = http.createServer((request, response) => {
         await done(page, 'cay');
     });
 
+    // Nhận thưởng: "gửi" là việc của người trúng, "trao" là việc của chủ phòng; đừng để một chữ lẫn hai việc.
+    const traThuong = async (marked) => {
+        const page = await open(360, 740);
+        await page.evaluate(marked => {
+            const h = (uid, playerName, value, time) => ({ uid, playerName, value, prizeName: value.toLocaleString('vi-VN') + ' ₫', time });
+            App.currentRoom = { code: '1234567', fair: true, isOpen: false, prizes: [], members: {}, history: [h('aaaaaaGkCGxK', 'An QA', 10000, 1), h('bbbbbbuohaaL', 'An QA', 20000, 2)] };
+            document.querySelector('.screen.active').classList.remove('active'); document.getElementById('screen-host-dashboard').classList.add('active');
+            App._bankInfos = marked === 'het' ? [{ uid: 'aaaaaaGkCGxK', paid: true, time: 5 }, { uid: 'bbbbbbuohaaL', paid: true, time: 5 }]
+                : marked === 'them' ? [{ uid: 'aaaaaaGkCGxK', paid: true, time: 5 }, { uid: 'bbbbbbuohaaL', paid: true, time: 1 }]
+                : [{ uid: 'aaaaaaGkCGxK', bankName: 'ACB', bankAccount: '123456', bankHolder: 'AN', time: 3 }];
+            App.renderBankInfos(App.currentRoom);
+        }, marked);
+        return page;
+    };
+    await thu('thẻ nhận thưởng ghi rõ ai chưa gửi cái gì', async () => {
+        const page = await traThuong();
+        await page.locator('#dtab-btn-payment').tap(); await page.waitForTimeout(300);
+        assert.deepEqual(await page.locator('#bank-info-viewer .payment-status-badge').allTextContents(), ['Chưa trao', 'Chưa trao']);
+        assert.match(await page.locator('#bank-info-viewer').innerText(), /Chưa gửi thông tin nhận/);
+        assert.match(await page.locator('#stat-tien .stat-xem').textContent(), /Xem ai đang chờ/);
+        await done(page, 'the-nhan-thuong');
+    });
+    await thu('trao hết rồi thì liên kết ghi xem các khoản đã trao', async () => {
+        const page = await traThuong('het');
+        assert.match(await page.locator('#stat-tien .stat-xem').textContent(), /Xem các khoản đã trao/);
+        await done(page, 'trao-het');
+    });
+    await thu('trúng thêm sau khi trao thì "Còn phải trao" dẫn đúng thẻ đó', async () => {
+        const page = await traThuong('them');
+        await page.locator('#stat-tien').tap(); await page.waitForTimeout(500);
+        assert.match(await page.evaluate(() => document.querySelector('#bank-info-viewer .payment-card:not(.da-trao)')?.textContent || ''), /Trúng thêm/);
+        await done(page, 'trung-them');
+    });
+    await thu('đánh dấu và bỏ dấu đều báo kèm mã người nhận', async () => {
+        const page = await traThuong();
+        const loiBao = await page.evaluate(async () => {
+            const bao = []; App.showToast = chu => bao.push(chu); App.ask = async () => true;
+            Fair.online = async () => { }; Fair.now = () => 0; Fair.payout = () => ({ set() { }, delete() { } });
+            await App.markPaid('aaaaaaGkCGxK', document.createElement('button')); await App.unmarkPaid('aaaaaaGkCGxK', document.createElement('button'));
+            return bao;
+        });
+        assert.equal(loiBao.length, 2); for (const chu of loiBao) assert.match(chu, /An QA \(#GkCGxK\)/);
+        await done(page, 'bao-kem-ma');
+    });
+    for (const [width, height] of [[360, 640], [320, 568], [375, 553]]) await thu(`nút Chép mã của người trúng nằm hẳn trên thanh dưới ở ${width}x${height}`, async () => {
+        const page = await open(width, height);
+        await page.evaluate(() => {
+            App.showPayoutForm = () => { }; App.currentUser = { uid: 'xxxxGkCGxK' }; App.currentPlayer = 'An QA'; Storage.saveWin = async () => { };
+            return App.handlePrizeWon({ name: '10.000 ₫', value: 10000 }, { code: '1234567', fair: true, name: 'Nhà', mode: 'envelope', prizes: [], history: [], events: [], players: [], maxTurns: 1, isOpen: true }, true);
+        });
+        await page.locator('#result-chep').waitFor({ timeout: 4000 }); await page.waitForTimeout(900);
+        const m = await page.evaluate(() => [document.getElementById('result-chep').getBoundingClientRect().bottom, document.querySelector('.site-header nav').getBoundingClientRect().top, document.querySelector('.reveal-scene .bao').getBoundingClientRect().width]);
+        assert.ok(m[1] - m[0] >= 10, `nút cách thanh dưới ${Math.round(m[1] - m[0])}px`); assert.ok(m[2] >= 140, 'bao vẫn đủ lớn: ' + Math.round(m[2]));
+        await done(page, `chep-ma-${width}x${height}`);
+    });
+
     await browser.close(); server.close();
     assert.deepEqual(loi, [], 'còn hỏng');
     console.log('may-nho: ok');
