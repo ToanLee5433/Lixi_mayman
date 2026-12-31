@@ -129,7 +129,7 @@ const Chung = (() => {
     const goiBat = d => 1 + d.reduce((t, m) => t * 6 + MAT.indexOf(m), 0), moBat = h => { let x = h - 1; const d = []; for (let i = 0; i < 3; i++) { d.unshift(MAT[x % 6]); x = Math.floor(x / 6); } return d; };
     const tong = c => Object.values(c).reduce((a, b) => a + b, 0);
     function baucua(box) {
-        let vong = 0, mo = 0, cuoc = {}, chip = 10, xong = 0, chuaDung = true, dauVong = 0;
+        let vong = 0, mo = 0, cuoc = {}, chip = 10, xong = 0, chuaDung = true, dauVong = 0, lon = 0; // lon: số vòng lớn nhất đã thấy
         const $ = s => box.querySelector(`[data-c=${s}]`);
         const chuQ = () => ghe()[ban.chu()];
         // Vòng và bát do chủ bàn giữ ở ghế của mình: r là số vòng, h là 0 khi bát úp, khác 0 khi đã mở.
@@ -166,9 +166,11 @@ const Chung = (() => {
         }
         function capNhat() {
             if (chuaDung) { chuaDung = false; dung(); dauVong = doc().bat ? doc().vong : 0; }
-            const n = doc();
-            if (n.vong !== vong) { vong = n.vong; cuoc = {}; mo = 0; $('bat').className = 'hoi-bowl'; $('xx').innerHTML = ''; if (vong) { $('noi').textContent = `Vòng ${vong}: bát úp rồi, đặt đi bà con!`; keu('bat'); gui(); toiCho(box); } }
+            const n = doc(); lon = Math.max(lon, n.vong);
+            // Vòng 0 giữa chừng là nhà cái vừa đổi hay rớt mạng một lát: giữ tiền đang đặt, chờ họ về hoặc người mới úp bát.
+            if (n.vong && n.vong !== vong) { vong = n.vong; cuoc = {}; mo = 0; $('bat').className = 'hoi-bowl'; $('xx').innerHTML = ''; if (vong) { $('noi').textContent = `Vòng ${vong}: bát úp rồi, đặt đi bà con!`; keu('bat'); gui(); toiCho(box); } }
             if (!vong) $('noi').textContent = 'Đủ người thì úp bát. Ai cũng đặt trên máy của mình.';
+            else if (!n.vong) $('noi').textContent = 'Nhà cái vừa rời, đợi một chút rồi úp bát vòng mới.';
             if (n.bat && mo !== vong) {
                 mo = vong; const d = moBat(n.bat); $('xx').innerHTML = d.map(m => `<i class="sang">${HoiArt.svg(m)}</i>`).join(''); $('bat').className = 'hoi-bowl open'; keu('bat');
                 const dat = tong(cuoc), ve2 = D.settle(cuoc, d), ten3 = d.map(m => D.faces.find(f => f[0] === m)[1]).join(', ');
@@ -183,13 +185,13 @@ const Chung = (() => {
                 }
                 $('noi').textContent = chu;
             }
-            const nut = $('chu'), khoa = `${laChu()}:${vong}:${n.bat ? 1 : 0}:${ban.chu()}`;
+            const nut = $('chu'), khoa = `${laChu()}:${vong}:${n.vong}:${n.bat ? 1 : 0}:${ban.chu()}`;
             if (nut.dataset.k !== khoa) {
                 nut.dataset.k = khoa;
-                nut.innerHTML = !laChu() ? `<p class="chung-cho">${esc(tenGhe(ban.chu()))} làm nhà cái.</p>` : `<button class="btn btn-gold btn-lg btn-block" data-c="lac">${!vong ? 'Úp bát, mời đặt' : n.bat ? 'Úp bát vòng mới' : 'Mở bát!'}</button>`;
+                nut.innerHTML = !laChu() ? `<p class="chung-cho">${esc(tenGhe(ban.chu()))} làm nhà cái.</p>` : `<button class="btn btn-gold btn-lg btn-block" data-c="lac">${!vong ? 'Úp bát, mời đặt' : n.bat || !n.vong ? 'Úp bát vòng mới' : 'Mở bát!'}</button>`;
                 const lac = $('lac'); if (lac) lac.onclick = () => {
                     lac.disabled = true; const nay = doc();
-                    if (!nay.vong || nay.bat) { const cao = Math.max(0, ...dsGhe().map(([, q]) => q.r || 0)); keu('xucxac'); ban.trangThai({ r: (cao % 9999) + 1, h: 0 }); }
+                    if (!nay.vong || nay.bat) { const cao = Math.max(lon, ...dsGhe().map(([, q]) => q.r || 0)); keu('xucxac'); ban.trangThai({ r: (cao % 9999) + 1, h: 0 }); }
                     else ban.trangThai({ h: goiBat([0, 1, 2].map(() => MAT[D.random(6)])) });
                     setTimeout(() => { lac.disabled = false; }, 800);
                 };
