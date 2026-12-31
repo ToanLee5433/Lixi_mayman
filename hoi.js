@@ -35,7 +35,7 @@ const Hoi = (() => {
         ['nguqua', 'nguqua', 'mai', 'Bày mâm ngũ quả', 'Khách dặn sao bày vậy, đố cả xóm.'],
         ['xinchu', 'but', 'son', 'Xin chữ ông đồ', 'Thầy viết từng nét, bạn cũng tự tô được.'],
         ['lich', 'neu', 'dong', 'Lịch Tết', 'Đếm ngược, việc cần làm, tuổi xông đất.'],
-        ['phaohoa', 'phao', 'cham', 'Bắn pháo hoa', 'Viết tên ai đó lên trời. Hợp pháp.']
+        ['phaohoa', 'phao', 'cham', 'Bắn pháo hoa', 'Canh pháo nở đúng đỉnh, viết tên lên trời.']
     ];
     const extra = {}; // Trò thêm vào từ tệp khác qua Hoi.add
     const titleOf = id => extra[id]?.title || stalls.find(s => s[0] === id)[3];
@@ -900,7 +900,8 @@ const Hoi = (() => {
     // ---------- Pháo hoa ----------
     function phaohoa() {
         const types = [['', 'Ngẫu nhiên'], ['cuc', 'Hoa cúc'], ['lieu', 'Liễu rủ'], ['vong', 'Vòng tròn'], ['no', 'Lép bép'], ['tim', 'Trái tim']];
-        stage.innerHTML = `<div class="hoi-sky"><canvas id="hoi-sky" aria-label="Bầu trời pháo hoa, chạm để bắn"></canvas><p id="hoi-sky-hint">Chạm lên trời để bắn</p></div>
+        stage.innerHTML = `<div class="dh-chon" id="dh-chon" role="group" aria-label="Chơi đêm hội"></div>
+            <div class="hoi-sky"><canvas id="hoi-sky" aria-label="Bầu trời pháo hoa, chạm để bắn"></canvas><p id="hoi-sky-hint">Chạm lên trời để bắn</p></div>
             <form class="khung hoi-launch" id="hoi-launch"><label class="hoi-field">Viết lên trời<input class="input-field" id="hoi-text" maxlength="14" autocomplete="off" value="Chúc Tết!"></label><button class="btn btn-gold btn-lg">Bắn chữ</button><button class="btn btn-lg" type="button" id="hoi-many">Bắn một tràng</button>${segmented('kieu', 'Kiểu pháo', types, '')}</form><p class="hoi-under">Pháo này không khói, nổ giòn cỡ nào cũng không ai gõ cửa nhắc nhở. Đêm khuya thì nhớ vặn nhỏ tiếng.</p>`;
         const canvas = $('#hoi-sky'), sky = new KhungHat(canvas, { max: 9000 }); let kind = '', rest = performance.now();
         sky.setup(); cleanup.push(() => sky.close());
@@ -912,13 +913,135 @@ const Hoi = (() => {
         const letters = text => { const pop = Vfx.write(sky, text); if (!calm()) sound('rit', { vol: .6 }); sound('no', { delay: pop + .001 }); for (let i = 0; i < 6; i++) note(5 + i, { delay: pop + .4 + i * .07, vol: .8 }); };
         const begin = () => { rest = performance.now(); seal('phaohoa'); $('#hoi-sky-hint').hidden = true; song('dem', 1); };
         // Không ai bắn thì trời tự nổ lác đác cho vui, tiếng nhỏ thôi
-        every(() => { if (!calm() && !document.hidden && performance.now() - rest > 2600) { rest = performance.now() - 400 * Math.random(); launch(wide() * (.15 + Math.random() * .7), high() * (.15 + Math.random() * .35), { type: '', loud: .35 }); } }, 500);
-        canvas.onpointerdown = event => { const box = canvas.getBoundingClientRect(); begin(); launch(event.clientX - box.left, Math.min(high() * .85, event.clientY - box.top)); };
+        every(() => { if (!hoi && !calm() && !document.hidden && performance.now() - rest > 2600) { rest = performance.now() - 400 * Math.random(); launch(wide() * (.15 + Math.random() * .7), high() * (.15 + Math.random() * .35), { type: '', loud: .35 }); } }, 500);
+        canvas.onpointerdown = event => { const box = canvas.getBoundingClientRect(), x = event.clientX - box.left, y = event.clientY - box.top; if (hoi) return cham(x, y); begin(); $('.dh-ket')?.remove(); launch(x, Math.min(high() * .85, y)); };
         $('#hoi-launch').onsubmit = async event => { event.preventDefault(); const text = $('#hoi-text').value.trim() || '2027'; begin(); rest += 2600; document.activeElement?.blur(); await document.fonts.load('900 80px "Phudu"', text).catch(() => {}); if (canvas.isConnected) { letters(text); canvas.scrollIntoView({ block: 'nearest' }); } };
         // Một tràng: dồn dập dần, kết bằng ba quả liễu thật to
         $('#hoi-many').onclick = () => { begin(); rest += 3000; const n = calm() ? 3 : 11; for (let i = 0; i < n; i++) launch(wide() * (.1 + Math.random() * .8), high() * (.14 + Math.random() * .38), { wait: 2.1 * Math.pow(i / n, .8) }); if (!calm()) [.22, .78, .5].forEach((x, i) => launch(wide() * x, high() * (i === 2 ? .24 : .34), { wait: 2.35 + (i === 2 ? .25 : 0), type: kind || 'lieu', size: 1.3 })); canvas.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }); };
         onSegment('kieu', value => { kind = value; begin(); launch(wide() * (.3 + Math.random() * .4), high() * .34); });
-        later(() => document.fonts.load('900 80px "Phudu"', '2027').catch(() => {}).then(() => { if (canvas.isConnected) letters('2027'); }), 350);
+        later(() => document.fonts.load('900 80px "Phudu"', '2027').catch(() => {}).then(() => { if (canvas.isConnected && !hoi) letters('2027'); }), 350);
+
+        // ----- Đêm hội: pháo bay lên, chạm đúng lúc vòng khép lại thì nở to -----
+        const DEM = [
+            { ten: 'Xóm nhỏ', so: 10, bay: 1.7, cach: 1.15, doi: 0, chu: [] },
+            { ten: 'Đầu làng', so: 16, bay: 1.45, cach: .95, doi: .2, chu: ['PHÚC'] },
+            { ten: 'Giao thừa', so: 24, bay: 1.25, cach: .78, doi: .35, chu: ['LỘC', 'THỌ'] }
+        ];
+        store.phao = { sao: [], diem: [], ...store.phao };
+        let hoi = null; // lượt đang chơi
+        const khung = $('.hoi-sky');
+        const sao = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+        function veChon() {
+            $('#dh-chon').innerHTML = `<b>Đêm hội</b>` + DEM.map((d, i) => { const mo = !i || store.phao.sao[i - 1]; return `<button type="button" data-dem="${i}" ${mo ? '' : 'disabled'} aria-label="Đêm ${i + 1}, ${d.ten}${mo ? '' : ', chưa mở'}"><span>${d.ten}</span><i>${mo ? sao(store.phao.sao[i] || 0) : 'chưa mở'}</i></button>`; }).join('');
+            $$('[data-dem]').forEach(b => { b.onclick = () => vaoDem(Number(b.dataset.dem)); });
+        }
+        function lichBan(d) { // giờ bắn và chỗ nở của từng quả, tính sẵn cả đêm
+            const ds = []; let t = 1.1;
+            while (ds.length < d.so) {
+                const doi = ds.length + 2 <= d.so && Math.random() < d.doi, y = () => .2 + Math.random() * .3;
+                if (doi) ds.push({ t, x: .14 + Math.random() * .26, y: y() }, { t, x: .6 + Math.random() * .26, y: y() });
+                else ds.push({ t, x: .14 + Math.random() * .72, y: y() });
+                t += d.cach * (.85 + Math.random() * .3) * (doi ? 1.4 : 1);
+            }
+            d.chu.forEach((chu, i) => { ds[Math.round((i + 1) * (ds.length - 1) / d.chu.length)].chu = chu; });
+            if (d.doi) { const trong = ds.filter(q => !q.chu); trong[D.random(trong.length)].de = true; }
+            return ds;
+        }
+        function vaoDem(i) {
+            const d = DEM[i];
+            dung(); sky.clear(); $('.dh-ket')?.remove();
+            hoi = { i, d, ds: lichBan(d), diem: 0, combo: 0, dai: 0, dinh: 0, hay: 0, kha: 0, xong: 0, hen: [] };
+            stage.classList.add('dang-hoi'); $('#hoi-sky-hint').hidden = true;
+            khung.insertAdjacentHTML('beforeend', `<div class="dh-bang"><span id="dh-ten">Đêm ${i + 1} · ${d.ten}</span><b id="dh-diem">0</b><button type="button" id="dh-dung" aria-label="Dừng đêm hội">✕</button></div><p class="dh-nhac" id="dh-nhac">Chạm khi vòng sáng khép lại</p>`);
+            $('#dh-dung').onclick = () => { dung(); veChon(); };
+            seal('phaohoa'); song('dem', 1); sound('trong'); sound('trong', { delay: .3 }); sound('trong', { delay: .55, pitch: 1.3 });
+            const luot = hoi;
+            luot.ds.forEach(q => luot.hen.push(later(() => { if (hoi === luot) phong(q); }, q.t * 1000)));
+            document.fonts.load('900 80px "Phudu"', 'PHÚC LỘC THỌ').catch(() => {});
+            khung.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });
+        }
+        function phong(q) {
+            const w = wide(), h = high(), bay = hoi.d.bay, X = q.x * w, Y = q.y * h, sx = X + (Math.random() - .5) * 80, mau = q.chu || q.de ? [1, .84, .35] : [1, .95, .86];
+            const cong = { x: (X - sx) * .5, y: (Y - h) * .82 }, hat = [{ hinh: 'dom', x: sx, y: h, toi: { x: X, y: Y }, cong, life: bay + .1, size: q.chu ? 38 : 30, to: 18, mau, sang: 1 }];
+            if (!calm()) for (let i = 0; i < 10; i++) { const u = i / 10, s = u * u * (3 - 2 * u), v = 1 - s; hat.push({ hinh: 'dom', x: v * v * sx + 2 * v * s * (sx + cong.x) + s * s * X, y: v * v * h + 2 * v * s * (h + cong.y) + s * s * Y, vx: (Math.random() - .5) * 26, vy: 20 + Math.random() * 40, drag: 1, size: 11, to: 2, life: .5, mau: [1, .78, .3], sang: 1, wait: u * bay }); }
+            sky.add(hat); sound('rit', { vol: .35, pitch: 1 + Math.random() * .2, pan: q.x * 1.4 - .7 });
+            const nut = document.createElement('span'); nut.className = 'dh-vong' + (q.chu ? ' chu' : q.de ? ' de' : ''); nut.style.left = X + 'px'; nut.style.top = Y + 'px';
+            nut.innerHTML = `<i></i><b>${q.chu || (q.de ? '<img src="art/3d/dau-vui.webp?v=gam1" width="44" height="39" alt="Dê">' : '')}</b>`;
+            khung.append(nut);
+            nut.firstChild.animate([{ transform: 'scale(2.7)', opacity: .2 }, { transform: 'scale(1)', opacity: 1 }], { duration: bay * 1000, easing: 'linear', fill: 'forwards' });
+            Object.assign(q, { X, Y, nut, dinh: performance.now() + bay * 1000 });
+            const luot = hoi;
+            q.het = later(() => { if (hoi === luot && !q.roi) lo(q); }, (bay + .42) * 1000);
+            luot.hen.push(q.het);
+        }
+        function chu(q, loi, lop) {
+            const t = document.createElement('span'); t.className = 'dh-loi ' + lop; t.textContent = loi; t.style.left = Math.max(92, Math.min(wide() - 92, q.X)) + 'px'; t.style.top = q.Y + 'px';
+            khung.append(t); later(() => t.remove(), 800);
+        }
+        function cham(x, y) {
+            const now = performance.now(), w = wide();
+            let q = null, gan = Infinity;
+            for (const c of hoi.ds) {
+                if (!c.nut || c.roi) continue;
+                const lech = (now - c.dinh) / 1000; if (lech < -.55 || lech > .42) continue;
+                const diem = Math.abs(lech) + (x === null ? 0 : Math.hypot(x - c.X, y - c.Y) / w * .8);
+                if (diem < gan) { gan = diem; q = c; }
+            }
+            if (!q) { if (x !== null) sky.add([{ hinh: 'sao', x, y, size: 34, to: 6, life: .35, mau: [1, .9, .6], sang: 1 }]); return; }
+            const lech = (now - q.dinh) / 1000, a = Math.abs(lech), muc = a <= .13 ? 2 : a <= .27 ? 1 : 0;
+            q.roi = true; q.nut.remove(); clearTimeout(q.het);
+            hoi[['kha', 'hay', 'dinh'][muc]]++; hoi.combo = muc ? hoi.combo + 1 : 0; hoi.dai = Math.max(hoi.dai, hoi.combo);
+            const them = Math.round([30, 60, 100][muc] * (1 + Math.min(hoi.combo, 20) / 20)) + (q.de ? 50 : 0); hoi.diem += them;
+            const fit = Math.max(.5, Math.min(1.05, Math.min(w, high()) / 480)), yeu = calm() || window.May?.yeu;
+            const no = (nx, ny, opt) => sky.add(Vfx.shell(nx, ny, { from: false, floor: high(), size: fit * [.55, .85, 1.15][muc], rich: yeu ? .35 : w < 560 ? .6 : .9, ...opt }).parts);
+            sound('no', { vol: [.45, .7, .95][muc], pitch: .9 + Math.random() * .2, pan: q.X / w * 1.4 - .7 });
+            if (q.de) { no(q.X, q.Y, { type: 'tim' }); chu(q, `Be! Dê tặng 50 điểm`, 'dinh'); sound('bat', { pitch: 1.6 }); }
+            else if (q.chu && muc) { const pop = Vfx.write(sky, q.chu, { top: .1, tall: .42, stay: 1.5 }); sound('no', { delay: pop + .001 }); chu(q, `${q.chu}! +${them}`, 'dinh'); sound('chuong', { note: 14, delay: .2 }); }
+            else { no(q.X, q.Y, muc === 2 ? { type: ['cuc', 'doi', 'vong', 'lieu'][hoi.combo % 4] } : {}); chu(q, `${[lech < 0 ? 'Hơi sớm' : 'Trễ xíu', 'Hay lắm!', 'Đúng đỉnh!'][muc]} +${them}`, ['kha', 'hay', 'dinh'][muc]); }
+            if (muc === 2) note(5 + Math.min(12, hoi.combo), { delay: .05, vol: .8 });
+            if (hoi.combo && hoi.combo % 5 === 0) { chu({ X: w / 2, Y: high() * .62 }, `Liền ${hoi.combo} quả! Cả xóm vỗ tay`, 'dinh'); sound('votay', { vol: .7 }); Nhac.level(2); }
+            $('#dh-diem').textContent = vn(hoi.diem); xongQua();
+        }
+        function lo(q) { // không chạm kịp thì pháo xịt nhẹ, không mất gì
+            q.roi = true; q.nut.remove(); hoi.combo = 0;
+            sky.add(Array.from({ length: 7 }, (_, i) => ({ hinh: 'dom', x: q.X, y: q.Y, vx: Math.cos(i) * 60, vy: Math.sin(i) * 60, g: 120, drag: 2, size: 8, to: 1, life: .5, mau: [1, .7, .4], sang: 1 })));
+            chu(q, 'Xịt nhẹ', 'xit'); sound('lat', { vol: .5 }); xongQua();
+        }
+        function xongQua() {
+            $('#dh-nhac')?.remove();
+            const luot = hoi;
+            if (++luot.xong === luot.d.so) luot.hen.push(later(() => { if (hoi === luot) ketDem(); }, 1600));
+        }
+        function dung() {
+            if (!hoi) return;
+            hoi.hen.forEach(clearTimeout); hoi = null;
+            stage.classList.remove('dang-hoi'); $$('.dh-bang,.dh-vong,.dh-loi,.dh-nhac').forEach(n => n.remove()); rest = performance.now() + 2500;
+        }
+        function ketDem() {
+            const { i, d, diem, dai, dinh, hay, kha } = hoi;
+            const ti = (dinh + hay * .7 + kha * .35) / d.so, n = ti >= .75 ? 3 : ti >= .45 ? 2 : dinh + hay + kha >= d.so * .3 ? 1 : 0, cu = store.phao.sao[i] || 0, ky = diem > (store.phao.diem[i] || 0);
+            const thuong = Math.max(0, n - cu) * 15;
+            store.phao.sao[i] = Math.max(n, cu); store.phao.diem[i] = Math.max(diem, store.phao.diem[i] || 0); store.seeds += thuong; save();
+            dung(); veChon();
+            const tiep = i + 1 < DEM.length && store.phao.sao[i] > 0;
+            khung.insertAdjacentHTML('beforeend', `<div class="dh-ket" role="status"><h2>${['Mải ngắm quá trời!', 'Xóm có nghe tiếng!', 'Cả làng trầm trồ!', 'Đẹp nhất đêm giao thừa!'][n]}</h2>
+                <p class="mam-sao" role="img" aria-label="${n} trên 3 sao">${[0, 1, 2].map(k => `<span class="${k < n ? 'on' : ''}" style="--thu:${k}">★</span>`).join('')}</p>
+                <p><b>${vn(diem)} điểm</b>${ky ? ' · kỷ lục mới' : ''}<br>${dinh} quả đúng đỉnh · dài nhất ${dai} quả liền${thuong ? ` · +${thuong} hạt dưa` : ''}${n ? '' : '<br>Chạm khi vòng sáng vừa khít là có sao.'}</p>
+                <div class="mam-nut"><button class="btn" id="dh-lai">Chơi lại</button><button class="btn btn-gold" id="dh-tiep">${tiep ? 'Đêm tiếp' : 'Khoe cả nhà'}</button></div>
+                <button type="button" class="text-button" id="dh-dong">Đóng, bắn tự do</button></div>`);
+            $('#dh-lai').onclick = () => vaoDem(i);
+            $('#dh-tiep').onclick = e => (tiep ? vaoDem(i + 1) : share(`Tôi canh pháo giao thừa được ${vn(diem)} điểm, ${sao(n)}. Cả nhà bắn thử coi ai hơn.`, e.currentTarget));
+            $('#dh-dong').onclick = () => $('.dh-ket').remove();
+            $('.dh-ket').scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' });
+            if (n > 1) { $('#hoi-text').value ||= '2027'; const fit = calm() ? 0 : n * 3; for (let k = 0; k < fit; k++) launch(wide() * (.1 + Math.random() * .8), high() * (.1 + Math.random() * .3), { wait: k * .18, loud: .6 }); sound('votay'); }
+            else sound('chuong', { note: 9 });
+            for (let k = 0; k < 2 + n * 2; k++) note(4 + k * 2, { delay: k * .08 });
+        }
+        const phim = e => { if (hoi && (e.code === 'Space' || e.code === 'Enter') && !e.repeat) { e.preventDefault(); cham(null, null); } };
+        const an = () => { if (hoi && document.hidden) { dung(); veChon(); } }; // qua ứng dụng khác thì dừng, quay lại bấm chơi lại
+        document.addEventListener('keydown', phim); document.addEventListener('visibilitychange', an);
+        cleanup.push(() => { document.removeEventListener('keydown', phim); document.removeEventListener('visibilitychange', an); hoi = null; stage.classList.remove('dang-hoi'); });
+        veChon();
     }
 
     const views = { hub, nhip, baucua, loto, oanquan, dovui, nguqua, lich, phaohoa };

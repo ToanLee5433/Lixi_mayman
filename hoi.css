@@ -550,3 +550,37 @@ body.dang-to {overflow:hidden}
 .do-nha img {flex:none;width:36px;height:auto}
 .do-o {font-size:1.6rem;letter-spacing:4px;margin:4px 0}
 .hoi-quiz:has(#hoi-why p) .do-giup {display:none}
+
+/* Đêm hội pháo hoa */
+.dh-chon {display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:6px;align-items:center;margin-bottom:12px}
+.dh-chon b {color:var(--tren-nen);font-size:.9rem;line-height:1.2;max-width:3.4em}
+.dh-chon button {display:grid;justify-items:center;align-content:center;min-width:0;min-height:50px;padding:4px 2px;border:1.5px solid var(--vang);border-radius:12px;background:var(--giay);color:var(--ink);line-height:1.2}
+.dh-chon button span {font-weight:700;font-size:.84rem}
+.dh-chon button i {font-style:normal;color:#b86e00;font-size:.8rem}
+.dh-chon button:disabled {opacity:.55}
+.dang-hoi .dh-chon,.dang-hoi .hoi-launch,.dang-hoi .hoi-under {display:none}
+.dang-hoi .hoi-sky {height:clamp(340px,calc(100svh - 236px),620px);scroll-margin-top:calc(var(--dau-trang,58px) + 6px);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.dang-hoi .hoi-sky canvas {touch-action:none}
+.dh-bang {position:absolute;z-index:3;inset:6px 6px auto;display:flex;align-items:center;gap:8px;padding:2px 2px 2px 12px;border-radius:999px;background:#0006;color:#fff;font-weight:700;font-size:.86rem}
+.dh-bang span {flex:1;min-width:0}
+.dh-bang b {color:var(--vang-nhat);font-size:1.05rem;font-variant-numeric:tabular-nums}
+.dh-bang button {flex:none;width:44px;height:44px;border:0;border-radius:50%;background:#fff2;color:#fff;font-size:1rem}
+.hoi-sky .dh-nhac {inset:auto 0 92px}
+.dh-vong {position:absolute;z-index:2;width:58px;height:58px;margin:-29px 0 0 -29px;pointer-events:none}
+.dh-vong i {position:absolute;inset:0;border:3px solid #fff6d8;border-radius:50%;will-change:transform,opacity}
+.dh-vong::after {content:'';position:absolute;inset:9px;border:2px dashed #fff6d866;border-radius:50%}
+.dh-vong.chu i,.dh-vong.de i {border-color:#ffc629;border-width:4px}
+.dh-vong b {position:absolute;inset:0;display:grid;place-items:center;color:#ffd75a;font:900 .9rem 'Phudu',sans-serif;text-shadow:0 1px 4px #000}
+.dh-vong b img {width:42px;height:auto}
+.dh-loi {position:absolute;z-index:3;translate:-50% -50%;pointer-events:none;white-space:nowrap;font:800 1rem 'Phudu',sans-serif;color:#fff;text-shadow:0 1px 3px #000,0 0 10px #000;animation:dh-loi .8s ease-out forwards}
+.dh-loi.dinh {color:#ffd75a;font-size:1.2rem}
+.dh-loi.hay {color:#9ff0c4}
+.dh-loi.xit {color:#c9c3d6;font-size:.84rem}
+@keyframes dh-loi {from {opacity:0;transform:translateY(8px) scale(.7)} 20% {opacity:1;transform:none} 75% {opacity:1} to {opacity:0;transform:translateY(-26px)}}
+.hoi-sky:has(.dh-ket) {height:clamp(360px,calc(100svh - 236px),620px)}
+.dh-ket {scroll-margin-bottom:84px;position:absolute;z-index:4;left:50%;bottom:8px;translate:-50% 0;width:min(94%,360px);max-height:calc(100% - 16px);overflow:auto;padding:14px;border:2px solid var(--vang);border-radius:18px;background:var(--giay);color:var(--ink);text-align:center}
+.hoi-sky .dh-ket p {position:static;inset:auto;color:var(--ink);text-shadow:none;pointer-events:auto;font-weight:500;margin:6px 0 10px}
+.hoi-sky .dh-ket .mam-sao {color:#d9c29a}
+.hoi-sky .dh-ket .mam-sao .on {color:#f0a010}
+.dh-ket h2 {margin:0;font-size:1.25rem}
+.dh-ket .text-button {min-height:40px;margin-top:4px}

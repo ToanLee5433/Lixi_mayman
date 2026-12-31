@@ -121,6 +121,7 @@
     // ---------- Pháo hoa ----------
     const phaoHoa = (v, x, y, mau, w = 30) => v.o(`<svg viewBox="-50 -50 100 100" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<path d="M0 -14V-42" transform="rotate(${i * 30})" stroke="${mau}" stroke-width="5" stroke-linecap="round"/><circle cy="-48" r="3" fill="#fff6e0" transform="rotate(${i * 30 + 15})"/>`).join('')}</svg>`, x, y, w, w);
     them('phaohoa', [
+        m('Đêm hội: chạm đúng lúc vòng khép', 'Pháo bay lên, vòng sáng thu nhỏ dần. Chạm khi vòng vừa khít là nở to nhất. Lỡ thì pháo chỉ xịt nhẹ.', v => phaoHoa(v, 70, 30, '#ffd263', 40) + v.o('<span class="hd-vong-phao"></span>', 34, 46, 30, 30) + v.chu('Đúng đỉnh!', 34, 82, 'vang vua') + v.tay(36, 52)),
         m('Chạm lên trời để bắn', 'Chạm chỗ nào, pháo nổ chỗ đó.', v => phaoHoa(v, 62, 32, '#ffd263', 36) + phaoHoa(v, 24, 54, '#ff8ab0', 24) + v.tay(62, 60)),
         m('Viết tên ai đó lên trời', 'Gõ tối đa 14 chữ rồi bấm “Bắn chữ”.', v => v.chu('NHÀ MÌNH', 50, 28, 'to') + v.o('<span>Chúc Tết!</span>', 36, 76, 50, 13, 'le-o') + v.nut('Bắn chữ', 79, 76, 30) + v.tay(84, 79)),
         m('Đổi kiểu hoa, hoặc bắn cả tràng', 'Hoa cúc, liễu rủ, vòng tròn, lép bép, trái tim.', v => phaoHoa(v, 25, 30, '#ffd263') + phaoHoa(v, 50, 40, '#7fe8c0') + phaoHoa(v, 76, 28, '#ff6a5a') + v.nut('Bắn một tràng', 50, 78, 60) + v.tay(64, 81))
