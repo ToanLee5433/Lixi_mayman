@@ -144,6 +144,16 @@
 .hd-canh .hd-le-o {justify-content:start;padding-left:3cqw;border-radius:3cqw;background:#fffaf0;color:#7a4a3a;font-size:4cqw}
 .hd-canh .hd-le-lien {border-radius:2cqw;background:linear-gradient(#e5202a,#9a0a12);box-shadow:inset 0 0 0 1.200cqw #ffcf6a;color:#ffe29a;font:900 8cqw var(--serif)}
 
+/* Bốn kiểu ở bàn vẽ: thẻ đề, dải xem vai, đường sang cách chơi từng kiểu */
+.hd-canh .hd-ve-de {gap:.5cqw;border-radius:3cqw;background:#fffaf0;color:#4a1208;box-shadow:inset 0 0 0 .6cqw #e3ad4e;font-size:5.500cqw}
+.hd-canh .hd-ve-de small {font-size:3.800cqw;color:#7a4a3a}
+.hd-canh .hd-ve-de.hd-chon {background:linear-gradient(#fff3b0,#ffc43a)}
+.hd-canh .hd-ve-vai {gap:.5cqw;border-radius:3cqw;background:linear-gradient(#ffe29a,#ffb627);color:#4a1208;font-size:4.800cqw}
+.hd-canh .hd-ve-vai small {font-size:3.600cqw}
+.ve-nhip .hd-ve-nut {display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin:2px 0 0;color:#a30d16;font-weight:700;font-size:.95rem}
+.ve-nhip .hd-ve-nut i {display:grid;place-content:center;width:24px;height:24px;border-radius:50%;background:#ffd263;color:#57030a;font:900 1rem var(--serif)}
+.hd-link.hd-ve-kieu {min-height:34px;padding:4px 3px;font-size:.85rem}
+
 /* Ngón tay: đầu ngón nằm đúng toạ độ đặt */
 .hd-tay {position:absolute;z-index:8;width:0;height:0;pointer-events:none}
 .hd-tay svg {position:absolute;left:-4.500cqw;top:-1.200cqw;width:13cqw;height:auto;filter:drop-shadow(0 1.200cqw 1.200cqw #0008)}
