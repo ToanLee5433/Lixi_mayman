@@ -2295,7 +2295,9 @@ const App = {
         } catch (e) {
             if (e.name === 'AbortError') return;
             window.Dem?.hong('vao-phong', e);
-            bao((e.code?.startsWith('auth/') ? 'Chưa vào được bằng tài khoản khách. Hãy thử đăng nhập.' : e.message) || 'Không tham gia được phòng. Hãy thử lại.');
+            // Đông người chung một mạng (4G, wifi công cộng) thì máy chủ chặn bớt tài khoản khách mới, mỗi giờ 100 máy.
+            const khach = { 'auth/too-many-requests': 'Mạng này đang có quá nhiều máy mới vào cùng lúc. Đổi giữa 4G và wifi, đợi ít phút, hoặc đăng nhập Google rồi vào.', 'auth/network-request-failed': 'Mạng đang yếu nên chưa vào được. Bạn bấm Vào phòng lại nhé.' }[e.code];
+            bao((e.code?.startsWith('auth/') ? khach || 'Chưa vào được bằng tài khoản khách. Hãy thử đăng nhập.' : e.message) || 'Không tham gia được phòng. Hãy thử lại.');
         } finally {
             this._joining = false;
             btn.disabled = false; if (!o) btn.textContent = 'Vào phòng';

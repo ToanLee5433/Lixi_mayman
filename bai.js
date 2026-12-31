@@ -602,9 +602,11 @@ const Bai = (() => {
         if ($('#b-chong')) $('#b-chong').onchange = event => { store.chong = event.target.checked; save(); };
         const enter = async (button, action) => {
             const name = cleanName($('#b-tenban').value); if (!name) { App.showToast('Cho xin cái tên để cả bàn còn gọi.', 'error'); $('#b-tenban').focus(); return; }
-            store.name = name; save(); const before = button.textContent; button.disabled = true; button.textContent = 'Đang trải chiếu…';
+            if (stage.dataset.dangVao) { App.showToast('Đang vào bàn rồi, đợi một chút nha.'); return; }
+            stage.dataset.dangVao = '1'; store.name = name; save(); const before = button.textContent; button.disabled = true; button.textContent = 'Đang trải chiếu…';
             try { const got = await action(name); if (!stage.isConnected || !active() || !button.isConnected) { got.leave(); return; } settle(got); }
             catch (error) { App.showToast(/[À-ỹ]/.test(error.message) ? error.message : 'Chưa vào được bàn. Kiểm tra mạng rồi thử lại nhé.', 'error'); button.disabled = false; button.textContent = before; }
+            finally { delete stage.dataset.dangVao; }
         };
         $('#b-mo').onclick = event => enter(event.currentTarget, name => BaiBan.create(name, { g: game, m: true, c: game === 'tienlen' ? store.dem : store.chong }, store.mat));
         $('#b-vao').onsubmit = event => { event.preventDefault(); const code = BaiBan.clean($('#b-ma').value); if (!BaiBan.valid(code)) { App.showToast('Mã bàn gồm 6 chữ cái.', 'error'); return; } enter(event.target.querySelector('button'), name => BaiBan.join(code, name, store.mat)); };
