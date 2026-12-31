@@ -118,6 +118,18 @@ async function fullGames() { // Hai người hai máy, trọn ván, rồi chủ 
     assert.equal((await D.get(x.at(`chenBan/${code}/tao`))).val(), null, 'người cuối rời thì bàn được dọn');
 }
 
+async function hiddenHost() { // Chủ bàn chuyển app giữa lúc đang diễn: cảnh không bao giờ xong, bàn vẫn phải đi tiếp
+    const people = await Promise.all(['Tý', 'Sửu'].map(n => client(n))), tables = await gather(people), [a, b] = tables;
+    globalThis.document = { hidden: false };
+    a.onRound = () => { globalThis.document.hidden = true; return new Promise(() => {}); };
+    const stop = autoplay(tables);
+    await a.begin({ vong: 8, them: 2 });
+    await until(() => tables.every(t => t.S?.het), 'hết ván khi chủ bàn ẩn tab', 120000);
+    assert.deepEqual(a.S, b.S, 'mọi máy tính ra cùng kết quả');
+    stop(); delete globalThis.document; a.onRound = null;
+    for (const t of tables) await t.leave();
+}
+
 async function dropout() { // Một người rớt mạng giữa ván: chủ bàn đi hộ. Vào lại thì ngồi đúng ghế cũ.
     const people = await Promise.all(['Tùng', 'Cúc'].map(n => client(n))), tables = await gather(people), [a, b] = tables, seat = b.seat;
     await a.begin({ vong: 8, them: 0 });
@@ -147,6 +159,6 @@ async function limits() { // Đủ bốn người thì thôi; bàn quá một ng
 (async () => {
     const rules = await fetch('http://127.0.0.1:9000/.settings/rules.json?ns=demo-lixi', { method: 'PUT', headers: { Authorization: 'Bearer owner' }, body: readFileSync(join(__dirname, '../database.rules.json')) });
     assert.ok(rules.ok, 'nạp quy tắc');
-    for (const [name, job] of Object.entries({ secrets, fullGames, dropout, limits })) { const begin = Date.now(); await job(); console.log('ok', name, Date.now() - begin, 'ms'); }
+    for (const [name, job] of Object.entries({ secrets, fullGames, hiddenHost, dropout, limits })) { const begin = Date.now(); await job(); console.log('ok', name, Date.now() - begin, 'ms'); }
     console.log('Chen tables: ok'); process.exit(0);
 })().catch(error => { console.error('HỎNG', error); process.exit(1); });

@@ -10,6 +10,12 @@ const ChenBan = (() => {
     const tenSach = text => String(text ?? '').normalize('NFC').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 20);
     const denied = error => /permission/i.test(error?.code || error?.message || '');
     const stamp = () => firebase.database.ServerValue.TIMESTAMP;
+    // Tab bị ẩn thì trình duyệt ngừng diễn cảnh. Bàn nhiều máy không được đứng đợi: máy chủ bàn còn phải đi hộ ghế máy.
+    const anTab = () => typeof document !== 'undefined' && document.hidden;
+    const doiDien = dien => {
+        let hen;
+        return Promise.race([dien, new Promise(xong => { hen = setInterval(() => { if (anTab()) xong(); }, 500); })]).finally(() => clearInterval(hen));
+    };
     const seeded = (...parts) => { let a = C.mix(...parts); return () => { a = a + 0x6D2B79F5 | 0; let x = Math.imul(a ^ a >>> 15, 1 | a); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; };
     const hatMoi = () => Math.floor(Math.random() * 4294967296).toString(36) + Date.now().toString(36);
 
@@ -142,7 +148,7 @@ const ChenBan = (() => {
                 table.S = out.S;
                 // Vừa vào lại giữa ván thì các phiên cũ tính nhanh, không diễn lại
                 const behind = !out.S.het && seatsOfGame().every((_, g) => flags(out.S.r)[g]);
-                await table.onRound?.({ prev, S: out.S, ev: out.ev, moves, nhanh: behind });
+                await doiDien(table.onRound?.({ prev, S: out.S, ev: out.ev, moves, nhanh: behind || anTab() }));
                 roundAt = Date.now();
                 if (!closed && at === game) { table.onChange?.(); advance(); }
             }).catch(() => { queued = 0; if (!closed) table.onChange?.(); });

@@ -313,7 +313,7 @@ const Chen = (() => {
         const look = (list, sat = 2.1) => { if (canh && !fast && !calm()) canh.nhin(list, sat, 120); };
         if (coBaChieu()) {
             root.classList.add('cc-cho-canh');
-            import('./chen-canh.js?v=chen14').then(mod => {
+            import('./chen-canh.js?v=tro3').then(mod => {
                 if (closed) return;
                 canh = mod.dungCho($('#cc-canh'), { nhe: calm() || document.documentElement.dataset.canh === 'it', calm: calm(), nha: C.HOMES, o: C.TILES, ke: C.NEXT, mauGhe: COLOR, doi: place });
                 root.classList.remove('cc-cho-canh'); root.classList.add('cc-3d'); herd.innerHTML = ''; $('[data-c=xa]').hidden = false;
@@ -717,7 +717,10 @@ const Chen = (() => {
 
         async function replay({ prev, S, ev, moves, nhanh }) {
             const my = ++run;
-            if (nhanh) { shown = JSON.parse(JSON.stringify(S)); scores = totals(S); sel = null; card = 0; trap = -1; draw(); horses(); if (S.het) final(); return; }
+            if (nhanh) { // bỏ qua phần diễn: dọn cả những gì phiên đang diễn dở để lại
+                shown = JSON.parse(JSON.stringify(S)); scores = totals(S); sel = null; card = 0; trap = -1; trapping = false; busy = false; fast = false; gon = 1; recap = []; moRecap = false;
+                root.classList.remove('cc-dien'); canh?.sang([]); canh?.duong([]); draw(); horses(); if (S.het) final(); return;
+            }
             busy = true; fast = false; sel = null; card = 0; trap = -1; trapping = false; recap = []; moRecap = false;
             shown = JSON.parse(JSON.stringify(prev)); scores = totals(prev);
             root.classList.add('cc-dien'); $('#cc-xem').hidden = true; $('#cc-che').hidden = true;
