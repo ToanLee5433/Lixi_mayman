@@ -58,6 +58,10 @@ const RoomService = (() => {
         }
         window.db = firebase.database();
         window.auth = firebase.auth();
+        // Thẻ mời nhìn vào bàn và nút Vào bàn cùng đăng nhập ẩn danh một lúc là ra hai tài khoản: máy chủ nhận tài khoản
+        // này, ghế lại ghi tên tài khoản kia, nên ghế nào cũng bị từ chối. Đang đăng nhập dở thì ai tới sau đợi chung.
+        const anDanh = window.auth.signInAnonymously.bind(window.auth); let dangCho = null;
+        window.auth.signInAnonymously = () => dangCho ||= anDanh().finally(() => { dangCho = null; });
         if (local) {
             auth.useEmulator('http://127.0.0.1:9099', {disableWarnings:true});
             db.useEmulator('127.0.0.1',9000);
