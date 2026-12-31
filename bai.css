@@ -11,7 +11,7 @@
 
 /* --- Khung ván phủ kín màn hình --- */
 .bai-san {position:fixed;inset:0;z-index:80;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:radial-gradient(90vmax 70vmax at 50% 0,var(--nen-1),var(--nen-2) 50%,var(--nen-3));color:var(--tren-nen);overflow:hidden;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
-.bai-tren {display:flex;align-items:center;gap:8px} .bai-tren p {flex:1;font-weight:600;font-size:.94rem;text-align:center;text-wrap:balance}
+.bai-tren {display:flex;align-items:center;gap:8px} @media (max-width:430px) and (orientation:portrait) {.bai-tren .bai-xoay span {display:none}} .bai-tren p {flex:1;font-weight:600;font-size:.94rem;text-align:center;text-wrap:balance}
 .bai-nho.bai-xoay {display:flex;align-items:center;gap:5px;width:auto;padding:0 12px;border-radius:22px;font-size:.82rem;white-space:nowrap} @media (max-width:379px) {.bai-nho.bai-xoay {width:44px;padding:0;justify-content:center} .bai-xoay span {display:none}} .ngang .bai-nho.bai-xoay {width:44px;padding:0;justify-content:center} .ngang .bai-xoay span {display:none}
 .bai-nho {flex:none;display:grid;place-items:center;width:44px;height:44px;border:1.5px solid #ffdf9a80;border-radius:50%;background:#00000030;font-weight:700} .bai-nho svg {width:20px;height:20px}
 .bai-san .sr-only {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

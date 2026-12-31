@@ -32,6 +32,7 @@
 .gop-tructiep {scroll-margin-top:80px}
 .gop-chinh p {max-width:32em;margin:10px 0 18px;font-size:1.08rem;text-wrap:pretty}
 .gop-chinh .gop-kyluc {margin:14px 0 0;font-size:.98rem}
+@media (max-width:560px) {.gop-chinh > div > .btn {display:flex;justify-content:center;width:100%;margin-bottom:12px}}
 .gop-sanh .khung {display:flex;flex-direction:column}
 .gop-sanh .khung > p {margin-top:8px}
 .gop-sanh .khung > .btn:last-child {margin-top:auto}

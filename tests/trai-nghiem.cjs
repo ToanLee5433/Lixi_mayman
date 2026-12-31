@@ -199,7 +199,7 @@ const server = http.createServer((request, response) => {
     for (const width of [320, 390]) { // Ô chọn nhanh xếp thành hàng đều nhau, không hàng ba hàng một.
         const page = await open({ width, height: 800 });
         for (const mo of ['Gui.open("bao")', 'Giat.open()']) {
-            await page.evaluate(m => { RoomService.connect = async () => { }; return eval(m); }, mo); await page.waitForTimeout(700);
+            await page.evaluate(m => { RoomService.connect = async () => { }; return eval(m); }, mo); await page.waitForTimeout(700); await page.evaluate(() => document.querySelectorAll('.screen.active .gui-them').forEach(d => { d.open = true; }));
             const nhom = await page.evaluate(() => [...document.querySelectorAll('.screen.active .gui-chips')].filter(g => g.offsetParent).map(g => { const hang = {}; for (const b of g.children) { const r = b.getBoundingClientRect(); (hang[Math.round(r.top)] ||= []).push(Math.round(r.width)); } return Object.values(hang); }));
             assert.ok(nhom.length >= 2, `không thấy các ô chọn ở ${mo}`);
             for (const hang of nhom) assert.ok(new Set(hang.map(h => h.length)).size === 1 && Math.max(...hang.flat()) - Math.min(...hang.flat()) <= 1, `ô chọn lệch hàng ở ${width}px, ${mo}: ${JSON.stringify(hang)}`);

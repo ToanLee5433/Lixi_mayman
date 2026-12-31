@@ -107,7 +107,7 @@ const Gui = {
     buildForm() {
         this.el('screen-gui').innerHTML = `
             <button class="back-btn" type="button" id="gui-back">Quay lại</button>
-            <div class="brand"><img src="art/3d/dau-cool.webp?v=gam1" width="380" height="338" alt=""><div class="brand-thoai"><h1 class="brand-title" id="gui-tieu">Gửi lộc qua link</h1><p class="brand-subtitle" id="gui-phu">Khỏi đăng nhập, gửi Zalo là xong.</p></div></div>
+            <div class="brand gui-dau"><div class="brand-thoai"><h1 class="brand-title" id="gui-tieu">Gửi lộc qua link</h1><p class="brand-subtitle" id="gui-phu">Khỏi đăng nhập, gửi Zalo là xong.</p></div></div>
             <form class="khung gui-form" id="gui-form" novalidate>
                 <div class="tabs gui-tabs"><button type="button" class="tab" data-tab="bao">Gửi bao</button><button type="button" class="tab" data-tab="xin">Đòi lì xì</button></div>
                 <div class="gui-doi">
@@ -119,6 +119,8 @@ const Gui = {
                 <div class="gui-chips" role="group" aria-label="Chọn nhanh">${this.chips.map(c => `<button type="button" data-chip="${c}">${c}</button>`).join('')}</div>
                 <label>Lời nhắn<textarea class="input-field" id="gui-m" rows="3" maxlength="160"></textarea></label>
                 <button type="button" class="text-button" id="gui-idea">Đổi câu khác</button>
+                <p class="gui-mo">Ai có link đều đọc được lời nhắn, nên đừng ghi số tài khoản hay mật khẩu.</p>
+                <details class="gui-them" id="gui-them"><summary><b>Màu bao, giờ bóc, thử thách</b><small id="gui-tom"></small></summary><div>
                 <fieldset id="gui-mau"><legend>Chọn mẫu bao</legend>
                     <div class="gui-mau">${this.looks.map(([id, label]) => `<button type="button" data-look="${id}"><i></i>${label}</button>`).join('')}</div>
                 </fieldset>
@@ -135,9 +137,9 @@ const Gui = {
                         <label>Đáp án<input class="input-field" id="gui-d" maxlength="30" placeholder="Bà Nội"></label>
                     </div>
                 </fieldset>
+                </div></details>
                 <p class="gui-loi" id="gui-loi" role="alert"></p>
-                <p class="gui-mo">Ai có link đều đọc được lời nhắn, nên đừng ghi số tài khoản hay mật khẩu.</p>
-                <button type="submit" class="btn btn-red btn-lg btn-block" id="gui-gui">Gửi bao đi</button>
+                <div class="gui-chot"><button type="submit" class="btn btn-red btn-lg btn-block" id="gui-gui">Gửi bao đi</button></div>
                 <button type="button" class="text-button" id="gui-thu">Xem thử người nhận thấy gì</button>
                 <div class="gui-link" id="gui-link" hidden>
                     <label>Link của bạn, dán vào Zalo hay Messenger<input class="input-field" id="gui-url" readonly></label>
@@ -179,6 +181,8 @@ const Gui = {
         this.el('gui-doc').hidden = this.tab !== 'xin' || !(xin || cho);
         this.el('gui-doc').textContent = 'Đơn sẽ đọc là: ' + (xin || 'bạn') + ' xin lộc ' + (cho || 'người nhận');
         this.el('gui-do').hidden = this.gate !== 'do';
+        const chon = css => this.el('gui-form').querySelector(css)?.textContent.trim();
+        this.el('gui-tom').textContent = [chon('[data-look][aria-pressed=true]'), chon('[data-when][aria-pressed=true]'), chon('[data-gate][aria-pressed=true]')].join(', ');
         this.el('gui-gio-khung').hidden = this.when !== 'chon';
     },
     setTab(tab) {
@@ -189,7 +193,7 @@ const Gui = {
         this.el('gui-n').placeholder = xin ? 'Anh Hai' : 'Bé Na';
         this.el('gui-g').placeholder = xin ? 'Út Mén' : 'Chú Ba';
         this.el('gui-loc-nhan').textContent = xin ? 'Muốn xin' : 'Lộc trong bao';
-        for (const id of ['gui-ai', 'gui-mau', 'gui-luc']) this.el(id).hidden = xin;
+        for (const id of ['gui-ai', 'gui-mau', 'gui-luc', 'gui-them']) this.el(id).hidden = xin;
         this.el('gui-gui').textContent = xin ? 'Gửi đơn xin lộc' : 'Gửi bao đi';
         this.el('gui-tieu').textContent = xin ? 'Đòi lì xì' : 'Gửi lộc qua link';
         this.el('gui-phu').textContent = xin ? 'Viết lá đơn thật dễ thương, gửi cho người hay cho.' : 'Khỏi đăng nhập, gửi Zalo là xong.';
@@ -199,7 +203,7 @@ const Gui = {
     // Sửa gì thì link cũ hết đúng.
     changed() { this.el('gui-link').hidden = true; this.el('gui-qr-hinh').hidden = true; this.el('gui-loi').textContent = ''; this.marks(); },
     read() {
-        const fail = (message, field) => { this.el('gui-loi').textContent = message; this.el(field).focus(); return null; };
+        const fail = (message, field) => { this.el('gui-loi').textContent = message; const o = this.el(field), gap = o.closest('details'); if (gap) gap.open = true; o.focus(); return null; };
         const value = id => this.el(id).value.trim();
         if (!this.clean(value('gui-g'), 24)) return fail('Ghi tên bạn đã, không thì người ta không biết lộc của ai.', 'gui-g');
         const what = value('gui-loc'), amount = SoLoc.parseMoney(what);
