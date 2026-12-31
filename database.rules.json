@@ -355,6 +355,9 @@
           "n": {
             ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 24 && newData.val() % 1 == 0"
           },
+          "t": {
+            ".validate": "newData.isNumber() && newData.val() >= 30 && newData.val() <= 300 && newData.val() % 1 == 0"
+          },
           "$other": {
             ".validate": false
           }
