@@ -127,7 +127,7 @@ const Cho = (() => {
         // Mở ngăn khác thì các ô nảy lên lần lượt, riêng lúc mới vào trang thì hiện ngay cho nhanh
         if (fresh && live) {
             let i = 0; for (const box of panel.querySelectorAll('.day-sap')) { box.classList.add('vao'); for (const tile of box.children) tile.style.setProperty('--thu', Math.min(12, i++)); }
-            clearTimeout(settle); settle = setTimeout(() => panel.querySelectorAll('.vao').forEach(box => box.classList.remove('vao')), 1100); Sound.play('chuyen'); Sound.note(5 + tabs.indexOf(tab) * 2, { vol: .5 });
+            clearTimeout(settle); settle = setTimeout(() => panel.querySelectorAll('.vao').forEach(box => box.classList.remove('vao')), 1100); requestAnimationFrame(() => setTimeout(() => { Sound.play('chuyen'); Sound.note(5 + tabs.indexOf(tab) * 2, { vol: .5 }); })); // ngăn hiện ra trước, tiếng theo sau một nhịp
         }
         if (focus) tab.focus();
         try { sessionStorage.setItem('lixi-ngan', tab.id); } catch { /* Không nhớ cũng được. */ }

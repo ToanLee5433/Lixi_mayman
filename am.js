@@ -91,8 +91,14 @@ const Sound = (() => {
             this.vang = c.createGain(); this.vang.gain.value = .55;
             // Tiếng vang của sân đình: nhiễu tắt dần, càng về sau càng trầm
             const length = Math.floor(c.sampleRate * 1.15), room = c.createBuffer(2, length, c.sampleRate), echo = c.createConvolver();
-            for (let side = 0; side < 2; side++) { const data = room.getChannelData(side); let low = 0; for (let i = 0; i < length; i++) { const u = i / length; low += (Math.random() * 2 - 1 - low) * (.75 - .6 * u); data[i] = low * Math.pow(1 - u, 3.4) * (i < 400 ? i / 400 : 1); } }
-            echo.buffer = room; this.vang.connect(echo).connect(this.out);
+            // Tính từng đoạn ngắn: làm một mạch ngay lúc khách bấm lần đầu thì máy yếu khựng. Xong thì mới có vang.
+            const kenh = [0, 1].map(side => ({ data: room.getChannelData(side), low: 0 })); let toi = 0;
+            const tinh = () => {
+                const het = Math.min(length, toi + 4000);
+                for (const k of kenh) { let { data, low } = k; for (let i = toi; i < het; i++) { const u = i / length; low += (Math.random() * 2 - 1 - low) * (.75 - .6 * u); data[i] = low * Math.pow(1 - u, 3.4) * (i < 400 ? i / 400 : 1); } k.low = low; }
+                if ((toi = het) < length) setTimeout(tinh, 8); else echo.buffer = room;
+            };
+            setTimeout(tinh, 60); this.vang.connect(echo).connect(this.out);
         },
         primeOnGesture() {
             const resume = () => { if (this.ctx && this.ctx.state !== 'running') this.ctx.resume().catch(() => {}); };

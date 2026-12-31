@@ -55,8 +55,15 @@ function ong(diem, r, n = 6) {
     for (let i = 0; i < P.length - 1; i++) for (let j = 0; j < n; j++) { const a = i * (n + 1) + j, b = a + n + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); }
     return khoi(pos, nor, idx);
 }
-/** Hộp bo cạnh. */
+/** Hộp bo cạnh. Cùng cỡ thì dùng lại, cả chợ có hàng trăm hộp giống nhau. */
+const hopKho = new Map();
 function hop(w, h, d, r = .05) {
+    const khoa = w + ',' + h + ',' + d + ',' + r;
+    let g = hopKho.get(khoa);
+    if (!g) hopKho.set(khoa, g = hopMoi(w, h, d, r));
+    return g;
+}
+function hopMoi(w, h, d, r) {
     r = Math.min(r, w / 2, h / 2, d / 2);
     const pos = [], nor = [], idx = [], nua = [w / 2, h / 2, d / 2], nac = a => [-a, -a + r, a - r, a];
     for (let k = 0; k < 3; k++) for (const dau of [1, -1]) {
@@ -87,18 +94,21 @@ const CAU = [new T.SphereGeometry(1, 6, 4), new T.SphereGeometry(1, 9, 6), new T
 let cauBot = 0;
 /** Gom nhiều khối thành một lưới tô màu theo đỉnh: cả dãy sạp chỉ tốn vài lượt vẽ. */
 function Gom() {
-    const cha = new T.Object3D(), o = new T.Object3D(), v = new T.Vector3(), mau = new T.Color(), p = [], n = [], c = [], idx = [];
+    const cha = new T.Object3D(), o = new T.Object3D(), mt = new T.Matrix4(), mr = new T.Matrix4(), q = new T.Quaternion(), mau = new T.Color(), p = [], n = [], c = [], idx = [];
     const g = {
         tai(x = 0, y = 0, z = 0, ry = 0, s = 1) { cha.position.set(x, y, z); cha.rotation.set(0, ry, 0); cha.scale.setScalar(s); cha.updateMatrix(); return g; },
         them(geo, color, at = [0, 0, 0], s = [1, 1, 1], rot = [0, 0, 0]) {
             o.position.set(...at); o.rotation.set(...rot); o.scale.set(...(typeof s === 'number' ? [s, s, s] : s)); o.updateMatrix();
-            const P = geo.attributes.position, N = geo.attributes.normal, goc = p.length / 3; mau.set(color);
-            for (let i = 0; i < P.count; i++) {
-                v.fromBufferAttribute(P, i).applyMatrix4(o.matrix).applyMatrix4(cha.matrix); p.push(v.x, v.y, v.z);
-                v.fromBufferAttribute(N, i); v.x /= o.scale.x || 1; v.y /= o.scale.y || 1; v.z /= o.scale.z || 1; v.applyQuaternion(o.quaternion).applyQuaternion(cha.quaternion).normalize(); n.push(v.x, v.y, v.z);
+            // Tính thẳng bằng số: hàm này chạy cho hàng chục nghìn đỉnh, tạo vectơ cho từng đỉnh thì máy yếu khựng cả giây.
+            const P = geo.attributes.position.array, N = geo.attributes.normal.array, goc = p.length / 3, sx = o.scale.x || 1, sy = o.scale.y || 1, sz = o.scale.z || 1;
+            const M = mt.multiplyMatrices(cha.matrix, o.matrix).elements, R = mr.makeRotationFromQuaternion(q.multiplyQuaternions(cha.quaternion, o.quaternion)).elements; mau.set(color);
+            for (let i = 0; i < P.length; i += 3) {
+                const x = P[i], y = P[i + 1], z = P[i + 2], a = N[i] / sx, b = N[i + 1] / sy, e = N[i + 2] / sz, l = Math.sqrt(a * a + b * b + e * e) || 1;
+                p.push(M[0] * x + M[4] * y + M[8] * z + M[12], M[1] * x + M[5] * y + M[9] * z + M[13], M[2] * x + M[6] * y + M[10] * z + M[14]);
+                n.push((R[0] * a + R[4] * b + R[8] * e) / l, (R[1] * a + R[5] * b + R[9] * e) / l, (R[2] * a + R[6] * b + R[10] * e) / l);
                 c.push(mau.r, mau.g, mau.b);
             }
-            const I = geo.index; for (let i = 0; i < I.count; i++) idx.push(goc + I.getX(i));
+            const I = geo.index.array; for (let i = 0; i < I.length; i++) idx.push(goc + I[i]);
             return g;
         },
         hop(w, h, d, color, at, rot, r) { return g.them(hop(w, h, d, r), color, at, 1, rot); },
@@ -126,6 +136,7 @@ export function dungCho(canvas, { nhe = false, calm = false, nha, o: CAC_O, ke: 
     const may = new T.WebGLRenderer({ canvas, antialias: !nhe, powerPreference: 'high-performance' });
     may.outputColorSpace = T.SRGBColorSpace; may.toneMapping = T.NeutralToneMapping; may.toneMappingExposure = 1.02;
     if (!nhe) { may.shadowMap.enabled = true; may.shadowMap.autoUpdate = false; } // bóng nướng một lần, khỏi tốn máy
+    may.debug.checkShaderErrors = /^(localhost|127\.)/.test(location.hostname) && !/khongkiem/.test(location.search); // hỏi lỗi bắt trang đợi card đồ hoạ; chỉ cần lúc viết mã
     const canh = new T.Scene(), cam = new T.PerspectiveCamera(24, 1, 1, 400);
     canh.fog = new T.Fog('#f2a27a', 120, 260);
     const troi = new T.HemisphereLight('#ffe9d6', '#8a3a2a', 1.35), nang = new T.DirectionalLight('#ffe0b8', 1.9);
@@ -317,9 +328,9 @@ export function dungCho(canvas, { nhe = false, calm = false, nha, o: CAC_O, ke: 
         gg.tru(.34, .025, '#ffc445', [x + .1, 4.2, z]);
     }
 
-    function dungNen() {
+    function* dungNen() { // mỗi yield là một chỗ được nghỉ cho máy vẽ khung khác
         const g = Gom(), gs = Gom(), gg = Gom(), [hx, hz] = nua();
-        nenDat();
+        nenDat(); yield;
         // ----- Các ô của chợ -----
         for (let i = 0; i < SO_O; i++) {
             const [x, z] = toaDo(i), o = CAC_O[i];
@@ -328,7 +339,7 @@ export function dungCho(canvas, { nhe = false, calm = false, nha, o: CAC_O, ke: 
             else if (o.k === 'nha') nhaNgoi(g, nha.indexOf(i));
             else if (o.k === 'dinh') dinhLang(g, gg);
             else { choRieng(g); const b = tam(HINH_O[o.k], 1.5, '#ffc445'); b.position.set(x, .9, z); the.add(b); bienO[i] = b; }
-            g.tai(); gg.tai();
+            g.tai(); gg.tai(); yield;
         }
         // ----- Bốn vườn giữa phố. a, b chạy -1..1 theo bề ngang, bề sâu của vườn
         const vuon = n => { const [x, z] = G(KHU[n][0], KHU[n][1]), wx = (ngang ? 1.5 : .72) * COT, wz = (ngang ? .66 : 1.45) * COT; return (a, b) => [x + a * wx, z + b * wz]; };
@@ -336,48 +347,50 @@ export function dungCho(canvas, { nhe = false, calm = false, nha, o: CAC_O, ke: 
         let V = vuon(0); // phố hoa: ao sen, đào, mai, chậu hoa
         ao(g, ...V(0, .3)); dat(cayDao, V(-.55, -.6), 1.05); dat(cayDao, V(.62, -.25), .9, ['#ffcc33', '#ffe066']); dat(cayDao, V(-.5, .95), .75, ['#ffcc33', '#ffe066']);
         [[.55, .75, '#ff86ac'], [.1, -.8, '#ffcc33'], [-.75, -.1, '#ff5a3a'], [.78, .35, '#c33bd6']].forEach(([a, b, m]) => dat(chauHoa, V(a, b), m));
-        bienTen('PHỐ HOA', V(0, 0)[0], 2.3, V(0, -.35)[1]);
+        bienTen('PHỐ HOA', V(0, 0)[0], 2.3, V(0, -.35)[1]); yield;
         V = vuon(1); // phố quả: mâm ngũ quả khổng lồ, quất
         banMam(g, ...V(0, .2)); dat(cayQuat, V(-.6, -.6), 1); dat(cayQuat, V(.62, -.55), .85); dat(cayQuat, V(.55, .85), .9);
         for (let n = 0; n < 7; n++) g.cau(.2, n % 2 ? '#2f7d2a' : '#3f9a3a', [V(-.62, .75)[0] + (n % 3) * .3 - .3, .18 + Math.floor(n / 3) * .26, V(-.62, .75)[1] + (n % 2) * .14], [1.15, 1, 1]);
-        bienTen('PHỐ QUẢ', V(0, 0)[0], 2.3, V(0, -.35)[1]);
+        bienTen('PHỐ QUẢ', V(0, 0)[0], 2.3, V(0, -.35)[1]); yield;
         V = vuon(2); // xóm bánh: nồi bánh chưng, bà và các cháu gói bánh
         const [bx, bz] = V(0, .15); noiBanh(g, gs, bx, bz); noi = [bx, .9, bz];
         nguoiNho(g, bx - .9, 0, bz + .15, '#7b2fa8', 'khan', '#e9e4de', 1.2, PI / 2); nguoiNho(g, bx + .85, 0, bz + .3, '#e23a34', 'khan', '#1d1512', .8, -PI / 2);
         dat(chongBanh, V(-.5, -.65)); dat(chongBanh, V(.55, .8)); dat(cayDao, V(.62, -.5), .75);
         g.hop(1.2, .1, .7, '#c98a48', [V(-.35, .8)[0], .35, V(-.35, .8)[1]]); for (let n = 0; n < 4; n++) g.hop(.22, .03, .5, '#3f9a3a', [V(-.35, .8)[0] - .4 + n * .27, .43, V(-.35, .8)[1]], [0, n * .2, 0], .01);
-        bienTen('XÓM BÁNH', V(0, 0)[0], 2.3, V(0, -.45)[1]);
+        bienTen('XÓM BÁNH', V(0, 0)[0], 2.3, V(0, -.45)[1]); yield;
         V = vuon(3); // sân hội: cây nêu, trống, người xem hội
         const [nx, nz] = V(0, -.25); cayNeu(g, gs, gg, nx, nz); trongHoi(g, ...V(-.4, .65));
         nguoiNho(g, V(.35, .7)[0], 0, V(.35, .7)[1], '#12979c', 'la'); nguoiNho(g, V(.7, .5)[0], 0, V(.7, .5)[1], '#f4a51c', 'khan', '#1d1512', .75);
-        bienTen('SÂN HỘI', V(0, 0)[0], 2.3, V(0, .25)[1]);
-        for (const [a, b] of [[-.85, -.9], [.85, -.9], [-.85, .95], [.85, .95]]) { const [x, z] = V(a, b); g.tru(.05, 2.3, '#6a2f14', [x, 1.15, z]); gg.cau(.08, '#ffc445', [x, 2.34, z]); dayDen(g, gs, gg, [nx + .05, 3.75, nz], [x, 2.28, z], 2); }
+        bienTen('SÂN HỘI', V(0, 0)[0], 2.3, V(0, .25)[1]); yield;
+        for (const [a, b] of [[-.85, -.9], [.85, -.9], [-.85, .95], [.85, .95]]) { const [x, z] = V(a, b); g.tru(.05, 2.3, '#6a2f14', [x, 1.15, z]); gg.cau(.08, '#ffc445', [x, 2.34, z]); dayDen(g, gs, gg, [nx + .05, 3.75, nz], [x, 2.28, z], 2); yield; }
         // ----- Cột đèn ở bốn góc đình, dây lồng đèn giăng qua ngã tư -----
         const cot = [[2.45, 4.45], [3.55, 4.45], [2.45, 5.55], [3.55, 5.55]].map(([gx, gy]) => G(gx, gy));
         for (const [x, z] of cot) { g.tru(.06, 2.6, '#8f1a14', [x, 1.3, z]); gg.cau(.1, '#ffc445', [x, 2.66, z]); }
         for (const [a, b] of [[0, 1], [2, 3], [0, 2], [1, 3]]) dayDen(g, gs, gg, [cot[a][0], 2.55, cot[a][1]], [cot[b][0], 2.55, cot[b][1]], 2);
+        yield;
         // ----- Ngoài chợ: cây, nhà xóm, thuyền hoa trên sông, cổng chợ -----
         const bo = -hz - 3;
-        for (let x = -hx - 9, i = 0; x <= hx + 9; x += 3.1, i++) { if (i % 2) cayDao(g, x, bo + .75, 1.05, i % 4 === 1 ? ['#ffcc33', '#ffe066'] : ['#ff86ac', '#ffa8c4']); else if (Math.abs(x) > 2.6) cayQuat(g, x, bo + .75, .95); }
+        for (let x = -hx - 9, i = 0; x <= hx + 9; x += 3.1, i++) { if (i % 2) cayDao(g, x, bo + .75, 1.05, i % 4 === 1 ? ['#ffcc33', '#ffe066'] : ['#ff86ac', '#ffa8c4']); else if (Math.abs(x) > 2.6) cayQuat(g, x, bo + .75, .95); yield; }
         for (let z = -hz + 1, i = 0; z <= hz + 3; z += 3.4, i++) for (const s of [-1, 1]) {
             const x = s * (hx + 2.5 + (i % 2) * .4);
             cayDao(g, x, z + (s > 0 ? 1.2 : 0), .9 + (i % 3) * .12, (i + (s > 0)) % 2 ? ['#ffcc33', '#ffe066'] : ['#ff86ac', '#ffa8c4']);
-            g.tai(s * (hx + 4.4), 0, z + 1.7, -s * PI / 2, 1.15); nhaNgoi(g, -1); g.tai();
+            g.tai(s * (hx + 4.4), 0, z + 1.7, -s * PI / 2, 1.15); nhaNgoi(g, -1); g.tai(); yield;
         }
-        for (let x = -hx + 1, i = 0; x <= hx; x += 3.4, i++) { g.tai(x, 0, hz + 3.6, PI, 1.15); nhaNgoi(g, -1); g.tai(); cayQuat(g, x + 1.7, hz + 2.7, .8); }
+        for (let x = -hx + 1, i = 0; x <= hx; x += 3.4, i++) { g.tai(x, 0, hz + 3.6, PI, 1.15); nhaNgoi(g, -1); g.tai(); cayQuat(g, x + 1.7, hz + 2.7, .8); yield; }
         for (const [x, s] of [[-hx - .5, 1], [2.6, -1], [hx + 3.4, 1]]) {
             g.tai(x, 0, bo - 1.65, .12 * s);
             g.them(xoay([[0, 0], [.34, .02], [.5, .2], [.52, .3], [0, .24]]), '#7a3d18', [0, .02, 0], [2.6, 1, 1]);
             for (let k = 0; k < 24; k++) g.cau(.11, ['#ffcc33', '#ff86ac', '#ff5a3a', '#fff0d0', '#c33bd6'][k % 5], [-.8 + (k % 8) * .2, .38 + (k % 3) * .03, -.2 + Math.floor(k / 8) * .2]);
             nguoiNho(g, s * 1.02, .22, 0, '#1f56b8', 'la', '#1d1512', .95);
-            g.tai();
+            g.tai(); yield;
         }
         const cong = -hz - 1.75;
         const bang = new T.Mesh(new T.PlaneGeometry(4.2, 1.1), new T.MeshBasicMaterial({ map: chu('CHỢ TẾT', { w: 420, h: 110, co: 78 }), transparent: true }));
         bang.position.set(0, 3, cong + .05); bang.rotation.x = -.35; the.add(bang);
         for (const x of [-2.3, 2.3]) { g.tru(.12, 3.3, '#b3121a', [x, 1.65, cong]); gg.cau(.17, '#ffc445', [x, 3.4, cong]); longDen(gs, gg, x, 2.3, cong + .2, 1.3); }
         g.tai(0, 0, 0);
-        the.add(g.luoi(chat), gg.luoi(bong), gs.luoi(sang, { bong: false, nhan: false }));
+        yield; the.add(g.luoi(chat)); yield;
+        the.add(gg.luoi(bong), gs.luoi(sang, { bong: false, nhan: false }));
     }
 
     // ----- Phần thay đổi theo phiên: hàng bày, bà bán, cửa đóng, tiền kèm -----
@@ -533,16 +546,15 @@ export function dungCho(canvas, { nhe = false, calm = false, nha, o: CAC_O, ke: 
 
     // ==================== DỰNG LẠI KHI XOAY MÁY ====================
     let trangThai = {};
-    function dung(moi) {
-        if (ngang === moi) return false;
+    function dung(moi) { if (ngang === moi) return false; for (const _ of dungTung(moi)); return true; }
+    function* dungTung(moi) {
         ngang = moi;
         if (the) { canh.remove(the); the.traverse(o => { o.geometry?.dispose?.(); }); }
         the = new T.Group(); canh.add(the); denQuang = []; vongSang = []; dan = []; chan_ = []; vang = null; bienO = {};
-        dungNen(); dungSap(); dungDong();
+        yield* dungNen(); dungSap(); yield; dungDong(); yield;
         for (const [i, s] of Object.entries(trangThai)) bay(Number(i), s);
         datNgua(); datSang(); datDuong(dsDuong); datVang(oVang); if (lan.i >= 0) datLan(lan.i);
         may.shadowMap.needsUpdate = true; ban = true;
-        return true;
     }
 
     // ==================== MÁY QUAY ====================
@@ -578,7 +590,33 @@ export function dungCho(canvas, { nhe = false, calm = false, nha, o: CAC_O, ke: 
     const nhinO = (ds, sat = 2.8, tren = 0) => { const y = Math.max(khung.y, Math.min(tren, H * .45)); return vua(ds.flatMap(i => goc(...toaDo(i))), { ...khung, y, h: khung.y + khung.h - y }, toan.d / sat); };
     function ve_(c) { Object.assign(dich, c); tay = false; ban = true; }
 
+    /** Dựng cảnh từng chút một, giữa chừng trả máy lại cho trang nên bàn đang chơi không khựng. Xong mới gọi khung(). */
+    async function chuanBi(w, h, o, bay_, voi = () => false) { // voi(): người chơi đang đợi, chưa có bàn nào trước mặt, cứ làm một mạch
+        const nghi = () => new Promise(xong => setTimeout(xong)), lat = o.w > o.h * 1.15;
+        let tu = performance.now();
+        for (const _ of dungTung(lat)) if (performance.now() - tu > (voi() ? 60 : 9)) { await nghi(); if (dong_) return; tu = performance.now(); }
+        await nghi(); if (dong_) return;
+        W = Math.max(1, w); H = Math.max(1, h); khung = o; nghieng = lat ? .7 : .52;
+        cam.aspect = W / H; cam.updateProjectionMatrix(); tinhToan(); datMay(toan);
+        for (const viec_ of bay_) { viec_(); if (!voi()) await nghi(); if (dong_) return; }
+        // Card đồ hoạ biên dịch ở phía sau; máy không hỗ trợ thì khung đầu tự biên dịch như trước
+        await Promise.race([may.compileAsync(canh, cam), new Promise(xong => setTimeout(xong, 6000))]);
+        if (dong_) return;
+        if (voi()) return;
+        // Nạp sẵn từng tấm hình rồi vẽ thử một khung lúc chưa ai thấy, để khi thay vào thì khung đầu đã nhẹ
+        may.setPixelRatio(Math.min(devicePixelRatio || 1, nhe ? 1.3 : 2)); may.setSize(W, H, false);
+        const hinh = new Set(); canh.traverse(o => { if (o.material?.map) hinh.add(o.material.map); });
+        for (const t of hinh) { may.initTexture(t); await nghi(); if (dong_) return; }
+        // Đưa từng khối lên card đồ hoạ một: ẩn hết rồi hiện dần, mỗi khối một khung thử
+        const khoi = []; the.traverse(o => { if (o.isMesh && o.visible && o.geometry.attributes.position.count > 3000) { khoi.push(o); o.visible = false; } });
+        const canBong = may.shadowMap.needsUpdate; may.shadowMap.needsUpdate = false; datMay(toan);
+        may.render(canh, cam); await nghi(); if (dong_) return;
+        for (const o of khoi) { o.visible = true; may.render(canh, cam); await nghi(); if (dong_) return; }
+        if (canBong && !nhe) { may.shadowMap.needsUpdate = true; may.render(canh, cam); await nghi(); }
+    }
+
     function doKhung(w, h, o) {
+        moMan = true;
         W = Math.max(1, w); H = Math.max(1, h); khung = o;
         may.setPixelRatio(Math.min(devicePixelRatio || 1, nhe ? 1.3 : 2)); may.setSize(W, H, false);
         cam.aspect = W / H; cam.updateProjectionMatrix();
@@ -698,7 +736,7 @@ export function dungCho(canvas, { nhe = false, calm = false, nha, o: CAC_O, ke: 
     }
 
     // ==================== VÒNG VẼ ====================
-    let khungHinh = 0, truoc = performance.now(), dong_ = false, gioHien = null, gioDich = 0, doGio = 1, denSang = 0, T0 = 0, lanVe = 0;
+    let moMan = false, khungHinh = 0, truoc = performance.now(), dong_ = false, gioHien = null, gioDich = 0, doGio = 1, denSang = 0, T0 = 0, lanVe = 0;
     const mauA = new T.Color(), mauB = new T.Color();
     function troiGio(k) {
         const a = gioHien || GIO[k], b = GIO[k], t = doGio;
@@ -712,6 +750,7 @@ export function dungCho(canvas, { nhe = false, calm = false, nha, o: CAC_O, ke: 
     function lap(now) {
         if (dong_) return;
         khungHinh = requestAnimationFrame(lap);
+        if (!moMan) { truoc = now; return; } // còn đang dựng, chưa có gì để vẽ
         const dt = Math.min(.05, (now - truoc) / 1000); truoc = now;
         if (document.hidden) return;
         T0 += dt;
@@ -750,6 +789,7 @@ export function dungCho(canvas, { nhe = false, calm = false, nha, o: CAC_O, ke: 
 
     return {
         khung: doKhung,
+        chuanBi,
         get thongKe() { return { ...may.info.render }; },
         /** Chỗ của ô i trên màn hình (px trong khung vẽ). */
         o(i) {
