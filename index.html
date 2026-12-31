@@ -497,15 +497,7 @@
                     <button class="sap sap-cham fun-photo" id="open-photo"><img class="sap-hinh" src="art/3d/i-anh.webp?v=gam1" width="360" height="360" alt="" loading="lazy"><strong>Tiệm ảnh Tết</strong><span>Ghép mặt cả nhà vào áo dài, áo vest.</span></button>
                     <button class="sap sap-dong fun-fortune" data-panel="fortune"><img class="sap-hinh" src="art/3d/i-que.webp?v=gam1" width="360" height="360" alt="" loading="lazy"><strong>Gieo quẻ</strong><span>Quẻ nhanh mỗi ngày, xin nhiều dê dỗi.</span></button>
                     <button class="sap sap-son" data-deloc="chat"><img class="sap-hinh" src="art/3d/i-tam.webp?v=gam1" width="360" height="360" alt="" loading="lazy"><strong>Tám với Dê Lộc</strong><span>Hỏi xoáy đáp xoay với chú dê.</span></button>
-                </div>
-            </section>
-            <section class="khu" aria-labelledby="khu-chu">
-                <h2 id="khu-chu">Xưởng chữ</h2>
-                <div class="day-sap">
-                    <button class="sap sap-son fun-studio" data-studio="wish"><img class="sap-hinh" src="art/3d/i-chu.webp?v=gam1" width="360" height="360" alt="" loading="lazy"><strong>Trợ lý viết chữ</strong><span>Lời chúc, câu đối, lời mời có ngay.</span></button>
-                    <button class="sap sap-dao" data-panel="card"><img class="sap-hinh" src="art/3d/i-thiep.webp?v=gam1" width="360" height="360" alt="" loading="lazy"><strong>Quầy thiệp</strong><span>Viết cho người thương, tải về gửi luôn.</span></button>
-                    <button class="sap sap-dong" data-deloc="ve"><img class="sap-hinh" src="art/3d/i-ve.webp?v=gam1" width="360" height="360" alt="" loading="lazy"><strong>Vè theo tên</strong><span>Đưa tên đây, dê đọc vè cho nghe.</span></button>
-                    <button class="sap sap-son" data-hoi="xinchu"><img class="sap-hinh" src="art/3d/i-but.webp?v=gam1" width="360" height="360" alt="" loading="lazy"><strong>Xin chữ ông đồ</strong><span>Muốn chữ gì ông đồ viết chữ đó, tự tô cũng được.</span></button>
+                    <button class="sap sap-son sap-rong fun-studio" data-studio="wish"><img class="sap-hinh" src="art/3d/i-chu.webp?v=gam1" width="360" height="360" alt="" loading="lazy"><span class="xuong-loi"><strong>Xưởng chữ</strong><span>Lời chúc, thiệp, vè theo tên, xin chữ ông đồ.</span></span></button>
                 </div>
             </section>
             </div>
@@ -1054,6 +1046,7 @@
                         <button class="text-button" type="button" id="xem-ti-le" aria-label="Xem giải và tỉ lệ">Tỉ lệ</button>
                     </div>
                     <button class="btn btn-gold btn-lg" id="spinBtn">Quay ngay</button>
+                    <div class="quay-cho" id="quay-wheel"></div>
                 </section>
                 <aside class="play-info"></aside>
             </div>
@@ -1086,6 +1079,7 @@
                     <h2>Chọn vé, xin vía</h2>
                     <p class="play-hint">Chọn một vé rồi vuốt ngón tay để cào.</p>
                     <div class="play-welcome"><span id="scratch-player-name"></span><span id="scratch-turns-left"></span></div>
+                    <div class="quay-cho" id="quay-scratch"></div>
                     <div class="scratch-grid" id="scratch-grid"></div>
                 </section>
                 <aside class="play-info"></aside>
@@ -1204,10 +1198,11 @@
     <link rel="stylesheet" href="photo.css?v=sap3">
     <link rel="stylesheet" href="hoi.css?v=doi1">
     <link rel="stylesheet" href="xin-chu.css?v=sap4">
+    <link rel="stylesheet" href="xuong-chu.css?v=xc1">
     <link rel="stylesheet" href="gop.css?v=doi1">
     <link rel="stylesheet" href="chay.css?v=ux3">
     <link rel="stylesheet" href="xuan.css?v=xuan7">
-    <link rel="stylesheet" href="vedoan.css?v=ux4">
+    <link rel="stylesheet" href="vedoan.css?v=nhip1">
     <link rel="stylesheet" href="bai.css?v=doi1">
     <link rel="stylesheet" href="chen.css?v=chen15">
     <link rel="stylesheet" href="phao.css?v=tua1">
@@ -1221,30 +1216,30 @@
     <link rel="stylesheet" href="giao-thua.css?v=gy30">
     <link rel="stylesheet" href="hen-gio.css?v=hg2">
     <link rel="stylesheet" href="phong-nhanh.css?v=mot1">
-    <link rel="stylesheet" href="quay.css?v=quay1">
+    <link rel="stylesheet" href="quay.css?v=quay2">
     <link rel="stylesheet" href="cai.css?v=cai1">
     <link rel="stylesheet" href="dong.css?v=dong3">
     <link rel="stylesheet" href="lich-boc.css?v=sap3">
 
     <script defer src="dem.js?v=boc1"></script>
-    <script defer src="tet.js?v=ux4"></script>
+    <script defer src="tet.js?v=xc1"></script>
     <script defer src="fair.js?v=phong1"></script>
     <script defer src="ai.js?v=tet27.10"></script>
     <script defer src="ai-may.js?v=gm8"></script>
     <script async src="art/tet-collection.js?v=tet27.6"></script>
-    <script defer src="studio.js?v=gm1"></script>
+    <script defer src="studio.js?v=xc1"></script>
     <script defer src="budget.js?v=quy1"></script>
     <script defer src="art/portrait.js?v=sap3"></script>
     <script defer src="photo.js?v=sap3"></script>
     <script defer src="firebase-client.js?v=ghe1"></script>
     <script defer src="payout.js?v=phong1"></script>
-    <script defer src="quay.js?v=quay1"></script>
+    <script defer src="quay.js?v=quay3"></script>
     <script defer src="am.js?v=thu2"></script>
     <script defer src="xoay.js?v=doi1"></script>
     <script defer src="vfx.js?v=may1"></script>
-    <script defer src="reveal.js?v=gy30"></script>
+    <script defer src="reveal.js?v=quay2"></script>
     <script defer src="moi.js?v=ghe1"></script>
-    <script defer src="app.js?v=gon1"></script>
+    <script defer src="app.js?v=gop2"></script>
     <script defer src="rieng-tu.js?v=cho4"></script>
     <script defer src="hen-gio.js?v=phong1"></script>
     <script defer src="phong-nhanh.js?v=mot1"></script>
@@ -1255,7 +1250,7 @@
     <script defer src="cay.js?v=gy33"></script>
     <script defer src="giao-thua.js?v=gy30"></script>
     <script defer src="deloc-brain.js?v=gm10"></script>
-    <script defer src="deloc.js?v=gy34"></script>
+    <script defer src="deloc.js?v=xc1"></script>
     <script defer src="hoi-art.js?v=tro8"></script>
     <script defer src="hoi-data.js?v=chung1"></script>
     <script defer src="hoi.js?v=ux6"></script>
@@ -1265,7 +1260,8 @@
     <script defer src="chu-mau.js?v=chu3"></script>
     <script defer src="chu-phong.js?v=phong1"></script>
     <script defer src="chu-but.js?v=gy30"></script>
-    <script defer src="xin-chu.js?v=sap4"></script>
+    <script defer src="xin-chu.js?v=xc1"></script>
+    <script defer src="xuong-chu.js?v=xc1"></script>
     <script defer src="gop-core.js?v=gop1"></script>
     <script defer src="gop-ban.js?v=tro2"></script>
     <script defer src="gop.js?v=cho1"></script>
@@ -1277,8 +1273,8 @@
     <script defer src="xuan.js?v=xuan8"></script>
     <script defer src="chay-core.js?v=chay1"></script>
     <script defer src="chay.js?v=ux6"></script>
-    <script defer src="vedoan-nao.js?v=ve1"></script>
-    <script defer src="vedoan.js?v=tro4"></script>
+    <script defer src="vedoan-nao.js?v=nhip1"></script>
+    <script defer src="vedoan.js?v=nhip1"></script>
     <script defer src="bai-core.js?v=tro2"></script>
     <script defer src="bai-ban.js?v=tro2"></script>
     <script defer src="bai-thoai.js?v=noi2"></script>

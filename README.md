@@ -114,6 +114,7 @@ Máy không có WebGL 2 thì `Xin xăm nhanh` chạy bản vẽ phẳng (`bocPha
 
 - `vedoan-nao.js`: đề, cách so câu đoán (bỏ dấu, chấp nhận tên gọi khác), các pha của bàn, nét vẽ gọn, và mạng nhận 100 loại hình chạy ngay trên máy người chơi. Trọng số ở `art/ve/nao.bin` (0,14 MB), chỉ tải khi vào vẽ. `tests/vedoan.cjs` chấm mạng trên 200 tranh mẫu.
 - Mạng học từ bộ [Quick, Draw!](https://github.com/googlecreativelab/quickdraw-dataset) của Google, giấy phép CC BY 4.0. Phải giữ dòng ghi nguồn ở cuối sạp.
+- Ở bàn chung, chủ bàn chọn giờ vẽ mỗi lượt: Nhanh 75 giây, Thoải mái 2 phút (mặc định), Thong thả 3 phút, ghi ở `van.t`. Cả bàn đoán ra thì qua lượt liền. `tests/vedoan-ban.cjs` cho ba máy ngồi chung một bàn trên bộ giả lập.
 - Vẽ một mình có năm kiểu (`KIEU` trong `vedoan.js`): Vẽ kỹ, Nhanh tay, Một nét, Nhắm mắt, Năm nét. Dê chỉ chốt khi bấm Xong hoặc hết giờ; riêng Nhanh tay được chen ngang khi đã đủ nét, đã nhấc bút và chắc liền ba nhịp. Chấm một tới ba sao theo độ chắc của mạng.
 - Vẽ một mình thì tranh không rời máy. Ở bàn chung, nét vẽ được lưu ở Realtime Database cho người có mã bàn xem, và xoá khi rời bàn hoặc khi bàn bỏ hoang được dọn.
 - Đề ở bàn chỉ gửi lên dạng mã băm, để không lộ khi nhìn lướt dữ liệu. Danh sách từ nằm trong mã nguồn nên người rành kỹ thuật vẫn dò ra được: điểm chỉ để vui.
@@ -212,7 +213,7 @@ Không cần đăng nhập. Toàn bộ nội dung nằm sau `#bao=` trong link n
 
 ## Quay mặt lúc bóc bao
 
-Trước khi bóc bao (bốc bao trong phòng, bao gửi qua link, bao giật) người chơi bật camera, trang vẽ hình camera và số lộc lên một canvas rồi ghi thành video dọc ngay trên máy, sau đó cho gửi hoặc lưu. Video không tải lên đâu cả. `firebase.json` mở `camera`, `microphone` cho chính trang này và cho phát video `blob:`. Vòng quay và cào thẻ chưa có vì kết quả lộ trước màn bóc. Trình duyệt trong Zalo, Facebook có thể chặn camera; chưa thử trên điện thoại thật. Mã ở `quay.js`, `quay.css`, kiểm tra bằng `node tests/quay.cjs`.
+Trước khi bóc bao (bốc bao trong phòng, bao gửi qua link, bao giật) người chơi bật camera, trang vẽ hình camera và số lộc lên một canvas rồi ghi thành video dọc ngay trên máy, sau đó cho gửi hoặc lưu. Video không tải lên đâu cả. `firebase.json` mở `camera`, `microphone` cho chính trang này và cho phát video `blob:`. Vòng quay và cào thẻ có nút này ngay ở màn chơi: máy ghi từ lúc vòng bắt đầu chạy hoặc từ cái cào đầu tiên, số lộc lên video đúng lúc kim dừng hay lớp bạc bong, rồi ghi tiếp sang màn kết quả. Trình duyệt trong Zalo, Facebook có thể chặn camera; chưa thử trên điện thoại thật. Mã ở `quay.js`, `quay.css`, kiểm tra bằng `node tests/quay.cjs`.
 
 ## Đón giao thừa cùng nhà
 

@@ -24,7 +24,11 @@ assert.equal(V.pha(d, t0 + 16500).p, 'lo'); q = V.pha(d, t0 + 24000); assert.dee
 delete d.trung; q = V.pha(d, t0 + 9000 + V.T * 1000 + 1); assert.equal(q.p, 'lo'); assert.equal(V.pha(d, t0 + 30000, t0 + 29000).p, 've'); delete d.ghe[0]; assert.equal(V.pha(d, t0 + 30000, t0 + 29000).p, 'lo', 'người vẽ rời bàn');
 d.ghe[0] = g(); d.ghe[6] = g({ h: 100 }); d.trung = { 100: { 2: t0 + 12000, 5: t0 + 15000 } }; assert.equal(V.pha(d, t0 + 16500).p, 'lo', 'người vào giữa lượt không kéo dài lượt');
 d.luot.k = 105; d.luot.g = 6; d.trung = {}; assert.equal(V.pha(d, t0 + 9000 + V.T * 1000 + 8000).p, 'het'); d.van.r = 2; for (const i in d.ghe) d.ghe[i].r = 2; assert.equal(V.pha(d, t0 + 9000).i, 0, 'ván mới bắt đầu lại từ lượt đầu');
-assert.equal(V.diemDoan(0, 0), 50 + V.T); assert.equal(V.diemDoan(0, 1e9), 50); assert.ok(V.soLuot(8) <= 24);
+assert.equal(V.diemDoan(0, 0), 50 + V.T);
+// Nhịp chơi ghi ở van.t: lượt dài đúng như chủ bàn chọn, điểm đoán vẫn cùng một thang.
+assert.deepEqual(Object.values(V.NHIP).map(x => x[1]), [75, 120, 180]);
+assert.equal(V.diemDoan(0, 0, 180), 130); assert.equal(V.diemDoan(0, 90000, 180), 90); assert.equal(V.diemDoan(0, 200000, 180), 50);
+{ const d2 = { van: { r: 1, s: 0, b: t0, n: 2, t: 120 }, ghe: { 0: g(), 1: g() }, luot: { k: 100, g: 0, h: 'x', d: '3', b: t0 } }; let k = V.pha(d2, t0 + 119000); assert.deepEqual([k.p, k.tong, k.con], ['ve', 120, 1000]); assert.equal(V.pha(d2, t0 + 121000).p, 'lo'); d2.trung = { 100: { 1: t0 + 30000 } }; assert.equal(V.pha(d2, t0 + 31000).p, 'lo', 'cả bàn đoán ra thì qua lượt sớm'); } assert.equal(V.diemDoan(0, 1e9), 50); assert.ok(V.soLuot(8) <= 24);
 (async () => {
     assert.equal(await V.maHoa('AB:100', 'con cọp'), await V.maHoa('AB:100', 'HO')); assert.notEqual(await V.maHoa('AB:100', 'con cọp'), await V.maHoa('AB:101', 'con cọp')); assert.match(await V.maHoa('a', 'b'), /^[0-9a-f]{64}$/);
     // Mạng nhận hình: chạy trên 200 tranh mẫu đã thu về 28x28 (hai tranh mỗi loại).
