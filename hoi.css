@@ -274,6 +274,7 @@
     .hoi-beat-grid {grid-template-columns:repeat(4,1fr);gap:7px}
     .hoi-beat-grid figure {padding:8px 2px}
     .hoi-actions .btn {flex:1 1 auto}
+    .hoi-actions .btn:not(.hoi-caller .btn) {flex-basis:0;min-width:min(132px,100%)} /* nút đi đôi rộng bằng nhau, không theo độ dài chữ */
     .hoi-answers {grid-template-columns:1fr;gap:11px}
     .hoi-answers .btn {min-height:54px}
     .hoi-plate {width:170px;margin-bottom:8px}

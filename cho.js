@@ -98,7 +98,7 @@ const Cho = (() => {
             previous = now;
             if (gaps.length < 70) return requestAnimationFrame(step);
             if (gaps.sort((a, b) => a - b)[42] < 21) return;
-            root.dataset.canh = rich() ? 'vua' : 'it';
+            May.ha();
             setTimeout(pace, 600);
         });
     }

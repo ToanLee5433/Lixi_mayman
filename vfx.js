@@ -81,7 +81,7 @@ const HatHinh = (() => {
 // Một khung vẽ hạt. Vfx.san là khung phủ cả trang; bầu trời trang chủ, TV, giao thừa có khung riêng.
 class KhungHat {
     constructor(canvas, { max = 5000, sharp = 2, cover = false, dots = 2.2e6 } = {}) { // dots: trần số điểm ảnh của khung vẽ
-        Object.assign(this, { canvas, max, sharp, cover, dots, head: 0, used: 0, ends: 0, frame: 0, epoch: performance.now(), slow: 0, late: 0, list: [] });
+        Object.assign(this, { canvas, max, sharp, cover, dots, head: 0, used: 0, ends: 0, frame: 0, epoch: performance.now(), slow: window.May?.yeu ? 1 : 0, late: 0, list: [] });
         this.data = new Float32Array(max * 24);
         this.loop = now => this.draw(now);
         this.resize = () => { if (this.frame) this.size(); };
@@ -191,7 +191,7 @@ class KhungHat {
         this.frame = requestAnimationFrame(this.loop);
         if (stamp - this.last > 27) this.late++; else this.late = Math.max(0, this.late - .25);
         this.last = stamp;
-        if (!this.slow && this.late > 16) { this.slow = 1; this.size(); }
+        if (!this.slow && this.late > 16) { this.slow = 1; this.size(); window.May?.ha(); }
         if (this.gl) { const gl = this.gl; gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform1f(this.now, now); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.used); }
         else if (this.pen) this.flat(now);
     }

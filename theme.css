@@ -141,7 +141,9 @@ input[type=range] {accent-color:var(--accent)}
 /* Mở bằng link mời (mau.js gắn .cho-link): giấu trang chủ tới khi thẻ mời hiện. Đặt ở tệp nạp đầu trang,
    kẻo trang kịp vẽ trang chủ trong lúc tệp kiểu cuối trang còn đang tải. */
 .cho-link #screen-home {visibility:hidden}
-.cho-link main::before {content:'Đang mở lời mời…';visibility:visible;position:fixed;inset:45% 0 auto;text-align:center;font-weight:700;color:var(--tren-nen)}
+.cho-link main::before {content:'Đang mở lời mời…';visibility:visible;position:fixed;left:50%;top:46%;translate:-50% -50%;width:min(340px,calc(100% - 40px));padding:176px 16px 30px;text-align:center;font-weight:800;font-size:1.1rem;
+    color:var(--ink);border:var(--vien);border-radius:var(--bo);box-shadow:var(--bong);background:url(art/3d/i-boc.webp?v=gam1) 50% 26px/136px no-repeat,var(--surface);animation:cho-moi 1.6s ease-in-out infinite alternate} /* mạng chậm thì thấy ngay là thư mời đang tới */
+@keyframes cho-moi {from {translate:-50% -50%} to {translate:-50% -52%}}
 
 /* --- Xoay ngang (xoay.js): khung trò quay 90 độ khi điện thoại vẫn đang dọc --- */
 .xoay {position:fixed!important;inset:0 auto auto var(--xw)!important;width:var(--xh)!important;height:var(--xw)!important;max-width:none!important;max-height:none!important;transform:rotate(90deg)!important;transform-origin:0 0}
