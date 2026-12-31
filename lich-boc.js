@@ -39,7 +39,7 @@
 
         function dau() {
             const t = C.to(nay), con = t.conTet;
-            $('#lb-dau').textContent = con > 1 ? `Còn ${con} ngày tới Tết` : con === 1 ? 'Tối nay giao thừa!' : con > -15 ? 'Đang Tết rồi!' : 'Lịch Tết Đinh Mùi';
+            $('#lb-dau').textContent = con > 1 ? `Còn khoảng ${con} ngày tới Tết` : con === 1 ? 'Tối nay giao thừa!' : con > -15 ? 'Đang Tết rồi!' : 'Lịch Tết Đinh Mùi';
         }
 
         // ---------- Tờ lịch và tờ quà nằm dưới ----------

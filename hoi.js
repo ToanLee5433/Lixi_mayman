@@ -734,7 +734,7 @@ const Hoi = (() => {
         leave(); current = id;
         root.dataset.view = id;
         document.getElementById('hoi-title').textContent = id === 'hub' ? 'Hội xuân Đinh Mùi' : titleOf(id);
-        document.getElementById('hoi-back').textContent = veNha(id) ? 'Trang chủ' : 'Các sạp khác';
+        document.getElementById('hoi-back').textContent = root.dataset.ve === 'do' ? 'Đồ Tết' : veNha(id) ? 'Trang chủ' : 'Các sạp khác';
         const chung = typeof Chung !== 'undefined' ? Chung : null; // bàn chung nhiều máy (chung.js)
         if (!chung?.chiem(id, stage)) { views[id](); chung?.gan(id, stage); }
         document.dispatchEvent(new CustomEvent('hoi:mo', { detail: id }));
@@ -751,16 +751,19 @@ const Hoi = (() => {
     };
     function open(id = 'hub') {
         if (!views[id]) id = 'hub';
+        // Bấm sạp ngay trong ngăn Đồ Tết thì nút lùi đưa về ngăn đó, không lạc sang danh sách Hội xuân.
+        const tuDoTet = !root.classList.contains('active') && !!document.querySelector('#screen-home.active #tab-do[aria-selected=true]');
         App.showScreen('screen-hoi');
         // Trang đang bận quay thưởng thì App giữ nguyên màn hiện tại.
         if (!root.classList.contains('active')) return;
+        root.dataset.ve = tuDoTet ? 'do' : '';
         render(id); window.scrollTo({ top: 0, behavior: 'instant' });
         const title = document.getElementById('hoi-title'); title.tabIndex = -1; title.focus({ preventScroll: true });
     }
     function init() {
         root = document.getElementById('screen-hoi'); stage = document.getElementById('hoi-stage');
         document.addEventListener('click', event => { const button = event.target.closest('[data-hoi]'); if (button) { document.querySelector('dialog[open]')?.close(); open(button.dataset.hoi); } });
-        document.getElementById('hoi-back').onclick = () => { if (veNha(current)) App.showScreen('screen-home'); else open('hub'); };
+        document.getElementById('hoi-back').onclick = () => { if (root.dataset.ve === 'do' || veNha(current)) App.showScreen('screen-home'); else open('hub'); };
         new MutationObserver(() => { if (!root.classList.contains('active') && current) { leave(); current = null; stage.innerHTML = ''; } }).observe(root, { attributes: true, attributeFilter: ['class'] });
         const wanted = new URLSearchParams(location.search).get('hoi');
         if (wanted && !Moi.link) open(wanted);

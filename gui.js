@@ -228,7 +228,7 @@ const Gui = {
         this.remember(data);
         Sound.play('flip');
         const text = data.t === 'xin'
-            ? (data.n ? data.n + ' ơi, ' : '') + data.g + ' đang đòi lì xì nè 🧧'
+            ? (data.n ? data.n + ' ơi, ' : '') + data.g + ' gửi lời xin lộc đầu năm 🧧'
             : (data.n ? data.n + ' ơi, ' : '') + data.g + ' gửi bạn một bao lì xì 🧧';
         if (!await this.share(text, url)) this.el('gui-link').scrollIntoView({ block: 'center' });
     },
@@ -325,7 +325,7 @@ const Gui = {
             <div class="nhan-duoi" id="nhan-duoi" aria-live="polite"></div>
             <div class="quay-cho"></div>`;
         root.querySelector('h1').textContent = xin ? (data.n ? data.n + ' ơi, có đơn xin lộc!' : 'Có đơn xin lộc!') : (data.n ? data.n + ' ơi, có lộc nè!' : 'Có lộc nè!');
-        root.querySelector('.nhan-ai').textContent = xin ? data.g + ' đang đòi lì xì bạn' : data.g + ' gửi bạn một bao';
+        root.querySelector('.nhan-ai').textContent = xin ? data.g + ' gửi lời xin lộc đầu năm' : data.g + ' gửi bạn một bao';
         const back = this.el('nhan-back');
         back.textContent = this.preview ? 'Quay lại sửa' : 'Trang chủ';
         back.onclick = () => this.preview ? App.showScreen('screen-gui') : App.showScreen('screen-home');
@@ -478,6 +478,7 @@ const Gui = {
         }
         parts.push(this.note());
         this.el('nhan-duoi').replaceChildren(...parts);
+        requestAnimationFrame(() => parts[0].scrollIntoView({ block: 'nearest', behavior: Vfx.quiet() ? 'auto' : 'smooth' }));
     },
     plea() {
         const data = this.data, ask = document.createElement('p');

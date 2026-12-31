@@ -128,8 +128,7 @@
                 <div class="xc-khung"><canvas tabindex="0" aria-label="Tờ giấy có hình chữ ${e(chu)} để tô. Đưa ngón tay quét mực vào trong chữ. Không tô được thì bấm Thầy viết hộ."></canvas></div>
                 <div class="xc-chan"><p data-v="loi" role="status">Quét ngón tay cho mực kín chữ. Đổi mực giữa chừng để chữ mang màu của riêng bạn.</p>
                     <div class="xc-muc" role="group" aria-label="Màu mực">${nutChon('mucto', Object.entries(ChuBut.muc).map(([k, v]) => [k, v[0], mauMuc[k]]), mucHop(), 'xc-mau')}</div>
-                    <div class="xc-hai"><button type="button" class="btn" data-v="lai">Viết lại</button><button type="button" class="btn" data-v="ho">Thầy viết hộ</button></div>
-                    <button type="button" class="btn btn-gold btn-lg btn-block" data-v="treo" hidden>Treo lên liễn</button></div>`;
+                    <div class="xc-hai"><button type="button" class="btn" data-v="lai">Viết lại</button><button type="button" class="btn" data-v="ho">Thầy viết hộ</button><button type="button" class="btn btn-gold" data-v="treo" hidden>Treo lên liễn</button></div></div>`;
             const v = s => phu.querySelector(`[data-v="${s}"]`), truoc = document.activeElement;
             document.body.appendChild(phu); phu.showModal(); document.documentElement.classList.add('xc-khoa');
             const to = phu.querySelector('canvas'), o = to.parentElement.getBoundingClientRect(), ti = Math.min(2, devicePixelRatio || 1);
@@ -138,7 +137,21 @@
             // Xoay máy giữa chừng hay nút dưới cao thêm: thu giấy cho vừa, chữ đã tô giữ nguyên
             const vua = () => { const b = to.parentElement.getBoundingClientRect(), ty = Math.min(1, b.width / rong, b.height / cao); to.style.width = rong * ty + 'px'; to.style.height = cao * ty + 'px'; };
             const canh = new ResizeObserver(vua); canh.observe(to.parentElement);
-            const tay = ChuBut.to(to, chu, { giay: nho.giay, muc: mucHop(), tienDo: (da, tong) => { v('dem').textContent = da >= tong ? 'Xong chữ' : da >= 68 ? `Đã tô ${da}% · còn chỗ nhấp nháy` : `Đã tô ${da}%`; } });
+            const XONG = { gioi: 'Thầy gật gù: tô gọn và chắc tay lắm, treo ngay đầu sạp.', kha: 'Có hồn đấy. Thêm vài Tết nữa là mở sạp được.', tam: 'Nét bay bổng, đậm chất riêng. Chữ của mình là quý nhất.' };
+            const loiDau = v('loi').textContent;
+            let mucTo = mucHop(), tay;
+            // Một lượt tô. Viết lại sau khi đã xong là trải tờ mới, chữ và mực đang chọn giữ nguyên.
+            const batDau = () => {
+                tay = ChuBut.to(to, chu, { giay: nho.giay, muc: mucTo, tienDo: (da, tong) => { v('dem').textContent = da >= tong ? 'Xong chữ' : da >= 68 ? `Đã tô ${da}% · còn chỗ nhấp nháy` : `Đã tô ${da}%`; } });
+                const luot = tay;
+                luot.xong.then(({ diem, ho }) => {
+                    if (!phu.isConnected || luot !== tay) return;
+                    v('loi').textContent = ho ? 'Thầy đỡ bút nốt cho. Vẫn là lộc của con.' : diem >= 84 ? XONG.gioi : diem >= 66 ? XONG.kha : XONG.tam;
+                    v('lai').disabled = false; v('ho').hidden = true; v('treo').hidden = false; v('treo').focus({ preventScroll: true });
+                    phu.classList.add('xong'); kit.sound('win', { vol: .7 }); Vfx.burst(to, 'nhu', { n: 30, power: 420 });
+                });
+            };
+            batDau();
             let daDong = false;
             const dong = giu => {
                 if (daDong) return; daDong = true;
@@ -153,16 +166,16 @@
             phu.addEventListener('close', () => dong(false));
             phuDong = () => dong(false);
             v('dong').onclick = () => dong(false);
-            v('lai').onclick = () => { tay.lamLai(); kit.sound('paper'); };
+            v('lai').onclick = () => {
+                kit.sound('paper');
+                if (!phu.classList.contains('xong')) { tay.lamLai(); return; }
+                tay.huy(); phu.classList.remove('xong');
+                v('treo').hidden = true; v('ho').hidden = false; v('ho').disabled = false; v('loi').textContent = loiDau;
+                batDau();
+            };
             v('ho').onclick = () => { v('ho').disabled = v('lai').disabled = true; v('dem').textContent = 'Đang viết'; tay.vietHo(); };
             // Mực trong hộp tô chỉ cho nét tay của khách; chữ thơ trên liễn vẫn theo mực đã chọn ở sạp
-            phu.querySelectorAll('[data-mucto]').forEach(b => { b.onclick = () => { tay.doiMuc(b.dataset.mucto); phu.querySelectorAll('[data-mucto]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); }; });
-            tay.xong.then(({ diem, ho }) => {
-                if (!phu.isConnected) return;
-                v('loi').textContent = ho ? 'Thầy đỡ bút nốt cho. Vẫn là lộc của con.' : diem >= 84 ? 'Thầy gật gù: tô gọn và chắc tay lắm, treo ngay đầu sạp.' : diem >= 66 ? 'Có hồn đấy. Thêm vài Tết nữa là mở sạp được.' : 'Nét bay bổng, đậm chất riêng. Chữ của mình là quý nhất.';
-                v('lai').disabled = v('ho').disabled = true; v('treo').hidden = false; v('treo').focus({ preventScroll: true });
-                phu.classList.add('xong'); kit.sound('win', { vol: .7 }); Vfx.burst(to, 'nhu', { n: 30, power: 420 });
-            });
+            phu.querySelectorAll('[data-mucto]').forEach(b => { b.onclick = () => { mucTo = b.dataset.mucto; tay.doiMuc(mucTo); phu.querySelectorAll('[data-mucto]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); }; });
             v('treo').onclick = () => { kit.seal('xinchu'); dong(true); };
             v('dong').focus({ preventScroll: true });
         }

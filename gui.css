@@ -72,7 +72,7 @@
 .nhan-ai-mo {display:grid;gap:12px;text-align:left}
 .nhan-ai-mo label {font-weight:700;overflow-wrap:anywhere}
 .nhan-ai-mo .input-field {margin-top:8px;font-weight:400}
-.nhan-thu {text-align:center;overflow-wrap:anywhere}
+.nhan-thu {text-align:center;overflow-wrap:anywhere;scroll-margin-bottom:calc(92px + env(safe-area-inset-bottom))}
 .nhan-thu p {font-size:1.12rem;line-height:1.6;text-wrap:pretty}
 .nhan-thu span {display:block;margin-top:8px;font-weight:700;color:var(--deep)}
 .nhan-xin {font:900 1.6rem/1.25 var(--serif);color:var(--vang-nhat);overflow-wrap:anywhere}
