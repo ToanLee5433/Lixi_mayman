@@ -23,6 +23,8 @@
     ], [
         { ten: 'Hạt dưa và cách chơi khác', muc: [
             m('Chỉ để vui', 'Hạt dưa không đổi ra tiền. Chơi một mình mà hết sạch thì được cho thêm 100.', v => v.hinh(H('hatdua'), 50, 50, 56)),
+            m('Bà con ngồi chung chiếu', 'Bà Năm, Chú Tư, Bé Na cũng chọn con mỗi ván, cho rôm rả. Không ăn hạt của ai.', v => v.hinh('art/3d/n-ba-hoi.webp?v=tro1', 20, 50, 28) + v.hinh('art/3d/n-chu-hoi.webp?v=tro1', 50, 50, 28) + v.hinh('art/3d/n-ti-hoi.webp?v=tro1', 80, 50, 28)),
+            m('Việc xin lộc', 'Luôn có ba việc nhỏ. Xong việc nào được thêm hạt dưa, lên danh hiệu, rồi có việc mới.', v => v.chu('Đặt Cua và trúng +15', 50, 28, 'nhan vua') + v.chu('Thắng hai ván liền +30', 50, 52, 'nhan vua') + v.chu('Trùm bầu cua', 50, 78, 'vang vua')),
             m('Đổi ý trước khi lắc', 'Bấm “Rút hết về” để lấy lại phần đã đặt, hoặc đặt y như ván trước.', v => v.nut('Rút hết', 50, 50, 70, '')),
             m('Chỉ lắc cho cả nhà', 'Đặt máy giữa chiếu, mọi người đặt kẹo bên ngoài, máy lo phần lắc.', v => v.hinh(H('bat'), 50, 50, 78)),
             m('Mỗi người một máy', 'Chọn “Chơi chung”: chủ bàn úp bát, ai cũng đặt trên máy mình, cả bàn thấy cùng một bát.', v => v.hinh('art/3d/dau-vui.webp?v=net1', 30, 50, 40) + v.hinh('art/3d/dau-cool.webp?v=net1', 70, 50, 40))

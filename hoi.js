@@ -182,6 +182,15 @@ const Hoi = (() => {
             triple: ['Bão! Ba con giống nhau, cả xóm nghe tiếng hú!']
         };
         let bets = {}, last = {}, chip = 10, state = 'bet', dice = ['ga', 'cua', 'ca'], solo = true, scene = null, pulse; // scene: hạt dưa và cửa đặt đang diễn lúc mở bát
+        const bc = store.bc = { viec: [], dem: {}, xong: 0, so: [], ba: '', thua: 0, ...store.bc };
+        bc.viec = bc.viec.filter(id => D.bcViec.some(q => q.id === id)).slice(0, 3);
+        while (bc.viec.length < 3) bc.viec.push(D.bcMoi(bc.viec));
+        let chieu; // con mỗi người bà con đặt ván này
+        const moiVan = () => { chieu = D.baConDat({ ba: bc.ba, thua: bc.thua, ra: bc.so.at(-1) }); if (chieu.ba !== bc.ba) { bc.ba = chieu.ba; bc.thua = 0; } };
+        const anhBaCon = { ba: 'n-ba-hoi', tu: 'n-chu-hoi', na: 'n-ti-hoi' };
+        const dauNguoi = id => `<img src="art/3d/${anhBaCon[id]}.webp?v=tro1" width="24" height="24" alt="">`;
+        const tenMat = f => D.faces.find(x => x[0] === f)[1];
+        moiVan();
         stage.innerHTML = `<div class="hoi-table">
             <div class="khung hoi-bowlside">
                 <p class="hoi-mc" id="hoi-say" role="status">${D.pick(say.start)}</p>
@@ -190,14 +199,25 @@ const Hoi = (() => {
             </div>
             <div class="khung hoi-betside">
                 <div class="hoi-purse"><span class="hoi-seed">${art('hatdua')}</span><b id="hoi-seeds"></b><span>hạt dưa</span><button class="text-button" id="hoi-clear">Rút hết về</button></div>
+                <ul class="bc-nguoi" id="bc-nguoi" aria-label="Bà con ngồi chung chiếu"></ul>
                 <div class="hoi-mat">${D.faces.map(([id, name]) => `<button data-face="${id}" aria-label="${name}">${art(id)}<span>${name}</span><b hidden></b></button>`).join('')}</div>
                 <div class="hoi-chips"><span>Mỗi lần chạm đặt</span>${segmented('chip', 'Số hạt dưa mỗi lần đặt', [['5', '5'], ['10', '10'], ['50', '50']], '10')}<button class="btn btn-sm" id="hoi-again" hidden>Đặt như ván trước</button></div>
                 <button class="btn btn-gold btn-lg btn-block" id="hoi-roll">Lắc bát</button>
                 <p class="hoi-note">Hạt dưa chỉ để vui, không đổi được ra tiền. Trúng một con ăn một, hai con ăn hai, ba con ăn ba.</p>
-            </div></div>`;
+            </div>
+            <section class="khung bc-viec" aria-label="Việc xin lộc"><h2>Việc xin lộc</h2><p class="bc-danh" id="bc-danh"></p><ul id="bc-viec"></ul><div class="bc-so" id="bc-so"></div></section></div>`;
         function bowl() { return '<img src="art/3d/h-bat.webp?v=tro4" width="448" height="292" alt="">'; }
         const total = () => Object.values(bets).reduce((a, b) => a + b, 0);
         const drawDice = () => { $('#hoi-dice').innerHTML = dice.map(face => `<i>${art(face)}</i>`).join(''); };
+        function veChieu(ra) { // ra: xúc xắc vừa mở, để đánh dấu ai trúng
+            $('#bc-nguoi').innerHTML = D.baCon.map(([id, ten]) => `<li class="${ra ? (ra.includes(chieu[id]) ? 'trung' : 'trat') : ''}">${dauNguoi(id)}<span>${ten}<b>${tenMat(chieu[id])}</b></span></li>`).join('');
+            $$('[data-face]').forEach(o => { o.querySelector('em')?.remove(); const ai = D.baCon.filter(([id]) => chieu[id] === o.dataset.face); if (ai.length) o.insertAdjacentHTML('beforeend', `<em aria-hidden="true">${ai.map(([id]) => dauNguoi(id)).join('')}</em>`); });
+        }
+        function veViec(moi = []) {
+            $('#bc-danh').innerHTML = `Đã xong <b>${bc.xong}</b> việc · ${D.bcDanh(bc.xong)}`;
+            $('#bc-viec').innerHTML = bc.viec.map(id => { const q = D.bcViec.find(x => x.id === id), da = bc.dem[id] || 0; return `<li class="${moi.includes(id) ? 'moi' : ''}"><span>${q.chu}${q.can > 1 ? ` <i>${da}/${q.can}</i>` : ''}</span><b>+${q.thuong}</b></li>`; }).join('');
+            $('#bc-so').innerHTML = bc.so.length ? `<span>Mấy ván trước</span>${bc.so.slice(-5).map(van => `<span class="bc-van" role="img" aria-label="${van.map(tenMat).join(', ')}">${van.map(f => art(f)).join('')}</span>`).join('')}` : '';
+        }
         function refresh() {
             $('#hoi-seeds').textContent = vn(scene ? scene.seeds : store.seeds);
             $$('[data-face]').forEach(button => {
@@ -216,6 +236,13 @@ const Hoi = (() => {
             // Tính xong và lưu trước rồi mới diễn, nên rời sạp giữa chừng cũng không lệch hạt nào.
             const bowl = $('#hoi-bowl'), purse = $('#hoi-seeds'), was = store.seeds, staked = total(), back = D.settle(bets, dice), triple = dice.every(face => face === dice[0]);
             state = 'open'; clearInterval(pulse); seal('baucua'); store.seeds += back; last = bets; bets = {}; scene = { seeds: was, bets: last };
+            let vuaXong = [], viecMoi = [], truoc = bc.viec;
+            if (solo) {
+                const kq = D.bcTinh(bc.viec, bc.dem, { bets: last, dice, baCon: chieu });
+                vuaXong = kq.xong; viecMoi = kq.viec.filter(id => !truoc.includes(id)); bc.viec = kq.viec; bc.dem = kq.dem; bc.xong += vuaXong.length;
+                store.seeds += vuaXong.reduce((a, q) => a + q.thuong, 0);
+            }
+            bc.thua = dice.includes(chieu.ba) ? 0 : bc.thua + 1; bc.so = [...bc.so, dice].slice(-8);
             const broke = solo && store.seeds < 5; if (broke) store.seeds = 100;
             save(); refresh();
             bowl.className = 'hoi-bowl open'; $('#hoi-plate').classList.remove('cho'); sound('bat'); sound('vut', { delay: .05, vol: .7 }); Vfx.burst($('#hoi-dice'), 'bui', { n: 14, power: 260 });
@@ -235,14 +262,23 @@ const Hoi = (() => {
             else if (back) text += back === staked ? 'Huề vốn, coi như tập thể dục tay.' : `Gỡ lại được ${back} hạt, còn hơn không.`;
             else text += D.pick(say.lose);
             if (broke) text += ' Hết sạch hạt dưa, bà ngoại dúi thêm 100 hạt và dặn chơi ít thôi.';
+            if (solo && !vuaXong.length) { // một người bà con lên tiếng cho rôm rả
+                const [id, ten] = D.pick(D.baCon), duoc = dice.includes(chieu[id]), con = tenMat(chieu[id]);
+                const loi = duoc ? { ba: `${con} của bà đó, thấy chưa!`, tu: 'Tui nói rồi mà!', na: 'Trúng rồi, cho con kẹo!' } : { ba: `Con ${con} nay ngủ quên rồi.`, tu: 'Ván sau gỡ, ván sau gỡ.', na: `Huhu, con ${con} trốn mất.` };
+                text += ` ${ten}: “${loi[id]}”`;
+            }
+            if (vuaXong.length) text += ` Xong ${vuaXong.length > 1 ? vuaXong.length + ' việc' : 'một việc'} xin lộc, thêm ${vuaXong.reduce((a, q) => a + q.thuong, 0)} hạt!`;
             $('#hoi-say').textContent = text;
+            if (solo) veChieu(dice);
+            veViec(viecMoi);
+            if (vuaXong.length) later(() => { Vfx.burst($('#hoi-say'), 'xu', { n: 14 }); Vfx.pop($('#hoi-say'), 1.05); sound('chuong', { note: 14 }); }, beat(380));
             // Cửa trật thì hạt bị gom về bát, cửa trúng thì hạt chạy về túi.
             const lost = Object.keys(last).filter(f => !dice.includes(f)), won = Object.keys(last).filter(f => dice.includes(f));
             lost.forEach(f => Vfx.fly($(`[data-face="${f}"]`), $('#hoi-dice'), { n: 5, kind: 'hat', size: 20, time: .5 })); if (lost.length) sound('chia', { delay: .1 });
             if (triple && (back || !solo)) { Vfx.shake($('.hoi-table'), 9); Vfx.celebrate(back ? 4 : 3, $('#hoi-dice')); } else if (back > staked) Vfx.celebrate(back - staked >= 60 ? 3 : 2, $('#hoi-dice')); else if (solo && !back) sound('thua'); else sound('ankhach');
             won.forEach(f => Vfx.fly($(`[data-face="${f}"]`), $('.hoi-seed'), { n: Math.min(12, 3 + Math.ceil(last[f] / 8)), kind: 'hat', size: 24, time: .7, each: i => { if (i < 9) sound('hat', { pitch: 1 + i * .05, vol: .8 }); } }));
             scene = null; state = 'bet'; refresh();
-            if (won.length || broke) { purse.textContent = vn(was); await wait(beat(560)); if (state === 'bet' && !total()) { Vfx.count(purse, was, store.seeds, { ms: 700, show: n => vn(Math.round(n)) }); Vfx.pop($('.hoi-purse'), 1.06); } }
+            if (won.length || broke || vuaXong.length) { purse.textContent = vn(was); await wait(beat(560)); if (state === 'bet' && !total()) { Vfx.count(purse, was, store.seeds, { ms: 700, show: n => vn(Math.round(n)) }); Vfx.pop($('.hoi-purse'), 1.06); } }
         }
         async function roll() {
             if (state === 'ready') return settleUp();
@@ -254,6 +290,7 @@ const Hoi = (() => {
             const side = $('.hoi-bowlside');
             if (side.getBoundingClientRect().top < 0) side.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });
             $$('[data-face]').forEach(b => b.classList.remove('hit'));
+            if (bc.so.length && $('#bc-nguoi li.trung, #bc-nguoi li.trat')) { moiVan(); veChieu(); }
             $('#hoi-bowl').className = 'hoi-bowl';
             $('#hoi-say').textContent = D.pick(say.shake);
             await wait(calm() ? 60 : 380); sound('bat'); sound('dap', { vol: .5, pitch: 1.4 });
@@ -272,6 +309,7 @@ const Hoi = (() => {
                 if (state !== 'bet' || !solo) return;
                 if (store.seeds < chip) { $('#hoi-say').textContent = `Còn ${store.seeds} hạt thôi, hạ mức đặt xuống nào.`; return; }
                 $$('.hit').forEach(b => b.classList.remove('hit'));
+                if ($('#bc-nguoi li.trung, #bc-nguoi li.trat')) { moiVan(); veChieu(); }
                 bets[button.dataset.face] = (bets[button.dataset.face] || 0) + chip;
                 store.seeds -= chip; song('hoi', 1); const stack = Math.min(7, 1 + Math.round(chip / 8)); $('#hoi-seeds').chay = -1; refresh();
                 sound('chia', { vol: .7 }); Vfx.fly($('.hoi-seed'), button.querySelector('b'), { n: stack, kind: 'hat', size: 20, time: .32, gap: .04, each: i => { sound('hat', { pitch: 1 + i * .07 }); if (!i) Vfx.pop(button.querySelector('b'), 1.35, 260); } });
@@ -279,18 +317,19 @@ const Hoi = (() => {
         });
         const refund = () => { store.seeds += total(); bets = {}; };
         $('#hoi-clear').onclick = () => { if (state === 'bet') { $('#hoi-seeds').chay = -1; refund(); refresh(); sound('chia'); } };
-        $('#hoi-again').onclick = () => { bets = { ...last }; store.seeds -= total(); $('#hoi-seeds').chay = -1; refresh(); sound('chia'); Object.keys(bets).forEach(f => Vfx.fly($('.hoi-seed'), $(`[data-face="${f}"]`), { n: 3, kind: 'hat', size: 20, time: .35, each: () => sound('hat') })); };
+        $('#hoi-again').onclick = () => { if ($('#bc-nguoi li.trung, #bc-nguoi li.trat')) { moiVan(); veChieu(); } bets = { ...last }; store.seeds -= total(); $('#hoi-seeds').chay = -1; refresh(); sound('chia'); Object.keys(bets).forEach(f => Vfx.fly($('.hoi-seed'), $(`[data-face="${f}"]`), { n: 3, kind: 'hat', size: 20, time: .35, each: () => sound('hat') })); };
         onSegment('chip', value => { chip = Number(value); });
         onSegment('solo', value => {
             if (state === 'bet') refund();
             solo = value === '1';
             $('.hoi-betside').classList.toggle('watch', !solo);
+            $('.bc-viec').hidden = !solo;
             $('#hoi-say').textContent = solo ? D.pick(say.start) : 'Đặt máy giữa chiếu, cả nhà tự đặt kẹo bên ngoài. Máy lo phần lắc.';
             refresh();
         });
         // Rời sạp giữa chừng thì trả lại phần đang đặt.
         cleanup.push(() => { refund(); save(); });
-        drawDice(); refresh();
+        drawDice(); veChieu(); veViec(); refresh();
     }
 
     // ---------- Lô tô ----------

@@ -584,3 +584,32 @@ body.dang-to {overflow:hidden}
 .hoi-sky .dh-ket .mam-sao .on {color:#f0a010}
 .dh-ket h2 {margin:0;font-size:1.25rem}
 .dh-ket .text-button {min-height:40px;margin-top:4px}
+
+/* Bầu cua: bà con chung chiếu và việc xin lộc */
+.bc-nguoi {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 10px;padding:0;list-style:none}
+.bc-nguoi li {display:flex;align-items:center;gap:5px;min-width:0;padding:4px 6px;border:1.5px solid #d9a04566;border-radius:999px;background:var(--soft);font-size:.72rem;line-height:1.15}
+.bc-nguoi li img {flex:none;width:34px;height:34px;margin:-3px 0}
+.bc-nguoi li span {min-width:0;white-space:nowrap}
+.bc-nguoi li b {display:block;font-size:.82rem}
+.bc-nguoi li.trung {border-color:#e08a00;background:var(--mai)}
+.bc-nguoi li.trat {opacity:.6}
+.hoi-mat button em {position:absolute;left:4px;top:4px;display:flex;pointer-events:none}
+.hoi-mat button em img {width:28px;height:28px;margin-right:-8px}
+.watch .bc-nguoi,.watch .hoi-mat button em {visibility:hidden}
+.bc-viec h2 {margin:0;font-size:1.25rem}
+.bc-danh {margin:2px 0 10px;font-size:.9rem}
+.bc-viec ul {display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.bc-viec li {display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:42px;padding:6px 12px;border:1.5px solid #d9a04580;border-radius:12px;background:var(--soft);font-weight:600;font-size:.92rem}
+.bc-viec li i {font-style:normal;color:var(--son)}
+.bc-viec li b {flex:none;color:#a35f00}
+.bc-viec li.moi {animation:bc-moi .5s cubic-bezier(.3,1.5,.5,1)}
+@keyframes bc-moi {from {opacity:0;transform:translateX(30px)}}
+.bc-so {display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;font-size:.8rem}
+.bc-so .bc-van {display:flex;padding:2px;border-radius:8px;background:var(--soft);border:1px solid #d9a04566}
+.bc-so .hoi-art {width:17px;height:17px}
+@media (min-width:761px) {
+.hoi-table > .bc-viec {grid-column:1}
+.hoi-table:has(> .bc-viec:not([hidden])) > .hoi-betside {grid-column:2;grid-row:1 / span 2}
+}
+[data-motion=reduce] .bc-viec li.moi {animation:none}
+@media (prefers-reduced-motion:reduce) {.bc-viec li.moi {animation:none}}

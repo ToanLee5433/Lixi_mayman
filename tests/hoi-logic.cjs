@@ -134,4 +134,15 @@ for (const t of H.tang) {
 }
 assert.deepEqual(plain(H.deNgay('2027-01-01')), plain(H.deNgay('2027-01-01')));
 assert.notDeepEqual(plain(H.deNgay('2027-01-01')), plain(H.deNgay('2027-01-02')));
+// Bầu cua: việc xin lộc đếm đúng, xong thì thay việc khác, không trùng.
+{
+    const van = (bets, dice) => ({ bets, dice, baCon: { ba: 'nai', tu: 'ga', na: 'ca' } });
+    let q = H.bcTinh(['cua', 'lien', 'bao'], {}, van({ cua: 5 }, ['cua', 'tom', 'bau']), () => 0);
+    assert.deepEqual(plain(q.xong.map(x => x.id)), ['cua']); assert.equal(q.dem.lien, 1); assert.ok(!q.viec.includes('cua')); assert.equal(new Set(q.viec).size, 3);
+    assert.equal(H.bcTinh(['lien', 'bao', 'doi'], { lien: 1 }, van({ cua: 5 }, ['nai', 'tom', 'bau'])).dem.lien, 0, 'hụt thì mất chuỗi');
+    assert.deepEqual(plain(H.bcTinh(['theoba', 'rieng', 'doi'], {}, van({ nai: 5 }, ['nai', 'nai', 'bau'])).xong.map(x => x.id)), ['theoba', 'doi']);
+    assert.deepEqual(plain(H.bcTinh(['rieng', 'bao', 'bacua'], {}, van({ tom: 5, bau: 5, cua: 5 }, ['tom', 'tom', 'tom'])).xong.map(x => x.id)), ['rieng', 'bao', 'bacua']);
+    for (let i = 0; i < 300; i++) { let v = []; while (v.length < 3) v.push(H.bcMoi(v)); assert.equal(new Set(v).size, 3); assert.ok(v.filter(id => H.faces.some(f => f[0] === id)).length <= 1); }
+    assert.equal(H.baConDat({ ba: 'cua', thua: 0 }).ba, 'cua'); assert.equal(H.bcDanh(0), 'Khách ghé chiếu'); assert.equal(H.bcDanh(9), 'Dân chơi đầu xuân');
+}
 console.log('Passed: bầu cua payouts, 420 ô ăn quan games, 500 lô tô tickets, lunar dates, content.');

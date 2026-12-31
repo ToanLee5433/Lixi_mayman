@@ -23,6 +23,43 @@ const HoiData = (() => {
         return sum + (hits ? (bets[face] || 0) * (hits + 1) : 0);
     }, 0);
 
+    // Bà con ngồi chung chiếu: mỗi người một kiểu đặt. Chỉ cho vui, không ăn hạt của ai.
+    const baCon = [['ba', 'Bà Năm'], ['tu', 'Chú Tư'], ['na', 'Bé Na']];
+    function baConDat(nho, r = random) { // nho: { ba: con ruột của Bà Năm, thua: số ván hụt liền, ra: xúc xắc ván trước }
+        const mat = () => faces[r(6)][0];
+        const ba = !nho.ba || nho.thua >= 3 ? mat() : nho.ba;
+        return { ba, tu: nho.ra?.length ? nho.ra[r(3)] : mat(), na: mat() }; // Chú Tư hay theo con vừa ra
+    }
+    // Việc xin lộc: mỗi lúc ba việc, xong việc nào được thưởng và có việc khác thế vào.
+    const ten = f => faces.find(x => x[0] === f)[1];
+    const trung = v => Object.keys(v.bets).filter(f => v.bets[f] && v.dice.includes(f));
+    const bcViec = [
+        ...faces.map(([f]) => ({ id: f, chu: `Đặt ${ten(f)} và trúng`, can: 1, thuong: 15, hop: v => trung(v).includes(f) })),
+        { id: 'doi', chu: 'Trúng một con ra từ hai viên trở lên', can: 1, thuong: 25, hop: v => trung(v).some(f => v.dice.filter(d => d === f).length > 1) },
+        { id: 'lien', chu: 'Thắng hai ván liền', can: 2, thuong: 30, lien: true, hop: v => trung(v).length > 0 },
+        { id: 'bacua', chu: 'Đặt ba cửa trở lên và trúng', can: 1, thuong: 15, hop: v => Object.keys(v.bets).length >= 3 && trung(v).length > 0 },
+        { id: 'theoba', chu: 'Đặt theo Bà Năm mà trúng', can: 1, thuong: 20, hop: v => trung(v).includes(v.baCon.ba) },
+        { id: 'rieng', chu: 'Trúng khi cả ba bà con đều trật', can: 1, thuong: 30, hop: v => trung(v).length > 0 && !Object.values(v.baCon).some(f => v.dice.includes(f)) },
+        { id: 'nam', chu: 'Thắng cho đủ năm ván', can: 5, thuong: 35, hop: v => trung(v).length > 0 },
+        { id: 'bao', chu: 'Gặp bão: ba viên giống nhau', can: 1, thuong: 60, hop: v => v.dice.every(d => d === v.dice[0]) }
+    ];
+    const bcMoi = (dang, vua, r = random) => { // một việc mới, không trùng việc đang làm, tối đa một việc đặt theo con
+        const coCon = dang.some(id => faces.some(f => f[0] === id));
+        const con = bcViec.filter(x => !dang.includes(x.id) && x.id !== vua && !(coCon && faces.some(f => f[0] === x.id)));
+        return con[r(con.length)].id;
+    };
+    // Tính một ván vào ba việc đang làm. Trả về việc mới, tiến độ mới và những việc vừa xong.
+    function bcTinh(viec, dem, van, r = random) {
+        const moi = [...viec], so = { ...dem }, xong = [];
+        viec.forEach((id, i) => {
+            const q = bcViec.find(x => x.id === id);
+            if (q.hop(van)) so[id] = (so[id] || 0) + 1; else if (q.lien) so[id] = 0;
+            if ((so[id] || 0) >= q.can) { xong.push(q); delete so[id]; moi[i] = bcMoi(moi, id, r); }
+        });
+        return { viec: moi, dem: so, xong };
+    }
+    const bcDanh = n => [...[[15, 'Trùm bầu cua'], [8, 'Dân chơi đầu xuân'], [3, 'Tay lắc của xóm']].find(x => n >= x[0]) || [0, 'Khách ghé chiếu']][1];
+
     // ---------- Ô ăn quan ----------
     // Ô 0 và ô 6 là quan. Ô 1–5 của người chơi 0, ô 7–11 của người chơi 1.
     const quanCell = i => i % 6 === 0;
@@ -437,5 +474,5 @@ const HoiData = (() => {
     // Bộ số có hạt giống (mulberry32), dùng cho bàn chung.
     const seeded = seed => { let s = seed >>> 0; return n => { s = s + 0x6d2b79f5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return Math.floor(((t ^ t >>> 14) >>> 0) / 4294967296 * n); }; };
 
-    return { seeded, random, shuffle, pick, faces, settle, newBoard, play, moves, think, worth, quanCell, ticket, fullRow, verses, spell, fruits, regions, judgeTray, chuongMam, mamKhach, mamKiem, mamGiai, mamNgay, mamCho, tang, raDe, deNgay, words, newYear, calendar, customs, yearName, firstFoot, quiz, quizRanks, decks, rounds, beatRow };
+    return { seeded, random, shuffle, pick, faces, settle, baCon, baConDat, bcViec, bcMoi, bcTinh, bcDanh, newBoard, play, moves, think, worth, quanCell, ticket, fullRow, verses, spell, fruits, regions, judgeTray, chuongMam, mamKhach, mamKiem, mamGiai, mamNgay, mamCho, tang, raDe, deNgay, words, newYear, calendar, customs, yearName, firstFoot, quiz, quizRanks, decks, rounds, beatRow };
 })();
