@@ -8,7 +8,9 @@ const HuongDan = (() => {
     const DS = { // trò: tên, hình ở mục lục, tệp nội dung
         chencho: ['Chen Chợ Tết', 'art/3d/cc-bia.webp?v=chen1', 'hd-chen.js?v=hd1'],
         tienlen: ['Tiến lên', 'art/3d/bai-quat-tl.webp?v=la1', 'hd-bai.js?v=hd1'],
-        lacuoi: ['Lá Cuối', 'art/3d/bai-quat-lc.webp?v=la1', 'hd-bai.js?v=hd1']
+        lacuoi: ['Lá Cuối', 'art/3d/bai-quat-lc.webp?v=la1', 'hd-bai.js?v=hd1'],
+        phao: ['Nổ Như Pháo', 'art/3d/phao-bia.webp?v=1', 'hd-phao.js?v=hd1'],
+        oanquan: ['Ô ăn quan', 'art/3d/i-banquan.webp?v=tro7', 'hd-quan.js?v=hd1']
     };
     let nho = { xem: {}, chi: {} };
     try { nho = { ...nho, ...JSON.parse(localStorage.getItem(KHOA)) }; } catch { /* Máy chặn lưu thì lần nào cũng như lần đầu. */ }
@@ -103,7 +105,7 @@ const HuongDan = (() => {
 
     // ---------- Bàn tay chỉ trên màn chơi thật ----------
     // tro.chi = { khung: '.lớp-bàn', goiY(khung, daXem) } trả về { khoa, o: phần tử cần chỉ, loi, hieu: có nút "Hiểu rồi" }
-    // hoặc null (đang không có gì để chỉ), hoặc 'het'.
+    // hoặc null (đang không có gì để chỉ), hoặc 'het'. Thêm rong: bề ngang lộ ra của đích; vung: vùng bóng nói phải tránh.
     let lop = null, dongHo = 0;
     const daThay = new Set();
     function tatChi(id) { if (id) { nho.chi[id] = 1; luu(); } lop?.remove(); lop = null; }
@@ -118,7 +120,8 @@ const HuongDan = (() => {
             lop.querySelector('.hd-tat').onclick = event => { event.stopPropagation(); tatChi(lop.dataset.tro); };
             lop.querySelector('.hd-hieu').onclick = event => { event.stopPropagation(); daThay.add(lop.dataset.tro + lop.dataset.khoa); lop.remove(); lop = null; };
         }
-        const dau = [id, g.khoa, g.loi, !!g.hieu, r.left | 0, r.top | 0, rongDich | 0, r.height | 0, innerWidth, innerHeight].join();
+        const vung = g.vung?.getBoundingClientRect() || r; // bóng nói đứng ngoài vùng này, khỏi che bàn chơi
+        const dau = [id, g.khoa, g.loi, !!g.hieu, vung.top | 0, r.left | 0, r.top | 0, rongDich | 0, r.height | 0, innerWidth, innerHeight].join();
         if (lop.dataset.dau === dau) return; // không đổi gì thì khỏi tính lại bố cục
         lop.dataset.dau = dau; lop.dataset.tro = id; lop.dataset.khoa = g.khoa;
         const vong = lop.querySelector('.hd-vong'), tay = lop.querySelector('.hd-tay'), bong = lop.querySelector('.hd-bong'), p = bong.querySelector('p');
@@ -132,7 +135,7 @@ const HuongDan = (() => {
         tay.style.left = `${r.left + rongDich / 2}px`; tay.style.top = `${r.top + r.height * (nguoc ? .35 : .6)}px`;
         const bw = bong.offsetWidth, bh = bong.offsetHeight;
         bong.style.left = `${Math.max(8, Math.min(rong - bw - 8, r.left + rongDich / 2 - bw / 2))}px`;
-        bong.style.top = `${Math.max(8, Math.min(cao - bh - 8, tren ? r.top - bh - (nguoc ? 66 : 14) : r.bottom + 56))}px`;
+        bong.style.top = `${Math.max(8, Math.min(cao - bh - 8, tren ? vung.top - bh - (nguoc && !g.vung ? 66 : 14) : vung.bottom + (g.vung ? 14 : 56)))}px`;
     }
     function canChi() {
         const hopDangMo = document.querySelector('dialog[open]');

@@ -50,6 +50,38 @@
 .hd-canh .hd-la.hd-toi-mo {filter:brightness(.55) saturate(.6)}
 .hd-bai-nho {font-weight:700}
 
+/* Đồ của Nổ Như Pháo vẽ theo cỡ khung */
+.hd-canh .hd-phao-la {border-width:.8cqw;border-radius:2.500cqw;padding:1cqw .5cqw;opacity:1}
+.hd-canh .hd-phao-la span {font-size:2.900cqw}
+.hd-canh .hd-phao-la.dung::after,.hd-canh .hd-phao-la.chon::before {font-size:2.800cqw}
+.hd-ong {display:flex;justify-content:center;gap:1.200cqw;width:100%;height:100%}
+.hd-ong i {height:10cqw;width:4cqw;border-radius:1cqw;background:linear-gradient(#ffd263 0 18%,#8a3a30 18%)}
+.hd-ong i.cham {background:linear-gradient(#fff3b0 0 18%,#ef2a22 18%);box-shadow:0 0 2cqw #ffb02a}
+.hd-hop-o.hd-bua {grid-template-columns:100%;align-content:center;justify-items:center;gap:1cqw;border-radius:5cqw;background:#ffc445;color:#4a0a06;box-shadow:0 0 0 .6cqw #fff1c2}
+.hd-hop-o.hd-bua svg {width:45%;height:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hd-hop-o.hd-bua span {font-size:4cqw}
+.hd-chu.hd-be {font-size:3.600cqw}
+.hd-hop-o.hd-vien img {width:84%;height:84%;object-fit:contain}
+.hd-canh.hd-nho .hd-dau {width:18cqw;height:18cqw;font-size:12cqw;line-height:18cqw}
+.hd-canh.hd-nho .hd-hop-o .btn {min-height:26cqw!important;font-size:12cqw!important}
+.hd-canh.hd-nho .hd-bua span {font-size:11cqw}
+
+/* Bàn Ô ăn quan thu nhỏ, màu gỗ như bàn thật */
+.hd-hop-o.hd-oq {border-radius:2.500cqw;background:#e8bd80;color:#3a0d0a;box-shadow:0 0 0 .5cqw #7a4312;place-content:center}
+.hd-hop-o.hd-oq-quan {border-radius:6cqw;background:#d9a45f}
+.hd-hop-o.hd-oq-sang {background:#ffdf9b;box-shadow:0 0 0 .8cqw #fff3a0}
+.hd-hop-o.hd-oq-chon {background:var(--mai,#ffc93c);box-shadow:inset 0 0 0 1cqw var(--son,#a90b15)}
+.hd-hop-o.hd-oq-toi {background:#e8bd8066;box-shadow:0 0 0 .5cqw #fff3a0}
+.hd-hop-o.hd-oq-an {background:var(--son,#a90b15);box-shadow:0 0 0 .8cqw #ffd263;color:#fff}
+.hd-soi {display:flex;flex-wrap:wrap;justify-content:center;gap:.5cqw;width:9.500cqw}
+.hd-soi i {width:2.600cqw;height:2.600cqw;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffdf4,#f6e2b8 55%,#b07a36);box-shadow:0 0 0 .25cqw #7a4a18}
+.hd-soi i.to {width:7cqw;height:8.500cqw;background:radial-gradient(circle at 35% 30%,#ff8a70,#d3121b 50%,#5e040a);box-shadow:0 0 0 .5cqw #ffcf6a}
+.hd-oq b {margin-top:.6cqw;padding:0 1.400cqw;border-radius:1.500cqw;background:#3a0d0a;color:#fff;font-size:3.400cqw;line-height:1.35}
+.hd-canh.hd-nho .hd-oq b {font-size:6cqw} .hd-canh.hd-nho .hd-soi {width:80%}
+
+/* Bàn Nổ Như Pháo trên điện thoại: nút dấu hỏi nằm dưới hàng nút, để tên món không bị ép */
+@media (max-width:520px) { .phao-tren [data-c=luat] {position:absolute;right:0;top:50px;width:40px;height:40px} }
+
 /* Ngón tay: đầu ngón nằm đúng toạ độ đặt */
 .hd-tay {position:absolute;z-index:8;width:0;height:0;pointer-events:none}
 .hd-tay svg {position:absolute;left:-4.500cqw;top:-1.200cqw;width:13cqw;height:auto;filter:drop-shadow(0 1.200cqw 1.200cqw #0008)}
