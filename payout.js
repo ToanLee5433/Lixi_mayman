@@ -22,8 +22,9 @@ const Payout = {
         if (!m) return 0;
         const unit = /^(?:tr|triệu|củ)$/.test(m[2]) ? 1e6 : /^(?:k|nghìn|ngàn)$/.test(m[2]) ? 1e3 : 1;
         const digits = m[1].replace(/\s/g, '');
-        // "200.000", "1.000k" là dấu ngăn hàng nghìn; "1,5 triệu", "2.5k" là số lẻ.
-        const value = Math.round(Number(unit === 1 || /^\d{1,3}(?:[.,]\d{3})+$/.test(digits) ? digits.replace(/[.,]/g, '') : digits.replace(',', '.')) * unit);
+        // "200.000", "1.000k" là dấu ngăn hàng nghìn; "1,5 triệu", "1,250tr", "2.5k" là số lẻ.
+        const nhom = unit === 1 || (unit === 1e3 ? /^\d{1,3}(?:[.,]\d{3})+$/ : /^\d{1,3}(?:\.\d{3})+$/).test(digits);
+        const value = Math.round(Number(nhom ? digits.replace(/[.,]/g, '') : digits.replace(',', '.')) * unit);
         return Number.isFinite(value) ? value : 0;
     },
     check({ bankName = '', bankAccount = '', bankHolder = '', hasQR = false }) {

@@ -14,14 +14,20 @@ const SoLoc = {
 
     // ---------- Tính sổ (không đụng tới trang, bài thử chạy được bằng node) ----------
     key(name) { return String(name || '').normalize('NFC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('vi'); },
-    // "50k", "50.000", "1tr", "200 nghìn" đều hiểu. Trả về null nếu không đọc được.
+    // "50k", "50.000", "1tr", "1tr5", "200 nghìn" đều hiểu. Trả về null nếu không đọc được.
     parseMoney(text) {
         const s = String(text || '').normalize('NFC').toLocaleLowerCase('vi').replace(/\s|₫|vnđ|vnd|đồng|đ/g, '');
-        const m = s.match(/^(\d+(?:[.,]\d+)*)(k|nghìn|ngàn|tr|triệu|củ)?$/);
-        if (!m) return null;
-        const unit = !m[2] ? 1 : ['k', 'nghìn', 'ngàn'].includes(m[2]) ? 1e3 : 1e6;
-        const digits = unit === 1 ? m[1].replace(/[.,]/g, '') : m[1].replace(',', '.');
-        const value = Math.round(Number(digits) * unit);
+        // "1tr5" là một triệu rưỡi, "1tr250" là 1.250.000.
+        const gop = s.match(/^(\d+)(?:tr|triệu|củ)(\d|\d{3})$/), m = s.match(/^(\d+(?:[.,]\d+)*)(k|nghìn|ngàn|tr|triệu|củ)?$/);
+        if (!gop && !m) return null;
+        let value;
+        if (gop) value = gop[1] * 1e6 + gop[2] * (gop[2].length === 1 ? 1e5 : 1e3);
+        else {
+            const unit = !m[2] ? 1 : ['k', 'nghìn', 'ngàn'].includes(m[2]) ? 1e3 : 1e6;
+            // "1.000k" là một triệu, không phải 1.000 đồng; "1,250tr" vẫn là một triệu hai trăm năm mươi nghìn.
+            const nhom = unit === 1 || (unit === 1e3 ? /^\d{1,3}(?:[.,]\d{3})+$/ : /^\d{1,3}(?:\.\d{3})+$/).test(m[1]);
+            value = Math.round(Number(nhom ? m[1].replace(/[.,]/g, '') : m[1].replace(',', '.')) * unit);
+        }
         return Number.isFinite(value) && value > 0 && value <= this.LIMIT ? value : null;
     },
     // Lượt "thêm lượt" không phải là lộc.

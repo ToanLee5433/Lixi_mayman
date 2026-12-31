@@ -10,6 +10,7 @@ assert.equal(SoLoc.parseMoney('2 củ'), 2000000);
 assert.equal(SoLoc.parseMoney('một cái ôm'), null);
 assert.equal(SoLoc.parseMoney('0'), null);
 assert.equal(SoLoc.parseMoney('999999tr'), null);
+for (const [text, value] of [['1tr5', 1500000], ['2 triệu 250', 2250000], ['1.000k', 1000000], ['1,250tr', 1250000], ['1tr50', null], ['5 trứng', null]]) assert.equal(SoLoc.parseMoney(text), value, text);
 
 // Hai người trùng tên khác tài khoản vẫn là hai dòng; lượt thêm lượt không tính.
 const wins = SoLoc.roomWins([
