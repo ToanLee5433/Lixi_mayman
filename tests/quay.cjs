@@ -12,7 +12,7 @@ const config = require('../firebase.json').hosting.headers.find(h => h.source ==
 const headers = Object.fromEntries(config.map(h => [h.key.toLowerCase(), h.value]));
 
 (async () => {
-    const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required'] });
+    const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--disable-gpu', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required'] });
     const open = async (width, height, hash) => {
         const context = await browser.newContext({ viewport: { width, height }, locale: 'vi-VN', permissions: ['camera', 'microphone'] });
         const page = await context.newPage();
@@ -108,7 +108,7 @@ const headers = Object.fromEntries(config.map(h => [h.key.toLowerCase(), h.value
         }
     };
     // Kim dừng hay lớp bạc vừa bong là số lộc đã lên video, lúc đó vẫn còn ở màn chơi.
-    const seen = page => page.waitForFunction(() => Quay.prize && document.body.dataset.screen !== 'screen-result', null, { timeout: 20000, polling: 'raf' });
+    const seen = page => page.waitForFunction(() => Quay.prize && document.body.dataset.screen !== 'screen-result' && { ...Quay.prize }, null, { timeout: 20000, polling: 'raf' });
     for (const [width, height] of [[390, 844], [320, 568], [1280, 800], [844, 390]]) for (const [mode, game] of Object.entries(games)) {
         const play = await open(width, height, '');
         await play.page.evaluate(mode => { App.previewGame(mode); }, mode);
@@ -119,8 +119,7 @@ const headers = Object.fromEntries(config.map(h => [h.key.toLowerCase(), h.value
         await play.shot(mode + '-bat');
         const shown = seen(play.page); // canh từ trước: vé cào chỉ đứng lại chưa tới một giây
         await game.play(play.page);
-        await shown;
-        const prize = await play.page.evaluate(() => ({ ...Quay.prize }));
+        const prize = await (await shown).jsonValue(); // lấy ngay lúc thấy, máy bận thì hỏi lại đã muộn
         assert.equal(prize.caption, game.caption);
         await play.shot(mode + '-so');
         // Sang màn kết quả vẫn đang ghi, số trên video trùng số trên thiệp.
