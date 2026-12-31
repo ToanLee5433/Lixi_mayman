@@ -486,7 +486,7 @@ const Wheel = {
         c.restore();
     },
     // Kim gõ vào từng nan: góc thật của vòng đang quay được đọc mỗi khung hình, nan nào đi qua thì kêu và hất kim
-    spin(finish, index) {
+    spin(finish, index, stopped) {
         if (this.spinning) return;
         this.spinning = true;
         const n = this.prizes.length, end = 7 - index / n, transform = 'rotate(' + end + 'turn)';
@@ -494,6 +494,7 @@ const Wheel = {
         const done = () => {
             el.style.transform = transform;
             stage.classList.remove('dang-quay'); pin.style.rotate = '';
+            stopped?.();
             if (!calm) {
                 stage.classList.add('trung');
                 Sound.play('dung'); Motion.buzz([20, 30, 40]);
@@ -2396,7 +2397,7 @@ const App = {
         const turns = this.getPlayerTurnStatus(this.currentRoom);
         document.getElementById('wheel-turns-left').innerHTML = 'Bạn còn <strong>' + turns.remaining + '</strong> lượt';
         document.getElementById('spinBtn').disabled = false; document.getElementById('wheelCenterBtn').style.pointerEvents = 'auto';
-        Wheel.init(this.currentRoom.prizes); this.showScreen('screen-game-wheel');
+        Wheel.init(this.currentRoom.prizes); Quay.offer(document.getElementById('quay-wheel'), 'vong'); this.showScreen('screen-game-wheel');
     },
     async spinWheel() {
         if (Wheel.spinning || this._drawInFlight) return;
@@ -2405,7 +2406,12 @@ const App = {
         try {
             const outcome = await this.drawFromServer();
             Wheel.init(outcome.displayPrizes);
-            Wheel.spin(() => this.handlePrizeWon(outcome.prize, outcome.room, false, { auto: true }), outcome.prizeIndex);
+            // Ghi từ lúc vòng bắt đầu chạy; số lộc lên video đúng lúc kim dừng.
+            Quay.start();
+            // Màn nhỏ: vừa kéo xuống bật camera thì kéo vòng quay về giữa cho người chơi còn thấy.
+            if (Quay.cam) document.getElementById('wheel-stage').scrollIntoView({ block: 'center', behavior: this.lite ? 'auto' : 'smooth' });
+            Wheel.spin(() => this.handlePrizeWon(outcome.prize, outcome.room, false, { auto: true }), outcome.prizeIndex,
+                () => Quay.reveal(PrizeLook.label(outcome.prize), this.currentPlayer + ' quay được'));
         } catch (e) {
             this._drawInFlight = false;
             document.getElementById('spinBtn').disabled = false; document.getElementById('wheelCenterBtn').style.pointerEvents = 'auto';

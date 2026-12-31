@@ -8,6 +8,13 @@ const Quay = {
     TAIL: 5000, // quay thêm chừng này sau khi số lộc hiện ra
     LIMIT: 45000, // bóc lâu quá cũng tự dừng
     TYPES: ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm'],
+    // Chữ theo từng trò: nút bật camera, lời dặn sau khi bật, chữ trên video lúc chờ số, lời nhắn khi không quay được.
+    LOI: {
+        bao: { nut: '🎥 Quay mặt lúc bóc', dan: 'Xong! Giờ bóc bao đi, máy tự quay.', cho: 'Đang bóc lì xì…', van: 'bóc' },
+        vong: { nut: '🎥 Quay mặt lúc trúng', dan: 'Xong! Giờ quay vòng đi, máy tự ghi.', cho: 'Đang quay vòng…', van: 'quay' },
+        cao: { nut: '🎥 Quay mặt lúc cào', dan: 'Xong! Giờ chọn vé cào đi, máy tự ghi.', cho: 'Đang cào vé…', van: 'cào' }
+    },
+    loi: null,
     cam: null, box: null, rec: null, prize: null, button: null, screen: null, watcher: null, raf: 0, turn: 0, timers: [],
 
     supported() {
@@ -22,12 +29,14 @@ const Quay = {
     },
 
     // Đặt nút "quay mặt" vào chỗ đã chừa sẵn trên màn sắp bóc.
-    offer(slot) {
+    offer(slot, tro = 'bao') {
         this.cancel();
+        this.watcher?.disconnect(); this.watcher = null;
+        this.loi = this.LOI[tro];
         if (!slot) return;
         slot.replaceChildren();
         if (!this.supported()) return;
-        const button = this.el('button', 'quay-nut', '🎥 Quay mặt lúc bóc');
+        const button = this.el('button', 'quay-nut', this.loi.nut);
         button.type = 'button';
         const note = this.el('p', 'quay-ghi', 'Video nằm trên máy bạn, không tải lên đâu cả.');
         note.setAttribute('aria-live', 'polite');
@@ -35,12 +44,14 @@ const Quay = {
         slot.append(button, note);
         this.button = button;
         this.note = note;
-        this.screen = slot.closest('.screen');
-        // Rời màn hình giữa chừng thì tắt camera luôn.
-        if (this.screen) {
-            this.watcher = new MutationObserver(() => { if (!this.screen.classList.contains('active')) this.cancel(); });
-            this.watcher.observe(this.screen, { attributes: true, attributeFilter: ['class'] });
-        }
+        this.follow(slot.closest('.screen'));
+    },
+    // Rời màn đang giữ camera thì tắt luôn. Vòng quay và vé cào chuyển sang màn kết quả thì gọi lại hàm này để quay tiếp.
+    follow(screen) {
+        this.watcher?.disconnect(); this.watcher = null;
+        if (!screen) return;
+        this.watcher = new MutationObserver(() => { if (!screen.classList.contains('active')) this.cancel(); });
+        this.watcher.observe(screen, { attributes: true, attributeFilter: ['class'] });
     },
 
     async turnOn(button, note) {
@@ -57,7 +68,7 @@ const Quay = {
         } catch {
             if (turn !== this.turn) return;
             button.disabled = false;
-            note.textContent = 'Chưa mở được camera. Nếu đang mở trong Zalo hay Facebook, hãy mở link bằng Chrome hoặc Safari. Không quay vẫn bóc được như thường.';
+            note.textContent = 'Chưa mở được camera. Nếu đang mở trong Zalo hay Facebook, hãy mở link bằng Chrome hoặc Safari. Không quay vẫn ' + this.loi.van + ' được như thường.';
             return;
         }
         // Người chơi đã bỏ đi trong lúc máy còn đang hỏi quyền.
@@ -79,7 +90,7 @@ const Quay = {
 
         button.disabled = false;
         button.textContent = 'Tắt camera';
-        note.textContent = 'Xong! Giờ bóc bao đi, máy tự quay.';
+        note.textContent = this.loi.dan;
         let last = 0;
         const paint = now => {
             this.raf = requestAnimationFrame(paint);
@@ -121,7 +132,7 @@ const Quay = {
             c.fillText(text, W / 2, y);
         };
         if (!this.prize) {
-            line('Đang bóc lì xì…', H - 90, 46, '#fff4d6');
+            line(this.loi.cho, H - 90, 46, '#fff4d6');
             return;
         }
         const age = Math.max(0, now - this.prize.at), grow = Math.min(1, age / 420);
@@ -151,7 +162,7 @@ const Quay = {
             rec = new MediaRecorder(picture, { ...(type && { mimeType: type }), videoBitsPerSecond: 2500000 });
             rec.start(500);
         } catch {
-            this.note.textContent = 'Máy này không ghi được video. Cứ bóc bao như thường nha.';
+            this.note.textContent = 'Máy này không ghi được video. Cứ ' + this.loi.van + ' như thường nha.';
             return;
         }
         this.rec = rec;
@@ -189,12 +200,12 @@ const Quay = {
         this.cam?.getTracks().forEach(track => track.stop());
         this.cam = null;
         this.box?.remove(); this.box = null;
-        if (this.button) { this.button.disabled = false; this.button.textContent = '🎥 Quay mặt lúc bóc'; this.note.textContent = ''; }
+        if (this.button) { this.button.disabled = false; this.button.textContent = this.loi.nut; this.note.textContent = ''; }
     },
     // Bỏ hẳn nút (màn không quay được, ví dụ xem lại kết quả cũ).
     clear(slot) {
         this.cancel();
-        this.watcher?.disconnect(); this.watcher = null;
+        this.follow(null);
         this.button = null;
         slot?.replaceChildren();
     },
@@ -203,7 +214,7 @@ const Quay = {
         const name = 'boc-li-xi.' + (blob.type.includes('mp4') ? 'mp4' : 'webm');
         const url = URL.createObjectURL(blob), file = new File([blob], name, { type: blob.type });
         const dialog = this.el('dialog', 'quay-xem');
-        dialog.setAttribute('aria-label', 'Video bóc bao của bạn');
+        dialog.setAttribute('aria-label', 'Video lúc mở lộc của bạn');
         const video = this.el('video');
         video.src = url; video.controls = true; video.playsInline = true; video.loop = true; video.autoplay = true;
         const note = this.el('p', '', 'Video chỉ nằm trên máy bạn. Đóng mà chưa lưu là mất.');
