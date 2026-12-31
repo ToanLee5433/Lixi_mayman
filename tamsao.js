@@ -17,9 +17,9 @@ const TamSao = (() => {
     const choCua = (ng, uid) => { const k = Object.keys(ng || {}).find(i => ng[i].u === uid); return k === undefined ? -1 : Number(k); };
     const coMat = (ghe, uid, r) => Object.values(ghe || {}).some(q => q.u === uid && q.r === r && q.o === 1);
     /** Đủ bài để qua bước chưa: ai còn ngồi đều đã nộp. Mười giây đầu vẫn đợi người chưa kịp vào; quá giờ 4 giây thì qua luôn. */
-    function quaBuoc(d, ghe, r, t, now) {
+    function quaBuoc(d, ghe, r, t, now, giay) { // giay: thể lệ khác (thi vẽ) tự đưa số giây của bước
         const b = d.buoc; if (!b || typeof b.b !== 'number') return false;
-        if (now >= b.b + giayBuoc(b.s, t) * 1000 + 4000) return true;
+        if (now >= b.b + (giay || giayBuoc(b.s, t)) * 1000 + 4000) return true;
         const nop = d.bai?.[b.s] || {}, ds = Object.entries(d.ng || {});
         return ds.some(([p]) => nop[p]) && ds.every(([p, q]) => nop[p] || (now > b.b + 10000 && !coMat(ghe, q.u, r)));
     }
@@ -41,12 +41,12 @@ const TamSao = (() => {
     const sachCau = t => String(t ?? '').normalize('NFC').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
 
     // ---------- Bắt đầu ván (chủ bàn) ----------
-    async function batDau(ban, t) {
+    async function batDau(ban, t, m = 'ts') {
         const ds = Object.values(ban.data.ghe || {}).filter((q, i, a) => a.findIndex(x => x.u === q.u) === i).map(q => ({ u: q.u, n: q.n }));
         if (ds.length < 3) throw new Error('Cần ít nhất ba người.');
         for (let i = ds.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ds[i], ds[j]] = [ds[j], ds[i]]; }
         const cu = ban.data.van?.r || 0, r = cu + 1, gio = firebase.database.ServerValue.TIMESTAMP, ref = db.ref('choiBan/' + ban.ma);
-        const ghi = { van: { r, s: crypto.getRandomValues(new Uint32Array(1))[0], b: gio, n: ds.length, t, m: 'ts' }, ...Object.fromEntries(ds.map((q, i) => [`chuyen/${r}/ng/${i}`, q])), [`chuyen/${r}/buoc`]: { s: 0, b: gio } };
+        const ghi = { van: { r, s: crypto.getRandomValues(new Uint32Array(1))[0], b: gio, n: ds.length, t, m }, ...Object.fromEntries(ds.map((q, i) => [`chuyen/${r}/ng/${i}`, q])), [`chuyen/${r}/buoc`]: { s: 0, b: gio } };
         if (cu) await ref.child('chuyen/' + cu).remove().catch(() => {}); // dọn sổ ván trước cho nhẹ bàn
         await ref.update(ghi);
     }
@@ -211,6 +211,6 @@ const TamSao = (() => {
         });
         return api;
     }
-    return { CAU, CX, laVe, giayBuoc, cuonCua, nguoiGiu, choCua, quaBuoc, loiDe, goiTranh, moTranh, sachCau, batDau, vao };
+    return { CAU, CX, laVe, giayBuoc, cuonCua, nguoiGiu, choCua, coMat, quaBuoc, loiDe, goiTranh, moTranh, sachCau, batDau, vao };
 })();
 if (typeof module !== 'undefined') module.exports = TamSao;

@@ -20,4 +20,18 @@
     .ts-so {grid-area:1/1/5/2} .ts-duoi {grid-area:4/2;align-self:end} .ts-cau {grid-area:3/2;align-self:start} .ts-cau:not([hidden]) ~ .ve-do {margin-top:58px} .ts-so li canvas {width:min(100%,52dvh)}
 }
 @media (max-width:370px) {.ve-san .ts-hang ~ .ts-duoi .btn {padding-inline:10px} .ve-san[data-p=ts] .ve-de b,.ve-san[data-p=so] .ve-de b {font-size:1.12rem} .ve-san[data-p=ts] .ve-tren,.ve-san[data-p=so] .ve-tren {gap:5px}}
+/* Thi vẽ bầu chọn: phòng tranh hai cột, máy rộng thì nhiều cột hơn. */
+.thi-phong {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;list-style:none;padding:3px}
+.thi-phong button,.thi-phong figure {display:grid;gap:4px;width:100%;margin:0;padding:6px;border:0;border-radius:14px;background:#fffaf0;color:#4a0a10;text-align:center;font:inherit;line-height:1.25}
+.thi-phong button:disabled {opacity:1;cursor:default} .thi-phong button[aria-pressed=true] {box-shadow:0 0 0 4px #ffcf6a;background:#ffe9b0} .thi-phong button.minh {opacity:.6}
+.thi-phong canvas {width:100%;height:auto;aspect-ratio:1;border-radius:9px;box-shadow:0 0 0 1px #c9b8a6} .thi-phong span {font-weight:600;font-size:.92rem;color:#8a5230;padding-block:2px}
+.thi-phong figcaption {display:grid} .thi-phong figcaption b {font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .thi-phong li.dau figure {background:#ffe08a;box-shadow:0 0 0 3px #ffb52e}
+.thi-de {display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:center;margin:2px 3px 8px;padding:8px 12px;border-radius:14px;background:#ffe0ea;color:#4a0a10;font-weight:600;line-height:1.35}
+.thi-bang {display:grid;gap:5px;list-style:none;padding:3px;margin-bottom:8px} .thi-bang li {display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 12px;border-radius:12px;background:#fffaf0;color:#4a0a10} .thi-bang i {font-style:normal;font-weight:700;text-align:center} .thi-bang b {overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .thi-bang span {font-weight:700;color:#8a5230} .thi-bang li.dau {background:#ffe08a}
+.thi-trong {text-align:center;padding:24px 12px;font-weight:600}
+.ve-hang.ts-hang span {grid-column:2;font-weight:700;font-size:.78rem;line-height:1.1;color:#ffe08a} .ve-hang.ts-hang.dong span {grid-column:1;text-align:center}
+@media (min-width:900px) and (min-height:520px),(max-height:520px) and (min-width:560px) {.thi-phong {grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}}
+.thi-hai {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px} .thi-hai .btn {min-width:0;width:100%}
+/* Máy nhỏ có thêm điểm: bỏ vòng chữ cái, để tên đủ chỗ. Ai nộp rồi thì cả ô đã đổi xanh. */
+@media (max-width:370px) {.ve-hang.ts-hang.thi-hang li {grid-template-columns:minmax(0,1fr);justify-items:center;padding:4px 2px} .ve-hang.ts-hang.thi-hang i {display:none} .ve-hang.ts-hang.thi-hang b {max-width:100%} .ve-hang.ts-hang.thi-hang span {grid-column:1}}
 @media (prefers-reduced-motion:reduce) {.ts-so ol li {animation:none} .ts-bay {animation-name:none;opacity:0}}
