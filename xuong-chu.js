@@ -16,9 +16,17 @@ const XuongChu = (() => {
     }
     /** khung: hộp hay màn vừa mở. dang: món đang mở, null là khung đang dùng cho việc khác. sau: thanh nằm ngay dưới phần tử này. */
     function gan(khung, dang, sau) {
+        const bay = !!dang && (!!document.querySelector('#screen-home.active') || oManXinChu());
+        // Ba hộp của xưởng mặc cùng một khung (xuong-chu.css): cùng cỡ, cùng tên, thanh đổi đứng yên một chỗ.
+        if (khung.matches('dialog')) {
+            khung.classList.toggle('xuong-hop', bay);
+            const ten = khung.querySelector(':scope > :is(.dialog-heading,.dl-dau) h2');
+            if (bay) { if (ten.textContent !== 'Xưởng chữ') ten.dataset.ten = ten.textContent; ten.textContent = 'Xưởng chữ'; }
+            else if (ten.textContent === 'Xưởng chữ') ten.textContent = ten.dataset.ten;
+        }
         let thanh = khung.querySelector(':scope > .xuong-doi');
         // Đang giữa phòng hay ván (mời vào phòng, màn kết quả) thì không bày thanh đổi, kẻo bấm nhầm là rời chỗ đó.
-        if (!dang || !(document.querySelector('#screen-home.active') || oManXinChu())) { if (thanh) thanh.hidden = true; return; }
+        if (!bay) { if (thanh) thanh.hidden = true; return; }
         if (!thanh) {
             thanh = document.createElement('nav');
             thanh.className = 'xuong-doi';

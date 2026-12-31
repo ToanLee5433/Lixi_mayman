@@ -111,9 +111,10 @@ const DeLoc = (() => {
         if (tab === 'chat' && typeof TroLy !== 'undefined') return TroLy.open();
         build();
         document.querySelectorAll('dialog[open]').forEach(d => { if (d !== dialog) d.close(); });
-        if (typeof XuongChu !== 'undefined') XuongChu.gan(dialog, tab === 've' ? 've' : null, dialog.querySelector('.dl-dau'));
         if (!dialog.open) dialog.showModal();
         show(Object.hasOwn(tabs, tab) ? tab : 'chat');
+        // Sau show(): vào từ Xưởng chữ thì tên hộp là "Xưởng chữ", không phải tên trò.
+        if (typeof XuongChu !== 'undefined') XuongChu.gan(dialog, tab === 've' ? 've' : null, dialog.querySelector('.dl-dau'));
         if (tab === 'chat' && matchMedia('(hover:hover)').matches) el('cau').focus();
     }
 

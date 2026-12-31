@@ -11,8 +11,16 @@
 :root:not(#_):not(#__) :where(.xuong-doi [aria-current]) {--bien:var(--bien-son);color:#ffe9b8}
 :root:not(#_):not(#__) :where(.xuong-doi button):active {transform:translateY(2px)}
 @media(max-width:359px) {:root:not(#_):not(#__) :where(.xuong-doi button) {font-size:.78rem}}
-#festival-dialog > .xuong-doi,#studio-dialog > .xuong-doi {margin:0 0 14px}
-.dl-hop > .xuong-doi {padding:9px 12px;background:var(--surface);border-bottom:var(--vien)}
+/* Ba hộp trong xưởng là một: cùng cỡ, cùng chỗ trên màn, đầu đề và thanh đổi dính trên đầu nên bấm đổi không có gì nhảy */
+:is(#studio-dialog,#festival-dialog,#dl-hop).xuong-hop {width:min(540px,calc(100% - 16px));height:min(800px,calc(100dvh - 16px));max-height:calc(100dvh - 16px);margin:auto;padding:0 16px 16px;overflow:auto;border-radius:24px}
+#dl-hop.xuong-hop {padding:0}
+:is(#studio-dialog,#festival-dialog,#dl-hop).xuong-hop > :is(.dialog-heading,.dl-dau) {position:sticky;top:0;z-index:4;flex:none;display:flex;align-items:center;gap:9px;height:68px;margin:0 -16px;padding:12px 16px 8px;border-radius:22px 22px 0 0;background:var(--surface);box-shadow:none;color:var(--deep)}
+#dl-hop.xuong-hop > .dl-dau {margin:0}
+.xuong-hop > :is(.dialog-heading,.dl-dau) h2 {flex:1;min-width:0;margin:0;font-family:var(--serif);font-size:1.6rem;line-height:1.2;color:var(--deep);white-space:nowrap}
+#dl-hop.xuong-hop > .dl-dau > :not(h2,#dl-dong) {display:none}
+.xuong-hop > :is(.dialog-heading,.dl-dau) :is(.round-tool,#dl-dong) {flex:none;width:44px;height:44px;min-height:44px}
+:is(#studio-dialog,#festival-dialog,#dl-hop).xuong-hop > .xuong-doi {position:sticky;top:68px;z-index:4;margin:0 -16px 12px;padding:2px 16px 10px;background:var(--surface)}
+#dl-hop.xuong-hop > .xuong-doi {margin:0;padding-inline:16px;border-bottom:var(--vien)}
 /* Mở vè từ Xưởng chữ thì một hàng nút là đủ, các trò khác của Dê Lộc vẫn vào từ ô của chúng */
 .dl-hop > .xuong-doi:not([hidden]) ~ .dl-tab {display:none}
 #hoi-stage > .xuong-doi {width:min(520px,100%);margin:0 auto 14px}

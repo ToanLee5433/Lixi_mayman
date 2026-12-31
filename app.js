@@ -1345,6 +1345,7 @@ const App = {
     showOdds(screen, room = this.currentRoom) {
         screen.querySelector('.prize-odds')?.remove();
         if (!room) return;
+        const lui = screen.querySelector('.back-btn'); if (lui) lui.textContent = room.preview ? 'Thoát chơi thử' : 'Rời phòng';
         const panel = screen.querySelector('.play-info');
         const details = document.createElement('details');
         details.className = 'prize-odds';
