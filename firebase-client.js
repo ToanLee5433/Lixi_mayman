@@ -90,7 +90,7 @@ const RoomService = (() => {
     // Gói miễn phí chỉ cho 100 máy nối một lúc, nên chỉ nối khi đang ngồi bàn chơi chung (hay mở phòng 6 số kiểu cũ),
     // xong việc thì nhả chỗ. Ai dùng db.ref() phải giữ chỗ trước bằng hold() hay keep().
     const holders = new Map(); // phiếu giữ chỗ -> true nếu tab ẩn lâu thì được tạm ngắt
-    const NGHI = 3000, AN_LAU = 10 * 60000;
+    const NGHI = 3000, AN_LAU = 3 * 60000;
     let resting, away;
     function keep(token, pausable = false) {
         clearTimeout(resting);
@@ -102,20 +102,45 @@ const RoomService = (() => {
         clearTimeout(resting);
         resting = setTimeout(() => window.db.goOffline(), NGHI); // vừa rời bàn hay mở bàn khác ngay thì khỏi nối lại
     }
-    /** Giữ một chỗ và đợi nối xong. Trả về hàm nhả chỗ, gọi nhiều lần cũng được. */
-    async function hold({ pausable = true, limit = 15000 } = {}) {
+    // REST không chiếm chỗ: gọi được mà vẫn không nối được thì là hết chỗ, không phải mất mạng.
+    async function reachable() {
+        const control = new AbortController(), timer = setTimeout(() => control.abort(), 5000);
+        try { return (await fetch(goc + 'thongKe.json?shallow=true' + (local ? '&ns=demo-lixi' : ''), { credentials: 'omit', signal: control.signal })).ok; }
+        catch { return false; }
+        finally { clearTimeout(timer); }
+    }
+    const screenNow = () => (document.body.dataset.screen || '') + '/' + (document.getElementById('screen-hoi')?.dataset.view || '');
+    /** Giữ một chỗ và đợi nối xong. Trả về hàm nhả chỗ, gọi nhiều lần cũng được.
+     *  Hết chỗ thì tự thử lại trong `full` mili giây và báo cho khách; khách đi màn khác thì thôi chờ. */
+    async function hold({ pausable = true, limit = 20000, full = 60000, every = 10000 } = {}) {
         await connect();
         const token = Symbol(), release = () => drop(token);
         keep(token, pausable);
         const state = window.db.ref('.info/connected');
         await new Promise((resolve, reject) => {
-            let timer;
-            const listen = snap => { if (!snap.val()) return; clearTimeout(timer); state.off('value', listen); resolve(); };
-            timer = setTimeout(() => {
-                state.off('value', listen); release();
-                reject(new Error('Chưa nối được bàn chơi chung. Mạng yếu hoặc đang đông người, bạn đợi một lát rồi thử lại.'));
-            }, limit);
+            const start = Date.now(), at = screenNow();
+            let timer, done = false;
+            const finish = error => {
+                done = true; clearTimeout(timer); state.off('value', listen);
+                if (!error) return resolve();
+                release(); reject(error);
+            };
+            const listen = snap => { if (snap.val()) finish(); };
+            const again = async () => {
+                const open = await reachable();
+                if (done) return;
+                if (screenNow() !== at) return finish(new Error('Đã thôi chờ bàn chơi chung.'));
+                if (Date.now() - start >= (open ? full : limit)) return finish(new Error(open
+                    ? 'Các bàn chơi chung đang kín chỗ. Đợi vài phút rồi Thử lại nhé.'
+                    : 'Chưa nối được bàn chơi chung, mạng đang yếu. Thử lại nhé.'));
+                if (open) {
+                    App.showToast('Bàn chơi chung đang đông, đang tự thử lại cho bạn…');
+                    window.db.goOffline(); window.db.goOnline(); // gọi nối ngay, không thì SDK giãn nhịp ngày càng lâu
+                }
+                timer = setTimeout(again, every * (.7 + Math.random() * .6)); // lệch nhau để khỏi ùa vào một lượt
+            };
             state.on('value', listen);
+            if (!done) timer = setTimeout(again, every);
         });
         return release;
     }
