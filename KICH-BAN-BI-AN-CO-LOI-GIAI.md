@@ -54,7 +54,7 @@ và thư của bà có thêm một câu.
 Mỗi tờ mở đầu "Bà nó,".
 
 0. **Đời** bà với tôi, Tết nào cũng chơi một trò: tôi ra vế trên, giấu vế dưới, bà đi kiếm. Năm nay tôi giấu kỹ. Bảy chữ. Kiếm đủ thì tôi chịu rửa lá gói bánh. *Chữ đầu tôi nhét ngay chỗ sáng nào bà cũng xé.*
-1. **Tôi** biết bà xé lịch có bao giờ chịu đeo kính đâu. Chữ kế tôi gửi thằng Dê. Hồi còn đi viết liễn, về tới ngõ là tôi hỏi bà một câu, hỏi hoài tới mức bà mắng tôi ham ăn. Hỏi nó đúng câu đó, nó đưa.
+1. **Tôi** biết bà xé lịch có bao giờ chịu đeo kính đâu. Chữ kế tôi gửi thằng Dê, bà kiếm nó mà tám một lát. Hồi còn đi viết liễn, về tới ngõ là tôi hỏi bà một câu, hỏi hoài tới mức bà mắng tôi ham ăn. Hỏi nó đúng câu đó, nó đưa.
 2. **May** mà thằng Dê còn nhớ, nó nhớ dai y như bà. Chữ kế nằm dưới mâm ngũ quả. Bày đúng kiểu nhà mình trong Nam, cầu trời đất cho vừa đủ mà xài, tôi mới đưa.
 3. **Nhất** trên đời là cái tật của bà. Gần sáu chục năm còn ngồi chung mâm, đâu phải nhờ Phúc nhờ Lộc, nhờ bà ráng nhịn tôi. Ra ông đồ xin lại cái chữ đó cho tôi.
 4. **Là** người hay quên thì bà cũng đừng quên cái tủ xăm ngoài đình. Tôi nhét chữ kế vô ngăn trùng với ngày đón giao thừa năm nay, tính theo lịch ta. Đừng đếm theo thói quen.
@@ -71,7 +71,7 @@ Mỗi tờ mở đầu "Bà nó,".
 > *(bảy chữ to sáng lên từng chữ)* **Đời tôi may nhất là gặp bà.**
 >
 > Ổng biết tật bà nên mới viết to. Ông già khôn dễ sợ.
-> Còn cái vụ bà cầm dép rượt con ngoài phố, đừng tưởng bà hỏi chuyện cưới xin. Tại con đi lẹ quá, bà chưa kịp dúi đòn bánh tét.
+> Còn cái trò Dê Chạy Tết, bà xách dép rượt theo, đừng tưởng bà hỏi chuyện cưới xin. Tại con đi lẹ quá, bà chưa kịp dúi đòn bánh tét.
 > Tết này về ăn cơm nghen. Cơm nóng.
 
 Phần thưởng: tải đôi liễn về, nút "Nhắn về nhà" (người chơi tự gửi tin cho gia đình mình), và một ngọn đèn nhỏ

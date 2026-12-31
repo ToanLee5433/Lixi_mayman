@@ -11,7 +11,7 @@ const AnCore = (() => {
     // Bảy tờ giấy. Chữ đầu mỗi tờ viết to: đọc nối bảy chữ to là một câu ông để riêng cho bà.
     const GIAY = [
         ['Đời', 'bà với tôi, Tết nào cũng chơi một trò: tôi ra vế trên, giấu vế dưới, bà đi kiếm. Năm nay tôi giấu kỹ. Bảy chữ. Kiếm đủ thì tôi chịu rửa lá gói bánh.', 'Chữ đầu tôi nhét ngay chỗ sáng nào bà cũng xé.'],
-        ['Tôi', 'biết bà xé lịch có bao giờ chịu đeo kính đâu. Chữ kế tôi gửi thằng Dê. Hồi còn đi viết liễn, về tới ngõ là tôi hỏi bà một câu, hỏi hoài tới mức bà mắng tôi ham ăn.', 'Hỏi nó đúng câu đó, nó đưa.'],
+        ['Tôi', 'biết bà xé lịch có bao giờ chịu đeo kính đâu. Chữ kế tôi gửi thằng Dê, bà kiếm nó mà tám một lát. Hồi còn đi viết liễn, về tới ngõ là tôi hỏi bà một câu, hỏi hoài tới mức bà mắng tôi ham ăn.', 'Hỏi nó đúng câu đó, nó đưa.'],
         ['May', 'mà thằng Dê còn nhớ, nó nhớ dai y như bà. Chữ kế nằm dưới mâm ngũ quả. Bày đúng kiểu nhà mình trong Nam, cầu trời đất cho vừa đủ mà xài, tôi mới đưa.', ''],
         ['Nhất', 'trên đời là cái tật của bà. Gần sáu chục năm còn ngồi chung mâm, đâu phải nhờ Phúc nhờ Lộc, nhờ bà ráng nhịn tôi.', 'Ra ông đồ xin lại cái chữ đó cho tôi.'],
         ['Là', 'người hay quên thì bà cũng đừng quên cái tủ xăm ngoài đình. Tôi nhét chữ kế vô ngăn trùng với ngày đón giao thừa năm nay, tính theo lịch ta.', 'Đừng đếm theo thói quen.'],
@@ -56,7 +56,10 @@ const AnCore = (() => {
         if (chuCuoi(text) === 'triam') return buoc >= 1 ? { triam: true, loi: 'Dê đứng im một lúc lâu… Câu đó ông chưa kịp nói ra miệng. Bạn đọc được rồi hả? Cất kỹ nghe, đừng kể ai.' } : null;
         if (xong) return null;
         if (buoc === 2 && comChua(text)) return { nhat: true, loi: 'Trời đất… đúng câu đó! Lâu lắm rồi mới có người hỏi. Ông dặn hễ nghe câu này thì đưa. Của bạn nè.' };
-        if (buoc === 2 && /\b(com|doi bung|ham an)\b/.test(tron(text))) return { loi: 'Gần rồi đó! Ông đói lắm, ông hỏi thẳng nồi cơm nấu tới đâu rồi.' };
+        // Hỏi trật món thì Dê nói cho biết đang gần, đừng để người chơi tưởng nói chuyện với bức tường.
+        const t = tron(text), an = buoc === 2 && !/\bcach\b/.test(t);
+        if (an && /\b(com|doi bung|ham an)\b/.test(t)) return { loi: 'Gần rồi đó! Ông đói lắm, ông hỏi thẳng nồi cơm nấu tới đâu rồi.' };
+        if (an && /\b(chin chua|banh|an gi|gi an|an chua)\b/.test(t)) return { loi: 'Đúng kiểu hỏi đó rồi! Mà ông hổng hỏi món đó, ông hỏi cái ngày nào nhà cũng nấu.' };
         if (!hoiOng(text)) return null;
         if (!buoc) return { loi: 'Ông hả… Hồi đó ông hay nhét giấy đỏ dưới chân trang nhà mình. Dê chỉ nói vậy thôi nha.' };
         return { loi: 'Dê gợi nhẹ nè: ' + GOI[Math.min(7, buoc)][0] };

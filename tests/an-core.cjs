@@ -41,6 +41,8 @@ assert.equal(C.de(1, 'cơm chín chưa'), null);
 assert.equal(C.de(2, 'cơm chín chưa').nhat, true);
 assert.equal(C.de(3, 'cơm chín chưa'), null);
 assert.match(C.de(2, 'đói bụng quá').loi, /Gần rồi/);
+assert.match(C.de(2, 'Bánh chưng chín chưa bà?').loi, /ngày nào nhà cũng nấu/);
+assert.equal(C.de(2, 'cách làm bánh chưng'), null);
 assert.equal(C.de(2, 'mấy ngày nữa Tết'), null);
 assert.equal(C.de(0, 'chúc Tết ông bà'), null);
 assert.equal(C.de(4, 'ông ngoại thích quà gì'), null);

@@ -24,7 +24,7 @@
 
 /* Chỗ giấu trong từng trò. */
 .lb-khoi,.xc-tranh,.hoi-sky {position:relative}
-.an-lich {position:absolute;right:-6px;top:52px;z-index:5}
+.an-lich {position:absolute;right:-6px;top:92px;z-index:5}
 .an-lien-giay {position:absolute;left:calc(50% + 34px);top:2px;z-index:3}
 .an-mam {position:relative;z-index:3;margin:-18px auto 0}
 .an-ngan {margin:8px auto 0}
@@ -68,7 +68,7 @@
 .an-dong {position:fixed;top:max(8px,env(safe-area-inset-top));right:8px;z-index:4;width:44px;height:44px;border:1.5px solid #e3ad4e80;border-radius:50%;background:#0d0509cc;color:#ffeac2;font-size:1.1rem;cursor:pointer}
 .an-tua {margin:0 auto 14px;font:900 1.35rem/1.2 var(--serif);letter-spacing:.03em}
 .an-hai-lien {display:flex;justify-content:center;align-items:flex-start;gap:12px}
-.an-lien {display:flex;flex-direction:column;flex:0 1 116px;gap:2px;padding:10px 4px;border:2px solid #ffcf6a;border-radius:6px;background:#c4161d;box-shadow:0 10px 24px #0009;font:400 2.15rem/1.35 "Ong Do Dai","Charm",serif;color:#ffe9b0}
+.an-lien {display:flex;flex-direction:column;flex:0 1 116px;gap:2px;padding:10px 4px;border:2px solid #ffcf6a;border-radius:6px;background:#c4161d;box-shadow:0 10px 24px #0009;font:700 1.9rem/1.6 "Charm",serif;color:#ffe9b0}
 .an-lien span {display:block;white-space:nowrap}
 .an-lien .moi {animation:an-hien 1.6s 1.6s ease both}
 @keyframes an-hien {from {transform:scale(2.4);opacity:0} 45% {opacity:1} to {transform:none;opacity:1}}
@@ -93,6 +93,6 @@
 .an-hoa i:nth-child(3n) {background:#ff9db4}
 @keyframes an-rung {from {transform:translate(0,0) rotate(0)} to {transform:translate(36px,105vh) rotate(420deg)}}
 
-@media (max-width:359px) {.an-doi {padding-left:3px;padding-right:3px} .an-doi p {gap:2px} .an-doi span {font-size:.8rem} .an-lien {font-size:1.8rem} .an-den {flex-basis:34px} .an-viec {grid-template-columns:1fr}}
+@media (max-width:359px) {.an-doi {padding-left:3px;padding-right:3px} .an-doi p {gap:2px} .an-doi span {font-size:.8rem} .an-lien {font-size:1.55rem} .an-den {flex-basis:34px} .an-viec {grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce) {.an-giay svg,.an-den-nho i,.an-den i,.an-troi,.an-lien .moi,.an-thu p,.an-bay b,.an-mo[open],.an-trap[open],.an-dem[open] {animation:none} .an-giay svg {transform:rotate(-7deg)}}
 html[data-motion=reduce] :is(.an-giay svg,.an-den-nho i,.an-den i,.an-troi,.an-lien .moi,.an-thu p,.an-bay b,.an-mo[open],.an-trap[open],.an-dem[open]) {animation:none}

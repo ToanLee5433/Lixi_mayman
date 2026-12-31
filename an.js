@@ -150,7 +150,7 @@ const An = (() => {
             ['Con hả.', 'Mắt bà giờ kém lắm. Chữ ổng, bà chỉ đọc được mấy chữ to đầu tờ. Mà đọc vậy là đủ.'],
             [cau],
             [(s.triam ? 'Con đọc ra trước cả bà hả? Giống y ổng. ' : '') + 'Ổng biết tật bà nên mới viết to. Ông già khôn dễ sợ.'],
-            ['Còn cái vụ bà cầm dép rượt con ngoài phố, đừng tưởng bà hỏi chuyện cưới xin. Tại con đi lẹ quá, bà chưa kịp dúi đòn bánh tét.'],
+            ['Còn cái trò Dê Chạy Tết, bà xách dép rượt theo, đừng tưởng bà hỏi chuyện cưới xin. Tại con đi lẹ quá, bà chưa kịp dúi đòn bánh tét.'],
             ['Tết này về ăn cơm nghen. Cơm nóng.', 'Bà']
         ];
         const tiep = nut('Nghe bà nói', 'btn btn-gold btn-block', () => {
@@ -158,7 +158,7 @@ const An = (() => {
             for (const x of phan) thu.append(typeof x === 'function' ? x() : tao('p', x === 'Bà' ? 'an-ky' : '', x));
             keu('paper', { vol: .5 });
             if (doan.length) tiep.textContent = 'Đọc tiếp'; else { tiep.remove(); d.append(viec); }
-            thu.lastChild.scrollIntoView({ block: 'nearest', behavior: lang() ? 'auto' : 'smooth' });
+            (doan.length ? tiep : viec).scrollIntoView({ block: 'nearest', behavior: lang() ? 'auto' : 'smooth' });
         });
         const viec = tao('div', 'an-viec');
         viec.append(
@@ -182,18 +182,18 @@ const An = (() => {
     async function taiLien(b) {
         const W = 1080, H = 1440, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
         const c = cv.getContext('2d');
-        try { await Promise.all([document.fonts.load('100px "Ong Do Dai"', 'Đợi cửa chờ con'), document.fonts.load('40px "Ong Do Tieu"', 'Xuân Đinh Mùi')]); } catch { /* Dùng chữ thường. */ }
+        try { await Promise.all([document.fonts.load('700 100px "Charm"', 'Đợi cửa chờ con'), document.fonts.load('700 52px "Charm"', 'Xuân Đinh Mùi 2027')]); } catch { /* Dùng chữ thường. */ }
         const nen = c.createLinearGradient(0, 0, 0, H); nen.addColorStop(0, '#3b0508'); nen.addColorStop(1, '#14090f');
         c.fillStyle = nen; c.fillRect(0, 0, W, H);
         c.textAlign = 'center'; c.textBaseline = 'middle';
         for (const [x, ds] of [[120, C.VE_DUOI], [640, C.VE_TREN]]) {
             c.fillStyle = '#c4161d'; c.fillRect(x, 80, 320, 1220);
             c.strokeStyle = '#ffcf6a'; c.lineWidth = 6; c.strokeRect(x + 14, 94, 292, 1192);
-            c.fillStyle = '#ffe3a0'; c.font = '104px "Ong Do Dai", serif';
+            c.fillStyle = '#ffe3a0'; c.font = '700 100px "Charm", serif';
             ds.forEach((chu, i) => c.fillText(chu.replace(',', ''), x + 160, 190 + i * 168, 270));
         }
-        c.fillStyle = '#ffe3a0'; c.font = '52px "Ong Do Tieu", serif'; c.fillText('Xuân Đinh Mùi 2027', W / 2, 1375);
-        if (s.triam) { c.fillStyle = '#c4161d'; c.fillRect(490, 620, 100, 180); c.fillStyle = '#ffe3a0'; c.font = '60px "Ong Do Dai", serif'; c.fillText('Tri', 540, 670); c.fillText('âm', 540, 750); }
+        c.fillStyle = '#ffe3a0'; c.font = '700 52px "Charm", serif'; c.fillText('Xuân Đinh Mùi 2027', W / 2, 1375);
+        if (s.triam) { c.fillStyle = '#c4161d'; c.fillRect(490, 620, 100, 180); c.fillStyle = '#ffe3a0'; c.font = '700 56px "Charm", serif'; c.fillText('Tri', 540, 670); c.fillText('âm', 540, 750); }
         cv.toBlob(blob => {
             if (!blob) { b.textContent = 'Máy không tạo được ảnh'; return; }
             const a = tao('a'); a.href = URL.createObjectURL(blob); a.download = 'doi-lien-dinh-mui.png'; a.click();
