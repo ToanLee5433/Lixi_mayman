@@ -39,7 +39,7 @@ const Cho = (() => {
         const number = el('lich-so'), unit = el('lich-chu'), text = el('lich-loi');
         if (left > 1) { number.textContent = left; unit.textContent = 'ngày nữa'; text.textContent = 'Mùng 1 Tết Đinh Mùi là thứ Bảy, 6/2/2027.'; }
         else if (left === 1) { number.textContent = '29'; unit.textContent = 'tháng Chạp'; text.textContent = 'Tối nay giao thừa. Năm nay không có 30 Tết đâu nha!'; }
-        else if (left > -7) { number.textContent = 1 - left; unit.textContent = 'mùng ' + (1 - left); text.textContent = 'Đang Tết! Chúc mừng năm mới Đinh Mùi.'; }
+        else if (left > -7) { number.textContent = 1 - left; unit.textContent = 'tháng Giêng'; text.textContent = 'Đang Tết! Chúc mừng năm mới Đinh Mùi.'; }
         else { number.textContent = 'Mùi'; unit.textContent = '2027'; text.textContent = 'Hết Tết rồi nhưng lì xì thì lúc nào cũng hợp.'; }
     }
     // ---------- Cảnh đêm hội: pháo hoa xa, bụi vàng và các lớp lệch nhau theo con trỏ ----------
