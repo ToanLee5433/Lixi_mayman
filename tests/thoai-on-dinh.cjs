@@ -11,6 +11,7 @@ async function table({ seat = 0, ghe = { 0: { n: 'A' }, 1: { n: 'B', v: 7 } }, s
         addTrack() { this.tracks++; } close() { this.closed = true; } to(state) { this.connectionState = state; this.onconnectionstatechange?.(); }
         async createOffer() { return {}; } async createAnswer() { return {}; } async setLocalDescription() { this.localDescription = { sdp: 'sdp' + pcs.indexOf(this) }; }
         async setRemoteDescription() { if (this.closed) throw new Error('closed'); }
+        async getStats() { return new Map([['in', { type: 'inbound-rtp', kind: 'audio', packetsReceived: this.packets || 0 }]]); }
     }
     const path = p => ({
         on: (_e, f) => { listen = f; heardAt = p; }, off() { listen = null; heardAt = null; },
@@ -27,7 +28,7 @@ async function table({ seat = 0, ghe = { 0: { n: 'A' }, 1: { n: 'B', v: 7 } }, s
         RoomService: { rest: async () => config, keep: (t, pausable) => { assert.ok(!pausable); held.add(t); }, drop: t => held.delete(t) }
     };
     vm.createContext(context); vm.runInContext(code, context);
-    const button = { classList: { toggle: (name, on) => { on ? classes.add(name) : classes.delete(name); } } };
+    const attrs = {}, button = { classList: { toggle: (name, on) => { on ? classes.add(name) : classes.delete(name); } }, setAttribute: (k, v) => { attrs[k] = v; } };
     const root = { querySelector: q => q === '[data-b=thoai]' ? button : null, querySelectorAll: () => [] };
     const ban = { seat, connected: true, data: { ghe }, mail: () => ({ child: path }), voice: async v => { voices.push(v); if (ban.data.ghe[ban.seat]) ban.data.ghe[ban.seat].v = v; } };
     context.BaiThoai.attach(ban, { root, matOf: () => null });
@@ -39,10 +40,12 @@ async function table({ seat = 0, ghe = { 0: { n: 'A' }, 1: { n: 'B', v: 7 } }, s
     const deliver = async offers => { Object.assign(inbox, offers); listen?.({ val: () => ({ ...inbox }) }); await settle(); };
     const tap = async () => { (taps.pointerup || []).forEach(f => f()); await settle(); };
     const offers = () => sent.filter(([, v]) => v.k === 'offer').map(([p, v]) => `${p} b=${v.b}`);
-    return { context, ban, pcs, sent, voices, held, tick, deliver, press, tap, offers, toasts, audios, box, classes, micTracks, asked: () => asked, running: () => !!step, heard: () => heardAt, autoplay: v => { allowed = v; } };
+    return { context, ban, attrs, pcs, sent, voices, held, tick, deliver, press, tap, offers, toasts, audios, box, classes, micTracks, asked: () => asked, running: () => !!step, heard: () => heardAt, autoplay: v => { allowed = v; } };
 }
 const hear = async (t, from = 1, v = 7) => { await t.deliver({ [from]: { k: 'offer', a: v, b: 0, s: 'loi' + from + '-' + v + '-' + t.pcs.length } }); };
-const receive = (t, i = t.pcs.length - 1) => { t.pcs[i].ontrack({ streams: [{}] }); };
+const receive = (t, i = t.pcs.length - 1) => { t.pcs[i].ontrack({ streams: [{ from: i }] }); };
+const flow = async (t, i = t.pcs.length - 1) => { t.pcs[i].packets = (t.pcs[i].packets || 0) + 50; await t.tick(); };
+const up = async (t, i = t.pcs.length - 1) => { receive(t, i); t.pcs[i].to('connected'); await flow(t, i); }; // thông đường và có tiếng thật
 const open = pcs => pcs.filter(p => !p.closed).length;
 
 const cases = {
@@ -58,8 +61,9 @@ const cases = {
         t.ban.data.ghe[1] = { n: 'B', v: 7, on: true }; await t.tick(20000); assert.equal(t.pcs.length, 1, 'không nối lại');
         t.ban.data.ghe[1] = { n: 'B', v: 7, on: false }; await t.tick(); await t.tick(11000); assert.equal(open(t.pcs), 0, 'vắng lâu thì bỏ');
     },
-    async 'bạn chơi tắt micro: bỏ đường hai chiều ngay, nối đường để họ nghe'() {
-        const t = await table(); t.pcs[0].to('connected'); t.ban.data.ghe[1].v = 0; await t.tick(); assert.equal(t.pcs[0].closed, true); assert.equal(open(t.pcs), 1); assert.equal(t.offers().at(-1), '1/0 b=0');
+    async 'bạn chơi tắt micro: nối đường để họ nghe, thông rồi mới bỏ đường cũ'() {
+        const t = await table(); t.pcs[0].to('connected'); t.ban.data.ghe[1].v = 0; await t.tick(); assert.equal(t.offers().at(-1), '1/0 b=0'); assert.equal(t.pcs[0].closed, false, 'họ còn đang nghe mình qua đường cũ');
+        t.pcs[1].to('connected'); await t.tick(); await t.tick(2000); assert.equal(t.pcs[0].closed, true); assert.equal(open(t.pcs), 1);
     },
     async 'hỏng lần nào cũng được nối lại, không chỉ một lần'() {
         const t = await table();
@@ -103,11 +107,35 @@ const cases = {
     },
     async 'người đang nghe bật micro thì người nói nối lại hai chiều'() {
         const t = await table({ ghe: { 0: { n: 'A' }, 1: { n: 'B' } } }); t.pcs[0].to('connected'); t.ban.data.ghe[1].v = 9; await t.tick();
-        assert.equal(t.pcs[0].closed, true); assert.deepEqual(t.offers(), ['1/0 b=0', '1/0 b=9']); assert.equal(open(t.pcs), 1);
+        assert.equal(t.pcs[0].closed, false, 'người nghe chưa mất tiếng trong lúc nối'); assert.deepEqual(t.offers(), ['1/0 b=0', '1/0 b=9']);
+        await up(t, 1); await t.tick(2000); assert.equal(t.pcs[0].closed, true); assert.equal(open(t.pcs), 1);
     },
-    async 'đang nghe mà bật micro: bỏ đường chỉ nghe, làm đường mới có tiếng của mình'() {
-        const t = await table({ speak: false }); await hear(t); await t.press('vao');
-        assert.equal(t.pcs[0].closed, true); assert.equal(t.pcs.at(-1).tracks, 1); assert.equal(t.offers().at(-1), '1/0 b=7'); assert.equal(open(t.pcs), 1);
+    async 'đang nghe mà bật micro: đường cũ vẫn phát tới khi đường mới có tiếng'() {
+        const t = await table({ speak: false }); await hear(t); await up(t, 0); await t.press('vao');
+        assert.equal(t.pcs.at(-1).tracks, 1); assert.equal(t.offers().at(-1), '1/0 b=7'); assert.equal(t.pcs[0].closed, false, 'chưa được bỏ đường cũ');
+        assert.match(t.box.innerHTML, /Đang nối mic, tiếng có thể ngắt vài giây/);
+        receive(t, 1); t.pcs[1].to('connected'); await t.tick(3000); assert.equal(t.pcs[0].closed, false, 'đường mới chưa có tiếng thì vẫn nghe đường cũ');
+        assert.equal(t.audios.length, 1); assert.equal(t.audios[0].srcObject.from, 0);
+        await flow(t, 1); assert.equal(t.audios.length, 1, 'dùng lại khung tiếng đã được phép phát, không chồng hai giọng'); assert.equal(t.audios[0].srcObject.from, 1);
+        await t.tick(2000); assert.equal(t.pcs[0].closed, true); assert.equal(open(t.pcs), 1); assert.doesNotMatch(t.box.innerHTML, /có thể ngắt/);
+    },
+    async 'đang nghe mà bật micro, đường chỉ nghe chưa thông thì làm lại luôn'() {
+        const t = await table({ speak: false }); await hear(t); await t.press('vao'); assert.equal(t.pcs[0].closed, true); assert.equal(open(t.pcs), 1);
+    },
+    async 'lời mời hai chiều tới trước khi kịp thấy cờ micro: vẫn giữ đường cho người nghe'() {
+        const t = await table({ seat: 1, ghe: { 0: { n: 'A' }, 1: { n: 'B' } } }); t.pcs[0].to('connected'); await t.tick();
+        t.ban.data.ghe[0].v = 9; await t.deliver({ 0: { k: 'offer', a: 9, b: t.voices[0], s: 'moi' } }); assert.equal(t.pcs.length, 2); assert.equal(t.pcs[0].closed, false);
+    },
+    async 'rời mic vẫn nghe: tiếng bạn chơi không đứt trong lúc đổi đường'() {
+        const t = await table(); await up(t, 0); await t.press('roi');
+        assert.equal(t.micTracks[0].stopped, true); assert.equal(t.voices.at(-1), 0); assert.equal(t.pcs[0].closed, false);
+        await hear(t); await up(t, 1); await t.tick(2000); assert.equal(t.pcs[0].closed, true); assert.equal(open(t.pcs), 1); assert.equal(t.audios.length, 1); assert.equal(t.audios[0].srcObject.from, 1);
+    },
+    async 'người nói tắt micro thì bỏ cả đường đang giữ tạm'() {
+        const t = await table(); await up(t, 0); await t.press('roi'); t.ban.data.ghe[1].v = 0; await t.tick(); assert.equal(open(t.pcs), 0);
+    },
+    async 'rời bàn lúc đang đổi đường thì đóng hết'() {
+        const t = await table({ speak: false }); await hear(t); await up(t, 0); await t.press('vao'); t.ban.onGone(); assert.equal(open(t.pcs), 0);
     },
     async 'bấm Thôi nói thì tắt micro nhưng vẫn nghe được'() {
         const t = await table(); await t.press('roi');
@@ -128,7 +156,7 @@ const cases = {
         t.autoplay(true); await t.tap(); assert.equal(t.audios[0].plays, 2); await t.tap(); assert.equal(t.audios[0].plays, 2, 'nghe được rồi thì thôi');
     },
     async 'người chưa bật micro được báo ai đang nói, một lần thôi'() {
-        const t = await table({ speak: false }); await hear(t); receive(t); await settle(); t.pcs[0].to('connected'); t.pcs[0].to('disconnected'); t.pcs[0].to('connected');
+        const t = await table({ speak: false }); await hear(t); await up(t, 0); t.pcs[0].to('disconnected'); t.pcs[0].to('connected'); await flow(t);
         assert.equal(t.toasts.length, 1); assert.match(t.toasts[0], /B đang nói, bạn nghe được/);
         await t.tick(); assert.ok(t.classes.has('co-tieng'), 'nút micro nhấp nháy'); assert.match(t.box.innerHTML, /Đang nói, bạn nghe được/);
         await t.press('vao'); await t.tick(); assert.ok(!t.classes.has('co-tieng'));
@@ -146,6 +174,71 @@ const cases = {
     async 'khung không có chỗ đóng nào khác thì có nút đóng'() {
         const t = await table({ speak: false }); await t.tick(); assert.doesNotMatch(t.box.innerHTML, /data-th="dong"/);
         t.box.dataset.dong = '1'; await t.tick(); assert.match(t.box.innerHTML, /data-th="dong"/); await t.press('dong'); assert.equal(t.box.hidden, true);
+    },
+    async 'chưa nhận được gói tiếng nào thì chưa báo là đang nói'() {
+        const t = await table({ speak: false }); await t.tick(); assert.match(t.box.innerHTML, /<b>B<\/b><span[^>]*>Đang nối/);
+        await hear(t); receive(t); t.pcs[0].to('connected'); await t.tick(); assert.equal(t.toasts.length, 0); assert.doesNotMatch(t.box.innerHTML, /Đang nói/);
+        await flow(t); assert.match(t.box.innerHTML, /Đang nói, bạn nghe được/); assert.equal(t.toasts.length, 1);
+    },
+    async 'đang nói mà chưa nhận được tiếng bên kia thì chưa ghi là nghe được'() {
+        const t = await table(); receive(t, 0); t.pcs[0].to('connected'); await t.tick(); assert.doesNotMatch(t.box.innerHTML, /Nghe và nói được/); await flow(t); assert.match(t.box.innerHTML, /Nghe và nói được/);
+    },
+    async 'chờ lâu không có tiếng: báo người nghe, có nút thử nối lại'() {
+        const t = await table({ speak: false }); await hear(t); t.pcs[0].to('connected'); await t.tick(); await t.tick(3000); assert.doesNotMatch(t.box.innerHTML, /data-th="lai"/);
+        await t.tick(6000); assert.match(t.box.innerHTML, /Chưa nhận được tiếng của B/); assert.match(t.box.innerHTML, /data-th="lai"/); assert.ok(t.classes.has('loi-tieng'));
+        await t.tick(); assert.equal(t.toasts.length, 1); assert.match(t.toasts[0], /Chưa nhận được tiếng của B/);
+        await t.press('lai'); const [to, v] = t.sent.at(-1); assert.equal(to, '1/0'); assert.deepEqual([v.k, v.a, v.b], ['answer', 0, 7]); assert.match(v.s, /^lai:/); assert.equal(t.pcs[0].closed, true);
+        assert.doesNotMatch(t.box.innerHTML, /data-th="lai"/, 'đang thử lại');
+        await hear(t); await up(t); assert.match(t.box.innerHTML, /Đang nói, bạn nghe được/); assert.ok(!t.classes.has('loi-tieng'));
+    },
+    async 'người nói được nhờ nối lại thì gọi lại, mỗi lời nhờ một lần'() {
+        const t = await table({ ghe: { 0: { n: 'A' }, 1: { n: 'B' } } }); t.pcs[0].to('connected'); await t.tick();
+        const nho = { 1: { k: 'answer', a: 0, b: t.voices[0], s: 'lai:5' } };
+        await t.deliver({ ...nho }); assert.equal(t.pcs[0].closed, true); assert.deepEqual(t.offers(), ['1/0 b=0', '1/0 b=0']); assert.equal(open(t.pcs), 1);
+        await t.deliver({ ...nho }); assert.equal(t.pcs.length, 2);
+    },
+    async 'hai người cùng nói, ghế nhỏ bấm thử lại thì tự gọi lại'() {
+        const t = await table(); await t.tick(9000); await t.press('lai'); assert.deepEqual(t.offers(), ['1/0 b=7', '1/0 b=7']); assert.equal(open(t.pcs), 1);
+    },
+    async 'hai người cùng nói, ghế lớn bấm thử lại thì nhờ ghế nhỏ gọi'() {
+        const t = await table({ seat: 1, ghe: { 0: { n: 'A', v: 7 }, 1: { n: 'B' } } }); await t.tick(); await t.tick(9000); await t.press('lai');
+        const [to, v] = t.sent.at(-1); assert.equal(to, '0/1'); assert.deepEqual([v.k, v.a, v.b], ['answer', t.voices[0], 7]); assert.match(v.s, /^lai:/);
+    },
+    async 'bật micro xong thông cả bàn thì tự thu bảng, mở lại thì để yên'() {
+        const t = await table(); await t.tick(); assert.equal(t.box.hidden, false); assert.ok(t.classes.has('dang-cho'), 'biểu tượng mic cho biết đang nối');
+        await up(t, 0); await t.tick(); assert.equal(t.box.hidden, false, 'đợi một nhịp cho người ta kịp thấy đã thông'); await t.tick(1500); assert.equal(t.box.hidden, true); assert.equal(t.attrs['aria-expanded'], 'false'); assert.ok(t.classes.has('bat') && !t.classes.has('dang-cho'));
+        t.context.BaiThoai.open(t.box, t.ban); t.box.hidden = false; await t.tick(); await t.tick(3000); assert.equal(t.box.hidden, false);
+    },
+    async 'chưa thông thì bảng vẫn mở'() {
+        const t = await table({ ghe: { 0: { n: 'A' }, 1: { n: 'B' }, 2: { n: 'C' } } }); await up(t, 0); await t.tick(3000); assert.equal(t.box.hidden, false);
+    },
+    async 'tạm tắt mic hiện trên biểu tượng'() {
+        const t = await table(); await up(t, 0); await t.press('tat'); assert.ok(t.classes.has('tam-tat') && !t.classes.has('bat')); await t.press('tat'); assert.ok(!t.classes.has('tam-tat') && t.classes.has('bat'));
+    },
+    async 'ba nút tắt nói rõ tắt cái gì'() {
+        const t = await table(); await up(t, 0); assert.match(t.box.innerHTML, />Tạm tắt mic</); assert.match(t.box.innerHTML, />Rời mic, vẫn nghe</); assert.match(t.box.innerHTML, />Tắt loa bàn</);
+        await t.press('tat'); await t.press('im'); assert.match(t.box.innerHTML, />Mở lại mic</); assert.match(t.box.innerHTML, />Mở loa bàn</);
+    },
+    async 'đường cũ đứt trước khi đường mới có tiếng thì gắn luôn tiếng đường mới'() {
+        const t = await table({ speak: false }); await hear(t); await up(t, 0); await t.press('vao'); receive(t, 1); t.pcs[0].to('failed'); await t.tick();
+        assert.equal(t.audios.at(-1).srcObject.from, 1);
+    },
+    async 'vừa bật lại rời mic khi đường mới chưa có tiếng thì vẫn giữ đường đang nghe'() {
+        const t = await table({ speak: false }); await hear(t); await up(t, 0); await t.press('vao'); receive(t, 1); t.pcs[1].to('connected'); await t.press('roi');
+        assert.equal(t.pcs[0].closed, false); assert.equal(t.pcs[1].closed, true); assert.equal(t.audios[0].srcObject.from, 0);
+    },
+    async 'đang xin quyền micro thì bảng không tự đóng'() {
+        const t = await table({ speak: false }); await hear(t); await up(t, 0);
+        let allow; t.context.navigator.mediaDevices.getUserMedia = () => new Promise(done => { allow = done; });
+        await t.press('vao'); await t.tick(); await t.tick(3000); assert.equal(t.box.hidden, false); assert.equal(typeof allow, 'function');
+    },
+    async 'không gọi được tới ai thì biểu tượng mic báo lỗi chứ không quay mãi'() {
+        const t = await table({ ghe: { 0: { n: 'A' }, 1: { n: 'B' } } }); t.pcs[0].to('failed'); await t.tick(); assert.ok(t.classes.has('loi-tieng') && !t.classes.has('dang-cho'));
+    },
+    async 'nối lại thì dùng lại khung tiếng đã được phép phát, rời bàn mới bỏ'() {
+        const t = await table({ speak: false }); await hear(t); await up(t, 0); t.pcs[0].to('failed'); await hear(t); await up(t, 1);
+        assert.equal(t.audios.length, 1, 'iPhone chặn khung tiếng mới tạo lúc không ai chạm'); assert.equal(t.audios[0].srcObject.from, 1);
+        let removed = 0; t.audios[0].remove = () => { removed++; }; t.context.BaiThoai.stop(); assert.equal(removed, 1); assert.equal(t.audios[0].srcObject, null);
     },
     async 'ngồi chưa bật micro, đổi ghế thì nghe hộp thư ghế mới'() {
         const t = await table({ speak: false }); assert.equal(t.heard(), '0'); t.ban.seat = 2; t.ban.data.ghe[2] = { n: 'A' }; await t.tick(); assert.equal(t.heard(), '2');

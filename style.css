@@ -617,3 +617,12 @@ body:has(dialog[open]) {overflow:hidden}
 [data-b=thoai].co-tieng::after {content:'';position:absolute;top:2px;right:2px;width:12px;height:12px;border-radius:50%;background:#35d07f;box-shadow:0 0 0 2px #fff;animation:co-tieng 1.2s ease-in-out infinite;pointer-events:none}
 @keyframes co-tieng {50% {scale:1.4}}
 @media(prefers-reduced-motion:reduce) {[data-b=thoai].co-tieng::after {animation:none}}
+/* Bảng thoại thu lại thì nút micro vẫn cho biết: đang nối, chưa nhận được tiếng, hay đang tạm tắt mic */
+[data-b=thoai]:is(.dang-cho,.loi-tieng,.tam-tat) {position:relative}
+[data-b=thoai].dang-cho::after {content:'';position:absolute;top:2px;right:2px;width:12px;height:12px;border-radius:50%;background:#ffd263;box-shadow:0 0 0 2px #fff;animation:co-tieng 1.2s ease-in-out infinite;pointer-events:none}
+[data-b=thoai].loi-tieng::after {content:'!';position:absolute;top:0;right:0;width:17px;height:17px;border-radius:50%;background:#ff3b30;color:#fff;font:800 .75rem/17px var(--sans,sans-serif);text-align:center;box-shadow:0 0 0 2px #fff;pointer-events:none}
+:is(.bai-nho,.cc-nut,.phao-tron)[data-b=thoai].tam-tat {background:#8a5a10}
+:is(.bai-nho,.cc-nut,.phao-tron)[data-b=thoai].tam-tat::after {content:'';position:absolute;top:50%;left:50%;width:3px;height:28px;border-radius:2px;background:#fff;box-shadow:0 0 0 1px #5a2a00;translate:-50% -50%;rotate:45deg;pointer-events:none}
+.bai-thoai-nut .btn {text-wrap:balance;line-height:1.25}
+.bai-thoai-loi {display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1.5px solid currentColor;border-radius:14px;font-size:.92rem;font-weight:700;line-height:1.4}
+@media(prefers-reduced-motion:reduce) {[data-b=thoai].dang-cho::after {animation:none}}
