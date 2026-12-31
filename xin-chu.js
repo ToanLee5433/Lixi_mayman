@@ -38,7 +38,7 @@
             <div class="khung xc-ban">
                 <p class="hoi-mc" id="hoi-say" role="status"></p>
                 <div class="xc-chu" role="group" aria-label="Chọn chữ">${D.words.map(([w]) => `<button type="button" data-chu="${w}">${w}</button>`).join('')}<button type="button" class="xc-thay" data-xc="thay">Thầy chọn giúp con</button></div>
-                <form class="xc-khac" autocomplete="off"><input class="input-field" maxlength="11" enterkeyhint="done" placeholder="Chữ khác: tên bạn, Cát Tường…" aria-label="Chữ muốn xin"><button class="btn">Xin</button></form>
+                <form class="xc-khac" autocomplete="off"><input class="input-field" maxlength="11" enterkeyhint="done" placeholder="Hoặc tên bạn…" aria-label="Chữ muốn xin"><button class="btn">Xin</button></form>
                 <div class="xc-hai"><button type="button" class="btn" data-xc="lai">Xem thầy viết</button><button type="button" class="btn" data-xc="tai">Tải liễn về</button></div>
                 <button type="button" class="text-button" data-xc="gui" hidden>Gửi liễn cho người thân</button>
                 <fieldset class="xc-nhom"><legend>Giấy</legend><div>${nutChon('giay', Object.entries(ChuBut.giay).map(([k, v]) => [k, v[0], mauGiay[k]]), nho.giay, 'xc-mau')}</div></fieldset>

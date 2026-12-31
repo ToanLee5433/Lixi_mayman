@@ -54,7 +54,7 @@ const DeLoc = (() => {
             <section id="dl-p-chat" class="dl-chat">
                 <div id="dl-loi" role="log" aria-live="polite" tabindex="0" aria-label="Lời trò chuyện"></div>
                 <div class="dl-goi" id="dl-goi" role="group" aria-label="Câu gợi ý"></div>
-                <form id="dl-hoi"><input class="input-field" id="dl-cau" maxlength="160" autocomplete="off" enterkeyhint="send" aria-label="Nhắn cho Dê Lộc" placeholder="Cô hỏi bao giờ cưới thì nói sao?"><button class="btn btn-red">Gửi</button></form>
+                <form id="dl-hoi"><input class="input-field" id="dl-cau" maxlength="160" autocomplete="off" enterkeyhint="send" aria-label="Nhắn cho Dê Lộc" placeholder="Nhắn cho Dê…"><button class="btn btn-red">Gửi</button></form>
                 
             </section>
             <section id="dl-p-hohang" class="dl-tro" hidden></section>
