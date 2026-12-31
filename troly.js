@@ -25,7 +25,7 @@ const TroLy = (() => {
     const epBaChieu = () => doc('lixi-troly-3d') === 'ep'; // chỉ dùng khi chạy thử
     function mucMay() {
         // Đang có cảnh 3D khác trên màn (đang chơi) thì không dựng thêm, kẻo trò bị giật.
-        if ([...document.querySelectorAll('canvas[data-engine]')].some(c => !dialog.contains(c) && c.offsetParent)) return 'hinh';
+        if ([...document.querySelectorAll('canvas[data-engine]')].some(c => !dialog.contains(c) && c.getClientRects().length)) return 'hinh';
         if ((typeof App !== 'undefined' && App.lite) || navigator.connection?.saveData || navigator.deviceMemory <= 1) return 'hinh';
         return navigator.deviceMemory <= 4 || navigator.hardwareConcurrency <= 4 ? 'nhe' : 'day';
     }
