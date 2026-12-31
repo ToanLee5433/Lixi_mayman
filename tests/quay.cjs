@@ -12,7 +12,7 @@ const config = require('../firebase.json').hosting.headers.find(h => h.source ==
 const headers = Object.fromEntries(config.map(h => [h.key.toLowerCase(), h.value]));
 
 (async () => {
-    const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required'] });
+    const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--disable-gpu', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required'] });
     const open = async (width, height, hash) => {
         const context = await browser.newContext({ viewport: { width, height }, locale: 'vi-VN', permissions: ['camera', 'microphone'] });
         const page = await context.newPage();

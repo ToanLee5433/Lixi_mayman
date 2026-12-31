@@ -108,6 +108,7 @@ const DeLoc = (() => {
     function open(tab = 'chat') {
         build();
         document.querySelectorAll('dialog[open]').forEach(d => { if (d !== dialog) d.close(); });
+        if (typeof XuongChu !== 'undefined') XuongChu.gan(dialog, tab === 've' ? 've' : null, dialog.querySelector('.dl-dau'));
         if (!dialog.open) dialog.showModal();
         show(Object.hasOwn(tabs, tab) ? tab : 'chat');
         if (tab === 'chat' && matchMedia('(hover:hover)').matches) el('cau').focus();

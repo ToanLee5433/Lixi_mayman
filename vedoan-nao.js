@@ -29,23 +29,25 @@ const VeNao = (() => {
     const baTu = (R = Math.random, tranh = []) => DE.map(d => { const con = d.filter(t => !tranh.includes(t[0])), ds = con.length ? con : d; return ds[Math.floor(R() * ds.length)][0]; });
 
     // ---------- Luật bàn: mọi máy tự tính cùng một pha từ dữ liệu chung ----------
-    const T = 80, CHON = 15, LO = 7, MO = 4;
+    // NHIP: nhịp chơi chủ bàn chọn (giây vẽ mỗi lượt), ghi vào van.t. T là giờ của ván không ghi nhịp.
+    const T = 80, CHON = 15, LO = 7, MO = 4, NHIP = { nhanh: ['Nhanh', 75], vua: ['Thoải mái', 120], tha: ['Thong thả', 180] };
     const soLuot = nguoi => Math.min(24, nguoi * (nguoi <= 2 ? 3 : nguoi <= 5 ? 2 : 1));
     function pha(data, now, roiLuc = 0) { // roiLuc: lúc máy này thấy người vẽ biến mất
         const v = data.van; if (!v) return { p: 'cho' };
-        const ghe = data.ghe || {}, ngoi = Object.keys(ghe).filter(i => ghe[i].r === v.r && ghe[i].o === 1).map(Number).sort((a, b) => a - b), n = v.n || 1;
+        const ghe = data.ghe || {}, ngoi = Object.keys(ghe).filter(i => ghe[i].r === v.r && ghe[i].o === 1).map(Number).sort((a, b) => a - b), n = v.n || 1, tong = v.t || T;
         const l = data.luot && Math.floor(data.luot.k / 100) === v.r ? data.luot : null;
         const chon = (i, luc, dau) => { const tre = Math.max(0, Math.floor((now - luc) / (CHON * 1000))), g = ngoi.length ? ngoi[(dau + tre) % ngoi.length] : -1; return { p: 'chon', i, k: v.r * 100 + i, g, con: Math.max(0, luc + (tre + 1) * CHON * 1000 - now), ngoi, n }; };
         if (!l) return now < v.b + MO * 1000 ? { p: 'mo', con: v.b + MO * 1000 - now, ngoi, n, i: 0 } : ngoi.length < 2 && now > v.b + 12000 ? { p: 'het', i: 0, ngoi, n } : chon(0, v.b + MO * 1000, Math.max(0, ngoi.findIndex(j => j >= v.s % 8)));
         const i = l.k % 100, tr = data.trung?.[l.k] || {}, doan = ngoi.filter(j => j !== l.g && ghe[j].h !== l.k), du = doan.length > 0 && doan.every(j => tr[j]);
-        let het = l.b + T * 1000; if (du) het = Math.min(het, Math.max(...doan.map(j => tr[j])) + 900); if (roiLuc && !ngoi.includes(l.g)) het = Math.min(het, roiLuc);
-        const chung = { i, k: l.k, g: l.g, ngoi, n, trung: tr, h: l.h, d: l.d, b: l.b, tong: T };
+        let het = l.b + tong * 1000; if (du) het = Math.min(het, Math.max(...doan.map(j => tr[j])) + 900); if (roiLuc && !ngoi.includes(l.g)) het = Math.min(het, roiLuc);
+        const chung = { i, k: l.k, g: l.g, ngoi, n, trung: tr, h: l.h, d: l.d, b: l.b, tong };
         if (now < het) return { ...chung, p: 've', con: het - now, qua: now - l.b, du };
         if (now < het + LO * 1000) return { ...chung, p: 'lo', con: het + LO * 1000 - now, du };
         if (i >= n - 1 || ngoi.length < 2) return { ...chung, p: 'het' };
         const ke = ngoi.findIndex(j => j > l.g); return chon(i + 1, het + LO * 1000, ke < 0 ? 0 : ke);
     }
-    const diemDoan = (bat, luc) => 50 + Math.max(0, Math.round(T - (luc - bat) / 1000));
+    // Đoán càng sớm càng nhiều điểm, tính theo phần giờ còn lại nên nhịp nào cũng cùng thang điểm (50 tới 130).
+    const diemDoan = (bat, luc, tong = T) => 50 + Math.max(0, Math.round(T * (1 - (luc - bat) / 1000 / tong)));
 
     // ---------- Nét vẽ gửi đi: toạ độ 0..1023, mỗi điểm bốn chữ ----------
     const C = '0123456789abcdefghijklmnopqrstuv', so = x => { const v = Math.max(0, Math.min(1023, Math.round(x))); return C[v >> 5] + C[v & 31]; };
@@ -116,6 +118,6 @@ const VeNao = (() => {
         dangTai = null; throw new Error('Chưa tải được con mắt của Dê Lộc.');
     })();
     const doan = net => { const x = nao && thu(net); return x ? [...chay(nao, x)].map((p, i) => [LOP[i], p, i]).sort((a, b) => b[1] - a[1]).slice(0, 5) : []; };
-    return { LOP, DE, T, boDau, gon, chuan, muc, cach, gan, maHoa, goiY, rng, hash, baTu, soLuot, pha, diemDoan, goiDiem, moDiem, ap, bot, cat, dungNao, chay, thu, tai, doan, get san() { return !!nao; } };
+    return { LOP, DE, T, NHIP, boDau, gon, chuan, muc, cach, gan, maHoa, goiY, rng, hash, baTu, soLuot, pha, diemDoan, goiDiem, moDiem, ap, bot, cat, dungNao, chay, thu, tai, doan, get san() { return !!nao; } };
 })();
 if (typeof module !== 'undefined') module.exports = VeNao;

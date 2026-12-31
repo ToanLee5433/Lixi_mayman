@@ -185,6 +185,7 @@ const Tet = (() => {
             goat.decode().then(renderCard, () => {});
             el('share-card').hidden = !navigator.share || !navigator.canShare;
         }
+        if (typeof XuongChu !== 'undefined') XuongChu.gan(dialog, panel === 'card' ? 'thiep' : null, dialog.querySelector('.dialog-heading'));
         if (!dialog.open) dialog.showModal();
         dialog.scrollTop = 0;
     }

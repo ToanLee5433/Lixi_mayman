@@ -94,6 +94,9 @@ async function session(browser, portrait, i) {
         if (req.method() !== 'GET') issues.push(req.method() + ' ' + new URL(req.url()).hostname);
         if (req.url().includes('selfie_multiclass_256x256.tflite') || req.url().includes('face_landmarker.task')) models++;
     });
+    // Ở máy nhà worker lấy thư viện trong node_modules, thư mục đó không nằm trong bản đóng gói nên đưa thẳng tệp thật.
+    await page.context().route(url + 'node_modules/@mediapipe/tasks-vision/**', route =>
+        route.fulfill({ path: path.join(__dirname, '..', new URL(route.request().url()).pathname), contentType: 'text/javascript' }));
     await page.context().route('https://cdn.jsdelivr.net/npm/@mediapipe/**', route => {
         binaries++;
         return route.fulfill({ path: wasm, headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/wasm' } });
