@@ -11,7 +11,8 @@ const HuongDan = (() => {
         lacuoi: ['Lá Cuối', 'art/3d/bai-quat-lc.webp?v=la1', 'hd-bai.js?v=hd1'],
         phao: ['Nổ Như Pháo', 'art/3d/phao-bia.webp?v=1', 'hd-phao.js?v=hd1'],
         oanquan: ['Ô ăn quan', 'art/3d/i-banquan.webp?v=tro7', 'hd-quan.js?v=hd1'],
-        duxuan: ['Du xuân rước lộc', 'art/3d/xuan-bia.webp?v=xuan3', 'hd-xuan.js?v=hd1']
+        duxuan: ['Du xuân rước lộc', 'art/3d/xuan-bia.webp?v=xuan3', 'hd-xuan.js?v=hd1'],
+        dechay: ['Dê chạy Tết', 'art/3d/chay-bia.webp?v=chay1', 'hd-chay.js?v=hd1']
     };
     let nho = { xem: {}, chi: {} };
     try { nho = { ...nho, ...JSON.parse(localStorage.getItem(KHOA)) }; } catch { /* Máy chặn lưu thì lần nào cũng như lần đầu. */ }
@@ -107,6 +108,7 @@ const HuongDan = (() => {
     // ---------- Bàn tay chỉ trên màn chơi thật ----------
     // tro.chi = { khung: '.lớp-bàn', goiY(khung, daXem) } trả về { khoa, o: phần tử cần chỉ, loi, hieu: có nút "Hiểu rồi" }
     // hoặc null (đang không có gì để chỉ), hoặc 'het'. Thêm rong: bề ngang lộ ra của đích; vung: vùng bóng nói phải tránh.
+    // keo: { dx, dy } thì bàn tay làm mẫu cú vuốt (px), không khoanh đích và không có bóng nói.
     let lop = null, dongHo = 0;
     const daThay = new Set();
     function tatChi(id) { if (id) { nho.chi[id] = 1; luu(); } lop?.remove(); lop = null; }
@@ -126,6 +128,12 @@ const HuongDan = (() => {
         if (lop.dataset.dau === dau) return; // không đổi gì thì khỏi tính lại bố cục
         lop.dataset.dau = dau; lop.dataset.tro = id; lop.dataset.khoa = g.khoa;
         const vong = lop.querySelector('.hd-vong'), tay = lop.querySelector('.hd-tay'), bong = lop.querySelector('.hd-bong'), p = bong.querySelector('p');
+        vong.hidden = bong.hidden = !!g.keo;
+        tay.classList.toggle('hd-keo', !!g.keo); tay.classList.toggle('hd-nhap', !g.keo);
+        if (g.keo) { // vuốt ở khoảng giữa dưới màn hình, ngang tầm ngón cái
+            tay.classList.remove('hd-nguoc'); tay.style.cssText = `left:${innerWidth / 2 - g.keo.dx / 2}px;top:${innerHeight * .68 - g.keo.dy / 2}px;--dx:${g.keo.dx}px;--dy:${g.keo.dy}px`;
+            return;
+        }
         vong.style.cssText = `left:${r.left - 5}px;top:${r.top - 5}px;width:${rongDich + 10}px;height:${r.height + 10}px`;
         if (p.textContent !== g.loi) p.textContent = g.loi;
         bong.querySelector('.hd-hieu').hidden = !g.hieu;
