@@ -15,6 +15,9 @@
 .cc-bia p {color:#fff0d2;line-height:1.45;text-wrap:balance}
 .cc-bia .cc-choi {flex:none;flex-direction:row;order:-1;gap:8px;margin:0;padding:0} .cc-bia .cc-choi .btn {flex:1 1 130px;padding-inline:8px}
 @media (min-width:761px) {.cc-bia {flex-direction:row;align-items:center} .cc-bia img {flex:none;width:56%} .cc-bia div {flex:1;min-width:0;gap:18px;padding:24px} .cc-bia p {font-size:1.2rem} .cc-bia .cc-choi {order:0}}
+/* Máy hẹp hoặc thấp: hai nút đứng một hàng, ảnh thấp bớt, để cả hai không chui dưới thanh điều hướng */
+@media (max-width:400px) and (orientation:portrait) {.cc-bia .cc-choi .btn {flex-basis:0;padding-inline:2px;white-space:nowrap} :root:not(#_):not(#__) .cc-bia .cc-choi .btn {font-size:.98rem;letter-spacing:0}}
+@media (max-height:640px) and (orientation:portrait) {.cc-bia img {aspect-ratio:16/10;object-position:50% 75%}}
 /* Điện thoại xoay ngang: ảnh nhỏ lại để nút chơi còn trong màn đầu */
 @media (min-width:761px) and (max-height:600px) {.cc-bia img {width:40%} .cc-bia div {gap:10px;padding:12px 16px} .cc-bia p {font-size:1rem}}
 .cc-cach {grid-column:1/-1}
