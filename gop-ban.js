@@ -24,15 +24,15 @@ const GopBan = (() => {
         const seatRef = () => ref.child('ghe/' + table.seat);
         const put = async index => {
             const spot = ref.child('ghe/' + index);
-            await spot.onDisconnect().remove();
-            try { await spot.set(mine); } catch (error) { await spot.onDisconnect().cancel().catch(() => {}); throw error; }
+            // Gửi lời dặn dọn ghế rồi ghi ghế luôn, không đợi trả lời: máy chủ vẫn nhận đúng thứ tự mà đỡ một vòng mạng.
+            try { await Promise.all([spot.onDisconnect().remove(), spot.set(mine)]); } catch (error) { await spot.onDisconnect().cancel().catch(() => {}); throw error; }
             table.seat = index;
         };
-        async function sit() {
+        async function sit(seen) { // seen: danh sách ghế vừa đọc cùng lúc với tao, khỏi hỏi lại một vòng
             mine = { u: uid, n: name, at: stamp(), r: 0, s: 0, h: 0, b: 0, o: 0, ...(mine ? { r: mine.r, s: mine.s, h: mine.h, b: mine.b, o: mine.o } : {}) };
             // Bị từ chối chưa chắc là hết ghế: đọc lại, còn ghế thì thử thêm một lượt rồi mới báo chưa nối được.
             for (let attempt = 0; ; attempt++) {
-                const now = (await ref.child('ghe').get()).val() || {};
+                const now = (attempt === 0 && seen || await ref.child('ghe').get()).val() || {};
                 const order = Array.from({ length: seats }, (_, i) => i);
                 const old = order.find(i => now[i]?.u === uid);
                 const free = old === undefined ? order.filter(i => !now[i]) : [old];
@@ -63,9 +63,9 @@ const GopBan = (() => {
                 ref.on('value', listen); online.on('value', back);
             },
             async join() {
-                const found = (await ref.child('tao').get()).val();
-                if (!found) throw new Error('Không thấy bàn này. Kiểm tra lại mã giúp mình nhé.');
-                await sit(); ref.on('value', listen); online.on('value', back);
+                const [made, seen] = await Promise.all(['tao', 'ghe'].map(p => ref.child(p).get()));
+                if (!made.val()) throw new Error('Không thấy bàn này. Kiểm tra lại mã giúp mình nhé.');
+                await sit(seen); ref.on('value', listen); online.on('value', back);
             },
             start() {
                 const last = table.data?.van?.r || 0;

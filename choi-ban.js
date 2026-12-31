@@ -28,17 +28,18 @@ const ChoiBan = (() => {
         const ban = { ma, tro, uid, ghe: -1, data: {}, khiDoi: null, khiMat: null, bayGio };
         const phan = ['ghe', 'van', 'nem', 'luot', 'trung', 'doan']; let toi = null, muon = false, dangNgoi = false, dongLai = false, nemDa = {}, netNghe = null;
         const gheCua = () => ref.child('ghe/' + ban.ghe), moi = () => ({ u: uid, n: ten, at: gio(), r: 0, s: 0, h: 0, x: 0, o: 0 });
-        async function ngoi() {
+        async function ngoi(daDoc) { // daDoc: danh sách ghế vừa đọc cùng lúc với tao, tro, khỏi hỏi lại một vòng
             toi = { ...moi(), ...(toi ? { r: toi.r, s: toi.s, h: toi.h, x: toi.x, o: toi.o, ...(toi.p ? { p: toi.p } : {}) } : {}) };
             // Bị từ chối chưa chắc là hết ghế: đọc lại, còn ghế thì thử thêm một lượt rồi mới báo chưa nối được.
             for (let lan = 0; ; lan++) {
-                const nay = (await ref.child('ghe').get()).val() || {}, thu = Array.from({ length: GHE }, (_, i) => i), cu = thu.find(i => nay[i]?.u === uid);
+                const nay = (lan === 0 && daDoc || await ref.child('ghe').get()).val() || {}, thu = Array.from({ length: GHE }, (_, i) => i), cu = thu.find(i => nay[i]?.u === uid);
                 const trong = cu === undefined ? thu.filter(i => !nay[i]) : [cu];
                 if (!trong.length) throw new Error('Bàn đã đủ tám người. Rủ nhau mở bàn khác nhé.');
                 if (lan > 1) throw new Error('Chưa kết nối được với bàn. Thử lại nhé.');
                 for (const i of trong) {
-                    const cho = ref.child('ghe/' + i); await cho.onDisconnect().remove();
-                    try { await cho.set(toi); ban.ghe = i; muon = true; return; } catch (error) { await cho.onDisconnect().cancel().catch(() => {}); if (!tuChoi(error)) throw error; }
+                    const cho = ref.child('ghe/' + i);
+                    // Gửi lời dặn dọn ghế rồi ghi ghế luôn, không đợi trả lời: máy chủ vẫn nhận đúng thứ tự mà đỡ một vòng mạng.
+                    try { await Promise.all([cho.onDisconnect().remove(), cho.set(toi)]); ban.ghe = i; muon = true; return; } catch (error) { await cho.onDisconnect().cancel().catch(() => {}); if (!tuChoi(error)) throw error; }
                 }
             }
         }
@@ -46,15 +47,15 @@ const ChoiBan = (() => {
         const mat = snap => { if (!snap.val() && !dongLai && muon) ban.khiMat?.(); };
         const noi = async snap => { if (!snap.val() || !muon || dangNgoi || dongLai) return; dangNgoi = true; try { await ngoi(); } catch { if (!dongLai) ban.khiMat?.(); } finally { dangNgoi = false; } };
         const giay = snap => { lech = snap.val() || 0; };
-        const batNghe = async () => { ban.data.ghe = (await ref.child('ghe').get()).val(); ban.data.van = (await ref.child('van').get()).val(); phan.forEach(p => ref.child(p).on('value', nghe[p])); ref.child('tao').on('value', mat); mang.on('value', noi); dong.on('value', giay); };
+        const batNghe = async () => { [ban.data.ghe, ban.data.van] = (await Promise.all(['ghe', 'van'].map(p => ref.child(p).get()))).map(s => s.val()); phan.forEach(p => ref.child(p).on('value', nghe[p])); ref.child('tao').on('value', mat); mang.on('value', noi); dong.on('value', giay); };
         return Object.assign(ban, {
             async tao() { toi = moi(); await ref.set({ tao: gio(), tro, ghe: { 0: toi } }); ban.ghe = 0; muon = true; await gheCua().onDisconnect().remove(); await batNghe(); },
             async vao() {
                 // Luật chỉ cho đọc bàn mở trong một ngày: bàn cũ hơn chỉ còn chờ người sau dọn, không để người lạ xem tên và nét vẽ.
-                const [co, loai] = await Promise.all([ref.child('tao').get(), ref.child('tro').get()]).catch(error => { if (tuChoi(error)) throw new Error('Bàn này mở đã hơn một ngày nên đóng rồi. Mở bàn mới nhé.'); throw error; });
+                const [co, loai, ghe] = await Promise.all(['tao', 'tro', 'ghe'].map(p => ref.child(p).get())).catch(error => { if (tuChoi(error)) throw new Error('Bàn này mở đã hơn một ngày nên đóng rồi. Mở bàn mới nhé.'); throw error; });
                 if (!co.val()) throw new Error('Không thấy bàn này. Kiểm tra lại mã giúp mình nhé.');
                 if (loai.val() !== tro) throw new Error(`Mã này của trò ${{ ve: 'Vẽ đoán Tết', xuan: 'Du xuân rước lộc', loto: 'Lô tô', baucua: 'Bầu cua', oanquan: 'Ô ăn quan', dovui: 'Đố vui Tết' }[loai.val()] || 'Dê chạy Tết'}. Bạn mở trò đó rồi nhập mã nhé.`);
-                await ngoi(); await batNghe();
+                await ngoi(ghe); await batNghe();
             },
             batDau(them = {}) { return ref.child('van').set({ r: (ban.data.van?.r || 0) + 1, s: crypto.getRandomValues(new Uint32Array(1))[0], b: gio(), ...them }); },
             trangThai(moiNhat) { Object.assign(toi, moiNhat); return gheCua().update(moiNhat).catch(() => {}); },
