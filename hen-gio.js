@@ -11,7 +11,7 @@ window.HenGio = (() => {
     function sync() {
         synced ||= (async () => {
             const before = Date.now();
-            const reply = await fetch(location.pathname, { method: 'HEAD', cache: 'no-store' });
+            const reply = await fetch(location.pathname, { method: 'HEAD', cache: 'no-store', signal: AbortSignal.timeout?.(4000) }); // mạng treo thì thôi, dùng giờ máy
             const server = Date.parse(reply.headers.get('date'));
             if (server) skew = server + 500 - (before + Date.now()) / 2;
         })().catch(() => { synced = null; });

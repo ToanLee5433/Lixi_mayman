@@ -92,9 +92,10 @@ const Fair = {
             await window.loadFairDb();
             const uid = auth.currentUser.uid;
             const ref = this.room(code);
+            const clock = window.HenGio?.sync(); // hỏi song song, chỉ chờ khi phòng có hẹn giờ hoặc thời hạn
             let data = (await this.read(ref)).data();
             if (!data) return null;
-            if (data.openAt) await window.HenGio?.sync();
+            if (data.openAt || data.timerHours) await clock;
             if (data.pending) data = await this.finishPending(ref, data.pending);
             if (data.ownerId === uid) {
                 const all = await this.read(ref.collection('entrants').orderBy('joinedAt'));

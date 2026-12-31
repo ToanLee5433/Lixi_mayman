@@ -727,7 +727,18 @@ const App = {
         if (!r.timerHours || r.timerHours === 0) return false;
         const serverCreated = Number(r.createdAtMs);
         const created = r.openAtMs || (Number.isFinite(serverCreated) && serverCreated > 0 ? serverCreated : Date.parse(r.createdAt || ''));
-        return Number.isFinite(created) && Date.now() > created + r.timerHours * 3600000;
+        return Number.isFinite(created) && this.serverNow() > created + r.timerHours * 3600000;
+    },
+    // Giờ máy chủ (hen-gio.js), vì đồng hồ điện thoại có thể chạy sai.
+    serverNow() { return window.HenGio?.now() ?? Date.now(); },
+    // Khóa phòng hết hạn là ghi lên máy chủ, nên hỏi giờ máy chủ cho chắc rồi mới khóa.
+    async closeExpired(r) {
+        if (!r.isOpen || this._expiryCloseRequested === r.code || !this.isRoomExpired(r)) return;
+        this._expiryCloseRequested = r.code;
+        await window.HenGio?.sync();
+        if (!this.isRoomExpired(r)) { this._expiryCloseRequested = null; return; }
+        Storage.setRoomOpen(r.code, false).catch(e => { this._expiryCloseRequested = null; console.warn('Could not close expired room:', e.code); });
+        this.showToast('\u23f0 Phòng đã hết hạn và tự động khóa!');
     },
 
     // ==================== BIND ALL EVENTS ====================
@@ -1605,11 +1616,7 @@ const App = {
         }
         this._lastHistoryLen = h.length;
         // Check expiry
-        if (this.isRoomExpired(r) && r.isOpen && this._expiryCloseRequested !== r.code) {
-            this._expiryCloseRequested = r.code;
-            Storage.setRoomOpen(r.code, false).catch(e => { this._expiryCloseRequested = null; console.warn('Could not close expired room:', e.code); });
-            this.showToast('\u23f0 Phòng đã hết hạn và tự động khóa!');
-        }
+        void this.closeExpired(r);
         document.getElementById('stat-players').textContent = pl.length;
         document.getElementById('stat-played').textContent = h.length;
         document.getElementById('stat-total').textContent = this.formatMoney(h.reduce((s, x) => s + (x.value > 0 ? x.value : 0), 0));
@@ -1726,12 +1733,9 @@ const App = {
         const label = document.getElementById('room-countdown');
         label.hidden = !room?.timerHours || !!window.HenGio?.pending(room);
         if (label.hidden) return;
-        const minutes = Math.ceil(((room.openAtMs || room.createdAtMs) + room.timerHours * 3600000 - Date.now()) / 60000);
+        const minutes = Math.ceil(((room.openAtMs || room.createdAtMs) + room.timerHours * 3600000 - this.serverNow()) / 60000);
         label.textContent = minutes <= 0 ? 'Đã hết hạn' : 'Còn ' + (minutes >= 60 ? Math.floor(minutes / 60) + ' giờ ' : '') + minutes % 60 + ' phút';
-        if (minutes <= 0 && room.isOpen && this._expiryCloseRequested !== room.code) {
-            this._expiryCloseRequested = room.code;
-            Storage.setRoomOpen(room.code, false).catch(() => { this._expiryCloseRequested = null; });
-        }
+        if (minutes <= 0) void this.closeExpired(room);
     },
     updateRoomStatusUI(r) {
         const s = document.getElementById('room-status'), t = document.getElementById('room-status-text'), b = document.getElementById('btn-toggle-room');
