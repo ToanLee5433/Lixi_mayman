@@ -260,6 +260,57 @@ const server = http.createServer((request, response) => {
         await done(page, `chep-ma-${width}x${height}`);
     });
 
+    await thu('trúng thêm sau khi được trao thì phiếu người chơi không ghi "đã trao"', async () => {
+        const page = await open(360, 640);
+        const doc = () => page.evaluate(() => [document.getElementById('receipt-title').textContent, document.getElementById('result-trao').hidden, document.getElementById('receipt-details').textContent]);
+        await page.evaluate(async () => {
+            const luc = phut => new Date(Date.UTC(2027, 0, 1, 0, phut)), uid = 'xxxxGkCGxK';
+            App.currentUser = { uid }; App.currentPlayer = 'An QA'; App.showToast = () => { };
+            App.currentRoom = { code: '1234567', fair: true, history: [{ uid, value: 50000, time: luc(1).toISOString() }, { uid, value: 20000, time: luc(3).toISOString() }] };
+            Fair.payout = () => ({ onSnapshot(_, next) { window.dau = phut => next({ metadata: { fromCache: false, hasPendingWrites: false }, data: () => ({ uid, paid: true, at: { toDate: () => luc(phut) } }) }); return () => { }; } });
+            App.traoLine(App.currentRoom, 20000);
+            const cho = App.watchOwnPayout(App.currentRoom, uid);
+            window.dau(2);
+            App.showPayoutReceipt(await cho);
+        });
+        let [tieu, an, chiTiet] = await doc();
+        assert.equal(tieu, 'Còn lộc chưa trao'); assert.equal(an, false, 'dòng "chờ trao" vẫn hiện'); assert.match(chiTiet, /20\.000.*#GkCGxK/);
+        await page.evaluate(() => window.dau(4)); // chủ phòng bấm "Đã trao thêm phần này"
+        [tieu, an] = await doc();
+        assert.equal(tieu, 'Chủ phòng đánh dấu đã trao'); assert.equal(an, true);
+        await done(page, 'trung-them-nguoi-choi');
+    });
+    await thu('đồng hồ máy chạy sớm không khóa nhầm phòng có thời hạn', async () => {
+        const page = await open(360, 640);
+        const khoa = await page.evaluate(async () => {
+            const gio = 3600000, khoa = []; let lech = 0;
+            Storage.setRoomOpen = async code => { khoa.push(code); }; App.showToast = () => { };
+            HenGio.now = () => Date.now() + lech; HenGio.sync = async () => { lech = -2 * gio; }; // máy sớm 2 giờ
+            for (const [code, tuoi] of [['1111111', 2.5], ['2222222', 4]]) {
+                App.currentRoom = { code, isOpen: true, timerHours: 1, createdAtMs: Date.now() - tuoi * gio };
+                lech = 0; App.updateCountdown(); await new Promise(xong => setTimeout(xong, 50));
+            }
+            return khoa;
+        });
+        assert.deepEqual(khoa, ['2222222'], 'chỉ phòng hết hạn thật mới bị khóa');
+        await done(page, 'gio-may-sai');
+    });
+    await thu('TV: mã QR tải hỏng thì lần sau và khi có mạng lại đều thử lại', async () => {
+        const page = await open(390, 844);
+        let lan = 0; page.on('request', request => { if (request.url().includes('qrcode.min.js')) lan++; });
+        await page.evaluate(() => {
+            window.auth = { currentUser: { uid: 'chu' } };
+            App.currentRoom = { code: '1234567', ownerId: 'chu', name: 'Nhà', mode: 'wheel', isOpen: true, history: [], players: [], prizes: [{}] };
+            document.querySelector('.screen.active').classList.remove('active'); document.getElementById('screen-host-dashboard').classList.add('active');
+        });
+        const mo = async () => { await page.locator('#btn-tv').dispatchEvent('click'); await page.waitForTimeout(500); };
+        await mo(); assert.equal(lan, 1);
+        await page.keyboard.press('Escape'); await mo(); assert.equal(lan, 2, 'mở lại TV phải tải lại');
+        await page.evaluate(() => window.dispatchEvent(new Event('online'))); await page.waitForTimeout(500);
+        assert.equal(lan, 3, 'có mạng lại phải tải lại');
+        await done(page, 'tv-qr');
+    });
+
     await browser.close(); server.close();
     assert.deepEqual(loi, [], 'còn hỏng');
     console.log('may-nho: ok');

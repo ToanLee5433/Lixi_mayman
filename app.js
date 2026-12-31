@@ -727,7 +727,18 @@ const App = {
         if (!r.timerHours || r.timerHours === 0) return false;
         const serverCreated = Number(r.createdAtMs);
         const created = r.openAtMs || (Number.isFinite(serverCreated) && serverCreated > 0 ? serverCreated : Date.parse(r.createdAt || ''));
-        return Number.isFinite(created) && Date.now() > created + r.timerHours * 3600000;
+        return Number.isFinite(created) && this.serverNow() > created + r.timerHours * 3600000;
+    },
+    // Giờ máy chủ (hen-gio.js), vì đồng hồ điện thoại có thể chạy sai.
+    serverNow() { return window.HenGio?.now() ?? Date.now(); },
+    // Khóa phòng hết hạn là ghi lên máy chủ, nên hỏi giờ máy chủ cho chắc rồi mới khóa.
+    async closeExpired(r) {
+        if (!r.isOpen || this._expiryCloseRequested === r.code || !this.isRoomExpired(r)) return;
+        this._expiryCloseRequested = r.code;
+        await window.HenGio?.sync();
+        if (!this.isRoomExpired(r)) { this._expiryCloseRequested = null; return; }
+        Storage.setRoomOpen(r.code, false).catch(e => { this._expiryCloseRequested = null; console.warn('Could not close expired room:', e.code); });
+        this.showToast('\u23f0 Phòng đã hết hạn và tự động khóa!');
     },
 
     // ==================== BIND ALL EVENTS ====================
@@ -1426,9 +1437,7 @@ const App = {
         return [...document.querySelectorAll('#' + containerId + ' .prize-item')].map(row => {
             const [title, weight] = row.querySelectorAll('input');
             const name = title.value.trim();
-            const amount = name.match(/^([0-9][0-9., ]*)\s*(k|nghìn|đ|d|vnd|₫)?$/iu);
-            const bonus = /^thêm\s+(?:1|một)\s+lượt$/iu.test(name);
-            const value = bonus ? -1 : amount ? Number(amount[1].replace(/[., ]/g, '')) * (/^(k|nghìn)$/iu.test(amount[2]) ? 1000 : 1) : 0;
+            const value = /^thêm\s+(?:1|một)\s+lượt$/iu.test(name) ? -1 : Payout.amount(name);
             return { name, weight: Number(weight.value), value };
         }).filter(item => item.name);
     },
@@ -1607,11 +1616,7 @@ const App = {
         }
         this._lastHistoryLen = h.length;
         // Check expiry
-        if (this.isRoomExpired(r) && r.isOpen && this._expiryCloseRequested !== r.code) {
-            this._expiryCloseRequested = r.code;
-            Storage.setRoomOpen(r.code, false).catch(e => { this._expiryCloseRequested = null; console.warn('Could not close expired room:', e.code); });
-            this.showToast('\u23f0 Phòng đã hết hạn và tự động khóa!');
-        }
+        void this.closeExpired(r);
         document.getElementById('stat-players').textContent = pl.length;
         document.getElementById('stat-played').textContent = h.length;
         document.getElementById('stat-total').textContent = this.formatMoney(h.reduce((s, x) => s + (x.value > 0 ? x.value : 0), 0));
@@ -1728,12 +1733,9 @@ const App = {
         const label = document.getElementById('room-countdown');
         label.hidden = !room?.timerHours || !!window.HenGio?.pending(room);
         if (label.hidden) return;
-        const minutes = Math.ceil(((room.openAtMs || room.createdAtMs) + room.timerHours * 3600000 - Date.now()) / 60000);
+        const minutes = Math.ceil(((room.openAtMs || room.createdAtMs) + room.timerHours * 3600000 - this.serverNow()) / 60000);
         label.textContent = minutes <= 0 ? 'Đã hết hạn' : 'Còn ' + (minutes >= 60 ? Math.floor(minutes / 60) + ' giờ ' : '') + minutes % 60 + ' phút';
-        if (minutes <= 0 && room.isOpen && this._expiryCloseRequested !== room.code) {
-            this._expiryCloseRequested = room.code;
-            Storage.setRoomOpen(room.code, false).catch(() => { this._expiryCloseRequested = null; });
-        }
+        if (minutes <= 0) void this.closeExpired(room);
     },
     updateRoomStatusUI(r) {
         const s = document.getElementById('room-status'), t = document.getElementById('room-status-text'), b = document.getElementById('btn-toggle-room');
@@ -2500,9 +2502,8 @@ const App = {
     async playAgain() {
         if (this.currentRoom?.preview) return this.previewGame(this.currentRoom.mode);
         const room = await Storage.getRoom(this.currentRoom.code);
-        if (!room || !room.isOpen || this.isRoomExpired(room)) {
-            this.showToast('Phòng không còn khả dụng.'); return;
-        }
+        if (!room) return this.showToast('Chưa đọc được phòng. Kiểm tra mạng rồi bấm lại.', 'error');
+        if (!room.isOpen || this.isRoomExpired(room)) return this.showToast('Phòng đã khóa hoặc hết thời hạn.');
         this.currentRoom = room;
         this.enterGame(room);
     },
@@ -2529,14 +2530,15 @@ const App = {
     watchOwnPayout(room, uid) {
         this._stopOwnPayout?.();
         return new Promise(resolve => {
-            let paid;
+            let mark;
             const stop = Fair.payout(room.code, uid).onSnapshot({ includeMetadataChanges: true }, s => {
                 if (s.metadata.fromCache || s.metadata.hasPendingWrites) return;
-                const data = s.data() || false, before = paid;
-                paid = !!data.paid;
+                const raw = s.data(), data = raw ? { ...raw, time: raw.at?.toDate().toISOString() } : false, before = mark;
+                // Chủ phòng trao thêm đợt nữa thì dấu vẫn là "đã trao", chỉ giờ đánh dấu đổi.
+                mark = data.paid ? data.time || true : false;
                 if (before === undefined) return resolve(data);
-                if (before === paid || this.currentRoom?.code !== room.code) return;
-                if (paid) { this.clearBankFields(); this.showPayoutReceipt(data); this.showToast('Chủ phòng vừa đánh dấu đã trao lộc cho bạn.', 'success'); }
+                if (before === mark || this.currentRoom?.code !== room.code) return;
+                if (mark) { this.clearBankFields(); this.showPayoutReceipt(data); this.showToast('Chủ phòng vừa đánh dấu đã trao lộc cho bạn.', 'success'); }
                 else this.openPayout();
             }, () => resolve(null));
             this._stopOwnPayout = () => { stop(); this._stopOwnPayout = null; resolve(null); };
@@ -2562,18 +2564,27 @@ const App = {
         line.dataset.co = co ? '1' : '';
         line.textContent = co ? 'Bạn trúng ' + this.formatMoney(value) + ' · Chờ chủ phòng trao' : '';
     },
+    // Phòng nhiều lượt: trúng thêm sau lúc chủ phòng đánh dấu đã trao thì phần đó vẫn chưa trao (giống thẻ
+    // "Trúng thêm" bên chủ phòng). Người chơi không ghi đè được dấu, nên chỉ còn cách đưa mã cho chủ phòng.
+    trungThem(mark) {
+        if (!mark.paid || !mark.time) return 0;
+        return (this.currentRoom?.history || []).reduce((sum, x) => sum + (x.uid === mark.uid && x.value > 0 && x.time > mark.time ? x.value : 0), 0);
+    },
     // Show enough to recognise what was sent, without leaving the full number on screen.
     showPayoutReceipt(info) {
-        // Đã trao thì phiếu bên dưới nói rõ rồi, bỏ dòng "chờ trao" cho khỏi trái nhau.
+        const them = this.trungThem(info), xong = !!info.paid && !them;
+        // Trao hết rồi thì phiếu bên dưới nói rõ, bỏ dòng "chờ trao" cho khỏi trái nhau.
         const line = document.getElementById('result-trao');
-        line.hidden = !line.dataset.co || !!info.paid;
-        document.getElementById('receipt-title').textContent = info.paid ? 'Chủ phòng đánh dấu đã trao' : 'Đã gửi cho chủ phòng';
-        document.getElementById('receipt-note').textContent = info.paid
-            ? 'Phòng không giữ số tài khoản của bạn. Trang không kiểm tra được tiền đã về hay chưa, nếu chưa nhận thì nhắn thẳng chủ phòng nha.'
+        line.hidden = !line.dataset.co || xong;
+        document.getElementById('receipt-title').textContent = them ? 'Còn lộc chưa trao' : xong ? 'Chủ phòng đánh dấu đã trao' : 'Đã gửi cho chủ phòng';
+        document.getElementById('receipt-note').textContent = them
+            ? 'Chủ phòng đã đánh dấu trao phần trước đó, phần trúng thêm này thì chưa. Đưa họ mã trên, khi gặp mặt hoặc nhắn riêng, là họ trao đúng người.'
+            : xong ? 'Phòng không giữ số tài khoản của bạn. Trang không kiểm tra được tiền đã về hay chưa, nếu chưa nhận thì nhắn thẳng chủ phòng nha.'
             : this.currentRoom?.fair ? 'Tiền thưởng do chủ phòng tự chuyển. Khi họ đánh dấu đã trao, số tài khoản này tự bị xoá khỏi phòng. Bạn cũng xoá được bất cứ lúc nào.'
                 : 'Tiền thưởng do chủ phòng tự chuyển. Khi tiền đã về, bạn nên xoá thông tin này.';
         document.getElementById('withdraw-details').hidden = !!info.paid;
-        const rows = info.paid ? [] : [['Ngân hàng', info.bankName], ['Số tài khoản', Payout.mask(info.bankAccount)], ['Chủ tài khoản', info.bankHolder], ['Ảnh QR', info.qrImage && 'Đã gửi']];
+        const rows = them ? [['Chưa trao', this.formatMoney(them)], ['Mã đối chiếu', this.maNhan()]]
+            : info.paid ? [] : [['Ngân hàng', info.bankName], ['Số tài khoản', Payout.mask(info.bankAccount)], ['Chủ tài khoản', info.bankHolder], ['Ảnh QR', info.qrImage && 'Đã gửi']];
         const list = document.getElementById('receipt-details');
         list.replaceChildren();
         for (const [label, value] of rows) {
