@@ -592,7 +592,7 @@ body:has(dialog[open]) {overflow:hidden}
 #tho-bai {display:block;padding:0;font:inherit;color:inherit;text-align:center} #tho-bai b {display:block;text-decoration:underline;text-underline-offset:3px}
 
 /* Chữ sáu lối tắt ở máy 320px: có khoảng thở hai bên. */
-@media(max-width:340px) {.chon-nhom {gap:6px} .chon-nhom button {padding-inline:3px} .chon-nhom span {font-size:.72rem} .chon-nhom b {font-size:.9rem}
+@media(max-width:340px) {.chon-nhom {gap:6px} .chon-nhom button {padding-inline:6px} .chon-nhom span {font-size:.72rem} .chon-nhom b {font-size:.9rem}
     .hoi-cho .hc-nut {gap:8px} .hoi-cho .hc-nut .btn {flex:1 1 0;min-width:0;padding-inline:2px}
     :root:not(#_):not(#__) .hoi-cho .hc-nut .btn {font-size:1.12rem}} /* theme.css đặt cỡ chữ nút lớn rất chặt, phải chặt hơn mới đè được */
 /* Máy rất thấp (320×568, hoặc thanh địa chỉ còn chiếm chỗ): ba ô quan trọng hơn hình trang trí. */
