@@ -376,23 +376,24 @@ const Xuan = (() => {
         const nha2 = e => { if (!nam || nam.id !== e.pointerId) return; const q = nam; nam = null; cam = null; $('can').hidden = true; if (!q.keo && e.type === 'pointerup' && performance.now() - q.luc < 350 && !dangViec) { const r = ve.getBoundingClientRect(), d = canh.cham(e.clientX - r.left, e.clientY - r.top); if (d && Math.hypot(d.x - p.x, d.z - p.z) < 45) { const [x, z] = C.giu(d.x, d.z); dan = C.loi(p, { x, z }); canh.phun(x, .2, z, 8, { m: ['#ffd263'], luc: 1, len: 1, co: .1, song: .5 }); } } }; ve.onpointerup = ve.onpointercancel = nha2; ve.oncontextmenu = e => e.preventDefault();
         const dieu = { arrowleft: 'trai', a: 'trai', arrowright: 'phai', d: 'phai', arrowup: 'len', w: 'len', arrowdown: 'xuong', s: 'xuong' };
         nen.addEventListener('keydown', e => {
-            if (e.key === 'Escape') { dong2(); return; } if (e.key === 'Tab') { const all = [...nen.querySelectorAll('button:not(:disabled),input,canvas.xuan-ve')].filter(x => x.offsetParent !== null), mep = e.shiftKey ? all[0] : all.at(-1); if (document.activeElement === mep) { e.preventDefault(); (e.shiftKey ? all.at(-1) : all[0])?.focus(); } return; }
+            if (e.key === 'Escape') { e.preventDefault(); raLang(); return; } if (e.key === 'Tab') { const all = [...nen.querySelectorAll('button:not(:disabled),input,canvas.xuan-ve')].filter(x => x.offsetParent !== null), mep = e.shiftKey ? all[0] : all.at(-1); if (document.activeElement === mep) { e.preventDefault(); (e.shiftKey ? all.at(-1) : all[0])?.focus(); } return; }
             if (dangViec || e.target.closest('input')) return; const k = dieu[e.key.toLowerCase()]; if (k) { phim.add(k); e.preventDefault(); } else if (e.key === ' ' && e.target === ve) { che = !!lua; e.preventDefault(); } else if (e.key === 'Enter' && e.target === ve && !e.repeat) { const n = nhaGan(); if (n) chiaLua(n); }
         });
         nen.addEventListener('keyup', e => { const k = dieu[e.key.toLowerCase()]; if (k) phim.delete(k); if (e.key === ' ') che = false; }); const boPhim = () => { phim.clear(); nutChe?.nha(); che = false; }; addEventListener('blur', boPhim);
         nutChe = nutGiu($('che'), x => { che = x; }, { nhaLai: true, coVong: false }); $('lam2').onclick = () => { const n = nhaGan(); if (n) chiaLua(n); ve.focus({ preventScroll: true }); };
         const danDuong = () => { if (dan) { dan = null; tuDi = false; return; } tuDi = true; const d = dich(); if (!d) return; dan = timDuong(d); ve.focus({ preventScroll: true }); }; $('di').onclick = danDuong; $('lang').onclick = moLang;
         App.nutAm($('tieng'));
-        $('thoat').onclick = () => dong2();
-        // Nút lùi: đóng bảng rủ bạn trước; đang đi dở thì dừng lại hỏi, vuốt trên cảnh rất dễ thành "lùi".
-        window.Lui?.lop(nen, async () => {
+        $('thoat').onclick = () => raLang();
+        // Nút ✕, phím Esc và nút lùi: đóng bảng rủ bạn trước; đang đi dở thì dừng lại hỏi, vuốt trên cảnh rất dễ thành "lùi".
+        async function raLang() {
             const thoi = $('ket').querySelector('.xuan-ru [data-v=thoi]');
             if (thoi && !$('ket').hidden) return thoi.click();
             if (!canh || buoc === 'het') return dong2();
             ngung = true;
             if (await App.ask(o.boc ? 'Đang bốc số dở. Về sạp hả?' : 'Đường đang đi được giữ lại, lát vào đi tiếp. Về sạp hả?', 'Về sạp')) return dong2();
-            ngung = false; truoc = performance.now();
-        });
+            boPhim(); ngung = false; truoc = performance.now();
+        }
+        window.Lui?.lop(nen, raLang);
         const an = () => { if (document.hidden) boPhim(); truoc = performance.now(); }; document.addEventListener('visibilitychange', an); const dong2 = () => dong();
         function dong(im) { if (dongRoi) return; dongRoi = true; cancelAnimationFrame(khung); tayChu?.huy(); kichThuoc.disconnect(); removeEventListener('blur', boPhim); document.removeEventListener('visibilitychange', an); clearTimeout(hienHen); canh?.bo(); try { App.gameMusic(null); } catch { /* không có nhạc */ } ban?.roi(); nen.remove(); if (van === api) van = null; document.body.classList.remove('gop-dang-choi'); if (im) return; Hoi.open('duxuan'); }
         const api = { dong, p, S, get canh() { return canh; }, get buoc() { return buoc; }, get lua() { return lua; }, get ban() { return ban; }, get viec() { return dangViec; }, get daThap() { return daThap; }, theo, batDau, dan: danDuong, kq }; van = api;
