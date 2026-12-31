@@ -33,7 +33,7 @@
         if (!bat.disabled) { daMoBat = true; return { khoa: 'bat', o: bat, loi: 'Chạm vào bát để mở.' }; }
         if (daMoBat) return 'het';
         if (lac.disabled) return null;
-        return dat ? { khoa: 'lac', o: lac, loi: 'Đặt xong thì bấm Lắc bát.' } : { khoa: 'dat', o: mat, loi: 'Chạm con bạn đoán để đặt hạt dưa.' };
+        return dat ? { khoa: 'lac', o: lac, loi: 'Đặt xong thì bấm Lắc bát.' } : { khoa: 'dat', o: mat, loi: 'Chạm con bạn đoán để đặt hạt dưa.', vung: innerWidth > 760 ? k.querySelector('.hoi-betside') : undefined }; // màn rộng: lời nằm dưới bàn đặt, khỏi che cửa
     });
 
     // ---------- Lô tô ----------

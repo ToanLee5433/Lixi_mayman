@@ -231,6 +231,6 @@
     .hd-than:has(.hd-loi) .hd-canh {aspect-ratio:4/3;width:min(100%,calc((100dvh - 372px)*4/3));margin-inline:auto}
 }
 @media (prefers-reduced-motion:reduce) {
-    .hd-tay svg,.hd-tay i,.hd-tay.hd-keo,.hd-bay,.hd-nhay,.hd-hop-o,.hd-chi .hd-vong::after {animation:none!important}
+    .hd-tay svg,.hd-tay i,.hd-tay.hd-keo,.hd-bay,.hd-nhay,.hd-hop-o,.hd-chi .hd-vong::after,.hd-canh .hd-xuan-khep {animation:none!important}
 }
-:root[data-motion=reduce] :is(.hd-tay svg,.hd-tay i,.hd-tay.hd-keo,.hd-bay,.hd-nhay,.hd-hop-o,.hd-chi .hd-vong::after) {animation:none!important}
+:root[data-motion=reduce] :is(.hd-tay svg,.hd-tay i,.hd-tay.hd-keo,.hd-bay,.hd-nhay,.hd-hop-o,.hd-chi .hd-vong::after,.hd-canh .hd-xuan-khep) {animation:none!important}
