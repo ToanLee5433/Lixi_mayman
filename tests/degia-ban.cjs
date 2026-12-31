@@ -19,6 +19,7 @@ const server = http.createServer((request, response) => {
         const context = await browser.newContext({ viewport: { width, height }, isMobile: width < 700, hasTouch: width < 700, locale: 'vi-VN', serviceWorkers: 'block' });
         // Chỉ cho tải bộ Firebase từ gstatic; mọi thứ khác ở ngoài đều chặn để không đụng dữ liệu thật.
         await context.route(u => u.hostname !== '127.0.0.1' && u.hostname !== 'www.gstatic.com', route => route.abort());
+        await context.addInitScript(() => { delete Navigator.prototype.canShare; }); // Chrome trên Windows mở bảng chia sẻ của máy, ở đây chỉ thử đường tải ảnh về
         const page = await context.newPage(); page.on('pageerror', e => loi.push(`${ten}: ${e.message}`)); page.ten = ten;
         await page.goto(url); await page.waitForFunction(() => typeof Hoi !== 'undefined' && typeof VeDoan !== 'undefined' && window.Dem);
         await page.evaluate(() => Hoi.open('vedoan')); await page.locator('[data-b=ten]').fill(ten);
