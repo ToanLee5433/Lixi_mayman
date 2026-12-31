@@ -33,6 +33,14 @@ assert.equal(Payout.mask('123'), '•••');
 assert.equal(Payout.mask(''), '');
 console.log('Payout checks passed offline.');
 
+// Tên giải gõ kiểu người Việt: nhận ra tiền thì mới tính vào tổng, mã chuyển khoản và phiếu nhận.
+for (const [name, value] of [
+    ['50k', 50000], ['50K', 50000], ['100 nghìn', 100000], ['500 ngàn', 500000], ['50.000đ', 50000], ['200.000 ₫', 200000], ['200.000\u00a0₫', 200000],
+    ['20000', 20000], ['1.000k', 1000000], ['1.000.000 đồng', 1000000], ['100.000 VNĐ', 100000], ['1tr', 1000000], ['1 triệu', 1000000], ['2 củ', 2000000],
+    ['1,5tr', 1500000], ['1.5 triệu', 1500000], ['1tr5', 1500000], ['2tr250', 2250000], ['2,5k', 2500],
+    ['1tr50', 0], ['Chúc may mắn', 0], ['Lời chúc 2027', 0], ['1 củ khoai', 0], ['5 trứng', 0], ['', 0]
+]) assert.equal(Payout.amount(name), value, JSON.stringify(name));
+
 // VietQR: the text is checked against the published field layout, field by field, and its checksum.
 {
     const read = text => {

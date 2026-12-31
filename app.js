@@ -1426,9 +1426,7 @@ const App = {
         return [...document.querySelectorAll('#' + containerId + ' .prize-item')].map(row => {
             const [title, weight] = row.querySelectorAll('input');
             const name = title.value.trim();
-            const amount = name.match(/^([0-9][0-9., ]*)\s*(k|nghìn|đ|d|vnd|₫)?$/iu);
-            const bonus = /^thêm\s+(?:1|một)\s+lượt$/iu.test(name);
-            const value = bonus ? -1 : amount ? Number(amount[1].replace(/[., ]/g, '')) * (/^(k|nghìn)$/iu.test(amount[2]) ? 1000 : 1) : 0;
+            const value = /^thêm\s+(?:1|một)\s+lượt$/iu.test(name) ? -1 : Payout.amount(name);
             return { name, weight: Number(weight.value), value };
         }).filter(item => item.name);
     },

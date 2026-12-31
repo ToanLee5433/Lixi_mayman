@@ -12,6 +12,20 @@ const Payout = {
         }
         return sum % 10 === 0;
     },
+    // Tên giải là số tiền ("50k", "50.000đ", "1,5 triệu", "1tr5") thì trả số đồng, còn lại là lời chúc: 0.
+    amount(name) {
+        const text = String(name || '').normalize('NFC').toLowerCase().trim();
+        // "1tr5" là một triệu rưỡi, "1tr250" là một triệu hai trăm năm mươi nghìn. Hai chữ số thì không rõ ý, bỏ qua.
+        const gop = text.match(/^([0-9]+)\s*(?:tr|triệu|củ)\s*([0-9]|[0-9]{3})$/);
+        if (gop) return Number(gop[1]) * 1e6 + Number(gop[2]) * (gop[2].length === 1 ? 1e5 : 1e3);
+        const m = text.match(/^([0-9][0-9., ]*)\s*(k|nghìn|ngàn|tr|triệu|củ|đ|d|vnd|vnđ|đồng|₫)?$/);
+        if (!m) return 0;
+        const unit = /^(?:tr|triệu|củ)$/.test(m[2]) ? 1e6 : /^(?:k|nghìn|ngàn)$/.test(m[2]) ? 1e3 : 1;
+        const digits = m[1].replace(/\s/g, '');
+        // "200.000", "1.000k" là dấu ngăn hàng nghìn; "1,5 triệu", "2.5k" là số lẻ.
+        const value = Math.round(Number(unit === 1 || /^\d{1,3}(?:[.,]\d{3})+$/.test(digits) ? digits.replace(/[.,]/g, '') : digits.replace(',', '.')) * unit);
+        return Number.isFinite(value) ? value : 0;
+    },
     check({ bankName = '', bankAccount = '', bankHolder = '', hasQR = false }) {
         const details = { bankName, bankAccount, bankHolder };
         for (const key of Object.keys(details)) details[key] = details[key].normalize('NFC').trim();
