@@ -1920,6 +1920,7 @@ const App = {
             }
             document.getElementById('stat-given').textContent = this.formatMoney(daTrao);
             document.getElementById('stat-owed').textContent = this.formatMoney(conLai);
+            tien.querySelector('.stat-xem').textContent = (conLai ? 'Xem ai đang chờ' : 'Xem các khoản đã trao') + ' ›';
         }
         const winners = [...awards.keys()];
         // Phòng 7 số có dấu "đã trao"; phòng cũ 6 số chỉ biết ai đã gửi thông tin.
@@ -1938,11 +1939,11 @@ const App = {
             <div class="payment-summary">
                 <div class="payment-stat ps-green">
                     <span class="ps-num">${winners.length - waiting}</span>
-                    <span class="ps-label">${fair ? 'Đã trao' : 'Đã gửi TT'}</span>
+                    <span class="ps-label">${fair ? 'Đã trao' : 'Có thông tin'}</span>
                 </div>
                 <div class="payment-stat ps-orange">
                     <span class="ps-num">${waiting}</span>
-                    <span class="ps-label">${fair ? 'Chờ trao' : 'Chưa gửi'}</span>
+                    <span class="ps-label">${fair ? 'Chờ trao' : 'Chưa có thông tin'}</span>
                 </div>
                 <div class="payment-stat ps-blue">
                     <span class="ps-num">${winners.length}</span>
@@ -1961,7 +1962,8 @@ const App = {
             if (info?.paid) {
                 const more = info.time ? later(uid) : 0;
                 const when = info.time ? new Date(info.time).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
-                return `<div class="payment-card payment-card-done da-trao" data-uid="${this.escAttr(uid)}">
+                // Trúng thêm thì vẫn là thẻ đang chờ, để "Còn phải trao" dẫn tới được.
+                return `<div class="payment-card payment-card-done${more ? '' : ' da-trao'}" data-uid="${this.escAttr(uid)}">
                     <div class="payment-card-header">
                         <div class="payment-card-name">${this.playerLabel(playerName, uid)}</div>
                         <span class="payment-status-badge ${more ? 'badge-pending' : 'badge-done'}">${more ? 'Trúng thêm' : '✓ Đã trao'}</span>
@@ -1981,13 +1983,13 @@ const App = {
                 return `<div class="payment-card payment-card-pending" data-uid="${this.escAttr(uid)}">
                     <div class="payment-card-header">
                         <div class="payment-card-name">${this.playerLabel(playerName, uid)}</div>
-                        <span class="payment-status-badge badge-pending">Chưa gửi</span>
+                        <span class="payment-status-badge badge-pending">${fair ? 'Chưa trao' : 'Chưa có thông tin'}</span>
                     </div>
                     <div class="payment-card-prizes">
                         <span class="prize-tag">${prizeNames}</span>
                         <span class="prize-value">${this.formatMoney(totalValue)}</span>
                     </div>
-                    <div class="payment-card-note">Chưa gửi tài khoản. Có thể họ muốn nhận tận tay.</div>
+                    <div class="payment-card-note">Chưa gửi thông tin nhận. Có thể họ muốn nhận tận tay.</div>
                     ${mark}
                 </div>`;
             }
@@ -1997,7 +1999,7 @@ const App = {
             return `<div class="payment-card payment-card-done" data-uid="${this.escAttr(uid)}">
                 <div class="payment-card-header">
                     <div class="payment-card-name">${this.playerLabel(playerName, uid)}</div>
-                    <span class="payment-status-badge badge-done">✓ Đã gửi</span>
+                    <span class="payment-status-badge ${fair ? 'badge-pending' : 'badge-done'}">${fair ? 'Chưa trao' : 'Đã gửi thông tin'}</span>
                 </div>
                 <div class="payment-card-prizes">
                     <span class="prize-tag">${prizeNames}</span>
@@ -2076,14 +2078,14 @@ const App = {
         button.disabled = true;
         try {
             await Fair.online(Fair.payout(code, uid).set({ uid, playerName: name, paid: true, at: Fair.now() }));
-            this.showToast('Đã đánh dấu trao lộc cho ' + name + '.', 'success'); Sound.play('xu'); Sound.play('dung');
+            this.showToast('Đã đánh dấu trao lộc cho ' + name + ' (#' + uid.slice(-6) + ').', 'success'); Sound.play('xu'); Sound.play('dung');
         } catch { button.disabled = false; this.showToast('Chưa đánh dấu được. Kiểm tra mạng rồi thử lại.', 'error'); }
     },
     async unmarkPaid(uid, button) {
-        const code = this.currentRoom?.code;
+        const code = this.currentRoom?.code, name = this.currentRoom?.history.find(entry => entry.uid === uid)?.playerName || 'người này';
         if (!code) return;
         button.disabled = true;
-        try { await Fair.online(Fair.payout(code, uid).delete()); this.showToast('Đã bỏ dấu. Người này gửi lại tài khoản được.'); }
+        try { await Fair.online(Fair.payout(code, uid).delete()); this.showToast('Đã bỏ dấu của ' + name + ' (#' + uid.slice(-6) + '). Người này gửi lại tài khoản được.'); }
         catch { button.disabled = false; this.showToast('Chưa bỏ dấu được. Kiểm tra mạng rồi thử lại.', 'error'); }
     },
     // Mã VietQR vẽ ngay trên máy chủ phòng, số tài khoản không gửi cho dịch vụ nào.

@@ -76,17 +76,21 @@ const ChenBan = (() => {
         // ---------- Ghế và kết nối ----------
         const person = () => ({ u: uid, n: name, nv, on: true, t: stamp() });
         async function take(i) { const spot = ref.child('ghe/' + i); await spot.set(person()); await spot.onDisconnect().update({ on: false, t: stamp() }); table.seat = i; }
-        async function sit() {
+        async function sit() { // Bị từ chối chưa chắc là hết ghế: đọc lại, còn ghế thì thử thêm một lượt rồi mới báo chưa nối được.
+            for (let attempt = 0; ; attempt++) {
             const [people, playing] = (await Promise.all(['ghe', 'van'].map(p => ref.child(p).get()))).map(x => x.val() || {});
             const all = [0, 1, 2, 3], old = all.find(i => people[i]?.u === uid);
             const inGame = playing.ai ? Object.values(playing.ai).map(a => Number(a.g)) : [];
             const free = all.filter(i => !people[i] || (people[i].on === false && people[i].t < now() - 61000)).sort((a, b) => inGame.includes(b) - inGame.includes(a) || a - b);
-            for (const i of old === undefined ? free : [old, ...free]) try {
+            const tryOrder = old === undefined ? free : [old, ...free];
+            if (!tryOrder.length) throw new Error('Bàn đã đủ bốn người. Rủ nhau mở bàn khác nhé.');
+            if (attempt > 1) throw new Error('Chưa kết nối được với bàn. Thử lại nhé.');
+            for (const i of tryOrder) try {
                 const dung = all.filter(j => j !== i && people[j]).map(j => people[j].nv);
                 if (dung.includes(nv)) nv = Object.keys(C.CHARS).find(k => !dung.includes(k)) || nv; // hai người không chung một mặt
                 await take(i); return;
             } catch (error) { if (!denied(error)) throw error; }
-            throw new Error('Bàn đã đủ bốn người. Rủ nhau mở bàn khác nhé.');
+            }
         }
         table.seats = () => {
             const list = seatsOfGame();

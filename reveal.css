@@ -72,6 +72,11 @@
     font-family: var(--sans);
 }
 
+/* Điện thoại thấp: bao nhỏ lại để mã người trúng và nút chép nằm trên thanh dưới */
+@media (max-width: 700px) and (max-height: 700px) and (orientation: portrait) {
+    .result-container { --bao-w: max(140px, min(62vw, 250px, (100svh - 330px) / 1.5)); }
+}
+
 .reveal-scene {
     position: relative;
     z-index: 2;

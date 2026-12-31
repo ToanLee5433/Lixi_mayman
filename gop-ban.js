@@ -30,13 +30,18 @@ const GopBan = (() => {
         };
         async function sit() {
             mine = { u: uid, n: name, at: stamp(), r: 0, s: 0, h: 0, b: 0, o: 0, ...(mine ? { r: mine.r, s: mine.s, h: mine.h, b: mine.b, o: mine.o } : {}) };
-            const now = (await ref.child('ghe').get()).val() || {};
-            const order = Array.from({ length: seats }, (_, i) => i);
-            const old = order.find(i => now[i]?.u === uid);
-            for (const index of old === undefined ? order.filter(i => !now[i]) : [old]) {
-                try { await put(index); wantSeat = true; return; } catch (error) { if (!denied(error)) throw error; }
+            // Bị từ chối chưa chắc là hết ghế: đọc lại, còn ghế thì thử thêm một lượt rồi mới báo chưa nối được.
+            for (let attempt = 0; ; attempt++) {
+                const now = (await ref.child('ghe').get()).val() || {};
+                const order = Array.from({ length: seats }, (_, i) => i);
+                const old = order.find(i => now[i]?.u === uid);
+                const free = old === undefined ? order.filter(i => !now[i]) : [old];
+                if (!free.length) throw new Error('Bàn đã đủ tám người. Rủ nhau mở bàn khác nhé.');
+                if (attempt > 1) throw new Error('Chưa kết nối được với bàn. Thử lại nhé.');
+                for (const index of free) {
+                    try { await put(index); wantSeat = true; return; } catch (error) { if (!denied(error)) throw error; }
+                }
             }
-            throw new Error('Bàn đã đủ tám người. Rủ nhau mở bàn khác nhé.');
         }
         const listen = snap => {
             table.data = snap.val();

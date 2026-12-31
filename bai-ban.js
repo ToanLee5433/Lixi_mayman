@@ -116,13 +116,17 @@ const BaiBan = (() => {
             await spot.onDisconnect().update({ on: false, t: stamp() });
             table.seat = i;
         }
-        async function sit() {
+        async function sit() { // Bị từ chối chưa chắc là hết ghế: đọc lại, còn ghế thì thử thêm một lượt rồi mới báo chưa nối được.
+            for (let attempt = 0; ; attempt++) {
             const [people, playing] = (await Promise.all(['ghe', 'van'].map(part => ref.child(part).get()))).map(x => x.val() || {});
             const all = Array.from({ length: seatsMax }, (_, i) => i), old = all.find(i => people[i]?.u === uid);
             const inPlay = playing.b && !playing.het ? Object.values(playing.cho).map(Number) : [];
             const free = all.filter(i => !people[i] || (people[i].on === false && people[i].t < now() - 61000)).sort((a, b) => inPlay.includes(b) - inPlay.includes(a) || !!people[a] - !!people[b] || a - b);
-            for (const i of old === undefined ? free : [old, ...free]) try { await take(i); return; } catch (error) { if (!denied(error)) throw error; }
-            throw new Error('Bàn đã đủ sáu người. Rủ nhau mở bàn khác nhé.');
+            const tryOrder = old === undefined ? free : [old, ...free];
+            if (!tryOrder.length) throw new Error('Bàn hết ghế rồi, đủ sáu người. Rủ nhau mở bàn khác nhé.');
+            if (attempt > 1) throw new Error('Chưa kết nối được với bàn. Thử lại nhé.');
+            for (const i of tryOrder) try { await take(i); return; } catch (error) { if (!denied(error)) throw error; }
+            }
         }
         const back = async snap => {
             table.connected = !!snap.val(); if (closed) return;
