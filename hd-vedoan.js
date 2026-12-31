@@ -194,7 +194,7 @@
         {
             ten: 'Giữ ngón tay vào dải vàng để xem vai',
             loi: 'Thả tay ra là giấu lại, người ngồi cạnh khỏi liếc.',
-            hinh: v => v.o('<small>Chủ đề: Con vật</small><b>👆 Giữ để xem vai của bạn</b>', 50, 34, 90, 26, 've-vai') + v.tay(84, 40) + v.chu('Từ là “con cua”', 50, 74, 'vang vua')
+            hinh: v => v.o('<small>Chủ đề: Con vật</small><b>👆 Giữ để xem vai của bạn</b>', 50, 34, 90, 26, 've-vai') + v.tay(82, 44) + v.chu('Từ là “con cua”', 50, 74, 'vang vua')
         },
         {
             ten: 'Vẽ chung một tờ, mỗi lượt đúng một nét',
