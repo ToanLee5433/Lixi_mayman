@@ -23,7 +23,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <link rel="preload" href="art/fonts/phudu-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="theme.css?v=dg2-thoai2">
-    <link rel="stylesheet" href="style.css?v=nut2">
+    <link rel="stylesheet" href="style.css?v=gon1">
     <script src="mau.js?v=moi2"></script>
     <link rel="preload" as="image" type="image/webp" fetchpriority="high" href="art/3d/nen-doc.webp?v=gam1" media="(max-width:700px)">
     <link rel="preload" as="image" type="image/webp" fetchpriority="high" href="art/3d/nen.webp?v=gam1" media="(min-width:701px) and (max-width:1200px) and (max-resolution:1.19dppx)">
@@ -639,42 +639,37 @@
         <!-- ========== SCREEN: HOST CREATE ========== -->
         <div class="screen" id="screen-host-create">
             <button class="back-btn" id="back-host-create">Quay lại</button>
-            <button type="button" class="gui-tat" data-gui="bao">Chỉ lì xì một người? Gửi một bao riêng →</button>
+            <h1 class="pn-ten">Tạo phòng lì xì</h1>
 
-            <div class="brand"><img src="art/3d/dau-cool.webp?v=gam1" width="380" height="338" alt="" loading="lazy"><div class="brand-thoai"><h1 class="brand-title">Tạo phòng mới</h1><p class="brand-subtitle">3 bước là xong, nhanh hơn luộc bánh chưng.</p></div></div>
+            <div class="glass-card pn-the">
+                <p class="pn-tom" id="pn-hen" hidden>Phòng này mở theo giờ hẹn, chỉnh ở mục “Giờ mở bao”.</p>
 
-            <div class="glass-card">
-                <ol class="pn-buoc" aria-label="Các bước tạo phòng">
-                    <li><button type="button" data-buoc="1" aria-current="step"><i>1</i>Mức lộc</button></li>
-                    <li><button type="button" data-buoc="2"><i>2</i>Trò chơi</button></li>
-                    <li><button type="button" data-buoc="3"><i>3</i>Gửi mã</button></li>
-                </ol>
-                <p class="pn-tom" id="pn-hen" hidden>Phòng này mở theo giờ hẹn. Chọn mức lộc và trò chơi trước, chỉnh giờ ở bước 3.</p>
-
-                <section class="pn-man" data-man="1" aria-labelledby="pn-h1">
-                    <h2 class="pn-hoi" id="pn-h1">Năm nay chơi cỡ nào?</h2>
-                    <div class="prize-presets" role="group" aria-label="Mức lộc có sẵn">
-                        <button class="pn-muc" type="button" id="preset-family" aria-pressed="false">
-                            <img src="art/3d/bao-0.webp?v=gam1" alt="" loading="lazy">
-                            <b>Gia đình</b><span>10k đến 100k<br>Trung bình 21.500 ₫/lượt</span>
-                        </button>
-                        <button class="pn-muc" type="button" id="preset-friends" aria-pressed="false">
-                            <img src="art/3d/bao-1.webp?v=gam1" alt="" loading="lazy">
-                            <b>Bạn bè</b><span>10k đến 100k, dễ trúng to<br>Trung bình 32.500 ₫/lượt</span>
-                        </button>
-                        <button class="pn-muc" type="button" id="preset-office" aria-pressed="false">
-                            <img src="art/3d/bao-2.webp?v=gam1" alt="" loading="lazy">
-                            <b>Công ty</b><span>20k đến 200k<br>Trung bình 72.500 ₫/lượt</span>
-                        </button>
-                        <button class="pn-muc" type="button" id="preset-kindness" aria-pressed="false">
-                            <img src="art/3d/bao-3.webp?v=gam1" alt="" loading="lazy">
-                            <b>Quà tinh thần</b><span>Không tốn tiền, tốn công rửa bát</span>
-                        </button>
-                    </div>
-                    <details class="pn-them" id="pn-tu-dat">
-                        <summary>Tự đặt giải hoặc chia ngân sách</summary>
-                        <div class="pn-ruot">
-                            <div id="pn-ngan-sach"></div>
+                <div class="pn-cot">
+                    <section aria-labelledby="pn-h1">
+                        <h2 class="pn-hoi" id="pn-h1">Mức lộc</h2>
+                        <div class="prize-presets" role="group" aria-label="Mức lộc có sẵn">
+                            <button class="pn-muc" type="button" id="preset-family" aria-pressed="false">
+                                <img src="art/3d/bao-0.webp?v=gam1" alt="" loading="lazy">
+                                <span><b>Gia đình</b><small>10k đến 100k</small></span>
+                            </button>
+                            <button class="pn-muc" type="button" id="preset-friends" aria-pressed="false">
+                                <img src="art/3d/bao-1.webp?v=gam1" alt="" loading="lazy">
+                                <span><b>Bạn bè</b><small>Dễ trúng to</small></span>
+                            </button>
+                            <button class="pn-muc" type="button" id="preset-office" aria-pressed="false">
+                                <img src="art/3d/bao-2.webp?v=gam1" alt="" loading="lazy">
+                                <span><b>Công ty</b><small>20k đến 200k</small></span>
+                            </button>
+                            <button class="pn-muc" type="button" id="preset-kindness" aria-pressed="false">
+                                <img src="art/3d/bao-3.webp?v=gam1" alt="" loading="lazy">
+                                <span><b>Quà tinh thần</b><small>Không tốn tiền</small></span>
+                            </button>
+                        </div>
+                        <ul class="pn-giai" id="pn-giai" aria-label="Các giải trong phòng"></ul>
+                        <details class="pn-them" id="pn-tu-dat">
+                            <summary>Sửa giải, chia ngân sách</summary>
+                            <div class="pn-ruot">
+                                <div id="pn-ngan-sach"></div>
                             <div class="input-group">
     <div class="hang-dau">
                             <label>Cấu hình giải thưởng</label>
@@ -686,13 +681,15 @@
                         <button class="add-prize-btn" id="btn-add-prize">+ Thêm giải thưởng</button>
                             </div>
                             <button class="btn btn-gold btn-block" type="button" id="pn-xong-giai">Chốt danh sách này</button>
-                        </div>
-                    </details>
-                </section>
+                            </div>
+                        </details>
+                    </section>
+                </div>
 
-                <section class="pn-man" data-man="2" aria-labelledby="pn-h2" hidden>
-                    <h2 class="pn-hoi" id="pn-h2">Cả nhà bốc kiểu gì?</h2>
-                    <div class="mode-grid mode-grid-3">
+                <div class="pn-cot">
+                    <section aria-labelledby="pn-h2">
+                        <h2 class="pn-hoi" id="pn-h2">Cả nhà bốc kiểu gì?</h2>
+                        <div class="mode-grid mode-grid-3">
                         <div class="mode-card selected" id="mode-wheel" role="button" tabindex="0">
                             <img class="mode-icon" src="art/3d/i-wheel.webp?v=gam1" width="360" height="360" alt="" loading="lazy">
                             <div class="mode-name">Vòng quay</div>
@@ -706,20 +703,23 @@
                             <div class="mode-name">Cào thẻ</div>
                         </div>
                     </div>
-                </section>
+                    </section>
 
-                <section class="pn-man" data-man="3" aria-labelledby="pn-h3" hidden>
-                    <h2 class="pn-hoi" id="pn-h3">Đặt tên rồi lấy mã</h2>
-                    <p class="pn-tom" id="pn-tom"></p>
-                    <p class="pn-quy" id="pn-quy" hidden></p>
-                    <label class="pn-nguoi" id="pn-nguoi" hidden><span>Chừng mấy người chơi?</span><input class="input-field" id="pn-so-nguoi" type="number" min="1" max="500" value="10" inputmode="numeric"><b id="pn-uoc" role="status"></b></label>
-                    <div class="input-group">
-                        <label>Tên phòng</label>
+                    <div class="input-group" id="pn-o-ten">
+                        <label for="host-room-name">Tên phòng</label>
                         <input class="input-field" id="host-room-name" type="text" placeholder="VD: Lì Xì Công Ty ABC"
                             maxlength="30">
                     </div>
 
-    <fieldset class="access-options hen-gio">
+                    <div class="pn-tien" id="pn-tien">
+                            <label class="pn-nguoi" id="pn-nguoi" hidden>Chừng <input class="input-field" id="pn-so-nguoi" type="number" min="1" max="500" value="10" inputmode="numeric"> người chơi</label>
+                            <p class="pn-quy" id="pn-quy" role="status" hidden></p>
+                        </div>
+
+                    <details class="pn-them" id="pn-tuy-chinh">
+                        <summary>Tuỳ chỉnh thêm <span id="pn-mac-dinh"></span></summary>
+                        <div class="pn-ruot">
+                            <fieldset class="access-options hen-gio">
                         <legend>Giờ mở bao</legend>
                         <label><input type="radio" name="gio-mo" value="ngay" checked> Mở ngay khi tạo</label>
                         <label><input type="radio" name="gio-mo" value="hen"> Hẹn giờ, đúng giờ mới được chơi</label>
@@ -735,10 +735,7 @@
                         </div>
                     </fieldset>
 
-                    <details class="pn-them" id="pn-tuy-chinh">
-                        <summary>Tuỳ chỉnh thêm <span>lượt, lời chúc, thời hạn, duyệt người</span></summary>
-                        <div class="pn-ruot">
-            <div class="input-group">
+                            <div class="input-group">
                                 <label>Số lượt chơi / người</label>
                                 <input class="input-field" id="host-max-turns" type="number" value="1" min="1" max="10">
                             </div>
@@ -784,13 +781,15 @@
                         </div>
                     </details>
 
-                    <p class="pn-mac-dinh" id="pn-mac-dinh"></p>
-                    <p class="host-live-note">Chủ phòng không nhận giải. Sau khi tạo, phòng không thể sửa giải, đặt lại hay xóa. Tối đa 400 lượt.</p>
-                    <button class="btn btn-gold btn-block btn-lg mt-md" id="btn-create-room">
-                        Tạo phòng, lấy mã
-                    </button>
-                </section>
+                    <p class="pn-luu-y">Tạo rồi không sửa giải được. Chủ phòng không bốc.</p>
+                    <div class="pn-chot">
+                        <p id="pn-tom"></p>
+                        <button class="btn btn-gold btn-block btn-lg" id="btn-create-room">Tạo phòng, lấy mã</button>
+                    </div>
+                </div>
             </div>
+
+            <button type="button" class="gui-tat" data-gui="bao">Chỉ lì xì một người? Gửi một bao riêng →</button>
         </div>
 
         <!-- ========== SCREEN: HOST DASHBOARD ========== -->
@@ -809,10 +808,8 @@
             </div>
 
             <div class="glass-card text-center mb-lg dashboard-invite">
-                <div class="room-code-label">Mã phòng</div>
-                <div id="room-countdown" hidden></div>
+                <div class="phong-nhan"><span class="room-code-label">Mã phòng</span><span id="room-countdown" hidden></span></div>
                 <div class="room-code" id="dashboard-room-code"></div>
-                <p class="text-muted">Gửi link hoặc đọc mã cho cả nhà</p>
                 <p id="room-guard"></p>
                 <div id="hen-phong" hidden>
                     <p>Mở bao lúc <strong></strong></p>
@@ -826,9 +823,9 @@
                     <button class="btn btn-outline btn-sm" id="btn-show-qr">Mã QR</button>
                     <button class="btn btn-outline btn-sm" id="btn-tv">Chiếu lên TV</button>
                 </div>
-                <div>
-                    <button class="text-button" data-studio="invite">✦ Soạn lời mời với trợ lý Tết</button>
-                    <button class="text-button" data-mo-so>Sổ lộc của phòng này</button>
+                <div class="lien-phu">
+                    <button class="text-button" data-studio="invite">✦ Soạn lời mời</button>
+                    <button class="text-button" data-mo-so>Sổ lộc phòng này</button>
                 </div>
             </div>
 
@@ -1223,7 +1220,7 @@
     <link rel="stylesheet" href="cay.css?v=gy33">
     <link rel="stylesheet" href="giao-thua.css?v=gy30">
     <link rel="stylesheet" href="hen-gio.css?v=hg2">
-    <link rel="stylesheet" href="phong-nhanh.css?v=gy30">
+    <link rel="stylesheet" href="phong-nhanh.css?v=mot1">
     <link rel="stylesheet" href="quay.css?v=quay1">
     <link rel="stylesheet" href="cai.css?v=cai1">
     <link rel="stylesheet" href="dong.css?v=dong3">
@@ -1247,10 +1244,10 @@
     <script defer src="vfx.js?v=dong7"></script>
     <script defer src="reveal.js?v=gy30"></script>
     <script defer src="moi.js?v=ghe1"></script>
-    <script defer src="app.js?v=phong1"></script>
+    <script defer src="app.js?v=gon1"></script>
     <script defer src="rieng-tu.js?v=cho4"></script>
     <script defer src="hen-gio.js?v=phong1"></script>
-    <script defer src="phong-nhanh.js?v=lui2"></script>
+    <script defer src="phong-nhanh.js?v=mot1"></script>
     <script defer src="cai.js?v=khach2"></script>
     <script defer src="so-loc.js?v=phong1"></script>
     <script defer src="gui.js?v=sap3"></script>
