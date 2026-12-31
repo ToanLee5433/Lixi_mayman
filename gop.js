@@ -158,7 +158,7 @@ const Gop = (() => {
 
         function hud() {
             if (shownScore !== g.score) { shownScore = g.score; $('#gop-score').textContent = vn(g.score); }
-            const goal = target ? (g.score > target.score ? `Đã vượt ${target.name}!` : `Còn ${vn(target.score - g.score + 1)} để vượt ${target.name}`) : daily ? `Còn ${daily.limit - g.dropped} quả` : mode === 'dai' ? (store.best ? (g.score > store.best ? 'Kỷ lục mới!' : `Kỷ lục ${vn(store.best)}`) : 'Mâm đầu tiên') : mode === 'hohang' ? 'Đừng để tràn mâm' : options.table ? 'Tràn mâm thì xếp sau' : '';
+            const goal = target ? (g.score > target.score ? `Đã vượt ${target.name}!` : `Còn ${vn(target.score - g.score + 1)} để vượt ${target.name}`) : daily ? `Còn ${daily.limit - g.dropped} quả` : mode === 'dai' ? (store.best ? (g.score > store.best ? 'Kỷ lục mới!' : `Kỷ lục ${vn(store.best)}`) : 'Mâm đầu tiên') : mode === 'hohang' ? 'Đừng để tràn mâm' : options.table ? 'Tràn là xếp sau' : '';
             if ($('#gop-goal').textContent !== goal) $('#gop-goal').textContent = goal;
             const next = $('#gop-next'); next.hidden = g.queue === null; if (g.queue !== null && next.dataset.t !== String(g.queue)) { next.dataset.t = g.queue; next.src = sprites[g.queue].file; next.alt = C.names[g.queue]; }
             $('#gop-goat').disabled = g.meter < 100 || state !== 'choi'; $('#gop-meter').style.setProperty('--day', g.meter + '%');
