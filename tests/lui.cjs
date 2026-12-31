@@ -130,11 +130,9 @@ const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', webp:
         assert.equal(await back(), 'hoi:tienlen+hop+ban');
     });
 
-    await visit('tạo phòng: lùi từng bước', '', async ({ page, tap, where, back }) => {
+    await visit('tạo phòng: một màn, lùi là về nhà', '', async ({ page, tap, where, back }) => {
         await page.evaluate(() => { RoomService.connect = async () => { }; App.currentUser = { uid: 'u1', isAnonymous: false, displayName: 'Chú Ba' }; });
         await tap('#btn-role-host'); await tap('.pn-muc'); await tap('.mode-card');
-        const buoc = () => page.evaluate(() => PhongNhanh.step);
-        assert.equal(await buoc(), 3); await back(); assert.equal(await buoc(), 2); await back(); assert.equal(await buoc(), 1);
         assert.equal(await back(), 'home'); assert.equal(await back(), 'ra khoi web');
     });
 

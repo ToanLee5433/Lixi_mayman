@@ -13,6 +13,45 @@
         setTimeout(() => goc.remove('cho-link'), 30000); // mạng 3G tải hết mã cũng mất cả chục giây; quá nửa phút mới coi là hỏng và bày trang ra
     }
 }
+// Mức hiệu ứng của cả web, quyết định ở một chỗ: du (đủ cảnh), vua (bỏ pháo hoa nền), it (máy yếu: cảnh đứng yên, vẽ ít điểm ảnh hơn).
+// Đọc bằng May.muc, May.yeu, May.tiLe(tối đa). Thấy giật thì gọi May.ha(); ai cần biết thì nghe sự kiện 'may:ha'.
+// Mức đã hạ được nhớ tới khi đóng thẻ, để chuyển màn hay tải lại không giật lại từ đầu.
+window.May = (() => {
+    const data = document.documentElement.dataset;
+    try { const nho = sessionStorage.getItem('lixi-muc'); if (nho === 'it' || (nho === 'vua' && data.canh === 'du')) data.canh = nho; } catch { /* không cho nhớ */ }
+    let dangDo = false, luc = 0, xau = 0;
+    function ha() {
+        if (data.canh === 'it') return;
+        data.canh = data.canh === 'du' ? 'vua' : 'it';
+        try { sessionStorage.setItem('lixi-muc', data.canh); } catch { /* không cho nhớ */ }
+        dispatchEvent(new CustomEvent('may:ha', { detail: data.canh }));
+    }
+    // Đo 60 khung ngay sau một cú chạm hay cuộn, là lúc đang có chuyển động. Hơn 40% khung chậm quá 24ms, hai lần liền, mới hạ.
+    function doNhip() {
+        if (dangDo || data.canh === 'it' || data.motion === 'reduce' || document.hidden || performance.now() - luc < (xau ? 1500 : 8000)) return;
+        dangDo = true;
+        const gaps = []; let truoc = 0;
+        requestAnimationFrame(function buoc(now) {
+            if (document.hidden) { dangDo = false; return; }
+            if (truoc) gaps.push(now - truoc);
+            truoc = now;
+            if (gaps.length < 60) return void requestAnimationFrame(buoc);
+            dangDo = false; luc = performance.now();
+            if (gaps.sort((a, b) => a - b)[36] < 24) { xau = 0; return; }
+            if (++xau >= 2) { xau = 0; ha(); }
+        });
+    }
+    // Mấy giây đầu trang còn đang tải, khựng lúc đó không nói lên máy yếu
+    addEventListener('load', () => setTimeout(() => {
+        for (const su of ['pointerdown', 'scroll']) addEventListener(su, () => setTimeout(doNhip, 200), { capture: true, passive: true });
+    }, 4000), { once: true });
+    return {
+        ha,
+        get muc() { return data.canh; },
+        get yeu() { return data.canh === 'it'; },
+        tiLe: max => Math.min(devicePixelRatio || 1, max, data.canh === 'du' ? max : data.canh === 'vua' ? 1.5 : 1.25)
+    };
+})();
 // Bản trên mạng lấy hình từ kho GitHub (tools/kho-anh.cjs). Kho không trả lời thì đổi sang bản cùng tên trên Firebase.
 {
     const kho = document.documentElement.dataset.kho, nha = text => text.replaceAll(kho, '');

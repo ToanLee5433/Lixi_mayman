@@ -187,6 +187,8 @@ body {overflow-x:clip;min-height:100vh;min-height:100dvh;display:flex;flex-direc
 .status-dot {width:9px;height:9px;border-radius:50%;background:currentColor}
 .dashboard-invite {text-align:center}
 .room-code-label {font-weight:700}
+.phong-nhan {display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;column-gap:10px}
+.lien-phu {display:flex;flex-wrap:wrap;justify-content:center;column-gap:22px}
 .room-code {display:flex;justify-content:center;gap:clamp(3px,1vw,6px);margin:12px 0}
 .room-code span {flex:0 1 46px;min-width:0;padding:.28em 0;border:1px solid #ffd98a;border-radius:12px;background:linear-gradient(#e5202a,#97080f);color:#fff0c4;font:900 clamp(1.5rem,7vw,2.1rem)/1.2 var(--serif);box-shadow:0 6px 12px #8a081240,inset 0 1px 0 #ffffff66}
 #room-countdown {font-weight:600;font-size:.92rem;color:var(--text-muted)}
@@ -425,7 +427,7 @@ body:has(dialog[open]) {overflow:hidden}
     .tro-quay img {width:min(70%,250px)} .tro:not(.tro-quay) img {width:112%;margin-top:-24px}
     .day-sap {grid-template-columns:repeat(2,minmax(0,1fr));gap:44px 14px} .sap strong {font-size:1.16rem}
     .tabs {overflow-x:auto;scrollbar-width:none} .tab {font-size:.88rem;padding:6px 9px}
-    #screen-host-dashboard .tabs {display:grid;grid-template-columns:repeat(6,minmax(0,1fr))} #screen-host-dashboard .tab {grid-column:span 2} #screen-host-dashboard .tab:nth-child(n+4) {grid-column:span 3} /* ba ô trên, hai ô dưới, kín hàng */
+    #screen-host-dashboard .tabs {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin-bottom:12px} #screen-host-dashboard .tab {padding:6px 2px;min-height:46px;font-size:.82rem;line-height:1.2} /* năm mục một hàng, khỏi đẩy danh sách người chơi xuống */
     .data-table {font-size:.9rem} .data-table td,.data-table th {padding-inline:7px}
     .festival-dialog {padding:18px}
     .card-fields .input-field,.preference-row select {padding-inline:10px}
@@ -626,3 +628,26 @@ body:has(dialog[open]) {overflow:hidden}
 .bai-thoai-nut .btn {text-wrap:balance;line-height:1.25}
 .bai-thoai-loi {display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1.5px solid currentColor;border-radius:14px;font-size:.92rem;font-weight:700;line-height:1.4}
 @media(prefers-reduced-motion:reduce) {[data-b=thoai].dang-cho::after {animation:none}}
+/* Quản lý phòng trên điện thoại: mã, nút gửi link và ai đã vào nằm trong một màn. */
+@media (max-width:760px) {
+    #screen-host-dashboard .dashboard-header {margin-bottom:12px}
+    #screen-host-dashboard .section-title {font-size:1.6rem}
+    .dashboard-invite {padding:14px 16px 8px;margin-bottom:12px!important}
+    .dashboard-invite .room-code {margin:8px 0}
+    .dashboard-invite p {margin:0;font-size:.86rem;line-height:1.45}
+    .dashboard-invite p:empty {display:none}
+    #btn-share-room {margin-top:10px}
+    .dashboard-invite .hang-nut {margin-top:10px}
+    .dashboard-invite .text-button {margin-top:2px;font-size:.88rem}
+    .dashboard-stats {margin-bottom:12px}
+    .dashboard-stats .stat-card {padding:6px 4px;border-radius:14px}
+    .dashboard-stats .stat-value {font-size:1.15rem}
+}
+@media (max-width:560px) {#screen-auth .brand > img {width:84px}} /* dê nhỏ lại để nút Đăng nhập hiện ngay */
+/* Nút đi đôi thì rộng bằng nhau (NGUYEN-TAC-THIET-KE.md trong thư mục bàn giao). */
+/* Kết quả bốc: nút chính một hàng, các nút phụ chia đều; lẻ một nút thì nó rộng hết hàng. */
+#screen-result .result-actions .btn {flex:1 1 calc(50% - 6px);min-width:0}
+#screen-result .result-actions .btn-gold {flex-basis:100%}
+@media (max-width:560px) {
+    .gop-nha-nut .btn,.gui-nha .gui-nha-nut .btn,.gt-nut .btn {flex:1 1 100%}
+}

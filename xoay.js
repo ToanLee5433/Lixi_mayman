@@ -86,7 +86,7 @@ window.Xoay = (() => {
     function moi(cho) {
         if (!cam() || !dung() || nho || !man) return;
         const the = document.createElement('div'); the.className = 'xoay-moi'; the.setAttribute('role', 'group'); the.setAttribute('aria-label', 'Chơi ngang hay dọc');
-        the.innerHTML = '<p>Chơi ngang?</p><button type="button" class="btn btn-gold" data-x="ngang">Xoay ngang</button><button type="button" class="btn" data-x="doc">Để dọc</button>';
+        the.innerHTML = '<p>Chơi ngang?</p><button type="button" class="btn" data-x="doc">Để dọc</button><button type="button" class="btn btn-gold" data-x="ngang">Xoay ngang</button>';
         the.addEventListener('click', e => { const k = e.target.closest('[data-x]')?.dataset.x; if (k) chon(k); });
         cho.append(the); setTimeout(() => the.remove(), 9000); // không trả lời thì tự dẹp, nút Ngang vẫn nằm trên thanh
     }

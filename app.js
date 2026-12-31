@@ -1574,7 +1574,7 @@ const App = {
             this.renderBankInfos(this.currentRoom);
             this.renderRoomHistory(this.currentRoom);
         });
-        this._lastPlayerCount = 0;
+        this._lastPlayerCount = -1; // lần vẽ đầu không báo, từ đó có ai vào là báo, kể cả người đầu tiên
         this._lastHistoryLen = 0;
         this._dashboardVersion = null;
         this._expiryCloseRequested = null;
@@ -1602,7 +1602,7 @@ const App = {
             r.removePrizeOnWin && ('Còn ' + r.prizes.length + ' giải')
         ].filter(Boolean).join('  ·  ');
         // Host notification: new player joined
-        if (this._lastPlayerCount > 0 && pl.length > this._lastPlayerCount) {
+        if (this._lastPlayerCount >= 0 && pl.length > this._lastPlayerCount) {
             const newest = pl[pl.length - 1];
             this.showToast('\ud83d\udc64 ' + (newest.name || 'Ai đó') + ' vừa tham gia!');
             Sound.play('mo');
