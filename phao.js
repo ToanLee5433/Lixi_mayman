@@ -72,14 +72,6 @@ const Phao = (() => {
                 <button class="btn btn-red btn-lg btn-block" data-s="mo">Mở bàn rủ cả nhà</button>
                 <form class="gop-vao" data-s="vao"><input class="input-field" data-s="ma" maxlength="9" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Mã bàn 6 chữ" aria-label="Mã bàn" value="${esc(ma)}"><button class="btn">Vào bàn</button></form>
             </div>
-            <details class="khung phao-luat"><summary>Cách chơi cho người mới</summary>
-                <h3>Dây pháo</h3><p>Mỗi vòng, giữa mâm có một dây pháo. Cứ ai úp lá hay đoán con là dây dài thêm. Cuối vòng, một người phải châm cả dây bằng ống pháo 12 quả của mình. Trong ống có đúng một quả đùng. Pháo đùng nổ thì ám khói cả mặt. Châm càng nhiều, ống còn càng ít, lần sau càng dễ nổ.</p>
-                <h3>Úp bài</h3><p>${GIAI.bai} Bị bắt: lật lá ra. Nói thật thì người bắt châm, nói xạo thì bạn châm.</p>
-                <h3>Lắc bầu cua</h3><p>${GIAI.xuc} Có người hô “Xạo!” thì cả bàn mở bát đếm. Đủ số thì người hô châm, thiếu thì người đoán châm.</p>
-                <h3>Năm kiểu chơi</h3>${P.CHE.map(c => `<p><b>${TEN_CHE[c]}.</b> ${CHE_GIAI[c][1]}</p>`).join('')}
-                <h3>Sáu biến cố của Lộc trời</h3>${P.BIEN_CO.map(b => `<p><b>${b.ten}.</b> ${b.y}.</p>`).join('')}
-                <h3>Ba lá bùa, mỗi ván một lần</h3><p>Bùa nằm cạnh ống pháo của bạn, nút nào sáng vàng là lúc dùng được, bấm vào là dùng. Gáo nước: dây pháo còn một nửa. Kính lúp: soi trộm một lá hay một viên của người vừa đi. Châm dầu: lượt của bạn làm dây dài thêm hai quả nữa.</p>
-            </details>
         </div>`;
         const $ = s => stage.querySelector(`[data-s=${s}]`);
         const veChe = () => {
@@ -115,7 +107,7 @@ const Phao = (() => {
                 <header class="phao-tren"><button class="phao-tron" data-c="thoat" aria-label="Rời bàn">✕</button><p class="phao-bien" data-c="bien"></p>
                     <button class="phao-tron" data-c="thoai" data-b="thoai" aria-label="Gọi thoại" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
                     <button class="phao-tron" data-c="noi" aria-label="Chọc nhau, nhắn tin"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><i data-c="moi" hidden></i></button>
-                    <button class="phao-tron" data-c="tieng"></button></header>
+                    <button class="phao-tron" data-c="tieng"></button><button class="phao-tron" data-c="luat" data-hd-mo="phao" aria-label="Cách chơi">?</button></header>
                 <div class="phao-nhat" data-c="nhat" aria-live="polite"></div>
                 <div class="phao-meo khung" data-c="meo" role="note" hidden></div>
                 <p class="phao-day" data-c="day" hidden></p>
@@ -242,7 +234,7 @@ const Phao = (() => {
         }
         // Lần đầu tới lượt thì nói ngắn ba lá bùa làm gì; bấm "Hiểu rồi" hay đi một nước là thôi.
         function veMeo(s, g) {
-            const h = $('meo'), hien = !!s && !nho.hoc.bua && !dien && toiLuot() && s.song[g]; // đợi diễn xong mới hiện
+            const h = $('meo'), hien = !!s && typeof HuongDan === 'undefined' && !nho.hoc.bua && !dien && toiLuot() && s.song[g]; // đợi diễn xong mới hiện
             if (h.hidden !== !hien) h.hidden = !hien;
             if (!hien || h.firstChild) return;
             const dong_ = (k, chu2) => `<li><svg viewBox="0 0 24 24" aria-hidden="true">${HINH_BUA[k]}</svg><span><b>${NGAN_BUA[k]}</b> ${chu2}</span></li>`;

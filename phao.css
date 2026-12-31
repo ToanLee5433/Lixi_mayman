@@ -14,8 +14,6 @@
 .phao-mat button[aria-pressed=true] {border-color:#c8141b;background:var(--mai);box-shadow:0 0 0 2px #c8141b}
 .phao-chon .gop-vao {margin-top:0}
 .phao-chon .hoi-field {margin:0}
-.phao-luat {color:var(--ink)} .phao-luat summary {min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
-.phao-luat h3 {margin:12px 0 2px;font-size:1rem} .phao-luat p {margin:0;font-size:.9rem;line-height:1.55}
 .phao-bien-hoi.chay-bien {width:100%;margin-right:0}
 
 /* Năm kiểu chơi: hai cột, ô cuối trải hết hàng */
@@ -251,7 +249,7 @@
     .phao-sanh {grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:10px 14px;max-width:760px}
     .phao-bia {grid-row:1/span 2} .phao-bia img {max-height:none}
     .phao-sanh .hoi-lead {font-size:.9rem}
-    .phao-chon,.phao-luat {grid-column:1/-1}
+    .phao-chon {grid-column:1/-1}
 }
 /* Sảnh chờ dài hơn bảng dưới thì nút Bắt đầu vẫn nằm trong tầm tay */
 .phao-bd {position:sticky;z-index:2;bottom:calc(-1 * max(10px,env(safe-area-inset-bottom)));margin-bottom:calc(-1 * max(10px,env(safe-area-inset-bottom)));padding:6px 0 max(10px,env(safe-area-inset-bottom));background:#2d040a}
