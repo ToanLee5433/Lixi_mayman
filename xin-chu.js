@@ -47,7 +47,7 @@
                 <label class="hoi-field">Đề tặng (không bắt buộc)<input class="input-field" id="xc-ten" maxlength="28" autocomplete="off" placeholder="Ví dụ: Kính tặng bà nội"></label>
                 <p class="hoi-note">In ra treo trong nhà hoặc đặt làm hình nền. Ông đồ không nhận chuyển khoản.<br>Nét chữ: <a href="https://fontzin.com/font-thu-phap-tet/" target="_blank" rel="noopener">phông thư pháp của Thái Hiếu</a>.</p>
             </div></div>`;
-        XuongChu.gan(stage, 'xinchu');
+        if (typeof XuongChu !== 'undefined') XuongChu.gan(stage, 'xinchu');
         const canvas = $('#xc-lien'), c = canvas.getContext('2d');
         const nen = tam(W, H), mat = tam(W, H), chuNho = tam(W, H);
         let khung, lop = null, cuaBan = null, nhuomLai = null, trienDong = 0, hoatHinh = null, anhTrien = 0, phuDong = null, song = true;
