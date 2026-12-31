@@ -31,7 +31,7 @@ const server = http.createServer((request, response) => {
     for (const k of [ti, na, ba]) { await k.locator('[data-b=ma]').fill(ma); await k.locator('[data-b=vao] button').click(); await k.locator('.gop-ma b').waitFor(); }
     await chu.waitForFunction(() => document.querySelectorAll('.gop-ghe li.co').length === 4);
     const nut = await chu.locator('[data-che]').evaluateAll(ds => ds.map(d => { const r = d.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.width), Math.round(r.height)]; }));
-    assert.ok(nut.length === 3 && nut.every(n => n[0] === nut[0][0] && Math.abs(n[1] - nut[0][1]) <= 1 && n[2] === nut[0][2]), 'ba nút kiểu chơi bằng nhau ở máy 320px ' + JSON.stringify(nut));
+    assert.ok(nut.length === 4 && nut.every((n, i) => n[0] === nut[i - i % 2][0] && Math.abs(n[1] - nut[0][1]) <= 1 && n[2] === nut[0][2]), 'bốn nút kiểu chơi bằng nhau ở máy 320px ' + JSON.stringify(nut));
     await chu.locator('[data-che=thi]').click(); await chu.locator('[data-nhip=nhanh]').click(); await chu.locator('.ve-nhip').scrollIntoViewIfNeeded(); await chup(chu, 'thi-phong-cho');
     await chu.locator('[data-b=batdau]').click();
     const buoc = async (n, ds = may) => { for (const m of ds) await m.waitForFunction(x => VeDoan.van?.buoc === x, n, { timeout: 45000 }); };

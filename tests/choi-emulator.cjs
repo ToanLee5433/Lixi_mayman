@@ -57,7 +57,7 @@ const doi = ms => new Promise(r => setTimeout(r, ms));
         const mo1 = { van: { r: 1, s: 3, b: serverTimestamp(), n: 3, t: 120, m: 'ts' }, 'chuyen/1/ng/0': nguoi[0], 'chuyen/1/ng/1': nguoi[1], 'chuyen/1/buoc': { s: 0, b: serverTimestamp() } };
         await denied(update(chi.at(M), mo1), 'outsider starts a chain'); await denied(update(an.at(M), { ...mo1, van: { ...mo1.van, m: 'khac' } }), 'unknown mode');
         await denied(set(an.at(M + '/chuyen/1/ng/0'), nguoi[0]), 'players before the round'); await update(an.at(M), mo1);
-        await denied(set(an.at(M + '/van/m'), 'khac'), 'unknown game kind'); await denied(set(an.at(M + '/chuyen/1/ng/1'), ng(an, 'A')), 'retake a place'); await denied(set(chi.at(M + '/chuyen/1/ng/2'), ng(chi, 'C')), 'outsider joins the list');
+        await denied(set(an.at(M + '/van/m'), 'khac'), 'unknown game kind'); await denied(set(an.at(M + '/chuyen/1/bai/20/0'), 'tx1'), 'step too far'); await denied(set(an.at(M + '/chuyen/1/ng/1'), ng(an, 'A')), 'retake a place'); await denied(set(chi.at(M + '/chuyen/1/ng/2'), ng(chi, 'C')), 'outsider joins the list');
         await set(an.at(M + '/chuyen/1/bai/0/0'), 'tbánh chưng'); await set(binh.at(M + '/chuyen/1/bai/0/1'), 'tcon dê');
         await denied(set(an.at(M + '/chuyen/1/bai/0/0'), 'tkhác'), 'rewrite an entry'); await denied(set(an.at(M + '/chuyen/1/bai/1/1'), 'tx1'), 'write in another place');
         await denied(set(chi.at(M + '/chuyen/1/bai/1/0'), 'tx1'), 'outsider writes'); await denied(set(an.at(M + '/chuyen/1/bai/1/0'), 'v' + 'x'.repeat(16000)), 'huge drawing'); await denied(set(an.at(M + '/chuyen/1/bai/1/0'), 'xyz'), 'unknown entry');

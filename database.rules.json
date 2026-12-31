@@ -359,7 +359,7 @@
             ".validate": "newData.isNumber() && newData.val() >= 30 && newData.val() <= 300 && newData.val() % 1 == 0"
           },
           "m": {
-            ".validate": "newData.val() == 'ts' || newData.val() == 'thi'"
+            ".validate": "newData.val() == 'ts' || newData.val() == 'thi' || newData.val() == 'gia'"
           },
           "$other": {
             ".validate": false
@@ -464,7 +464,7 @@
               ".write": "auth != null && newData.exists() && (data.parent().parent().parent().child('ghe/0/u').val() == auth.uid || data.parent().parent().parent().child('ghe/1/u').val() == auth.uid || data.parent().parent().parent().child('ghe/2/u').val() == auth.uid || data.parent().parent().parent().child('ghe/3/u').val() == auth.uid || data.parent().parent().parent().child('ghe/4/u').val() == auth.uid || data.parent().parent().parent().child('ghe/5/u').val() == auth.uid || data.parent().parent().parent().child('ghe/6/u').val() == auth.uid || data.parent().parent().parent().child('ghe/7/u').val() == auth.uid) && ((!data.exists() && newData.child('s').val() == 0) || newData.child('s').val() == data.child('s').val() + 1)",
               ".validate": "newData.hasChildren(['s', 'b'])",
               "s": {
-                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 8 && newData.val() % 1 == 0"
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 20 && newData.val() % 1 == 0"
               },
               "b": {
                 ".validate": "newData.val() == now"
@@ -477,7 +477,7 @@
               "$s": {
                 "$p": {
                   ".write": "auth != null && !data.exists() && newData.exists() && data.parent().parent().parent().child('ng').child($p).child('u').val() == auth.uid",
-                  ".validate": "$s.matches(/^[0-7]$/) && newData.isString() && newData.val().length > 1 && newData.val().length <= 16000 && newData.val().matches(/^[tv]/)"
+                  ".validate": "$s.matches(/^([0-9]|1[0-9])$/) && newData.isString() && newData.val().length > 1 && newData.val().length <= 16000 && newData.val().matches(/^[tv]/)"
                 }
               }
             },

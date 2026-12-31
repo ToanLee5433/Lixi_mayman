@@ -180,12 +180,12 @@ const VeDoan = (() => {
     const xungPha = () => V.pha(ban.data, B.bayGio()), dangVe = () => { const p = ban && !ban.data.van?.m && xungPha(); return p && p.p !== 'cho' && p.p !== 'het' && p.ngoi.length > 1; };
     // Tam sao thất bản chỉ tải khi có người vào bàn vẽ, trang chủ khỏi nặng thêm.
     let dangNap = null;
-    const napTS = () => dangNap ||= new Promise((xong, hong) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'tamsao.css?v=ts2'; const s = document.createElement('script'); s.src = 'tamsao.js?v=ts2'; s.async = false; const s2_ = document.createElement('script'); s2_.src = 'thive.js?v=thi1'; s2_.async = false; s2_.onload = xong; s.onerror = s2_.onerror = () => { dangNap = null; s.remove(); s2_.remove(); l.remove(); hong(new Error('Chưa tải được trò. Kiểm tra mạng rồi thử lại.')); }; document.head.append(l, s, s2_); });
+    const napTS = () => dangNap ||= new Promise((xong, hong) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'tamsao.css?v=gia1'; const s = document.createElement('script'); s.src = 'tamsao.js?v=ts2'; s.async = false; const s2_ = document.createElement('script'); s2_.src = 'thive.js?v=thi1'; s2_.async = false; const s3 = document.createElement('script'); s3.src = 'degia.js?v=gia1'; s3.async = false; s3.onload = xong; s.onerror = s2_.onerror = s3.onerror = () => { dangNap = null; s.remove(); s2_.remove(); s3.remove(); l.remove(); hong(new Error('Chưa tải được trò. Kiểm tra mạng rồi thử lại.')); }; document.head.append(l, s, s2_, s3); });
     let lanMo = 0;
     function moVan() {
         const b = ban, r = b.data.van.r, lan = ++lanMo, kieu = b.data.van.m; // không ghi kiểu là đoán tranh
         // Mở màn ở khung hình sau: cú bấm "Bắt đầu" kịp hiện phản hồi trước, máy yếu không đứng hình.
-        const mo = () => dan(() => { if (lan !== lanMo || ban !== b || vanChoi || b.data.van.r !== r) return; if (!kieu) { vaoVan(); return; } vanChoi = (kieu === 'thi' ? ThiVe : TamSao).vao({ ban: b, dan, giay, bangMau, ganDo, veTranh, net, moSan, dongHo, gio, keu, mung, nhac, mau: MAUGHE, ve: () => ban && choBan(document.getElementById('hoi-stage')), vanNua: () => batDau(), dong: () => { vanChoi = null; } }); vanChoi.r = r; });
+        const mo = () => dan(() => { if (lan !== lanMo || ban !== b || vanChoi || b.data.van.r !== r) return; if (!kieu) { vaoVan(); return; } vanChoi = kieuMan(kieu).vao({ muc: MAU, ban: b, dan, giay, bangMau, ganDo, veTranh, net, moSan, dongHo, gio, keu, mung, nhac, mau: MAUGHE, ve: () => ban && choBan(document.getElementById('hoi-stage')), vanNua: () => batDau(), dong: () => { vanChoi = null; } }); vanChoi.r = r; });
         if (kieu) napTS().then(mo, e => App.showToast(e.message, 'error')); else mo();
     }
     function vaoVan() {
@@ -265,15 +265,15 @@ const VeDoan = (() => {
         return api;
     }
     const nhip = () => V.NHIP[nho.nhip] ? nho.nhip : 'vua';
-    const CHE = { doan: ['Đoán tranh', 'Một người vẽ, cả bàn đua đoán.'], ts: ['Tam sao', 'Tam sao thất bản: viết một câu, chuyền nhau vẽ rồi đoán. Từ ba người.'], thi: ['Thi vẽ', 'Cả bàn vẽ cùng một đề, rồi bầu bức khoái nhất. Từ ba người.'] }, che = () => CHE[nho.che] ? nho.che : 'doan';
-    const batDau = () => { const t = V.NHIP[nhip()][1]; return che() !== 'doan' ? napTS().then(() => (che() === 'thi' ? ThiVe : TamSao).batDau(ban, t)) : ban.batDau({ n: V.soLuot(Object.keys(ban.data.ghe || {}).length), t }); };
+    const CHE = { doan: ['Đoán tranh', 'Một người vẽ, cả bàn đua đoán.'], ts: ['Tam sao', 'Tam sao thất bản: viết một câu, chuyền nhau vẽ rồi đoán. Từ ba người.'], thi: ['Thi vẽ', 'Cả bàn vẽ cùng một đề, rồi bầu bức khoái nhất. Từ ba người.'], gia: ['Dê giả', 'Một người không biết từ. Cả bàn vẽ chung, mỗi lượt một nét, rồi bắt cho ra. Từ ba người.'] }, kieuMan = m => m === 'thi' ? ThiVe : m === 'gia' ? DeGia : TamSao, che = () => CHE[nho.che] ? nho.che : 'doan';
+    const batDau = () => { const t = V.NHIP[nhip()][1]; return che() !== 'doan' ? napTS().then(() => kieuMan(che()).batDau(ban, t)) : ban.batDau({ n: V.soLuot(Object.keys(ban.data.ghe || {}).length), t }); };
     // Chủ bàn chọn kiểu chơi và nhịp chơi ngay trên nút Bắt đầu; chỉ chủ bàn thấy.
     function chonNhip(stage, nutBatDau) {
         const h = document.createElement('div'); h.className = 've-nhip';
-        h.innerHTML = `<p>Kiểu chơi</p><div class="ve-kieu ve-che" role="group" aria-label="Kiểu chơi">${Object.entries(CHE).map(([k, [ten]]) => `<button type="button" data-che="${k}" aria-pressed="${k === che()}">${ten}</button>`).join('')}</div><small data-che-mo>${CHE[che()][1]}</small><p>Giờ vẽ mỗi lượt</p><div class="ve-kieu" role="group" aria-label="Giờ vẽ mỗi lượt">${Object.entries(V.NHIP).map(([k, [ten, s]]) => `<button type="button" data-nhip="${k}" aria-pressed="${k === nhip()}">${ten}<small>${s} giây</small></button>`).join('')}</div>`;
+        h.innerHTML = `<p>Kiểu chơi</p><div class="ve-kieu ve-che" role="group" aria-label="Kiểu chơi">${Object.entries(CHE).map(([k, [ten]]) => `<button type="button" data-che="${k}" aria-pressed="${k === che()}">${ten}</button>`).join('')}</div><small data-che-mo>${CHE[che()][1]}</small><div data-gio ${che() === 'gia' ? 'hidden' : ''}><p>Giờ vẽ mỗi lượt</p><div class="ve-kieu" role="group" aria-label="Giờ vẽ mỗi lượt">${Object.entries(V.NHIP).map(([k, [ten, s]]) => `<button type="button" data-nhip="${k}" aria-pressed="${k === nhip()}">${ten}<small>${s} giây</small></button>`).join('')}</div></div>`;
         h.querySelectorAll('[data-nhip]').forEach(x => { x.onclick = () => { nho.nhip = x.dataset.nhip; luu(); keu('nac'); h.querySelectorAll('[data-nhip]').forEach(y => y.setAttribute('aria-pressed', String(y === x))); }; });
         nutBatDau.before(h); const hien = () => { h.hidden = !ban || ban.chu() !== ban.ghe || !!dangVe(); if (h.hidden || che() === 'doan' || Object.keys(ban.data.ghe || {}).length >= 3) return; nutBatDau.disabled = true; const cho = stage.querySelector('[data-b=cho]'); if (cho) cho.textContent = 'Kiểu này cần từ ba người. Gửi link rủ thêm đi.'; };
-        h.querySelectorAll('[data-che]').forEach(x => { x.onclick = () => { nho.che = x.dataset.che; luu(); keu('nac'); h.querySelectorAll('[data-che]').forEach(y => y.setAttribute('aria-pressed', String(y === x))); h.querySelector('[data-che-mo]').textContent = CHE[che()][1]; if (che() !== 'doan') napTS().catch(() => {}); veGhe?.(); }; });
+        h.querySelectorAll('[data-che]').forEach(x => { x.onclick = () => { nho.che = x.dataset.che; luu(); keu('nac'); h.querySelectorAll('[data-che]').forEach(y => y.setAttribute('aria-pressed', String(y === x))); h.querySelector('[data-che-mo]').textContent = CHE[che()][1]; h.querySelector('[data-gio]').hidden = che() === 'gia'; if (che() !== 'doan') napTS().catch(() => {}); veGhe?.(); }; });
         return hien;
     }
     function choBan(stage) {
@@ -282,7 +282,7 @@ const VeDoan = (() => {
         const nutVao = lam => { const n = document.createElement('button'); n.className = 'btn btn-gold btn-lg btn-block'; n.textContent = 'Vào ván đang vẽ'; n.onclick = lam; const cu = stage.querySelector('[data-b=batdau]'); cu.after(n); cu.style.display = 'none'; };
         if (vaoLuon) nutVao(() => { if (dangVe()) s2(); else choBan(stage); });
         const v = ban.data.van, b = ban;
-        if (v?.m) db.ref(`choiBan/${b.ma}/chuyen/${v.r}/buoc/s`).get().then(x => { const o = stage.querySelector('[data-b=batdau]'); if (ban === b && !vanChoi && o && x.exists() && x.val() < (v.m === 'thi' ? 8 : v.n)) nutVao(s2); }, () => {});
+        if (v?.m) db.ref(`choiBan/${b.ma}/chuyen/${v.r}/buoc/s`).get().then(x => { const o = stage.querySelector('[data-b=batdau]'); if (ban === b && !vanChoi && o && x.exists() && x.val() < (v.m === 'thi' ? 8 : v.m === 'gia' ? v.n * 2 + 1 : v.n)) nutVao(s2); }, () => {});
     }
     function vaoBan(b) { ban = b; b.r = b.data.van?.r || 0; b.khiDoi = doi; b.khiMat = matBan; napTS().catch(() => {}); }
     Moi.them('vedoan', { ten: () => nho.ten, async vao(ma, ten, con) { // khách tới từ thẻ mời
