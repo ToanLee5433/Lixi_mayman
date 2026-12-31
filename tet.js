@@ -341,6 +341,11 @@ const Tet = (() => {
         });
         dialog.addEventListener('close', () => { stopTimer(); dungThiGio(); });
         el('thi-vao').onclick = () => open('thi');
+        const theHd = [...dialog.querySelectorAll('.guide-the [role=tab]')];
+        theHd.forEach(tab => { tab.onclick = () => {
+            for (const t of theHd) { const on = t === tab; t.classList.toggle('active', on); t.setAttribute('aria-selected', String(on)); el(t.getAttribute('aria-controls')).hidden = !on; }
+        }; });
+        el('guide-tao').onclick = () => { dialog.close(); el('btn-role-host').click(); };
         el('guide-join').onclick = () => { dialog.close(); App.showScreen('screen-player-join'); };
         el('guide-tro').onclick = () => { dialog.close(); App.showScreen('screen-home'); el('tab-choi').click(); };
         el('account').onclick = () => {

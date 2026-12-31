@@ -357,10 +357,10 @@ body:has(dialog[open]) {overflow:hidden}
 .dialog-heading h2 {font-size:1.9rem;color:var(--deep)}
 .festival-dialog section {display:grid;gap:14px}
 .festival-dialog .text-button {justify-self:center}
-#panel-guide .section-title {margin-top:22px}
-#panel-guide h3 + p {margin:6px 0 10px;font-size:.96rem}
-.guide-chon {display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.guide-chon .btn {padding-inline:8px;text-wrap:balance}
+#panel-guide .section-title {margin-top:8px}
+.guide-the {margin-bottom:4px} .guide-the.tabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))} .guide-the .tab {font-size:.9rem;padding-inline:4px;white-space:nowrap}
+@media (max-width:360px) {.guide-the .tab {font-size:.8rem;padding-inline:2px}}
+.guide-noi {display:grid;gap:18px} .guide-noi[hidden] {display:none} .guide-noi .hd-muc-luc {margin:0}
 .guide-steps {display:grid;gap:16px;margin:0;padding:0;list-style:none;counter-reset:buoc}
 .guide-steps li {position:relative;padding-left:56px;min-height:42px;font-size:.96rem;counter-increment:buoc}
 .guide-steps li::before {content:counter(buoc);position:absolute;left:0;top:2px;display:grid;place-items:center;width:40px;height:40px;border:var(--vien);border-radius:50%;background:var(--kim);color:#6d040b;font:900 1.15rem/1 var(--serif)}
