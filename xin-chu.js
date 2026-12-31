@@ -110,10 +110,10 @@
             [mat, chuNho].forEach(t => t.getContext('2d').clearRect(0, 0, W, H));
             trienDong = 0;
             const lon = cuaBan ? [] : ChuBut.xep(nho.chu, khungChu()), nhoNet = netNho();
-            const vietNho = () => { hoatHinh = ChuBut.viet(chuNho, nhoNet, { ms: 1500, moi: but => chong(but), tieng: false, ngay: !dien, mau: mucHop() }); hoatHinh.xong.then(ok => { if (ok && song) dongTrien(dien); }); };
+            const vietNho = () => { hoatHinh = ChuBut.viet(chuNho, nhoNet, { ms: 6500, moi: but => chong(but), tieng: false, ngay: !dien, mau: mucHop() }); hoatHinh.xong.then(ok => { if (ok && song) dongTrien(dien); }); };
             if (!dien || cuaBan) { vietNgay(mat, lon); vietNho(); return; }
             kit.sound('paper');
-            hoatHinh = ChuBut.viet(mat, lon, { ms: lon[0]?.phong ? 1500 + lon.length * 1100 : Math.min(4200, 1200 + lon.length * 250), moi: but => chong(but), mau: mucHop() });
+            hoatHinh = ChuBut.viet(mat, lon, { ms: lon[0]?.phong ? 1800 + lon.length * 1500 : Math.min(4200, 1200 + lon.length * 250), moi: but => chong(but), mau: mucHop() });
             hoatHinh.xong.then(ok => { if (ok && song) vietNho(); });
         }
         const nhinLien = () => { if (innerWidth <= 760 || innerHeight <= 560) canvas.scrollIntoView({ block: 'start', behavior: kit.calm() ? 'auto' : 'smooth' }); };

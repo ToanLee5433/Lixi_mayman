@@ -68,4 +68,30 @@ assert.equal(ChuPhong.hoa('  bình   AN '), 'Bình An');
         });
     }
 }
+// Đường bút của phông ông đồ: chữ cái quốc ngữ nào cũng có, dấu viết sau khi xong các chữ cái.
+globalThis.ChuDuong = require('../chu-duong.js');
+const doChu = s => ({ rong: [...s].length * 300, l: 0, r: 300, a: 700, d: 0 });
+for (const ho of ['lon', 'nho']) {
+    const db = globalThis.ChuDuong[ho];
+    for (const c of [...all, ...'aăâeêioôơuưyfjwz']) for (const k of [c, c.toLocaleUpperCase('vi')]) {
+        assert.ok(Object.hasOwn(db.net, k) || Object.hasOwn(db.ghep, k), `${ho}: chưa ghi đường bút cho ${k}`);
+        const nets = ChuPhong.duong(k, ho, doChu);
+        assert.ok(nets.length && nets.every(n => n.p.length && n.p.every(q => q.length === 2 && q.every(Number.isFinite))), `${ho}: đường bút hỏng ở ${k}`);
+    }
+    // "tốt": ba chữ cái viết trước, gạch t, mũ rồi mới tới sắc
+    const chuCai = ChuPhong.duong('tot', ho, doChu), coDau = ChuPhong.duong('tốt', ho, doChu);
+    assert.equal(coDau.length, chuCai.length + 2, ho);
+    assert.ok(Math.max(...coDau.at(-2).p.map(q => q[1])) < -250, 'mũ và sắc nằm trên đầu chữ, viết sau cùng');
+}
+{ // Đầu bút đi nét nào hiện nét đó, và đi đúng chiều
+    const W = 60, H = 30, a = new Uint8Array(W * H);
+    for (let y = 8; y <= 12; y++) for (let x = 5; x <= 55; x++) a[y * W + x] = a[(y + 12) * W + x] = 255;
+    const ht = ChuPhong.hanhTrinh([{ p: [[55, 10], [5, 10]] }, { p: [[5, 22], [55, 22]] }], 100);
+    const d = ChuPhong.lich(a, W, H, ht, 100), luc = (x, y) => d[y * W + x];
+    assert.ok(luc(50, 10) < luc(10, 10), 'nét trên đi từ phải sang trái');
+    assert.ok(luc(5, 10) < luc(5, 22), 'xong nét trên mới tới nét dưới');
+    assert.ok(luc(10, 22) < luc(50, 22), 'nét dưới đi từ trái sang phải');
+    assert.ok(a.every((v, i) => !v || (d[i] >= 0 && d[i] <= ht.max)), 'mọi chỗ có mực đều được viết tới');
+    assert.equal(d[0], -1, 'ngoài chữ thì không có mực');
+}
 console.log('chu ok');
