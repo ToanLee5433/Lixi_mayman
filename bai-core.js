@@ -335,6 +335,9 @@ const BaiCore = (() => {
                 const fine = s.owe[g] > 0, want = Math.min(left(s), fine ? s.owe[g] : g !== s.turn ? 0 : s.pend || (s.drew ? 0 : 1));
                 if (want < 1 || m.tu !== s.next || m.den !== s.next + want) return null;
                 s.next += want; s.counts[g] += want; s.idle = 0; events.push({ t: 'rut', g, m: want, fine, hit: !fine && s.pend > 0 });
+                // Nọc cạn thì món phạt chưa rút cũng hết theo, không thì người bị phạt kẹt cứng: rút, đánh, bỏ đều không được.
+                // (Nọc chỉ vơi đi khi có người rút, nên tính ở đây là đủ.)
+                s.owe = s.owe.map(o => Math.min(o, left(s)));
                 if (fine) { s.owe[g] = 0; return events; }
                 s.vul = -1; if (s.pend) { s.pend = 0; moveTurn(s); } else s.drew = true;
                 return events;
