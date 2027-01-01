@@ -23,7 +23,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <link rel="preload" href="art/fonts/phudu-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="theme.css?v=moi1">
-    <link rel="stylesheet" href="style.css?v=nhe5">
+    <link rel="stylesheet" href="style.css?v=sk2">
     <script src="mau.js?v=nhanh1"></script>
     <link rel="preload" as="image" type="image/webp" fetchpriority="high" href="art/3d/nen-doc.webp?v=gam1" media="(max-width:700px)">
     <link rel="preload" as="image" type="image/webp" fetchpriority="high" href="art/3d/nen.webp?v=gam1" media="(min-width:701px) and (max-width:1200px) and (max-resolution:1.19dppx)">
@@ -152,20 +152,33 @@
     <dialog class="festival-dialog" id="festival-dialog" aria-labelledby="dialog-title">
         <div class="dialog-heading"><h2 id="dialog-title"></h2><button class="round-tool" id="close-dialog" aria-label="Đóng"><svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
         <section id="panel-guide" data-heading="Cách chơi" hidden>
-            <div class="guide-chon">
-                <button class="btn" type="button" id="guide-tro">Tôi muốn chơi trò</button>
-                <button class="btn btn-gold" type="button" id="guide-join">Tôi có mã phòng</button>
+            <div class="tabs guide-the" role="tablist" aria-label="Bạn đang muốn làm gì">
+                <button class="tab active" type="button" role="tab" id="gt-tao" aria-controls="gd-tao" aria-selected="true">Chủ phòng</button>
+                <button class="tab" type="button" role="tab" id="gt-vao" aria-controls="gd-vao" aria-selected="false">Có mã</button>
+                <button class="tab" type="button" role="tab" id="gt-tro" aria-controls="gd-tro" aria-selected="false">Chơi trò</button>
             </div>
-            <ol class="guide-steps">
-                <li><strong>Tạo phòng</strong>Đăng nhập, chọn mức lộc và kiểu bốc (vòng quay, bốc bao hay cào thẻ) rồi bấm Tạo phòng, lấy mã. Muốn cả nhà mở cùng lúc thì hẹn giờ.</li>
-                <li><strong>Mời cả nhà</strong>Gửi mã 7 số hoặc mã QR. Bạn đóng web thì phòng vẫn chạy. Có TV thì chiếu phòng lên cho rôm rả.</li>
-                <li><strong>Vào phòng nhận lộc</strong>Khách nhập tên và mã là chơi, khỏi đăng ký. Chơi xong đừng xoá dữ liệu trình duyệt để còn xem lại kết quả.</li>
-                <li><strong>Trao lộc</strong>Chủ phòng mở tab Nhận thưởng, quét mã chuyển khoản rồi bấm đã trao. Lúc đó số tài khoản của người nhận tự bị xoá khỏi phòng.</li>
-            </ol>
-            <h3 class="section-title">Cách chơi từng trò, bằng hình</h3>
-            <div class="hd-muc-luc" id="hd-muc-luc"></div>
-            <h3 class="section-title">Chơi game cùng nhau</h3>
-            <p>Mở ngăn <b>Chơi</b> ở trang chủ, chọn trò (bài, bầu cua, lô tô, Chen Chợ Tết…), mở bàn rồi gửi link hoặc mã QR. Người được mời chỉ cần gõ tên là vào.</p>
+            <div class="guide-noi" id="gd-tao" role="tabpanel" aria-labelledby="gt-tao">
+                <ol class="guide-steps">
+                    <li><strong>Tạo phòng</strong>Đăng nhập, chọn mức lộc và kiểu bốc (vòng quay, bốc bao hay cào thẻ) rồi bấm Tạo phòng, lấy mã. Muốn cả nhà mở cùng lúc thì hẹn giờ.</li>
+                    <li><strong>Mời cả nhà</strong>Gửi mã 7 số hoặc mã QR. Bạn đóng web thì phòng vẫn chạy. Có TV thì chiếu phòng lên cho rôm rả.</li>
+                    <li><strong>Trao lộc</strong>Mở tab Nhận thưởng, quét mã chuyển khoản rồi bấm đã trao. Lúc đó số tài khoản của người nhận tự bị xoá khỏi phòng.</li>
+                </ol>
+                <button class="btn btn-gold btn-block" type="button" id="guide-tao">Tạo phòng lì xì</button>
+            </div>
+            <div class="guide-noi" id="gd-vao" role="tabpanel" aria-labelledby="gt-vao" hidden>
+                <ol class="guide-steps">
+                    <li><strong>Nhập mã</strong>Gõ tên và mã chủ phòng gửi, hoặc bấm thẳng vào link mời. Khỏi đăng ký.</li>
+                    <li><strong>Bốc lộc</strong>Quay, bốc bao hoặc cào thẻ tuỳ phòng. Kết quả hiện ngay.</li>
+                    <li><strong>Nhận lộc</strong>Trúng tiền thì gửi thông tin nhận cho chủ phòng ngay trên màn kết quả. Đừng xoá dữ liệu trình duyệt để còn xem lại.</li>
+                </ol>
+                <button class="btn btn-gold btn-block" type="button" id="guide-join">Nhập mã phòng</button>
+            </div>
+            <div class="guide-noi" id="gd-tro" role="tabpanel" aria-labelledby="gt-tro" hidden>
+                <p>Chọn trò trong ngăn <b>Chơi</b>, mở bàn rồi gửi link hoặc mã QR. Người được mời chỉ cần gõ tên là vào.</p>
+                <button class="btn btn-gold btn-block" type="button" id="guide-tro">Mở ngăn Chơi</button>
+                <h3 class="section-title">Cách chơi từng trò, bằng hình</h3>
+                <div class="hd-muc-luc" id="hd-muc-luc"></div>
+            </div>
             <button class="text-button" type="button" data-panel="riengtu">Web giữ thông tin gì của bạn?</button>
         </section>
         <section id="panel-riengtu" data-heading="Thông tin của bạn" class="rieng-tu" hidden>
@@ -225,6 +238,7 @@
             <div aria-live="polite"><h3 id="fortune-title"></h3><p id="fortune-body"></p><p id="fortune-luck"></p></div>
             <button class="btn btn-gold btn-block" id="fortune-next">Gieo quẻ hôm nay</button>
             <button class="btn btn-outline btn-block" id="fortune-copy">Sao chép lời quẻ</button>
+            <button class="text-button" type="button" id="fortune-xam">Muốn xin xăm cho kỹ? Qua sân Du xuân</button>
         </section>
         <section id="panel-challenge" data-heading="Thử thách Tết" class="activity" hidden>
             <img src="art/3d/i-thach.webp?v=gam1" width="360" height="360" alt="" loading="lazy">
@@ -236,8 +250,10 @@
             <button class="btn btn-gold btn-block" id="challenge-start">Bấm giờ 30 giây</button>
             <button class="btn btn-block" id="challenge-lai" hidden>Thử lại 30 giây</button>
             <button class="btn btn-outline btn-block" id="challenge-next">Đổi thử thách</button>
+            <button class="btn btn-red btn-block" type="button" id="thi-vao">Thi cả nhà, có tính điểm</button>
             <button class="text-button" data-studio="challenge">✦ Tạo thử thách bằng AI</button>
         </section>
+        <section id="panel-thi" data-heading="Thi cả nhà" class="thi" hidden></section>
         <section id="panel-card" data-heading="Thiệp chúc Tết" hidden>
             <canvas id="card-preview" width="1080" height="810" aria-label="Xem trước thiệp Tết"></canvas>
             <button type="button" class="text-button" id="card-zoom">Chạm thiệp để xem lớn</button>
@@ -430,8 +446,8 @@
             </div>
             <div class="ngan" id="ngan-choi" role="tabpanel" aria-labelledby="tab-choi" hidden>
             <nav class="chon-nhom" aria-label="Tới nhanh nhóm trò">
-                <button type="button" data-nhay="khu-bai"><b>Đánh bài</b><span>Tiến&nbsp;lên, Lá&nbsp;Cuối</span></button>
                 <button type="button" data-nhay="khu-moi"><b>Trò mới</b><span>Chen&nbsp;Chợ, Nổ&nbsp;Pháo</span></button>
+                <button type="button" data-nhay="khu-bai"><b>Đánh bài</b><span>Tiến&nbsp;lên, Lá&nbsp;Cuối</span></button>
                 <button type="button" data-nhay="khu-hoi"><b>Hội xuân</b><span>Bầu&nbsp;cua, lô&nbsp;tô</span></button>
                 <button type="button" data-nhay="khu-gop"><b>Gộp quả</b><span>Đấu cả&nbsp;nhà</span></button>
                 <button type="button" data-nhay="khu-ho"><b>Họ hàng</b><span>Đố&nbsp;nhau cho&nbsp;vui</span></button>
@@ -451,20 +467,6 @@
                     <button data-hoi="vedoan" data-moi="vedoan"><img src="art/3d/ve-bia.webp?v=ve1" width="960" height="720" alt="" loading="lazy"><span><strong>Vẽ đoán Tết</strong><em>Bạn vẽ, Dê Lộc đoán bậy. Vẽ cho cả nhà đoán còn cười hơn.</em></span></button>
                 </div>
             </section>
-            <section class="khu" aria-labelledby="tro-title">
-                <h2 id="tro-title">Thử tay trước, khỏi đăng nhập</h2>
-                <div class="day-tro">
-                    <button class="tro tro-quay" data-demo="wheel"><img sizes="(max-width:700px) 120px,290px" srcset="art/3d/i-wheel.webp?v=gam1 360w,art/3d/i-wheel-lon.webp?v=gam1 540w" src="art/3d/i-wheel.webp?v=gam1" width="360" height="360" alt="" loading="lazy"><strong>Vòng quay</strong><span>Quay một phát, hồi hộp ba giây.</span></button>
-                    <button class="tro tro-boc" data-demo="envelope"><img sizes="(max-width:700px) 120px,290px" srcset="art/3d/i-boc.webp?v=gam1 360w,art/3d/i-boc-lon.webp?v=gam1 540w" src="art/3d/i-boc.webp?v=gam1" width="360" height="360" alt="" loading="lazy"><strong>Bốc bao</strong><span>Chín bao như nhau, cấm nắn trước.</span></button>
-                    <button class="tro tro-cao" data-demo="scratch"><img sizes="(max-width:700px) 120px,290px" srcset="art/3d/i-cao.webp?v=gam1 360w,art/3d/i-cao-lon.webp?v=gam1 540w" src="art/3d/i-cao.webp?v=gam1" width="360" height="360" alt="" loading="lazy"><strong>Cào thẻ</strong><span>Cào từ từ, tiền không chạy mất.</span></button>
-                </div>
-            </section>
-            <section class="khu gop-nha" aria-labelledby="khu-gop">
-                <div class="gop-nha-hinh" aria-hidden="true"><img src="art/3d/q-duahau.webp?v=tro4" class="q9" width="400" height="400" alt="" loading="lazy"><img src="art/3d/q-buoi.webp?v=tro4" class="q7" width="400" height="400" alt="" loading="lazy"><img src="art/3d/q-dua.webp?v=tro4" class="q8" width="400" height="400" alt="" loading="lazy"><img src="art/3d/q-xoai.webp?v=tro4" class="q4" width="400" height="400" alt="" loading="lazy"><img src="art/3d/q-hong.webp?v=tro4" class="q3" width="400" height="400" alt="" loading="lazy"><img src="art/3d/q-cam.webp?v=tro4" class="q2" width="400" height="400" alt="" loading="lazy"><img src="art/3d/dau-cool.webp?v=gam1" class="qde" width="380" height="338" alt="" loading="lazy"></div>
-                <div><h2 id="khu-gop">Gộp quả, né câu hỏi</h2>
-                <p>Thả quả vô mâm, hai quả giống nhau nhập thành quả to hơn. Đấu với Bà Nội, hoặc rủ cả nhà mỗi người một điện thoại, ném “Bao giờ cưới?” qua mâm nhau.</p>
-                <div class="gop-nha-nut"><button class="btn btn-gold btn-lg" data-hoi="gopqua">Chơi ngay</button><button class="btn" data-hoi="nguphuc">Săn Ngũ Phúc mỗi ngày</button></div></div>
-            </section>
             <section class="khu" aria-labelledby="khu-bai">
                 <h2 id="khu-bai">Trải chiếu đánh bài, chơi online cả nhà</h2>
                 <div id="bai-nha"></div>
@@ -482,12 +484,26 @@
                     <button class="sap sap-cham" data-hoi="phaohoa"><img class="sap-hinh" src="art/3d/i-phao.webp?v=gam1" width="360" height="360" alt="" loading="lazy"><strong>Bắn pháo hoa</strong><span>Viết chữ lên trời, không ai nhắc phường.</span></button>
                 </div>
             </section>
+            <section class="khu gop-nha" aria-labelledby="khu-gop">
+                <div class="gop-nha-hinh" aria-hidden="true"><img src="art/3d/q-duahau.webp?v=tro4" class="q9" width="400" height="400" alt="" loading="lazy"><img src="art/3d/q-buoi.webp?v=tro4" class="q7" width="400" height="400" alt="" loading="lazy"><img src="art/3d/q-dua.webp?v=tro4" class="q8" width="400" height="400" alt="" loading="lazy"><img src="art/3d/q-xoai.webp?v=tro4" class="q4" width="400" height="400" alt="" loading="lazy"><img src="art/3d/q-hong.webp?v=tro4" class="q3" width="400" height="400" alt="" loading="lazy"><img src="art/3d/q-cam.webp?v=tro4" class="q2" width="400" height="400" alt="" loading="lazy"><img src="art/3d/dau-cool.webp?v=gam1" class="qde" width="380" height="338" alt="" loading="lazy"></div>
+                <div><h2 id="khu-gop">Gộp quả, né câu hỏi</h2>
+                <p>Thả quả vô mâm, hai quả giống nhau nhập thành quả to hơn. Đấu với Bà Nội, hoặc rủ cả nhà mỗi người một điện thoại, ném “Bao giờ cưới?” qua mâm nhau.</p>
+                <div class="gop-nha-nut"><button class="btn btn-gold btn-lg" data-hoi="gopqua">Chơi ngay</button><button class="btn" data-hoi="nguphuc">Săn Ngũ Phúc mỗi ngày</button></div></div>
+            </section>
             <section class="khu" aria-labelledby="khu-ho">
                 <h2 id="khu-ho">Chơi với họ hàng</h2>
                 <div class="day-sap">
                     <button class="sap sap-mai fun-challenge" data-panel="challenge"><img class="sap-hinh" src="art/3d/i-thach.webp?v=gam1" width="360" height="360" alt="" loading="lazy"><strong>Thử thách</strong><span>Bốc trúng gì làm nấy, không né.</span></button>
                     <button class="sap sap-son" data-deloc="hohang"><img class="sap-hinh" src="art/3d/i-hohang.webp?v=gam1" width="360" height="360" alt="" loading="lazy"><strong>Đấu trí họ hàng</strong><span>Tập trả lời “bao giờ cưới” cho mượt.</span></button>
                     <button class="sap sap-cham" data-deloc="chiso"><img class="sap-hinh" src="art/3d/i-chiso.webp?v=gam1" width="360" height="360" alt="" loading="lazy"><strong>Chỉ số Tết</strong><span>Đo độ no, độ lười, độ lì trước họ hàng.</span></button>
+                </div>
+            </section>
+            <section class="khu" aria-labelledby="tro-title">
+                <h2 id="tro-title">Thử tay trước, khỏi đăng nhập</h2>
+                <div class="day-tro">
+                    <button class="tro tro-quay" data-demo="wheel"><img sizes="(max-width:700px) 120px,290px" srcset="art/3d/i-wheel.webp?v=gam1 360w,art/3d/i-wheel-lon.webp?v=gam1 540w" src="art/3d/i-wheel.webp?v=gam1" width="360" height="360" alt="" loading="lazy"><strong>Vòng quay</strong><span>Quay một phát, hồi hộp ba giây.</span></button>
+                    <button class="tro tro-boc" data-demo="envelope"><img sizes="(max-width:700px) 120px,290px" srcset="art/3d/i-boc.webp?v=gam1 360w,art/3d/i-boc-lon.webp?v=gam1 540w" src="art/3d/i-boc.webp?v=gam1" width="360" height="360" alt="" loading="lazy"><strong>Bốc bao</strong><span>Chín bao như nhau, cấm nắn trước.</span></button>
+                    <button class="tro tro-cao" data-demo="scratch"><img sizes="(max-width:700px) 120px,290px" srcset="art/3d/i-cao.webp?v=gam1 360w,art/3d/i-cao-lon.webp?v=gam1 540w" src="art/3d/i-cao.webp?v=gam1" width="360" height="360" alt="" loading="lazy"><strong>Cào thẻ</strong><span>Cào từ từ, tiền không chạy mất.</span></button>
                 </div>
             </section>
             </div>
@@ -1198,10 +1214,10 @@
     <link rel="stylesheet" href="payout.css?v=trao2">
     <link rel="stylesheet" href="budget.css?v=son1">
     <link rel="stylesheet" href="studio.css?v=gy30">
-    <link rel="stylesheet" href="photo.css?v=sap3">
+    <link rel="stylesheet" href="photo.css?v=sk1">
     <link rel="stylesheet" href="hoi.css?v=sau2">
     <link rel="stylesheet" href="xin-chu.css?v=sap4">
-    <link rel="stylesheet" href="xuong-chu.css?v=xc1">
+    <link rel="stylesheet" href="xuong-chu.css?v=xc2">
     <link rel="stylesheet" href="gop.css?v=doi1">
     <link rel="stylesheet" href="chay.css?v=ux3">
     <link rel="stylesheet" href="xuan.css?v=xuan7">
@@ -1228,7 +1244,7 @@
     <link rel="stylesheet" href="huong-dan.css?v=phao1">
 
     <script defer src="dem.js?v=boc1"></script>
-    <script defer src="tet.js?v=xc1"></script>
+    <script defer src="tet.js?v=hd2"></script>
     <script defer src="fair.js?v=phong1"></script>
     <script defer src="ai.js?v=tet27.10"></script>
     <script defer src="ai-may.js?v=gm8-tl"></script>
@@ -1245,7 +1261,7 @@
     <script defer src="vfx.js?v=may1"></script>
     <script defer src="reveal.js?v=giai1"></script>
     <script defer src="moi.js?v=ghe1"></script>
-    <script defer src="app.js?v=giai1"></script>
+    <script defer src="app.js?v=gop3"></script>
     <script defer src="rieng-tu.js?v=cho4"></script>
     <script defer src="hen-gio.js?v=phong1"></script>
     <script defer src="phong-nhanh.js?v=giai1"></script>
@@ -1260,7 +1276,7 @@
     <script defer src="deloc-brain.js?v=gm10"></script>
     <script defer src="troly-lenh.js?v=4"></script>
     <script defer src="troly.js?v=1"></script>
-    <script defer src="deloc.js?v=tl1"></script>
+    <script defer src="deloc.js?v=xc2"></script>
     <script defer src="hoi-art.js?v=tro8"></script>
     <script defer src="hoi-data.js?v=sau2"></script>
     <script defer src="hoi.js?v=sau2"></script>
@@ -1272,7 +1288,7 @@
     <script defer src="chu-phong.js?v=net1"></script>
     <script defer src="chu-but.js?v=net1"></script>
     <script defer src="xin-chu.js?v=net2"></script>
-    <script defer src="xuong-chu.js?v=xc1"></script>
+    <script defer src="xuong-chu.js?v=xc2"></script>
     <script defer src="gop-core.js?v=gop1"></script>
     <script defer src="gop-ban.js?v=tro2"></script>
     <script defer src="gop.js?v=cho1"></script>
