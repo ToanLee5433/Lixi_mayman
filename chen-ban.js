@@ -80,6 +80,13 @@ const ChenBan = (() => {
         const seatsOfGame = () => { const v = van(); return v ? Array.from({ length: v.so }, (_, i) => v.ai[i]) : []; };
 
         // ---------- Ghế và kết nối ----------
+        // Ngồi vào khi chợ đã tan thì chỉ xem phiên đó, kể cả khi ghế là của người vừa rời (ván nhớ người theo số ghế).
+        // Ghi ở máy mình để tải lại trang vẫn nhớ. Vào giữa phiên thì đi tiếp ghế đó như trước.
+        const XEM = 'lixi-chen-xem', dau = v => code + '/' + v.b;
+        const ghiXem = v => { try { localStorage.setItem(XEM, dau(v)); } catch { /* Máy chặn lưu: tải lại trang thì mất dấu. */ } };
+        const chiXem = v => { try { return localStorage.getItem(XEM) === dau(v); } catch { return false; } };
+        let moiTan = ''; // vẫn nhớ trong lúc còn mở trang, kể cả khi máy chặn lưu
+        async function daTan(v) { const f = (await ref.child(`xong/${v.id}/${v.vong}`).get()).val() || {}; return Array.from({ length: v.so }, (_, g) => g).every(g => f[g]); }
         const person = () => ({ u: uid, n: name, nv, on: true, t: stamp() });
         async function take(i) {
             if (closed) return; // đã rời bàn thì không ngồi lại
@@ -98,6 +105,7 @@ const ChenBan = (() => {
             const tryOrder = old === undefined ? free : [old, ...free];
             if (!tryOrder.length) throw new Error('Bàn đã đủ bốn người. Rủ nhau mở bàn khác nhé.');
             if (attempt > 1) throw new Error('Chưa kết nối được với bàn. Thử lại nhé.');
+            if (old === undefined && playing.id && await daTan(playing)) { moiTan = dau(playing); ghiXem(playing); }
             for (const i of tryOrder) try {
                 const dung = all.filter(j => j !== i && people[j]).map(j => people[j].nv);
                 if (dung.includes(nv)) nv = Object.keys(C.CHARS).find(k => !dung.includes(k)) || nv; // hai người không chung một mặt
@@ -118,8 +126,9 @@ const ChenBan = (() => {
             const v = van(); game = v.id;
             const players = seatsOfGame();
             table.S = C.create({ players, rounds: v.vong, doi: v.doi, hat: v.hat });
-            table.me = mySeat(); table.humans = table.me >= 0 ? [table.me] : []; roundAt = Date.now(); filling = new Set(); queued = table.S.r;
-            table.onStart?.(table.S);
+            table.khach = moiTan === dau(v) || chiXem(v); // tới sau khi phiên này đã tan
+            table.me = table.khach ? -1 : mySeat(); table.humans = table.me >= 0 ? [table.me] : []; roundAt = Date.now(); filling = new Set(); queued = table.S.r;
+            if (!table.khach) table.onStart?.(table.S); // khách tới sau ở lại phòng chờ, khỏi bị mở bảng của phiên đã tan
         }
         function advance() {
             const v = van();

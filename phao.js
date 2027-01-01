@@ -493,17 +493,30 @@ const Phao = (() => {
             setTimeout(() => { noi(e.cho, loi('camon'), 2); canh?.bieuCam(e.cho, 'vui', 2); }, 1100);
             veThe(); veBien(); veDuoi(); await cho(1900);
         }
+        // Pháo nổ tới đâu thì chữ, chớp và cả mâm giật tới đó, không đợi khói tan.
+        let daNo = false;
+        function noNgay() {
+            daNo = true; rungMay(90); if (closed) return;
+            const mam = nen.querySelector('.phao-canh'); mam.classList.remove('nin'); chu('Đùng!', 'dung', 2.8);
+            if (kit.calm()) return;
+            const chop = document.createElement('i'); chop.className = 'phao-chop'; mam.append(chop); setTimeout(() => chop.remove(), 600);
+            mam.animate([{ translate: '0 0' }, { translate: '-11px 7px' }, { translate: '9px -6px' }, { translate: '-6px -3px' }, { translate: '4px 3px' }, { translate: '0 0' }], { duration: 420 });
+        }
         async function chamPhao(e, s) {
             const toi = e.g === me(), truoc = e.truoc;
             canh?.nhinVe(e.g); veThe(); veBien();
             if (toi) veDuoi();
             if (e.nuoc) { canh?.dayDai(e.goc); noi(e.g, loi('nuoc'), 1.6); await cho(500); await canh?.tuoi(e.day); }
             $('day').innerHTML = `${toi ? 'Bạn' : esc(ten(e.g))} châm <b>${e.day}</b> quả, cơ nổ <b>${Math.round(P.nguyCo(truoc, e.day, s.ong) * 100)}%</b>`; $('day').hidden = false; $('day').classList.remove('bc');
+            // Cả mâm nín thở: quanh màn tối dần theo nhịp tim, người ngoài cuộc đứa lo đứa khoái.
+            daNo = false; nen.querySelector('.phao-canh').classList.add('nin');
+            seats().forEach((x, g) => { if (g !== e.g && s.song[g]) canh?.bieuCam(g, g % 2 ? 'lo' : 'deu', 4); });
             muc(3); await canh?.cham(e.g, { day: e.day, no: e.no, qua: e.qua });
             if (closed) return;
+            nen.querySelector('.phao-canh').classList.remove('nin');
             if (e.no) {
                 canh?.nhot(e.g, s.nhot[e.g]); canh?.cuChi(e.g, 'no'); if (!s.song[e.g]) canh?.chet(e.g); else canh?.bieuCam(e.g, 'nho', 4);
-                chu('Đùng!', 'dung', 1.3); noi(e.g, loi('no'), 2.2, undefined, 2); setTimeout(() => keu('votay', { vol: .5 }), 600);
+                if (!daNo) chu('Đùng!', 'dung', 1.3); noi(e.g, loi('no'), 2.2, undefined, 2); setTimeout(() => keu('votay', { vol: .5 }), 600);
                 if (toi) { nho.no++; luu(); rungMay([120, 60, 200]); bui(); }
                 seats().forEach((x, g) => { if (g !== e.g && s.song[g]) { canh?.bieuCam(g, 'vui', 3); canh?.cuChi(g, 'cuoi'); } });
                 await cho(1700);
@@ -707,7 +720,7 @@ const Phao = (() => {
         veDuoi(); veBien();
         taiCanh().then(m => {
             if (closed) return;
-            canh = m.dungCanh(ve, { nhe: document.documentElement.dataset.canh === 'it', calm: kit.calm(), ten: { mon: P.MON, con: P.CON }, onTieng: tiengCanh, onNo: () => rungMay(90) });
+            canh = m.dungCanh(ve, { nhe: document.documentElement.dataset.canh === 'it', calm: kit.calm(), ten: { mon: P.MON, con: P.CON }, onTieng: tiengCanh, onNo: () => noNgay() });
             $('tai').remove(); theoNguoi();
             if (table.local) { canh.xep(banGhe(seats(), S().che), 0); xepLan = seats().map(x => x.face).join() + 0 + S().che; veThe(); setTimeout(() => { if (!closed) table.start(); }, 500); }
             else thayDoi();

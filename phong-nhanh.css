@@ -45,6 +45,8 @@
 .pn-luu-y {margin:12px 0 0;font-size:.82rem;line-height:1.5;color:var(--text-muted);text-align:center}
 /* Nút tạo luôn trong tầm ngón cái, không phải cuộn hết màn mới thấy. */
 .pn-chot {position:sticky;bottom:0;z-index:6;margin:8px -16px -16px;padding:8px 16px 12px;border-top:1px solid var(--hair);border-radius:0 0 var(--bo) var(--bo);background:var(--surface)}
+/* Đang sửa giải thì chỉ còn một nút vàng là “Chốt danh sách”; nút tạo phòng nằm yên cuối trang, khỏi đè lên nút cân và hàng thêm nhanh. */
+#screen-host-create:has(#pn-tu-dat[open]) .pn-chot {position:static}
 .pn-chot p {margin:0 0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.86rem;font-weight:700;text-align:center}
 #screen-host-create .gui-tat {margin:16px 0 0}
 @media (max-width:380px) {.pn-muc {gap:6px;padding:6px} .pn-muc img {height:38px} .pn-muc b {font-size:.88rem} .pn-muc small {font-size:.75rem}}

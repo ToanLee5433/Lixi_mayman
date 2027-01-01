@@ -143,6 +143,11 @@ const BaiBan = (() => {
         function watch() { seated = true; drift.on('value', s => { offset = s.val() || 0; }); online.on('value', back); ref.on('value', listen); ticker = setInterval(tick, 1000); }
 
         // ---------- Đồng bộ ván ----------
+        // Người này có thật chơi ván đang bày không: được chia từ đầu, hoặc vào giữa ván rồi nhận ghế. Tới trắng thì đã định
+        // từ lúc chia bài, nên người vào sau không tính. Ai ngồi vào ghế máy khi ván đã xong chỉ xem, chờ ván sau.
+        const trang = () => !!table.S.win && !table.S.win.startsWith('Hết');
+        const daChoi = (v, s, u, n) => (Object.values(v.lop || {}).includes(u) && v.ten[s] === n) || (v.quyen[s] === u && !trang());
+        const dungNgoai = v => { if (table.me >= 0 && table.S.phase === 'het' && !daChoi(v, table.me, uid, name)) table.me = -1; };
         const moveOf = raw => ({ k: raw.k, g: raw.g === 'm' ? 'm' : Number(raw.g), s: raw.s === 'x' ? -1 : Number(raw.s), ...(raw.c ? { c: Object.keys(raw.c).map(Number) } : {}), ...(raw.x !== undefined ? { x: raw.x } : {}), ...(raw.h ? { h: 1 } : {}), ...(raw.d !== undefined ? { d: raw.d } : {}), ...(raw.tu ? { tu: Number(raw.tu), den: Number(raw.den) } : {}) });
         function sync() {
             if (closed || writing) return; // Chờ máy chủ nhận hoặc từ chối xong mới tính tiếp.
@@ -155,9 +160,12 @@ const BaiBan = (() => {
                 const catching = first; first = false;
                 for (let raw; (raw = v.nuoc?.[applied + 1]);) {
                     const m = moveOf(raw), got = B.play(table.id, table.S, m); applied++; table.S = got.s;
+                    if (m.k === 'trang' && got.ok) table.trang = m.c; // người vào sau không thấy diễn, vẫn xem được bài tới trắng
+                    dungNgoai(v);
                     if (m.g === table.me && ['danh', 'bo', 'rut'].includes(m.k) && !table.auto && !m.auto) table.touched = applied;
                     if (!catching) table.onMove?.({ m, events: got.events, S: got.s });
                 }
+                dungNgoai(v);
                 if (table.me >= 0 && !mine(table.me)) { if (reclaim) grab(table.me); else table.auto = true; }
                 reclaim = false; loadHands();
             }
@@ -166,7 +174,7 @@ const BaiBan = (() => {
         function begin(v) {
             const seat = String(table.seat), late = first;
             begun = v.b; applied = 0; cache = new Map(); timers.forEach(clearTimeout); timers.clear(); misses = 0; xongAt = 0;
-            table.id = v.g; table.hands = {}; table.auto = false; if (table.S?.phase !== 'mo') table.round++; table.stage = 'xao';
+            table.id = v.g; table.hands = {}; table.auto = false; table.trang = null; if (table.S?.phase !== 'mo') table.round++; table.stage = 'xao';
             const found = Object.entries(v.cho).find(([, i]) => i === seat); table.me = found ? Number(found[0]) : -1;
             table.S = G().create({ n: v.n, dau: v.dau, chong: v.c !== false });
             const lop = Object.values(v.lop || {}), k = lop.indexOf(uid);
@@ -307,7 +315,11 @@ const BaiBan = (() => {
             },
             setRule: rule => ref.child('luat').set({ ...table.data.luat, ...rule }),
             remaining: () => { const v = V(); return v?.xong && table.S && !['het', 'lat'].includes(table.S.phase) ? Math.max(0, v.moc.t + TURN - now()) : null; },
-            seats: () => { const v = V(); if (!v) return []; const names = labels(Array.from({ length: v.n }, (_, s) => [v.cho[s], ghe(v.cho[s])?.n || v.ten[s]])); return Array.from({ length: v.n }, (_, s) => { const i = v.cho[s], here = ghe(i), bot = !here && relative(v.ten[s]); return { n: names[s], face: bot ? bot[0] : faceAt(here?.m), bot: !here, off: !!here && here.on === false, auto: !!here && v.quyen[s] !== here.u, e: here?.e, total: (v.d?.[s] || 0) + (table.S?.phase === 'het' ? table.S.score[s] : 0) }; }); },
+            seats: () => {
+                const v = V(); if (!v) return [];
+                // Người mới ngồi vào sau khi ván xong chưa đứng tên ở bảng kết quả: ghế vẫn là người đã đánh ván đó.
+                const ai = s => { const p = ghe(v.cho[s]); return p && table.S?.phase === 'het' && !daChoi(v, s, p.u, p.n) ? undefined : p; };
+                const names = labels(Array.from({ length: v.n }, (_, s) => [v.cho[s], ai(s)?.n || v.ten[s]])); return Array.from({ length: v.n }, (_, s) => { const here = ai(s), bot = !here && relative(v.ten[s]); return { n: names[s], face: bot ? bot[0] : faceAt(here?.m), bot: !here, off: !!here && here.on === false, auto: !!here && v.quyen[s] !== here.u, e: here?.e, total: (v.d?.[s] || 0) + (table.S?.phase === 'het' ? table.S.score[s] : 0) }; }); },
             setAuto(on) { table.auto = on; misses = 0; if (!on && table.me >= 0 && !mine(table.me)) { reclaim = true; sync(); } for (const [key, id] of timers) if (key !== 'gio') { clearTimeout(id); timers.delete(key); } act(); table.onChange?.(); },
             resume() { misses = 0; if (table.auto) table.setAuto(false); },
             say: index => { const e = ((Math.floor((ghe(table.seat)?.e || 0) / 100) + 1) % 90000) * 100 + index; return ref.child(`ghe/${table.seat}`).update({ e }).catch(() => {}); },

@@ -197,12 +197,12 @@ const ChuPhong = (() => {
     }
 
     /** Khoảng cách (chamfer 3-4, chia 3) từ mỗi điểm bằng 1 tới điểm bằng 0 gần nhất. */
-    function cach(a, w, h) {
+    function* cach(a, w, h) {
         const d = new Float32Array(w * h);
         for (let i = 0; i < d.length; i++) d[i] = a[i] ? 1e6 : 0;
         const lay = (x, y) => (x < 0 || y < 0 || x >= w || y >= h ? 0 : d[y * w + x]);
-        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (d[i]) d[i] = Math.min(d[i], lay(x - 1, y) + 3, lay(x, y - 1) + 3, lay(x - 1, y - 1) + 4, lay(x + 1, y - 1) + 4); }
-        for (let y = h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--) { const i = y * w + x; if (d[i]) d[i] = Math.min(d[i], lay(x + 1, y) + 3, lay(x, y + 1) + 3, lay(x + 1, y + 1) + 4, lay(x - 1, y + 1) + 4); }
+        for (let y = 0; y < h; y++) { if (y % 24 === 23) yield; for (let x = 0; x < w; x++) { const i = y * w + x; if (d[i]) d[i] = Math.min(d[i], lay(x - 1, y) + 3, lay(x, y - 1) + 3, lay(x - 1, y - 1) + 4, lay(x + 1, y - 1) + 4); } }
+        for (let y = h - 1; y >= 0; y--) { if (y % 24 === 23) yield; for (let x = w - 1; x >= 0; x--) { const i = y * w + x; if (d[i]) d[i] = Math.min(d[i], lay(x + 1, y) + 3, lay(x, y + 1) + 3, lay(x + 1, y + 1) + 4, lay(x - 1, y + 1) + 4); } }
         for (let i = 0; i < d.length; i++) d[i] /= 3;
         return d;
     }
@@ -221,7 +221,7 @@ const ChuPhong = (() => {
      * alpha (w × h) và hành trình đầu bút → d: lúc mực hiện ở từng điểm (-1 là không có mực).
      * Đầu bút quét đĩa mực rộng theo bề dày nét tại chỗ đó; chỗ đĩa không tới (xơ cọ) theo điểm mực liền kề.
      */
-    function lich(alpha, w, h, ht, em) {
+    function* lichTung(alpha, w, h, ht, em) {
         const N = w * h, muc = new Uint8Array(N), dac = new Uint8Array(N);
         for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
             if (alpha[y * w + x] <= 20) continue;
@@ -230,11 +230,12 @@ const ChuPhong = (() => {
         }
         // Khép các kẽ xơ cọ để đo đúng bề dày nét
         const kin = Math.max(1, Math.round(em * .0107));
-        const ngoai = cach(dac.map(v => 1 - v), w, h), no = new Uint8Array(N);
+        const ngoai = yield* cach(dac.map(v => 1 - v), w, h), no = new Uint8Array(N);
         for (let i = 0; i < N; i++) no[i] = ngoai[i] <= kin ? 1 : 0;
-        const sau = cach(no, w, h), khep = new Uint8Array(N);
+        const sau = yield* cach(no, w, h), khep = new Uint8Array(N);
         for (let i = 0; i < N; i++) khep[i] = sau[i] > kin || dac[i] ? 1 : 0;
-        const day = cach(khep, w, h);
+        const day = yield* cach(khep, w, h);
+        yield;
         // Mỗi mảng mực rời mang một số, để bút đi ở nét này không làm hiện mảng bên cạnh
         const nhan = new Int32Array(N), hang = new Int32Array(N);
         const quanh = (i, f) => { const x = i % w, y = (i - x) / w; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && x + dx >= 0 && x + dx < w && y + dy >= 0 && y + dy < h) f((y + dy) * w + x + dx); };
@@ -243,10 +244,12 @@ const ChuPhong = (() => {
             nhan[i] = ++id; hang[0] = i;
             for (let dau = 0, cuoi = 1; dau < cuoi; dau++) quanh(hang[dau], q => { if (!nhan[q] && (muc[q] || khep[q])) { nhan[q] = id; hang[cuoi++] = q; } });
         }
+        yield;
         const d = new Float32Array(N).fill(-1), hut = Math.round(em * .0143);
         const min = Math.max(2, em * .0129), max = Math.max(3, em * .0857), them = Math.max(1.2, em * .0071);
         let nx = -1e9, ny = -1e9, nr = 0, net = -1;
         for (let n = 0; n < ht.moc.length; n++) {
+            if (n % 16 === 15) yield;
             const [t, mx, my, so, ep] = ht.moc[n];
             // Đĩa mực sát đĩa trước gần như không thêm gì: bỏ qua cho máy yếu đỡ tính
             if (so === net && ht.moc[n + 1]?.[3] === so && (mx - nx) ** 2 + (my - ny) ** 2 < (nr * .3) ** 2) continue;
@@ -265,10 +268,12 @@ const ChuPhong = (() => {
                 if (d[i] < 0 && muc[i] && (ep || !id || nhan[i] === id) && (x - cx) ** 2 + (y - cy) ** 2 <= r * r) d[i] = t;
             }
         }
+        yield;
         let cuoi = 0;
         for (let i = 0; i < N; i++) if (d[i] >= 0) hang[cuoi++] = i;
         hang.set(theoLuc(d, hang.subarray(0, cuoi)));
         for (let dau = 0; dau < cuoi; dau++) { const j = hang[dau]; quanh(j, q => { if (muc[q] && d[q] < 0) { d[q] = d[j] + 1; hang[cuoi++] = q; } }); }
+        yield;
         // Mảng mực rời đường bút không chạm tới: hiện theo mốc gần nó nhất
         for (let i = 0; i < N; i++) {
             if (!muc[i] || d[i] >= 0) continue;
@@ -278,6 +283,7 @@ const ChuPhong = (() => {
         for (let i = 0; i < N; i++) if (d[i] > ht.max) d[i] = ht.max;
         return d;
     }
+    const lich = (...a) => { const g = lichTung(...a); let n; do n = g.next(); while (!n.done); return n.value; };
 
     const to_ = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
     const thuTuCua = d => { const ds = []; for (let i = 0; i < d.length; i++) if (d[i] >= 0) ds.push(i); return theoLuc(d, ds); };
@@ -303,11 +309,11 @@ const ChuPhong = (() => {
         if (nets?.length) {
             const k = m.co / 1000, em = m.co * s;
             const ht = hanhTrinh(nets.map(n => ({ ...n, p: n.p.map(([a, b]) => [(m.x + a * k - x) * s, (m.y + b * k - y) * s]), to: n.to && n.to * k * s })), em);
-            return Object.assign(bai, { max: ht.max, dai: ht.max / s, moc: ht.nhip, but: ht.moc, s, nap() { bai.d = lich(alpha(), sw, sh, ht, em); bai.thuTu = thuTuCua(bai.d); } });
+            return Object.assign(bai, { max: ht.max, dai: ht.max / s, moc: ht.nhip, but: ht.moc, s, *nap() { const a = alpha(); yield; bai.d = yield* lichTung(a, sw, sh, ht, em); yield; bai.thuTu = thuTuCua(bai.d); } });
         }
         if (m.dong) return { x, y, w, h, muc, dai: w }; // thiếu đường bút: dòng nhỏ hiện từ trái sang phải
         const kq = loang(alpha(), sw, sh);
-        return Object.assign(bai, { d: kq.d, max: kq.max, thuTu: thuTuCua(kq.d), dai: kq.max / s, moc: kq.dauCum, nap() {} });
+        return Object.assign(bai, { d: kq.d, max: kq.max, thuTu: thuTuCua(kq.d), dai: kq.max / s, moc: kq.dauCum, *nap() {} });
     }
 
     /**
@@ -320,17 +326,33 @@ const ChuPhong = (() => {
         const daCo = to_(W, H), cu = daCo.getContext('2d'); cu.drawImage(mat, 0, 0);
         let huy = false, khung = 0, xongRoi, hienLuon = lien;
         const hua = new Promise(r => { xongRoi = r; });
-        const bai = manh.map(m => soan(m, W, H, mau));
-        const tong = bai.reduce((s, b) => s + b.dai + 30, 0) || 1, thoi = ms || Math.min(5200, 900 + tong * 2.2);
+        // Soạn từng mảnh rồi tính lúc mực hiện, mỗi khung hình chỉ làm vài mili giây để máy yếu khỏi đứng hình
+        const bai = []; let tong = 1, thoi = 1, soanXong = false;
+        const viec = (function* () {
+            for (const m of manh) { bai.push(soan(m, W, H, mau)); yield; }
+            tong = bai.reduce((s, b) => s + b.dai + 30, 0) || 1; thoi = ms || Math.min(5200, 900 + tong * 2.2); soanXong = true;
+            for (const b of bai) { if (b.nap && !hienLuon) yield* b.nap(); b.san = true; yield; }
+        })();
+        const lamViec = han => { const bd = performance.now(); while (performance.now() - bd < han && !viec.next().done) { /* làm tiếp */ } };
         let i = 0, batDau = 0, qua = 0, but = null, tam = null, anh = null, nhoCtx = null, daLoang = 0, cumSau = 0;
         // Chỉ vẽ lại vùng của mảnh đang viết, không vẽ lại cả tờ mỗi khung hình
         const veLai = b => { c.clearRect(b.x, b.y, b.w, b.h); c.drawImage(daCo, b.x, b.y, b.w, b.h, b.x, b.y, b.w, b.h); };
-        let lanVe = 0;
+        let lanVe = 0, nghi = 0;
         let oBut = 0;
         const xongManh = b => { cu.drawImage(b.muc, b.x, b.y); veLai(b); qua += b.dai + 30; i++; tam = null; daLoang = 0; cumSau = 0; oBut = 0; };
         const buoc = now => {
             if (huy) return;
-            batDau ||= now;
+            if (hienLuon) while (!soanXong) viec.next();
+            else {
+                lamViec(7);
+                if (!soanXong || (bai[i] && !bai[i].san)) { // mực chưa soạn kịp: thầy dừng bút đợi, giờ viết không trôi
+                    if (!lanVe) { lanVe = now; moi?.(null, 0); }
+                    if (batDau) batDau += now - nghi;
+                    nghi = now; khung = requestAnimationFrame(buoc); return;
+                }
+            }
+            if (batDau && nghi) batDau += now - nghi;
+            nghi = 0; batDau ||= now;
             if (!hienLuon && now - lanVe < 30) { khung = requestAnimationFrame(buoc); return; } // 30 hình mỗi giây là đủ mượt
             lanVe = now;
             const t = hienLuon ? tong : (now - batDau) / thoi * tong;
@@ -344,7 +366,7 @@ const ChuPhong = (() => {
                     if (u > 0) c.drawImage(b.muc, 0, 0, rong, b.h, b.x, b.y, rong, b.h);
                     but = u > 0 ? { x: b.x + rong, y: b.y + b.h * (.52 + .16 * Math.sin(rong / 9)) } : but;
                 } else {
-                    if (!tam) { b.nap(); tam = to_(b.w, b.h); nhoCtx = to_(b.sw, b.sh); anh = nhoCtx.getContext('2d').createImageData(b.sw, b.sh); keu?.(); }
+                    if (!tam) { tam = to_(b.w, b.h); nhoCtx = to_(b.sw, b.sh); anh = nhoCtx.getContext('2d').createImageData(b.sw, b.sh); keu?.(); }
                     const toi = u * b.max;
                     let gan = null, xaGan = 1e9, x0 = b.sw, y0 = b.sh, x1 = -1, y1 = -1; // vùng mực mới hiện
                     while (daLoang < b.thuTu.length && b.d[b.thuTu[daLoang]] <= toi) {
