@@ -136,3 +136,16 @@ body.gop-dang-choi {overflow:hidden}
     .gop-doithu {grid-column:3;grid-row:1/-1;align-self:center;grid-template-columns:64px minmax(0,1fr);width:100%} .gop-minibox {grid-column:1/-1;justify-self:center}
     .gop-ban-nguoi {grid-column:3;grid-row:1/-1;flex-direction:column;align-self:center;width:100%;max-height:100%;overflow-y:auto} .gop-ban-nguoi li {flex:none}
 }
+/* Quả to ra mắt và bà con ló đầu vào (gop.js: raMat, ngo). Chỉ để nhìn, không chặn tay thả quả. */
+.gop-ramat {position:absolute;z-index:3;left:50%;top:40%;display:grid;justify-items:center;gap:4px;width:220px;margin:-110px 0 0 -110px;pointer-events:none;animation:gop-ramat 1.5s both}
+.gop-ramat i {position:absolute;z-index:-1;top:-40px;left:-40px;width:300px;height:300px;border-radius:50%;background:repeating-conic-gradient(#ffd26355 0 10deg,#0000 10deg 24deg);-webkit-mask:radial-gradient(closest-side,#000 40%,#0000);mask:radial-gradient(closest-side,#000 40%,#0000);animation:gop-tia 1.5s linear both}
+.gop-ramat img {width:150px;height:150px;object-fit:contain;filter:drop-shadow(0 10px 14px #0007)}
+.gop-ramat b {padding:2px 16px 5px;border-radius:99px;background:#fff3c4;color:#8a0812;font:900 1.6rem/1.25 var(--serif);white-space:nowrap}
+@keyframes gop-ramat {0% {opacity:0;transform:scale(.25)} 18% {opacity:1;transform:scale(1.15)} 28% {transform:scale(1)} 80% {opacity:1;transform:scale(1)} 100% {opacity:0;transform:translateY(-36px) scale(.8)}}
+@keyframes gop-tia {to {transform:rotate(80deg)}}
+.gop-ngo {position:absolute;z-index:3;left:0;top:16%;display:flex;align-items:center;gap:4px;max-width:78%;pointer-events:none;animation:gop-ngo 2s both}
+.gop-ngo img {flex:none;width:76px;height:auto;filter:drop-shadow(0 6px 8px #0007)}
+.gop-ngo q {padding:7px 12px;border-radius:14px;background:#fff6df;color:#4a1206;font-weight:700;font-size:.86rem;line-height:1.3;quotes:none}
+.gop-ngo.phai {left:auto;right:0;flex-direction:row-reverse;animation-name:gop-ngo-phai}
+@keyframes gop-ngo {0% {transform:translateX(-105%) rotate(-14deg)} 16% {transform:translateX(4%) rotate(3deg)} 24%,82% {transform:none} 100% {transform:translateX(-105%) rotate(-14deg)}}
+@keyframes gop-ngo-phai {0% {transform:translateX(105%) rotate(14deg)} 16% {transform:translateX(-4%) rotate(-3deg)} 24%,82% {transform:none} 100% {transform:translateX(105%) rotate(14deg)}}

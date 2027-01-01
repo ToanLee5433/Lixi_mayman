@@ -142,9 +142,32 @@ const Bai = (() => {
             el.animate([{ transform: 'none' }, { transform: `translate(${-dx * .4}px,${-dy * .4}px) scale(.88) rotate(${-lean}deg)`, offset: .24, easing: 'cubic-bezier(.4,0,.9,.5)' }, { transform: `translate(${dx}px,${dy}px) scale(${1.14 + power * .1}) rotate(${lean}deg)`, offset: .44, easing: 'cubic-bezier(.3,1.500,.5,1)' }, { transform: 'none' }], { duration: 400 + power * 80 });
             if (power > 1) { const [kind, n] = aura[seats()[g]?.face] || ['sao', 8]; setTimeout(() => { if (!closed) fx('burst', el, kind, { n: n + power * 3 }); }, 170); }
         }
+        // Cả bàn nhổm dậy khi có cú đánh lớn: đổi mặt rồi nhún lần lượt quanh chiếu.
+        function reo(mood, ...bo) {
+            if (kit.calm()) return; let k = 0;
+            seats().forEach((_, g) => { if (bo.includes(g)) return; setTimeout(() => { if (closed) return; face(g, mood, 1700); const mat = matOf(g); mat?.classList.add('reo'); setTimeout(() => mat?.classList.remove('reo'), 1700); mat?.animate([{ translate: '0 0' }, { translate: '0 -12px' }, { translate: '0 0' }, { translate: '0 -5px' }, { translate: '0 0' }], { duration: 460, easing: 'ease-out' }); }, 80 + k++ * 110); });
+        }
+        // Lá phạt nện thẳng xuống người lãnh: con dấu to hiện giữa chiếu, khựng một nhịp rồi bay vào mặt.
+        async function don(g, chu) {
+            if (kit.calm() || g === undefined) return; const dich = spotOf(g); if (!dich) return;
+            const [x, y] = centre($('#b-giua')), [u, v] = centre(dich), el = document.createElement('b'); el.className = 'bai-don'; el.textContent = chu; root.append(el);
+            const o = (a, b, k, r = -8) => `translate(${a}px,${b}px) translate(-50%,-50%) scale(${k}) rotate(${r}deg)`;
+            await el.animate([{ transform: o(x, y, .2, -30), opacity: 0 }, { transform: o(x, y, 1.25), opacity: 1, offset: .22 }, { transform: o(x, y, 1), offset: .55, easing: 'cubic-bezier(.6,0,.9,.4)' }, { transform: o(u, v, .55, 12), opacity: 1 }], { duration: 760, fill: 'forwards' }).finished.catch(() => {});
+            if (closed) return void el.remove();
+            play('dep', { pan: panOf(g) }); fx('burst', u, v, 'sao', { n: 14, power: 320 }); fx('shake', dich, 9, 420); face(g, 'gat', 2600); buzz(g === me() ? [60, 40, 90] : 0);
+            el.animate([{ transform: o(u, v, .55, 12), opacity: 1 }, { transform: o(u, v, .8), opacity: 1, offset: .25 }, { transform: o(u, v, .65), opacity: 0 }], { duration: 620, fill: 'forwards' }).finished.catch(() => {}).then(() => el.remove());
+        }
+        // Quay xe: vòng mũi tên quay một vòng đúng theo chiều mới.
+        function quayXe(chieu) {
+            if (kit.calm()) return; const [x, y] = centre($('#b-giua')), el = document.createElement('b'); el.className = 'bai-don quay'; el.textContent = chieu < 0 ? '↺' : '↻'; root.append(el);
+            const o = (k, r) => `translate(${x}px,${y}px) translate(-50%,-50%) scale(${k}) rotate(${r * (chieu < 0 ? -1 : 1)}deg)`;
+            el.animate([{ transform: o(.2, -180), opacity: 0 }, { transform: o(1.15, 60), opacity: 1, offset: .35 }, { transform: o(1, 260), opacity: 1, offset: .75 }, { transform: o(1.5, 360), opacity: 0 }], { duration: 1000, easing: 'ease-out', fill: 'forwards' }).finished.catch(() => {}).then(() => el.remove());
+        }
         // Khoảnh khắc lớn: nhân vật lao ngang chiếu trên dải lụa, kèm tên cú đánh.
+        let laoLuc = 0; // lúc dải lụa gần nhất bung ra, để dải sau không đè mất dải trước
+        const choLao = async () => { const con = laoLuc + 1200 - performance.now(); if (con > 0 && !kit.calm() && queue.length <= 3) await pause(con); };
         function parade(g, text, sub = '', kind = '') {
-            root.querySelectorAll('.bai-ho,.bai-lao').forEach(el => el.remove()); const seat = seats()[g] || { n: '' }, el = document.createElement('div'); el.className = `bai-lao ${kind}`;
+            root.querySelectorAll('.bai-ho,.bai-lao').forEach(el => el.remove()); const seat = seats()[g] || { n: '' }, el = document.createElement('div'); el.className = `bai-lao ${kind}`; laoLuc = performance.now();
             el.innerHTML = `<i></i><div class="nguoi">${faceOf(seat, 'ung')}</div><div class="chu"><b>${esc(text)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</div>`; $('#b-chieu').append(el); setTimeout(() => el.remove(), kit.calm() ? 1500 : 1900); tell(`${text}. ${sub}`);
         }
         // Số dưới 10 là câu nói nhanh, từ 10 trở đi là ném đồ: 10 + món * 6 + ghế trúng.
@@ -319,7 +342,7 @@ const Bai = (() => {
                     const time = toss(newest, list, m.g), at = m.g === 'm' ? 0 : panOf(m.g) * .5;
                     await pause(time - 40); if (closed) return;
                     const [x, y] = centre(newest); if (!chop) play('baidat', { pan: at, vol: .8 + strong * .1 });
-                    fx('burst', ...Xoay.ra(x, y + 20), 'bui', { n: 4 + strong * 6, scale: .7 + strong * .2 }); if (strong > 1) { fx('shake', $('#b-chieu'), strong * 2, 240); buzz(12 * strong); } newest.animate([{ scale: 1 }, { scale: 1.05, offset: .3 }, { scale: 1 }], { duration: 170 });
+                    fx('burst', ...Xoay.ra(x, y + 20), 'bui', { n: 4 + strong * 6, scale: .7 + strong * .2 }); if (strong > 1) { fx('shake', $('#b-chieu'), strong * 2, 240); buzz(12 * strong); if (!chop) reo('gat', m.g); } newest.animate([{ scale: 1 }, { scale: 1.05, offset: .3 }, { scale: 1 }], { duration: 170 });
                     if (kind && T.rank(kind.top) === 12 && kind.type !== 'thong') { play('heo', { vol: .7 }); fx('ring', newest, { size: 220, colour: T.suit(kind.top) > 1 ? '#ff8fa3' : '#b9c4ff' }); voice(m.g, 'heo', 'heo', .6); }
                     else if (!chop && kind?.type === 'sanh' && kind.len > 4) { [...newest.children].forEach((el, i) => el.animate([{ translate: '0 0' }, { translate: '0 -16px' }, { translate: '0 0' }], { duration: 300, delay: i * 45 })); fx('burst', newest, 'sao', { n: 8 + kind.len }); if (kind.len > 6) parade(m.g, `Sảnh ${kind.len} lá!`, '', 'nhe'); voice(m.g, 'sanh', 'dai', .5); }
                     else if (!chop && kind && (kind.type === 'tu' || kind.type === 'thong')) { parade(m.g, kind.type === 'tu' ? 'Tứ quý!' : `${kind.len} đôi thông!`); fx('burst', newest, 'tia', { n: 24 }); voice(m.g, kind.type === 'tu' ? 'tuquy' : 'thong'); }
@@ -332,23 +355,24 @@ const Bai = (() => {
                 if (e.t === 'chat') {
                     const piles = root.querySelectorAll('.dong .bo'), newest = piles[piles.length - 1]; play('chem'); slice(piles[piles.length - 2]); lunge(e.g, 3); if (!kit.calm()) { const cut = document.createElement('i'); cut.className = 'bai-nhat'; $('#b-chieu').append(cut); setTimeout(() => cut.remove(), 520); await pause(110); }
                     parade(e.g, e.heo ? 'Chặt heo!' : 'Chặt chồng!', `${who} chặt ${nameAt(e.v).replace('Bạn', 'bạn')}, đang treo ${e.pot} điểm`, 'chat'); if (e.heo) play('heo', { delay: .12 }); fx('flash', '#ffe2a0', .35); fx('shake', root.querySelector('.bai-chieu'), 15, 620); fx('burst', newest, 'lua', { n: 46, power: 900 }); fx('burst', newest, 'manh', { n: 16, colour: '#ffcf6a' }); fx('ring', newest, { size: 460, colour: '#ffb23a' }); coins(e.v, e.g, e.pot);
-                    face(e.g, 'ung', 3600); face(e.v, 'gat', 3600); voice(e.g, 'chat', 'chat'); voice(e.v, 'bichat', 'bichat', 1, 1.5); buzz(e.v === me() ? [80, 40, 120] : [40, 40, 90]);
+                    face(e.g, 'ung', 3600); face(e.v, 'gat', 3600); reo('gat', e.g, e.v); voice(e.g, 'chat', 'chat'); voice(e.v, 'bichat', 'bichat', 1, 1.5); buzz(e.v === me() ? [80, 40, 120] : [40, 40, 90]);
                     if (table.local && seats()[e.v]?.bot && e.g === me() && Math.random() < .5) setTimeout(() => { if (!closed) hurl(e.v, me(), 0); }, 1500);
                     if (me() >= 0 && e.g === me() && e.heo) tally('heo'); if (me() >= 0 && e.v === me() && e.heo) tally('matheo');
                 }
                 if (e.t === 'tra') notes.push(`${nameAt(e.g)} chặt ${nameAt(e.v)}, ăn ${e.pot} điểm`);
                 if (e.t === 'cong') { notes.push(`${nameAt(e.g)} cóng, chưa đánh được lá nào`); face(e.g, 'gat', 4000); voice(e.g, 'bet', 'cong'); }
                 if (e.t === 've') {
+                    await choLao(); if (closed) return; if (e.place === 1 && id === 'tienlen') reo('gat', e.g);
                     if (id === 'tienlen') parade(e.g, `${who} về ${['nhất', 'nhì', 'ba'][e.place - 1] || 'đích'}!`, '', e.place === 1 ? 've' : 'nhe'); else parade(e.g, `${who} hết bài!`, '', 've'); face(e.g, 'ung', 4000); if (e.place === 1 || id !== 'tienlen') voice(e.g, 'nhat', 've'); else speak(e.g, 've');
                     if (e.place === 1) { fx('celebrate', e.g === me() ? 3 : 1, e.g === me() ? $('#b-chieu') : spotOf(e.g)); play(e.g === me() ? 'win' : 'dung'); } if (e.g === me()) buzz(60);
                 }
-                if (e.t === 'trang') { parade(e.g, 'Tới trắng!', `${who} có ${e.name.toLowerCase()}`, 've'); play('win'); notes.push(`${who} tới trắng: ${e.name.toLowerCase()}`); ghosts = [{ c: [...m.c].sort((a, b) => a - b), x: 0, r: 0 }]; tray.push({ g: e.g, c: ghosts[0].c }); fx('celebrate', 4, $('#b-chieu')); face(e.g, 'ung', 5000); voice(e.g, 'toitrang', 'trang'); if (e.g === me()) tally('trang'); await pause(kit.calm() ? 300 : 1500); }
+                if (e.t === 'trang') { await choLao(); if (closed) return; parade(e.g, 'Tới trắng!', `${who} có ${e.name.toLowerCase()}`, 've'); play('win'); notes.push(`${who} tới trắng: ${e.name.toLowerCase()}`); ghosts = [{ c: [...m.c].sort((a, b) => a - b), x: 0, r: 0 }]; tray.push({ g: e.g, c: ghosts[0].c }); fx('celebrate', 4, $('#b-chieu')); face(e.g, 'ung', 5000); voice(e.g, 'toitrang', 'trang'); if (e.g === me()) tally('trang'); await pause(kit.calm() ? 300 : 1500); }
                 if (e.t === 'lat') { tray.push({ g: e.g, c: e.c, fee: e.fee }); if (id === 'tienlen' && e.fee) { notes.push(`${who} thối bài, mất ${e.fee} điểm`); if (!hurry) { bubble(e.g, 'Thối heo rồi…'); play('heo'); coins(e.g, s.rank[0], e.fee); face(e.g, 'gat', 4000); } } play('baixoe', { vol: .8 }); }
                 if (e.t === 'rut') { if (!hurry) fly($('.noc') || $('#b-chieu'), spotOf(e.g), back, 300, Math.min(e.m, 4)); play('bairut'); if (e.fine) { bubble(e.g, 'Quên hô, phạt 2 lá'); voice(e.g, 'bichat'); } else if (e.hit) { bubble(e.g, `Trời ơi ${e.m} lá!`); face(e.g, 'gat'); fx('shake', spotOf(e.g), 7); if (e.m > 3) voice(e.g, 'congto', null, 1, .5); if (e.m > 5) { parade(e.g, `Rút ${e.m} lá!`, who, 'chat'); play('tut'); } } }
                 if (e.t === 'ho') { parade(e.g, 'Lá cuối!', `${who} còn đúng một lá`, 'nhe'); play('chuong', { vol: .5 }); voice(e.g, 'lacuoi', null, 1, .15); }
                 if (e.t === 'bat') { parade(e.g, 'Bắt quả tang!', `${who} bắt ${nameAt(e.d).replace('Bạn', 'bạn')} quên hô`, 'chat'); play('chem', { vol: .7 }); face(e.d, 'gat'); buzz(50); voice(e.g, 'quenho', null, 1, .2); }
                 if (e.t === 'duoi') { shout('Đi sai luật', `${who} bị mời khỏi ván`); notes.push(`${who} gửi nước đi sai luật nên bị mời ra`); }
-                if (e.t === 'danh' && id === 'lacuoi') { const line = { ngu: 'Ngủ nướng đi cưng', quay: 'Quay xe!', hai: 'Khách tới, thêm 2', bon: 'Họ hàng tới, thêm 4!' }[e.v]; if (line) { if (!voice(e.g, { ngu: 'cam', quay: 'doichieu', hai: 'cong', bon: 'cong' }[e.v])) bubble(e.g, line); if (e.g !== 'm') lunge(e.g, 3); } if (e.v === 'bon') fx('shake', $('#b-chieu'), 9); if (['gio', 'bon'].includes(e.v)) fx('burst', $('.mau') || $('#b-chieu'), 'hoa', { n: 18 }); }
+                if (e.t === 'danh' && id === 'lacuoi') { const line = { ngu: 'Ngủ nướng đi cưng', quay: 'Quay xe!', hai: 'Khách tới, thêm 2', bon: 'Họ hàng tới, thêm 4!' }[e.v]; if (line) { if (!voice(e.g, { ngu: 'cam', quay: 'doichieu', hai: 'cong', bon: 'cong' }[e.v])) bubble(e.g, line); if (e.g !== 'm') lunge(e.g, 3); } if (e.v === 'bon') fx('shake', $('#b-chieu'), 9); if (e.g !== 'm' && !hurry) { if (e.v === 'hai' || e.v === 'bon') await don(s.turn, '+' + (s.pend || (e.v === 'hai' ? 2 : 4))); else if (e.v === 'ngu') { let g = e.g; do g = (g + (s.dir || 1) + s.n) % s.n; while (s.dead.includes(g)); await don(g, 'Zzz'); } else if (e.v === 'quay') quayXe(s.dir || 1); if (closed) return; if (e.v === 'bon') reo('gat', e.g, s.turn); } if (['gio', 'bon'].includes(e.v)) fx('burst', $('.mau') || $('#b-chieu'), 'hoa', { n: 18 }); }
                 if (e.t === 'vong') { if (!hurry) await pause(380); if (closed) return; if (!hurry) await gather(e.g); if (closed) return; ghosts = []; }
             }
             // Ai còn đúng một lá thì cả bàn phải biết.
