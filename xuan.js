@@ -59,6 +59,7 @@ const Xuan = (() => {
         (async () => {
             ve(`<h2>Bạn muốn hỏi chuyện gì?</h2><p>Khấn một việc cho rõ, đừng hỏi gộp.</p><div class="xuan-luoi xuan-hoi">${X.viec.map(h => `<button>${h[0]}</button>`).join('')}</div>`);
             const h = await new Promise(r => than.querySelectorAll('button').forEach((b, i) => { b.onclick = () => r(i); })); keu('dung', { vol: .5 });
+            ve(`<h2>Khấn trước khi xóc</h2><p>Quỳ, hai tay nâng ống xăm ngang trán, thưa thầm: “Con tên là …, ở …, xin một quẻ hỏi về ${X.viec[h][0].toLowerCase()}.”</p><button class="btn btn-gold btn-lg btn-block" data-v="g">Khấn xong, xóc ống</button>`); await bam($('g')); if (dongRoi) return; keu('chuong', { vol: .4, pitch: .7 });
             ve(`<h2>Xóc ống xăm</h2><div class="phang-ong" data-v="ong" aria-hidden="true">${'<i></i>'.repeat(7)}<b>XĂM</b></div><button class="btn btn-gold btn-lg btn-block" data-v="g">Xóc ống</button>`); await bam($('g')); if (dongRoi) return; $('g').disabled = true; $('g').textContent = 'Đang xóc…'; $('ong').classList.add('lac'); for (let k = 0; k < 14 && !dongRoi; k++) { keu('xucxac', { vol: .5, pitch: 1.1 + Math.random() * .3 }); await cho(120); } if (dongRoi) return;
             const i = quyetQue(), n = X.so(i); keu('dap', { pitch: 1.9 }); keu('chieng', { vol: .5 }); rungMay(60);
             ve(`<div class="xuan-rut"><div class="xuan-the" aria-hidden="true"><i></i><small>SỐ</small><b>${n}</b></div><div><h2>Thẻ số ${X.chuSo(n)}</h2><p data-v="loi" role="status">Tung hai mảnh âm dương hỏi lại cho chắc. Một sấp một ngửa là đúng thẻ.</p></div></div><div class="phang-keo" data-v="keo" aria-hidden="true"><i></i><i class="ngua"></i></div><button class="btn btn-gold btn-lg btn-block" data-v="g">Tung keo</button>`);
@@ -70,7 +71,7 @@ const Xuan = (() => {
         return api;
     }
 
-    let leMo = null; const taiLe = () => leMo ||= import('./xuan-chua-le.js?v=cd6').catch(e => { leMo = null; throw e; });
+    let leMo = null; const taiLe = () => leMo ||= import('./xuan-chua-le.js?v=ln1').catch(e => { leMo = null; throw e; });
 
     function choi(o = {}) { // o: { ban, tiep, lua: {lua, ten}, boc: chỉ ra đình bốc số rồi về, chua: chỉ vào chùa lễ rồi về }
         if (o.boc && !coGL()) return bocPhang(); van?.dong(true);
@@ -177,6 +178,7 @@ const Xuan = (() => {
             async que() {
                 S.anToi = true; S.hoa = []; const bx = 3.86, bz = -11.75; if (!o.boc) quay(3.9, -11.6); can(3.2, 2.35, -14.6, bx, 1.12, bz, .55, 40);
                 let $v = moViec(`<h2>Bạn muốn hỏi chuyện gì?</h2><p>Khấn một việc cho rõ, đừng hỏi gộp.</p><div class="xuan-luoi xuan-hoi">${X.viec.map(h => `<button data-hoi2>${h[0]}</button>`).join('')}</div>`); kq.hoiGi = await chon([...viec.querySelectorAll('[data-hoi2]')]); het(); keu('dung', { vol: .5 });
+                p.dang = 'giu'; $v = moViec(`<h2>Khấn trước khi xóc</h2><p>Quỳ, hai tay nâng ống xăm ngang trán, thưa thầm: “Con tên là …, ở …, xin một quẻ hỏi về ${X.viec[kq.hoiGi][0].toLowerCase()}.”</p><button class="btn btn-gold btn-lg btn-block" data-v="g">Khấn xong, xóc ống</button>`); await bam($v('g')); het(); keu('chuong', { vol: .4, pitch: .7 });
                 // Xóc ống cho một thẻ rơi ra: số trên thẻ là số tờ xăm
                 S.ong = { x: bx, y: .96, z: bz, ti: .8 }; $v = moViec('<h2>Xóc ống xăm</h2><p data-v="loi">Lắc điện thoại, giữ nút, hoặc chạm một cái rồi đợi thẻ rơi ra.</p><button class="btn btn-gold btn-lg btn-block xuan-giu" data-v="g">Giữ để xóc</button>');
                 const i = quyetQue(), n = X.so(i); await xocOng($v('g'), bx, bz); het(); kq.que = i; await cho(650); het();
@@ -200,7 +202,7 @@ const Xuan = (() => {
             async lephat() {
                 const le = await taiLe(); het(); viec.hidden = true;
                 const moMan = await le.diLe({ canh, p, S, nen, keu, not, rungMay, het, hien, cho, bam, nutGiu, calm: kit.calm(), chiChua: !!o.chua, moCanh: () => { $('tai').hidden = true; }, dongRoi: () => dongRoi, moViec, viecAn: () => { viec.hidden = true; }, hoi: o.xemHoi ? XuanHoi.theoId(o.xemHoi) : XuanHoi.hom(kit.today(), LichCore.amLich), xemTruoc: !!o.xemHoi });
-                het(); if (o.chua) { dong(); return; }
+                het(); if (o.chua) { if (moMan.xinQue) { dong(true); choi({ boc: true }); } else dong(); return; }
                 p.x = 0; p.z = -63.3; p.h = 0; S.may = null; canh.catMay(); dongViec(); moMan(); toaSang(0, -62, 12); await tomTat('lephat', 'Lễ Phật đầu năm đã xong');
             },
             async xong() { keu('phao'); canh.phun(0, 2.2, 91, 60, { m: ['#ffd263', '#ff5a3a'], luc: 4 }); hien('Bạn xông đất đầu năm cho nhà mình!', 2600); toaSang(0, 90, 13); await cho(1300); het(); dongViec(); xongBuoc('xong'); },
