@@ -47,7 +47,7 @@ export async function diLe(m) {
     const mayH = (ex, ey, ez, nx, ny, nz, f = 56) => { S.may = { e: [ex, ey, ZH + ez], n: [nx, ny, ZH + nz], f, xa: 0 }; };
     const dungH = (x, z, h = PI) => { p.x = x; p.z = ZH + z; p.h = h; };
     async function moQuanThe(hoiNao) {
-        const mo = await doi(import('./xuan-hoi-canh.js?v=cd13')); ZH = mo.ZH; quanThe = canh.hoi(mo.dungHoi);
+        const mo = await doi(import('./xuan-hoi-canh.js?v=cd14')); ZH = mo.ZH; quanThe = canh.hoi(mo.dungHoi); await doi(quanThe.san);
         c.ngoai = true; c.dem = false; c.hoi = hoiNao; c.san = () => []; S.anToi = false; p.y = 0; p.v = 0; p.dang = ''; p.tay = ''; p.ti = .9;
     }
     /** Đi bộ theo các điểm, máy quay theo sau lưng. */
@@ -60,7 +60,7 @@ export async function diLe(m) {
     const chang = async (ten, chu, nut) => { const $v = bang(ten, chu, `<button class="btn btn-gold btn-block" data-v="g">${nut}</button>`); await bam($v('g')); an(); };
     /** Đi dạo tự do quanh chùa (sơ đồ chạm để đi). Đang đứng ở cảnh ngoài trời. */
     async function dao(batDau, xong) {
-        const mo = await doi(import('./xuan-keo-dao.js?v=cd13')); het();
+        const mo = await doi(import('./xuan-keo-dao.js?v=cd14')); het();
         await mo.daoChua(m, { dungH, mayH, bang, doi, het, ZH }, { batDau, xong }); an();
     }
     /** Ngày thường: qua tam quan ngoại, đi vòng đường hồ, qua cổng đá bên tam quan nội tới trước chùa Phật. */
@@ -91,7 +91,7 @@ export async function diLe(m) {
         await chang('Thiêu Hương', 'Hai đầu hiên có đôi ngựa gỗ, một hồng một bạch. Trong cùng là Thượng Điện, cung cấm, thường đóng cửa.', 'Ra gác chuông');
         await toi(true); dungH(2, -40.9); mayH(-5.5, 5.2, -40.4, 5.5, .8, -40.9, 58); canh.catMay(); await toi(false);
         await di([[2, -40.9], [9.4, -40.9], [9.4, -68.3], [2.2, -68.6]], 5600, 4.6, 6.5);
-        dungH(2.2, -68.6, PI + .4); mayH(10.6, 7.5, -59, 0, 3.8, -75.5, 58);
+        dungH(2.2, -68.6, PI + .4); mayH(10.6, 6.6, -59, 0, 4.3, -75.5, 60);
         const $g = bang('Gác chuông', 'Ba tầng, mười hai mái. Tầng một treo khánh đá, tầng hai treo chuông đồng lớn, trên cùng là chuông nhỏ.', '<div class="cap-nut"><button class="btn" data-v="c">Nghe chuông</button><button class="btn btn-gold" data-v="g">Lễ xong</button></div><button class="text-button xuan-dao" data-v="dao">Đi dạo quanh chùa</button>');
         $g('c').onclick = () => keu('chuong', { vol: .8, pitch: .75 }); const chon = await doi(new Promise(r => { $g('g').onclick = () => r(false); $g('dao').onclick = () => r(true); })); het(); an();
         if (chon) await dao('gacchuong', 'Lễ xong');

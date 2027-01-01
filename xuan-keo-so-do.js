@@ -40,7 +40,7 @@ export const NOI = [
     { id: 'ongho', ten: 'Chùa Ông Hộ', stand: [0, -14.6], may: [3.6, 4.4, -4.4, -1.3, 1.6, -19], loi: 'Toà bảy gian đầu tiên của khu thờ Phật. Thắp hương ở lư công đồng ngoài sân, không mang hương vào trong chùa.' },
     { id: 'vuondai', ten: 'Điện thờ Phật', stand: [8.6, -34.2], may: [10.4, 3.4, -38.8, 7.2, 1.2, -30], loi: 'Ống muống nối chùa Ông Hộ với điện Phật. Hai bên là vườn cây đại, hành lang chạy dọc phía ngoài.' },
     { id: 'denthanh', ten: 'Đền Thánh', stand: [3.6, -49.4], qua: [[3.9, -43], [3.9, -47.6]], may: [4.4, 1.7, -46.7, 4.2, 1.15, -51, 66], loi: 'Đền thờ Thiền sư Dương Không Lộ ở sau chùa Phật: Giá Roi, Thiêu Hương, Phụ Quốc rồi Thượng Điện.' },
-    { id: 'gacchuong', ten: 'Gác chuông', stand: [4.8, -72.4], may: [12, 9, -62, 0, 2.8, -75.5], loi: 'Gác chuông gỗ ba tầng, mười hai mái đao, cao khoảng 11,5 mét. Tầng dưới treo khánh đá, các tầng trên treo chuông đồng.' },
+    { id: 'gacchuong', ten: 'Gác chuông', stand: [4.8, -72.4], may: [11, 6.4, -61.5, 0, 4.3, -75.5], loi: 'Gác chuông gỗ ba tầng, mười hai mái đao, cao khoảng 11,5 mét. Tầng dưới treo khánh đá, các tầng trên treo chuông đồng.' },
     { id: 'vuonthap', ten: 'Vườn tháp', stand: [-.6, -87], may: [1.8, 3.8, -80.6, -2.4, 1.2, -92], loi: 'Sau gác chuông là vườn cây và những ngôi tháp gạch, lối đi xuống nhà Tổ, nhà Mẫu.' },
     { id: 'nhato', ten: 'Nhà Tổ, nhà Mẫu', stand: [0, -96], may: [0, 4.4, -87.5, 0, 1.6, -103], loi: 'Nhà Tổ ở chính giữa phía sau, phủ Mẫu ở bên Đông, nhà Tứ Ân ở bên Tây.' }
 ];
