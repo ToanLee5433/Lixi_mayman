@@ -274,7 +274,7 @@ def _noi(f, lo, v, p):
 
 SON_THEN = np.array((66, 25, 13), float)     # sơn then nâu sẫm lộ ra ở chỗ thếp đã mòn và trong khe
 VANG_MON = np.array((226, 128, 44), float)   # vàng còn sáng ở chỗ nhô
-NEN_VANG = {MOI: .66, DA: .86, AO: .36, VIEN: .70, TRONG: .80, TOC: .52}  # mỗi phần còn giữ bao nhiêu vàng
+NEN_VANG = {MOI: .66, DA: .86, AO: .36, VIEN: .70, TRONG: .80, TOC: .40}  # mỗi phần còn giữ bao nhiêu vàng
 
 
 def loang(p):
@@ -309,7 +309,7 @@ def _nuong(self, v, n, c):
     for mau, k in NEN_VANG.items():
         nen[(c == np.array(mau, c.dtype)).all(axis=1)] = k
     kim = getattr(self, 'kim', 1.0)
-    mat_ = (c == np.array(DA, c.dtype)).all(axis=1) | (c == np.array(MOI, c.dtype)).all(axis=1)   # da mặt, tay còn thếp dày hơn và không để khe hốc mắt sẫm thành vẻ cau
+    mat_ = (c == np.array(DA, c.dtype)).all(axis=1) | (c == np.array(MOI, c.dtype)).all(axis=1) | (c == np.array(TOC, c.dtype)).all(axis=1)   # da mặt, tay còn thếp dày hơn và không để khe hốc mắt sẫm thành vẻ cau
     w = np.clip(nen + go * (.4 + kim * .6) + .14 * np.clip(n[:, 1], -.4, 1) + np.where(mat_, getattr(self, 'loang_mat', .2), .24) * lg - khe * np.where(mat_, .12, .4) - che * np.where(mat_, .2, .65), 0, 1)
     out = c.astype(float)
     son = c[:, 3] == 2
@@ -399,7 +399,7 @@ def tai_phat(dau, ben):
         g = lambda z0, y0, rz, ry: np.exp(-(((zl - z0) / rz) ** 2 + ((yy - y0) / ry) ** 2))
         h = (.017 + vanh * .015 * np.exp(-((sau - .01) / .009) ** 2) - vanh * .01 * np.exp(-((sau - .029) / .008) ** 2)
              + .007 * noi_(-yy, -1.45, -1.41) * noi_(sau, 0, .018)
-             - .016 * g(.006, 1.505, .016, .033) + .012 * g(.032, 1.49, .0095, .015) + .008 * g(-.017, 1.516, .0085, .038)
+             - .016 * g(.006, 1.505, .016, .033) + .0075 * g(.028, 1.49, .012, .022) + .008 * g(-.017, 1.516, .0085, .038)
              - .004 * g(-.002, 1.395, .005, .03))
         h = np.maximum(h, .004)
         da = np.interp(yy, [1.33, 1.37, 1.41, 1.46, 1.5, 1.55, 1.61], [.122, .134, .148, .161, .17, .181, .187])    # mặt sọ
@@ -440,7 +440,6 @@ def dau_phat(N, toc=True):
         ke = [(s * x, y) for x, y in ((.03, 1.541), (.058, 1.533), (.088, 1.533), (.132, 1.548))]
         ve = N.dan(ke, 0.0)
         N.nep(ve, .0042, .004)
-        N.son_ong(ve, .0042, MAT)
         N.nep(N.dan([(s * x, y) for x, y in ((.03, 1.5485), (.058, 1.5425), (.09, 1.5425), (.13, 1.5545))]), .0042, -.0022)
         N.nep(N.dan([(s * x, y) for x, y in ((.034, 1.565), (.08, 1.571), (.122, 1.56))]), .0045, .0025)
         # cung mày: gờ mảnh, dài, liền sống mũi
@@ -462,6 +461,15 @@ def dau_phat(N, toc=True):
     N.phu = [(tai_phat(N, -1), 2600, 500), (tai_phat(N, 1), 2600, 500)]
 
     # tóc: trán cao, đường chân tóc ngang, tóc xoắn ốc nhỏ thếp vàng, nhục kế vừa
+    import tuong_cd
+    mi = [N.dan([(s * x, y) for x, y in ((.032, 1.5405), (.058, 1.5332), (.088, 1.5332), (.128, 1.546))], .0012, 10) for s in (-1, 1)]
+
+    def ve_mi(L):
+        for net in mi:
+            L.ong(net, [.0016, .0037, .0011], MAT, canh=5, muot=2)
+
+    N.phu.append((tuong_cd.Luoi(ve_mi), True, False))
+
     def chan_toc(x, z):
         a = np.arctan2(x, z)
         return np.interp(np.abs(a), [0, .55, 1.0, 1.32, 1.55, 1.95, 2.35, PI], [1.742, 1.736, 1.70, 1.655, 1.642, 1.642, 1.49, 1.45])
@@ -485,11 +493,23 @@ def dau_phat(N, toc=True):
                 a = (i + .5 * (hang % 2)) / n * 2 * PI
                 p = (tam[0] + rad[0] * cg * math.sin(a), tam[1] + rad[1] * sg, tam[2] + rad[2] * cg * math.cos(a))
                 phap = np.array((cg * math.sin(a) / rad[0], sg / rad[1], cg * math.cos(a) / rad[2]))
-                if p[1] < float(chan_toc(np.float64(p[0]), np.float64(p[2]))) + .008 or (duoi and p[1] < duoi):
+                if p[1] < float(chan_toc(np.float64(p[0]), np.float64(p[2]))) + (.008 if duoi else .016) or (duoi and p[1] < duoi):
                     continue
                 N.hat.append((p, phap / np.linalg.norm(phap), rc))
             g += buoc * .92 / rad[1]
             hang += 1
+    tam, rad = np.array((0, 1.63, -.012)), np.array((.204, .226, .222))
+    truoc_ = None
+    for a in np.linspace(0, 2 * PI, 700):
+        y = 1.72
+        for _ in range(6):                                   # điểm trên vỏ sọ có độ cao đúng bằng chân tóc
+            sg = np.clip((y - tam[1]) / rad[1], -.98, .98)
+            p = tam + rad * np.array((math.sqrt(1 - sg * sg) * math.sin(a), sg, math.sqrt(1 - sg * sg) * math.cos(a)))
+            y = float(chan_toc(p[0], p[2])) + .006
+        if truoc_ is None or np.linalg.norm(p - truoc_) >= .027:
+            phap = (p - tam) / rad ** 2
+            N.hat.append((tuple(p), phap / np.linalg.norm(phap), .0168))
+            truoc_ = p
     N.ong([(0, 1.862, -.02), (0, 1.896, -.02)], [.025, .012], VIEN, .008)
 
 

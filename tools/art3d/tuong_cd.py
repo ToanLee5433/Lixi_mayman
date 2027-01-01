@@ -348,7 +348,7 @@ DEN_TOC = (22, 16, 14, 0)
 XANH_MU = (40, 86, 130, 1)
 
 
-def _mat_nga(da=None, so=(13000, 1800), phong=None):
+def _mat_nga(da=None, so=(13000, 1800), phong=None, toc=False):
     """Đầu sơn màu (trắng ngà hoặc màu da `da`), không tóc; mày, mắt hé, môi son vẽ bằng nét nổi riêng cho sắc.
 
     Đừng tô mắt môi vào khối rồi giảm lưới: ít mặt là vỡ nét. Các pho sơn màu (Bồ Tát, sư, La Hán) dùng hàm này."""
@@ -359,6 +359,8 @@ def _mat_nga(da=None, so=(13000, 1800), phong=None):
     D.min_ = 1.0
     D.thay = {T.DA: da, T.AO: da, T.TOC: DEN_TOC, T.MAT: da, T.MOI: da}
     T.dau_phat(D, False)
+    if toc:
+        D.phu.append((_toc_den(), 2200, 420))
     net = {}
     for s in (-1, 1):
         def dan(ds, lech, s=s):
@@ -367,26 +369,44 @@ def _mat_nga(da=None, so=(13000, 1800), phong=None):
                   dan(((.036, 1.546), (.06, 1.5555), (.09, 1.5555), (.128, 1.55)), .002),       # mí trên
                   dan(((.04, 1.539), (.065, 1.533), (.095, 1.534), (.122, 1.545)), .001),       # mí dưới
                   dan(((.068, 1.5455), (.092, 1.5455)), .0015),                                  # lòng đen
-                  dan(((0, 1.4115), (.016, 1.4165), (.038, 1.4115), (.062, 1.4125)), .001),     # môi trên
-                  dan(((0, 1.3915), (.024, 1.393), (.05, 1.4055)), .001),                       # môi dưới
-                  dan(((0, 1.4015), (.03, 1.4015), (.066, 1.414)), .0045))                      # khe môi
+                  dan(((0, 1.4105), (.013, 1.4148), (.03, 1.4108), (.049, 1.4115)), .001),     # môi trên
+                  dan(((0, 1.394), (.019, 1.3952), (.04, 1.406)), .001),                       # môi dưới
+                  dan(((0, 1.4022), (.024, 1.4022), (.053, 1.413)), .0045))                      # khe môi
 
     def ve(L):
         for s in (-1, 1):
             may, tren, duoi, den, mtr, mdu, khe = net[s]
             L.ong(may, [.0022, .005, .0018], DEN_TOC, canh=5, muot=2)
             L.ong(tren, [.0032, .0046, .0022], DEN_TOC, canh=5, muot=2)
-            L.ong(duoi, [.0015, .002, .0012], DEN_TOC, canh=4, muot=2)
+            L.ong(duoi, [.0012, .0016, .001], MI_DUOI, canh=4, muot=2)
             L.ong(den, [.0056, .0056], DEN_TOC, canh=6, muot=3, det=.6)
-            L.ong(mtr, [.007, .0085, .002], SON_MOI, canh=7, muot=3, det=.6)
-            L.ong(mdu, [.009, .0085, .002], SON_MOI, canh=7, muot=3, det=.6)
+            L.ong(mtr, [.0056, .0068, .0018], SON_MOI, canh=7, muot=3, det=.6)
+            L.ong(mdu, [.0072, .0068, .0018], SON_MOI, canh=7, muot=3, det=.6)
             L.ong(khe, [.0022, .0018, .0012], KHE_MOI, canh=4, muot=2)
 
     return [(D, so[0], so[1], phong), (Luoi(ve), True, False, phong)]
 
 
+def _toc_den():
+    """Tóc đen ôm sọ dưới mũ: chừa trán và mặt, che nửa sau đầu tới gáy, đi trên vành tai."""
+    E = T.Nan((-.23, 1.34, -.25), (.23, 1.86, .23), .0048)
+    E.nuong = True
+    E.min_ = 1.0
+
+    def ham(x, y, z):
+        vo = lambda tam, r: (np.sqrt(((x - tam[0]) / r[0]) ** 2 + ((y - tam[1]) / r[1]) ** 2 + ((z - tam[2]) / r[2]) ** 2) - 1) * min(r)
+        so = np.minimum(vo((0, 1.615, -.008), (.199, .222, .219)), vo((0, 1.505, .022), (.173, .183, .183)))
+        a = np.abs(np.arctan2(x, z + .01))
+        chan = np.interp(a, [0, .5, .9, 1.2, 1.45, 1.75, 2.0, 2.4, PI], [1.75, 1.74, 1.70, 1.665, 1.64, 1.635, 1.52, 1.42, 1.38])
+        return np.maximum(so, chan - y)
+
+    E.them((-.23, 1.34, -.25), (.23, 1.86, .23), ham, DEN_TOC, 0)
+    return E
+
+
 SON_MOI = (168, 52, 40, 1)
 KHE_MOI = (94, 22, 18, 1)
+MI_DUOI = (122, 86, 72, 1)
 
 
 def mu_ph(L):
@@ -424,19 +444,19 @@ def mu_vt(L):
 
 def toc_ben(L):
     for s in (-1, 1):
-        # tóc mai trước tai rồi vòng ra sau gáy, không đè lên vành tai
-        L.ong([(s * .175, 1.75, .06), (s * .19, 1.64, .055), (s * .182, 1.55, .045)], [.024, .016, .005], DEN_TOC)
-        L.ong([(s * .165, 1.76, -.1), (s * .175, 1.6, -.15), (s * .165, 1.4, -.15), (s * .14, 1.24, -.12)], [.03, .038, .032, .016], DEN_TOC)
+        # lọn tóc dẹt đi sau tai rồi phủ xuống vai
+        L.ong([(s * .168, 1.76, -.09), (s * .185, 1.6, -.14), (s * .176, 1.4, -.14), (s * .165, 1.24, -.115), (s * .215, 1.08, -.05), (s * .265, .99, .05)],
+              [.011, .015, .015, .013, .011, .005], DEN_TOC, canh=8, det=2.4)
         L.hot((s * .152, 1.245, -.006), .018, T.VIEN)
         L.ong([(s * .153, 1.233, -.004), (s * .159, 1.16, .01)], [.007, .015], T.VIEN, .7, canh=6)
 
 
 def dau_ph():
-    return _mat_nga() + [(Luoi(mu_ph), True, False)]
+    return _mat_nga(toc=True) + [(Luoi(mu_ph), True, False)]
 
 
 def dau_vt():
-    return _mat_nga() + [(Luoi(mu_vt), True, False)]
+    return _mat_nga(toc=True) + [(Luoi(mu_vt), True, False)]
 
 
 # ---------- Đầu: mặt nặn, mũ hoa ôm trán, dải mũ rủ hai tai ----------
@@ -494,7 +514,7 @@ def mu(L):
             L.hot((math.sin(a) * r, y, math.cos(a) * r - .012), .013, VIEN, .7)
     for s in (-1, 1):
         # dải mũ rủ trước vai
-        day_ = noi([(s * .218, 1.75, -.08), (s * .258, 1.6, -.12), (s * .235, 1.43, -.12), (s * .262, 1.27, -.08), (s * .245, 1.12, .08), (s * .265, 1.0, .18)])
+        day_ = noi([(s * .218, 1.75, -.1), (s * .262, 1.6, -.15), (s * .25, 1.43, -.17), (s * .262, 1.27, -.16), (s * .255, 1.1, -.11), (s * .275, .99, .0)])
         L.tam(lambda u, v, day_=day_, s=s: day_(v) + np.array((s * (u - .5) * (.05 + .022 * math.sin(v * 12)), 0, .012 * math.sin(v * 16))), 4, 20, TOC, .36, day=.008)
         for lech in (-.028, .028):
             L.ong([day_(v) + np.array((lech + s * .008 * math.sin(v * 12), 0, .012 * math.sin(v * 16) + .006)) for v in np.linspace(0, 1, 11)], .0056, VIEN, .72, canh=5, muot=3)
