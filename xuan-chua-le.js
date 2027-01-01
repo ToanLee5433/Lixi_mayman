@@ -39,43 +39,89 @@ export async function diLe(m) {
     }
     const an = () => { m.viecAn(); };
 
-    // ---------- Sân hội: toàn cảnh riêng ngoài trời, trò chơi và rước chỉ diễn ra ở đây, trong điện vẫn giữ yên ----------
+    // ---------- Quần thể ngoài trời: tam quan, hồ, sân, các toà, gác chuông. Hội và trò chơi chỉ diễn ra ở đây, trong điện vẫn giữ yên ----------
+    let ZH = 0, quanThe = null;
+    const mayH = (ex, ey, ez, nx, ny, nz, f = 56) => { S.may = { e: [ex, ey, ZH + ez], n: [nx, ny, ZH + nz], f, xa: 0 }; };
+    const dungH = (x, z, h = PI) => { p.x = x; p.z = ZH + z; p.h = h; };
+    async function moQuanThe(hoiNao) {
+        const mo = await doi(import('./xuan-hoi-canh.js?v=hoi6')); ZH = mo.ZH; quanThe = canh.hoi(mo.dungHoi);
+        c.ngoai = true; c.dem = false; c.hoi = hoiNao; c.san = () => []; S.anToi = false; p.y = 0; p.v = 0; p.dang = ''; p.tay = ''; p.ti = .9;
+    }
+    /** Đi bộ theo các điểm, máy quay theo sau lưng. */
+    async function di(duong, ms, cao = 4.8, xa = 7.5) {
+        const d = duong.slice(1).map((b, i) => Math.hypot(b[0] - duong[i][0], b[1] - duong[i][1])), L = d.reduce((a, b) => a + b, 0);
+        p.v = 3;
+        await chay(ms, u => { let q = u * L, i = 0; while (i < d.length - 1 && q > d[i]) q -= d[i++]; const [ax, az] = duong[i], [bx, bz] = duong[i + 1], k = Math.min(1, q / d[i]), hx = (bx - ax) / d[i], hz = (bz - az) / d[i], x = ax + (bx - ax) * k, z = az + (bz - az) * k; dungH(x, z, Math.atan2(hx, hz)); mayH(x - hx * xa, cao, z - hz * xa, x + hx * 3, .8, z + hz * 3, 58); });
+        p.v = 0;
+    }
+    const chang = async (ten, chu, nut) => { const $v = bang(ten, chu, `<button class="btn btn-gold btn-block" data-v="g">${nut}</button>`); await bam($v('g')); an(); };
+    /** Ngày thường: qua tam quan ngoại, đi vòng đường hồ, vào cổng bên của tam quan nội tới trước chùa Phật. */
+    async function diVao() {
+        await toi(true); await moQuanThe(null);
+        dungH(0, 40); mayH(0, 5.5, 50, 0, 2.6, 31, 54); canh.catMay(); await toi(false);
+        await chang('Tam quan chùa Keo', 'Chùa Keo ở xã Vũ Tiên, tỉnh Hưng Yên. Qua tam quan ngoại là hồ nước trước chùa.', 'Đi qua tam quan');
+        await di([[0, 40], [0, 29]], 2200, 2.5, 6);
+        mayH(8.5, 6.2, 19.5, -.5, 1.2, 30, 58);
+        await chang('Đường quanh hồ', 'Người đi lễ theo đường đá vòng qua hồ rồi mới tới tam quan nội.', 'Đi quanh hồ');
+        await di([[0, 29], [22, 28.6], [22, 3], [6.1, 2.6]], 7000, 6, 8);
+        mayH(5.9, 5.8, 14.5, 5.3, 1, 0, 56);
+        await chang('Tam quan nội', 'Đôi cánh cửa giữa chạm rồng đóng lại, người đi lễ vào bằng cổng bên.', 'Vào cổng bên');
+        await di([[6.1, 2.6], [6.1, -2], [1, -8], [0, -15]], 3600, 5, 7);
+        await toi(true); c.ngoai = false; c.san = null; c.hoi = hoi?.id || null;
+    }
+    /** Lễ Phật xong: sang đền Thánh ở phía sau rồi ra gác chuông. */
+    async function sangDen() {
+        await toi(true); const truoc = c.hoi; await moQuanThe(null);
+        dungH(11.6, -18); mayH(11.6, 4.8, -10.5, 11.6, .8, -21, 58); canh.catMay(); await toi(false);
+        await di([[11.6, -18], [11.6, -40.6], [0, -41.2]], 4800);
+        dungH(-.6, -43.4); mayH(0, 2.5, -39.2, 0, 1.0, -46.6, 64);
+        await chang('Đền Thánh', 'Sau chùa Phật là đền thờ Thiền sư Dương Không Lộ: Giá Roi, Thiêu Hương, Phụ Quốc rồi Thượng Điện. Lễ Thánh thì chắp tay vái.', 'Chắp tay vái');
+        p.dang = 'vai'; for (let i = 0; i < 3; i++) { keu('cac', { vol: .3, pitch: .8 }); await cho(800 * nhanh + 100); } p.dang = '';
+        mayH(3.0, 2.6, -47.0, 5.35, 1.15, -49.9, 66);
+        await chang('Thiêu Hương', 'Hai đầu hiên có đôi ngựa gỗ, một hồng một bạch. Trong cùng là Thượng Điện, cung cấm, thường đóng cửa.', 'Ra gác chuông');
+        await di([[-.6, -43.4], [0, -41.2], [11.6, -41.6], [11.6, -68.5], [2.2, -70.6]], 6000);
+        dungH(2.2, -70.6, PI + .4); mayH(12.5, 8.2, -59.5, 0, 3.9, -75.5, 58);
+        const $g = bang('Gác chuông', 'Ba tầng, mười hai mái. Tầng một treo khánh đá, tầng hai treo chuông đồng lớn, trên cùng là chuông nhỏ.', '<div class="cap-nut"><button class="btn" data-v="c">Nghe chuông</button><button class="btn btn-gold" data-v="g">Lễ xong</button></div>');
+        $g('c').onclick = () => keu('chuong', { vol: .8, pitch: .75 }); await bam($g('g')); an();
+        await toi(true); c.ngoai = false; c.san = null; c.hoi = truoc;
+    }
     async function sanHoi() {
-        await toi(true); S.anToi = false; p.y = 0; p.v = 0; p.dang = '';
-        const mo = await doi(import('./xuan-hoi-canh.js?v=hoi3')), ZH = mo.ZH; canh.hoi(mo.dungHoi);
-        const mayH = (ex, ey, ez, nx, ny, nz, f = 56) => { S.may = { e: [ex, ey, ZH + ez], n: [nx, ny, ZH + nz], f, xa: 0 }; };
-        const dungH = (x, z, h = PI) => { p.x = x; p.z = ZH + z; p.h = h; };
+        await toi(true); await moQuanThe(hoi.id); p.ti = .85;
         const dan = (id, x, z, h, v = 0, dang = '', cg = 0, ao = 0) => ({ id, cg, ao, ti: .74, x, z: ZH + z, h, v, dang });
         const dau = xemTruoc ? 'Xem trước. ' : '', thu = hoi.id === 'thu', xuan = hoi.id === 'xuan';
-        c.ngoai = true; c.dem = false;
         // ba người thi chạy giải quanh sân
-        const chayGiai = t => [0, 1, 2].map(i => { const a = t * (.9 - i * .06) + i * 1.4, x = Math.sin(a) * 1.9, z = -3 - Math.cos(a) * 3.1; return dan('chay' + i, x, z, Math.atan2(Math.cos(a) * 1.9, Math.sin(a) * 3.1), 3.2, '', [1, 5, 3][i], [1, 4, 0][i]); });
-        const ban = [dan('hoi1', -4.5, 2.1, 2.2, 0, 'quy', 10, 1)];
+        const chayGiai = t => [0, 1, 2].map(i => { const a = t * (.9 - i * .06) + i * 1.4, x = Math.sin(a) * 3.2, z = -10 - Math.cos(a) * 5.4; return dan('chay' + i, x, z, Math.atan2(Math.cos(a) * 3.2, Math.sin(a) * 5.4), 3.2, '', [1, 5, 3][i], [1, 4, 0][i]); });
+        const ban = [dan('hoi1', -6.15, -5.7, 1.9, 0, 'quy', 10, 1)];
         c.san = xuan ? t => chayGiai(t).concat(ban) : () => [];
-        if (xuan) dungH(-1.4, 2.6, -2.2); else dungH(-9.4, 15.6, 2.3);
+        const veCho = () => { if (xuan) dungH(-1.6, -3.6, -2.2); else dungH(-8.5, 3, 2.6); };
+        veCho();
+        // máy quay bám đoàn rước đang đi, hoặc chiếc thuyền đang bơi
+        let bam_ = 0; const theoAi = (o, may_) => { const lan = ++bam_; const theo = () => { if (lan !== bam_ || m.dongRoi() || boQua) return; may_(...o()); requestAnimationFrame(theo); }; theo(); };
         // các góc xem: [tên, máy]
-        const GOC = !thu && !xuan ? [['toàn cảnh', () => mayH(0, 21, 38, 0, 1.2, -1.5, 52)], ['cây phướn', () => mayH(3, 6, 36, -3.6, 4.2, 20, 52)]]
-            : thu ? [['toàn cảnh', () => mayH(0, 21, 38, 0, 1.2, -1.5, 52)], ['đám rước', () => mayH(3.4, 7.5, 25, 7, 1, 11.5, 50)], ['thuyền cò cốc', () => mayH(0, 14, 31, 0, 0, 12.3, 48)], ['gác chuông', () => mayH(7, 12, 1, 0, 5, -28, 52)]]
-            : [['toàn cảnh', () => mayH(0, 21, 38, 0, 1.2, -1.5, 52)], ['sân hội', () => mayH(0, 15, 12.5, -.4, 0, -3.2, 54)], ['cầu ngô, bắt vịt', () => mayH(-1.5, 6.5, 23, 2.4, .5, 10.5, 50)], ['gác chuông', () => mayH(7, 12, 1, 0, 5, -28, 52)]];
-        const DEM = [['chèo cạn', () => mayH(0, 7.6, 3.2, 0, .3, -2.6, 62)], ['toàn cảnh đêm rằm', () => mayH(2, 11, 24, -1, 4, -10, 56)]];
-        let iG = 0; GOC[0][1](); canh.catMay(); await toi(false); keu('trong', { vol: .7 });
+        const toanCanhH = () => mayH(0, 50, 62, 0, 0, -16, 54), gacChuong = () => mayH(12.5, 9, -59, 0, 4, -75.5, 56);
+        const GOC = !thu && !xuan ? [toanCanhH, () => mayH(2, 8, 66, -6, 5, 45, 52)]
+            : thu ? [toanCanhH, () => theoAi(() => quanThe.giuaDoan(performance.now() / 1000), (x, z) => mayH(x * .8, 11, z + 14, x, .8, z - 1.5, 54)), () => theoAi(() => quanThe.thuyen(), (x, z) => mayH(x, 6.5, z + 10, x, .2, z - .5, 52)), gacChuong]
+            : [toanCanhH, () => mayH(0, 27, 6, 0, 0, -9.5, 58), () => mayH(5.5, 6.5, 19, 6, .4, 8, 58), gacChuong];
+        const DEM = [() => mayH(0, 9, -.5, 0, .3, -12, 62), () => mayH(4, 16, 22, -3, 4, -24, 56)];
+        const xem = i => { bam_++; (c.dem ? DEM : GOC)[i](); };
+        let iG = 0; xem(0); canh.catMay(); await toi(false); keu('trong', { vol: .7 });
         const xong = xemTruoc || !chiChua ? 'Xem xong' : 'Vào lễ';
         for (;;) {
             const ds = c.dem ? DEM : GOC;
             const chu = c.dem ? 'Đêm rằm: sau khi rước Thánh hồi cung, mười hai trai chân kiệu chèo cạn chầu Thánh.' : dau + hoi.loi;
             const $v = bang(c.dem ? 'Đêm rằm tháng 9' : hoi.ten, chu, `<div class="cap-nut"><button class="btn${xuan ? '' : ' btn-gold'}" data-v="goc">Xem góc khác</button>${thu ? `<button class="btn" data-v="dem">${c.dem ? 'Về ban ngày' : 'Xem đêm rằm'}</button>` : xuan ? '<button class="btn btn-gold" data-v="g">Kéo lửa nấu cơm</button>' : ''}</div><button class="text-button" data-v="x">${xong}</button>`, false);
             const viec = await doi(new Promise(r => { for (const k of ['goc', 'dem', 'g', 'x']) { const n = $v(k); if (n) n.onclick = () => r(k); } const f = () => { if (m.dongRoi() || boQua) r('x'); }; f(); })); het();
-            if (viec === 'x') break;
-            if (viec === 'goc') { iG = (iG + 1) % ds.length; ds[iG][1](); keu('giay', { vol: .5 }); continue; }
-            if (viec === 'dem') { await toi(true); c.dem = !c.dem; iG = 0; (c.dem ? DEM : GOC)[0][1](); dungH(c.dem ? 2.6 : -9.4, c.dem ? 4 : 15.6, c.dem ? PI + .5 : 2.3); canh.catMay(); await toi(false); keu(c.dem ? 'chuong' : 'trong', { vol: .7 }); continue; }
+            if (viec === 'x') { bam_++; break; }
+            if (viec === 'goc') { iG = (iG + 1) % ds.length; xem(iG); keu('giay', { vol: .5 }); continue; }
+            if (viec === 'dem') { await toi(true); c.dem = !c.dem; iG = 0; xem(0); if (c.dem) dungH(2.4, -3.4, PI + .3); else veCho(); canh.catMay(); await toi(false); keu(c.dem ? 'chuong' : 'trong', { vol: .7 }); continue; }
             // kéo lửa nấu cơm
-            const diCu = [p.x, p.z, p.h]; p.v = 0; dungH(-2.35, 1.3, -PI / 2); p.dang = 'quy'; mayH(-2.7, 3.25, 3.55, -2.75, .3, 1.25, 66); canh.catMay();
+            bam_++; const diCu = [p.x, p.z, p.h]; p.v = 0; dungH(-4.15, -6.2, -PI / 2); p.dang = 'quy'; mayH(-3.4, 3.4, -2.3, -4.8, .4, -7.1, 66); canh.catMay();
             const $k = bang('Kéo lửa nấu cơm', 'Bấm liền tay cho thanh tre cọ nóng lên. Ngơi tay là nguội.', '<button class="btn btn-gold btn-lg btn-block xuan-giu" data-v="g">Kéo!</button>', false);
             const nut = $k('g'); let k = 0, luc = performance.now(), lan = 0;
-            await doi(new Promise(r => { nut.onclick = () => { k = Math.min(1, k + .075); lan++; p.dang = lan % 2 ? 'giu' : 'quy'; keu('cac', { vol: .35, pitch: .8 + k }); rungMay(8); if (lan % 3 === 0) canh.phun(-3.4, .3, ZH + 1.45, 3, { m: k > .6 ? ['#ff9a3a', '#ffd263'] : ['#8a8a94', '#b8b8c0'], luc: .5, len: 1.1, co: .07, song: .9, nang: -.4 }); };
+            await doi(new Promise(r => { nut.onclick = () => { k = Math.min(1, k + .075); lan++; p.dang = lan % 2 ? 'giu' : 'quy'; keu('cac', { vol: .35, pitch: .8 + k }); rungMay(8); if (lan % 3 === 0) canh.phun(-5.2, .3, ZH - 6.05, 3, { m: k > .6 ? ['#ff9a3a', '#ffd263'] : ['#8a8a94', '#b8b8c0'], luc: .5, len: 1.1, co: .07, song: .9, nang: -.4 }); };
                 const f = () => { if (m.dongRoi() || boQua) { r(); return; } const n = performance.now(), dt = Math.min(.05, (n - luc) / 1000); luc = n; if (k < 1) k = Math.max(0, k - dt * .085); c.bep = k >= 1 ? 1 : Math.max(0, k - .45) * .6; nut.style.setProperty('--k', k); if (k >= 1) r(); else requestAnimationFrame(f); }; f(); })); het();
-            nut.disabled = true; c.bep = 1; p.dang = 'vui'; keu('win', { vol: .7 }); rungMay(40); canh.phun(-3.4, .9, ZH + 1.3, 30, { m: ['#ffd263', '#ff7a3a', '#fff1c0'], luc: 2.2, len: 1.4, co: .09 });
-            const $c = bang('Lửa bén rồi!', 'Niêu cơm sôi lục bục, cả đội vỗ tay. Ở hội thật, đội nào cơm chín dẻo trước thì thắng.', '<button class="btn btn-gold btn-block" data-v="g">Xong</button>', false); await bam($c('g')); p.dang = ''; p.x = diCu[0]; p.z = diCu[1]; p.h = diCu[2]; GOC[iG = 1][1](); canh.catMay();
+            nut.disabled = true; c.bep = 1; p.dang = 'vui'; keu('win', { vol: .7 }); rungMay(40); canh.phun(-5.2, .9, ZH - 6.2, 30, { m: ['#ffd263', '#ff7a3a', '#fff1c0'], luc: 2.2, len: 1.4, co: .09 });
+            const $c = bang('Lửa bén rồi!', 'Niêu cơm sôi lục bục, cả đội vỗ tay. Ở hội thật, đội nào cơm chín dẻo trước thì thắng.', '<button class="btn btn-gold btn-block" data-v="g">Xong</button>', false); await bam($c('g')); p.dang = ''; p.x = diCu[0]; p.z = diCu[1]; p.h = diCu[2]; xem(iG = 1); canh.catMay();
         }
         an();
     }
@@ -88,6 +134,9 @@ export async function diLe(m) {
             p.ti = .85; p.tay = ''; await doi(new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); m.moCanh();
             await sanHoi(); if (xemTruoc) throw new Error('boqua');
             await toi(true); c.san = null; c.ngoai = false; c.dem = false; c.bep = 0;
+        } else {
+            await doi(new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); m.moCanh();
+            await diVao();
         } S.anToi = false; p.ti = .85; p.v = 0; p.dang = ''; p.tay = ''; dung(0, 2.25);
         may(1.5, 2.7, 8.8, 0, 1.75, 0, 58, .15); canh.catMay();
         // Đợi khung hình đầu của chùa vẽ xong mới bỏ màn chờ, khỏi thấy màn đen.
@@ -166,14 +215,17 @@ export async function diLe(m) {
         // ---------- Ngắm chùa ----------
         p.dang = ''; dung(-1.5, -6.6); const toanCanh = () => may(0, 2.9, -2.4, 0, 2.6, -14, 60);
         toanCanh(); S.nhinDuoc = true; S.nhin = [0, 0];
-        $v = bang('Ngắm chùa', 'Kéo để nhìn quanh. Chạm tên nào thì lại gần nghe chuyện ấy.', `<div class="cap-nut"><button class="btn" data-v="ke">Chỗ kế tiếp</button><button class="btn btn-gold" data-v="g">${chiChua ? 'Về sạp' : 'Ra sân chùa'}</button></div>`, false);
+        $v = bang('Ngắm chùa', 'Kéo để nhìn quanh. Chạm tên nào thì lại gần nghe chuyện ấy.', `<div class="cap-nut"><button class="btn" data-v="ke">Chỗ kế tiếp</button><button class="btn btn-gold" data-v="g">Sang đền Thánh</button></div>`, false);
         diem = document.createElement('div'); diem.className = 'xuan-diem'; diem.innerHTML = KE.map((k, i) => `<button data-k="${i}">${k[0]}</button>`).join(''); nen.append(diem);
         const nut = [...diem.children]; let dangKe = -1; $v('ke').onclick = () => nut[(dangKe + 1) % nut.length].onclick(); nut.forEach((b, i) => { b.onclick = () => { dangKe = i; const [ten, x, y, z, loi, xa] = KE[i], h = Math.atan2(-x * .8, 5 - z * .18); S.nhin = [0, 0]; may(x + Math.sin(h) * xa * .75, Math.max(2.1, Math.min(3.4, y + .3)), Math.min(-1.2, z + Math.cos(h) * xa), x, y - .15, z, 48); nen.querySelector('.xuan-le h2').textContent = ten; nen.querySelector('.xuan-le [data-v=loi]').textContent = loi; nut.forEach(q => q.classList.toggle('chon', q === b)); keu(ten === 'Chuông gia trì' ? 'chuong' : ten === 'Mõ' ? 'cac' : 'giay', { vol: .7 }); if (ten === 'Chuông gia trì') c.chuong++; }; });
         const dat = () => { if (!diem?.isConnected || m.dongRoi()) return; const day = nen.querySelector('.xuan-le')?.getBoundingClientRect(), W = nen.clientWidth, dung2 = [];
             nut.forEach((b, i) => { const [, x, y, z] = KE[i], [sx, sy, truoc] = canh.chieu(x, y, Z0 + z); let an2 = !truoc || sx < 40 || sx > W - 40 || sy < 70 || (day && sx > day.left - 30 && sx < day.right + 30 && sy > day.top - 24); if (!an2) { let yy = sy; for (let k = 0; k < 4 && dung2.some(([a, d]) => Math.abs(a - sx) < 96 && Math.abs(d - yy) < 46); k++) yy += 46; an2 = dung2.some(([a, d]) => Math.abs(a - sx) < 96 && Math.abs(d - yy) < 46); if (!an2) { dung2.push([sx, yy]); b.style.transform = `translate(${Math.round(sx)}px,${Math.round(yy)}px) translate(-50%,-50%)`; } } b.hidden = an2; });
             requestAnimationFrame(dat); }; dat();
         await bam($v('g'));
+        diem?.remove(); diem = null; S.nhinDuoc = false; S.nhin = null; an(); het();
+        await sangDen();
     } catch (e) { if (e.message !== 'boqua') throw e; }
+    c.ngoai = false; c.san = null;
     // ---------- Ra sân ----------
     diem?.remove(); diem = null; S.nhinDuoc = false; S.nhin = null; an(); het();
     await toi(true); S.chua = null; p.ti = 1; p.y = 0; p.v = 0; p.dang = '';
