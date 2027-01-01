@@ -18,14 +18,15 @@ const Giong = (() => {
     const kho = new Map();
     function tai(url) {
         if (!kho.has(url)) {
-            kho.set(url, fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
-                .then(b => new Promise((ok, loi) => Sound.ctx.decodeAudioData(b, ok, loi))).catch(() => { kho.delete(url); return null; }));
+            // AmTep (am.js): lấy ở kho hình trước cho đỡ tốn dung lượng Firebase, hỏng thì lấy cùng tên miền.
+            kho.set(url, AmTep(url, 24000, 1).catch(() => { kho.delete(url); return null; }));
             if (kho.size > 60) kho.delete(kho.keys().next().value);
         }
         return kho.get(url);
     }
     const url = chu => `art/giong/c/${ma(chu)}.mp3?v=${GiongCo.v}`;
-    const nghe = () => { try { return Sound.on && Sound.init() && !!Sound.ctx; } catch { return false; } };
+    // luon: nơi gọi có nút tắt tiếng riêng (Dê), không theo nút tắt tiếng chung.
+    const nghe = luon => { try { return (luon || Sound.on) && Sound.init() && !!Sound.ctx; } catch { return false; } };
     const dangPhat = new Set();
     let luot = 0;
 
@@ -41,19 +42,20 @@ const Giong = (() => {
     /**
      * Đọc lần lượt các câu thu sẵn của một bộ. Trả false nếu bộ chưa có đủ các câu này (để nơi gọi tự lo).
      * nghi: giây nghỉ giữa hai câu. vua: tổng số giây được phép, dài hơn thì đọc nhanh lên chút.
-     * moi(i): gọi khi bắt đầu câu thứ i. xong(): gọi khi đọc hết (không gọi nếu bị cắt ngang).
+     * moi(i): gọi khi bắt đầu câu thứ i. xong(): gọi khi hết (đọc xong, đang tắt tiếng hay tải hỏng), không gọi nếu bị cắt ngang.
      */
-    function cau(bo, ds, { nghi = .28, vua = 0, to = 1.4, cham = 900, moi, xong } = {}) {
+    function cau(bo, ds, { nghi = .28, vua = 0, to = 1.4, cham = 900, luon = false, moi, xong } = {}) {
         ds = [].concat(ds);
         if (!ds.every(c => coThu(bo, c))) return false;
-        if (!nghe()) return true;
+        if (!nghe(luon)) { if (xong) setTimeout(xong); return true; }
         const toi = ++luot, luc = performance.now();
         dangPhat.forEach(s => { try { s.stop(); } catch { /* Đã đọc xong. */ } });
         dangPhat.clear();
         window.speechSynthesis?.cancel();
         Promise.all(ds.map(c => tai(url(c)))).then(bufs => {
             // Mạng chậm tới mức tiếng ra quá trễ thì thôi, đọc lệch màn còn kỳ hơn.
-            if (toi !== luot || !bufs.every(Boolean) || performance.now() - luc > cham || !nghe()) return;
+            if (toi !== luot) return;
+            if (!bufs.every(Boolean) || performance.now() - luc > cham || !nghe(luon)) return xong?.();
             const ctx = Sound.ctx, dai = bufs.reduce((s, b) => s + b.duration, 0) + nghi * (bufs.length - 1);
             const toc = vua && dai > vua ? Math.min(1.14, dai / vua) : 1;
             let at = ctx.currentTime + .02;

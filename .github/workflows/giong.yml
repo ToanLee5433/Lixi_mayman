@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        viec: ['bai:ti phao:ti', 'bai:na phao:na', 'bai:hai phao:hai', 'bai:tu phao:tu', 'bai:ba phao:ba', 'bai:bac phao:bac', 'bai:chu phao:chu', 'bai:co phao:co', 'bai:di', 'loto', 've de']
+        viec: ['bai:ti phao:ti', 'bai:na phao:na', 'bai:hai phao:hai', 'bai:tu phao:tu', 'bai:ba phao:ba', 'bai:bac phao:bac', 'bai:chu phao:chu', 'bai:co phao:co', 'bai:di', 'loto', 've de', 'mau:ti_b mau:ba_b mau:hai_b']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -48,6 +48,7 @@ jobs:
           PYTHONPATH=tools/giong python tools/giong/tao.py $VIEC
           mkdir -p phan/art phan/moc
           cp -r art/giong phan/art/
+          if [ -d ra/mau ]; then cp -r ra/mau phan/; fi
           if [ -d ra/moc ]; then cp ra/moc/*.json phan/moc/; fi
       - uses: actions/upload-artifact@v4
         with:
@@ -76,7 +77,8 @@ jobs:
           export PYTHONPATH=tools/giong
           python tools/giong/so.py luu
           rm -rf art/giong && cp -r phan/art/giong art/giong
-          mkdir -p ra/moc && cp phan/moc/*.json ra/moc/
+          mkdir -p ra/moc ra/mau && cp phan/moc/*.json ra/moc/
+          if [ -d phan/mau ]; then cp phan/mau/*.mp3 ra/mau/; fi
           python tools/giong/tao.py ghep
           python tools/giong/so.py so
           mkdir -p ra/tep/art && cp -r art/giong ra/tep/art/

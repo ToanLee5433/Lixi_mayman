@@ -39,12 +39,12 @@ def noi(cau, ten_vai):
     vai = VAI[ten_vai]
     manh, diem = [], []
     for ve in DOC.get(cau, cau).split('|'):
-        y, d = doc(ve.strip(), vai)
+        y, d, nghe = doc(ve.strip(), vai)
         manh += [y, np.zeros(int(SR * NHIP))]
-        diem.append(d)
-    d = min(diem)
+        diem.append((d, nghe))
+    d, nghe = min(diem)
     if d < .8:
-        BAO_CAO.setdefault(ten_vai, []).append([cau, round(d, 2)])
+        BAO_CAO.setdefault(ten_vai, []).append([cau, round(d, 2), nghe])
     return np.concatenate(manh[:-1]), d
 
 
@@ -60,14 +60,14 @@ def cau_cua(bo, ten):
     loi = doc_json('phao-loi.json')
     cau = [c for loai, ds in loi.items() if not loai.startswith('chao_') or loai == 'chao_' + ten for c in ds]
     # "ba con cua nha!" đọc liền một hơi cho các số hay gặp; số lớn hơn thì trang vẫn ghép hai đoạn.
-    cau += [f'{d} {c}' for d in loi['dem'][1:10] for c in loi['con']]
+    cau += [f'{d} {c}' for d in loi['dem'][1:6] for c in loi['con']]
     return [(c, c) for c in dict.fromkeys(cau)]
 
 
 def goi_vai(bo, ten):
     ds = cau_cua(bo, ten)
     x, m = goi([noi(c, ten)[0] for _, c in ds], .12 if bo == 'bai' else .1)
-    ghi_mp3(x, f'{GOC}/art/giong/{bo}-{ten}.mp3', 40)
+    ghi_mp3(x, f'{GOC}/art/giong/{bo}-{ten}.mp3', 32)
     os.makedirs(MOC, exist_ok=True)
     json.dump([[k, mm] for (k, _), mm in zip(ds, m)], open(f'{MOC}/{bo}-{ten}.json', 'w', encoding='utf-8'), ensure_ascii=False)
     print(bo, ten, round(len(x) / SR), 's', flush=True)
@@ -78,6 +78,13 @@ def le(bo):
         for c in caus:
             ghi_mp3(noi(c, LE_TUNG_CAU[bo])[0], f'{GOC}/art/giong/c/{ma(c)}.mp3', 40)
     print(bo, 'xong', flush=True)
+
+
+def mau(ten):
+    """Giọng dự phòng để người dùng nghe chọn: vài câu tiêu biểu, để ở ra/mau/, không lên web."""
+    loi = doc_json('loi.json')
+    y = [np.concatenate([noi(loi[l][0], ten)[0], np.zeros(int(SR * .35))]) for l in ('chao', 'chat', 'bichat', 'nhat', 'bet')]
+    ghi_mp3(np.concatenate(y), f'{GOC}/ra/mau/{ten}.mp3', 64)
 
 
 def ghep():
@@ -119,7 +126,9 @@ if __name__ == '__main__':
     # Mỗi việc là "bai:ti", "phao:na", "loto", "ve", "de" hoặc "ghep".
     for v in sys.argv[1:]:
         bo, _, ten = v.partition(':')
-        if bo in VAI_BO:
+        if bo == 'mau':
+            mau(ten)
+        elif bo in VAI_BO:
             goi_vai(bo, ten)
         elif bo == 'ghep':
             ghep()

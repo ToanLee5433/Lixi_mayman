@@ -457,9 +457,17 @@ const DeLoc = (() => {
         setTimeout(() => URL.revokeObjectURL(link.href), 30000);
     }
 
-    // Chỉ dùng giọng đọc cài sẵn trên máy, để tên người chơi không gửi tới dịch vụ nào.
-    const voice = () => window.speechSynthesis?.getVoices().find(v => /^vi/i.test(v.lang) && v.localService);
-    function stopVe() { playing++; window.speechSynthesis?.cancel(); }
+    // Câu vè thu sẵn bằng giọng Dê. Riêng câu có tên người chơi chỉ dùng giọng cài trong máy, để tên không gửi tới dịch vụ nào.
+    function docVe(line) {
+        return new Promise(done => {
+            setTimeout(done, 5000);
+            if (!Sound.on) return done();
+            if (Giong.cau('ve', line, { xong: done })) return;
+            if (Giong.noi(line, { cao: 1.15, nhanh: 1.05, rieng: true, xong: done })) return;
+            if (!Giong.cau('ve', 'Có người bạn này', { xong: done })) done();
+        });
+    }
+    function stopVe() { playing++; Giong.ngung(); }
     function beat(strong, at) {
         Sound.play(strong ? 'trongcon' : 'cac', { delay: at + .001, vol: strong ? 1 : 1.3 });
     }
@@ -470,18 +478,14 @@ const DeLoc = (() => {
         const row = make('div', 'dl-hang');
         const play = button('Gõ mõ đọc vè', 'btn btn-red', async () => {
             if (play.dataset.on) return stopVe();
-            const mine = ++playing, reader = voice();
+            const mine = ++playing;
+            Giong.cho('ve', lines);
             play.dataset.on = '1'; play.textContent = 'Dừng'; face(el('mat'), 'cuoi');
             for (const [i, p] of [...poem.children].entries()) {
                 if (mine !== playing) break;
                 p.className = 'dang'; p.scrollIntoView({ block: 'nearest' });
                 [0, .3, .6, .9].forEach((t, k) => beat(k % 2 === 0, t));
-                const spoken = reader && new Promise(done => {
-                    const u = new SpeechSynthesisUtterance(lines[i]);
-                    u.voice = reader; u.lang = 'vi-VN'; u.rate = 1.1; u.pitch = 1.3; u.onend = u.onerror = done; setTimeout(done, 4000);
-                    speechSynthesis.speak(u);
-                });
-                await Promise.all([spoken, new Promise(r => setTimeout(r, 1200))]);
+                await Promise.all([docVe(lines[i]), new Promise(r => setTimeout(r, 1200))]);
                 p.className = '';
             }
             delete play.dataset.on; play.textContent = 'Gõ mõ đọc vè';
@@ -536,7 +540,7 @@ const DeLoc = (() => {
             if (target) open(target.dataset.deloc);
         });
         commentary(); floating();
-        window.speechSynthesis?.getVoices(); // Một số trình duyệt nạp danh sách giọng sau lần gọi đầu
+        Giong.giongViet(); // Một số trình duyệt nạp danh sách giọng sau lần gọi đầu
     }
     init();
     return { open };

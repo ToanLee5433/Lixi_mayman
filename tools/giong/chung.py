@@ -6,7 +6,7 @@ import difflib, os, re, subprocess, tempfile, unicodedata
 import numpy as np
 import soundfile as sf
 
-SR = 32000  # đủ trong cho tiếng nói trên loa điện thoại
+SR = 24000  # đủ trong cho tiếng nói trên loa điện thoại, giải nén ra cũng nhẹ bộ nhớ
 NHIET = (0.8, 0.9, 0.7, 1.0)
 _tts = _may = None
 
@@ -74,25 +74,43 @@ def chinh(x, sr_vao, cao=1.0, nhanh=1.0, them=''):
     return y
 
 
+def len_xuong(x, sr):
+    """Độ lên xuống giọng (nửa cung): đo nhanh để chọn lần đọc có nhấn nhá nhất."""
+    import librosa
+    f0 = librosa.yin(x.astype(np.float32), fmin=70, fmax=600, sr=sr, frame_length=1024, hop_length=256)
+    e = librosa.feature.rms(y=x.astype(np.float32), frame_length=1024, hop_length=256)[0]
+    n = min(len(f0), len(e))
+    f0 = f0[:n][(e[:n] > e.max() * .15) & (f0[:n] < 590)]
+    if len(f0) < 8:
+        return 0.0
+    cung = 12 * np.log2(f0 / np.median(f0))
+    return float(np.std(cung[np.abs(cung) < 9]))  # bỏ chỗ máy đo nhảy quãng tám
+
+
 def doc(cau, vai, lan_toi_da=5, du=.92):
-    """Đọc một câu theo vai {giong, cao, nhanh, them}. Đọc nhiều lần, giữ lần rõ nhất mà không dài bất thường."""
+    """Đọc một câu theo vai {giong, cao, nhanh, them, dien}. Đọc nhiều lần; trong các lần đúng chữ gần như nhau,
+    vai diễn (dien) lấy lần lên xuống giọng nhiều nhất, còn lại lấy lần rõ nhất. Trả (tiếng, điểm, máy nghe ra)."""
     sach = chuan(cau)
     tieng = max(1, len(sach.split()))
+    dien = vai.get('dien')
     ds = []
     for lan in range(lan_toi_da):
         np.random.seed(2027 + lan * 101)
         x = tts().infer(cau, voice=vai['giong'], temperature=vai.get('nhiet', NHIET[lan % len(NHIET)]), silence_p=.18)
         y = chinh(np.asarray(x, dtype=np.float32), tts().sample_rate, vai.get('cao', 1), vai.get('nhanh', 1), vai.get('them', ''))
         dai = len(y) / SR
-        diem = giong_nhau(cau, nghe_lai(y, SR))
+        nghe = nghe_lai(y, SR)
         # Máy đọc thỉnh thoảng nói thêm hay ngân quá lâu: trừ điểm khi dài bất thường so với số tiếng.
         tran = .42 * tieng + 1.6
-        diem_chon = diem - max(0, dai - tran) * .15
-        ds.append((diem_chon, diem, -lan, y))
-        if diem >= du and dai <= tran:
+        diem = giong_nhau(cau, nghe) - max(0, dai - tran) * .15
+        ds.append((diem, len_xuong(y, SR) if dien else 0, -lan, y, nghe))
+        dat = sum(d[0] >= du for d in ds)
+        if dat >= (2 if dien else 1) and lan >= (2 if dien else 0):
             break
-    _, diem, _, y = max(ds, key=lambda d: d[:3])
-    return y, diem
+    cao_nhat = max(d[0] for d in ds)
+    gan = [d for d in ds if d[0] >= cao_nhat - .05]
+    diem, _, _, y, nghe = max(gan, key=lambda d: (d[1], d[0], d[2]))
+    return y, diem, nghe
 
 
 def ghi_mp3(x, duong, kbps=48):

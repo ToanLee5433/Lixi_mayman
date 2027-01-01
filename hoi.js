@@ -356,12 +356,11 @@ const Hoi = (() => {
     }
 
     // ---------- Lô tô ----------
-    function vietVoice() { try { return speechSynthesis.getVoices().find(v => /^vi/i.test(v.lang)); } catch { return null; } }
     function loto() {
         const rivals = ['Bà Năm', 'Chú Tư', 'Bé Na'];
         let mode = 'play', grid, bots, bag, called, marked, live = false, timer, speed = 4200, winner = null, ruot = 0; // ruot: số ruột chọn trước khi rao
         const so = store.lt = { van: 0, thang: 0, chuoi: 0, nhanh: 0, ...store.lt };
-        cleanup.push(() => { clearTimeout(timer); try { speechSynthesis.cancel(); } catch { /* Không có giọng đọc. */ } });
+        cleanup.push(() => { clearTimeout(timer); Giong.ngung(); });
         stage.innerHTML = `<div class="hoi-table hoi-loto">
             <div class="khung hoi-caller">
                 <div class="hoi-ball" id="hoi-ball" aria-live="polite"></div>
@@ -373,16 +372,14 @@ const Hoi = (() => {
             <div class="khung hoi-paper"><div id="hoi-sheet"></div><div id="hoi-sheet-tools"></div>
                 ${segmented('mode', 'Cách chơi', [['play', 'Dò vé'], ['call', 'Rao cho cả nhà']], 'play')}
                 <div class="hoi-options"><label class="hoi-check"><input type="checkbox" id="hoi-fast"> Rao nhanh</label><label class="hoi-check" id="hoi-voice-row"><input type="checkbox" id="hoi-voice" checked> Đọc thành tiếng</label></div></div></div>`;
-        const voiceRow = () => { $('#hoi-voice-row').hidden = !vietVoice(); };
+        const voiceRow = () => { $('#hoi-voice-row').hidden = !(Giong.coThu('loto', 'Số một!') || Giong.giongViet().v); };
         voiceRow();
         try { speechSynthesis.addEventListener('voiceschanged', voiceRow); cleanup.push(() => speechSynthesis.removeEventListener('voiceschanged', voiceRow)); } catch { /* Không hỗ trợ. */ }
-        function speak(text) {
-            const voice = vietVoice();
-            if (!voice || !$('#hoi-voice').checked) return;
-            speechSynthesis.cancel(); Nhac.hush(.4, 3.5);
-            const line = new SpeechSynthesisUtterance(text);
-            line.voice = voice; line.lang = voice.lang; line.rate = speed < 3500 ? 1.15 : 1;
-            speechSynthesis.speak(line);
+        // Câu rao và số thu sẵn bằng giọng người rao; chưa có thì giọng của máy.
+        function speak(ds) {
+            if (!$('#hoi-voice').checked || !Sound.on) return;
+            Nhac.hush(.4, 3.5);
+            if (!Giong.cau('loto', ds, { nghi: .2, vua: speed / 1000 - .15, cham: 1500 })) Giong.noi(ds.join(' '), { cao: 1, nhanh: speed < 3500 ? 1.15 : 1 });
         }
         function drawSheet() {
             $('.hoi-caller #hoi-kinh')?.remove();
@@ -463,7 +460,7 @@ const Hoi = (() => {
             $('#hoi-ball').textContent = n; $('#hoi-ball').classList.remove('pop'); void $('#hoi-ball').offsetWidth; $('#hoi-ball').classList.add('pop'); Vfx.ring($('#hoi-ball'), { size: 230, life: .5, mo: .6, wait: .2 }); Vfx.burst($('#hoi-ball'), 'nhu', { n: 8, power: 260 });
             $('#hoi-verse').innerHTML = `<span class="ve-rao">${verse[0]}<br>${verse[1]}<br></span><b>Số ${D.spell(n)}!</b>`;
             $('#hoi-recent').innerHTML = [...called].slice(-7, -1).reverse().map(x => `<span>${x}</span>`).join('');
-            sound('xucxac', { vol: .7 }); sound('bop', { delay: .2, pitch: 1.1 }); note(3 + n % 6, { delay: .22, vol: .8 }); speak((speed < 3500 ? '' : verse.join(' ') + ' ') + 'Số ' + D.spell(n));
+            sound('xucxac', { vol: .7 }); sound('bop', { delay: .2, pitch: 1.1 }); note(3 + n % 6, { delay: .22, vol: .8 }); speak([...(speed < 3500 ? [] : [verse.join(' ')]), `Số ${D.spell(n)}!`]);
             if (mode === 'call') { const spot = $$('.hoi-ninety span')[n - 1]; spot.classList.add('on'); Vfx.pop(spot, 1.5); }
             else {
                 if (n === ruot) {
@@ -490,7 +487,7 @@ const Hoi = (() => {
             const hangTrung = `<span class="hang-trung">Hàng trúng: ${trung.map(x => x === cuoi ? `<b>${x}</b>` : x).join(' · ')}</span>`;
             if (name === 'Bạn') {
                 $('#hoi-kinh').classList.remove('goi'); $$(`[data-cell^="${row}-"]`).forEach((b, i) => later(() => { b.classList.add('win'); Vfx.pop(b, 1.3); note(4 + i * 2); Vfx.burst(b, 'sao', { n: 7 }); }, beat(i * 110))); later(() => Vfx.celebrate(3, $('.hoi-ticket')), beat(620));
-                $('#hoi-verse').innerHTML = `<b>Kinh! Bạn thắng sau ${called.size} số, lộc ${thuong} hạt dưa.</b>${hangTrung}`; speak('Kinh! Có người kinh rồi bà con ơi!');
+                $('#hoi-verse').innerHTML = `<b>Kinh! Bạn thắng sau ${called.size} số, lộc ${thuong} hạt dưa.</b>${hangTrung}`; speak(['Kinh! Có người kinh rồi bà con ơi!']);
             } else {
                 $('#hoi-verse').innerHTML = `<b>${name} hô Kinh mất rồi!</b>${hangTrung}${D.pick(['Chậm một nhịp thôi. Ván sau gỡ.', 'Nghi có buff nhưng không có bằng chứng.', 'Ngồi cạnh người may, hy vọng lây chút vía.'])}`; sound('thua');
             }
