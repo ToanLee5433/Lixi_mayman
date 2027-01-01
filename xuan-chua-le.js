@@ -47,7 +47,7 @@ export async function diLe(m) {
     const mayH = (ex, ey, ez, nx, ny, nz, f = 56) => { S.may = { e: [ex, ey, ZH + ez], n: [nx, ny, ZH + nz], f, xa: 0 }; };
     const dungH = (x, z, h = PI) => { p.x = x; p.z = ZH + z; p.h = h; };
     async function moQuanThe(hoiNao) {
-        const mo = await doi(import('./xuan-hoi-canh.js?v=cd11')); ZH = mo.ZH; quanThe = canh.hoi(mo.dungHoi);
+        const mo = await doi(import('./xuan-hoi-canh.js?v=cd12')); ZH = mo.ZH; quanThe = canh.hoi(mo.dungHoi);
         c.ngoai = true; c.dem = false; c.hoi = hoiNao; c.san = () => []; S.anToi = false; p.y = 0; p.v = 0; p.dang = ''; p.tay = ''; p.ti = .9;
     }
     /** Đi bộ theo các điểm, máy quay theo sau lưng. */
