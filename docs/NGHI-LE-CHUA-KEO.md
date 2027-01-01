@@ -9,7 +9,7 @@ Chưa tìm được quy định chính thức nào của nhà chùa hay ban qu�
 | Điểm | Trong web | Nguồn |
 | --- | --- | --- |
 | Chùa Phật phía trước, đền Thánh phía sau | Lễ Phật xong mới sang đền | [Wikipedia](https://vi.wikipedia.org/wiki/Ch%C3%B9a_Keo_Th%C3%A1i_B%C3%ACnh), [bài của TS Phạm Thị Chuyền](https://frs.ussh.vnu.edu.vn/vi/news/tac-gia-tac-pham/le-hoi-chua-keo-thai-binh-137.html) |
-| Chùa Hộ thờ hai vị Hộ pháp và các ban khác, trang không nêu ban Đức Ông | Vái trình chung ở chùa Hộ | [chuakeo.com.vn, Chùa Phật](https://chuakeo.com.vn/chua-phat.html) |
+| Có ban Đức Ông và ban Đức Thánh Hiền. Trang chữ của chùa không nêu tên hai ban này; dựa vào chú thích ảnh, vị trí trái phải còn là suy luận | Trình Đức Ông trước khi lễ Phật, lễ Phật xong vái ban Thánh Hiền | Ảnh chùa Keo của Võ Văn Tường; thứ tự theo [VnEconomy](https://vneconomy.vn/luu-y-mot-so-nguyen-tac-vang-khi-di-le-chua-dau-nam.htm) và [Báo Hà Tĩnh](https://baohatinh.vn/tv/di-le-chua-dau-nam-binh-ngo-2026-van-khan-thu-tu-hanh-le-va-cach-sam-le-dung-cach-30986.html) |
 | Thượng Điện ít khi mở cho khách, có tượng đồng ở hiên sau | Khách không vào cung cấm, bái pho tượng đồng | [chuakeo.com.vn, Đền Thánh](https://chuakeo.com.vn/den-thanh-va-toa-gia-roi.html) |
 | Lễ vật ở hội là đồ chay (xôi, chè, bánh, hoa quả) | Mâm lễ chay cho cả chùa và đền | [Nông nghiệp và Môi trường](https://nongnghiepmoitruong.vn/ngay-xuan-tray-hoi-chua-keo-d797918.html), [VietnamPlus](https://www.vietnamplus.vn/du-xuan-tray-hoi-chua-keo-post1094395.vnp) |
 | Có hòm công đức do ban quản lý di tích giữ | Công đức vào hòm, tượng trưng | [Nông nghiệp và Môi trường](https://nongnghiepmoitruong.vn/ngay-xuan-tray-hoi-chua-keo-d797918.html) |

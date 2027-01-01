@@ -33,7 +33,7 @@ export function ngayLe(am, hoi, mai) {
 export const ngayKhan = (am, tenNam) => `ngày ${am.ngay <= 10 ? 'mùng ' : ''}${am.ngay} tháng ${am.thang === 1 ? 'Giêng' : am.thang === 12 ? 'Chạp' : am.thang}${am.nhuan ? ' nhuận' : ''} năm ${tenNam}`;
 
 export const KHAN = {
-    trinh: ng => ['Nam mô A Di Đà Phật! (ba lần)', 'Con kính lạy chư vị Hộ pháp, chư vị thờ nơi cửa chùa.', `Hôm nay là ${ng}, con tên là … , ở … .`, 'Con xin được vào lễ Phật, giữ lòng trang nghiêm.'],
+    ducOng: ng => ['Nam mô A Di Đà Phật! (ba lần)', 'Con kính lạy Đức Ông Tu Đạt Tôn Giả, cùng chư vị Hộ pháp nơi cửa chùa.', `Hôm nay là ${ng}, con tên là … , ở … .`, 'Con xin được vào lễ Phật, giữ lòng trang nghiêm.'],
     phat: ng => ['Nam mô A Di Đà Phật! (ba lần)', 'Con lạy mười phương chư Phật, chư Bồ Tát.', `Hôm nay là ${ng}.`, 'Con tên là … , ở … . Thành tâm dâng hương hoa, lễ chay.', 'Cúi xin gia hộ cho cả nhà bình an, mạnh khỏe, trên thuận dưới hoà.', 'Con nguyện bớt giận, làm lành, hồi hướng cho ông bà cha mẹ.', 'Nam mô A Di Đà Phật! (ba lần)'],
     thanh: ng => ['Con kính lạy Đức Thánh Dương Không Lộ.', `Hôm nay là ${ng}.`, 'Con tên là … , ở … . Thành tâm dâng nén hương, lễ mọn.', 'Con nhớ ơn Ngài. Xin cho gia đình con bình an, làm ăn ngay thẳng.', 'Con xin bái tạ.'],
     ha: () => ['Con xin phép chư vị cho con được hạ lễ, thụ lộc.', 'Con xin bái tạ.']
@@ -146,6 +146,11 @@ export function nghiLe(u) {
         const $v = to(ten, chu, `<div class="ln-khanh">${BUP}${khanHtml(ds)}</div>${vi('Khấn là thưa trình: xưng danh vị, ngày tháng, tên và nơi ở, rồi điều lành mong ước. Bài trên là mẫu rút gọn theo cấu trúc khấn thông dụng, nói bằng lời của mình cũng được. Web không hỏi và không lưu.', 'Hoatieu; chuahue.vn về chắp tay búp sen')}${nut('Con khấn xong', 'g')}`);
         await bam($v('g')); keu('chuong', { vol: .7, pitch: .55 }); rung(20);
     }
+    /** Lễ một ban phụ: khấn (nếu có bài) rồi vái ba vái. */
+    async function vaiBan(ten, chu, bai, viSao, moiLan) {
+        const $v = to(ten, chu, `${bai ? khanHtml(bai) : ''}<div class="ln-canh">${nguoi('dung')}<ol class="xuan-lay" aria-label="Đã vái 0 trên 3"><li></li><li></li><li></li></ol></div>${viSao}${nut('Vái')}`);
+        await vai($v, 3, moiLan);
+    }
     /** Lạy (quỳ) hoặc vái (đứng) đủ số lần. moiLan(cach, i) để nhân vật trong cảnh cúi theo. */
     async function lay(ten, lan, chu, viSao, moiLan) {
         let $v = to(ten, chu, `<div class="ln-cach"><button data-c="lay">${nguoi('lay')}<b>Quỳ lạy ${lan} lạy</b></button><button data-c="vai">${nguoi('xa')}<b>Đứng vái ${lan} vái</b><span>khi đau chân, khó quỳ</span></button></div>${viSao}`);
@@ -181,5 +186,5 @@ export function nghiLe(u) {
         const $v = to('Hạ lễ, thụ lộc', loc.length ? 'Lộc mang về chia cho cả nhà cùng hưởng.' : 'Lễ đã tạ xong.', `<div class="ln-khay">${mam(loc)}</div>${loi ? `<p class="ln-cau">“${loi}”</p>` : ''}${vi('Đợi hết một tuần hương mới hạ lễ; hạ từ ban ngoài vào ban trong. Đồ lễ hạ xuống là lộc, cả nhà chia nhau.', 'VOH và các bài hướng dẫn văn khấn')}${nut('Hai tay bưng lộc')}`);
         await bam($v('g')); keu('win', { vol: .6 }); rung(35);
     }
-    return { to, chuanBi, samLe, thapHuong, khan, lay, datLe, congDuc, haLe, vi, nut, hinhVat };
+    return { to, chuanBi, samLe, thapHuong, khan, vaiBan, lay, datLe, congDuc, haLe, vi, nut, hinhVat };
 }

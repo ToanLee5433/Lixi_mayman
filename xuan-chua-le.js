@@ -1,7 +1,7 @@
-// Buổi lễ: sắm mâm lễ chay, thắp hương ngoài sân, bỏ dép, đẩy cửa, vái trình ở chùa Hộ, đặt lễ, thắp đèn, khấn, lạy, công đức, đợi tuần hương, hạ lễ; rồi sang đền Thánh.
+// Buổi lễ: sắm mâm lễ chay, thắp hương ngoài sân, bỏ dép, đẩy cửa, trình Đức Ông, đặt lễ, thắp đèn, khấn, lạy, công đức, đợi tuần hương, hạ lễ; rồi sang đền Thánh.
 // Các tờ thao tác bằng tay ở xuan-le-nghi.js.
 // Web không nhận tiền, không xin xỏ được mất; web không hỏi và không lưu điều người chơi khấn. Cảnh ở xuan-chua.js.
-import { nghiLe, KHAN, ngayKhan } from './xuan-le-nghi.js?v=ln1';
+import { nghiLe, KHAN, ngayKhan } from './xuan-le-nghi.js?v=ln2';
 
 const Z0 = -300, PI = Math.PI;
 
@@ -185,10 +185,10 @@ export async function diLe(m) {
         await chay(900, () => {}); may(0, 2.7, -2.6, 0, 4.3, -14.5, 60);
         await cho(1700 * nhanh + 300);
 
-        // ---------- Vái trình ở chùa Hộ ----------
+        // ---------- Trình Đức Ông trước khi lễ Phật ----------
+        // Cảnh chưa dựng ban Đức Ông: khi có toạ độ thì đổi đúng dòng may() này cho máy nhìn vào ban.
         dung(-.35, -6.6); S.anToi = false; may(.35, 3.2, -2.5, -.05, 2.15, -12, 56);
-        $v = le.to('Vái trình ở chùa Hộ', 'Vừa qua cửa là chùa Hộ. Đứng chếch một bên, chắp tay vái trình trước khi vào lễ Phật.', le.vi('Nhiều chùa miền Bắc lễ ban Đức Ông trước để trình. Trang của chùa Keo không nêu ban Đức Ông, chùa Hộ thờ hai vị Hộ pháp, nên ở đây vái trình chung.', 'chuakeo.com.vn, mục Chùa Phật; VnEconomy về thứ tự hành lễ') + le.nut('Chắp tay, xem bài trình'));
-        await bam($v('g')); await le.khan('Lời trình', KHAN.trinh(ngayNay)); p.dang = 'vai'; await cho(900 * nhanh + 100); p.dang = '';
+        await le.vaiBan('Trình Đức Ông trước', 'Lễ ban Đức Ông trước để trình, rồi mới lễ Phật.', KHAN.ducOng(ngayNay), le.vi('Đức Ông là vị coi giữ đất đai, cửa chùa, nên nhiều chùa miền Bắc trình ngài trước. Ảnh tư liệu chùa Keo có ban Đức Ông; nhà chùa không công bố quy định thứ tự.', 'VnEconomy và Báo Hà Tĩnh về thứ tự hành lễ; ảnh chùa Keo của Võ Văn Tường'), () => { p.dang = 'vai'; keu('chuong', { vol: .35, pitch: .7 }); setTimeout(() => { p.dang = ''; }, 700 * nhanh + 150); });
 
         // ---------- Đặt lễ lên ban ----------
         p.v = 2; await chay(1000, (u, e) => dung(-.35 - .35 * e, -6.6 - 1.8 * e)); p.v = 0;
@@ -219,6 +219,10 @@ export async function diLe(m) {
             p.dang = cach === 'lay' ? 'lay' : 'vai'; c.chuong++; keu('chuong', { vol: .9, pitch: .55 }); rungMay(25); setTimeout(() => { if (p.dang === 'lay') p.dang = 'quy'; else if (p.dang === 'vai') p.dang = ''; }, 700 * nhanh + 150);
         });
         c.tam = 0; p.dang = ''; hien('Lòng thành gửi tới, nhẹ người đi về', 2600); await cho(900);
+
+        // ---------- Lễ Phật xong mới sang ban Đức Thánh Hiền ----------
+        may(3.96, 2.8, -2.04, 6.15, 2.35, -5.6, 48);
+        await le.vaiBan('Vái ban Đức Thánh Hiền', 'Lễ Phật xong thì sang vái các ban bên.', null, le.vi('Ban Đức Thánh Hiền thường được hiểu là thờ ngài A Nan. Thứ tự chung là Đức Ông, Tam bảo, rồi tới Thánh Hiền và các ban khác.', 'VnEconomy; ảnh chùa Keo của Võ Văn Tường'), () => { p.dang = 'vai'; keu('chuong', { vol: .35, pitch: .7 }); setTimeout(() => { p.dang = ''; }, 700 * nhanh + 150); });
 
         // ---------- Công đức tượng trưng ----------
         may(-2.0, 3.25, -6.9, -1.45, .6, -10.9, 54); p.v = 2; await chay(1200, (u, e) => dung(-.85 - .15 * e, -9.3 - .5 * e, u < .8 ? Math.atan2(-.15, -.5) : Math.atan2(-1.05, -1.2))); p.v = 0;

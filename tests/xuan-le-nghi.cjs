@@ -19,6 +19,6 @@ const Lich = require('../lich-core.js'), XuanHoi = require('../xuan-le-hoi.js');
     assert.match(le.nhacKhay(['huong', 'hoa']), /đủ/);
     const ng = le.ngayKhan(Lich.amLich('2027-02-09'), 'Đinh Mùi');
     assert.equal(ng, 'ngày mùng 4 tháng Giêng năm Đinh Mùi');
-    for (const k of ['trinh', 'phat', 'thanh']) assert.ok(le.KHAN[k](ng).some(d => d.includes(ng)), k);
+    for (const k of ['ducOng', 'phat', 'thanh']) assert.ok(le.KHAN[k](ng).some(d => d.includes(ng)), k);
     console.log('xuan-le-nghi: ổn');
 })().catch(e => { console.error(e); process.exit(1); });
