@@ -24,7 +24,7 @@ SO_DO = {  # tâm x, py chân, k, py mắt
 
 def dau(K, S, so, eye_y):
     kc1 = so == 1
-    mat_ = dict(da=DA_DA, tai=None, ria=None, so_mat=10000 if S.muc > .8 else 1500, net=tuong_ho_phap_net.kim_cuong(), lao=lambda *m: lao_hoa(*m, manh=.26),
+    mat_ = dict(da=DA_DA, tai=None, ria=None, so_mat=10000 if S.muc > .8 else 1500, net=tuong_ho_phap_net.kim_cuong(), lao=H.son_cu,
                 mat_x=.062, mat_rong=.033, dai=1.38, ham=1.3, ma=1.3, rong=1.08, mui=1.16, mieng=1.25, cam=1.14, vuong=.9, go_ma=.8,
                 rau=(96, 80, 68, 0), rau_rong=.070 if kc1 else .082, rau_y=-.200, rau_day=-.400 if kc1 else -.340, rau_nhon=.80)
     v, n, c, t = tuong_mat.dau(**mat_)
@@ -79,8 +79,7 @@ def than(K, S, so):
     def mau_ao(G, T_, P):
         y = P[:, :, 1].ravel()
         col = np.empty((y.size, 4)); col[:] = SON
-        col[y < .445] = VANG_CU
-        col[y < .405] = XAM_MO
+        col[y < .400] = SON_SAM          # gấu áo thật là nếp đỏ, không viền xanh đen
         return col
 
     K.than([(0, .37, .0, .50, .27, 2.4), (0, .60, .005, .45, .25, 2.4), (0, .90, .01, .39, .235, 2.4), (0, 1.20, .01, .345, .225, 2.5), (0, 1.46, .01, .325, .22, 2.5)],
@@ -242,8 +241,8 @@ def dung(so, muc=1.0):
     if muc > .8:
         K.gon(.62, tu=36)
     else:
-        K.gon(.7, bo_nho=.036, tu=30)
-    v, n, c, t = lao_hoa(*K.xong(), manh=.82)
+        K.gon(.72, bo_nho=.068, tu=48)               # bản xa: bỏ hạt nhỏ, giảm vừa (quá .8 là vỡ hình)
+    v, n, c, t = H.loang_son(*lao_hoa(*K.xong(), manh=.82), do_=.055)
     sv, sn, sc, st = S.xong()
     return (np.concatenate([v, sv]), np.concatenate([n, sn]), np.concatenate([c, sc]), np.concatenate([t, st + len(v)]))
 
