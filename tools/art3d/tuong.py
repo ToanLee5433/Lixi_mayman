@@ -311,7 +311,7 @@ def _nuong(self, v, n, c):
         nen[(c == np.array(mau, c.dtype)).all(axis=1)] = k
     kim = getattr(self, 'kim', 1.0)
     mat_ = (c == np.array(DA, c.dtype)).all(axis=1) | (c == np.array(MOI, c.dtype)).all(axis=1) | (c == np.array(TOC, c.dtype)).all(axis=1)   # da mặt, tay còn thếp dày hơn và không để khe hốc mắt sẫm thành vẻ cau
-    w = np.clip(nen + go * (.4 + kim * .6) + .14 * np.clip(n[:, 1], -.4, 1) + np.where(mat_, getattr(self, 'loang_mat', .22), .24) * lg + np.where(mat_, .13, .16) * lg2 - .05 - khe * np.where(mat_, .16, .4) - che * np.where(mat_, .34, .65), 0, 1)
+    w = np.clip(nen + go * (.4 + kim * .6) + .14 * np.clip(n[:, 1], -.4, 1) + np.where(mat_, getattr(self, 'loang_mat', .14), .24) * lg + np.where(mat_, .07, .16) * lg2 - .05 - khe * np.where(mat_, .16, .4) - che * np.where(mat_, .34, .65), 0, 1)
     out = c.astype(float)
     son = c[:, 3] == 2
     mau = SON_THEN + (VANG_MON - SON_THEN) * (w[:, None] ** 1.25)
@@ -428,18 +428,31 @@ def dau_phat(N, toc=True):
     N.cau((0, 1.505, .022), (.168, .178, .178), DA, .05)
     for s in (-1, 1):
         N.cau((s * .08, 1.478, .106), (.08, .09, .086), DA, .055)       # má
-        N.cau((s * .06, 1.395, .092), (.074, .066, .09), DA, .06)           # hàm
-    N.cau((0, 1.342, .14), (.058, .046, .054), DA, .05)                   # cằm
+        if not getattr(N, 'tron', None):
+            N.cau((s * .069, 1.393, .09), (.079, .066, .09), DA, .06)       # hàm đầy, hơi vuông
+        else:
+            N.cau((s * .058, 1.398, .088), (.07, .064, .088), DA, .06)       # đầu sơn màu: hàm thon dần, má mới là chỗ đầy
+    N.cau((0, 1.343, .139), (.068, .047, .055), DA, .05)                   # cằm tròn ngắn
+    tron = getattr(N, 'tron', None)                                        # đầu sơn màu: má bầu, mặt tròn đầy, mũi nhỏ
+    if tron:
+        ma, ham_, mui = tron
+        for s in (-1, 1):
+            N.cau((s * .088, 1.452, .096), (.08 * ma, .082 * ma, .09), DA, .06)
+            N.cau((s * .056, 1.398, .084), (.07 * ham_, .06, .09), DA, .05)
+        N.cau((0, 1.348, .128), (.078 * ham_, .054, .062), DA, .045)
+    else:
+        mui = 1.0
     # cổ ba ngấn
     N.ong([(0, 1.43, -.02), (0, 1.25, -.035)], [.098, .118], DA, .03)
     for h in (1.325, 1.29, 1.255):
         r = .1 + (1.33 - h) * .22
         N.nep([(math.cos(a) * r, h - .012 * math.sin(a), math.sin(a) * r - .028) for a in np.linspace(0, 2 * PI, 40)], .0075, .007)
     # mũi: sống thẳng, cao, đầu mũi tròn, cánh mũi nhỏ
-    N.ong([(0, 1.6, .188), (0, 1.53, .212), (0, 1.476, .236)], [.01, .0155, .022], DA, .02)
+    lui = (1 - mui) * .05
+    N.ong([(0, 1.6, .188), (0, 1.53, .212 - lui * .5), (0, 1.476, .236 - lui)], [.01 * mui, .0155 * mui, .022 * mui], DA, .02)
     for s in (-1, 1):
-        N.cau((s * .024, 1.466, .209), (.019, .015, .019), DA, .015)
-        N.cau((s * .013, 1.45, .222), (.0075, .0045, .009), MAT, .004, son=True)
+        N.cau((s * .024 * mui, 1.466, .209 - lui), (.019 * mui, .015 * mui, .019 * mui), DA, .015)
+        N.cau((s * .013 * mui, 1.45, .222 - lui), (.0075 * mui, .0045 * mui, .009 * mui), MAT, .004, son=True)
     # hốc mắt, mí mắt khép nhìn xuống
     for s in (-1, 1):
         N.cau((s * .08, 1.558, .212), (.062, .03, .024), DA, .032, cat=True)
@@ -608,7 +621,7 @@ def _dau(toc=True, mu=False, doi=None):
 
 
 PHONG = (1.2, (0, 1.27, -.012))       # phóng đầu cho đúng tỉ lệ ảnh
-NGA = (212, 170, 122, 1)              # mặt ngà của La Hán, Bồ Tát
+NGA = (226, 190, 134, 1)              # mặt ngà của La Hán, Bồ Tát
 
 
 def dau_phat_():
@@ -617,7 +630,7 @@ def dau_phat_():
 
 def dau_tang():
     import tuong_cd                   # đầu sư sơn màu: nét mặt vẽ nổi riêng
-    return tuong_cd._mat_nga(NGA, (10500, 1500), PHONG)
+    return tuong_cd._mat_nga(NGA, (10500, 1500), PHONG, mat={'tron': (.9, .96, 1.0), 'mo': 1.0, 'cong': .9, 'mieng': 1.0})
 
 
 def dau_mu():
@@ -837,7 +850,7 @@ def ban_tay(goc, huong, phap, co=.3, ben=1, vong_=True, k=1.0, an=False):
 
 
 # ---------- Phổ Hiền cưỡi voi trắng (bên trái người xem), Văn Thù cưỡi sư tử xanh (bên phải) ----------
-NGA_MAT = (226, 196, 158, 1)      # mặt sơn trắng ngà
+NGA_MAT = (234, 204, 152, 1)      # mặt sơn trắng ngà ngả vàng, bóng
 VOI = (206, 198, 180, 1)
 NGA_VOI = (236, 228, 206, 1)
 LAM = (36, 104, 156, 1)          # khăn phủ lưng voi
