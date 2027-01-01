@@ -87,7 +87,7 @@ body {overflow-x:clip;min-height:100vh;min-height:100dvh;display:flex;flex-direc
 .hc-thoai {position:absolute;right:66%;top:5%;width:max-content;max-width:min(62%,250px);padding:13px 19px;border:var(--vien);border-radius:22px 22px 5px 22px;background:linear-gradient(#fffdf6,#ffeccb);color:var(--deep);box-shadow:0 14px 26px #1f010380;font:700 1.12rem/1.35 var(--serif);text-align:center;text-wrap:balance;z-index:2}
 .hc-may {position:absolute;z-index:2;inset:auto -30px -1px;height:clamp(96px,13.5vw,240px);will-change:transform;pointer-events:none}
 .hc-may::before {content:"";position:absolute;inset:0;background:url(art/3d/may.webp?v=gam1) 50% 0/auto 100% repeat-x}
-.hoi-cho.nghi *,.hoi-cho.nghi *::after,body:has(dialog[open]) .hoi-cho * {animation-play-state:paused!important}
+.hoi-cho.nghi *,.hoi-cho.nghi *::after,.mo-hop .hoi-cho * {animation-play-state:paused!important}
 [data-canh=vua] #phao-hoa,[data-canh=it] #phao-hoa {display:none}
 [data-canh=it] :is(.hc-trong,.hc-mai,.hc-dao,.hc-den),[data-canh=it] .hc-nut .btn-gold::after {animation:none;will-change:auto}
 [data-canh=it] :is(.tro img,.sap-hinh) {filter:none}
@@ -348,7 +348,7 @@ body[data-screen=screen-game-scratch] {--nen-1:#d9467a;--nen-2:#8c1d4b;--nen-3:#
 .toast {position:fixed;z-index:90;left:50%;top:calc(14px + env(safe-area-inset-top));width:max-content;max-width:min(440px,calc(100% - 28px));padding:13px 20px;border:1px solid #f0b64a;border-radius:99px;background:#3d0307f2;color:#fff;box-shadow:0 14px 30px #1f010380;font-weight:600;line-height:1.5;text-align:center;overflow-wrap:anywhere;pointer-events:none;visibility:hidden;transform:translate(-50%,-90px);transition:transform .22s cubic-bezier(.3,1.4,.5,1),visibility .22s}
 .toast.show {visibility:visible;transform:translate(-50%,0)}
 .toast-error {background:var(--deep)} .toast-success {background:#0b4c31}
-body:has(dialog[open]) {overflow:hidden}
+.mo-hop body {overflow:hidden}
 .festival-dialog {width:min(500px,calc(100% - 24px));max-width:none;max-height:92vh;max-height:92dvh;margin:auto;padding:26px;border:var(--vien);border-radius:28px;background:var(--surface);color:var(--ink);box-shadow:0 30px 70px #00000099,inset 0 0 0 4px #fffaf0,inset 0 0 0 5px #e9bf7680;overscroll-behavior:contain}
 .festival-dialog[open] {animation:bat-len .22s cubic-bezier(.3,1.4,.5,1)}
 .festival-dialog::backdrop {background:#1f0103e0}
@@ -492,7 +492,7 @@ body:has(dialog[open]) {overflow:hidden}
     /* Đang gõ thì cất thanh điều hướng dưới, khỏi che ô nhập trên bàn phím */
     /* Hiện lại trễ một nhịp: bấm nút ở dưới đáy làm ô nhập mất tiêu điểm, thanh mà bật lên ngay thì nuốt mất cú bấm */
     .site-header nav {transition:visibility 0s .4s}
-    body:has(input:not([type=checkbox],[type=radio],[type=range],[type=file]):focus,textarea:focus) .site-header nav {visibility:hidden;transition-delay:0s}
+    .dang-go .site-header nav {visibility:hidden;transition-delay:0s}
 }
 @media(max-width:365px) {
     .hc-thoai {left:-44px;top:50%} .hc-tam {left:auto;right:-46px;bottom:-4px;transform:none} .hc-tam:enabled:active {transform:translateY(3px)}
