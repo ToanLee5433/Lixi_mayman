@@ -34,7 +34,7 @@ def mat_truoc(x, y, lech=0.0):
 
 
 def _vien(L, diem, r=.009, w=.88):
-    L.ong(diem, r, T.VIEN, w, canh=6, muot=4)
+    L.ong(diem, r, T.VIEN, w, canh=5, muot=1 if len(diem) > 6 else 4)      # đường đã dày điểm thì khỏi chia thêm
 
 
 def _vong_than(L, y, r, mau, w=.6, no=1.07):
@@ -72,6 +72,9 @@ def _than_ngoi_ao(L, ao, tay_ao=None, goi=None, w=.6, tay_phai=None, tay_trai=No
         _khuc(L, [(s * .3, 1.09, -.02), (s * .43, .86, .01), khuyu], (.09, .11, .12), (.09, .105, .11), tay_ao, w)
         giua = (khuyu + co_tay) / 2 + V3(s * .02, -.015, .02)
         _khuc(L, [khuyu, giua, co_tay], (.115, .09, .052), (.1, .08, .044), tay_ao, w, 16)
+        for a_, b_ in (((.33, 1.02, .085), (.455, .68, .17)), ((.38, 1.0, .09), (.5, .66, .15)), ((.47, .55, .215), (.31, .46, .345))):
+            m_ = (V3(s * a_[0], a_[1], a_[2]) + V3(s * b_[0], b_[1], b_[2])) / 2 + V3(s * .012, -.012, .014)
+            L.ong([V3(s * a_[0], a_[1], a_[2]), m_, V3(s * b_[0], b_[1], b_[2])], [.004, .011, .004], DO_SAM if tay_ao == DO else tay_ao, .45, canh=5, muot=4)
         d = cd.dv(co_tay - giua)
         a = cd.dv(np.cross(d, (0, 1, 0)))
         b = np.cross(d, a)
@@ -178,7 +181,7 @@ def mu_thanh_hien(L):
 def rau_bac(L):
     """Ria và chòm râu trắng dài, nhọn, rủ tới giữa ngực."""
     def chom(u, v):
-        rong = .085 * (1 - v ** 1.7) + .004
+        rong = .118 * (1 - v ** 2.1) * (.5 + .5 * min(1, v * 3.5)) + .004
         x = (u - .5) * 2 * rong + .008 * math.sin(v * 7 + u * 5)
         y = 1.285 - .42 * v - .03 * (1 - (2 * u - 1) ** 2) * (1 - v)
         z = .2 * (1 - v) + mat_truoc(0, .88, .075) * v + .045 * math.sin(PI * v) + .025 * (1 - (2 * u - 1) ** 2) + .006 * math.sin(u * 7 * PI)
@@ -196,16 +199,16 @@ def rau_bac(L):
 def rau_den(L):
     """Ria mảnh và chòm râu đen ở cằm của quan hầu."""
     for s in (-1, 1):
-        L.ong([(s * .008, 1.35, .224), (s * .05, 1.335, .218), (s * .078, 1.29, .2), (s * .082, 1.23, .2)], [.006, .007, .002], DEN_RAU, canh=5, muot=4)
+        L.ong([(s * .008, 1.356, .236), (s * .052, 1.344, .234), (s * .088, 1.3, .216), (s * .102, 1.22, .212)], [.009, .01, .003], DEN_RAU, canh=5, muot=4)
     for x in (-.018, 0, .018):
-        L.ong([(x * .6, 1.262, .212), (x, 1.17, .228), (x * .5, 1.04, .215)], [.01, .008, .002], DEN_RAU, canh=5, muot=4)
+        L.ong([(x * .8, 1.27, .222), (x * 1.5, 1.17, .246), (x * .6, 1.02, .228)], [.015, .012, .003], DEN_RAU, canh=5, muot=4)
 
 
 def _luoi(fn):
     return (cd.Luoi(fn), True, False)
 
 
-def _dau(da, mat, so=(11000, 1500), toc=True):
+def _dau(da, mat, so=(13000, 1500), toc=True):
     m = dict({'mo': 1.1, 'cong': 1.04, 'mieng': .9, 'tron': (1.0, 1.0, .9)}, **mat)
     m.setdefault('phong', PHONG_NGUOI)
     return cd._mat_nga(da, so, toc=toc, mat=m)
@@ -252,7 +255,7 @@ def _quan(cam):
         tay = [_ban(da, phai, (.35, -.05, 1), (.3, .9, 0), .75, -1, 1.35), _ban(da, trai, (-.35, -.05, 1), (-.3, .9, 0), .75, 1, 1.35)]
     else:
         tay = [_ban(da, phai, (.1, -.2, 1), (0, -1, -.1), .2, -1, 1.4), _ban(da, trai, (-.1, -.2, 1), (0, -1, -.1), .2, 1, 1.4)]
-    return [_luoi(ve)] + _dau(da, {'mo': 1.08, 'tron': (.92, .95, .9)}, so=(7000, 1100)) + [_luoi(mu_quan), _luoi(rau_den)] + tay
+    return [_luoi(ve)] + _dau(da, {'mo': 1.08, 'tron': (.92, .95, .9)}, so=(11000, 1100)) + [_luoi(mu_quan), _luoi(rau_den)] + tay
 
 
 def quan_hau_1():
@@ -308,7 +311,7 @@ def tieu_dong():
     da = (236, 204, 174, 1)
 
     def ve(L):
-        ys = (.04, .12, .45, .82, 1.0, 1.1, 1.22)
+        ys = (.04, .12, .45, .82, 1.01, 1.13, 1.255)
         _khuc(L, [(0, y, -.02) for y in ys], (.23, .22, .19, .2, .235, .19, .07), (.16, .155, .14, .14, .14, .12, .065), T.AO, .62, 26)
         for s in (-1, 1):
             _khuc(L, [(s * .09, .04, .04), (s * .095, .04, .17)], (.05, .044), (.035, .03), DO_SAM, .5, 12)          # hài
@@ -321,7 +324,7 @@ def tieu_dong():
 
         def co(u, v):                # cổ áo đỏ bản rộng
             g = u * 2 * PI
-            y = 1.19 - .1 * v - .05 * max(0, math.cos(g)) ** 8 * v
+            y = 1.248 - .12 * v - .05 * max(0, math.cos(g)) ** 8 * v
             r = np.interp(y, ys, (.23, .22, .19, .2, .235, .19, .07)), np.interp(y, ys, (.16, .155, .14, .14, .14, .12, .065))
             return V3(math.sin(g) * (r[0] + .012), y, -.02 + math.cos(g) * (r[1] + .014))
 
@@ -334,7 +337,7 @@ def tieu_dong():
             L.tien([(0, -.04), (.04, -.025), (.047, 0), (.038, .028), (0, .04)], (s * .195, 1.69, -.02), cd.DEN_TOC, .5, seg=14)
 
     return [_luoi(ve)] + _dau(da, {'mo': 1.22, 'tron': (1.14, 1.06, .74), 'mieng': .8,
-                                   'phong': (np.array((1.12, 1.06, 1.1), np.float32), (0, 1.902, -.012))}, so=(6500, 1000))
+                                   'phong': (np.array((1.12, 1.06, 1.1), np.float32), (0, 1.902, -.012))}, so=(11000, 1000))
 
 
 def mau(mod):

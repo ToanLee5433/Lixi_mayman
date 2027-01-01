@@ -57,8 +57,10 @@ class Luoi:
     # ----- ống -----
     def ong(self, diem, r, mau, w=.5, canh=8, muot=5, det=1.0):
         """Ống theo đường cong qua các điểm, bán kính đổi dần; hai đầu bịt tròn; det < 1 là dẹt."""
-        muot = muot if self.gan else max(2, muot // 3)
+        muot = muot if self.gan else min(muot, max(2, muot // 3))
         canh = canh if self.gan else max(4, canh // 2)
+        if not self.gan and len(diem) > 9:                   # bản máy yếu: đường dày điểm thì lấy thưa một nửa
+            diem = list(diem[:-1:2]) + [diem[-1]]
         P = np.array(T.duong([tuple(p) for p in diem], muot), float)
         rr = np.interp(np.linspace(0, 1, len(P)), np.linspace(0, 1, len(r) if np.ndim(r) else 2), r if np.ndim(r) else [r, r])
         D = dv(np.gradient(P, axis=0))
@@ -431,6 +433,7 @@ def _mat_nga(da=None, so=(13000, 1800), phong=None, toc=False, mat=None, mai=Fal
     D.nuong = True
     D.min_ = 1.0
     D.tu_ve_mat = True
+    D.loang_mat = .04                  # mặt sơn đều, không loang mảng
     D.tron = m['tron']
     D.thay = {T.DA: da, T.AO: da, T.TOC: DEN_TOC, T.MAT: da, T.MOI: da}
     T.dau_phat(D, False)
@@ -478,14 +481,14 @@ def _mat_nga(da=None, so=(13000, 1800), phong=None, toc=False, mat=None, mai=Fal
     def ve(L):
         for s in (-1, 1):
             may, trang, den, tren, duoi, mtr, mdu, khe = net[s]
-            L.ong(may, [.0018, .0040, .0012], m.get('may') or NAU_MAY, canh=6, muot=3)
+            L.ong(may, [.0018, .0040, .0012], m.get('may') or NAU_MAY, canh=5, muot=1)
             for (v, t), mau in ((trang, TRANG_MAT), (den, LONG_DEN)):
                 L.them(v, np.tile((s * .12, 0, 1.0), (len(v), 1)), t, mau)
-            L.ong(tren, [.0014, .0036, .0014], DEN_TOC, canh=6, muot=3)
-            L.ong(duoi, [.0007, .0012, .0006], MI_DUOI, canh=4, muot=2)
+            L.ong(tren, [.0014, .0036, .0014], DEN_TOC, canh=5, muot=1)
+            L.ong(duoi, [.0007, .0012, .0006], MI_DUOI, canh=4, muot=1)
             for v, t in (mtr, mdu):
                 L.them(v, np.tile((s * .15, 0, 1.0), (len(v), 1)), t, SON_MOI)
-            L.ong(khe, [.0011, .0010, .0005], KHE_MOI, canh=4, muot=2)
+            L.ong(khe, [.0011, .0010, .0005], KHE_MOI, canh=4, muot=1)
 
     return [(D, so[0], so[1], phong), (Luoi(ve), True, False, phong)]
 
@@ -523,7 +526,7 @@ def canh_hoa(L, tam, ra, r, mau_ngoc):
     for i in range(10):
         g = i * PI / 5
         d = u * math.cos(g) + v * math.sin(g)
-        L.ong([tam + d * r * .28, tam + d * r * .66 + ra * .006, tam + d * r], [r * .06, r * .2, r * .09], T.VIEN, .82, canh=6, muot=3, det=.7)
+        L.ong([tam + d * r * .28, tam + d * r * .66 + ra * .006, tam + d * r], [r * .06, r * .2, r * .09], T.VIEN, .82, canh=5, muot=2, det=.7)
     L.ong([tam + (u * math.cos(a) + v * math.sin(a)) * r * .34 + ra * .008 for a in np.linspace(0, 2 * PI, 14)], r * .07, T.VIEN, .9, canh=5, muot=2)
     L.hot(tam + ra * .01, r * .22, mau_ngoc)
 
