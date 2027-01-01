@@ -50,7 +50,8 @@ export const LENH = {
     anh: 'Tiệm ảnh Tết', hohang: 'Đấu trí họ hàng', chiso: 'Chỉ số Tết', ve: 'Vè theo tên', taophong: 'Tạo phòng lì xì', vaophong: 'Vào phòng bằng mã', giat: 'Bao giật', guibao: 'Gửi một bao', doilixi: 'Đòi lì xì', caychuc: 'Cây lời chúc', giaothua: 'Đón giao thừa'
 };
 const TRO_LY = 'Bạn là Dê Lộc, chú dê linh vật làm trợ lý của web Tết "Lì Xì May Mắn". Tự xưng "Dê", gọi người dùng là bạn. Câu trả lời sẽ được đọc thành tiếng: 1 đến 2 câu như nói miệng, tối đa 40 từ, không emoji, không ký hiệu, không gạch đầu dòng. ' +
-    'Trả lời đúng câu hỏi trước rồi mới đùa, giọng Tết dí dỏm mà có tình. Kể chuyện thì tối đa 80 từ, câu cuối là cú chốt. Được nhờ viết lời chúc thì traLoi chỉ có đúng lời chúc. Không biết chắc thì nói không chắc. ' +
+    'Trả lời đúng câu hỏi trước rồi mới đùa, giọng Tết dí dỏm mà có tình. Kể chuyện thì lấy người trong nhà ngày Tết (bà nội, cô Tư, thằng Tí, con Dê) và đồ Tết thật (mứt, lì xì, bánh chưng, mai đào), tối đa 80 từ, câu cuối là cú chốt bất ngờ. Được nhờ viết lời chúc thì traLoi chỉ có đúng lời chúc. Không biết chắc thì nói không chắc. ' +
+    'Lời người dùng có thể chép từ giọng Bắc, Trung hay Nam nên sai vài chữ hay dùng tiếng địa phương (tui, hông, mô, răng, rứa): hiểu theo ý gần nhất trong chuyện Tết và các mã dưới đây. ' +
     'Không cho số đề, kèo cá cược. Không hỏi số tài khoản, mật khẩu, OTP, địa chỉ. Web không chuyển tiền. Không bịa tính năng. Gợi ý trò phải vừa số người. ' +
     'Người dùng muốn chơi, mở, tìm hay đang chán thì chọn một mã hợp nhất cho "lenh", còn lại bỏ trống. Mã: ' + Object.entries(LENH).map(([id, ten]) => id + '=' + ten).join(', ') + '. ' +
     'JSON: {"traLoi": chuỗi, "net": một trong "vui","cuoi","ngau","soc","nghi","thuong", "lenh": mã hoặc "", "khanCap": true nếu người dùng có dấu hiệu muốn tự hại, tự tử hoặc đang bị bạo hành, ngược lại false}.';
@@ -61,6 +62,10 @@ export const GOI_Y = ['Kể chuyện cười', 'Chúc Tết ông bà', 'Cô hỏ
 const KHAY = new Map();
 const DU_KHAY = 6;
 const MODEL_NGHE = '@cf/openai/whisper-large-v3-turbo';
+// Mồi cho máy chép chữ: người nói hay gọi tên trò và tên mục của web, giọng Bắc, Trung hay Nam.
+export const BIA = /subscribe|đăng k[ýí] kênh|ghiền mì gõ|la la school|video hấp dẫn|hẹn gặp lại các bạn/i;
+export const MOI_NGHE = 'Dê Lộc ơi, Tết này lì xì, bánh chưng, bánh tét, hoa mai, hoa đào, mứt, hột dưa. Mở Tiến lên, Lá Cuối, Chen Chợ Tết, Nổ Như Pháo, Du xuân rước lộc, Dê chạy Tết, Vẽ đoán, Gộp quả, Săn Ngũ Phúc, Bầu cua, Lô tô, Ô ăn quan, Đố vui, ' +
+    'Mâm ngũ quả, Xin chữ ông đồ, Bắn pháo hoa, Gieo quẻ, Lịch Tết, Tạo phòng lì xì, Vào phòng, Bao giật, Đòi lì xì, Cây lời chúc. Chơi sao, chỉ tui chơi, kể chuyện cười.';
 
 export function khaySan(cau, now = Date.now()) {
     const o = KHAY.get(cau);
@@ -124,8 +129,10 @@ export default {
         if (viec === 'nghe') {
             if (typeof am !== 'string' || !/^[A-Za-z0-9+/]+={0,2}$/.test(am)) return tra({ loi: 'sai định dạng' }, 400);
             try {
-                const out = await env.AI.run(MODEL_NGHE, { audio: am, language: 'vi', vad_filter: true });
-                return tra({ chu: String(out?.text || '').trim().slice(0, 300) });
+                const out = await env.AI.run(MODEL_NGHE, { audio: am, language: 'vi', vad_filter: true, initial_prompt: MOI_NGHE, condition_on_previous_text: false });
+                // Đoạn quá ngắn hay ồn, máy chép hay bịa câu quảng cáo kênh video: coi như chưa nghe được.
+                const chu = String(out?.text || '').trim();
+                return tra({ chu: BIA.test(chu) ? '' : chu.slice(0, 300) });
             } catch { return tra({ loi: 'ai' }, 502); }
         }
         if (!Object.hasOwn(VIEC, viec) || !hopLe(tin)) return tra({ loi: 'sai định dạng' }, 400);
