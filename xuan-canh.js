@@ -2,6 +2,7 @@
 // Mô hình ở art/3d/duxuan.bin (tools/art3d/duxuan.py), vẽ bằng three.js (giấy phép MIT). Trục: bắc là +z, tây là +x.
 import * as T from './three.js?v=188';
 import { tai as moGoi } from './chay-canh.js?v=may3';
+import { dungChua, Z0 } from './xuan-chua.js?v=1';
 /* global XuanCore */ const C = XuanCore;
 export const tai = bao => moGoi(bao, 'art/3d/duxuan.bin?v=xuan3');
 
@@ -160,14 +161,15 @@ export function dungCanh(canvas, kho, { nhe = false, giu = false } = {}) {
     /** Dáng: '' đi đứng, 'che' che lửa, 'vai' vái, 'vui' mừng, 'giu' cầm đồ trước ngực, 'lac' lắc ống quẻ. */
     function dang(n, s, dt) {
         const { k, g } = n, v = s.v || 0, di = Math.min(1, v / 3), t = s.t; n.pha += dt * (3.2 + v * 1.55) * (di > .05 ? 1 : 0); const sin = Math.sin(n.pha), cos = Math.cos(n.pha), th = Math.sin(t * 2.1 + n.cg), em = 1 - Math.exp(-dt * 11);
-        let m = { ngua: .09 * di, tayT: sin * .75 * di + .08, tayP: -sin * .75 * di + .08, xoeT: .1, xoeP: .1, dau: 0, nay: Math.abs(cos) * .07 * di };
+        let m = { goi: 0, ngua: .09 * di, tayT: sin * .75 * di + .08, tayP: -sin * .75 * di + .08, xoeT: .1, xoeP: .1, dau: 0, nay: Math.abs(cos) * .07 * di };
         if (s.tay) m.tayP = s.tay === 'longden' ? 1.05 + th * .03 : s.tay === 'ongtre' ? .7 : 1.32; if (s.tay === 'namhuong' || s.tay === 'motnen') m.xoeP = -.18;
         if (s.dang === 'che') Object.assign(m, { tayT: 1.55, xoeT: -.62, ngua: .2, dau: -.1 }); else if (s.dang === 'vai') Object.assign(m, { tayT: 1.75, tayP: 1.75, xoeT: -.42, xoeP: -.42, ngua: .1 + .32 * Math.max(0, Math.sin(t * 2.2)) }); else if (s.dang === 'giu') Object.assign(m, { tayT: 1.35, tayP: 1.35, xoeT: -.3, xoeP: -.3 });
-        else if (s.dang === 'lac') Object.assign(m, { tayT: 1.5 + Math.sin(t * 26) * .16, tayP: 1.5 + Math.sin(t * 26) * .16, xoeT: -.35, xoeP: -.35, ngua: .08 }); else if (s.dang === 'vui') Object.assign(m, { tayT: 2.75 + Math.sin(t * 11) * .2, tayP: 2.75 - Math.sin(t * 11) * .2, xoeT: .35, xoeP: .35, nay: Math.abs(Math.sin(t * 6)) * .2 });
+        else if (s.dang === 'lac') Object.assign(m, { tayT: 1.5 + Math.sin(t * 26) * .16, tayP: 1.5 + Math.sin(t * 26) * .16, xoeT: -.35, xoeP: -.35, ngua: .08 }); else if (s.dang === 'quy') Object.assign(m, { goi: 1.5, nay: -.3, tayT: 1.4, tayP: 1.4, xoeT: -.42, xoeP: -.42, ngua: .06 });
+        else if (s.dang === 'lay') Object.assign(m, { goi: 1.5, nay: -.34, tayT: 2.05, tayP: 2.05, xoeT: -.25, xoeP: -.25, ngua: 1.12, dau: .25 }); else if (s.dang === 'vui') Object.assign(m, { tayT: 2.75 + Math.sin(t * 11) * .2, tayP: 2.75 - Math.sin(t * 11) * .2, xoeT: .35, xoeP: .35, nay: Math.abs(Math.sin(t * 6)) * .2 });
         const c = n.muc ||= { ...m }; for (const q in m) c[q] += (m[q] - c[q]) * (di > .05 && (q === 'tayT' || q === 'tayP' || q === 'nay') ? Math.min(1, em * 2) : em);
-        g.position.y = .46 + c.nay; g.rotation.set(c.ngua, 0, sin * .045 * di); k.tayT.rotation.set(-c.tayT, 0, -c.xoeT); k.tayP.rotation.set(-c.tayP, 0, c.xoeP); k.chanT.rotation.x = sin * .7 * di; k.chanP.rotation.x = -sin * .7 * di; k.dau.rotation.set(c.dau - c.ngua * .5 + th * .02, Math.sin(t * .7 + n.cg) * .1 * (1 - di) + (s.nhin || 0), -sin * .05 * di + th * .015); if (k.duoi) k.duoi.rotation.set(0, Math.sin(t * 3 + n.cg) * .25 + sin * .2 * di, 0);
+        g.position.y = .46 + c.nay; g.rotation.set(c.ngua, 0, sin * .045 * di); k.tayT.rotation.set(-c.tayT, 0, -c.xoeT); k.tayP.rotation.set(-c.tayP, 0, c.xoeP); k.chanT.rotation.x = sin * .7 * di + c.goi - (c.goi > .01 ? c.ngua * c.goi / 1.5 : 0); k.chanP.rotation.x = -sin * .7 * di + c.goi - (c.goi > .01 ? c.ngua * c.goi / 1.5 : 0); k.dau.rotation.set(c.dau - c.ngua * .5 + th * .02, Math.sin(t * .7 + n.cg) * .1 * (1 - di) + (s.nhin || 0), -sin * .05 * di + th * .015); if (k.duoi) k.duoi.rotation.set(0, Math.sin(t * 3 + n.cg) * .25 + sin * .2 * di, 0);
         for (const q of vatTay) n.tay[q].visible = s.tay === q; for (const q in deoLung) n.deo[q].visible = !!s.deo?.has(q); if (s.tay) { const h = n.tay[s.tay]; h.rotation.x = c.tayP - c.ngua; }
-        n.goc.position.set(s.x, s.y || 0, s.z); let q = s.h - n.goc.rotation.y; q = Math.atan2(Math.sin(q), Math.cos(q)); n.goc.rotation.y += n.moi ? q * (1 - Math.exp(-dt * 10)) : q; n.moi = true;
+        n.goc.position.set(s.x, s.y || 0, s.z); if (s.ti) n.goc.scale.setScalar(s.ti); let q = s.h - n.goc.rotation.y; q = Math.atan2(Math.sin(q), Math.cos(q)); n.goc.rotation.y += n.moi ? q * (1 - Math.exp(-dt * 10)) : q; n.moi = true;
     }
     const dauLua = (n, ten) => { const h = n.tay[ten]; h.updateWorldMatrix(true, false); return n.dau.set(0, ten === 'longden' ? -.21 : ten === 'motnen' ? .41 : .5, ten === 'longden' ? .475 : 0).applyMatrix4(h.matrixWorld); };
     const boNguoi = n => { canh.remove(n.goc); n.mat.dispose(); n.ten && (canh.remove(n.ten), n.ten.material.map.dispose(), n.ten.material.dispose()); n.loi && canh.remove(n.loi); };
@@ -202,7 +204,10 @@ export function dungCanh(canvas, kho, { nhe = false, giu = false } = {}) {
     function co() { const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1; may.setPixelRatio(Math.min(devicePixelRatio || 1, nhe ? 1.25 : 2) * tyLe); may.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); cao.value = h * may.getPixelRatio() * .95; }
     const nhaSang = new Set(); let chuongG = 0, chuongV = 0, chayV = 0;
 
+    let chua = null;
     const api = {
+        /** Dựng trong lòng chùa khi lần đầu bước vào, khỏi tốn gì cho người chỉ đi ngoài làng. */
+        chua() { if (!chua) { chua = dungChua(U.uCam, U.uT, { nhe }); chua.cao.value = cao.value; canh.add(chua.goc); } return chua; },
         cam, co, phun, toSang, dongU: U, get cho() { return may.info.render; }, rung(x) { rung = Math.max(rung, x); }, chat(x) { tyLe = x; co(); },
         thayAo(cg, a) { if (toiN) boNguoi(toiN); toiN = taoNguoi(cg, a); if (ba) boNguoi(ba); ba = taoNguoi(cg, '#7a2cb0', .96); },
         thapNha(i) { if (nhaSang.has(i)) return false; nhaSang.add(i); const n = C.nha[i], c = Math.cos(n.quay), s = Math.sin(n.quay); toSang(n.x, n.z, 11, 1, .85); toSang(n.x + s * 3, n.z + c * 3, 6, 1, 1); phun(n.cx, 1.6, n.cz, 40, { luc: 3.4, m: ['#ffd263', '#ff7a3a', '#fff1c0'] }); return true; },
@@ -218,7 +223,7 @@ export function dungCanh(canvas, kho, { nhe = false, giu = false } = {}) {
         ve(s, dt) {
             const t = s.t; U.uT.value = t; den.length = 0; soLua = 0; const p = s.toi; mLua.uniforms.uGio.value += ((s.gio || 0) - mLua.uniforms.uGio.value) * Math.min(1, dt * 5); U.uXuan.value += ((s.xuan || 0) - U.uXuan.value) * Math.min(1, dt * 1.2);
             // Người chơi và khách
-            if (toiN) { dang(toiN, { ...p, t }, dt); toiN.goc.visible = !s.anToi; const ten = p.tay; if (ten && ten !== 'ongtre') { const d = dauLua(toiN, ten); if (ten === 'longden') themDen(d.x, d.y, d.z, 7.5 + Math.sin(t * 5) * .15); else if (ten === 'motnen') themDen(d.x, d.y + .1, d.z, 5.5); else if (p.lua > 0) { const l = p.lua, b = p.bung > 0 ? 1.5 : 1; themLua(d.x, d.y + .02, d.z, (.42 + .5 * l) * b, 1); themDen(d.x, d.y + .25, d.z, (5 + 6 * l) * (b > 1 ? 1.25 : 1) * (1 + Math.sin(t * 13) * .015)); if (Math.random() < dt * 14 * l) phun(d.x, d.y + .15, d.z, 1, { m: ['#ffb347'], luc: .5, len: 1, co: .06, song: .8, nang: -.6 }); } else if (Math.random() < dt * 9) phun(d.x, d.y, d.z, 1, { m: ['#30262a'], luc: .2, len: .6, co: .35, song: 1.6, nang: -.2 }); } }
+            if (toiN) { dang(toiN, { ti: 1, ...p, t }, dt); toiN.goc.visible = !s.anToi; const ten = p.tay; if (ten && ten !== 'ongtre') { const d = dauLua(toiN, ten); if (ten === 'longden') themDen(d.x, d.y, d.z, 7.5 + Math.sin(t * 5) * .15); else if (ten === 'motnen') themDen(d.x, d.y + .1, d.z, 5.5); else if (p.lua > 0) { const l = p.lua, b = p.bung > 0 ? 1.5 : 1; themLua(d.x, d.y + .02, d.z, (.42 + .5 * l) * b, 1); themDen(d.x, d.y + .25, d.z, (5 + 6 * l) * (b > 1 ? 1.25 : 1) * (1 + Math.sin(t * 13) * .015)); if (Math.random() < dt * 14 * l) phun(d.x, d.y + .15, d.z, 1, { m: ['#ffb347'], luc: .5, len: 1, co: .06, song: .8, nang: -.6 }); } else if (Math.random() < dt * 9) phun(d.x, d.y, d.z, 1, { m: ['#30262a'], luc: .2, len: .6, co: .35, song: 1.6, nang: -.2 }); } }
             if (s.minhTen && !tenMinh) tenMinh = nhan('Bạn'); if (tenMinh) { tenMinh.visible = !!s.minhTen && !s.anToi; tenMinh.position.set(p.x, (s.khach || []).some(q => q.ten && Math.hypot(q.x - p.x, q.z - p.z) < 3) ? 2.4 : 1.95, p.z); } vongMinh.visible = !!s.minh; if (s.minh) { vongMinh.position.set(p.x, .06, p.z); vongMinh.scale.setScalar(1 + Math.sin(t * 3) * .04); }
             const co2 = new Set(); for (const q of s.khach || []) {
                 co2.add(q.id); let n = khach.get(q.id); if (n && (n.cg !== q.cg || n.ao !== q.ao)) { boNguoi(n); n = null; } if (!n) { n = taoNguoi(q.cg, C.ao[q.ao][1], q.ti || 1); n.ao = q.ao; if (q.ten) n.ten = nhan(q.ten); khach.set(q.id, n); }
@@ -233,7 +238,8 @@ export function dungCanh(canvas, kho, { nhe = false, giu = false } = {}) {
             if (ba) nho(ba, 1.9, 90.2, quayVe(1.9, 90.2, p.x, p.z), { dang: s.ba || '' });
             for (const [i, v] of vit.entries()) { const a = t * .06 + i * .34; v.position.set(Math.cos(a) * 9, .02 + Math.sin(t * 2 + i) * .02, 40 + Math.sin(a) * 12); v.rotation.y = -a; }
             // Lửa cố định: bồn lửa đình, nến bàn thờ, đèn đá đã thắp
-            if (s.lang !== false) { themLua(-3.9, 1.45, -12.4, 2.5, 7); themLua(-3.75, 1.3, -12.2, 1.7, 9); themDen(-3.9, 2.1, -12.4, 10.5 + Math.sin(t * 9) * .3); if (Math.random() < dt * 12) phun(-3.9, 1.8, -12.4, 1, { m: ['#ff9a3a', '#ffd263'], luc: .7, len: 2, co: .08, song: 1.5, nang: -.5, rong: .7 }); }
+            if (chua) { chua.goc.visible = !!s.chua; if (s.chua) { const c = s.chua; c.x = p.x; c.z = p.z - Z0; chua.cao.value = cao.value; chua.ve(c, t, dt, themLua, (x, y, z) => phun(x, y + .05, z, 10, { m: ['#ffd263', '#fff1c0'], luc: .7, len: .9, co: .07, song: .8, nang: .5 })); themDen(0, 3.2, Z0 - 8.4, 9.5 + 3 * c.sang); themDen(-2.4, 2.6, Z0 - 11.4, 5 + 2 * c.sang); themDen(2.4, 2.6, Z0 - 11.4, 5 + 2 * c.sang); themDen(0, 3, Z0 - 3, 7); } }
+            if (s.lang !== false && !s.chua) { themLua(-3.9, 1.45, -12.4, 2.5, 7); themLua(-3.75, 1.3, -12.2, 1.7, 9); themDen(-3.9, 2.1, -12.4, 10.5 + Math.sin(t * 9) * .3); if (Math.random() < dt * 12) phun(-3.9, 1.8, -12.4, 1, { m: ['#ff9a3a', '#ffd263'], luc: .7, len: 2, co: .08, song: 1.5, nang: -.5, rong: .7 }); }
             if (s.tho) { for (const x of [-1.05, 1.05]) themLua(x, 1.86, 93.25, .34, 11 + x); themDen(0, 2.3, 93, 9); }
             if (s.nhang > 0) { if (Math.random() < dt * 9 * s.nhang) phun((Math.random() - .5) * .8, 2.3, -50 + (Math.random() - .5) * .8, 1, { m: ['#3a2a2c', '#33302f'], luc: .12, len: .55, co: .8, song: 3.4, nang: -.05 }); themDen(0, 2.2, -50, 6); }
             // Cận cảnh thì thắp thêm một ngọn phía người xem để mặt nhân vật không chìm trong tối
@@ -259,7 +265,7 @@ export function dungCanh(canvas, kho, { nhe = false, giu = false } = {}) {
             den.sort((a, b) => Math.hypot(a[0] - p.x, a[2] - p.z) - Math.hypot(b[0] - p.x, b[2] - p.z)); denU.phang.fill(0); den.slice(0, DEN).forEach((d, i) => denU.phang.set(d, i * 4));
             // Máy quay
             const doc = cam.aspect < 1, hep = Math.max(0, .75 - cam.aspect), em = mq.moi ? 1 : 1 - Math.exp(-dt * (s.may ? 3.6 : 5)); let f = doc ? 60 : 50;
-            if (p.z > 87.5 && !s.may) { const q = Math.atan2(Math.sin(-mq.h), Math.cos(-mq.h)); mq.h = mq.moi ? 0 : mq.h + q * (1 - Math.exp(-dt * 4)); } if (s.may) { const m = s.may, l = m.xa && doc ? 1 + hep * m.xa : 1; dE.set(m.n[0] + (m.e[0] - m.n[0]) * l, m.n[1] + (m.e[1] - m.n[1]) * l, m.n[2] + (m.e[2] - m.n[2]) * l); dN.set(...m.n); f = m.f || f; mq.h = Math.atan2(dN.x - dE.x, dN.z - dE.z); }
+            if (p.z > 87.5 && !s.may) { const q = Math.atan2(Math.sin(-mq.h), Math.cos(-mq.h)); mq.h = mq.moi ? 0 : mq.h + q * (1 - Math.exp(-dt * 4)); } if (s.may) { const m = s.may, l = m.xa && doc ? 1 + hep * m.xa : 1; dE.set(m.n[0] + (m.e[0] - m.n[0]) * l, m.n[1] + (m.e[1] - m.n[1]) * l, m.n[2] + (m.e[2] - m.n[2]) * l); dN.set(...m.n); f = m.f || f; mq.h = Math.atan2(dN.x - dE.x, dN.z - dE.z); if (s.nhin) { const a = dN.x - dE.x, b = dN.z - dE.z, c1 = Math.cos(s.nhin[0]), s1 = Math.sin(s.nhin[0]); dN.x = dE.x + a * c1 + b * s1; dN.z = dE.z - a * s1 + b * c1; dN.y += s.nhin[1] * Math.hypot(a, b); } if (s.chua) dE.x = Math.max(-7.6, Math.min(7.6, dE.x)); }
             else { mq.tayLuc = Math.max(0, (mq.tayLuc || 0) - dt); if (!mq.tayLuc) mq.tay = (mq.tay || 0) * (1 - Math.min(1, dt * 2)); if (p.v > .4) { let q = p.h - mq.h; q = Math.atan2(Math.sin(q), Math.cos(q)); if (s.dan || Math.abs(q) < 2.5) mq.h += q * (1 - Math.exp(-dt * 1.5)); } if (mq.moi && p.z <= 87.5) mq.h = p.h; const h = mq.h + (mq.tay || 0), dn = mq.dn = (mq.dn || 0) + (Math.min(6, s.doan || 0) - (mq.dn || 0)) * Math.min(1, dt), y = 3.5 + hep * 1.7 + dn * .32; let d = 6.3 + hep * 3.4 + dn * .42; for (let i = 0; i < 7 && vatChan.some(([x, z, r]) => [1, .6].some(k => Math.hypot(p.x - Math.sin(h) * d * k - x, p.z - Math.cos(h) * d * k - z) < r * (k < 1 ? .8 : 1))); i++) d *= .82; dE.set(p.x - Math.sin(h) * d, y, p.z - Math.cos(h) * d); dN.set(p.x + Math.sin(h) * 1.7, 1.35, p.z + Math.cos(h) * 1.7); if (p.z > 86.5) { dE.y = 2.6; dE.x = p.x - Math.sin(h) * 4.6; dE.z = p.z - Math.cos(h) * 4.6; } }
             mq.e.lerp(dE, em); mq.n.lerp(dN, em);
             // Máy quay không chui vào thân cây: chạm thân nào thì trượt vòng ra ngoài thân ấy
@@ -269,7 +275,7 @@ export function dungCanh(canvas, kho, { nhe = false, giu = false } = {}) {
             may.render(canh, cam);
         },
         chup() { return canvas.toDataURL('image/jpeg', .9); }, kichThuoc(w, h) { mq.lx = mq.ly = 0; cam.clearViewOffset(); may.setPixelRatio(1); may.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); cao.value = h * .95; },
-        bo() { for (const n of [toiN, ba, ...khach.values(), ...Object.values(npc)]) if (n) boNguoi(n); for (const g of bo) g.dispose(); for (const x of [vongMinh.geometry, vongMinh.material, chung, dat.material, dat.geometry, troi.material, troi.geometry, datTex, bangSang, bangNhieu, mLua, mHat, gLua, gHat, mMoc, mBong, gBong]) x.dispose(); may.dispose(); may.forceContextLoss(); }
+        bo() { for (const n of [toiN, ba, ...khach.values(), ...Object.values(npc)]) if (n) boNguoi(n); for (const g of bo) g.dispose(); chua?.bo(); for (const x of [vongMinh.geometry, vongMinh.material, chung, dat.material, dat.geometry, troi.material, troi.geometry, datTex, bangSang, bangNhieu, mLua, mHat, gLua, gHat, mMoc, mBong, gBong]) x.dispose(); may.dispose(); may.forceContextLoss(); }
     };
     co(); return api;
 }

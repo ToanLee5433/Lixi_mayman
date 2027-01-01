@@ -104,7 +104,7 @@
 @media (max-height:480px) {.dang-viec .xuan-chang {visibility:hidden}}
 /* Sảnh trên điện thoại: thấy nút chơi ngay, không phải cuộn */
 @media (max-width:700px),(max-height:480px) {.xuan-sanh .gop-chinh {gap:12px;margin-top:0} .xuan-sanh .chay-bia {aspect-ratio:16/9} .xuan-sanh .gop-chinh > div {display:flex;flex-wrap:wrap;gap:10px} .xuan-sanh .gop-chinh h2 {width:100%;margin:0;font-size:1.4rem} .xuan-sanh .gop-chinh .btn {flex:1 1 auto;min-width:0;padding-inline:14px} .xuan-sanh .gop-chinh p {order:3;width:100%;margin:0}}
-@media (max-width:700px) and (max-height:620px) {.xuan-sanh .chay-bia {aspect-ratio:5/2;object-position:50% 45%} .xuan-sanh .gop-chinh {padding-top:6px} .xuan-sanh .gop-chinh h2 {font-size:1.25rem}}
+@media (max-width:700px) and (max-height:700px) {.xuan-sanh .chay-bia {aspect-ratio:5/2;object-position:50% 45%} .xuan-sanh .gop-chinh {padding-top:6px} .xuan-sanh .gop-chinh h2 {font-size:1.25rem}}
 @media (max-width:700px) {.xuan-sanh .gop-chinh {padding-top:10px}}
 /* Vòng tiến độ quanh ngón tay, gió, tìm bạn */
 .xuan-vong {position:absolute;z-index:5;width:128px;height:128px;margin:-64px;border-radius:50%;background:conic-gradient(#ffd263 calc(var(--k,0)*360deg),#1c060999 0);-webkit-mask:radial-gradient(closest-side,#0000 80%,#000 82%);mask:radial-gradient(closest-side,#0000 80%,#000 82%);pointer-events:none} .xuan-vong[hidden] {display:none} .xuan-vong.xong {background:#7fe8c0}
@@ -128,3 +128,18 @@
 @media (max-height:480px) {.xuan-ket .xuan-cuoi {grid-template-columns:minmax(0,210px) minmax(0,1fr);padding:12px 16px} .xuan-cuoi h2 {font-size:1.35rem} .xuan-ke2 {margin:2px 0;font-size:.95rem}}
 .xuan-dan li {display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:0 10px} .xuan-dan i {grid-row:1/3} .xuan-dan b {align-self:end;line-height:1.25} .xuan-dan span {grid-area:2/2;align-self:start;margin:0;font-size:.9rem} .xuan-dan button {grid-area:1/3/3/4;align-self:center;white-space:nowrap}
 .xuan-cuoi-nut {grid-auto-flow:dense}
+/* Đi lễ trong chùa: bảng việc thấp, trong suốt dần lên để cảnh chùa vẫn chiếm phần lớn */
+.xuan-viec.xuan-le {padding:11px 16px 10px;border-width:1.5px;background:linear-gradient(#3a0a0ccc,#2a0708f2);text-align:center}
+.xuan-le h2 {font-size:1.2rem} .xuan-le p {margin:4px 0 10px;font-size:.96rem;line-height:1.42} .xuan-le h2 + .btn,.xuan-le h2 + .xuan-le-vat {margin-top:10px}
+.xuan-le .cap-nut {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px} .xuan-le .cap-nut .btn {width:100%;min-width:0;min-height:48px;margin:0;padding-inline:8px}
+.xuan-le .text-button {display:block;min-height:44px;margin:2px auto -6px;font-size:.9rem;opacity:.85}
+.xuan-le-vat {display:grid;grid-template-columns:repeat(3,1fr);gap:8px} .xuan-le-vat button {min-height:52px;border:1.5px solid #ffcf6a;border-radius:14px;background:#8f1a12;color:#fff6e0;font:900 1.04rem/1.15 var(--serif)} .xuan-le-vat button:focus-visible {outline:3px solid #fff1c0} .xuan-le-vat button:disabled {background:#17704c;border-color:#7fe8c0}
+.xuan-lay {display:flex;justify-content:center;gap:12px;margin:0 0 10px;list-style:none} .xuan-lay li {width:16px;height:16px;border:2px solid #ffcf6a;border-radius:50%} .xuan-lay .xong {background:#ffd263;box-shadow:0 0 10px #ffd263}
+.xuan-man {position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .45s;background:radial-gradient(circle at 50% 45%,#5a2a10,#100506 75%)} .xuan-man.bat {opacity:1}
+.xuan-diem {position:absolute;inset:0;z-index:2;pointer-events:none} .xuan-diem button {position:absolute;left:0;top:0;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 13px 0 10px;border:1.5px solid #ffcf6a90;border-radius:22px;background:#1c0a0acc;color:#fff6e0;font:700 .9rem/1.1 "Be Vietnam Pro",sans-serif;white-space:nowrap;pointer-events:auto} .xuan-diem button[hidden] {display:none} .xuan-diem button::before {content:"";width:11px;height:11px;border-radius:50%;background:#ffd263;box-shadow:0 0 9px 2px #ffb03a} .xuan-diem button.chon {background:#a81a10;border-color:#fff1c0}
+@media (max-height:480px) {.xuan-viec.xuan-le {padding:9px 13px} .xuan-le h2 {font-size:1.08rem} .xuan-le p {margin:3px 0 7px;font-size:.9rem}}
+@media (prefers-reduced-motion:reduce) {.xuan-man {transition:none}}
+/* Sảnh: nút đi cả làng một hàng, hai lối đi nhanh chia đôi hàng dưới */
+:root:not(#_):not(#__) .xuan-sanh .gop-chinh .btn.ca {flex:1 1 100%}
+/* Điện thoại thấp (360x640): ảnh bìa và nút gọn lại để cả ba lối vào đều thấy ngay */
+@media (max-width:700px) and (max-height:700px) {:root:not(#_):not(#__) .xuan-sanh .chay-bia {aspect-ratio:3/1;object-position:50% 40%} :root:not(#_):not(#__) .xuan-sanh .gop-chinh {gap:8px} :root:not(#_):not(#__) .xuan-sanh .gop-chinh > div {gap:8px} :root:not(#_):not(#__) .xuan-sanh .gop-chinh h2 {font-size:1.12rem} :root:not(#_):not(#__) .xuan-sanh .gop-chinh .btn:has(small) {min-height:48px;margin-block:0;padding-block:4px}}
