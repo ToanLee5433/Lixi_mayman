@@ -97,7 +97,7 @@ const Chung = (() => {
                 // Chưa rao số nào thì nút chỉ là chỗ chờ, người mới khỏi tưởng đó là nút bắt đầu.
                 if (n && $('kinh').textContent !== 'Kinh!') { $('kinh').textContent = 'Kinh!'; $('kinh').disabled = false; }
                 if (n) {
-                    const so = tui[n - 1], cau = D.verses[so % 10]; $('bong').textContent = so; $('bong').classList.remove('pop'); void $('bong').offsetWidth; $('bong').classList.add('pop');
+                    const so = tui[n - 1], cau = D.rao(so, D.seeded(v.s * 91 + so)); $('bong').textContent = so; $('bong').classList.remove('pop'); void $('bong').offsetWidth; $('bong').classList.add('pop');
                     $('cau').innerHTML = `<span class="ve-rao">${cau[0]}<br>${cau[1]}<br></span><b>Số ${D.spell(so)}!</b>`; $('vua').innerHTML = tui.slice(Math.max(0, n - 7), n - 1).reverse().map(x => `<span>${x}</span>`).join('');
                     if (moi && !thang.length) { keu('xucxac', { vol: .6 }); noi(cau.join(' ') + ' Số ' + D.spell(so)); }
                 }
@@ -286,11 +286,16 @@ const Chung = (() => {
             if (khoa !== k) {
                 khoa = k; van = v.r; dem = 0; xongVan = false; ban2?.dong();
                 const ghe2 = ds.indexOf(ban.ghe);
-                box.innerHTML = '<div data-c="co"></div><div data-c="lai"></div>';
+                box.innerHTML = '<div data-c="co"></div><p class="chung-cho" data-c="tiso" hidden></p><div data-c="lai"></div>';
                 ban2 = Hoi.quan(box.querySelector('[data-c=co]'), { ghe: ghe2, ten: ds.map((i, p) => i === ban.ghe ? 'Bạn' : ghe()[i].n),
                     di(nuoc, b) { dem += 1; luu(coVan(), b, dem, nuoc); },
-                    het() { xongVan = true; const lai = box.querySelector('[data-c=lai]'); box.querySelector('.hoi-score')?.after(lai); veTiep(lai, van); } });
+                    het(diemCo) { xongVan = true; const lai = box.querySelector('[data-c=lai]'), tiso = box.querySelector('[data-c=tiso]'); box.querySelector('.hoi-score')?.after(tiso, lai); veTiep(lai, van);
+                        // Người thắng tự ghi một ván vào ghế mình; h nhớ ván đã ghi để tải lại trang không cộng thêm.
+                        const toi = ghe()[ban.ghe], dau = van % 100 + 1;
+                        if (diemCo && ghe2 >= 0 && diemCo[ghe2] > diemCo[1 - ghe2] && toi && toi.h !== dau) ban.trangThai({ s: (toi.s || 0) + 1, h: dau }); } });
             }
+            const tiso = box.querySelector('[data-c=tiso]');
+            if (tiso) { const q = ds.map(i => [i === ban.ghe ? 'Bạn' : ghe()[i].n, ghe()[i].s || 0]); tiso.hidden = !q.some(x => x[1]); tiso.textContent = `Tỉ số cả buổi: ${q.map(([n, s]) => `${n} ${s}`).join(' · ')}`; }
             if (dem === 0 && !box.dataset.toi) { box.dataset.toi = '1'; toiCho(box); }
             if (xongVan) veTiep(box.querySelector('[data-c=lai]'), van);
             const q = moiNhat(v);

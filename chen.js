@@ -71,7 +71,7 @@ const Chen = (() => {
     function laySan() {
         if (daLay || navigator.connection?.saveData || !coBaChieu()) return;
         daLay = true;
-        for (const tep of ['chen-canh.js?v=tro3', 'three.js?v=188']) document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href: tep }));
+        for (const tep of ['chen-canh.js?v=nhanh1', 'three.js?v=188']) document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href: tep }));
     }
 
     function lobby(stage) {
@@ -254,7 +254,7 @@ const Chen = (() => {
         const $ = s => root.querySelector(s), board = $('#cc-ban'), center = $('#cc-giua'), herd = root.querySelector('.cc-ngua');
         const chat = t.local ? null : chatBox(root, t), voice = t.local ? null : voiceBox(root);
         for (const m of chatLog) chat?.add(...m);
-        let canh = null, caCho = false, dungTay = 0, shown = null, viewer = 0, sel = null, card = 0, trap = -1, trapping = false, busy = false, fast = false, closed = false, scores = [], recap = [], cw = 70, ch = 70, run = 0, tally = { noi: 0, mam: 0 }, ticking = 0, lastTick = 99;
+        let dangDung = null, canh = null, caCho = false, dungTay = 0, shown = null, viewer = 0, sel = null, card = 0, trap = -1, trapping = false, busy = false, fast = false, closed = false, scores = [], recap = [], cw = 70, ch = 70, run = 0, tally = { noi: 0, mam: 0 }, ticking = 0, lastTick = 99;
         let gon = 1, moRecap = false; // gon < 1: chuyện của người khác, lướt nhanh
         const wait = ms => new Promise(done => setTimeout(done, closed ? 0 : fast || calm() ? Math.min(ms, 90) : ms * gon));
         const seats = () => t.seats();
@@ -268,12 +268,13 @@ const Chen = (() => {
         };
 
         // ---------- Khổ bàn ----------
+        const khungCho = () => { const box = $('#cc-vong'), W = box.clientWidth, H = box.clientHeight, tren = Math.max(48, Math.min(64, H * .11)); return [W, H, { x: 3, y: tren, w: W - 6, h: H - tren - 6 }]; };
         function size() {
             const box = $('#cc-vong'), W = box.clientWidth, H = box.clientHeight; if (!W || !H) return;
-            if (canh) { const tren = Math.max(48, Math.min(64, H * .11)); canh.khung(W, H, { x: 3, y: tren, w: W - 6, h: H - tren - 6 }); frame(); return; }
+            if (canh) { canh.khung(...khungCho()); frame(); return; }
             let w = Math.floor(W / C.RONG), h = Math.floor((H - 46) / C.CAO); // chừa chỗ cho biển sạp vàng phía trên
             w = Math.min(w, Math.floor(h * 1.45), 90); h = Math.min(h, Math.floor(w * 1.3), 82);
-            cw = w; ch = h; board.style.setProperty('--cw', w + 'px'); board.style.setProperty('--ch', h + 'px'); board.style.setProperty('--o', Math.min(w, h) + 'px');
+            cw = w; ch = h; board.style.setProperty('--cw', w + 'px'); board.style.setProperty('--ch', h + 'px'); board.style.setProperty('--o', Math.min(w, h) + 'px'); board.classList.toggle('nho', h < 42);
             if (shown) horses();
         }
         const watch = new ResizeObserver(size); watch.observe($('#cc-vong'));
@@ -285,9 +286,11 @@ const Chen = (() => {
             nut.forEach((el, i) => { const r = canh.o(i); el.style.cssText += `;left:${r.x.toFixed(1)}px;top:${r.y.toFixed(1)}px;width:${r.w.toFixed(1)}px;height:${r.h.toFixed(1)}px`; });
             const rong = canh.co; root.classList.toggle('cc-nho', rong < 62); cw = ch = Math.max(30, rong); board.style.setProperty('--o', Math.min(104, Math.max(40, rong)) + 'px');
         }
+        const baySap = (c, i) => { const s = shown.sap[i]; c.sap(i, { hinh: s ? goods(s.h) : null, them: s ? s.l + (shown.su === 'giaothua' ? 3 : 0) : 0 }); };
+        const datNgua = c => c.ngua(shown.p.map((p, g) => ({ nv: p.nv, pos: p.pos, minh: g === viewer })));
         function scene() { // đưa ván đang diễn vào cảnh
             if (!canh || !shown) return;
-            C.TILES.forEach((tile, i) => { if (tile.k !== 'sap') return; const s = shown.sap[i]; canh.sap(i, { hinh: s ? goods(s.h) : null, them: s ? s.l + (shown.su === 'giaothua' ? 3 : 0) : 0 }); });
+            C.TILES.forEach((tile, i) => { if (tile.k === 'sap') baySap(canh, i); });
             canh.lan(shown.sap[shown.lan] ? shown.lan : -1); canh.vang(shown.sap[shown.vang] ? shown.vang : -1); canh.gio(gioCua(shown)); horses();
         }
         const quanh = g => { const o = C.TILES[shown.p[g].pos]; return C.TILES.map((_, i) => i).filter(i => Math.abs(C.TILES[i].x - o.x) + Math.abs(C.TILES[i].y - o.y) <= 3); };
@@ -306,13 +309,28 @@ const Chen = (() => {
         }
         const look = (list, sat = 2.1) => { if (canh && !fast && !calm()) canh.nhin(list, sat, 120); };
         if (coBaChieu()) {
+            // Máy mạnh dựng kịp ngay thì vào thẳng chợ 3D. Máy yếu (hay mạng chậm) thì sau nửa giây hiện bàn phẳng cho chơi luôn,
+            // chợ 3D dựng dần phía sau rồi thay vào lúc không ai đang đi.
+            let manh = (window.May?.muc ?? 'du') === 'du' && !(navigator.hardwareConcurrency <= 4) && !(navigator.deviceMemory <= 4);
             root.classList.add('cc-cho-canh');
-            Nhac.nhuong(import('./chen-canh.js?v=tro3')).then(mod => {
+            const hienPhang = () => { if (!canh && !closed) root.classList.remove('cc-cho-canh'); };
+            setTimeout(() => { if (manh && moi) setTimeout(hienPhang, 1700); else hienPhang(); }, 500); // máy mạnh đã tải xong thì đợi thêm chút, khỏi thấy bàn phẳng chớp qua
+            const xongDien = async () => { while (!closed && (busy || !shown || document.hidden || ngon.size)) await new Promise(xong => setTimeout(xong, 150)); };
+            let moi = null;
+            (async () => {
+                const mod = await Nhac.nhuong(import('./chen-canh.js?v=nhanh1'));
                 if (closed) return;
-                canh = mod.dungCho($('#cc-canh'), { nhe: calm() || document.documentElement.dataset.canh === 'it', calm: calm(), nha: C.HOMES, o: C.TILES, ke: C.NEXT, mauGhe: COLOR, doi: place });
+                const luc = performance.now();
+                moi = mod.dungCho($('#cc-canh'), { nhe: calm() || document.documentElement.dataset.canh === 'it', calm: calm(), nha: C.HOMES, o: C.TILES, ke: C.NEXT, mauGhe: COLOR, doi: place });
+                dangDung = moi;
+                if (performance.now() - luc > 90) manh = false; // mới bước đầu đã ì thì là máy yếu, cho chơi bàn phẳng ngay
+                await moi.chuanBi(...khungCho(), shown ? [() => C.TILES.forEach((tile, i) => { if (tile.k === 'sap') baySap(moi, i); }), () => datNgua(moi)] : [], () => root.classList.contains('cc-cho-canh'));
+                await xongDien();
+                if (closed) return;
+                canh = moi; dangDung = null;
                 root.classList.remove('cc-cho-canh'); root.classList.add('cc-3d'); herd.innerHTML = ''; $('[data-c=xa]').hidden = false;
                 size(); if (shown) { draw(); frame(true); }
-            }).catch(error => { console.warn('Không dựng được chợ 3D:', error); canh = null; root.classList.remove('cc-cho-canh', 'cc-3d'); size(); });
+            })().catch(error => { console.warn('Không dựng được chợ 3D:', error); if (!closed) moi?.dong(); canh = dangDung = null; root.classList.remove('cc-cho-canh', 'cc-3d'); size(); if (shown) draw(); });
         }
 
         // ---------- Ngựa ----------
@@ -321,10 +339,10 @@ const Chen = (() => {
             const off = [[[0, 0]], [[-.21, 0], [.21, 0]], [[-.23, -.07], [.23, -.07], [0, .12]], [[-.21, -.13], [.21, -.13], [-.21, .12], [.21, .12]]][Math.max(0, here.length - 1)][k];
             return [(x + .5 + off[0]) * cw, (y + .7 + off[1]) * ch];
         }
-        const herdSize = () => Math.min(cw, ch) * .7;
+        const herdSize = () => Math.max(Math.min(cw, ch) * .7, Math.min(34, cw * .8)); // máy nhỏ: ngựa vẫn phải nhìn ra
         const at = ([x, y], lift = 0) => { const s = herdSize(); return `translate(${(x - s / 2).toFixed(1)}px, ${(y - s * .68 - lift).toFixed(1)}px)`; };
         function horses() {
-            if (canh) { canh.ngua(shown.p.map((p, g) => ({ nv: p.nv, pos: p.pos, minh: g === viewer }))); return; }
+            if (canh) { datNgua(canh); return; }
             if (herd.children.length !== shown.n) herd.innerHTML = shown.p.map((p, g) => `<div class="cc-con" data-con="${g}" style="--mau:${COLOR[g]}"><i></i><img src="${horse(g)}" alt="" draggable="false"><img class="cc-phi" src="${horse(g, true)}" alt="" draggable="false"></div>`).join(''); // nạp sẵn dáng phi cho khỏi chớp
             shown.p.forEach((p, g) => {
                 const el = herd.children[g], here = shown.p.map((_, i) => i).filter(i => shown.p[i].pos === p.pos);
@@ -890,7 +908,7 @@ const Chen = (() => {
         }
         function close(silent) {
             if (closed) return; closed = true; run++; clearInterval(ticking); watch.disconnect(); removeEventListener('keydown', keys);
-            canh?.dong(); canh = null;
+            canh?.dong(); dangDung?.dong(); canh = dangDung = null;
             t.onRound = null; if (t.local) t.leave(); else { t.onChange = null; if (typeof BaiThoai !== 'undefined' && silent) BaiThoai.stop(); }
             if (typeof App !== 'undefined') App.gameMusic(null);
             root.remove();

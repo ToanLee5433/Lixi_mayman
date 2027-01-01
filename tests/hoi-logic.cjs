@@ -109,4 +109,59 @@ const count = line => line.trim().split(/\s+/).length;
 for (const [six, eight] of [...H.verses, ...H.words.map(w => w.slice(2))]) assert.deepEqual([count(six), count(eight)], [6, 8], six);
 for (const [key, region] of Object.entries(H.regions)) assert.match(H.judgeTray(key, region.suggest)[0], key === 'nam' ? /Cầu sung vừa đủ xài/ : /Mâm chuẩn/);
 for (let i = 0; i < H.rounds.length; i++) assert.equal(H.beatRow('tet', i).length, 8);
+// Khách nhờ bày mâm: đơn nào cũng giải được, mách nước ra mâm đúng, câu đố đơn mỗi ngày không lẫn quả.
+assert.equal(H.mamKhach.length, 12);
+for (const don of H.mamKhach) {
+    const mam = H.mamGiai(don); assert.ok(mam, don.ten); assert.equal(Object.keys(mam).length, 5);
+    assert.ok(H.mamKiem(don, mam).every(Boolean), don.ten); assert.ok(!H.mamKiem(don, {}).every(Boolean), don.ten);
+    for (const dk of don.dk) for (const q of dk.q) assert.ok(H.fruits[q], q);
+    const chuoi = !!mam.chuoi; for (const [q, o] of Object.entries(mam)) assert.ok(q === 'chuoi' ? o === 'n' : H.mamCho(chuoi).includes(o), don.ten);
+}
+for (let i = 0; i < 400; i++) {
+    const key = new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10), don = H.mamNgay(key);
+    assert.equal(don.dk.length, 5); assert.deepEqual(plain(H.mamNgay(key).dk), plain(don.dk));
+    assert.equal(new Set(don.dk.map(d => d.q[0])).size, 5); assert.ok(don.dk.filter(d => d.o).length <= 2);
+    if (i < 20) assert.ok(H.mamGiai(don), key);
+}
+// Đố vui: câu không trùng, tầng nào cũng ra đủ năm câu khác nhau, đề mỗi ngày ai cũng giống ai.
+assert.equal(new Set(H.quiz.map(q => q[0])).size, H.quiz.length);
+for (const q of H.quiz) assert.ok([1, 2, 3].includes(q[3]), q[0]);
+for (const t of H.tang) {
+    assert.equal(t.muc.reduce((a, b) => a + b), 5);
+    const de = H.raDe(t.muc); assert.equal(new Set(de).size, 5, t.ten);
+    assert.equal(H.raDe(t.muc, H.quiz.map((q, i) => i)).length, 5);
+    const moi = H.raDe(t.muc, de); assert.ok(moi.every(i => !de.includes(i)), 'ưu tiên câu chưa biết: ' + t.ten);
+}
+assert.deepEqual(plain(H.deNgay('2027-01-01')), plain(H.deNgay('2027-01-01')));
+assert.notDeepEqual(plain(H.deNgay('2027-01-01')), plain(H.deNgay('2027-01-02')));
+// Bầu cua: việc xin lộc đếm đúng, xong thì thay việc khác, không trùng.
+{
+    const van = (bets, dice) => ({ bets, dice, baCon: { ba: 'nai', tu: 'ga', na: 'ca' } });
+    let q = H.bcTinh(['cua', 'lien', 'bao'], {}, van({ cua: 5 }, ['cua', 'tom', 'bau']), () => 0);
+    assert.deepEqual(plain(q.xong.map(x => x.id)), ['cua']); assert.equal(q.dem.lien, 1); assert.ok(!q.viec.includes('cua')); assert.equal(new Set(q.viec).size, 3);
+    assert.equal(H.bcTinh(['lien', 'bao', 'doi'], { lien: 1 }, van({ cua: 5 }, ['nai', 'tom', 'bau'])).dem.lien, 0, 'hụt thì mất chuỗi');
+    assert.deepEqual(plain(H.bcTinh(['theoba', 'rieng', 'doi'], {}, van({ nai: 5 }, ['nai', 'nai', 'bau'])).xong.map(x => x.id)), ['theoba', 'doi']);
+    assert.deepEqual(plain(H.bcTinh(['rieng', 'bao', 'bacua'], {}, van({ tom: 5, bau: 5, cua: 5 }, ['tom', 'tom', 'tom'])).xong.map(x => x.id)), ['rieng', 'bao', 'bacua']);
+    for (let i = 0; i < 300; i++) { let v = []; while (v.length < 3) v.push(H.bcMoi(v)); assert.equal(new Set(v).size, 3); assert.ok(v.filter(id => H.faces.some(f => f[0] === id)).length <= 1); }
+    assert.equal(H.baConDat({ ba: 'cua', thua: 0 }).ba, 'cua'); assert.equal(H.bcDanh(0), 'Khách ghé chiếu'); assert.equal(H.bcDanh(9), 'Dân chơi đầu xuân');
+}
+// Lô tô: câu rao đủ cho mọi số, số đang chờ tính đúng.
+for (let n = 1; n <= 90; n++) for (let k = 0; k < 3; k++) assert.equal(H.rao(n, () => k).length, 2);
+assert.equal(H.rao(21, () => 0), H.verses[1]);
+assert.deepEqual(plain(H.dangCho([[1, 0, 2], [3, 4, 0], [5, 6, 7]], n => [1, 3, 4, 5].includes(n))), [2]);
+assert.equal(H.ltDanh(0), 'Mới ngồi chiếu'); assert.equal(H.ltDanh(4), 'Tay dò có số');
+// Đọc theo nhịp: bộ tên người nhà và hàng tám ô.
+assert.deepEqual(plain(H.tenNha(' Bà Nội, Ba;Má,, Ba , ' + 'x'.repeat(30))), ['Bà Nội', 'Ba', 'Má', 'x'.repeat(10)]);
+assert.equal(H.tenNha('a,b,c,d,e,f,g,h,i,j').length, 8);
+for (let l = 0; l < H.rounds.length; l++) assert.equal(H.beatRow([[null, 'Ba'], [null, 'Má']], l).length, 8);
+assert.equal(H.luatNhip.length, 4);
+assert.equal(H.hinhCam([[1, 'a'], [1, 'a'], [2, 'b'], [1, 'a']])[1], 'b');
+// Thế cờ hôm nay: ngày nào cũng ra một thế chơi được, máy nào cũng như nhau, và nước đậm nhất đúng là đậm nhất.
+for (let i = 0; i < 60; i++) {
+    const k = new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10), q = H.quanDe(k), an = H.moves(q.board).map(m => H.nuocAn(q.board, ...m));
+    assert.deepEqual(plain(H.quanDe(k)), plain(q), k);
+    assert.ok(q.board.turn === 0 && !q.board.over && !q.board.score[0] && !q.board.score[1], k);
+    assert.equal(q.best, Math.max(...an), k); assert.equal(H.nuocAn(q.board, ...q.nuoc), q.best, k);
+    assert.ok(q.best >= 7 && an.filter(x => x === q.best).length <= 2 && new Set(an).size >= 3, k);
+}
 console.log('Passed: bầu cua payouts, 420 ô ăn quan games, 500 lô tô tickets, lunar dates, content.');

@@ -79,5 +79,7 @@ window.May = (() => {
         hong = true;
         veNha();
         addEventListener('load', veNha); // phần cuối trang có thể chưa tới
+        // Hình dựng sau này: có cái hỏng từ lúc chưa gắn vào trang nên không báo lỗi tới đây, gắn vào là đổi luôn
+        new MutationObserver(list => { for (const { addedNodes } of list) for (const node of addedNodes) if (node.nodeType === 1) { if (node.matches('img,image')) doi(node); node.querySelectorAll('img,image').forEach(doi); } }).observe(document, { subtree: true, childList: true });
     }, true);
 }

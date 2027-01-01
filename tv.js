@@ -149,18 +149,19 @@ window.Tv = (() => {
     function reveal(event, rush) {
         shown++; clearInterval(pulse);
         const money = Number(event.value) || 0, extra = event.prizeValue === -1;
-        const card = make('div', 'tv-trung' + (money >= 100000 ? ' dam' : ''));
+        const bac = Giai.bac(money, room.initialPrizes || room.prizes);
+        const card = make('div', 'tv-trung' + (bac >= 3 ? ' dam' : ''));
         card.append(
             picture(extra || money > 0 ? 'de-vui-vua' : 'dau-thuong', 'tv-de'),
             make('p', 'tv-nguoi-choi', nameOf(event.uid, event.playerName)),
             make('p', 'tv-qua chu-kim', event.prizeName),
             make('p', '', extra ? (event.extraTurnGranted === false ? 'Hết hạn mức lượt tặng rồi nha!' : 'Được mở thêm một bao nữa!')
-                : money >= 100000 ? 'Trúng đậm! Khao cả nhà đi nào!' : money > 0 ? 'Lộc về đầy tay!' : 'Lộc tinh thần, quý hơn vàng!')
+                : bac === 4 ? 'Lộc to nhất phòng! Khao cả nhà đi nào!' : bac === 3 ? 'Trúng đậm! Khao cả nhà đi nào!' : money > 0 ? 'Lộc về đầy tay!' : 'Lộc tinh thần, quý hơn vàng!')
         );
         stage.replaceChildren(card);
         board();
         // Tiền càng to thì mừng càng lớn: xu bay từ tấm thiệp, số chạy từ 0, pháo nở phía sau
-        const level = money >= 500000 ? 4 : money >= 100000 ? 3 : money > 0 || extra ? 2 : 1;
+        const level = bac || (extra ? 2 : 1);
         music(1); Vfx.celebrate(level, card.querySelector('.tv-qua')); celebrate([0, 1, 3, 6, 9][level]);
         timer = setTimeout(advance, rush ? 2500 : 7000);
     }

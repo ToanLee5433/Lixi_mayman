@@ -159,12 +159,18 @@
 .cc-giua > * {flex:none;max-width:100%}
 .cc-giua > :is(.cc-to-nho,.cc-dich,.cc-noi-to,.cc-lat) {padding:6px 10px;border-radius:14px;background:#1c0103d9;box-shadow:inset 0 0 0 1.500px #e3ad4e66}
 
+/* Bàn phẳng mà ô thấp: bỏ chữ, để hình to lên cho dễ nhìn (chạm vào ô vẫn hiện tên) */
+.cc-san:not(.cc-3d) .cc-ban.nho .cc-o:not(.dong,.cc-dinh) small {display:none}
+.cc-san:not(.cc-3d) .cc-ban.nho .cc-hang {top:18%;bottom:3%} .cc-san:not(.cc-3d) .cc-ban.nho .cc-hang img {max-width:80%}
+.cc-san:not(.cc-3d) .cc-ban.nho .cc-hinh,.cc-san:not(.cc-3d) .cc-ban.nho .cc-bc {top:5%;height:90%}
+
 /* ---------- Chợ 3D ---------- */
 .cc-canh,.cc-dung-cho,.cc-xa {display:none}
 .cc-cho-canh .cc-ban {visibility:hidden}
 .cc-cho-canh .cc-dung-cho {display:block;position:absolute;left:0;right:0;top:45%;text-align:center;font-weight:800;color:#ffe29a;animation:cc-sang .7s ease-in-out infinite alternate}
 .cc-3d .cc-vong {position:relative;display:block;overflow:clip;margin-inline:-8px;touch-action:none;cursor:grab}
-.cc-3d .cc-canh {display:block;position:absolute;inset:0;width:100%;height:100%}
+.cc-3d .cc-canh {display:block;position:absolute;inset:0;width:100%;height:100%;animation:cc-hien .35s ease-out}
+@keyframes cc-hien {from {opacity:0}}
 .cc-3d .cc-ban {position:absolute;inset:0;display:block;overflow:hidden;overflow:clip;pointer-events:none}
 .cc-3d .cc-ngua {display:none}
 .cc-3d .cc-o {position:absolute;margin:0;border-radius:12px;background:none;box-shadow:none;pointer-events:auto;scale:1;color:#3a0d0a;transition:none}

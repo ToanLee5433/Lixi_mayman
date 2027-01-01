@@ -482,6 +482,7 @@ const Wheel = {
             do { c.font = '900 ' + size + 'px "Phudu",sans-serif'; size -= 2; }
             while (c.measureText(label).width > max && size > 29);
             c.fillText(label, radius * Math.cos(a), radius * Math.sin(a) + 2, max);
+            if (Giai.bac(p.value, this.prizes) === 4) { c.font = '900 46px sans-serif'; c.fillText('★', 392 * Math.cos(a), 392 * Math.sin(a) + 2); }
         });
         c.restore();
     },
@@ -1345,6 +1346,7 @@ const App = {
     showOdds(screen, room = this.currentRoom) {
         screen.querySelector('.prize-odds')?.remove();
         if (!room) return;
+        const lui = screen.querySelector('.back-btn'); if (lui) lui.textContent = room.preview ? 'Thoát chơi thử' : 'Rời phòng';
         const panel = screen.querySelector('.play-info');
         const details = document.createElement('details');
         details.className = 'prize-odds';
@@ -1358,6 +1360,7 @@ const App = {
             const value = document.createElement('strong');
             line.style.setProperty('--swatch', Wheel.palette[i % Wheel.palette.length][0]);
             text.textContent = item.value > 0 ? this.formatMoney(item.value) : item.name;
+            if (Giai.bac(item.value, room.initialPrizes || room.prizes) === 4) line.className = 'dinh';
             if (room.mode === 'wheel' && item.value === 0 && Wheel.label(item, i) === 'Quà ' + (i + 1)) text.textContent = 'Quà ' + (i + 1) + ' · ' + item.name;
             value.textContent = (100 * item.weight / total).toLocaleString('vi-VN', { maximumFractionDigits: 3 }) + '%';
             line.append(text, value);
@@ -1472,8 +1475,8 @@ const App = {
         });
         this.showPrizeTotal(containerId);
     },
-    addPrize() { if (this.defaultPrizes.length >= 12) return this.showToast('Mỗi phòng có tối đa 12 giải.'); this.defaultPrizes.push({ name: 'Giải mới', weight: 10, value: 0 }); this.renderPrizeList(this.defaultPrizes); Sound.play('click'); },
-    removePrize(i) { if (this.defaultPrizes.length <= 2) { this.showToast('Cần ít nhất 2 giải', 'error'); Sound.play('error'); return; } this.defaultPrizes.splice(i, 1); this.renderPrizeList(this.defaultPrizes); Sound.play('click'); },
+    addPrize() { if (this.defaultPrizes.length >= 12) return this.showToast('Mỗi phòng có tối đa 12 giải.'); this.defaultPrizes = Giai.them(Giai.dong(), { name: 'Giải mới', value: 0 }); this.renderPrizeList(this.defaultPrizes); Sound.play('click'); },
+    removePrize(i) { if (this.defaultPrizes.length <= 2) { this.showToast('Cần ít nhất 2 giải', 'error'); Sound.play('error'); return; } this.defaultPrizes = Giai.bot(Giai.dong(), i); this.renderPrizeList(this.defaultPrizes); document.getElementById('prize-list').dispatchEvent(new Event('input', { bubbles: true })); Sound.play('click'); },
     equalPrizes() { const n = this.defaultPrizes.length; this.defaultPrizes.forEach((p, i) => { p.weight = (Math.floor(10000 / n) + Number(i < 10000 % n)) / 100; }); this.renderPrizeList(this.defaultPrizes); this.showToast('Đã chia đều đến 0,01%.'); Sound.play('click'); },
     applyPrizePreset(kind) {
         const presets = {
@@ -1592,6 +1595,7 @@ const App = {
     refreshDashboard(r) {
         if (!r.fair) this.processPendingDraws(r);
         const pl = r.players || [], h = r.history || [];
+        Giai.tinPhong(r);
         const version = [r.name, r.isOpen, r.createdAtMs, r.openAtMs, pl.length, h.length, JSON.stringify(r.admissions), r.maxTurns, r.mode, r.greeting, r.timerHours, r.removePrizeOnWin, JSON.stringify(r.prizes)].join('|');
         if (version === this._dashboardVersion) return;
         this._dashboardVersion = version;
@@ -1612,7 +1616,7 @@ const App = {
         if (h.length > 0) {
             const last = h[h.length - 1];
             // Đang chiếu TV thì để TV báo, khỏi lộ giải trước
-            if (this._lastHistoryLen && h.length > this._lastHistoryLen && (last.value || 0) >= 100000 && !window.Tv?.open) {
+            if (this._lastHistoryLen && h.length > this._lastHistoryLen && Giai.bac(last.value, r.initialPrizes || r.prizes) >= 3 && !window.Tv?.open) {
                 this.showToast(last.playerName + ' trúng đậm ' + last.prizeName + '! Chủ phòng thở đều nhé.');
                 Sound.play('bigwin'); Vfx.rain('xu', 30, 1.6);
             }
@@ -2474,11 +2478,12 @@ const App = {
         this.currentRoom = r;
         const from = view.from ? view.from.getBoundingClientRect() : null; // đo trước khi sửa trang
         if (!r.preview && !restored && this.currentUser) void Storage.saveWin(this.currentUser.uid, r.code, r.name, this.currentPlayer, prize.name, prize.value === -1 ? 0 : (prize.value || 0));
-        const $ = id => document.getElementById(id), big = (prize.value || 0) >= 100000, luck = prize.value === 0 && /may m[aắ]n/i.test(prize.name), extra = prize.value === -1 && prize.extraTurnGranted !== false;
+        const $ = id => document.getElementById(id), bac = Giai.bac(prize.value, r.initialPrizes || r.prizes), big = bac >= 3, luck = prize.value === 0 && /may m[aắ]n/i.test(prize.name), extra = prize.value === -1 && prize.extraTurnGranted !== false;
         const title = text => { $('result-title').textContent = text; }, message = text => { $('result-message').textContent = text; };
         if (luck) { title('Trúng gió xuân!'); message('Lộc năm nay để dành cho cú sau. Dê tin bạn.'); }
         else if (extra) { title('Thêm một lượt!'); message('Bạn được chơi thêm 1 lượt. Nóng tay rồi, tới luôn!'); }
         else if (prize.value === -1) { title('Quà đặc biệt'); message('Bạn đã đạt giới hạn 10 lượt thưởng trong phòng này.'); }
+        else if (bac === 4) { title('Lộc to nhất phòng!'); message(this.currentPlayer + ' ơi, cho dê xin vía với!'); }
         else if (big) { title('Trúng đậm rồi!'); message(this.currentPlayer + ' ơi, cho dê xin vía với!'); }
         else { title('Có lộc rồi nè!'); message('Bao mỏng hay dày, vui là được, ' + this.currentPlayer + ' nhỉ.'); }
         const tl = this.getPlayerTurnStatus(r).remaining, btn = $('btn-play-again');
@@ -2502,6 +2507,7 @@ const App = {
         this.showPayoutForm(r, prize);
         const look = {
             player: this.currentPlayer, thu: !!r.preview, from, auto: view.auto, still: restored,
+            bac, muc: (r.initialPrizes || r.prizes || []).map(p => p.value),
             onOpen: () => { if (noPrizes && !restored) this.showToast('Phòng đã hết giải thưởng!'); }
         };
         Reveal.dress(prize, look);
