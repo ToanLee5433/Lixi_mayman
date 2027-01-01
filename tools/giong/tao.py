@@ -1,4 +1,4 @@
-"""Tạo tệp tiếng cho web. Chạy: python tools/giong/tao.py [bai] [phao] [loto] [ve] [de]   (không ghi gì thì làm hết)
+"""Tạo tệp tiếng cho web. Chạy: python tools/giong/tao.py bai:ti phao:na loto ve de ghep   (GitHub Actions chia mỗi việc một máy)
 
 - Vai và giọng: tools/giong/vai.json (giọng có sẵn của VieNeu, chỉnh cao thấp, nhanh chậm cho hợp tuổi).
 - Lời: loi.json (bàn bài), phao-loi.json (Nổ Như Pháo), loto-loi.json và ve-loi.json (sinh bằng loi-co-san.cjs),
@@ -48,36 +48,29 @@ def noi(cau, ten_vai):
     return np.concatenate(manh[:-1]), d
 
 
-def bai():
-    loi, moc = doc_json('loi.json'), {}
-    for ten in ('ti', 'na', 'hai', 'tu', 'ba', 'bac', 'chu', 'co', 'di'):
-        manh, cho = [], []
-        for loai, caus in loi.items():
-            for c in caus:
-                manh.append(noi(c, ten)[0])
-                cho.append(loai)
-        x, m = goi(manh)
-        moc[ten] = {loai: [m[i] for i, l in enumerate(cho) if l == loai] for loai in loi}
-        ghi_mp3(x, f'{GOC}/art/giong/bai-{ten}.mp3', 40)
-        print('bài', ten, round(len(x) / SR), 's', flush=True)
-    ghi_js('bai-giong-moc.js', 'BaiGiongMoc', {'loi': loi, 'moc': moc})
+# Giọng nào cũng đọc được mọi câu, nên mỗi (bộ, vai) là một việc riêng, chạy song song trên nhiều máy rồi ghép lại.
+VAI_BO = {'bai': ('ti', 'na', 'hai', 'tu', 'ba', 'bac', 'chu', 'co', 'di'), 'phao': ('ti', 'na', 'hai', 'tu', 'ba', 'bac', 'chu', 'co')}
+MOC = os.path.join(GOC, 'ra', 'moc')
 
 
-def phao():
-    loi, moc = doc_json('phao-loi.json'), {}
+def cau_cua(bo, ten):
+    """Danh sách câu một vai cần thu cho một bộ, kèm khoá để ghi mốc."""
+    if bo == 'bai':
+        return [((loai, i), c) for loai, ds in doc_json('loi.json').items() for i, c in enumerate(ds)]
+    loi = doc_json('phao-loi.json')
+    cau = [c for loai, ds in loi.items() if not loai.startswith('chao_') or loai == 'chao_' + ten for c in ds]
     # "ba con cua nha!" đọc liền một hơi cho các số hay gặp; số lớn hơn thì trang vẫn ghép hai đoạn.
-    gop = [f'{d} {c}' for d in loi['dem'][1:10] for c in loi['con']]
-    for ten in ('ti', 'na', 'hai', 'tu', 'ba', 'bac', 'chu', 'co'):
-        cau = []
-        for loai, ds in loi.items():
-            if not loai.startswith('chao_') or loai == 'chao_' + ten:
-                cau += ds
-        cau = list(dict.fromkeys(cau + gop))
-        x, m = goi([noi(c, ten)[0] for c in cau], .1)
-        moc[ten] = dict(zip(cau, m))
-        ghi_mp3(x, f'{GOC}/art/giong/phao-{ten}.mp3', 40)
-        print('pháo', ten, round(len(x) / SR), 's', flush=True)
-    ghi_js('phao-giong-moc.js', 'PhaoGiongMoc', {'loi': loi, 'moc': moc})
+    cau += [f'{d} {c}' for d in loi['dem'][1:10] for c in loi['con']]
+    return [(c, c) for c in dict.fromkeys(cau)]
+
+
+def goi_vai(bo, ten):
+    ds = cau_cua(bo, ten)
+    x, m = goi([noi(c, ten)[0] for _, c in ds], .12 if bo == 'bai' else .1)
+    ghi_mp3(x, f'{GOC}/art/giong/{bo}-{ten}.mp3', 40)
+    os.makedirs(MOC, exist_ok=True)
+    json.dump([[k, mm] for (k, _), mm in zip(ds, m)], open(f'{MOC}/{bo}-{ten}.json', 'w', encoding='utf-8'), ensure_ascii=False)
+    print(bo, ten, round(len(x) / SR), 's', flush=True)
 
 
 def le(bo):
@@ -85,6 +78,20 @@ def le(bo):
         for c in caus:
             ghi_mp3(noi(c, LE_TUNG_CAU[bo])[0], f'{GOC}/art/giong/c/{ma(c)}.mp3', 40)
     print(bo, 'xong', flush=True)
+
+
+def ghep():
+    """Ghép mốc của các vai thành hai tệp mốc trang web dùng, và bảng câu đã có tiếng."""
+    for bo, ten_tep, bien in (('bai', 'bai-giong-moc.js', 'BaiGiongMoc'), ('phao', 'phao-giong-moc.js', 'PhaoGiongMoc')):
+        moc = {}
+        for ten in VAI_BO[bo]:
+            ds = json.load(open(f'{MOC}/{bo}-{ten}.json', encoding='utf-8'))
+            if bo == 'bai':
+                moc[ten] = {loai: [m for (l, _), m in ds if l == loai] for loai in doc_json('loi.json')}
+            else:
+                moc[ten] = dict(ds)
+        ghi_js(ten_tep, bien, {'loi': doc_json('loi.json' if bo == 'bai' else 'phao-loi.json'), 'moc': moc})
+    bang_co()
 
 
 def ghi_js(ten, bien, data):
@@ -109,15 +116,14 @@ def bang_co():
 
 
 if __name__ == '__main__':
-    viec = sys.argv[1:] or ['bai', 'phao', *LE_TUNG_CAU]
-    for v in viec:
-        if v == 'bai':
-            bai()
-        elif v == 'phao':
-            phao()
+    # Mỗi việc là "bai:ti", "phao:na", "loto", "ve", "de" hoặc "ghep".
+    for v in sys.argv[1:]:
+        bo, _, ten = v.partition(':')
+        if bo in VAI_BO:
+            goi_vai(bo, ten)
+        elif bo == 'ghep':
+            ghep()
         else:
-            le(v)
-    bang_co()
-    os.makedirs('ra', exist_ok=True)
-    json.dump(BAO_CAO, open('ra/cau-yeu.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-    print('Câu máy nghe lại chưa chắc:', {k: len(v) for k, v in BAO_CAO.items()})
+            le(bo)
+    if BAO_CAO:
+        print('Câu máy nghe lại chưa chắc:', json.dumps(BAO_CAO, ensure_ascii=False))

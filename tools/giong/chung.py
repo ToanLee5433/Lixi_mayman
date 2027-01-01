@@ -74,7 +74,7 @@ def chinh(x, sr_vao, cao=1.0, nhanh=1.0, them=''):
     return y
 
 
-def doc(cau, vai, lan_toi_da=6, du=.97):
+def doc(cau, vai, lan_toi_da=5, du=.92):
     """Đọc một câu theo vai {giong, cao, nhanh, them}. Đọc nhiều lần, giữ lần rõ nhất mà không dài bất thường."""
     sach = chuan(cau)
     tieng = max(1, len(sach.split()))
