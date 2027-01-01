@@ -22,7 +22,7 @@ css = css.replace('url(art/2d/soi/lop-giua-dem.webp?v=2)', 'url(' + anh['lop-giu
 css = re.sub(r'url\(["\']?art/[^)]*\)', 'none', css)  # hình trang trí của web, bản thử không cần
 
 soi = thay(doc('soi.js'), "const hinh = ten => `art/2d/soi/${ten}.webp?v=2`;", "const hinh = ten => TAI.anh[ten] || '';")
-soi = thay(soi, "SoiAm.nap('art/giong/soi.mp3?v=1')", "SoiAm.nap(TAI.giong)")
+soi = thay(soi, "SoiAm.nap('art/giong/soi.mp3?v=2')", "SoiAm.nap(TAI.giong)")
 
 gia = '''
 // Đứng thay cho phần còn lại của web: bản thử chỉ có trò Sói.

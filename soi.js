@@ -43,7 +43,7 @@ const Soi = (() => {
     function moTieng() {
         if (typeof SoiAm === 'undefined') return;
         SoiAm.mo(); SoiAm.tat(!coTieng());
-        napGiong ||= SoiAm.nap('art/giong/soi.mp3?v=1').catch(() => { napGiong = null; });
+        napGiong ||= SoiAm.nap('art/giong/soi.mp3?v=2').catch(() => { napGiong = null; });
     }
     const am = (ten, tre, ...a) => { if (typeof SoiAm !== 'undefined' && coTieng()) SoiAm.phat(ten, tre, ...a); };
     const cauLoi = (loai, k) => { const ds = typeof SoiGiong !== 'undefined' ? SoiGiong.loi[loai] : null; return ds ? ds[k % ds.length] : ''; };
@@ -123,7 +123,7 @@ const Soi = (() => {
                     <button type="button" class="soi-nut-tron" data-a="huong" aria-label="Cách chơi"><b>?</b></button>
                 </header>
                 <div class="soi-gio" aria-hidden="true"><i data-m="vach"></i></div>
-                <div class="soi-quan" aria-live="polite"><span class="soi-ong" data-m="ong" aria-hidden="true"><img src="${hinh('ong-tu')}" alt=""><img class="noi" src="${hinh('ong-tu-noi')}" alt=""></span><p data-m="loi"></p><time data-m="con"></time></div>
+                <div class="soi-quan" aria-live="polite"><span class="soi-ong" data-m="ong" aria-hidden="true"><img src="${hinh('ong-tu')}" alt=""><img class="noi" src="${hinh('ong-tu-noi')}" alt=""></span><p data-m="loi"></p><time data-m="con"></time><button type="button" class="soi-boqua" data-a="im" data-m="boqua" hidden><span>Bỏ qua lời kể</span></button></div>
                 <main class="soi-giua" data-m="giua"><div class="soi-tren" data-m="tren"></div><div class="soi-tua" data-m="tua" aria-live="polite"></div></main>
                 <footer class="soi-chan">
                     <p class="soi-nhac" data-m="nhac"></p>
@@ -179,7 +179,8 @@ const Soi = (() => {
             const el = $('tua'); clearTimeout(tuaHen);
             el.innerHTML = chu ? `<h2>${chu}</h2>${phu ? `<p>${phu}</p>` : ''}` : '';
             el.classList.remove('hien'); void el.offsetWidth; if (chu) el.classList.add('hien');
-            if (chu && giay) tuaHen = setTimeout(() => { el.innerHTML = ''; el.classList.remove('hien'); }, giay * 1000);
+            nen.classList.toggle('soi-dang-tua', !!chu); // lúc chia thẻ, tên trò hiện thì thẻ nhường chỗ
+            if (chu && giay) tuaHen = setTimeout(() => { el.innerHTML = ''; el.classList.remove('hien'); nen.classList.remove('soi-dang-tua'); }, giay * 1000);
         }
 
         /** Vẽ vòng người theo đúng trạng thái hiện tại; mình luôn ngồi giữa phía dưới. */
@@ -309,14 +310,21 @@ const Soi = (() => {
             return cau + them;
         }
         // Giọng đọc xếp hàng, miệng ông từ mấp máy theo câu đang đọc.
-        let hangDoc = [], henDoc = 0, henMieng = 0;
+        // Câu đang đọc luôn đọc cho hết. Lời nhắc còn xếp hàng mà đã sang chuyện khác thì bỏ; kết quả thì vẫn đọc.
+        const LOI_NHAC = /^(mo|chia|dem|lang|gap|ban|bo|bien|phan)$/;
+        let hangDoc = [], henDoc = 0, henMieng = 0, lanDoc = 0;
+        const nutBoQua = hien => { $('boqua').hidden = !hien; };
         const mieng = giay => { const o = $('ong'); o.classList.add('noi'); clearTimeout(henMieng); henMieng = setTimeout(() => o.classList.remove('noi'), giay * 1000); };
-        const imLoi = () => { hangDoc = []; clearTimeout(henDoc); henDoc = 0; };
+        const imLoi = () => { lanDoc++; hangDoc = []; clearTimeout(henDoc); henDoc = 0; nutBoQua(false); if (typeof SoiAm !== 'undefined') SoiAm.ngat(); $('ong').classList.remove('noi'); };
+        /** Bỏ câu mở đầu, còn chuyện đang chờ sau nó (trời tối rồi) thì vẫn kể. */
+        function boQua() { const con = hangDoc.filter(([l]) => l !== 'mo' && l !== 'chia'); imLoi(); hangDoc = con; if (con.length) docTiep(); }
         async function docTiep() {
-            henDoc = -1; await napGiong;
-            const doan = hangDoc.shift();
-            if (!doan || dong || !loaBat() || !coTieng()) { henDoc = 0; return; }
+            const lan = lanDoc; henDoc = -1; await napGiong;
+            if (lan !== lanDoc) return; // đã bảo im trong lúc còn đang tải giọng
+            const [loai, doan] = hangDoc.shift() || [];
+            if (!doan || dong || !loaBat() || !coTieng()) { henDoc = 0; nutBoQua(false); return; }
             const giay = SoiAm.noi(doan) || doan[1]; mieng(giay);
+            nutBoQua(loai === 'mo' || loai === 'chia'); // phần mở đầu dài, ai thuộc luật rồi thì bỏ qua được
             henDoc = setTimeout(docTiep, giay * 1000 + 220);
         }
         function doc(loai, k) {
@@ -324,14 +332,16 @@ const Soi = (() => {
             const ds = SoiGiong.moc[loai]; if (!ds) return;
             const doan = ds[k % ds.length];
             if (!loaBat() || !coTieng()) return mieng(Math.min(3, doan[1]));
-            moTieng(); hangDoc.push(doan); if (!henDoc) docTiep();
+            moTieng(); hangDoc.push([loai, doan]); if (!henDoc) docTiep();
         }
         function hienLoi(html) { const el = $('loi'); el.innerHTML = html; el.classList.remove('hien'); void el.offsetWidth; el.classList.add('hien'); }
         function keChuyen(t) {
             const loai = t.k === 'mo' ? 'mo' : t.k === 'het' ? 'het_' + t.phe : t.bom ? 'bom' : t.k;
             hienLoi(loiTin(t));
-            if (t.k === 'dem' || t.k === 'ban' || t.k === 'het') imLoi();
-            doc(loai, t.loi); if (t.k === 'mo') doc('chia', 0);
+            hangDoc = hangDoc.filter(([l]) => !LOI_NHAC.test(l));
+            // Câu mở màn chỉ kể ở ván đầu của làng; làng chọn đi nhanh thì khỏi kể.
+            if (!(t.k === 'mo' && (v.soVan > 1 || v.cfg.nhanh))) doc(loai, t.loi);
+            if (t.k === 'mo') doc('chia', 0);
             if (['dem', 'sang', 'yen', 'bo', 'het'].includes(t.k)) rung(t.k === 'dem' ? [60, 80, 60] : [120]); // ai cũng rung như nhau
             dienTin(t);
         }
@@ -617,6 +627,7 @@ const Soi = (() => {
             }
             if (a === 'roi') return roi();
             if (a === 'huong') return void HuongDan?.mo('soi', { tu: 'choi' });
+            if (a === 'im') return boQua();
             if (a === 'loa') { nho.loa = !loaBat(); luu(); bam.setAttribute('aria-pressed', String(nho.loa)); if (!nho.loa) imLoi(); else moTieng(); amNen(); App.showToast(nho.loa ? 'Máy này đọc lời quản trò. Cả phòng chung một loa là hay nhất.' : 'Đã tắt giọng quản trò trên máy này.'); return; }
             if (a === 'chat') return moChat(!chatMo || desktop.matches);
             if (a === 'moi') return void ChoiBan.gui('Sói Về Ăn Tết', `Vào làng ${ban.ma} chơi Ma Sói ngày Tết với mình nè!`, ChoiBan.link({ hoi: 'soi', ban: ban.ma }), bam);
@@ -661,6 +672,8 @@ const Soi = (() => {
             if (doiChang) { chonDem = chang; chonTam = null; dongThe(); }
             v = moi;
             const tinMoi = v.tin || [], moiTin = [];
+            // Làng tập chia thẻ xong mới mở màn này, nên lời mở màn đã nằm sẵn: vẫn coi là chuyện mới để ông từ kể.
+            if (tinCu === null && v.pha === 'chia' && tinMoi.at(-1)?.k === 'mo') tinCu = tinMoi.at(-1).id - 1;
             if (tinCu === null) { tinCu = tinMoi.at(-1)?.id || 0; if (tinMoi.length) hienLoi(loiTin(tinMoi.at(-1))); }
             else for (const t of tinMoi) if (t.id > tinCu) { tinCu = t.id; moiTin.push(t); }
             if (v.pha === 'cho') { tinCu = 0; hienLoi(v.toi === v.chu ? 'Rủ đủ người rồi mình bắt đầu. Đông càng vui.' : 'Ngồi xích lại, đợi chủ làng bắt đầu.'); if (cuV && cuV.pha !== 'cho') { tua(''); dangDien.clear(); } }

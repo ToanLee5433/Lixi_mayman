@@ -90,6 +90,13 @@
 .soi-quan p.hien {animation:soi-hien .45s ease both}
 .soi-quan time {position:absolute;right:8px;top:100%;margin-top:3px;padding:1px 9px;border-radius:99px;background:#12030acc;color:#ffe7b8;font-weight:800;font-size:.86rem;font-variant-numeric:tabular-nums}
 .soi-quan time:empty {display:none}
+.soi-boqua {position:absolute;left:64px;top:100%;z-index:3;display:flex;align-items:center;min-height:44px;margin-top:-4px;padding:0 4px;border:0;background:none;color:#ffe7b8;font:inherit;cursor:pointer}
+.soi-boqua[hidden] {display:none}
+.soi-man[data-pha=chia] .soi-tren {transition:opacity .35s}
+.soi-man[data-pha=chia] .soi-tren > :first-child {margin-top:40px}
+.soi-man[data-pha=chia].soi-dang-tua .soi-tren {opacity:0}
+.soi-man[data-pha=chia].soi-dang-tua .soi-tren > * {pointer-events:none}
+.soi-boqua span {padding:4px 12px;border:1px solid #e3ad4e;border-radius:99px;background:#12030ad9;font-weight:700;font-size:.875rem}
 @keyframes soi-hien {from {opacity:0;transform:translateY(8px)} to {opacity:1;transform:none}}
 
 /* Khoảng giữa: để lộ sân khấu */
