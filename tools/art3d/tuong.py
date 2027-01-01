@@ -16,7 +16,7 @@ DA = (205, 118, 38, 2)      # mặt, tay thếp vàng đã xuống nước, ng�
 AO = (156, 78, 28, 2)      # áo sơn son thếp vàng, ngả nâu đỏ
 VIEN = (232, 172, 66, 2)
 TRONG = (238, 182, 58, 2)    # lòng áo thếp vàng sáng, đồ trang sức
-TOC = (188, 146, 62, 2)
+TOC = (172, 124, 54, 2)
 MAT = (66, 28, 10, 0)
 MOI = (170, 84, 36, 2)
 NGOC = (196, 40, 22, 1)
@@ -272,8 +272,8 @@ def _noi(f, lo, v, p):
     return out
 
 
-SON_THEN = np.array((66, 25, 13), float)     # sơn then nâu sẫm lộ ra ở chỗ thếp đã mòn và trong khe
-VANG_MON = np.array((226, 128, 44), float)   # vàng còn sáng ở chỗ nhô
+SON_THEN = np.array((58, 20, 11), float)     # sơn then nâu sẫm lộ ra ở chỗ thếp đã mòn và trong khe
+VANG_MON = np.array((218, 134, 42), float)   # vàng còn sáng ở chỗ nhô
 NEN_VANG = {MOI: .66, DA: .86, AO: .36, VIEN: .70, TRONG: .80, TOC: .40}  # mỗi phần còn giữ bao nhiêu vàng
 
 
@@ -305,12 +305,13 @@ def _nuong(self, v, n, c):
     go = np.clip((nho - 34) / 130, 0, 1) * .42 + np.clip((to - 8) / 26, 0, 1) * .34
     khe = np.clip(-nho / 60, 0, 1) + np.clip(-to / 30, 0, 1) * .5
     lg = loang(p)
+    lg2 = loang(p * .43 + 3.1)          # mảng thếp mòn to, cho nước sơn không phẳng một màu như nhựa
     nen = np.full(len(v), .4)
     for mau, k in NEN_VANG.items():
         nen[(c == np.array(mau, c.dtype)).all(axis=1)] = k
     kim = getattr(self, 'kim', 1.0)
     mat_ = (c == np.array(DA, c.dtype)).all(axis=1) | (c == np.array(MOI, c.dtype)).all(axis=1) | (c == np.array(TOC, c.dtype)).all(axis=1)   # da mặt, tay còn thếp dày hơn và không để khe hốc mắt sẫm thành vẻ cau
-    w = np.clip(nen + go * (.4 + kim * .6) + .14 * np.clip(n[:, 1], -.4, 1) + np.where(mat_, getattr(self, 'loang_mat', .2), .24) * lg - khe * np.where(mat_, .12, .4) - che * np.where(mat_, .2, .65), 0, 1)
+    w = np.clip(nen + go * (.4 + kim * .6) + .14 * np.clip(n[:, 1], -.4, 1) + np.where(mat_, getattr(self, 'loang_mat', .22), .24) * lg + np.where(mat_, .13, .16) * lg2 - .05 - khe * np.where(mat_, .16, .4) - che * np.where(mat_, .34, .65), 0, 1)
     out = c.astype(float)
     son = c[:, 3] == 2
     mau = SON_THEN + (VANG_MON - SON_THEN) * (w[:, None] ** 1.25)
@@ -415,6 +416,12 @@ def tai_phat(dau, ben):
     return E
 
 
+KHE_MAT = (150, 86, 40, 1)       # trong khe mắt: thếp đã thẫm
+LONG_MAT = (38, 18, 10, 0)
+VIEN_MAT = (112, 56, 24, 1)
+NET_MOI = (92, 34, 18, 1)
+
+
 def dau_phat(N, toc=True):
     # khối sọ và mặt
     N.cau((0, 1.615, -.008), (.192, .215, .212), DA, .03)
@@ -437,9 +444,9 @@ def dau_phat(N, toc=True):
     for s in (-1, 1):
         N.cau((s * .08, 1.558, .212), (.062, .03, .024), DA, .032, cat=True)
         N.cau((s * .079, 1.548, .162), (.052, .025, .038), DA, .016)
-        ke = [(s * x, y) for x, y in ((.03, 1.541), (.058, 1.533), (.088, 1.533), (.132, 1.548))]
+        ke = [(s * x, y) for x, y in ((.036, 1.539), (.06, 1.5338), (.09, 1.534), (.12, 1.5448))]
         ve = N.dan(ke, 0.0)
-        N.nep(ve, .0042, .004)
+        N.nep(ve, .0068, .0036)                  # khe mắt hé: lõm nhẹ giữa mí trên và mí dưới
         N.nep(N.dan([(s * x, y) for x, y in ((.03, 1.5485), (.058, 1.5425), (.09, 1.5425), (.13, 1.5545))]), .0042, -.0022)
         N.nep(N.dan([(s * x, y) for x, y in ((.034, 1.565), (.08, 1.571), (.122, 1.56))]), .0045, .0025)
         # cung mày: gờ mảnh, dài, liền sống mũi
@@ -462,11 +469,32 @@ def dau_phat(N, toc=True):
 
     # tóc: trán cao, đường chân tóc ngang, tóc xoắn ốc nhỏ thếp vàng, nhục kế vừa
     import tuong_cd
-    mi = [N.dan([(s * x, y) for x, y in ((.032, 1.5405), (.058, 1.5332), (.088, 1.5332), (.128, 1.546))], .0012, 10) for s in (-1, 1)]
+    # mắt hé nhìn xuống như tượng chùa Keo: viền mí trên đậm, khe mắt thẫm, lòng đen lấp ló dưới mí, mí dưới mảnh
+    def net(ds, lech):
+        return [N.dan([(s * x, y) for x, y in ds], lech, 10) for s in (-1, 1)]
+
+    mi_tren = net(((.031, 1.5418), (.058, 1.5398), (.092, 1.5402), (.130, 1.5492)), .0022)
+    mi_duoi = net(((.037, 1.5382), (.060, 1.5292), (.090, 1.5292), (.121, 1.5436)), .0014)
+    khe = net(((.043, 1.5382), (.060, 1.5346), (.090, 1.5348), (.115, 1.5432)), .0004)
+    long_den = net(((.066, 1.5358), (.090, 1.5360)), .0022)
+    may = net(((.016, 1.5935), (.048, 1.607), (.094, 1.609), (.128, 1.5955), (.150, 1.576)), .0006)      # nét mày mảnh trên gờ
+    moi = net(((0, 1.4022), (.027, 1.4018), (.049, 1.4066), (.062, 1.4148)), .0014)                      # đường giữa hai môi
+    vien_moi = net(((0, 1.4128), (.014, 1.4168), (.034, 1.4126), (.056, 1.4128)), .0008)
 
     def ve_mi(L):
-        for net in mi:
-            L.ong(net, [.0016, .0037, .0011], MAT, canh=5, muot=2)
+        for i in range(2):
+            L.ong(khe[i], [.0018, .0048, .0018], KHE_MAT, canh=6, muot=2, det=.6)
+            L.ong(long_den[i], [.0036, .0046, .0036], LONG_MAT, canh=7, muot=2, det=.7)
+            L.ong(mi_tren[i], [.0015, .0033, .0011], MAT, canh=5, muot=2)
+            L.ong(mi_duoi[i], [.0009, .0019, .0008], VIEN_MAT, canh=5, muot=2)
+            L.ong(may[i], [.0008, .0019, .0007], VIEN_MAT, canh=4, muot=2)
+            L.ong(moi[i], [.0022, .003, .001], NET_MOI, canh=5, muot=2)
+            L.ong(vien_moi[i], [.001, .0017, .0006], VIEN_MAT, canh=4, muot=2)
+    def ve_chau(L):                  # viên châu dẹt trước nhục kế, như pho đứng ở chùa Keo
+        L.hot((0, 1.834, .096), .021, (128, 112, 104, 1), det=.45)
+
+    if toc:
+        N.phu.append((tuong_cd.Luoi(ve_chau), True, False))
 
     N.phu.append((tuong_cd.Luoi(ve_mi), True, False))
 
@@ -516,7 +544,7 @@ def dau_phat(N, toc=True):
 def num(hat, xa):
     """Lưới các hạt tóc: mỗi hạt một vòm thấp, chân sẫm, đỉnh sáng."""
     V, Nn, C, Tr_ = [], [], [], []
-    vong = ((1.0, .0, .55), (.78, .55, .82), (0, .92, 1.12)) if not xa else ((1.05, .0, .6), (0, .85, 1.1))
+    vong = ((1.0, .0, .36), (.72, .55, .66), (0, .95, 1.16)) if not xa else ((1.05, .0, .45), (0, .85, 1.08))
     canh = 7 if not xa else 4
     for p, n, r in hat:
         u = np.cross(n, (0, 1, 0) if abs(n[1]) < .9 else (1, 0, 0)); u /= np.linalg.norm(u); w = np.cross(n, u)

@@ -83,14 +83,26 @@ void main(){float k=floor(vK+.5);vec3 c=vC,N=normalize(vN),V=normalize(uCam-vW);
 #ifdef ANH
 vec4 tx=texture2D(uAnh,vU);if(tx.a<.35)discard;c=tx.rgb;k=(c.r>.32&&c.g>.15)?2.:1.;
 #endif
-vec3 d,s;sang(vW,N,V,k==2.?34.:k==1.?52.:12.,d,s);
+vec3 d,s;
+#ifdef TUONG
+sang(vW,N,V,k==2.?18.:k==1.?40.:12.,d,s);
+#else
+sang(vW,N,V,k==2.?34.:k==1.?52.:12.,d,s);
+#endif
+
 float ngoai=smoothstep(-.02,.1,vW.z-(${Z0}.));
 float ao=mix(.52,1.,max(smoothstep(-.05,.85,vW.y),step(.5,N.y)))*mix(1.,.5,smoothstep(4.4,6.8,vW.y));
 vec3 nen=mix(vec3(.110,.066,.050)+vec3(.100,.066,.052)*(N.y*.5+.5),vec3(.052,.060,.130)+vec3(.04,.045,.09)*(N.y*.5+.5),ngoai)*(.85+uSang*.85);
 vec3 cua=mix(vec3(.15,.11,.10),vec3(.10,.09,.13),ngoai)*max(dot(N,normalize(vec3(.22,.35,.9))),0.)*(.75+uSang*.55);
 vec3 o=c*(nen+cua+d*(.62+.45*uSang))*ao;
 if(k==1.)o+=s*.20+vec3(.45,.16,.06)*pow(1.-max(dot(N,V),0.),4.)*.16;
-if(k==2.){vec3 R=reflect(-V,N);float b=smoothstep(-.55,.85,R.y*1.1+.28*sin(R.x*5.+R.z*3.));o=mix(c*vec3(.16,.11,.07),c*vec3(.86,.80,.62),b)*(.52+.48*uSang)*ao+c*d*.34+c*s*1.5+vec3(1.,.82,.45)*pow(max(dot(R,normalize(vec3(.25,.45,.86))),0.),22.)*.32*(.5+uSang);}
+if(k==2.){vec3 R=reflect(-V,N);
+#ifdef TUONG
+float troi=smoothstep(-.35,.9,R.y),vin=pow(1.-max(dot(N,V),0.),3.);o=c*(nen*1.5+cua*1.6+d*(.70+.40*uSang)+.22+.30*troi)*ao+c*s*.9+vec3(1.,.74,.40)*(s*.22+vin*.05)+c*pow(max(dot(R,normalize(vec3(.25,.45,.86))),0.),12.)*.5;
+#else
+float b=smoothstep(-.55,.85,R.y*1.1+.28*sin(R.x*5.+R.z*3.));o=mix(c*vec3(.16,.11,.07),c*vec3(.86,.80,.62),b)*(.52+.48*uSang)*ao+c*d*.34+c*s*1.5+vec3(1.,.82,.45)*pow(max(dot(R,normalize(vec3(.25,.45,.86))),0.),22.)*.32*(.5+uSang);
+#endif
+}
 if(k==3.){o=c*(1.04+.07*sin(uT*8.+vW.x*5.+vW.y*3.))+c*c*.35;}
 if(k==7.)o=c*(nen*1.5+cua*1.4+d*(.7+.4*uSang)+.10)*ao;
 o*=1.-uTam*.55*smoothstep(1.5,6.,length(vW.xz-vec2(0.,${Z0}.-14.6)));
@@ -167,6 +179,8 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
     const trong = new T.Group(); goc.add(trong);
     const denU = new Float32Array(DEN * 4), U = { uDenC: { value: denU }, uCam, uT, uSang: { value: 0 }, uTam: { value: 0 }, uNgay: { value: 0 } };
     const vat = new T.ShaderMaterial({ side: T.DoubleSide, vertexShader: vatVS, fragmentShader: FS, uniforms: U }); rac.push(vat);
+    // tượng: sơn son thếp vàng mòn, bóng mềm, không vân sọc như đồ mạ
+    const matTuong = new T.ShaderMaterial({ side: T.DoubleSide, vertexShader: vatVS, fragmentShader: FS, defines: { TUONG: 1 }, uniforms: U }); rac.push(matTuong);
     const coAnh = t => { const m = new T.ShaderMaterial({ side: T.DoubleSide, vertexShader: vatVS, fragmentShader: FS, defines: { ANH: 1 }, uniforms: { ...U, uAnh: { value: t } } }); rac.push(m, t); return m; };
     const luoi = (t, mat = vat, cha = trong) => { const g = t.xong(), m = new T.Mesh(g, mat); cha.add(m); rac.push(g); return m; };
     const tam = (mat, w, h, x, y, z, ry = 0, hinh, cha) => { const t = tho(); t.them(hinh || phang(w, h), '#ffffff', 0); const m = luoi(t, mat, cha); m.position.set(x, y, z); m.rotation.y = ry; return m; };
@@ -241,8 +255,8 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
     }
     // Bậc cao nhất: ba pho Tam Thế, khối nặn theo ảnh chùa Keo (tools/art3d/tuong.py), tải sau; không tải được thì dùng tượng đơn giản
     { const k = .9, cho = [-1.5, 0, 1.5];
-        taiGoi(null, `art/3d/chua-tuong${nhe ? '-nhe' : ''}.bin?v=cd8`).then(kho => {
-            const dat = (ten, x, y, z, co, ngang = 1) => { const m = new T.Mesh(kho[ten].find(q => q.n === (nhe ? 'xa' : 'gan')).g, vat); m.position.set(x, y, z); m.scale.set(co * ngang, co, co * ngang); trong.add(m); };
+        taiGoi(null, `art/3d/chua-tuong${nhe ? '-nhe' : ''}.bin?v=cd10`).then(kho => {
+            const dat = (ten, x, y, z, co, ngang = 1) => { const m = new T.Mesh(kho[ten].find(q => q.n === (nhe ? 'xa' : 'gan')).g, matTuong); m.position.set(x, y, z); m.scale.set(co * ngang, co, co * ngang); trong.add(m); };
             const ngoi = (x, day, z, co, than, ngang = 1) => { dat('dai_sen', x, day + .56 * co, z, co, ngang); for (const ten of than) dat(ten, x, day + .56 * co, z, co); };
             for (const x of cho) ngoi(x, 2.72, -15.35, k, ['than_ngoi', 'dau_phat']);
             // lớp giữa, trước ba pho Tam Thế: Quan Âm Chuẩn Đề mười hai tay
