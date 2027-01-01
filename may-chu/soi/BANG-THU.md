@@ -52,6 +52,19 @@ Người giả bỏ phiếu bừa, nên tỉ lệ thắng ở đây **không** n
 
 Đêm, trời sáng và lúc công bố vẫn dài cố định, để không ai đoán được gì qua nhịp. Các câu nói tên vai (Thằng Bờm, Trưởng Thôn gõ mõ, Anh Đốt Pháo) là những việc vốn công khai trong luật.
 
+## Giọng ông từ mới (VieNeu, Thiền Tâm Đức)
+
+Mô phỏng hàng đọc qua 1.200 ván (6, 10, 16 người, người bấm nhanh và chậm, làng thường và đi nhanh), rồi chơi hai ván có tiếng theo giờ thật trên trình duyệt.
+
+| Điểm soát | Trước khi sửa | Sau |
+|---|---|---|
+| Câu mở màn bị cắt ngang khi cả làng nhớ thẻ sớm | 59% số ván | không bị cắt |
+| Câu "trời sáng, bình yên" bị cắt ở làng đi nhanh | 51% (mất chừng nửa giây) | không bị cắt |
+| Câu lá sớ bị cắt ở làng đi nhanh | 15% | không bị cắt |
+| Lời báo đêm đọc trễ | không trễ | trung bình 0,8 giây, lâu nhất 6,8 (chờ câu trước xong) |
+
+Câu dặn lúc chia thẻ bị bỏ khi cả làng đã bấm nhớ thẻ trước khi đến lượt nó. Giờ các chặng không phụ thuộc lời đọc, nên không ai phải ngồi chờ ông từ nói hết. Bỏ qua phần mở màn: nút "Bỏ qua lời kể", hoặc cả làng bấm "Mình nhớ rồi"; từ ván thứ hai và ở làng đi nhanh thì không kể nữa.
+
 ## Bài thử đã chạy
 
 - `tests/soi-core.cjs`: qua, thêm hai ca (không đợi người đã rớt, không lặp câu).
@@ -61,5 +74,4 @@ Người giả bỏ phiếu bừa, nên tỉ lệ thắng ở đây **không** n
 
 ## Còn lại
 
-- Giọng ông từ mới: đã nhờ luồng làm giọng đọc thu; hiện vẫn dùng giọng cũ.
 - Khi đưa lên web: triển khai máy chủ làng trước (`npx wrangler deploy -c may-chu/soi/wrangler.toml`), rồi mới tới web.
