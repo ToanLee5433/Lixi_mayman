@@ -496,7 +496,8 @@ def dau_phat(N, toc=True):
     if toc:
         N.phu.append((tuong_cd.Luoi(ve_chau), True, False))
 
-    N.phu.append((tuong_cd.Luoi(ve_mi), True, False))
+    if not getattr(N, 'tu_ve_mat', False):
+        N.phu.append((tuong_cd.Luoi(ve_mi), True, False))
 
     def chan_toc(x, z):
         a = np.arctan2(x, z)
@@ -963,6 +964,9 @@ def goi(cac, dich):
     print('Gói', nv, 'đỉnh', ni // 3, 'mặt', round(os.path.getsize(dich) / 1024), 'KB')
 
 
+CHUA_DUNG = {'dau_tang', 'dau_mu'}      # đầu chưa dựng lên cảnh nào thì chưa gói, khỏi tải thừa
+
+
 if __name__ == '__main__':
     chon = sys.argv[1:] or list(MAU)
     nho = os.path.join(os.environ.get('TUONG_NHO') or os.path.join(os.path.dirname(__file__), '.tuong'))
@@ -999,5 +1003,6 @@ if __name__ == '__main__':
             z = np.load(f)
             cac.append((ten, [(k, z[k + '|v'], z[k + '|n'], z[k + '|c'], z[k + '|t']) for k in ('gan', 'xa')]))
     # máy yếu chỉ tải bản thưa, khỏi kéo cả lưới dày
+    cac = [x for x in cac if x[0] not in CHUA_DUNG]
     goi(cac=[(ten, manh[:1]) for ten, manh in cac], dich=os.path.join(GOC, 'art', '3d', 'chua-tuong.bin'))
     goi(cac=[(ten, manh[1:]) for ten, manh in cac], dich=os.path.join(GOC, 'art', '3d', 'chua-tuong-nhe.bin'))
