@@ -97,8 +97,9 @@ const Reveal = {
         const font = '900 40px "Phudu"', label = PrizeLook.label(prize);
         if (document.fonts && !document.fonts.check(font, label)) document.fonts.load(font, label).then(() => { if (run === this.run && !this.veiled) this.fitAmount(); }, () => { });
         if (opts.still) { Quay.clear(document.getElementById('quay-reveal')); this.finish(true); return; }
-        // Bốc bao thì giấu giải cho tới lúc số dừng. Vòng quay và vé cào đã thấy giải rồi nên hiện luôn.
-        if (!opts.auto && !Motion.reduced && this.levels().length > 1) this.veil();
+        // Bốc bao trúng tiền thì giấu số cho tới lúc số dừng. Quà và lời chúc không chạy số, kẻo tưởng vừa hụt giải lớn.
+        // Vòng quay và vé cào đã thấy giải rồi nên hiện luôn.
+        if (!opts.auto && !Motion.reduced && PrizeLook.money(prize) && this.levels().length > 1) this.veil();
         this.render(); this.born = performance.now();
         Sound.play('vut', { vol: .9 });
         const slot = document.getElementById('quay-reveal');
