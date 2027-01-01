@@ -1,0 +1,85 @@
+/* Tờ thao tác của nghi lễ đi chùa (xuan-le-nghi.js). Chữ to, nút lớn cho người lớn tuổi; chỉ dùng transform và opacity cho chuyển động. */
+.xuan-viec.xuan-le.cao {max-height:min(78vh,690px);overscroll-behavior:contain}
+.xuan-le.cao p[data-v=loi] {font-size:1.04rem;line-height:1.45}
+.xuan-le.cao > .btn {margin-top:8px;min-height:52px}
+.xuan-le.cao > .btn[data-v=g] {position:sticky;bottom:0;z-index:1}
+.xuan-le.cao > .btn[data-v=g]:disabled {opacity:1;filter:saturate(.35) brightness(.7)}
+.xuan-le.cao .ln-vi {margin-top:4px}
+.ln-nhan, .ln-chon, .ln-so, .ln-cach {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ln-ngay {padding:9px 12px;border-radius:14px;background:#ffcf6a1c;text-align:left}
+.ln-ngay b {color:#ffe08a}
+.ln-ve {display:block;width:100%;height:auto}
+.ln-nhan span {font-size:.92rem;line-height:1.3;color:#ffe9c8}
+.ln-khay {display:flex;justify-content:center}
+.ln-mam {width:min(100%,290px);height:auto}
+.xuan-le .ln-loi {min-height:2.6em;margin:4px 0 8px;font-size:.98rem;color:#ffe9c8}
+.xuan-le .ln-loi.nhac {padding:8px 11px;border-radius:12px;background:#fff1c0;color:#4a0c10;font-weight:600;text-align:left}
+.ln-chon button, .ln-so button, .ln-cach button {display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;min-height:76px;padding:5px 4px;border:1.5px solid #ffcf6a70;border-radius:15px;background:#7a150f;color:#fff6e0;font:700 .95rem/1.2 "Be Vietnam Pro",sans-serif;cursor:pointer}
+.ln-chon button:focus-visible, .ln-so button:focus-visible, .ln-cach button:focus-visible {outline:3px solid #fff1c0}
+.ln-chon button[aria-pressed=true] {border-color:#7fe8c0;background:#17704c}
+.ln-chon button[data-id=ga], .ln-chon button[data-id=ma], .ln-chon button[data-id=tien] {background:#3a1d14;border-style:dashed}
+.ln-chon button:disabled {opacity:.35}
+.ln-chon.it {grid-template-columns:repeat(auto-fit,minmax(84px,1fr))}
+.ln-vat {width:46px;height:46px}
+.ln-so {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ln-so .ln-huong {width:100%;height:96px}
+.ln-so b {font:900 1.15rem var(--serif);color:#ffe08a}
+.ln-so span, .ln-cach span {font-weight:500;font-size:.86rem;opacity:.85}
+.ln-cach {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:8px}
+.ln-cach .ln-nguoi {width:100%;height:92px}
+
+.ln-canh {display:flex;flex-direction:column;align-items:center;gap:6px}
+.ln-canh .ln-huong {width:min(100%,300px);height:180px}
+.ln-canh .ln-nguoi {width:min(100%,290px);height:170px}
+.ln-canh .xuan-lay {margin:0}
+.ln-nguoi [hidden] {display:none}
+
+.ln-huong {overflow:visible}
+.ln-huong .ln-lua, .ln-huong .ln-than, .ln-huong .ln-khoi, .ln-huong .ln-bat {opacity:0}
+.ln-so .ln-huong .ln-nen {display:none}
+.ln-huong .ln-que {transform-origin:96px 130px;transition:transform .6s ease}
+.ln-huong .ln-than, .ln-huong .ln-lua {transition:opacity .4s}
+.ln-huong.nghieng .ln-que {transform:rotate(44deg)}
+.ln-huong.cham .ln-than, .ln-huong.cham .ln-lua {opacity:.8;transition-duration:1.4s}
+.ln-huong.chay .ln-lua, .ln-huong.chay .ln-than {opacity:1}
+.ln-huong.chay .ln-lua {animation:ln-lua .22s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+.ln-huong.vay .ln-que {animation:ln-vay .3s ease-in-out 3 alternate}
+.ln-huong.vay .ln-lua {animation:ln-tat .9s forwards}
+.ln-huong.than .ln-than {opacity:1}
+.ln-huong.than .ln-khoi {opacity:.75;animation:ln-khoi 2.2s ease-in-out infinite}
+.ln-huong.than .ln-nen, .ln-huong.cobat .ln-nen {display:none}
+.ln-huong.cobat .ln-bat {opacity:1}
+.ln-huong.chocam .ln-que {transform:translateY(-38px)}
+.ln-huong.chocam.cam .ln-que {transform:none;transition-duration:.9s}
+@keyframes ln-lua {to {transform:scaleY(1.18) scaleX(.9)}}
+@keyframes ln-vay {from {transform:rotate(-9deg)} to {transform:rotate(9deg)}}
+@keyframes ln-tat {to {opacity:0}}
+@keyframes ln-khoi {from {transform:translateY(2px);opacity:.2} 50% {opacity:.8} to {transform:translateY(-12px);opacity:0}}
+
+.ln-khanh {display:flex;flex-direction:column;align-items:center;gap:6px}
+.ln-tay {width:52px;height:52px;flex:none}
+.ln-khan {display:flex;flex-direction:column;gap:3px;width:100%;margin:0;padding:10px 13px;border-radius:16px;background:#fff1d2;color:#3a0d0a;font-size:1.06rem;line-height:1.45;text-align:left;font-weight:500}
+
+.ln-hom {width:min(100%,250px);height:150px;overflow:visible}
+.ln-bao {transition:transform .8s ease-in,opacity .3s .7s}
+.ln-hom.bo .ln-bao {transform:translateY(32px);opacity:0}
+.xuan-le .ln-cau {margin:8px 0;font:900 1.14rem/1.4 var(--serif);color:#ffe08a;text-wrap:balance}
+
+.ln-vi {margin:10px 0 2px;text-align:left}
+.ln-vi summary {min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;color:#ffd98a;font-weight:700;font-size:.96rem;text-decoration:underline;text-underline-offset:3px}
+.ln-vi summary::-webkit-details-marker {display:none}
+.xuan-le .ln-vi p {margin:0 0 6px;font-size:.94rem;line-height:1.5}
+.ln-vi small {display:block;margin-top:4px;opacity:.75}
+
+.ln-tuan {position:relative;height:14px;margin:0 6px 4px}
+.ln-tuan::before {content:"";position:absolute;inset:5px 0;border-radius:2px;background:#ffffff1c}
+.ln-tuan i {position:absolute;inset:5px 0;border-radius:2px;background:linear-gradient(90deg,#e8b040,#c8542a);transform-origin:left;animation:ln-chay 45s linear forwards}
+.ln-tuan i::after {content:"";position:absolute;right:-1px;top:-2px;width:3px;height:8px;background:#ffb64a;box-shadow:0 0 8px 3px #ff7a2a}
+@keyframes ln-chay {to {transform:scaleX(.04)}}
+
+.xuan-le .ln-que-nut {margin-top:10px;min-height:48px}
+.xuan-le .ln-nho {margin:6px 0 0;font-size:.86rem;opacity:.85}
+
+@media (max-height:700px) and (min-height:481px) {.xuan-viec.xuan-le.cao {max-height:calc(100% - 64px)} .ln-vat {width:34px;height:34px} .ln-chon button {min-height:62px;font-size:.88rem} .ln-chon, .ln-nhan {gap:6px} .ln-mam {width:min(100%,230px)} .xuan-le.cao p[data-v=loi] {margin:4px 0 6px} .ln-canh .ln-huong {height:130px} .ln-canh .ln-nguoi {height:124px} .ln-tay {width:60px;height:60px} .ln-khan {font-size:1rem}}
+@media (max-height:480px) {.xuan-viec.xuan-le.cao {max-height:calc(100% - 70px)} .ln-canh .ln-huong, .ln-canh .ln-nguoi {height:104px} .ln-tay {display:none}}
+@media (prefers-reduced-motion:reduce) {.ln-huong *, .ln-bao, .ln-huong .ln-que {animation:none!important;transition:none!important} .ln-huong.vay .ln-lua {opacity:0}}
