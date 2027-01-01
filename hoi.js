@@ -1267,3 +1267,32 @@ const Hoi = (() => {
     document.addEventListener('DOMContentLoaded', init);
     return { open, add, kit, ten: titleOf, quan: (box, net) => oanquan(box, net) };
 })();
+
+// Hâm sẵn chữ. Mỗi cỡ chữ và độ đậm, lần đầu dùng tới trình duyệt phải chuẩn bị riêng; một trò có hơn chục kiểu nên
+// dồn hết vào lúc mở thì máy yếu khựng nửa giây tới một giây. Ở đây làm dần từng kiểu một lúc máy rảnh và khách đang không chạm gì.
+{
+    const V = 'Be Vietnam Pro', P = 'Phudu', rong = innerWidth >= 1000;
+    // [phông, độ đậm, cỡ px, giãn chữ px]: các kiểu mà từ hai trò trở lên cùng dùng
+    const kieu = [[P, 900, 17.6], [V, 400, 16], [V, 600, 14.72], ...(rong ? [[P, 900, 35.2, .176], [P, 900, 24.8, .124], [V, 400, 14.08], [P, 900, 48, .24]]
+        : [[P, 900, 19.2, .096], [V, 600, 15.2], [V, 600, 14.08], [V, 700, 14.72], [V, 600, 16], [P, 900, 28.8, .144], [V, 400, 15.2]]),
+        [V, 400, 17.28], [V, 700, 14.4], [V, 600, 17.28], [V, 600, 13.76], [V, 400, 14.4], [V, 700, 12.8], [V, 400, 14.72], [V, 700, 13.76],
+        [V, 600, 15.68], [P, 900, 17.6, .088], [V, 400, 19.2], [V, 400, 14.88], [V, 700, 12.16], [V, 400, 13.44], [V, 600, 12.8]];
+    const CHU = 'aăâbcdđeêghiklmnoôơpqrstuưvxy àáảãạ ằắẳẵặ ầấẩẫậ èéẻẽẹ ềếểễệ ìíỉĩị òóỏõọ ồốổỗộ ờớởỡợ ùúủũụ ừứửữự ỳýỷỹỵ ABCDĐEGHIKLMNOPQRSTUVXY 0123456789 .,:!?';
+    const ranh = window.requestIdleCallback ? f => requestIdleCallback(f) : f => setTimeout(f, 120);
+    let cham = 0, hop = null;
+    const ban = () => { cham = performance.now(); }, su = ['pointerdown', 'pointermove', 'scroll', 'keydown', 'touchmove'];
+    const buoc = () => {
+        if (!kieu.length) { hop?.remove(); su.forEach(t => removeEventListener(t, ban, true)); return; }
+        // Đang chơi, đang chạm hay trang bị che thì nhường, lát nữa thử lại
+        if (document.hidden || performance.now() - cham < 500 || document.querySelector('#screen-hoi.active')) { setTimeout(() => ranh(buoc), 700); return; }
+        const [ho, dam, co, gian = 0] = kieu.shift(), phong = `${dam} ${co}px "${ho}"`;
+        if (document.fonts.check(phong, 'aạ')) { // phông chưa tải thì bỏ qua, không tải thêm chỉ để hâm
+            if (!hop) { hop = document.createElement('div'); hop.setAttribute('aria-hidden', 'true'); hop.style.cssText = 'position:fixed;left:-999px;top:0;width:300px;height:10px;visibility:hidden;pointer-events:none;contain:strict'; document.body.append(hop); }
+            const p = document.createElement('p'); p.style.cssText = `font:${phong};letter-spacing:${gian || 'normal'}${gian ? 'px' : ''}`; p.textContent = CHU; hop.replaceChildren(p); void p.offsetWidth;
+        }
+        setTimeout(() => ranh(buoc), 60);
+    };
+    su.forEach(t => addEventListener(t, ban, { capture: true, passive: true }));
+    const bat = () => setTimeout(() => ranh(buoc), 1500);
+    if (document.readyState === 'complete') bat(); else addEventListener('load', bat);
+}
