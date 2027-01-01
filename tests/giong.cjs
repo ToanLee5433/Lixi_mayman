@@ -48,10 +48,11 @@ const may = env => { const g = giongGia(env); return nap(['giong.js'], 'Giong', 
 assert.match(may(ds).giongViet().v.name, /Natural/, 'ưu tiên giọng tự nhiên');
 assert.equal(may(ds).giongViet({ rieng: true }).v.name, 'Microsoft An', 'lời riêng tư chỉ dùng giọng trong máy');
 assert.equal(may(ds.slice(2)).noi('Chào bạn.'), false, 'máy không có giọng Việt thì để nơi gọi tự lo');
-assert.deepEqual(JSON.parse(JSON.stringify(Giong.tach('Chào “Tí” nha! Ăn mứt chưa?\nNgồi đây... chơi 🎉 chút'))), ['Chào Tí nha!', 'Ăn mứt chưa?', 'Ngồi đây...', 'chơi  chút']);
+assert.deepEqual(JSON.parse(JSON.stringify(Giong.tach('Chào “Tí” nha! Ăn mứt chưa?\nNgồi đây... chơi 🎉 chút'))), ['Chào Tí nha!', 'Ăn mứt chưa?', 'Ngồi đây...', 'chơi chút']);
 
 const doc50 = Giong.tach('Lì xì **50k** (cho Tí) lúc 7h30 mùng 1/1 nha 🎉 - còn 200.000đ để dành.');
-assert.deepEqual(JSON.parse(JSON.stringify(doc50)), ['Lì xì 50 nghìn, cho Tí, lúc 7 giờ 30 mùng 1 tháng 1 nha , còn 200.000 đồng để dành.']);
+assert.deepEqual(JSON.parse(JSON.stringify(doc50)), ['Lì xì 50 nghìn, cho Tí, lúc 7 giờ 30 mùng 1 tháng 1 nha, còn 200.000 đồng để dành.']);
+assert.ok(!/\(\?<[=!]/.test(doc('giong.js')), 'iPhone cũ không hiểu lookbehind');
 
 (async () => {
     const g = may(ds);

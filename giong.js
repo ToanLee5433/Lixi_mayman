@@ -89,13 +89,13 @@ const Giong = (() => {
         .replace(/(^|\n)[ \t]*[-•*][ \t]+/g, '$1').replace(/[*_#`“”"]/g, '').replace(/\p{Extended_Pictographic}/gu, '')
         .replace(/(\d{1,3}(?:\.\d{3})+|\d+) ?(?:đ|vnđ|vnd)(?![\p{L}])/giu, '$1 đồng')
         .replace(/(\d+) ?k(?![\p{L}\d])/giu, '$1 nghìn')
-        .replace(/(?<![\p{L}\d])([01]?\d|2[0-3])h([0-5]\d)?(?![\p{L}\d])/gu, (_, gio, phut) => gio + ' giờ' + (phut ? ' ' + phut : ''))
+        .replace(/(^|[^\p{L}\d])([01]?\d|2[0-3])h([0-5]\d)?(?![\p{L}\d])/gu, (_, truoc, gio, phut) => truoc + gio + ' giờ' + (phut ? ' ' + phut : ''))
         .replace(/(ngày|mùng|mồng|hôm) (\d{1,2})\/(\d{1,2})(?![\d/])/giu, '$1 $2 tháng $3')
-        .replace(/ ?\(([^()]*)\)/g, ', $1,').replace(/ [–—-] /g, ', ').replace(/,(?=\s*[,.!?…:;])/g, '');
+        .replace(/ ?\(([^()]*)\)/g, ', $1,').replace(/ [–—-] /g, ', ').replace(/[ \t]{2,}/g, ' ').replace(/ (?=[,.!?…:;])/g, '').replace(/,(?=\s*[,.!?…:;])/g, '');
     // Tách thành từng câu để ngắt nghỉ đúng chỗ, và để Chrome khỏi cắt ngang câu đọc dài quá 15 giây.
     function tach(text) {
         return loiNoi(text).replace(/([^.!?…\s])[ \t]*\n+/g, '$1. ').replace(/\n+/g, ' ')
-            .match(/[^.!?…]+(?:[.!?…]+|$)/g)?.map(c => c.trim()).filter(c => /[\p{L}\p{N}]/u.test(c)) || [];
+            .match(/.+?(?:[.!?…]+(?=\s|$)|$)/g)?.map(c => c.trim()).filter(c => /[\p{L}\p{N}]/u.test(c)) || [];
     }
     const nghiSau = c => /(…|\.\.\.)$/.test(c) ? 420 : /[?!]$/.test(c) ? 260 : 190;
     /**
