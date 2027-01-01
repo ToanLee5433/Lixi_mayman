@@ -86,7 +86,7 @@ const Giong = (() => {
     }
     // Tách thành từng câu để ngắt nghỉ đúng chỗ, và để Chrome khỏi cắt ngang câu đọc dài quá 15 giây.
     function tach(text) {
-        return String(text).replace(/[“”"]/g, '').replace(/\p{Extended_Pictographic}/gu, '').replace(/\n+/g, '. ')
+        return String(text).replace(/[“”"]/g, '').replace(/\p{Extended_Pictographic}/gu, '').replace(/([^.!?…\s])[ \t]*\n+/g, '$1. ').replace(/\n+/g, ' ')
             .match(/[^.!?…]+(?:[.!?…]+|$)/g)?.map(c => c.trim()).filter(c => /[\p{L}\p{N}]/u.test(c)) || [];
     }
     const nghiSau = c => /(…|\.\.\.)$/.test(c) ? 420 : /[?!]$/.test(c) ? 260 : 190;
