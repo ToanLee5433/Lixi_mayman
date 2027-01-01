@@ -95,7 +95,10 @@ const Tet = (() => {
         el('fortune-body').textContent = body;
         el('fortune-luck').textContent = item ? color + '  ·  Số may mắn ' + item.number + '  ·  Mai gieo tiếp nhé!' : '';
         el('fortune-next').hidden = !!item;
-        el('fortune-copy').hidden = !item; el('fortune-copy').textContent = 'Sao chép lời quẻ';
+        // Lá quẻ có sẵn nút lưu và khoe; chỉ khi thiếu tệp lá quẻ mới cần nút chép chữ.
+        const la = typeof Que !== 'undefined';
+        el('fortune-copy').hidden = !item || la; el('fortune-copy').textContent = 'Sao chép lời quẻ';
+        if (la) Que.hien(item, [name, body, color], draw);
     }
     function stopTimer() {
         clearInterval(timer);
@@ -357,8 +360,11 @@ const Tet = (() => {
             const button = el('fortune-next'), tube = document.querySelector('#panel-fortune img'); if (button.disabled) return;
             button.disabled = true; button.textContent = 'Đang lắc ống xăm…';
             if (!Vfx.quiet()) for (let i = 0; i < 6; i++) { Sound.play('xucxac', { pitch: .8 + i * .05, pan: i % 2 ? .3 : -.3 }); Vfx.shake(tube, 9 + i * 2, 210); await new Promise(done => setTimeout(done, 190)); }
+            fortune(false); // qua ngày mới trong lúc hộp còn mở thì dọn lá cũ
+            let the; try { the = JSON.parse(localStorage.getItem(dailyKey)); } catch { the = null; }
+            Sound.play('bat'); if (typeof Que !== 'undefined' && the?.day !== today()) await Que.the('✿');
             button.disabled = false; button.textContent = 'Gieo quẻ hôm nay'; fortune(true);
-            Sound.play('bat'); Vfx.celebrate(2, tube); Vfx.pop(el('fortune-title'), 1.3, 520);
+            if (typeof Que === 'undefined') { Vfx.celebrate(2, tube); Vfx.pop(el('fortune-title'), 1.3, 520); }
         };
         el('fortune-copy').onclick = async () => {
             try {
