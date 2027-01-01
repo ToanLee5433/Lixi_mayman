@@ -674,7 +674,9 @@ const ScratchCard = {
     checkReveal(force = false) {
         if (this.revealed || !this.ctx) return;
         const now = performance.now();
-        if (!force && now - (this.lastSample || 0) < 65) return;
+        clearTimeout(this.choDo);
+        // Đo thưa cho nhẹ máy, nhưng nét cuối cùng vẫn phải được đo: dừng tay ngay lúc vừa đủ thì vé vẫn mở
+        if (!force && now - (this.lastSample || 0) < 65) { this.choDo = setTimeout(() => this.checkReveal(), 70); return; }
         this.lastSample = now;
         // Sample only the center zone (x:60-260, y:20-140) where the prize text is displayed.
         // Cào quá nửa vùng này mới mở hết: trước đó số chỉ ló dần, tim đập nhanh dần.
@@ -684,7 +686,7 @@ const ScratchCard = {
         const muc = c / t, stage = document.querySelector('.scratch-stage');
         if (!force && muc > .2 && !this.nhip) { this.nhip = 1; Sound.play('tim', { vol: .7 }); stage.classList.add('sap-ra'); }
         if (!force && muc > .4 && this.nhip === 1) { this.nhip = 2; Sound.play('tim'); Sound.play('tim', { delay: .42, vol: 1.2 }); Motion.buzz([20, 60, 30]); }
-        if (force || muc > .58) {
+        if (force || muc > .55) {
             this.revealed = true; stage.classList.remove('sap-ra');
             Quay.reveal(PrizeLook.label(this.prize), App.currentPlayer + ' cào được');
             if (App.lite) this.ctx.clearRect(0, 0, 320, 200); // xoá nốt lớp bạc còn lại
