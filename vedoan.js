@@ -129,11 +129,20 @@ const VeDoan = (() => {
             if (che !== 've') return; che = 'xong'; $('xong').hidden = true; $('ve').parentNode.classList.remove('nham');
             const x = de[i], tranh = { net: g.tranh.net.map(n => ({ ...n, p: n.p })), giay: 0 }; const ngam = setTimeout(() => { if (!dong) noi('Khoan, để tui ngắm kỹ cái.', 'nghi'); }, 350);
             const top = tranh.net.length ? await V.doan(tranh.net) : []; clearTimeout(ngam); if (dong) return; const hang = top.findIndex(d => d[0] === x), p = hang < 0 ? 0 : top[hang][1];
-            const k = hang === 0 && p > .7 ? 3 : hang === 0 ? 2 : hang > 0 && hang < 3 && p > .05 ? 1 : 0, trung = k > 0;
+            let k = hang === 0 && p > .7 ? 3 : hang === 0 ? 2 : hang > 0 && hang < 3 && p > .05 ? 1 : 0, nhinLai = false;
+            // Mắt trên máy chưa ra mà tranh đã đủ nét: nhờ AI đám mây nhìn lại. Chỉ có thể thêm sao, lỗi hay chậm thì thôi.
+            if (!k && muc(tranh.net) > 900 && typeof AiMay !== 'undefined' && AiMay.bat()) {
+                clearTimeout(ngam); noi('Khoan, để tui đeo kính nhìn lại.', 'nghi');
+                const to = document.createElement('canvas'); to.width = to.height = 256; veTranh(to.getContext('2d'), tranh, 256);
+                const doan = await Promise.race([AiMay.nhin(to.toDataURL('image/png').split(',')[1]), cho(5000)]); if (dong) return;
+                if (doan?.some(d => V.chuan(d) === V.chuan(x))) { k = 1; nhinLai = true; }
+            }
+            const trung = k > 0;
             const diem = trung ? [0, 30, 55, 70][k] + Math.round(p * 30) + Math.round(Math.max(0, 1 - qua / GIAY_VE) * (K.chen ? 80 : 22)) : 0, tuong = !trung ? top[0]?.[0] || '' : '';
             kq.push({ x, trung, tranh, tuong, diem, sao: k });
             if (!tranh.net.length) { noi(`Chưa vẽ gì hết trơn. Tui đợi ${x} nãy giờ.`, 'soc'); keu('loi'); }
             else if (trung && hang === 0) { noi(cau(thang, x), 'vui'); $('ve').parentNode.classList.add('trung'); mung(k === 3 ? 2 : 1, $('ve')); keu('dung'); }
+            else if (nhinLai) { noi(cau(gan, x), 'vui'); $('ve').parentNode.classList.add('trung'); keu('dung'); }
             else if (trung) { noi(`${cau(['{x}?'], top[0][0])}`, 'nghi'); keu('hat'); await cho(900); if (dong) return; noi(cau(gan, x), 'vui'); $('ve').parentNode.classList.add('trung'); keu('dung'); }
             else { noi(cau(thua, x), 'soc'); keu('loi'); }
             if (trung && !nho.so[x]) { const c = V.cat(tranh); nho.so[x] = c || 1; luu(); }

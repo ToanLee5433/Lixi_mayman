@@ -8,7 +8,7 @@ const Moi = (() => {
         tienlen: { ten: 'Tiến lên miền Nam', goc: 'baiBan', ghe: 4, hinh: 'art/3d/bai-quat-tl.webp?v=la1', co: [480, 326] },
         lacuoi: { ten: 'Lá Cuối', goc: 'baiBan', ghe: 6, hinh: 'art/3d/bai-quat-lc.webp?v=la1', co: [480, 326] },
         gopqua: { ten: 'Gộp quả', goc: 'hoiBan', ghe: 8, hinh: 'art/3d/q-duahau.webp?v=tro4', co: [200, 200] },
-        dechay: { ten: 'Dê chạy Tết', goc: 'choiBan', ma: 'chay', ghe: 8, hinh: 'art/3d/chay-bia.webp?v=chay1', co: [960, 720], bia: true },
+        dechay: { ten: 'Mẹ đếm tới ba!', goc: 'choiBan', ma: 'chay', ghe: 8, hinh: 'art/3d/chay-bia.webp?v=me1', co: [960, 720], bia: true },
         vedoan: { ten: 'Vẽ đoán Tết', goc: 'choiBan', ma: 've', ghe: 8, hinh: 'art/3d/ve-bia.webp?v=ve1', co: [960, 720], bia: true },
         duxuan: { ten: 'Du xuân rước lộc', goc: 'choiBan', ma: 'xuan', ghe: 8, hinh: 'art/3d/xuan-bia.webp?v=xuan3', co: [960, 720], bia: true, loai: 'làng' },
         phao: { ten: 'Nổ Như Pháo', goc: 'phaoBan', ghe: 6, hinh: 'art/3d/phao-bia.webp?v=1', co: [960, 720], bia: true, loai: 'mâm' },

@@ -883,6 +883,7 @@ const Hoi = (() => {
             const altar = $('.hoi-altar'), vuaDu = tray.length === 5 && !altar.classList.contains('mam-du');
             altar.classList.toggle('mam-du', tray.length === 5);
             if (vuaDu) later(() => altar.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' }), 120);
+            if (tray.length === 5) document.dispatchEvent(new CustomEvent('hoi:mam', { detail: { vung: khach ? 'nam' : region, qua: [...tray] } }));
             if (khach) { chamDon(); return; }
             if (tray.length < 5) { $('#hoi-judge').innerHTML = `<p>Đã bày ${tray.length}/5 quả.${tray.length > 1 ? ' Chạm 2 quả để đổi chỗ.' : ''}</p>`; return; }
             const [title, text] = D.judgeTray(region, tray); seal('nguqua');
@@ -1031,12 +1032,15 @@ const Hoi = (() => {
 
     // ---------- Lịch Tết ----------
     function lich() {
+        const HINH = ['ca', 'neu', 'banhchung', 'mam', 'lixi', 'hoadao', 'non', 'hoamai', 'denlong']; // mỗi mốc một món, theo thứ tự D.calendar
+        const moiViec = D.calendar.flatMap((item, i) => item.tasks.map((_, j) => `${i}-${j}`));
         const nextUp = D.calendar.find(item => daysTo(item.date) >= 0);
         const day = date => new Date(date + 'T12:00Z').toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'numeric', timeZone: 'UTC' });
         const distance = date => { const n = daysTo(date); return n > 1 ? `còn ${n} ngày` : n === 1 ? 'ngày mai' : n === 0 ? 'hôm nay' : 'đã qua'; };
         const years = chosen => Array.from({ length: 81 }, (_, i) => 2018 - i).map(y => `<option value="${y}" ${y === chosen ? 'selected' : ''}>${y} (${D.yearName(y)})</option>`).join('');
         stage.innerHTML = `<div class="khung hoi-count"><div><h2 id="hoi-count-title">Tới giao thừa Đinh Mùi</h2><p>0 giờ thứ Bảy 6/2/2027. Năm nay không có ngày 30 Tết, tháng Chạp chỉ tới 29.</p></div><div class="hoi-clock" id="hoi-clock" role="timer"></div></div>
-            <div class="hoi-table hoi-cal"><section class="khung"><h2>Từ tiễn Táo quân tới rằm</h2><ol class="hoi-days">${D.calendar.map((item, i) => `<li class="${daysTo(item.date) < 0 ? 'past' : item === nextUp ? 'next' : ''}"><div class="hoi-date"><b>${item.lunar}</b><span>${day(item.date)}</span><i>${distance(item.date)}</i></div><div><h3>${item.title}</h3><p>${item.body}</p>${item.tasks.map((task, j) => `<label class="hoi-check"><input type="checkbox" data-task="${i}-${j}" ${store.tasks.includes(i + '-' + j) ? 'checked' : ''}> ${task}</label>`).join('')}</div></li>`).join('')}</ol><button class="btn" id="hoi-ics">Thêm vào lịch trên máy</button></section>
+            <div class="hoi-table hoi-cal"><section class="khung"><h2>Từ tiễn Táo quân tới rằm</h2>
+            <div class="lich-san" id="lich-san" role="status"><p>Nhà mình sắm sửa <b></b> việc</p><div aria-hidden="true"><i></i></div><span></span></div><ol class="hoi-days">${D.calendar.map((item, i) => `<li class="${daysTo(item.date) < 0 ? 'past' : item === nextUp ? 'next' : ''}"><div class="hoi-date"><img class="lich-hinh" src="art/3d/h-${HINH[i]}.webp?v=tro7" width="72" height="72" alt="" loading="lazy"><b>${item.lunar}</b><span>${day(item.date)}</span><i>${distance(item.date)}</i></div><div><h3>${item.title}</h3><p>${item.body}</p>${item.tasks.map((task, j) => `<label class="hoi-check"><input type="checkbox" data-task="${i}-${j}" ${store.tasks.includes(i + '-' + j) ? 'checked' : ''}> ${task}</label>`).join('')}</div></li>`).join('')}</ol><button class="btn" id="hoi-ics">Thêm vào lịch trên máy</button></section>
             <div class="hoi-side"><section class="khung"><h2>Ai xông đất nhà mình?</h2><p>Theo quan niệm tam hợp, lục hợp và xung tuổi. Xem cho vui, người vui vẻ tử tế thì tuổi nào cũng đáng mời.</p><label class="hoi-field">Năm sinh gia chủ<select class="input-field" id="hoi-host">${years(1975)}</select></label><label class="hoi-field">Năm sinh khách<select class="input-field" id="hoi-guest">${years(1990)}</select></label><button class="btn btn-gold btn-block" id="hoi-match">Xem hợp không</button><div id="hoi-foot" role="status"></div></section>
             <section class="khung"><h2>Nên và kiêng</h2><dl class="hoi-customs">${D.customs.map(([kind, title, text]) => `<div class="${kind === 'Nên' ? 'do' : 'dont'}"><dt><i>${kind}</i> ${title}</dt><dd>${text}</dd></div>`).join('')}</dl><p class="hoi-note">Tục lệ khác nhau theo vùng và theo nhà. Hỏi ông bà mình là chuẩn nhất.</p></section></div></div>`;
         let was = Infinity, shown = [];
@@ -1048,7 +1052,21 @@ const Hoi = (() => {
         }
         clock(); if (was !== Infinity) every(clock, 1000);
         seal('lich');
-        $$('[data-task]').forEach(box => { box.onchange = () => { store.tasks = store.tasks.filter(t => t !== box.dataset.task); if (box.checked) { store.tasks.push(box.dataset.task); sound('dung'); Vfx.burst(box, 'hoa', { n: 9, power: 330 }); } save(); }; });
+        // Thanh sẵn sàng và con dấu "Xong" cho mốc nào làm đủ việc.
+        function sanSang() {
+            const n = moiViec.filter(t => store.tasks.includes(t)).length, phan = n / moiViec.length, hop = $('#lich-san');
+            hop.querySelector('b').textContent = `${n}/${moiViec.length}`;
+            hop.querySelector('i').style.transform = `scaleX(${phan})`;
+            hop.querySelector('span').textContent = !n ? 'Việc nào xong thì tick, coi nhà mình tới đâu rồi.' : n === moiViec.length ? 'Xong hết! Tết này nhà mình nhất xóm.' : phan >= .5 ? 'Quá nửa rồi, đem mứt ra nếm trước được.' : 'Khởi động tốt, làm tiếp nào.';
+            $$('.hoi-days > li').forEach((li, i) => { const viec = D.calendar[i].tasks; li.classList.toggle('lich-du', viec.length > 0 && viec.every((_, j) => store.tasks.includes(`${i}-${j}`))); });
+        }
+        $$('[data-task]').forEach(box => { box.onchange = () => {
+            const li = box.closest('li'), truoc = li.classList.contains('lich-du');
+            store.tasks = store.tasks.filter(t => t !== box.dataset.task); if (box.checked) { store.tasks.push(box.dataset.task); sound('dung'); Vfx.burst(box, 'hoa', { n: 9, power: 330 }); } save();
+            sanSang();
+            if (!truoc && li.classList.contains('lich-du')) { sound('win'); Vfx.celebrate(2, li.querySelector('.lich-hinh')); }
+        }; });
+        sanSang();
         $('#hoi-match').onclick = () => {
             const host = Number($('#hoi-host').value), guest = Number($('#hoi-guest').value), r = D.firstFoot(host, guest);
             $('#hoi-foot').innerHTML = `<h3>${r.title}</h3><p>${r.body}</p><p class="hoi-note">Gia chủ ${r.host}, khách ${r.guest}. ${r.reasons.join(' ')} Ai sinh tháng 1 hoặc tháng 2 có thể vẫn thuộc năm âm lịch trước.</p>`; if (r.score >= 60) { sound('win'); Vfx.burst($('#hoi-foot h3'), 'tim', { n: 12 }); Vfx.burst($('#hoi-foot h3'), 'hoa', { n: 20 }); } else sound('ankhach');

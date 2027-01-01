@@ -19,6 +19,23 @@ const GiaoThua = {
     // Số ngày lịch (giờ Việt Nam) từ lúc đó tới mùng 1.
     days(now) { const day = ms => Math.floor((ms + 7 * 3600000) / 86400000); return day(this.MOC) - day(now); },
 
+    // ---------- Nồi bánh chưng canh đêm ----------
+    // Chạm vào nồi là thêm củi. Số thanh củi chỉ lưu trên máy này.
+    CUI: ['Bà: “Lửa đều tay thì bánh mới rền.”', 'Bé Na: “Chín chưa? Con hỏi lần thứ mười rồi.”', 'Ông: “Hồi đó ông canh tới sáng. Giờ ông ngủ trước nha.”', 'Chú Tư: “Vùi ké củ khoai, đừng nói mẹ.”', 'Mẹ: “Châm thêm nước đi, khét bây giờ!”', 'Dê Lộc: “Bánh nào Dê cũng xin phần cái lá.”', 'Cô Út: “Canh bánh chứ không phải canh điện thoại.”', 'Bố: “Một thanh nữa thôi, không cháy nhà đâu.”'],
+    themCui() {
+        this.arm();
+        let so = 0;
+        try { so = Number(localStorage.getItem('lixi-gt-cui')) || 0; } catch { /* Không lưu được thì đếm từ đầu. */ }
+        so += 1;
+        try { localStorage.setItem('lixi-gt-cui', String(so)); } catch { /* Như trên. */ }
+        const bep = this.el('gt-bep'), noi = this.el('gt-noi-loi');
+        bep.classList.remove('boc'); void bep.offsetWidth; bep.classList.add('boc');
+        noi.textContent = `${this.CUI[(so - 1) % this.CUI.length]} Củi thứ ${so}.`; noi.hidden = false;
+        Sound.play('dap', { vol: .5, pitch: .7 + Math.random() * .2 });
+        if (!this.calm()) Vfx.burst(bep, 'tia', { n: 10, power: 380 });
+        clearTimeout(this.henLoi); this.henLoi = setTimeout(() => { noi.hidden = true; }, 3800);
+    },
+
     // ---------- Màn hình ----------
     house: '', target: 0, rehearsal: false, stage: '', ready: false, timer: 0, waits: [], sky: null, lock: null,
     el(id) { return document.getElementById(id); },
@@ -31,12 +48,21 @@ const GiaoThua = {
             <button class="back-btn" type="button" id="gt-back">Trang chủ</button>
             <h1 id="gt-tieu">Đón giao thừa</h1>
             <div class="gt-troi" id="gt-troi">
+                <div class="gt-canh" aria-hidden="true"><i class="gt-trang"></i>${'<b></b>'.repeat(14)}<img class="gt-long" src="art/3d/h-denlong.webp?v=tro7" alt=""><img class="gt-long" src="art/3d/h-denlong.webp?v=tro7" alt=""></div>
                 <canvas id="gt-canvas" aria-hidden="true"></canvas>
                 <p class="gt-nhan" id="gt-nhan" hidden>Đang tập dượt</p>
                 <div class="gt-giua">
                     <p class="gt-loi" id="gt-loi" aria-live="polite"></p>
                     <div class="gt-dong-ho" id="gt-dong-ho" role="timer"></div>
                     <p class="gt-phu" id="gt-phu"></p>
+                </div>
+                <div class="gt-duoi">
+                    <p class="gt-noi-loi" id="gt-noi-loi" role="status" hidden></p>
+                    <button type="button" class="gt-bep" id="gt-bep" aria-label="Thêm củi vào nồi bánh chưng">
+                        <span class="gt-lua" aria-hidden="true"><img src="art/3d/h-lua.webp?v=tro7" alt=""><img src="art/3d/h-lua.webp?v=tro7" alt=""><img src="art/3d/h-lua.webp?v=tro7" alt=""></span>
+                        <img class="gt-noi" src="art/3d/h-noi.webp?v=tro7" alt=""><img class="gt-banh" src="art/3d/h-banhchung.webp?v=tro7" alt="">
+                    </button>
+                    <p class="gt-meo">Chạm nồi thêm củi, chạm trời bắn pháo</p>
                 </div>
             </div>
             <div class="gt-nut">
@@ -56,6 +82,7 @@ const GiaoThua = {
                 <p class="gt-nho">Ai mở link này đều đếm ngược cùng một lúc theo giờ Việt Nam, ở xa cũng đón chung được.</p>
             </form>`;
         this.el('gt-back').onclick = () => App.showScreen('screen-home');
+        this.el('gt-bep').onclick = () => this.themCui();
         this.el('gt-tap').onclick = () => { this.arm(); this.rehearsal ? this.go() : this.go(this.now() + 10500, true); };
         this.el('gt-san-sang').onclick = () => {
             this.arm(); Sound.play('drum'); Vfx.burst(this.el('gt-san-sang'), 'sao', { n: 14 }); App.gameMusic('dem');
@@ -110,7 +137,8 @@ const GiaoThua = {
         } catch { /* Mất mạng thì dùng giờ trên máy. */ }
     },
     stop() {
-        clearInterval(this.timer); this.waits.forEach(clearTimeout); this.sky?.clear();
+        clearInterval(this.timer); this.waits.forEach(clearTimeout); clearTimeout(this.henLoi); this.sky?.clear();
+        const noi = this.el('gt-noi-loi'); if (noi) noi.hidden = true;
         this.waits = []; this.stage = '';
     },
     go(target = this.MOC, rehearsal = false) {
