@@ -35,12 +35,13 @@ const Que = (() => {
         hop.querySelector('[data-que=khoe]').onclick = event => khoe(event.currentTarget);
     }
     let ten = 'que-dau-nam.png', loi = '';
-    async function khoe(nut) {
+    /** Đưa một tấm ảnh vẽ trên web sang máy chia sẻ; máy không nhận ảnh thì chép lời kèm link. */
+    async function khoe(nut, tranh = canvas, ten2 = ten, loi2 = loi) {
         try {
-            const blob = await new Promise(done => canvas.toBlob(done, 'image/png'));
-            const tep = blob && new File([blob], ten, { type: 'image/png' });
-            if (tep && navigator.canShare?.({ files: [tep] })) { await navigator.share({ files: [tep], text: loi }); return; }
-            await navigator.clipboard.writeText(loi + '\n' + location.origin + location.pathname);
+            const blob = await new Promise(done => tranh.toBlob(done, 'image/png'));
+            const tep = blob && new File([blob], ten2, { type: 'image/png' });
+            if (tep && navigator.canShare?.({ files: [tep] })) { await navigator.share({ files: [tep], text: loi2 }); return; }
+            await navigator.clipboard.writeText(loi2 + '\n' + location.origin + location.pathname);
             nut.textContent = 'Đã chép, dán vào nhóm';
         } catch (error) { if (error.name !== 'AbortError') nut.textContent = 'Máy không cho chia sẻ'; }
     }
@@ -94,6 +95,7 @@ const Que = (() => {
         hop.querySelector('[data-que=khoe]').textContent = 'Khoe quẻ';
         const nen = tam(), muc = tam(), tho = tam(), duoi = tam();
         const nc = nen.getContext('2d'), o = ChuBut.lien(nc, W, H, 'dieu'), giua = o.x + o.w / 2;
+        nc.save(); nc.globalCompositeOperation = 'destination-over'; nc.fillStyle = '#fdf0d5'; nc.fillRect(0, 0, W, H); nc.restore(); // ảnh gửi đi không bị viền đen
         nc.textAlign = 'center'; nc.fillStyle = '#ffd77a'; nc.font = '900 44px "Phudu", sans-serif'; nc.fillText(`NGÀY ${ngay}  ·  SỐ MAY MẮN ${item.number}`, giua, o.y + 72);
         const lon = ChuBut.xep(name, { x: o.x + 40, y: o.y + 100, w: o.w - 80, h: 300 });
         // Hai câu thơ in chữ thẳng cho dễ đọc trên điện thoại; bút lông chỉ dành cho tên quẻ.
@@ -146,6 +148,6 @@ const Que = (() => {
         el('panel-fortune').append(thanh);
         return new Promise(done => setTimeout(() => { thanh.remove(); done(); }, 950));
     }
-    return { hien, the, LA };
+    return { hien, the, khoe, LA };
 })();
 if (typeof module !== 'undefined') module.exports = Que;
