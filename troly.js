@@ -135,7 +135,8 @@ const TroLy = (() => {
         nutTieng();
         q('[data-tl=dong]').onclick = () => dialog.close();
         el.tieng.onclick = () => { datTieng(!voiceOn); };
-        el.mic.onclick = () => { moGiong(); nghe(); };
+        el.mic.onclick = () => { moGiong(); AiMay.chuanBi(); nghe(); };
+        el.cau.addEventListener('input', () => AiMay.chuanBi());
         el.form.onsubmit = e => {
             e.preventDefault();
             const text = el.cau.value.trim();
@@ -378,16 +379,22 @@ const TroLy = (() => {
         if (may.chac || !AiMay.bat() || AiMay.riengTu(text)) return traMay(may);
         trangThai('nghi');
         const cham = bong('de tl-cho', '…');
+        // Đợi hơi lâu thì Dê lên tiếng trước cho đỡ im (chỉ hiện chữ, không đọc).
+        const dem = [[1200, chon(['Để Dê nghĩ cái đã…', 'Hừm, Dê đang nhai câu này…', 'Chờ Dê một nhịp nha…'])], [4500, 'Đường mạng hơi đông, Dê sắp nói xong rồi nè…']]
+            .map(([ms, chu]) => setTimeout(() => { cham.classList.add('tl-dem'); cham.textContent = chu; el.loi.scrollTop = el.loi.scrollHeight; }, ms));
+        const thoiDem = () => dem.forEach(clearTimeout);
         // Mục đang được nhắc, đang mở hay vừa nói tới: máy chủ chỉ chép luật của những mục này vào lời dặn.
         const ve = [...new Set([...nhacToi(text), manHoi(), vuaNhac])].filter(id => Object.hasOwn(VIEC, id)).slice(0, 3);
         const ai = await AiMay.hoi('de', [...lich, { vai: 'user', chu: hoiAi }], { troLy: true, ve }, undefined, dan => {
             const t = sach(dan);
             if (!t || toi !== luot || !dialog.open) return;
             // Chữ hiện dần trong bong bóng chờ; xong mới đọc thành tiếng cả câu.
-            cham.classList.remove('tl-cho');
+            thoiDem();
+            cham.classList.remove('tl-cho', 'tl-dem');
             cham.textContent = t;
             el.loi.scrollTop = el.loi.scrollHeight;
         });
+        thoiDem();
         cham.remove();
         if (toi !== luot || !dialog.open) return; // đã hỏi câu khác hoặc đã đóng
         if (ai?.khanCap) return khanCap(DeLocBrain.serious('muốn tự tử'));

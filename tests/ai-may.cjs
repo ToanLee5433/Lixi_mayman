@@ -44,7 +44,24 @@ const assert = require('node:assert/strict'), fs = require('node:fs'), vm = requ
     env.AI.run = async (_, body) => { sent = body; return { response: '{"traLoi":"ừ","khanCap":false}' }; };
     await call({ viec: 'de', tin: [{ vai: 'user', chu: 'chơi tiến lên chặt heo bằng chi' }], thamSo: { troLy: true } });
     assert.match(sent.messages[0].content, /^Hôm nay /); assert.match(sent.messages[0].content, /Chặt một lá heo/); assert.doesNotMatch(sent.messages[0].content, /Lá Cuối: tối đa/);
-    const { homNay, loiDo } = await import('../may-chu/worker.mjs');
+    const { homNay, loiDo, loiDan, lichGon, luongNhanh } = await import('../may-chu/worker.mjs');
+    // Luồng đầu đứng im thì xin luồng thứ hai và dùng cái ra chữ trước; luồng kịp thì không xin thêm.
+    const chu = (t, ms) => new ReadableStream({ async start(c) { await new Promise(r => setTimeout(r, ms)); try { c.enqueue(new TextEncoder().encode('data: ' + JSON.stringify({ response: t }) + '\n\n')); c.close(); } catch { /* đã bị bỏ */ } } });
+    let soLan = 0;
+    const nhanh = await luongNhanh(async () => ++soLan === 1 ? chu('chậm', 150) : chu('nhanh', 5), 20);
+    assert.deepEqual([soLan, nhanh.dau.value], [2, 'nhanh']);
+    soLan = 0;
+    assert.equal((await luongNhanh(async () => { soLan++; return chu('kịp', 1); }, 200)).dau.value, 'kịp');
+    assert.equal(soLan, 1);
+    await assert.rejects(luongNhanh(async () => { await new Promise(r => setTimeout(r, 30)); throw new Error('4006 neurons'); }, 10), /4006/);
+    // Lời dặn chỉ dài thêm khi cần, và lượt cũ được cắt bớt.
+    const u = chu => ({ vai: 'user', chu }), m = chu => ({ vai: 'model', chu });
+    const tron = loiDan([u('15 nhân 12 bằng mấy')]);
+    assert.doesNotMatch(tron, /Ngày chắc chắn|Làm đúng yêu cầu|hỏi xoáy/);
+    assert.match(loiDan([u('cúng ông táo sao dê')]), /Ngày chắc chắn.*mũ áo ông Táo/);
+    assert.match(loiDan([u('chúc mẹ tui một câu'), m('...'), u('ngắn hơn đi')]), /Làm đúng yêu cầu/);
+    const dai = 'a'.repeat(400), gon = lichGon([u('1'), m(dai), u('2'), m(dai), u('3'), m(dai), u('4'), m(dai), u('5')]);
+    assert.deepEqual([gon.length, gon[0].chu, gon[1].chu.length, gon[5].chu.length], [7, '2', 200, 400]);
     assert.match(homNay(Date.parse('2027-01-01T03:00:00Z')), /thứ Sáu 1\/1\/2027, âm lịch ngày 24 tháng Một \(11\) năm Bính Ngọ; còn 36 ngày/);
     assert.equal(loiDo('{"khanCap": false, "traLoi": "Chào \\"bạn\\" n'), 'Chào "bạn" n');
     assert.equal(loiDo('{"khanCap": true, "traLoi": "đừng'), '', 'chuyện khẩn cấp không hiện chữ của AI');

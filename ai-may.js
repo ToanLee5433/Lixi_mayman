@@ -88,11 +88,18 @@ const AiMay = (() => {
         const kq = await hoi('nhin', undefined, undefined, png);
         return Array.isArray(kq?.doan) ? kq.doan : null;
     }
+    /** Nối sẵn trong lúc khách còn đang gõ, để câu hỏi đầu tiên khỏi phải đợi tải bộ đăng nhập và xin mã kiểm tra. */
+    let daNoi = false;
+    function chuanBi() {
+        if (daNoi || local || !bat() || (typeof navigator === 'object' && navigator.onLine === false)) return;
+        daNoi = true;
+        RoomService.connect().then(() => firebase.appCheck().getToken()).catch(() => { daNoi = false; });
+    }
     /** Dòng báo cạnh ô gõ. Chỉ báo, không chặn. */
     function dong(chuTat) {
         const p = document.createElement('p');
         p.textContent = bat() ? 'Chữ bạn gõ được gửi tới dịch vụ AI, đừng gõ thông tin riêng.' : chuTat;
         return p;
     }
-    return { bat, hoi, nghe, nhin, dong, riengTu, hetLuot, hetHan: () => hetDen > Date.now(), datUrl: v => { url = v; nghiDen = hetDen = 0; } };
+    return { bat, hoi, nghe, nhin, chuanBi, dong, riengTu, hetLuot, hetHan: () => hetDen > Date.now(), datUrl: v => { url = v; nghiDen = hetDen = 0; } };
 })();
