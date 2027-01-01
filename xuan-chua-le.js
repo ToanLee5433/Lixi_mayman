@@ -1,8 +1,8 @@
 // Buổi lễ: sắm mâm lễ chay, thắp hương ngoài sân, bỏ dép, đẩy cửa, trình Đức Ông, đặt lễ, thắp đèn, khấn, lạy, công đức, đợi tuần hương, hạ lễ; rồi sang đền Thánh.
 // Các tờ thao tác bằng tay ở xuan-le-nghi.js.
 // Web không nhận tiền, không xin xỏ được mất; web không hỏi và không lưu điều người chơi khấn. Cảnh ở xuan-chua.js.
-import { nghiLe, KHAN, ngayKhan } from './xuan-le-nghi.js?v=ln2';
-import { DIEM, leDen } from './xuan-le-diem.js?v=ln3';
+import { nghiLe, KHAN, ngayKhan, choDung } from './xuan-le-nghi.js?v=ln4';
+import { DIEM, leDen } from './xuan-le-diem.js?v=ln4';
 
 const Z0 = -300, PI = Math.PI;
 
@@ -42,8 +42,23 @@ export async function diLe(m) {
     function bang(ten, chu, than = '', boqua = true) {
         const $v = m.moViec(`<h2>${ten}</h2>${chu ? `<p data-v="loi" role="status">${chu}</p>` : ''}${than}${boqua ? `<button class="text-button" data-v="bo">Lễ xong rồi, ${chiChua ? 'về sạp' : 'ra sân'}</button>` : ''}`, 'xuan-le');
         if (boqua) $v('bo').onclick = () => { boQua = true; baoBo(new Error('boqua')); };
+        if (banLe) { neBan(); setTimeout(neBan, 350); }
         return $v;
     }
+    // Đang lễ ở một ban thì người lễ nép sang bên, nhỏ lại, quay về ban chắp tay; màn hẹp không còn chỗ thì ẩn.
+    let banLe = null;
+    function neBan() {
+        const b = banLe, viec = nen.querySelector('.xuan-le'); if (!b || !viec || !viec.offsetHeight || !S.may) return;
+        const W = nen.clientWidth, H = nen.clientHeight, doc = viec.offsetWidth >= W * .7, f = (H - viec.offsetTop) / H, z0 = c.ngoai ? ZH : Z0;
+        // cùng cách đẩy khung hình với xuan.js
+        const lx = doc ? 0 : (W - viec.offsetLeft) / 2 / W, ly = !doc ? 0 : c.ngoai ? Math.max(f * .34, f - .22) : Math.max(0, f - .2) * .6;
+        const [x0, x1, y0, y1, c0, c1] = b.che, tam = [b.tam[0], b.tam[1] + z0];
+        const cho_ = choDung({ may: S.may, W, H, top: doc ? viec.offsetTop : H - 8, mep: doc ? W : viec.offsetLeft, lx, ly, che: [x0, x1, y0, y1, c0 + z0, c1 + z0], tam });
+        S.anToi = !cho_; if (!cho_) return;
+        p.x = cho_[0]; p.z = cho_[1]; p.h = Math.atan2(tam[0] - p.x, tam[1] - p.z); p.ti = cho_[2]; p.v = 0; p.chap = true;
+    }
+    /** Rời ban: người lễ trở lại cỡ thường. */
+    const thoiNe = () => { banLe = null; p.chap = false; p.ti = c.ngoai ? .9 : .85; S.anToi = false; };
     const an = () => { m.viecAn(); };
     const amNay = LichCore.amLich(LichCore.sang()), tenNam = LichCore.canChiNam(amNay.nam), ngayNay = ngayKhan(amNay, tenNam);
     const le = nghiLe({ nen, bang, bam, doi, cho, het, keu, rung: rungMay, nutGiu: m.nutGiu, nhanh, am: amNay, mai: LichCore.amLich(LichCore.cong(LichCore.sang(), 1)), hoi: XuanHoi.hom(LichCore.sang(), LichCore.amLich), dungLai: () => m.dongRoi() || boQua });
@@ -54,7 +69,7 @@ export async function diLe(m) {
     const mayH = (ex, ey, ez, nx, ny, nz, f = 56) => { S.may = { e: [ex, ey, ZH + ez], n: [nx, ny, ZH + nz], f, xa: 0 }; };
     const dungH = (x, z, h = PI) => { p.x = x; p.z = ZH + z; p.h = h; };
     async function moQuanThe(hoiNao) {
-        const mo = await doi(import('./xuan-hoi-canh.js?v=cd17')); ZH = mo.ZH; quanThe = canh.hoi(mo.dungHoi); await doi(quanThe.san);
+        const mo = await doi(import('./xuan-hoi-canh.js?v=cd18')); ZH = mo.ZH; quanThe = canh.hoi(mo.dungHoi); await doi(quanThe.san);
         c.ngoai = true; c.dem = false; c.hoi = hoiNao; c.san = () => []; S.anToi = false; p.y = 0; p.v = 0; p.dang = ''; p.tay = ''; p.ti = .9;
     }
     /** Vẽ xong khung hình đầu của cảnh mới thì màn chờ mới mờ đi. */
@@ -69,7 +84,7 @@ export async function diLe(m) {
     const chang = async (ten, chu, nut) => { const $v = bang(ten, chu, `<button class="btn btn-gold btn-block" data-v="g">${nut}</button>`); await bam($v('g')); an(); };
     /** Đi dạo tự do quanh chùa (sơ đồ chạm để đi). Đang đứng ở cảnh ngoài trời. */
     async function dao(batDau, xong) {
-        const mo = await doi(import('./xuan-keo-dao.js?v=cd17')); het();
+        const mo = await doi(import('./xuan-keo-dao.js?v=cd18')); het();
         await mo.daoChua(m, { dungH, mayH, bang, doi, het, ZH }, { batDau, xong }); an();
     }
     /** Ngày thường: qua tam quan ngoại, đi vòng đường hồ, qua cổng đá bên tam quan nội tới trước chùa Phật. */
@@ -91,12 +106,12 @@ export async function diLe(m) {
     /** Lễ Phật xong: sang đền Thánh ở phía sau rồi ra gác chuông. */
     async function sangDen() {
         await toi(true); const truoc = c.hoi; await moQuanThe(null);
-        dungH(10.2, -17.6); mayH(10.2, 4.8, -10, 10.2, .8, -22, 58); canh.catMay(); await toi(false);
-        await di([[10.2, -17.6], [10.2, -23], [9.4, -33], [9.4, -40.9], [0, -40.9]], 5200, 3.9, 6);
-        dungH(-.6, -43.4); mayH(0, 2.5, -39.2, 0, 1.0, -46.6, 64);
+        dungH(11.6, -18); mayH(11.6, 4.8, -10.5, 11.6, .8, -21, 58); canh.catMay(); await toi(false);
+        await di([[11.6, -18], [11.6, -40.6], [0, -41.2]], 4800);
+        dungH(-.6, -43.4); mayH(0, 2.5, -39.2, 0, 1.0, -46.6, 64); banLe = DIEM.giaRoi;
         await chang('Đền Thánh', 'Sau chùa Phật là đền thờ Thiền sư Dương Không Lộ. Tượng gỗ trầm trong cung cấm đóng quanh năm; khách không vào Thượng Điện mà bái trước pho tượng đồng ở hiên sau toà Phụ Quốc, trước cửa cung cấm.', 'Sắm lễ dâng Thánh');
         const mamDen = await le.samLe(); an();
-        const ban = leDen(quanThe.goc), nhinBan = () => { S.anToi = true; mayH(...DIEM.giaRoi.may); }, nhinDen = () => { S.anToi = false; mayH(0, 2.5, -39.2, 0, 1.0, -46.6, 64); };   // nhìn gần thì ẩn người lễ cho khỏi che ban
+        const ban = leDen(quanThe.goc), nhinBan = () => mayH(...DIEM.giaRoi.may), nhinDen = () => mayH(0, 2.5, -39.2, 0, 1.0, -46.6, 64);
         try {
             nhinBan();
             await le.datLe(mamDen, 'Đặt lễ ở đền', 'Đặt lên nhang án toà Giá Roi, dâng bằng hai tay.', async v => { p.dang = 'giu'; await chay(800, u => ban.dat(v.id, u)); keu('dap', { vol: .35, pitch: 1.5 }); p.dang = ''; });
@@ -104,10 +119,10 @@ export async function diLe(m) {
             await le.khan('Khấn Đức Thánh', KHAN.thanh(ngayNay));
             await le.lay('Lễ Đức Thánh', 4, 'Theo tục dân gian, lễ Thánh bốn lạy. Chọn cách hợp với sức mình.', le.vi('Dân gian giữ lệ lễ Thánh, lễ người đã khuất bốn lạy; nhiều người chỉ chắp tay vái ba vái. Chùa Keo không công bố quy định nên bạn lễ theo cách nhà mình vẫn làm cũng được.', 'hodongba.vn về vái lạy'), (cach, i) => { p.dang = i < 0 ? '' : cach === 'lay' ? 'lay' : 'vai'; if (i >= 0) { keu('chuong', { vol: .5, pitch: .6 }); setTimeout(() => { p.dang = ''; }, 700 * nhanh + 150); } });
             nhinBan(); await le.haLe(mamDen, 'Xin hạ lễ ở đền'); p.dang = ''; an();
-        } finally { ban.don(); S.anToi = false; }
-        nhinDen(); mayH(...DIEM.congDong.may);
+        } finally { ban.don(); }
+        mayH(...DIEM.congDong.may); banLe = DIEM.congDong;
         await le.vaiBan('Vái án công đồng', 'Giữa toà Thiêu Hương là án bát hương công đồng. Đi qua ban nào thì vái ban ấy.', null, le.vi('Án công đồng là nơi thắp hương chung cho chư vị thờ trong đền. Chùa Keo không công bố thứ tự lễ, nên web vái theo đúng lối đi từ Giá Roi vào.', 'tục chung; chưa có quy định riêng của chùa Keo'), () => { p.dang = 'vai'; keu('chuong', { vol: .35, pitch: .7 }); setTimeout(() => { p.dang = ''; }, 700 * nhanh + 150); });
-        mayH(4.4, 2.35, -46.8, 5.3, 1.3, -49.9, 60);
+        thoiNe(); dungH(-.6, -43.4); mayH(4.4, 2.35, -46.8, 5.3, 1.3, -49.9, 60);
         await chang('Thiêu Hương', 'Hai đầu hiên có đôi ngựa gỗ, một hồng một bạch. Trong cùng là Thượng Điện, cung cấm, thường đóng cửa.', 'Ra gác chuông');
         await toi(true); dungH(2, -40.2); mayH(-5.5, 5.2, -40.2, 5.5, .8, -40.6, 58); canh.catMay(); await toi(false);
         await di([[2, -40.2], [11.6, -40.8], [11.6, -68.5], [2.2, -70.6]], 5600, 5.4, 7.5);
@@ -204,13 +219,14 @@ export async function diLe(m) {
 
         // ---------- Trình Đức Ông trước khi lễ Phật ----------
         // Cảnh đã dựng ban (KE có tên Đức Ông) thì máy quay sang ban, chưa dựng thì nhìn về chính điện.
-        dung(-.35, -6.6); S.anToi = false; may(...(KE.some(k => k[0] === 'Đức Ông') ? DIEM.ducOng : DIEM.chinhDien).may);
+        const banDucOng = KE.some(k => k[0] === 'Đức Ông') ? DIEM.ducOng : DIEM.chinhDien;
+        dung(-.35, -6.6); may(...banDucOng.may); banLe = banDucOng;
         await le.vaiBan('Trình Đức Ông trước', 'Lễ ban Đức Ông trước để trình, rồi mới lễ Phật.', KHAN.ducOng(ngayNay), le.vi('Đức Ông là vị coi giữ đất đai, cửa chùa, nên nhiều chùa miền Bắc trình ngài trước. Ảnh tư liệu chùa Keo có ban Đức Ông; nhà chùa không công bố quy định thứ tự.', 'VnEconomy và Báo Hà Tĩnh về thứ tự hành lễ; ảnh chùa Keo của Võ Văn Tường'), () => { p.dang = 'vai'; keu('chuong', { vol: .35, pitch: .7 }); setTimeout(() => { p.dang = ''; }, 700 * nhanh + 150); });
 
         // ---------- Đặt lễ lên ban ----------
-        p.v = 2; await chay(1000, (u, e) => dung(-.35 - .35 * e, -6.6 - 1.8 * e)); p.v = 0;
+        may(...DIEM.chinhDien.may); banLe = DIEM.chinhDien;
         await le.datLe(mamLe, 'Đặt lễ lên ban Tam bảo', 'Chạm từng món, dâng bằng hai tay. Bàn Phật chỉ đặt đồ chay.', async v => {
-            p.dang = 'giu'; c.tu = [p.x, 1.15, p.z - Z0 - .6]; not(3 + (v.canh ?? 1) * 2, { vol: .6 });
+            p.dang = 'giu'; c.tu = S.anToi ? [0, .9, -9.2] : [p.x, .9, p.z - Z0]; not(3 + (v.canh ?? 1) * 2, { vol: .6 });
             if (v.canh === undefined) { await cho(260 * nhanh + 60); p.dang = ''; return; }
             const i = v.canh; await chay(900, u => { c.le[i] = Math.max(.001, u); }); keu('dap', { vol: .45, pitch: 1.5 }); canh.phun(...[[-.38, 1.35, -11.43], [.38, 1.35, -11.43], [0, 1.4, -11.25]][i].map((t, j) => j === 2 ? t + Z0 : t), 14, { m: ['#ffd263', '#fff1c0'], luc: .8, len: .7, co: .05, nang: .4, song: .9 }); p.dang = '';
         });
@@ -224,7 +240,7 @@ export async function diLe(m) {
         p.dang = ''; c.sang = 1; c.chuong++; keu('chuong', { vol: 1, pitch: .65 }); rungMay(40); $v('loi').textContent = 'Cả điện sáng ấm.'; await cho(1500);
 
         // ---------- Khấn ----------
-        may(.5, 2.9, -4.0, -.65, 1.0, -12, 56); p.v = 2; await chay(900, (u, e) => dung(-.7 - .15 * e, -8.4 - .9 * e)); p.v = 0; p.dang = 'quy'; c.tam = .4; c.mo = false;
+        may(.5, 2.9, -4.0, -.65, 1.0, -12, 56); p.dang = 'quy'; c.tam = .4; c.mo = false;
         may(.1, 2.9, -6.6, -.1, 3.2, -15, 52);
         await le.khan('Khấn Tam bảo', KHAN.phat(ngayNay), 'Quỳ chếch một bên, chắp tay búp sen, đọc thầm. Chỗ “…” xưng tên và nơi ở của mình.');
         c.tam = .8; c.chuong++; c.mo = true;
@@ -238,17 +254,17 @@ export async function diLe(m) {
         c.tam = 0; p.dang = ''; hien('Lòng thành gửi tới, nhẹ người đi về', 2600); await cho(900);
 
         // ---------- Lễ Phật xong mới sang ban Đức Thánh Hiền ----------
-        may(...DIEM.thanhHien.may);
+        may(...DIEM.thanhHien.may); banLe = DIEM.thanhHien;
         await le.vaiBan('Vái ban Đức Thánh Hiền', 'Lễ Phật xong thì sang vái các ban bên.', null, le.vi('Ban Đức Thánh Hiền thường được hiểu là thờ ngài A Nan. Thứ tự chung là Đức Ông, Tam bảo, rồi tới Thánh Hiền và các ban khác.', 'VnEconomy; ảnh chùa Keo của Võ Văn Tường'), () => { p.dang = 'vai'; keu('chuong', { vol: .35, pitch: .7 }); setTimeout(() => { p.dang = ''; }, 700 * nhanh + 150); });
 
         // ---------- Công đức tượng trưng ----------
-        may(-2.0, 3.25, -6.9, -1.45, .6, -10.9, 54); p.v = 2; await chay(1200, (u, e) => dung(-.85 - .15 * e, -9.3 - .5 * e, u < .8 ? Math.atan2(-.15, -.5) : Math.atan2(-1.05, -1.2))); p.v = 0;
+        thoiNe(); may(-2.0, 3.25, -6.9, -1.45, .6, -10.9, 54); p.v = 2; await chay(1200, (u, e) => dung(-.85 - .15 * e, -9.3 - .5 * e, u < .8 ? Math.atan2(-.15, -.5) : Math.atan2(-1.05, -1.2))); p.v = 0;
         await le.congDuc(() => { p.dang = 'giu'; canh.phun(-2.05, 1.2, Z0 - 11.0, 12, { m: ['#ffd263', '#ff6a4a'], luc: .5, len: .8, co: .05, song: .7, nang: .3 }); setTimeout(() => { p.dang = ''; }, 1000 * nhanh + 100); });
 
         // ---------- Ngắm chùa ----------
         p.v = 2.2; may(.1, 3.0, -4.2, 1.15, 1.15, -10.4, 56); await chay(1700, (u, e) => { const x = -1.0 + (.45 + 1.0) * e, z = -9.8 + (-9.0 + 9.8) * e; dung(x, z, u < .85 ? Math.atan2(1.6, 1.0) : Math.atan2(1.9, -1.35)); }); p.v = 0;
         p.dang = ''; dung(-1.5, -6.6); const toanCanh = () => may(0, 2.9, -2.4, 0, 2.6, -14, 60);
-        toanCanh(); S.nhinDuoc = true; S.nhin = [0, 0];
+        toanCanh(); S.nhinDuoc = true; S.nhin = [0, 0]; banLe = DIEM.chinhDien;
         $v = bang('Đợi một tuần hương', 'Hương đang cháy. Kéo để nhìn quanh, chạm chấm vàng để nghe chuyện, không cần vội.', `<div class="ln-tuan" aria-hidden="true"><i></i></div><div class="cap-nut"><button class="btn" data-v="ke">Chỗ kế tiếp</button><button class="btn btn-gold" data-v="g">Xin hạ lễ</button></div>`, false);
         diem = document.createElement('div'); diem.className = 'xuan-diem'; diem.innerHTML = KE.map((k, i) => `<button data-k="${i}">${k[0]}</button>`).join(''); nen.append(diem);
         const nut = [...diem.children]; let dangKe = -1; $v('ke').onclick = () => nut[(dangKe + 1) % nut.length].onclick(); nut.forEach((b, i) => { b.onclick = () => { dangKe = i; const [ten, x, y, z, loi, xa, ny = y - .15] = KE[i], h = Math.atan2(-x * .8, 5 - z * .18); S.nhin = [0, 0]; may(x + Math.sin(h) * xa * .75, Math.max(2.1, Math.min(3.4, ny + .45)), Math.min(-1.2, z + Math.cos(h) * xa), x, ny, z, 48); nen.querySelector('.xuan-le h2').textContent = ten; nen.querySelector('.xuan-le [data-v=loi]').textContent = loi; nut.forEach(q => q.classList.toggle('chon', q === b)); keu(ten === 'Chuông gia trì' ? 'chuong' : ten === 'Mõ' ? 'cac' : 'giay', { vol: .7 }); if (ten === 'Chuông gia trì') c.chuong++; }; });
@@ -259,14 +275,14 @@ export async function diLe(m) {
         diem?.remove(); diem = null; S.nhinDuoc = false; S.nhin = null; an(); het();
 
         // ---------- Hạ lễ, thụ lộc ----------
-        may(.5, 2.9, -4.0, -.65, 1.0, -12, 56); dung(-.7, -8.4); c.mo = false;
+        may(.5, 2.9, -4.0, -.65, 1.0, -12, 56); c.mo = false; banLe = DIEM.chinhDien;
         p.dang = 'vai'; await le.haLe(mamLe, 'Xin hạ lễ', LOC[Math.floor(Math.random() * LOC.length)]); p.dang = 'vui'; c.le = [0, 0, 0]; canh.phun(p.x, 1.6, p.z, 30, { m: ['#ffd263', '#ff7a3a', '#fff1c0'], luc: 2, len: 1.4, co: .09 });
-        await cho(700 * nhanh + 100); p.dang = ''; an();
+        await cho(700 * nhanh + 100); p.dang = ''; an(); thoiNe();
         if (chiChua) await sangDen();
     } catch (e) { if (e.message !== 'boqua') throw e; }
     c.ngoai = false; c.san = null;
     // ---------- Ra sân ----------
-    diem?.remove(); diem = null; S.nhinDuoc = false; S.nhin = null; an(); het();
+    diem?.remove(); diem = null; S.nhinDuoc = false; S.nhin = null; an(); het(); thoiNe();
     await toi(true); S.chua = null; p.ti = 1; p.y = 0; p.v = 0; p.dang = '';
     return Object.assign(() => { man.classList.remove('bat'); setTimeout(() => man.remove(), 700); }, { xinQue }); // người gọi đặt người chơi ra sân xong mới mở màn
 }

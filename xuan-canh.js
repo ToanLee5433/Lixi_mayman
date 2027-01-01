@@ -4,7 +4,7 @@
 // Vẽ bằng three.js (giấy phép MIT). Trục: bắc là +z, tây là +x.
 import * as T from './three.js?v=188';
 import { tai as moGoi } from './chay-canh.js?v=sua1';
-import { dungChua, Z0 } from './xuan-chua.js?v=cd17';
+import { dungChua, Z0 } from './xuan-chua.js?v=cd18';
 /* global XuanCore */ const C = XuanCore;
 const taiDau = cg => moGoi(null, `art/3d/duxuan-dau${cg}.bin?v=xuan4`);
 export const tai = async (bao, cg = 7) => { const [than, dau] = await Promise.all([moGoi(bao, 'art/3d/duxuan-nguoi.bin?v=xuan4'), taiDau(cg)]); return { ...than, ...dau }; };
@@ -193,6 +193,7 @@ export function dungCanh(canvas, khoDau, { nhe = false, giu = false, chiChua = f
         if (s.dang === 'che') Object.assign(m, { tayT: 1.55, xoeT: -.62, ngua: .2, dau: -.1 }); else if (s.dang === 'vai') Object.assign(m, { tayT: 1.75, tayP: 1.75, xoeT: -.42, xoeP: -.42, ngua: .1 + .32 * Math.max(0, Math.sin(t * 2.2)) }); else if (s.dang === 'giu') Object.assign(m, { tayT: 1.35, tayP: 1.35, xoeT: -.3, xoeP: -.3 });
         else if (s.dang === 'lac') Object.assign(m, { tayT: 1.5 + Math.sin(t * 26) * .16, tayP: 1.5 + Math.sin(t * 26) * .16, xoeT: -.35, xoeP: -.35, ngua: .08 }); else if (s.dang === 'quy') Object.assign(m, { goi: 1.5, nay: -.3, tayT: 1.4, tayP: 1.4, xoeT: -.42, xoeP: -.42, ngua: .06 });
         else if (s.dang === 'lay') Object.assign(m, { goi: 1.5, nay: -.34, tayT: 2.05, tayP: 2.05, xoeT: -.25, xoeP: -.25, ngua: 1.12, dau: .25 }); else if (s.dang === 'vui') Object.assign(m, { tayT: 2.75 + Math.sin(t * 11) * .2, tayP: 2.75 - Math.sin(t * 11) * .2, xoeT: .35, xoeP: .35, nay: Math.abs(Math.sin(t * 6)) * .2 });
+        if (s.chap && !s.dang) Object.assign(m, { tayT: 1.4, tayP: 1.4, xoeT: -.42, xoeP: -.42, ngua: .05 });
         const c = n.muc ||= { ...m }; for (const q in m) c[q] += (m[q] - c[q]) * (di > .05 && (q === 'tayT' || q === 'tayP' || q === 'nay') ? Math.min(1, em * 2) : em);
         g.position.y = .46 + c.nay; g.rotation.set(c.ngua, 0, sin * .045 * di); k.tayT.rotation.set(-c.tayT, 0, -c.xoeT); k.tayP.rotation.set(-c.tayP, 0, c.xoeP); k.chanT.rotation.x = sin * .7 * di + c.goi - (c.goi > .01 ? c.ngua * c.goi / 1.5 : 0); k.chanP.rotation.x = -sin * .7 * di + c.goi - (c.goi > .01 ? c.ngua * c.goi / 1.5 : 0); k.dau.rotation.set(c.dau - c.ngua * .5 + th * .02, Math.sin(t * .7 + n.cg) * .1 * (1 - di) + (s.nhin || 0), -sin * .05 * di + th * .015); if (k.duoi) k.duoi.rotation.set(0, Math.sin(t * 3 + n.cg) * .25 + sin * .2 * di, 0);
         for (const q of vatTay) n.tay[q].visible = s.tay === q; for (const q in deoLung) n.deo[q].visible = !!s.deo?.has(q); if (s.tay) { const h = n.tay[s.tay]; h.rotation.x = c.tayP - c.ngua; }
