@@ -34,7 +34,8 @@
     .soi-cac {grid-column:1/-1} .soi-cac ul {grid-template-columns:repeat(6,minmax(0,1fr))}
 }
 /* Điện thoại thấp: ảnh bìa dẹt lại để nút Mở làng nằm trong màn đầu */
-@media (max-width:759px) {.soi-bia-canh {aspect-ratio:16/11}}
+.soi-mo {display:grid;gap:8px}
+@media (max-width:759px) {.soi-bia-canh {aspect-ratio:16/9}}
 @media (max-height:760px) and (max-width:759px) {.soi-bia-canh {aspect-ratio:16/10} .soi-bia p {display:none}}
 
 /* ---------- Màn chơi ---------- */
@@ -67,6 +68,15 @@
 .soi-ghe .phieu i {width:9px;height:9px;border:1.5px solid #fff;border-radius:50%;background:var(--m)}
 @keyframes soi-bat {from {transform:scale(0)} to {transform:none}}
 
+/* Lời bà con nói, hiện ngay trên đầu trong vài giây */
+.soi-cho-ngoi li.dang-noi-chu {z-index:1}
+.soi-noi {position:absolute;bottom:calc(100% + 3px);left:50%;z-index:2;width:max-content;max-width:172px;padding:5px 10px;border:2px solid #e3ad4e;border-radius:14px;background:#fff6e4;color:#3a0d0a;font-size:.875rem;line-height:1.3;text-align:center;pointer-events:none;transform:translateX(-50%);animation:soi-noi 5s ease both}
+.soi-noi.trai {left:0;transform:none;animation-name:soi-noi-ben}
+.soi-noi.phai {left:auto;right:0;transform:none;animation-name:soi-noi-ben}
+@keyframes soi-noi {0% {opacity:0;transform:translate(-50%,8px)} 6%,90% {opacity:1;transform:translate(-50%,0)} 100% {opacity:0;transform:translate(-50%,0)}}
+@keyframes soi-noi-ben {0% {opacity:0;transform:translateY(8px)} 6%,90% {opacity:1;transform:none} 100% {opacity:0;transform:none}}
+[data-motion=reduce] .soi-noi {animation:none}
+
 /* Đầu màn, đồng hồ, lời ông từ */
 .soi-dau {display:flex;align-items:center;gap:6px;padding:max(6px,env(safe-area-inset-top)) 8px 2px;background:linear-gradient(#12030acc,#12030a00)}
 .soi-ten {flex:1;min-width:0;text-align:center;line-height:1.2;text-shadow:0 1px 4px #000}
@@ -96,6 +106,9 @@
 .soi-man[data-pha=chia] .soi-tren > :first-child {margin-top:40px}
 .soi-man[data-pha=chia].soi-dang-tua .soi-tren {opacity:0}
 .soi-man[data-pha=chia].soi-dang-tua .soi-tren > * {pointer-events:none}
+/* Hết ván: cảnh chia tay người cuối diễn xong rồi bảng thắng thua mới hiện, khỏi chồng chữ lên nhau. */
+.soi-man[data-pha=het] .soi-tren {transition:opacity .35s}
+.soi-man[data-pha=het].soi-dang-tua .soi-tren {opacity:0}
 .soi-boqua span {padding:4px 12px;border:1px solid #e3ad4e;border-radius:99px;background:#12030ad9;font-weight:700;font-size:.875rem}
 @keyframes soi-hien {from {opacity:0;transform:translateY(8px)} to {opacity:1;transform:none}}
 
@@ -126,8 +139,8 @@
 
 /* Chia thẻ */
 .soi-chia {display:grid;justify-items:center;gap:6px;text-align:center;text-shadow:0 1px 4px #000}
-.soi-the-to {position:relative;width:min(52vw,210px,26dvh);aspect-ratio:2/3;padding:0;border:0;border-radius:16px;background:none;touch-action:none;animation:soi-tho 2.4s ease-in-out infinite;filter:drop-shadow(0 12px 22px #000b)}
-.soi-the-to img {display:block;width:100%;height:100%}
+.soi-the-to {position:relative;width:min(52vw,210px,26dvh);aspect-ratio:2/3;padding:0;border:0;border-radius:16px;background:none;touch-action:none;animation:soi-tho 2.4s ease-in-out infinite;will-change:transform}
+.soi-the-to img {display:block;width:100%;height:100%;border-radius:14px;box-shadow:0 10px 24px #000a}
 .soi-the-to b {position:absolute;inset:auto 8% 7%;padding:5px 4px;border-radius:12px;background:#2a0410e6;color:#ffdf8a;font:900 .92rem/1.2 var(--serif);text-shadow:none}
 @keyframes soi-tho {50% {transform:translateY(-6px)}}
 .soi-chia p {margin:0;font-weight:700}
@@ -146,6 +159,7 @@
 .soi-cau {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .soi-cau button {min-height:46px;min-width:0;padding:4px 6px;border:1.5px solid #f0c06a88;border-radius:14px;background:#2a1050e6;color:#ffe7b8;font-size:.84rem;font-weight:700;line-height:1.2}
 .soi-cau button:active {transform:scale(.96)}
+.soi-cau p {grid-column:1/-1;margin:0;text-align:center;font-size:.875rem;line-height:1.2;color:#cfc0ff}
 .soi-banh.nay {animation:soi-nay .25s ease}
 @keyframes soi-nay {50% {transform:scale(1.07)}}
 .soi-duoi {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -232,12 +246,13 @@
 .soi-thoai {position:absolute;top:56px;right:8px;z-index:18;width:min(340px,calc(100% - 16px))}
 .soi-man.mat-mang .soi-ten span::after {content:' · đang nối lại…';color:#ffdf5a}
 /* Máy ì (sân khấu tự báo): bỏ bóng đổ và nhịp lắc thẻ, giữ nguyên hình. */
-.soi-gon :is(.soi-the-to,.soi-ong,.soi-huy) {filter:none}
+.soi-gon :is(.soi-ong,.soi-huy) {filter:none}
 .soi-gon .soi-the-to {animation:none}
 [data-motion=reduce] .soi-man :is(.soi-the-to,.phieu b,.soi-quan p,.soi-the-mo,.soi-chat,.soi-bang,.soi-tua,.soi-thang,.soi-huy),[data-motion=reduce] .soi-gioi {animation:none}
 /* Máy rất thấp (360×640): thu bìa, bỏ dòng nhãn để nút Mở làng nằm trọn trong màn đầu */
 @media (max-height:700px) and (max-width:759px) {
     .soi-sanh {gap:8px} .soi-bia-canh {aspect-ratio:21/9}
+    .soi-mo {grid-template-columns:minmax(0,3fr) minmax(0,2fr)} .soi-mo .btn {min-width:0;padding-inline:6px;line-height:1.2}
     .soi-vao {gap:8px;padding-block:10px}
     .soi-vao > .hoi-field {gap:0;font-size:0;line-height:0}
     .soi-vao > .hoi-field .input-field {font-size:1rem;line-height:1.3}

@@ -1,6 +1,6 @@
 # Đưa Sói Về Ăn Tết lên web
 
-Chỉ làm khi người dùng đã chơi thử và ưng. Nhánh `claude/ma-soi` đã gộp `origin/main` ở `4a340dc` (bản đang chạy lúc 13 giờ 24 ngày 1/1/2027).
+Chỉ làm khi người dùng đã chơi thử và ưng. Nhánh `claude/ma-soi` đã gộp `origin/main` ở `16cd545` (1/1/2027).
 
 ## Thứ tự
 
@@ -41,6 +41,8 @@ Quay lại bản Hosting trước đó. Máy chủ làng, luật mới và máy 
 Sau khi gộp: `tests/soi-core.cjs`, `local-tools`, `an-core`, `chay-core`, `hoi-logic`, `chu` qua; `tests/soi-may-chu.cjs` với `wrangler dev` qua; `tools/prepare-hosting.cjs` đóng gói được 681 tệp; một ván chơi tập trọn vẹn và ô trò trên trang chủ không lỗi.
 
 Sau khi nối Dê Lộc và bộ đếm: `troly`, `dem`, `soi-core`, `ai-may`, `am`, `local-tools` qua; hỏi Dê trong trình duyệt ba câu (hỏi vai, hỏi luật, mở trò) đúng như mong. Chưa thử câu trả lời của AI thật và chưa thử luật đếm trên máy giả lập.
+
+Đợt hoàn thiện sau đó: chơi trọn ván ở 390×844 và 360×640 không lỗi; sửa máy quay kẹt sau khi phân xử, thẻ vai thiếu ở màn hết ván, thêm bong bóng lời nói; các bài nhẹ và đóng gói 681 tệp vẫn qua. Độ mượt đo bằng Chrome làm chậm ×4 và ×6 trên máy đang bận nên số dao động; ban đêm và lúc bàn phần lớn khung dưới 36 ms.
 
 Chưa chạy `npm test` đầy đủ, `test:lui`, `test:rooms`.
 

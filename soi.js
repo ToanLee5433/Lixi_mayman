@@ -74,12 +74,11 @@ const Soi = (() => {
     function sanh(stage, maSan = '') {
         const ten = nho.ten || (() => { try { return localStorage.getItem('lixi-last-name') || ''; } catch { return ''; } })();
         stage.innerHTML = `<div class="soi-sanh">
-            <header class="soi-bia"><div class="soi-bia-canh"><canvas role="img" aria-label="Bà con quây quanh nồi bánh chưng trong đêm ba mươi, bóng sói khổng lồ nhô lên sau đình"></canvas></div><p>Ma Sói ngày Tết · 5 đến 16 người · mỗi người một điện thoại</p></header>
+            <header class="soi-bia"><div class="soi-bia-canh"><canvas role="img" aria-label="Bà con quây quanh nồi bánh chưng trong đêm ba mươi, bóng sói khổng lồ nhô lên sau đình"></canvas></div><p>5 đến 16 người, mỗi người một điện thoại</p></header>
             <div class="khung soi-vao">
                 <label class="hoi-field">Tên bạn<input class="input-field" data-s="ten" maxlength="20" autocomplete="nickname" value="${esc(ten)}" placeholder="Ví dụ: Tí nhà bà Tư"></label>
-                <button type="button" class="btn btn-gold btn-lg btn-block" data-s="mo">Mở làng mới</button>
+                <div class="soi-mo"><button type="button" class="btn btn-gold btn-lg btn-block" data-s="mo">Mở làng mới</button><button type="button" class="btn btn-block" data-s="tap">Chơi tập với bà con máy</button></div>
                 <form class="gop-vao" data-s="vao"><input class="input-field" data-s="ma" maxlength="9" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Mã làng 6 chữ" aria-label="Mã làng" value="${esc(maSan)}"><button class="btn">Vào làng</button></form>
-                <button type="button" class="btn btn-block" data-s="tap">Chơi tập với bà con máy</button>
                 <p class="soi-mat-nhan">Mặt của bạn trong làng</p>
                 ${chonMat()}
             </div>
@@ -174,7 +173,8 @@ const Soi = (() => {
         const itDong = () => kit.calm() || document.hidden;
         const demNha = () => v.pha === 'dem' || v.pha === 'dem2';
         /** Xếp cảnh nối tiếp nhau. Máy đang ẩn hay muốn ít chuyển động thì bỏ qua phần diễn. */
-        const dienCanh = lam => { if (itDong() || soCanh > 3) return false; soCanh++; hang = hang.then(() => dong ? null : lam()).catch(() => {}).then(() => { soCanh--; }); return true; };
+        // Diễn xong cảnh cuối thì máy quay về đúng chỗ của chặng đang chơi, khỏi kẹt mãi ở người vừa bị soi đèn.
+        const dienCanh = lam => { if (itDong() || soCanh > 3) return false; soCanh++; hang = hang.then(() => dong ? null : lam()).catch(() => {}).then(() => { soCanh--; if (!soCanh && v && !dong) mayQuay(); }); return true; };
         function tua(chu, phu = '', giay = 3.2) {
             const el = $('tua'); clearTimeout(tuaHen);
             el.innerHTML = chu ? `<h2>${chu}</h2>${phu ? `<p>${phu}</p>` : ''}` : '';
@@ -212,10 +212,14 @@ const Soi = (() => {
             S.toiDan(S.anhSang, { toi: toiMan }, t);
             S.toiDan(S.dien, { trang: troi[0], troiMoc: troi[2] }, t);
             S.dien.hoaRoi = 1;
-            const xet = p === 'bien' || p === 'phan' ? st(v.bi) : p === 'phao' ? st(v.phaoAi) : null;
+            mayQuay(ngay);
+        }
+        function mayQuay(ngay = false) {
+            const p = v.pha, xet = p === 'bien' || p === 'phan' ? st(v.bi) : p === 'phao' ? st(v.phaoAi) : null;
             S.dien.rieng = xet ? xet.i : -1;
             if (soCanh) return; // đang diễn dở thì để cảnh tự cầm máy quay
-            if (xet) S.nhin(xet, 1.3, 1.2, .55); else S.veNha(ngay ? 0 : 1.2);
+            // Nhích nhẹ thôi: đèn đã rọi riêng người bị xét, còn cả làng vẫn phải thấy mặt nhau.
+            if (xet) S.nhin(xet, 1.05, 1.2, .3); else S.veNha(ngay ? 0 : 1.2);
         }
         const amNen = () => {
             if (typeof SoiAm === 'undefined' || !napGiong && !loaBat()) return;
@@ -250,7 +254,7 @@ const Soi = (() => {
                     if (k === 1 && kieu === 'phao-doi') { const a = st(ra[0]), b = st(i); if (a && b) { am('chieng'); S.veNha(.8); await S.toHong(a, b, true); } }
                     await chetDan(i, kieu === 'dem' ? 'dem' : k && kieu === 'phao-doi' ? 'lang-le' : 'phao');
                 }
-                S.veNha(1); if (v && !dong) { dongBo(); canhTroi(); }
+                S.veNha(1); if (v && !dong) { dongBo(); veGhe(); canhTroi(); }
             });
         }
         function dienTin(t) {
@@ -438,8 +442,10 @@ const Soi = (() => {
         function veChia() {
             const me = toi();
             ve('tren', me ? `<div class="soi-chia"><button type="button" class="soi-the-to" data-a="xem" aria-label="Giữ để lật thẻ"><img src="${hinh('the-lung')}" alt=""><b>Giữ tay để lật thẻ</b></button><p>Đã nhớ thẻ: ${v.san.length}/${songDs().length}</p></div>` : '');
-            ve('hanh', me ? `<button type="button" class="btn btn-gold btn-lg btn-block" data-a="san" ${v.san.includes(v.toi) ? 'disabled' : ''}>${v.san.includes(v.toi) ? 'Chờ cả làng nhớ thẻ' : 'Mình nhớ rồi'}</button>` : '');
-            nhac(me ? 'Che cho kỹ, đừng để người bên cạnh liếc thấy.' : 'Làng đang dở ván. Ván sau bạn vào chơi chung.');
+            // Chưa lật thẻ thì chỉ có một việc là lật: nút "Mình nhớ rồi" hiện sau, khỏi ai bấm qua mà không biết mình là ai.
+            const san = v.san.includes(v.toi), xemRoi = san || daXem === v.soVan;
+            ve('hanh', me && xemRoi ? `<button type="button" class="btn btn-gold btn-lg btn-block" data-a="san" ${san ? 'disabled' : ''}>${san ? 'Chờ cả làng nhớ thẻ' : 'Mình nhớ rồi'}</button>` : '');
+            nhac(!me ? 'Làng đang dở ván. Ván sau bạn vào chơi chung.' : xemRoi ? 'Che cho kỹ, đừng để người bên cạnh liếc thấy.' : 'Giữ tay lên lá bài để biết bạn là ai. Thả ra là giấu liền.');
         }
         const dauDe = (chu, phu = '') => `<div class="soi-dau-de"><b>${chu}</b>${phu ? `<span>${phu}</span>` : ''}</div>`;
         const taoThe = () => {
@@ -459,7 +465,8 @@ const Soi = (() => {
                 const t = v.thang, toiThang = t.ai.includes(v.toi) || ghe(v.toi)?.thangRieng;
                 const bom = v.ghe.map((g, i) => g?.thangRieng ? i : -1).filter(i => i >= 0);
                 const tieu = t.phe === 'lang' ? 'Làng thắng, sạch bóng sói!' : t.phe === 'soi' ? 'Bầy sói thắng!' : 'Đôi uyên ương thắng!';
-                ve('tren', `<div class="soi-thang ${t.phe}"><h2>${tieu}</h2><p>${toiThang ? 'Bạn thắng ván này. Nhận bao lì xì tinh thần!' : me ? 'Ván sau phục thù nha.' : ''}${bom.length ? ` Thằng Bờm ${esc(ten(bom[0]))} cũng thắng riêng.` : ''}</p></div>`);
+                const laGi = me ? `Bạn là ${C.VAI[me.vai].ten}. ` : '';
+                ve('tren', `<div class="soi-thang ${t.phe}"><h2>${tieu}</h2><p>${toiThang ? laGi + 'Ván này bạn thắng, nhận bao lì xì tinh thần!' : me ? laGi + 'Ván này bạn thua, ván sau phục thù nha.' : ''}${bom.length ? ` Thằng Bờm ${esc(ten(bom[0]))} cũng thắng riêng.` : ''}</p></div>`);
                 ve('hanh', `<button type="button" class="btn btn-block" data-a="giai">Giải và nhật ký làng</button>${v.chu === v.toi ? `<div class="soi-hang"><button type="button" class="btn" data-a="dung">Đổi bộ vai</button><button type="button" class="btn btn-gold" data-a="bat">Chơi ván nữa</button></div>` : ''}`);
                 return nhac(v.chu === v.toi ? '' : `Chờ ${esc(ten(v.chu))} mở ván mới.`);
             }
@@ -467,14 +474,14 @@ const Soi = (() => {
             const song = me.song, tao = !song;
             let tren = tao ? taoThe() : '', hanh = tao ? hanhTao() : '', loi = '';
             if (p === 'dem' || p === 'dem2') {
-                if (song) { tren = dauDe(haiNguoi() ? 'Chạm hai người' : 'Chạm một người'); hanh = `<div class="soi-cau">${C.CAU_DEM.map((c, k) => `<button type="button" data-cau="${k}">${c}</button>`).join('')}</div>`; loi = 'Giữ nút xem thẻ để biết đêm nay chạm để làm gì.'; }
+                if (song) { tren = dauDe(haiNguoi() ? 'Chạm hai người' : 'Chạm một người'); hanh = `<div class="soi-cau" role="group" aria-label="Câu thì thầm"><p>Thì thầm (ai cũng có, để khỏi lộ)</p>${C.CAU_DEM.map((c, k) => `<button type="button" data-cau="${k}">${c}</button>`).join('')}</div>`; loi = `Chạm ${haiNguoi() ? 'hai người' : 'một người'} trong sân. Giữ nút xem thẻ để biết chạm làm gì.`; }
                 else loi = me.dem ? (me.dem.soiChon >= 0 ? `Sói đã nhắm ${esc(ten(me.dem.soiChon))}.` : 'Chấm màu là người này đang được ai chọn.') : 'Chạm để đánh dấu người bạn đoán là sói.';
             } else if (p === 'sang') {
                 if (me.vietSo) { tren = dauDe('Viết lá sớ để lại', 'Bạn nghi ai?') + tren; loi = 'Chạm một người để tâu lên trời. Chỉ một lần.'; }
                 else loi = 'Ai cũng có thư đêm. Giữ nút xem thẻ để đọc.';
             } else if (p === 'ban') {
                 const sanSang = v.san.includes(v.toi), can = Math.ceil(songDs().filter(i => !ghe(i).off).length * .66);
-                if (song) { hanh = `<div class="soi-hang"><button type="button" class="btn btn-gold" data-a="san" ${sanSang ? 'disabled' : ''}>${sanSang ? 'Đã sẵn sàng' : 'Bỏ phiếu thôi'} (${v.san.length}/${can})</button></div>`; loi = 'Chạm vào ai đó để chỉ tay. Cả làng đều thấy.'; }
+                if (song) { hanh = `<div class="soi-hang"><button type="button" class="btn btn-gold" data-a="san" ${sanSang ? 'disabled' : ''}>${sanSang ? 'Đợi cả làng' : 'Bàn xong, bỏ phiếu'} · ${v.san.length}/${can}</button></div>`; loi = `Chạm ai đó để chỉ tay, cả làng đều thấy. Đủ ${can} người bấm nút là bỏ phiếu.`; }
             } else if (p === 'bo') {
                 const dem_ = demPhieu(), minh = v.bo?.[v.toi], duocBo = song || (me.so && !me.thien);
                 if (duocBo) { hanh = `<button type="button" class="btn ${minh === -1 ? 'btn-gold' : ''} btn-block" data-a="hoa" aria-pressed="${minh === -1}">Không đuổi ai${dem_[-1] ? ` (${dem_[-1].length})` : ''}</button>`; loi = song ? 'Chạm vào người bạn muốn đuổi. Đổi ý được tới khi hết giờ.' : 'Bạn còn đúng một lá phiếu sớ. Dùng lúc nào tuỳ bạn.'; }
@@ -497,9 +504,27 @@ const Soi = (() => {
         }
 
         // ---------- Chuyện làng ----------
+        // Câu mới thì hiện bong bóng ngay trên đầu người nói: cuộc cãi diễn ra giữa sân, khỏi mở khung chat mới biết.
+        let bongDen = null;
+        function noiTrenDau(ds) {
+            const dau = bongDen === null, tu = bongDen || 0;
+            bongDen = ds.at(-1)?.id || tu;
+            if (dau || chatMo && !desktop.matches) return;
+            for (const t of ds) {
+                const li = t.id > tu && t.k === 'lang' && ghe(t.g)?.song !== false ? oLi.get(t.g) : null;
+                if (!li) continue;
+                li.querySelector('.soi-noi')?.remove();
+                const bong = document.createElement('span'); bong.className = 'soi-noi'; bong.textContent = t.s;
+                const s = st(t.g), x = s ? S.oGhe(s)[0] + S.oGhe(s)[2] / 2 : 0, rong = $('ghe').clientWidth;
+                if (x < rong * .33) bong.classList.add('trai'); else if (x > rong * .67) bong.classList.add('phai');
+                li.append(bong); li.classList.add('dang-noi-chu');
+                setTimeout(() => { bong.remove(); if (!li.querySelector('.soi-noi')) li.classList.remove('dang-noi-chu'); }, 5000);
+            }
+        }
         function veChat() {
             const me = toi(), dem_ = v.pha === 'dem' || v.pha === 'dem2', ngu = dem_ && !!me?.song;
             const ds = ngu ? [] : v.chat.filter(t => t.k !== 'soi');
+            if (!ngu) noiTrenDau(ds);
             const kenh = me ? me.kenh : v.pha === 'cho' || v.pha === 'het' ? 'lang' : '';
             const moi = ds.filter(t => t.id > chatDoc && t.g !== v.toi).length;
             if (chatMo) chatDoc = ds.at(-1)?.id || chatDoc;
@@ -558,9 +583,9 @@ const Soi = (() => {
             const thuDs = me.ghi.slice(-3).reverse().map(g => `<li>${thu(g)}</li>`).join('');
             ve('the', `<div class="soi-the-mo phe-${vai.phe}"><span class="soi-bai"><img src="${hinh('the-' + me.vai)}" alt=""><b>${vai.ten}</b></span><div class="soi-the-chu"><p class="phe">${PHE[vai.phe]}</p><p><b>Thắng khi</b> ${esc(thang.toLowerCase())}</p><p><b>Việc của bạn:</b> ${esc(demViec.toLowerCase())}</p>${dem}${dem ? '' : `<p class="meo">${esc(meo)}</p>`}${bay}${soiNoi ? `<ul>${soiNoi}</ul>` : ''}${thuong}${thuoc}${moNhac}${thuDs ? `<h4>Thư đêm</h4><ul>${thuDs}</ul>` : ''}</div></div>`);
         }
-        let giuThe = false;
-        const moThe = () => { if (!toi() || v.pha === 'cho') return; giuThe = true; veThe(); $('the').hidden = false; rung(20); am('lat'); };
-        const dongThe = () => { if (!giuThe) return; giuThe = false; $('the').hidden = true; ve('the', ''); };
+        let giuThe = false, daXem = -1; // ván mà người này đã lật thẻ của mình
+        const moThe = () => { if (!toi() || v.pha === 'cho') return; giuThe = true; daXem = v.soVan; veThe(); $('the').hidden = false; rung(20); am('lat'); };
+        const dongThe = () => { if (!giuThe) return; giuThe = false; $('the').hidden = true; ve('the', ''); if (v?.pha === 'chia') { veChia(); doVung(); } };
         // Giữ lên mặt mình: chỉ có tác dụng với Trưởng thôn, không để lộ nút nào trên màn.
         let henMo = 0;
         const thoiMo = () => clearTimeout(henMo);

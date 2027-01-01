@@ -167,11 +167,12 @@ const SoiBan = (() => {
         // Đồng hồ làng tập: tới hạn thì chuyển chặng; chặng mới thì bà con máy nghĩ việc mới.
         const nhip = setInterval(() => {
             if (dong) return;
+            if (S.van) S.cfg.nhanh = !S.van.p[0]?.song; // mình đã về trời thì làng tập đi nhanh tới hồi kết
             if (S.van && C.den(S, Date.now())) phat();
             const moi = S.van ? S.soVan + ':' + S.van.d + S.van.pha + S.van.tu : '';
             if (moi !== chang) { chang = moi; hen.forEach(clearTimeout); hen = []; mayChoi(); }
         }, 250);
-        t.gui = m => { if (m.t === 'thoai') return false; if (m.t === 'bat') S.van = null; const kq = C.lam(S, 'ban', m, Date.now()); if (!kq.ok) t.onTu?.('', m); else phat(); return true; };
+        t.gui = m => { if (m.t === 'thoai') return false; if (m.t === 'bat') { S.van = null; S.cfg.nhanh = false; } const kq = C.lam(S, 'ban', m, Date.now()); if (!kq.ok) t.onTu?.('', m); else phat(); return true; };
         t.dong = () => { dong = true; clearInterval(nhip); hen.forEach(clearTimeout); };
         t.mail = null; t.connected = true;
         t.gui({ t: 'bat' });
