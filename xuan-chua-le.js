@@ -95,12 +95,12 @@ export async function diLe(m) {
         const chon = await doi(new Promise(r => { $t('g').onclick = () => r(false); $t('dao').onclick = () => r(true); })); het(); an();
         if (chon) { await dao('cong', 'Vào lễ Phật'); await toi(true); c.ngoai = false; c.san = null; c.hoi = hoi?.id || null; return; }
         await di([[0, 40], [0, 29]], 2200, 2.5, 6);
-        mayH(9, 7, 37, -2, 0, 12, 58);
+        mayH(5, 3.4, 19, 0, 1, 29, 56);
         await chang('Đường quanh hồ', 'Chùa có hồ bao ba mặt. Người đi lễ theo đường gạch vòng quanh đầu hồ rồi mới tới tam quan nội.', 'Đi quanh hồ');
-        await di([[0, 28.6], [43.4, 28.6], [43.4, 2.2], [16, 2.2]], 8500, 5.6, 8.5, true);
-        mayH(8, 5.6, 16, 10, 1.4, -1, 58);
+        await di([[0, 28.6], [43.4, 28.6], [43.4, 2.2], [16, 2.2], [3.2, 2.4]], 9400, 5.6, 8.5, true);
+        dungH(3.2, 2.4); mayH(3.5, 4.6, 15, 1.2, 1.4, 0, 58);
         await chang('Tam quan nội', 'Đôi cánh cửa giữa chạm rồng đóng lại, người đi lễ vào bằng cổng đá bên.', 'Vào cổng bên');
-        await di([[16, 2.2], [16, -2.8], [14.3, -16.4], [0, -16.4]], 4200, 4.4, 6.5);
+        await di([[3.2, 2.4], [16, 2.2], [16, -2.8], [14.3, -16.4], [0, -16.4]], 5200, 4.4, 6.5);
         await toi(true); c.ngoai = false; c.san = null; c.hoi = hoi?.id || null;
     }
     /** Lễ Phật xong: sang đền Thánh ở phía sau rồi ra gác chuông. */
@@ -122,11 +122,11 @@ export async function diLe(m) {
         } finally { ban.don(); }
         mayH(...DIEM.congDong.may); banLe = DIEM.congDong;
         await le.vaiBan('Vái án công đồng', 'Giữa toà Thiêu Hương là án bát hương công đồng. Đi qua ban nào thì vái ban ấy.', null, le.vi('Án công đồng là nơi thắp hương chung cho chư vị thờ trong đền. Chùa Keo không công bố thứ tự lễ, nên web vái theo đúng lối đi từ Giá Roi vào.', 'tục chung; chưa có quy định riêng của chùa Keo'), () => { p.dang = 'vai'; keu('chuong', { vol: .35, pitch: .7 }); setTimeout(() => { p.dang = ''; }, 700 * nhanh + 150); });
-        thoiNe(); dungH(-.6, -43.4); mayH(4.4, 2.35, -46.8, 5.3, 1.3, -49.9, 60);
+        thoiNe(); dungH(-.6, -43.4); mayH(0, 2, -50.9, -4.3, .9, -50.9, 64);
         await chang('Thiêu Hương', 'Hai đầu hiên có đôi ngựa gỗ, một hồng một bạch. Trong cùng là Thượng Điện, cung cấm, thường đóng cửa.', 'Ra gác chuông');
         await toi(true); dungH(2, -40.2); mayH(-5.5, 5.2, -40.2, 5.5, .8, -40.6, 58); canh.catMay(); await toi(false);
         await di([[2, -40.2], [11.6, -40.8], [11.6, -68.5], [2.2, -70.6]], 5600, 5.4, 7.5);
-        dungH(2.2, -70.6, PI + .4); mayH(12.5, 8.2, -59.5, 0, 4.5, -75.5, 60);
+        dungH(2.2, -70.6, PI + .4); mayH(...(nen.clientHeight < 640 ? [16, 10, -54, 0, 7.5, -75.5, 72] : [12.5, 8.2, -59.5, 0, 4.5, -75.5, 60]));   // màn hình thấp: tờ việc chiếm hai phần ba, lùi máy cho đủ ba tầng
         const $g = bang('Gác chuông', 'Ba tầng, mười hai mái. Tầng một treo khánh đá, tầng hai treo chuông đồng lớn, trên cùng là chuông nhỏ.', '<div class="cap-nut"><button class="btn" data-v="c">Nghe chuông</button><button class="btn btn-gold" data-v="g">Lễ xong</button></div><button class="btn btn-block ln-que-nut" data-v="q">Ra đình xin một quẻ đầu năm</button><p class="ln-nho">Xin quẻ là tục dân gian ở đình, đền, không phải nghi thức nhà Phật. Mỗi ngày một quẻ.</p><button class="text-button xuan-dao" data-v="dao">Đi dạo quanh chùa</button>');
         $g('c').onclick = () => keu('chuong', { vol: .8, pitch: .75 }); const chon = await doi(new Promise(r => { $g('g').onclick = () => r(false); $g('dao').onclick = () => r(true); $g('q').onclick = () => { xinQue = true; r(false); }; })); het(); an();
         if (chon) await dao('gacchuong', 'Lễ xong');

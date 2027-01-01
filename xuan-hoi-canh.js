@@ -77,13 +77,13 @@ float fr=pow(1.-max(dot(N,V),0.),3.);vec3 ngay=mix(vec3(.048,.082,.043),vec3(.42
 vec3 R=reflect(-V,N);float trang=pow(max(dot(R,normalize(vec3(-.30,.20,-.93))),0.),400.);vec3 dem=mix(vec3(.004,.012,.030),vec3(.02,.035,.085),fr)+vec3(.9,.85,.6)*trang*.09+vec3(1.,.5,.15)*pow(max(0.,sin(p.x*1.05)*sin(p.y*.9+uT*.4)),8.)*(.10+.08*max(0.,a))*(1.-smoothstep(9.,16.,abs(p.x)));
 // Bóng tam quan nội, hai cổng đá, hàng cây và hai lá cờ bờ Bắc in xuống hồ trước: dò theo tia phản chiếu, không vẽ cảnh lần hai
 float zz=vW.z-(${ZH}.);
-if(zz>3.&&zz<30.&&R.z<-.02){float s=(zz-1.5)/-R.z,h=s*R.y,x=p.x+s*R.x+a*.05,ax=abs(x),m=0.;vec3 b=vec3(.028,.055,.022);
+if(zz>3.&&zz<30.&&R.z<-.02){float s=(zz-1.5)/-R.z,h=s*R.y+a*.11,x=p.x+s*R.x+a*.05,ax=abs(x),m=0.;vec3 b=vec3(.028,.055,.022);
 if(h<1.5+.55*sin(x*1.7)+.4*sin(x*.63+2.)&&ax<40.)m=1.;
 if(abs(ax-16.)<1.2&&h<3.3){b=vec3(.15,.14,.12);m=1.;}
 if(ax<4.4&&h<2.4){b=vec3(.06,.034,.02);m=1.;}else if(ax<5.4&&h>=2.4&&h<4.4-max(0.,ax-3.)*1.1){b=vec3(.17,.055,.028);m=1.;}
 if(abs(ax+a*.05-9.6)<.16&&h<12.5){b=vec3(.12,.09,.07);m=.32;}
 if(h>11.1&&h<12.4){if(x>9.7&&x<11.5){b=vec3(.45,.025,.018);m=1.;}else if(x>-9.4&&x<-7.9){b=mix(vec3(.03,.09,.34),vec3(.6,.4,.02),step(.5,fract(x*1.7)));m=1.;}}
-ngay=mix(ngay,b,m*.72*(1.-fr*.35));}
+ngay=mix(ngay,b,m*.62*(1.-fr*.35));}
 gl_FragColor=vec4(suong(mix(ngay,dem,uDem),vW),1.);
 #include <colorspace_fragment>
 }`;
