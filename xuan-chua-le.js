@@ -14,6 +14,7 @@ const KE = [ // [tên, x, y, z, lời kể, máy đứng cách bao xa]
     ['Mõ', 1.7, .95, -10.08, 'Mõ giữ nhịp tụng kinh. Mõ tạc hình cá vì cá không bao giờ nhắm mắt, nhắc người tu chớ lơ là.', 3.6],
     ['Hương vòng', 1.9, 4.45, -8.9, 'Vòng hương lớn treo cao, cháy chậm suốt ngày đêm, bên dưới thả một dải giấy cầu an.', 4],
     ['Đức Thánh Hiền', 6.15, 2.5, -5.6, 'Ban Đức Thánh Hiền, thường được hiểu là ngài A Nan, người học trò nghe nhiều nhớ lâu nhất của Phật.', 4.6],
+    ['Đức Ông', -6.15, 2.5, -5.6, 'Ban Đức Ông, vị coi giữ đất đai, cửa chùa. Pho giữa râu bạc, mũ đỏ, hai vị quan đội mũ cánh chuồn ngồi hầu hai bên.', 4.6],
     ['Hòm công đức', -2.05, 1.0, -11.0, 'Hòm tiền dầu nhang góp vào việc giữ gìn chùa. Công đức tùy tâm, không phải cứ nhiều tiền là nhiều phúc. Ở đây chỉ là tượng trưng.', 3.4]
 ];
 

@@ -259,7 +259,7 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
     // Bậc cao nhất: ba pho Tam Thế, khối nặn theo ảnh chùa Keo (tools/art3d/tuong.py), tải sau; không tải được thì dùng tượng đơn giản
     { const k = .9, cho = [-1.5, 0, 1.5];
         taiGoi(null, `art/3d/chua-tuong${nhe ? '-nhe' : ''}.bin?v=cd14`).then(kho => {
-            const dat = (ten, x, y, z, co, ngang = 1) => { const m = new T.Mesh(kho[ten].find(q => q.n === (nhe ? 'xa' : 'gan')).g, matTuong); m.position.set(x, y, z); m.scale.set(co * ngang, co, co * ngang); trong.add(m); };
+            const dat = (ten, x, y, z, co, ngang = 1) => { if (!kho[ten]) return; const m = new T.Mesh(kho[ten].find(q => q.n === (nhe ? 'xa' : 'gan')).g, matTuong); m.position.set(x, y, z); m.scale.set(co * ngang, co, co * ngang); trong.add(m); };
             const ngoi = (x, day, z, co, than, ngang = 1) => { dat('dai_sen', x, day + .56 * co, z, co, ngang); for (const ten of than) dat(ten, x, day + .56 * co, z, co); };
             for (const x of cho) ngoi(x, 2.72, -15.35, k, ['than_ngoi', 'dau_phat']);
             // lớp giữa, trước ba pho Tam Thế: Quan Âm Chuẩn Đề mười hai tay
@@ -267,7 +267,11 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
             // hai góc trước: Phổ Hiền cưỡi voi trắng bên trái người xem, Văn Thù cưỡi sư tử xanh bên phải
             for (const [x, con, mu] of [[-1.9, 'voi', 'dau_ph'], [1.9, 'su_tu', 'dau_vt']]) { dat(con, x, 1.57, -13.2, .6); ngoi(x, 1.57 + .7 * .6, -13.25, .62, ['than_cd', mu, 'tay_bt']); }
             // đứng trước bệ: Phật A Di Đà tiếp dẫn
-            dat('dai_sen', 0, .74, -12.3, .42); dat('than_dung', 0, .74, -12.3, .8); dat('dau_phat', 0, .74 + 1.12 * .8, -12.3, .8);
+            dat('dai_sen', 0, .74, -12.3, .42); dat('than_dung', 0, .74, -12.3, .8); dat('dau_phat', 0, .74 + 2.42 * .8 - 1.3 * .68, -12.3, .68);   // đầu nhỏ hơn thân cho đúng dáng người đứng
+            // ban Đức Ông: pho chính, hai quan hầu ngồi lui sau
+            dat('than_duc_ong', -6.15, 1.31, -5.72, .82); dat('quan_hau_1', -6.84, 1.31, -5.93, .6); dat('quan_hau_2', -5.46, 1.31, -5.93, .6);
+            // ban Đức Thánh Hiền: pho chính, hai chú tiểu đứng hầu
+            dat('than_thanh_hien', 6.15, 1.31, -5.72, .84); dat('tieu_dong', 5.4, 1.31, -5.86, .74); dat('tieu_dong', 6.9, 1.31, -5.86, .74);
         }).catch(e => { console.warn(e); const t = tho(), cu = vao; vao = t; for (const x of cho) tuong(x, 2.72, -15.35, k); luoi(t); vao = cu; }); }
     // bệ gỗ sơn son dưới pho đứng
     H(.7, .74, .5, 0, .37, -12.3, '#6a100d', 1); H(.76, .04, .56, 0, .72, -12.3, '#c9972f', 2);
@@ -301,22 +305,15 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
     for (const s of [-1, 1]) { Ti([[0, 0], [.3, 0], [.1, .16], [.06, 1.3], [.13, 1.42], [.05, 1.5], [.16, 1.66], [0, 1.66]], s * 2.15, 0, -11.75, DONG, 2, 14); Tr(.055, .055, .38, s * 2.15, 1.66, -11.75, '#d8241c', 1, 10); lua(s * 2.15, 2.16, -11.75, .6, 1, 6.2); }
 
     // ----- Ban Đức Thánh Hiền ở gian trước (chùa Keo thờ ở chùa Hộ) -----
-    function banBen(s, ao, vienMu, rau, z) {
+    function banBen(s, z) {
         const x = s * 6.15; H(2.1, 1.25, .95, x, .62, z, SON, 1); H(2.2, .09, 1.05, x, 1.27, z, VANG, 2); tam(mCham, 1.8, .82, x, .62, z + .487);
         H(1.35, 2.2, .14, x, 2.45, z - .5, SONDAM, 1); H(1.55, .2, .2, x, 3.62, z - .48, VANG, 2); for (const d of [-1, 1]) H(.12, 2.2, .18, x + d * .72, 2.45, z - .48, VANG, 2);
-        const Y = 1.32;
-        Ti([[0, 0], [.46, 0], [.42, .14], [.27, .34], [.31, .62], [.34, .82], [.2, .93], [.08, 1.0], [0, 1.0]], x, Y, z - .12, ao, 1, 18, [1, 1, .72]);
-        for (const d of [-1, 1]) { On([[x + d * .28, Y + .84, z - .1], [x + d * .45, Y + .52, z + .02], [x + d * .07, Y + .5, z + .2]], t => .12 - .04 * t, ao, 1); Ca(.07, .06, .07, x + d * .05, Y + .52, z + .24, '#e8b088', 0); }
-        Ca(.17, .2, .16, x, Y + 1.14, z - .08, '#e8b088', 0, undefined, 18); for (const d of [-1, 1]) { On([[x + d * .03, Y + 1.17, z + .078], [x + d * .1, Y + 1.165, z + .065]], .012, '#2a1408'); Ca(.035, .08, .04, x + d * .175, Y + 1.12, z - .09, '#e8b088', 0); }
-        On([[x - .04, Y + 1.065, z + .07], [x, Y + 1.052, z + .08], [x + .04, Y + 1.065, z + .07]], .011, '#a8401c', 1);
-        if (rau) for (const d of [-.06, 0, .06]) On([[x + d, Y + 1.02, z + .06], [x + d * 1.4, Y + .86, z + .14], [x + d * .8, Y + .7, z + .17]], t => .035 - .03 * t, '#241c1a', 0);
-        Tr(.18, .15, .2, x, Y + 1.27, z - .09, vienMu, 1, 16); H(.62, .07, .05, x, Y + 1.38, z - .14, vienMu, 1); Tr(.19, .19, .05, x, Y + 1.27, z - .09, VANG, 2, 18); Ca(.035, .035, .02, x, Y + 1.37, z + .075, '#d8301c', 3);
-        On([[x - .24, Y + .82, z + .13], [x, Y + .66, z + .18], [x + .24, Y + .82, z + .13]], .03, VANG, 2);
         tam(mCham, 1.5, .42, x, 3.95, z - .38);
-        for (const d of [-1, 1]) { denSen(x + d * .8, 1.31, z + .24, 3, d === s * -1 ? 3.4 : 0); }
-        mamQua(x - s * .38, 1.31, z + .26, .8); Ti([[0, 0], [.1, 0], [.15, .12], [.13, .18], [0, .17]], x + s * .36, 1.31, z + .28, DONG, 2, 14); for (const d of [-.05, 0, .05]) { On([[x + s * .36 + d * .5, 1.48, z + .28], [x + s * .36 + d, 1.82, z + .28]], .007, '#b8341a', 0, 4); } nhang.push([x + s * .36, 1.84, z + .28]);
+        for (const d of [-1, 1]) { denSen(x + d * .9, 1.31, z + .4, 3, d === s * -1 ? 3.4 : 0); }
+        mamQua(x - s * .42, 1.31, z + .42, .62); Ti([[0, 0], [.1, 0], [.15, .12], [.13, .18], [0, .17]], x + s * .42, 1.31, z + .42, DONG, 2, 14); for (const d of [-.05, 0, .05]) { On([[x + s * .42 + d * .5, 1.48, z + .42], [x + s * .42 + d, 1.82, z + .42]], .007, '#b8341a', 0, 4); } nhang.push([x + s * .42, 1.84, z + .42]);
     }
-    banBen(1, '#c87a14', '#8f150f', false, -5.6);
+    // bên trái người lễ là ban Đức Ông, bên phải là ban Đức Thánh Hiền
+    banBen(-1, -5.6); banBen(1, -5.6);
 
     // ----- Hòm công đức hai bên trước hương án (chùa Keo ghi "Hòm tiền dầu nhang"), chỉ là tượng trưng -----
     const chuHom = coAnh(anh(512, 300, (c, w, h) => { khung(c, w, h, 16); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#ffd86a'; c.font = `900 76px ${CHU}`; c.fillText('HÒM TIỀN', w / 2, h * .36, w - 60); c.fillText('DẦU NHANG', w / 2, h * .67, w - 60); }));

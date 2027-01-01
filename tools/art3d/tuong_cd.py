@@ -478,7 +478,7 @@ def _mat_nga(da=None, so=(13000, 1800), phong=None, toc=False, mat=None, mai=Fal
     def ve(L):
         for s in (-1, 1):
             may, trang, den, tren, duoi, mtr, mdu, khe = net[s]
-            L.ong(may, [.0018, .0040, .0012], NAU_MAY, canh=6, muot=3)
+            L.ong(may, [.0018, .0040, .0012], m.get('may') or NAU_MAY, canh=6, muot=3)
             for (v, t), mau in ((trang, TRANG_MAT), (den, LONG_DEN)):
                 L.them(v, np.tile((s * .12, 0, 1.0), (len(v), 1)), t, mau)
             L.ong(tren, [.0014, .0036, .0014], DEN_TOC, canh=6, muot=3)
