@@ -6,7 +6,7 @@ const { getAuth, connectAuthEmulator, signInAnonymously } = require('@firebase/a
 const D = require('@firebase/database'), ChenCore = require('../chen-core.js');
 const projectId = process.env.GCLOUD_PROJECT || 'demo-lixi'; assert.equal(projectId, 'demo-lixi');
 const warn = console.warn; console.warn = (...a) => { if (!/permission_denied/.test(a.join(' '))) warn(...a); };
-const source = vm.compileFunction(readFileSync(join(__dirname, '../chen-ban.js'), 'utf8') + '\nreturn ChenBan;', ['ChenCore', 'db', 'auth', 'firebase', 'RoomService', 'App', 'module']);
+const source = vm.compileFunction(readFileSync(join(__dirname, '../chen-ban.js'), 'utf8') + '\nreturn ChenBan;', ['ChenCore', 'db', 'auth', 'firebase', 'RoomService', 'App', 'module', 'localStorage']);
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const until = async (check, label, limit = 90000) => { const end = Date.now() + limit; while (!check()) { if (Date.now() > end) assert.fail('chờ quá lâu: ' + label); await wait(50); } };
 const denied = async (action, label) => { try { await action; } catch (error) { assert.match(String(error.code || error.message), /permission.?denied/i, label); return; } assert.fail(label + ': phải bị từ chối'); };
@@ -18,8 +18,9 @@ async function client(name, { signIn = true } = {}) {
     const app = initializeApp({ apiKey: 'demo-key', authDomain: `${projectId}.firebaseapp.com`, databaseURL: `https://${projectId}.firebaseio.com`, projectId }, 'chen-' + name);
     const auth = getAuth(app), raw = D.getDatabase(app); connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true }); D.connectDatabaseEmulator(raw, '127.0.0.1', 9000);
     if (signIn) await signInAnonymously(auth);
+    const kho = new Map(); // localStorage riêng của máy này
     const db = { ref: path => shim(raw, path || ''), goOffline: () => D.goOffline(raw), goOnline: () => D.goOnline(raw) };
-    const ban = source(ChenCore, db, auth, { database: { ServerValue: { TIMESTAMP: D.serverTimestamp() } } }, { connect: async () => {}, hold: async () => { D.goOnline(raw); return () => D.goOffline(raw); } }, { showToast() {} }, undefined);
+    const ban = source(ChenCore, db, auth, { database: { ServerValue: { TIMESTAMP: D.serverTimestamp() } } }, { connect: async () => {}, hold: async () => { D.goOnline(raw); return () => D.goOffline(raw); } }, { showToast() {} }, undefined, { getItem: k => kho.get(k) ?? null, setItem: (k, v) => kho.set(k, String(v)) });
     return { name, ban, db, uid: auth.currentUser?.uid, at: path => D.ref(raw, path) };
 }
 async function admin(path, value) {
@@ -144,6 +145,17 @@ async function dropout() { // Một người rớt mạng giữa ván: chủ bà
     stop(); for (const t of tables) await t.leave();
 }
 
+async function vaoSau() { // Người mới ngồi đúng ghế người vừa rời sau khi chợ đã tan: chỉ xem, không phải người đã đi phiên đó.
+    const people = await Promise.all(['Ở', 'Rời'].map(n => client(n))), tables = await gather(people), [a, b] = tables, code = a.code, seat = b.seat;
+    let stop = autoplay(tables); await a.begin({ vong: 8, them: 2 }); await until(() => tables.every(t => t.S?.het), 'hết ván', 120000); stop(); await b.leave();
+    const moi = await client('Mới'), vao = async () => { const t = await moi.ban.join(code, 'Mới', 'co'); t.moLai = 0; t.onStart = () => t.moLai++; await until(() => t.S?.het, 'thấy chợ đã tan'); return t; };
+    for (const lan of ['vừa vào', 'tải lại trang']) { const t = await vao(); assert.deepEqual([t.seat, t.me, t.humans, t.moLai], [seat, -1, [], 0], lan + ': chỉ xem, không bị mở bảng và không là người cũ'); if (lan === 'tải lại trang') {
+        stop = autoplay([a, t]); await a.begin({ vong: 8, them: 2 }); await until(() => t.data.van.id === 2 && t.me >= 0, 'phiên sau được đi'); assert.equal(t.moLai, 1);
+        await until(() => t.S.r >= 2, 'đang giữa ván'); t.stop = true; await t.leave(); const thay = await client('Thay'), u = await thay.ban.join(code, 'Thay', 'na'); stop(); stop = autoplay([a, u]);
+        await until(() => u.S && u.me >= 0, 'vào giữa phiên thì đi tiếp ghế đó'); await until(() => a.S.het && u.S.het, 'hết ván', 120000); assert.ok(u.me >= 0); stop(); await u.leave(); await a.leave();
+    } }
+}
+
 async function limits() { // Đủ bốn người thì thôi; bàn quá một ngày thì đóng
     const people = await Promise.all(['Một', 'Hai', 'Ba', 'Bốn'].map(n => client(n))), tables = await gather(people), late = await client('Trễ'), code = tables[0].code;
     await assert.rejects(late.ban.join(code, 'Trễ', 'co'), /đủ bốn người/);
@@ -159,6 +171,6 @@ async function limits() { // Đủ bốn người thì thôi; bàn quá một ng
 (async () => {
     const rules = await fetch('http://127.0.0.1:9000/.settings/rules.json?ns=demo-lixi', { method: 'PUT', headers: { Authorization: 'Bearer owner' }, body: readFileSync(join(__dirname, '../database.rules.json')) });
     assert.ok(rules.ok, 'nạp quy tắc');
-    for (const [name, job] of Object.entries({ secrets, fullGames, hiddenHost, dropout, limits })) { const begin = Date.now(); await job(); console.log('ok', name, Date.now() - begin, 'ms'); }
+    for (const [name, job] of Object.entries({ secrets, fullGames, hiddenHost, dropout, vaoSau, limits }).filter(([k]) => !process.argv[2] || k === process.argv[2])) { const begin = Date.now(); await job(); console.log('ok', name, Date.now() - begin, 'ms'); }
     console.log('Chen tables: ok'); process.exit(0);
 })().catch(error => { console.error('HỎNG', error); process.exit(1); });

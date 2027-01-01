@@ -220,7 +220,8 @@ const Chen = (() => {
             stage.querySelectorAll('.cc-chon [data-nv]').forEach(b => { b.disabled = giu.includes(b.dataset.nv); if (seats[t.seat]) b.setAttribute('aria-pressed', String(b.dataset.nv === seats[t.seat].nv)); });
             if (seats[t.seat]) stage.querySelector('.cc-chon .cc-meo').innerHTML = meo(seats[t.seat].nv);
             $('#cc-bat').hidden = !host; $('#cc-bat').disabled = here + opts.them < 2;
-            $('#cc-tinh').textContent = !host ? 'Đợi chủ bàn mở phiên chợ. Trong lúc đó chọn người đi chợ cho ưng nhé.' : here < 2 && !opts.them ? 'Cần ít nhất hai người. Gửi link rủ thêm đi.' : `${here} người thật${opts.them ? `, ${opts.them} họ hàng máy` : ''}.`;
+            const nhat = !host && t.khach && t.S?.het ? C.ranking(t.S).filter(r => r.hang === 0).flatMap(r => r.ghe).map(g => t.seats()[g]?.n).join(' và ') : '';
+            $('#cc-tinh').textContent = !host ? (nhat ? `Phiên vừa rồi đã tan, ${nhat} về nhất. Bạn đi chợ từ phiên sau, đang đợi chủ bàn mở.` : 'Đợi chủ bàn mở phiên chợ. Trong lúc đó chọn người đi chợ cho ưng nhé.') : here < 2 && !opts.them ? 'Cần ít nhất hai người. Gửi link rủ thêm đi.' : `${here} người thật${opts.them ? `, ${opts.them} họ hàng máy` : ''}.`;
         };
         t.onChange = paint; paint();
         const o = $('.cc-qr'); qr(o, link(t));
