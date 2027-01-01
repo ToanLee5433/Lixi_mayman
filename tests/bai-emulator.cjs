@@ -106,9 +106,12 @@ async function reopen() { // Lá mở đầu là Họ hàng cộng 4: chia lại
     const people = await Promise.all([client('Lật', { core }), client('Lại', { core: { ...BaiCore, LaCuoi: L, games: core.games } })]), tables = await gather(people, rule('lacuoi', false)); await tables[0].start(); await until(() => bad !== undefined, 'lá mở đầu'); const dau = tables[0].data.van.dau;
     await until(() => tables.every(t => t.S.phase === 'choi' && t.hands[t.me]?.length === 7), 'chia lại', 60000); assert.deepEqual(tables.map(t => [t.round, t.S.dau, t.lost.length]), [[1, dau, 0], [1, dau, 0]]); for (const t of tables) await t.leave();
 }
-async function idle() { // Người ngồi đó mà không bấm: hết 25 giây tự bỏ lượt. Người vào giữa ván ngồi thay ghế của máy.
-    const [an, moi] = [await client('Lơ đãng'), await client('Tới trễ')], [t] = await gather([an], rule('tienlen'));
-    await t.start(); await until(() => t.hands[t.me]?.length === 13, 'có bài'); const late = await moi.ban.join(t.code, 'Tới trễ'); await until(() => late.me >= 0 && late.S && late.hands[late.me]?.length === late.S.counts[late.me], 'ngồi thay máy');
+async function idle(lan = 0) { // Người ngồi đó mà không bấm: hết 25 giây tự bỏ lượt. Người vào giữa ván ngồi thay ghế của máy.
+    const [an, moi] = [await client('Lơ đãng' + lan), await client('Tới trễ' + lan)], [t] = await gather([an], rule('tienlen'));
+    await t.start(); await until(() => t.S?.phase === 'het' || t.stage === 'choi' && Object.keys(t.hands).length === 4, 'có bài');
+    // Ghế nào tới trắng thì ván xong ngay khi vừa chia, người vào sau không còn giữa ván để ngồi thay máy. Chia bàn khác, như ở secrets.
+    if (t.S.phase === 'het' || Object.values(t.hands).some(h => BaiCore.TienLen.instant(h))) { await t.leave(); await deleteAll([an, moi]); return idle(lan + 1); }
+    const late = await moi.ban.join(t.code, 'Tới trễ'); await until(() => late.me >= 0 && late.S && late.hands[late.me]?.length === late.S.counts[late.me], 'ngồi thay máy');
     assert.equal(late.S.phase === 'het', false); assert.equal(t.data.van.quyen[late.me], moi.uid); late.setAuto(true);
     let acted = false; t.onMove = ({ m }) => { if (m.g === t.me && ['danh', 'bo'].includes(m.k)) acted = true; }; await until(() => acted || t.S.phase === 'het', 'hết giờ tự đi', 90000); await late.leave(); await t.leave();
 }
