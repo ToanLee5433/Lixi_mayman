@@ -309,9 +309,9 @@ def tai(K, gan, ben):
     rong = ndimage.uniform_filter1d(np.array(rong), 7)
     rong = np.maximum(rong, np.interp(ys, [.77, .79, .815, .84], [.066, .068, .072, .05]))       # dái buông, không co vào theo hàm
     ra_ = np.abs(v[:, 0]) - da                                                                  # nhô khỏi sọ (âm là phần gắn vào trong)
-    x = np.interp(y, ys, rong) + ra_ * co * 1.3 + .0010 + np.clip(-.012 - z, 0, .03) * .22     # mép sau xoè nhẹ cho nhìn thẳng thấy vành
+    x = np.interp(y, ys, rong) + ra_ * co * 1.1 + .0006 + np.clip(-.012 - z, 0, .03) * .08     # mép sau xoè nhẹ cho nhìn thẳng thấy vành
     P = np.stack([ben * x, y, z], 1).astype(np.float32)
-    n = n * np.array((1 / 1.3, 1, 1), np.float32)
+    n = n * np.array((1 / 1.1, 1, 1), np.float32)
     n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12
     return [(P, n.astype(np.float32), c, t)]
 
