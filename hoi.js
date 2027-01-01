@@ -518,15 +518,27 @@ const Hoi = (() => {
         let cho = null;
         let board = D.newBoard(), rival = net ? 'x' : '2', chosen = null, busy = false, speed = 190, luot = 0; // luot: số nước đã đi
         const taunt = { gain: ['Ăn đậm! Đối thủ ngồi thẳng lưng lên rồi.', 'Quơ một mẻ, tay nhanh hơn mắt.', 'Nước này bà ngoại cũng phải gật gù.'] };
+        // Ba người nhà ngồi đối diện, mỗi người một sức cờ. ten, thưởng lần đầu hạ được, câu khi ăn được, câu khi bị ăn.
+        const MAY = {
+            0: ['Bé Na', 30, ['Hí hí, Na ăn được rồi nè!', 'Na đi đại mà trúng.', 'Mẹ ơi coi con ăn nè!'], ['Ơ, mấy viên đó của Na mà!', 'Ăn gian, Na chưa kịp nhìn.', 'Thôi nhường đó.']],
+            2: ['Chú Tư', 60, ['Chú ăn nhẹ thôi, chưa làm gì đâu.', 'Thấy chưa, phải tính trước một bước.', 'Lộc đầu năm, chú xin.'], ['Được đó, nước này chú không ngờ.', 'Khá! Ai chỉ con vậy?', 'Chú mải uống trà thôi nha.']],
+            5: ['Bà Năm', 120, ['Bà chơi cái này từ hồi bờ tre còn xanh.', 'Từ từ con, còn dài.', 'Bà lấy về nấu chè.'], ['Giỏi, bà khen thiệt lòng.', 'Con ăn khéo quá ta.', 'Ừ, để bà coi lại.']]
+        };
+        store.quan = { thang: {}, me: 0, ...store.quan };
+        const so = store.quan;
+        let de = null, mach = 0; // de: thế cờ hôm nay đang giải; mach: số lần đã xin mách trong ván
         const spots = Array.from({ length: 24 }, (_, i) => { const a = i * 2.4, r = 5 + 6.1 * Math.sqrt(i); return [50 + r * Math.cos(a), 50 + r * Math.sin(a)]; });
         box.innerHTML = `<div class="khung hoi-quan">
             <p class="hoi-mc" id="hoi-say" role="status"></p>
             <div class="hoi-score"><div data-score="1"><span></span><b></b></div><p class="vong hoi-luot" id="hoi-luot"><i class="vong-muiten" aria-hidden="true" hidden></i><span></span></p><div data-score="0"><span></span><b></b></div></div>
             <svg class="hoi-soi" aria-hidden="true"><defs><radialGradient id="hoi-soi" cx=".34" cy=".3" r=".8"><stop stop-color="#fffdf4"/><stop offset=".5" stop-color="#f6e2b8"/><stop offset="1" stop-color="#b07a36"/></radialGradient><radialGradient id="hoi-soi-to" cx=".36" cy=".28" r=".85"><stop stop-color="#ff8a70"/><stop offset=".45" stop-color="#d3121b"/><stop offset="1" stop-color="#5e040a"/></radialGradient></defs></svg><div class="hoi-board" id="hoi-board">${Array.from({ length: 12 }, (_, i) => `<button class="${D.quanCell(i) ? 'quan' : 'dan'}" data-cell="${i}" style="grid-area:c${i}"></button>`).join('')}<span class="hoi-tay" id="hoi-tay" hidden aria-hidden="true"></span></div>
             <div class="hoi-way" id="hoi-way" hidden><button class="btn" data-way="-1">← Sang trái</button><button class="btn" data-way="1">Sang phải →</button></div>
-            <div class="hoi-quan-tools">${segmented('rival', 'Đối thủ', [['0', 'Máy dễ'], ['2', 'Máy vừa'], ['5', 'Máy khó'], ['x', 'Hai người']], rival)}<button class="btn btn-sm" id="hoi-new">Ván mới</button></div></div>`;
-        const people = () => net ? net.ten : (rival === 'x' ? ['Người dưới', 'Người trên'] : ['Bạn', ['Máy dễ', 'Máy vừa', 'Máy khó'][['0', '2', '5'].indexOf(rival)]]);
-        const canPlay = i => !busy && !board.over && !D.quanCell(i) && (i < 6 ? 0 : 1) === board.turn && board.dan[i] > 0 && (net ? board.turn === net.ghe : rival === 'x' || board.turn === 0);
+            <div class="quan-kq" id="quan-kq" role="status" hidden></div>
+            <div class="hoi-quan-tools">${segmented('rival', 'Đối thủ', [['0', 'Bé Na<small>dễ</small>'], ['2', 'Chú Tư<small>vừa</small>'], ['5', 'Bà Năm<small>khó</small>'], ['x', 'Hai người<small>một máy</small>']], rival)}
+                <div class="quan-nut"><button type="button" class="btn btn-sm" id="quan-mach">Mách nước</button><button type="button" class="btn btn-sm" id="quan-de">Thế cờ hôm nay</button><button type="button" class="btn btn-sm" id="hoi-new">Ván mới</button></div>
+                <p class="quan-so" id="quan-so" hidden></p></div></div>`;
+        const people = () => net ? net.ten : de ? ['Bạn', 'Đậm nhất'] : (rival === 'x' ? ['Người dưới', 'Người trên'] : ['Bạn', MAY[rival][0]]);
+        const canPlay = i => !busy && !board.over && !de?.xong && !D.quanCell(i) && (i < 6 ? 0 : 1) === board.turn && board.dan[i] > 0 && (net ? board.turn === net.ghe : rival === 'x' || board.turn === 0);
         function paintCell(i, dan, quan, extra = '') {
             const cell = $(`[data-cell="${i}"]`), count = dan[i], big = D.quanCell(i) && quan[i / 6], k = count < 8 ? 1.55 : count < 15 ? 1.2 : 1;
             cell.innerHTML = `<svg viewBox="0 0 100 ${D.quanCell(i) ? 170 : 100}" aria-hidden="true"><g transform="translate(0 ${D.quanCell(i) ? 35 : 0})">${big ? '<ellipse cx="50" cy="50" rx="33" ry="44" class="big"/>' : ''}${spots.slice(0, Math.min(24, count)).map(([x, y]) => `<circle cx="${(50 + (x - 50) * k).toFixed(1)}" cy="${(50 + (y - 50) * k).toFixed(1)}" r="${7.5 * k}"/>`).join('')}</g></svg><b>${count + (big ? 10 : 0) || ''}</b>`;
@@ -537,7 +549,7 @@ const Hoi = (() => {
         // Đang rải thì mũi tên chỉ chiều quân đi (sang phải ở hàng dưới là ngược kim đồng hồ), rải xong chỉ còn số lượt.
         function dauLuot(dir = 0) {
             const mui = $('#hoi-luot i'); mui.hidden = !dir; mui.classList.toggle('nguoc', dir > 0);
-            $('#hoi-luot span').textContent = board.over ? `${luot} lượt` : `Lượt ${dir ? luot : luot + 1}`;
+            $('#hoi-luot span').textContent = de ? 'Một nước' : board.over ? `${luot} lượt` : `Lượt ${dir ? luot : luot + 1}`;
             $('#hoi-luot').setAttribute('aria-label', $('#hoi-luot span').textContent + (dir ? `, đang rải ${dir > 0 ? 'ngược' : 'theo'} chiều kim đồng hồ` : ''));
         }
         function paint() {
@@ -547,16 +559,74 @@ const Hoi = (() => {
                 box.querySelector('span').textContent = name; box.querySelector('b').textContent = board.score[p] < 0 ? 'nợ ' + -board.score[p] : board.score[p];
                 box.classList.toggle('turn', !board.over && board.turn === p);
             });
+            if (de) { $('[data-score="1"] b').textContent = de.xong ? de.best : '?'; $('[data-score="1"]').classList.remove('turn'); }
             dauLuot();
             $('#hoi-way').hidden = chosen === null;
+            // Đấu Bé Na là ván tập: nút chiều nói luôn đi hướng đó ăn được mấy điểm.
+            if (chosen !== null) $$('[data-way]').forEach(b => {
+                const way = Number(b.dataset.way), chu = way < 0 ? '← Sang trái' : 'Sang phải →';
+                if (!net && !de && rival === '0') { const an = D.nuocAn(board, chosen, chosen > 6 ? -way : way); b.innerHTML = `${chu}<small>${an ? `ăn ${an}` : 'chưa ăn'}</small>`; } else b.textContent = chu;
+                b.classList.remove('goi');
+            });
+            if (!net) nutPhu();
             // Bên trên ngồi đối diện nên trái phải trên màn hình bị đảo so với chiều đi.
             $('#hoi-way').classList.toggle('top', chosen !== null && (net?.ghe === 1 ? chosen < 6 : chosen > 6));
         }
+        const luotMach = () => (rival === '0' ? Infinity : 3 - mach);
+        function nutPhu() {
+            const m = $('#quan-mach'), nay = so.ngay?.k === today() ? so.ngay : null;
+            m.hidden = rival === 'x' || !!de;
+            m.textContent = rival === '0' ? 'Mách nước' : `Mách nước (${Math.max(0, 3 - mach)})`;
+            m.disabled = busy || board.over || board.turn !== 0 || luotMach() <= 0;
+            $('#quan-de').textContent = nay ? `Thế cờ hôm nay ${'★'.repeat(nay.sao)}${'☆'.repeat(3 - nay.sao)}` : 'Thế cờ hôm nay';
+            const t = so.thang, dong = $('#quan-so');
+            dong.hidden = !so.me && !Object.keys(t).length;
+            dong.textContent = `Sổ cờ: thắng ${Object.entries(MAY).map(([k, v]) => `${v[0]} ${t[k] || 0}`).join(' · ')} ván.${so.me ? ` Mẻ đậm nhất ${so.me} điểm.` : ''}`;
+        }
+        // Viền ô nên bốc và nút chiều nên bấm; người chơi vẫn tự đi.
+        function chiNuoc([o, dir]) {
+            chosen = o; paint();
+            const nut = $(`[data-way="${o > 6 ? -dir : dir}"]`); nut.classList.add('goi');
+            const an = D.nuocAn(board, o, dir);
+            $('#hoi-say').textContent = `Thử ô đang viền, rải ${nut.dataset.way < 0 ? 'sang trái' : 'sang phải'}: ${an ? `ăn ngay ${an} điểm.` : 'chưa ăn gì nhưng giữ được thế.'}`;
+            nut.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }); sound('nac');
+        }
+        const ngayDe = k => `${Number(k.slice(8))}/${Number(k.slice(5, 7))}`;
+        function giaiDe() {
+            restart();
+            const k = today(); de = { ...D.quanDe(k), k };
+            board = { ...de.board, dan: [...de.board.dan], quan: [...de.board.quan], score: [0, 0] };
+            $$('[data-rival]').forEach(b => b.setAttribute('aria-pressed', 'false'));
+            $('#hoi-say').textContent = `Thế cờ ngày ${ngayDe(k)}: chỉ một nước thôi. Tìm nước ăn được nhiều điểm nhất.`;
+            paint(); $('#hoi-board').scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' });
+        }
+        function deXong(an) {
+            const sao = an >= de.best ? 3 : an >= de.best * .6 ? 2 : an > 0 ? 1 : 0, cu = so.ngay?.k === de.k ? so.ngay : null;
+            let thuong = 0;
+            if (!cu) { thuong = sao * 10; kit.earn(thuong); }
+            so.ngay = { k: de.k, sao: Math.max(sao, cu?.sao || 0) }; save(); seal('oanquan');
+            const chuoiSao = '★'.repeat(sao) + '☆'.repeat(3 - sao), k = de.k;
+            $('#hoi-say').textContent = sao === 3 ? 'Đúng nước đậm nhất! Bà Năm gật đầu.' : an ? 'Có ăn, nhưng còn nước đậm hơn.' : 'Nước này chưa ăn được gì. Thử lại coi.';
+            const kq = $('#quan-kq'); kq.hidden = false;
+            kq.innerHTML = `<b class="quan-sao" aria-label="${sao} trên 3 sao">${chuoiSao}</b><p>Bạn ăn ${an} điểm, nước đậm nhất ăn ${de.best}.${thuong ? ` Thưởng ${thuong} hạt dưa.` : ''}</p>
+                <div class="quan-nut"><button type="button" class="btn" data-de="lai">Thử lại</button>${sao === 3 ? '<button type="button" class="btn btn-gold" data-de="khoe">Khoe với cả nhà</button>' : '<button type="button" class="btn btn-gold" data-de="chi">Xem nước đậm nhất</button>'}</div>`;
+            kq.querySelector('[data-de=lai]').onclick = giaiDe;
+            const khoe = kq.querySelector('[data-de=khoe]'), chi = kq.querySelector('[data-de=chi]');
+            if (khoe) khoe.onclick = () => share(`Thế cờ ô ăn quan ngày ${ngayDe(k)}: mình ăn được ${an} điểm, ${chuoiSao}. Cả nhà thử coi.`, khoe);
+            if (chi) chi.onclick = () => { const nuoc = de.nuoc; giaiDe(); chiNuoc(nuoc); };
+            if (sao === 3) Vfx.celebrate(3, $('#hoi-board')); else if (!an) sound('thua');
+            nutPhu();
+            kq.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' });
+        }
         function ended() {
             const [a, b] = board.score, names = people(); seal('oanquan');
-            $('#hoi-say').textContent = a === b ? `Hòa ${a} đều. Dắt nhau đi ăn chè cho công bằng.` : a > b
-                ? (rival === 'x' ? `${names[0]} thắng ${a}–${b}. Người thua rót trà.` : `Bạn thắng ${a}–${b}! ${rival === '5' ? 'Hạ được máy khó, về khoe cả họ được rồi.' : 'Quan về tay, dân cũng về theo.'}`)
-                : (rival === 'x' ? `${names[1]} thắng ${b}–${a}. Người thua rót trà.` : `Máy thắng ${b}–${a}. Bảo là nhường nó cũng được, không ai kiểm tra đâu.`);
+            let thuong = 0;
+            if (!net && rival !== 'x' && a > b) { thuong = so.thang[rival] ? 0 : MAY[rival][1]; if (thuong) kit.earn(thuong); so.thang[rival] = (so.thang[rival] || 0) + 1; save(); }
+            if (!net) nutPhu();
+            const diem = n => (n < 0 ? `nợ ${-n}` : n);
+            $('#hoi-say').textContent = a === b ? `Hòa ${diem(a)} đều. Dắt nhau đi ăn chè cho công bằng.` : a > b
+                ? (rival === 'x' ? `${names[0]} thắng ${diem(a)}–${diem(b)}. Người thua rót trà.` : `Bạn thắng ${diem(a)}–${diem(b)}! ${rival === '5' ? 'Hạ được Bà Năm, về khoe cả họ được rồi.' : 'Quan về tay, dân cũng về theo.'}${thuong ? ` Lần đầu hạ ${names[1]}, thưởng ${thuong} hạt dưa.` : ''}`)
+                : (rival === 'x' || net ? `${names[1]} thắng ${diem(b)}–${diem(a)}. Người thua rót trà.` : `${names[1]} thắng ${diem(b)}–${diem(a)}. Bảo là nhường cũng được, không ai kiểm tra đâu.`);
             if (a === b) sound('ankhach'); else if (a > b || rival === 'x') Vfx.celebrate(rival === '5' ? 4 : 3, $('#hoi-board')); else sound('thua');
         }
         let game = 0;
@@ -592,25 +662,30 @@ const Hoi = (() => {
                 if (mine !== game) return;
             }
             hold(0);
-            board = result.board; busy = false; paint();
+            board = result.board; busy = false; if (de) de.xong = true;
+            if (!net && !de && rival !== 'x' && mover === 0 && gained > so.me) { so.me = gained; save(); }
+            paint();
             const cuoi = [...result.steps].reverse().find(s => s.type === 'drop'); // ô vừa rải tới, để người kia nhìn ra nước đi
             if (cuoi && !board.over) $(`[data-cell="${cuoi.at}"]`).classList.add('cuoi');
-            if (cho) { const [n, c, so] = cho; cho = null; return nhan(n, c, so); }
-            if (board.over) { ended(); return net?.het(); }
+            if (cho) { const [n, c, k] = cho; cho = null; return nhan(n, c, k); }
+            if (de) return deXong(gained);
+            if (board.over) { ended(); return net?.het(board.score); }
             const who = people()[mover];
             // Việc quan trọng đứng trước: tới lượt ai, rồi mới tới chuyện vừa ăn được gì.
             const luotAi = (net ? board.turn === net.ghe : rival !== 'x' && board.turn === 0) ? 'Tới lượt bạn.' : `Lượt ${people()[board.turn]}.`;
-            $('#hoi-say').textContent = `${luotAi} ` + (gained ? `${who} vừa ăn ${gained} điểm. ${D.pick(taunt.gain)}` : `${who} vừa rải, không ăn được gì.`);
+            $('#hoi-say').textContent = `${luotAi} ` + (gained ? `${who} vừa ăn ${gained} điểm. ${net || rival === 'x' ? D.pick(taunt.gain) : `${MAY[rival][0]}: “${D.pick(MAY[rival][mover === 1 ? 2 : 3])}”`}` : `${who} vừa rải, không ăn được gì.`);
             if (rival !== 'x' && board.turn === 1) {
                 busy = true; paint(); await wait(750); if (mine !== game) return;
                 const move = D.think(board, Number(rival)); busy = false; go(...move);
             }
         }
-        function restart() { game++; luot = 0; busy = false; $('#hoi-tay').hidden = true; chosen = null; board = D.newBoard(); $('#hoi-say').textContent = rival === 'x' ? 'Oẳn tù tì chọn người đi trước, người đó ngồi phía dưới.' : 'Bạn đi trước. Chọn một ô ở hàng dưới.'; paint(); }
+        function restart() { game++; luot = 0; busy = false; de = null; mach = 0; $('#quan-kq').hidden = true; $('#hoi-tay').hidden = true; chosen = null; board = D.newBoard(); $('#hoi-say').textContent = rival === 'x' ? 'Oẳn tù tì chọn người đi trước, người đó ngồi phía dưới.' : rival === '0' ? 'Bạn đi trước. Chọn một ô ở hàng dưới, nút chiều sẽ mách ăn được mấy.' : 'Bạn đi trước. Chọn một ô ở hàng dưới.'; paint(); }
         $$('[data-cell]').forEach(button => { button.onclick = () => { const i = Number(button.dataset.cell); if (!canPlay(i)) return; chosen = chosen === i ? null : i; if (chosen !== null) requestAnimationFrame(() => $('#hoi-way button')?.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' })); song('hoi', 0); sound('hat', { pitch: chosen === null ? .8 : 1.1 }); note(5, { vol: .5 }); paint(); }; });
         $$('[data-way]').forEach(button => { button.onclick = () => { if (chosen === null) return; const way = Number(button.dataset.way); go(chosen, chosen > 6 ? -way : way); }; });
         cleanup.push(() => { game++; });
-        $('#hoi-new').onclick = restart;
+        $('#hoi-new').onclick = () => { $$('[data-rival]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.rival === rival))); restart(); };
+        $('#quan-de').onclick = giaiDe;
+        $('#quan-mach').onclick = () => { if ($('#quan-mach').disabled) return; const nuoc = D.think(board, 4); if (rival !== '0') mach++; chiNuoc(nuoc); };
         onSegment('rival', value => { rival = value; restart(); });
         restart();
         if (!net) return;
@@ -623,7 +698,7 @@ const Hoi = (() => {
             const cell = parseInt(nuoc[0], 36), dir = nuoc[1] === 'p' ? 1 : -1, thu = D.play(board, cell, dir);
             if (thu && JSON.stringify(thu.board) === JSON.stringify(moi)) { luot = so - 1; return go(cell, dir, true); }
             game++; luot = so; busy = false; chosen = null; $('#hoi-tay').hidden = true; board = moi; paint();
-            if (board.over) { ended(); net.het(); }
+            if (board.over) { ended(); net.het(board.score); }
         }
         return { nhan, dong() { game++; } };
     }

@@ -77,7 +77,9 @@
             m('Ô quan đã bị ăn', 'Sau khi quan bị ăn, ô đó tính như ô thường: trống thì vẫn là ô trống.', v => v.o('', 50, 50, 40, 80, 'oq oq-quan'))
         ] },
         { ten: 'Cách chơi khác', muc: [
-            m('Đấu với máy', 'Chọn máy dễ, vừa hoặc khó. Hai người thì ngồi đối diện, mỗi người một hàng.', v => v.hinh('art/3d/n-ti-hoi.webp?v=tro1', 30, 52, 44) + v.hinh('art/3d/n-ba-hoi.webp?v=tro1', 72, 52, 44)),
+            m('Đấu với người nhà', 'Bé Na dễ, Chú Tư vừa, Bà Năm khó. Hai người thì ngồi đối diện, mỗi người một hàng.', v => v.hinh('art/3d/n-ti-hoi.webp?v=tro1', 30, 52, 44) + v.hinh('art/3d/n-ba-hoi.webp?v=tro1', 72, 52, 44)),
+            m('Bí thì mách nước', 'Đấu Bé Na thì mách thoải mái. Đấu Chú Tư, Bà Năm được mách ba lần mỗi ván.', v => v.chu('Mách', 50, 38, 'vang vua') + v.tay(50, 68)),
+            m('Thế cờ hôm nay', 'Mỗi ngày một thế, đi đúng một nước. Ăn đậm nhất được ba sao.', v => v.chu('★★★', 50, 45, 'do to')),
             m('Luật mỗi nơi mỗi khác', 'Trên mạng có nơi tính “quan non”. Bàn ở đây không có luật đó: ăn được lúc nào cũng được.', v => v.chu('Quan non?', 50, 40, 'nhan vua') + v.sai(50, 70))
         ] }
     ];
