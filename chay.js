@@ -118,7 +118,7 @@ const Chay = (() => {
             else if (e.k === 'depne') { keu('dung', { vol: .6 }); hien('Né dép, mẹ tha! +25', 'suyt'); canh.phun(e.l * C.LAN, .2, Z, 10, { mau: ['#ffc414', '#d9b89a'], luc: 3, len: 1, co: .3, song: .4 }); }
             else if (e.k === 'deptrung') { rung(.8); keu('loi'); hien('Trúng dép!', 'xau'); rungMay([40, 40, 40]); canh.phun(X, Y, Z, 16, { mau: ['#ffc414', '#fff'], luc: 5 }); demMuc = 0; }
             else if (e.k === 'khu') { hien(C.khu[e.n % 3], 'to'); keu('chieng'); }
-            else if (e.k === 'xongviec') { keu('win'); rungMay(30); hien('Xong việc! +100', 'to'); if (!(g.ganDuoi > 0)) meNoi('Giỏi! Mưa lộc nè!', { lop: 'tha', lau: 1800 }); $('mua').hidden = chat < .6; /* chỉ máy đuối hẳn mới bỏ lì xì rơi */ canh.phun(X, Y + 1, Z, 30, { mau: ['#ffd263', '#ff5a3a', '#fff3c0'], luc: 6, vz: -g.v * .8 }); }
+            else if (e.k === 'xongviec') { keu('win'); rungMay(30); hien('Xong việc! +100', 'to'); if (!(g.ganDuoi > 0)) meNoi('Giỏi! Mưa lộc nè!', { lop: 'tha', lau: 1800 }); $('mua').classList.toggle('it', tb > 18 || !!window.May?.yeu); $('mua').hidden = chat < .6; /* chỉ máy đuối hẳn mới bỏ lì xì rơi */ canh.phun(X, Y + 1, Z, 30, { mau: ['#ffd263', '#ff5a3a', '#fff3c0'], luc: 6, vz: -g.v * .8 }); }
             else if (e.k === 'het' && e.c === 'mua') $('mua').hidden = true;
             else if (e.k === 'chet') { rung(1.3); keu('thua'); rungMay([90, 50, 140]); if (!dua) meNoi('BA!', { lop: 'ba', lau: 1450, doc: 'Ba!' }); demMuc = 0; canh.phun(X, Y, Z, 34, { mau: ['#fff', '#ffd263', '#ff5a3a'], luc: 7 }); hetLuc = t; che = 'nga'; nhac('', 0); setTimeout(() => { if (!dongRoi && che === 'nga') tongKet(); }, 1500); }
             else if (e.k === 'dich') veDich();
@@ -131,6 +131,8 @@ const Chay = (() => {
             else { const ds = banGhe().filter(([, s]) => s.o === 1).map(([i, s]) => [i, s, noi[i]?.d ?? s.h]).sort((a, b) => a[2] - b[2]); const dich = ds.find(q => q[2] >= g.d) || ds.at(-1); if (!dich) return; g.nem--; o.ban.nem(dich[0], cau, o.r); hien(`Bạn hỏi ${dich[1].n}: ${C.hoi[cau]}`); }
             keu('vut'); nutNem();
         }
+        // Chỉ ghi lên màn khi chữ thật sự đổi: ghi mỗi khung thì trình duyệt phải dàn trang 60 lần mỗi giây, máy yếu thấy giật.
+        const daGhi = {}, ghiChu = (k, chu) => { chu = String(chu); if (daGhi[k] === chu) return false; daGhi[k] = chu; $(k).textContent = chu; return true; };
         const nutNem = () => { const b = $('nem'); b.hidden = !dua || g.nem < 1; b.textContent = `Hỏi khó đối thủ${g.nem > 1 ? ' ×' + g.nem : ''}`; };
         function onBan(phan) { // tin từ bàn đua
             if (phan === 'nem' && che === 'choi') for (const [tu, q] of Object.entries(o.ban.data.nem?.[o.ban.ghe] || {})) { if (q.r !== o.r) continue; const cu = nemDaNhan[tu] || 0; if (q.n > cu) { nemDaNhan[tu] = q.n; trungHoi(o.ban.data.ghe?.[tu]?.n || 'Ai đó', q.q); } }
@@ -155,16 +157,19 @@ const Chay = (() => {
         function bang(now) {
             const m = g.bay > 0 ? 3 : dua ? (g.d > dua * .75 ? 3 : g.d > dua * .4 ? 2 : 1) : Math.min(3, Math.floor(g.d / 450)); if (m !== mucNhac) { mucNhac = m; nhac('', m); }
             if (now - bangLuc < 90) return; bangLuc = now;
-            $('diem').textContent = dua ? `${Math.floor(g.d)} m` : vn(g.diem); $('xu').textContent = g.xu;
-            const w = g.viec, ow = $('viec'); ow.hidden = !w || g.xong; if (w) { $('viecten').textContent = w.ten; $('viecso').textContent = `${w.co}/${w.can}`; ow.style.setProperty('--con', (w.co / w.can).toFixed(2)); }
+            ghiChu('diem', dua ? `${Math.floor(g.d)} m` : vn(g.diem)); ghiChu('xu', g.xu);
+            const w = g.viec, ow = $('viec'), an = !w || g.xong; if (ow.hidden !== an) ow.hidden = an;
+            // Việc đếm theo mét thì nhảy từng 5 mét cho đỡ dàn trang liên tục
+            if (w) { const co = w.k === 'sach' && w.co < w.can ? w.co - w.co % 5 : w.co; ghiChu('viecten', w.ten); if (ghiChu('viecso', `${co}/${w.can}`)) ow.style.setProperty('--con', (co / w.can).toFixed(2)); }
             const b = []; if (g.khien) b.push(['h-non', 1]); if (g.nam > 0) b.push(['h-namcham', g.nam / 9]); if (g.doi > 0) b.push(['h-hoamai', g.doi / 10]); if (g.bay > 0) b.push(['i-phao', g.bay / 5.2]);
-            $('bua').innerHTML = b.map(q => `<li style="--con:${q[1].toFixed(2)}"><img src="art/3d/${q[0]}.webp" alt=""></li>`).join('');
+            const ten = b.map(q => q[0]).join(); if (daGhi.bua !== ten) { daGhi.bua = ten; $('bua').innerHTML = b.map(q => `<li><img src="art/3d/${q[0]}.webp" alt=""></li>`).join(''); }
+            b.forEach((q, i) => { const con = (Math.ceil(q[1] * 24) / 24).toFixed(2), li = $('bua').children[i]; if (li.dataset.con !== con) { li.dataset.con = con; li.style.setProperty('--con', con); } }); // vòng đếm giờ nhích từng nấc, không vẽ lại mỗi khung
             if (dua) { const ds = [['Bạn', g.d, aoNay()[2], 1], ...(doi ? [[doi.name, doi.g.d, '#ff5f95']] : banGhe().map(([i, s]) => [s.n, noi[i]?.d ?? s.h, mauGhe[i]]))], hang = 1 + ds.filter(q => q[1] > g.d + .01).length; $('dua').innerHTML = `<b>Hạng ${hang}</b><div>${ds.reverse().map(q => `<i class="${q[3] ? 'toi' : Math.abs(q[1] - g.d) < dua * .06 ? 'ben' : ''}" style="left:${(q[1] / dua * 100).toFixed(1)}%;--m:${q[2]}">${q[3] ? 'Bạn' : esc([...q[0]][0])}</i>`).join('')}</div>`; }
             if (o.ban && che === 'choi' && now - guiLuc > 340) { guiLuc = now; o.ban.trangThai({ r: o.r, h: Math.floor(g.d), x: g.l + (g.truot > 0 ? -3 : g.y > .3 ? 3 : 0), o: 1 }); }
         }
 
         // ---------- Hết lượt ----------
-        function bangKet(html, gan) { const h = $('ket'); if (dua && g.xong) $('diem').textContent = `${dua} m`; $('dua').hidden = true; $('viec').hidden = true; $('mua').hidden = true; $('hien').classList.remove('bat'); h.innerHTML = `<div class="khung chay-bangket">${html}</div>`; h.hidden = false; gan(s => h.querySelector(`[data-k=${s}]`)); h.querySelector('.btn')?.focus({ preventScroll: true }); }
+        function bangKet(html, gan) { const h = $('ket'); if (dua && g.xong) ghiChu('diem', `${dua} m`); $('dua').hidden = true; $('viec').hidden = true; $('mua').hidden = true; $('hien').classList.remove('bat'); h.innerHTML = `<div class="khung chay-bangket">${html}</div>`; h.hidden = false; gan(s => h.querySelector(`[data-k=${s}]`)); h.querySelector('.btn')?.focus({ preventScroll: true }); }
         function tongKet() {
             che = 'ket'; const met = Math.floor(g.d), diem = Math.floor(g.diem), ngay = o.kieu === 'ngay', kyCu = ngay ? homNay().cao : nho.ky, moiKy = diem > kyCu, vuot = o.moc && diem > o.moc.diem; const cuu = !g.cuuRoi && kit.seeds >= 50;
             const cau = g.xongViec > 1 ? `Làm được ${g.xongViec} việc, nay ngoan đó!` : C.loiMe[Math.floor(Math.random() * C.loiMe.length)]; $('me').hidden = true;
