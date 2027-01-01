@@ -1,4 +1,4 @@
-// Cách chơi Dê chạy Tết bằng hình. Luật lấy theo chay-core.js và chay.js, đổi thì sửa cả ở đây.
+// Cách chơi Mẹ đếm tới ba! bằng hình. Luật lấy theo chay-core.js và chay.js, đổi thì sửa cả ở đây.
 (() => {
     if (typeof HuongDan === 'undefined') return;
     const H = ten => `art/3d/h-${ten}.webp?v=tro4`;
@@ -13,8 +13,8 @@
     const buoc = [
         {
             ten: 'Dê tự chạy, bạn né và nhặt xu',
-            loi: 'Bà Nội cầm dép đuổi phía sau. Chạy càng xa, điểm càng cao.',
-            hinh: v => v.hinh('art/3d/chay-bia.webp?v=chay1', 50, 50, 100) + v.chu('Chạy đi!', 50, 89, 'vang vua')
+            loi: 'Mẹ giơ dép tổ ong đuổi phía sau. Chạy càng xa, điểm càng cao.',
+            hinh: v => v.hinh('art/3d/chay-bia.webp?v=me1', 50, 50, 100) + v.chu('Chạy đi!', 50, 89, 'vang vua')
         },
         {
             ten: 'Vuốt trái, phải để đổi làn',
@@ -32,9 +32,14 @@
             hinh: v => duong(v) + bang(v, 36) + v.mui('M50 24 V60') + de(v, 50, 80) + v.tay(74, 56, 'keo hd-xuong')
         },
         {
-            ten: 'Vấp một lần còn chạy tiếp',
-            loi: 'Vấp đồ thấp hay quệt hông xe thì người đuổi áp sát; bị thêm lần nữa là tóm. Đâm thẳng xe hay băng rôn thì hết lượt luôn.',
-            hinh: v => thap(v, 27, 30) + xe(v, 73, 32) + de(v, 27, 56, 22) + v.hinh('art/3d/dau-soc.webp?v=net1', 73, 58, 22) + v.chu('Vấp: còn chạy', 27, 84, 'luc') + v.chu('Đâm thẳng: hết', 73, 84, 'do')
+            ten: 'Vấp là mẹ đếm tới ba',
+            loi: 'Vấp đồ thấp hay quệt hông xe thì mẹ áp sát và đếm. Chạy sạch tới lúc mẹ thôi đếm là thoát, vấp thêm là “Ba!”. Đâm thẳng xe hay băng rôn thì hết lượt luôn.',
+            hinh: v => thap(v, 27, 30) + xe(v, 73, 32) + de(v, 27, 56, 22) + v.hinh('art/3d/dau-soc.webp?v=net1', 73, 58, 22) + v.chu('Một… hai…', 27, 84, 'luc') + v.chu('Đâm thẳng: hết', 73, 84, 'do')
+        },
+        {
+            ten: 'Coi chừng dép bay',
+            loi: 'Mẹ hô “Ăn dép nè!” thì nhìn vòng đỏ: đổi sang làn khác hoặc nhảy lên. Né được thêm 25 điểm, trúng thì mẹ đếm.',
+            hinh: v => duong(v) + v.hinh('art/3d/n-me-gat.webp?v=me1', 24, 66, 34) + v.o('<svg viewBox="0 0 40 24" aria-hidden="true"><ellipse cx="20" cy="12" rx="17" ry="9" fill="none" stroke="#ff3b30" stroke-width="3"/></svg>', 50, 46, 30, 18) + de(v, 50, 74) + v.mui('M54 72 Q72 70 78 76') + v.chu('Ăn dép nè!', 50, 20, 'do')
         },
         {
             ten: 'Nhặt bùa trên đường',
@@ -52,12 +57,12 @@
         { ten: 'Bốn cách chơi', muc: [
             m('Chạy tự do', 'Đường mới mỗi lần, chạy lại bao nhiêu cũng được.', v => de(v, 50, 50, 60)),
             m('Đường hôm nay', 'Ai cũng chạy cùng một con đường, mỗi ngày ba lượt, so điểm công bằng.', v => v.chu('3 lượt', 50, 50, 'vang to')),
-            m('Đua với họ hàng', 'Đường dài 1.000 mét, vấp thì đứng dậy chạy tiếp. Thắng người trước mới mở người sau.', v => v.hinh('art/3d/n-co-hoi.webp?v=tro1', 30, 52, 50) + v.hinh('art/3d/n-ba-hoi.webp?v=tro1', 72, 52, 50)),
+            m('Đua với cả nhà', 'Đường dài 1.000 mét, vấp thì đứng dậy chạy tiếp. Thắng người trước mới mở người sau, mẹ là trùm cuối.', v => v.hinh('art/3d/n-co-hoi.webp?v=tro1', 30, 52, 50) + v.hinh('art/3d/n-me-hoi.webp?v=me1', 72, 52, 50)),
             m('Đua người thật', 'Tối đa tám người, mỗi người một điện thoại, cùng đường.', v => de(v, 30, 50, 40) + v.hinh('art/3d/dau-vui.webp?v=net1', 70, 50, 40))
         ] },
         { ten: 'Ít gặp nhưng nên biết', muc: [
             m('Ném câu hỏi khó', 'Khi đua, nhặt được câu hỏi thì bấm “Hỏi khó đối thủ”. Người bị hỏi chạy chậm lại.', v => v.chu('Bao giờ cưới?', 50, 34, 'nhan') + v.nut('Hỏi khó', 50, 74, 80)),
-            m('Hối lộ Bà Nội', 'Bị bắt mà có 50 hạt dưa thì được chạy tiếp, mỗi lượt một lần.', v => v.hinh('art/3d/n-ba-gat.webp?v=tro1', 40, 52, 56) + v.hinh(H('hatdua'), 78, 66, 30)),
+            m('Năn nỉ mẹ', 'Bị bắt mà có 50 hạt dưa thì được chạy tiếp, mỗi lượt một lần.', v => v.hinh('art/3d/n-me-gat.webp?v=me1', 40, 52, 56) + v.hinh(H('hatdua'), 78, 66, 30)),
             m('Bao lì xì dọc đường', 'Nhặt một bao được thêm 10 xu và 20 điểm.', v => v.hinh(H('lixi'), 50, 50, 66)),
             m('Né sát', 'Đổi làn vào phút chót để xe sượt qua được thêm 10 điểm.', v => v.chu('+10', 50, 50, 'vang to'))
         ] }
