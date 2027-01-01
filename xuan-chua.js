@@ -69,9 +69,9 @@ const cung = (n, f) => Array.from({ length: n + 1 }, (_, k) => f(k / n));
 const chungGL = DEN => `uniform vec4 uDenC[${DEN}];uniform vec3 uCam;uniform float uT,uSang,uTam;varying vec3 vW,vN;
 void sang(vec3 W,vec3 N,vec3 V,float bong,out vec3 d,out vec3 s){d=vec3(0.);s=vec3(0.);for(int i=0;i<${DEN};i++){vec4 f=uDenC[i];if(f.w<=.001)continue;vec3 v=f.xyz-W;float q=dot(v,v);float t=max(0.,1.-q/(f.w*f.w));t*=t;if(t<=0.)continue;vec3 l=v/sqrt(q+.02);float a=t*(.22+.9/(1.+q*.55));d+=a*(max(dot(N,l),0.)*.82+.18)*vec3(1.,.62,.28);s+=a*pow(max(dot(N,normalize(l+V)),0.),bong)*vec3(1.,.78,.46);}}
 vec3 khoi(vec3 c,vec3 W){float d=length(W-uCam);return mix(c,vec3(.050,.026,.020)*(1.+uSang*1.4),1.-exp(-d*d*.0007));}`;
-const vatVS = `attribute vec4 aC;varying vec3 vC,vW,vN;varying vec2 vU;varying float vK;
+export const vatVS = `attribute vec4 aC;varying vec3 vC,vW,vN;varying vec2 vU;varying float vK;
 void main(){vK=aC.a;vC=pow(aC.rgb/255.,vec3(2.2));vU=uv;vec4 w=modelMatrix*vec4(position,1.);vN=normalize(mat3(modelMatrix)*normal);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
-const vatFS = DEN => `${chungGL(DEN)}varying vec3 vC;varying vec2 vU;varying float vK;
+export const vatFS = DEN => `${chungGL(DEN)}varying vec3 vC;varying vec2 vU;varying float vK;
 #ifdef ANH
 uniform sampler2D uAnh;
 #endif
