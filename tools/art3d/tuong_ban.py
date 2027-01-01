@@ -72,9 +72,6 @@ def _than_ngoi_ao(L, ao, tay_ao=None, goi=None, w=.6, tay_phai=None, tay_trai=No
         _khuc(L, [(s * .3, 1.09, -.02), (s * .43, .86, .01), khuyu], (.09, .11, .12), (.09, .105, .11), tay_ao, w)
         giua = (khuyu + co_tay) / 2 + V3(s * .02, -.015, .02)
         _khuc(L, [khuyu, giua, co_tay], (.115, .09, .052), (.1, .08, .044), tay_ao, w, 16)
-        for a_, b_ in (((.34, 1.0, .08), (.45, .69, .163)), ((.47, .55, .208), (.32, .465, .338))):     # nếp mềm trên tay áo, cùng màu áo
-            m_ = (V3(s * a_[0], a_[1], a_[2]) + V3(s * b_[0], b_[1], b_[2])) / 2 + V3(s * .008, -.008, .008)
-            L.ong([V3(s * a_[0], a_[1], a_[2]), m_, V3(s * b_[0], b_[1], b_[2])], [.003, .012, .003], tay_ao, w, canh=6, muot=4)
         d = cd.dv(co_tay - giua)
         a = cd.dv(np.cross(d, (0, 1, 0)))
         b = np.cross(d, a)
@@ -292,14 +289,14 @@ def than_thanh_hien():
     da = (238, 208, 186, 1)          # mặt trắng hồng, trẻ, không râu
 
     def ve(L):
-        _than_ngoi_ao(L, DO, tay_phai=(-.37, .39, .31), tay_trai=(.29, .41, .33), goi=T.AO)
+        _than_ngoi_ao(L, DO, tay_phai=(-.36, .41, .33), tay_trai=(.29, .41, .33), goi=T.AO)
 
         def nguc(u, v):              # cổ chữ V mở sâu tới bụng, lộ ngực sơn trắng
             y = 1.215 - .6 * v
             x = (u - .5) * 2 * (.115 * (1 - v ** 1.5) + .002)
             return V3(x, y, mat_truoc(x, y, .012))
 
-        L.tam(nguc, 9, 14, da, .5, day=.006)
+        L.tam(nguc, 9, 14, (214, 200, 180, 1), .5, day=.006)
         for u in (0, 1):
             L.ong([nguc(u, v) + V3((u - .5) * .02, 0, .008) for v in np.linspace(0, 1, 12)], .016, DO_SAM, .6, canh=8, muot=3)
 
@@ -313,6 +310,8 @@ def than_thanh_hien():
         L.tam(ca_sa, 27, 34, T.AO, .6, day=.01, w_ham=lambda u, v: .46 + .3 * max(0.0, math.sin((v * 3.4 - u * 2.3) * PI)) ** 2)
         for v0, r in ((1.0, .02), (.8, .009)):
             L.ong([ca_sa(u, v0) + V3(0, 0, .008) for u in np.linspace(0, 1, 26)], [r * .5, r, r], T.AO, .72, canh=7, muot=1)
+        for v0, vong_ in ((.62, .1), (.42, .11), (.22, .1)):            # nếp chéo nổi, võng từ vai xuống sườn phải
+            L.ong([ca_sa(u, v0 - vong_ * math.sin(PI * u)) + V3(0, 0, .016) for u in np.linspace(.03, .97, 16)], [.005, .018, .006], T.AO, .82, canh=7, muot=1)
         _khuc(L, [(.27, 1.16, -.02), (.4, 1.0, .0), (.45, .84, .02), (.48, .58, .095)], (.07, .118, .126, .132), (.08, .118, .118, .122), T.AO, .6)   # vạt phủ vai và cánh tay
         for a_, b_, c_ in (((.31, 1.12, .12), (.43, .9, .15), (.43, .66, .2)), ((.38, 1.08, .09), (.54, .86, .08), (.52, .62, .17))):
             L.ong([a_, b_, c_], [.006, .02, .008], T.AO, .7, canh=7, muot=5)
@@ -329,13 +328,13 @@ def than_thanh_hien():
 
             L.tam(lop, 23, 5, T.AO, .6, day=.012)
             L.ong([lop(u, 1) + V3(0, 0, .006) for u in np.linspace(0, 1, 24)], [.004, .01, .004], T.AO, .82, canh=6, muot=1)
-        # bàn chân ngửa nhỏ trong lòng
-        _khuc(L, [(-.035, .365, .37), (.02, .37, .39), (.07, .368, .375)], (.022, .036, .026), (.016, .022, .016), da, .5, 12, ngang=(0, 0, 1))
-        for i in range(4):
-            L.hot((.078 + i * .004, .378 - i * .006, .372 + i * .011), .0085, da, .5)
+        # bàn chân ngửa nhỏ trong lòng: gót dưới bàn tay, các ngón quay về bên trái người xem, lòng chân hướng ra trước
+        _khuc(L, [(.15, .36, .372), (.055, .368, .398), (-.045, .368, .39)], (.028, .046, .036), (.018, .02, .013), da, .5, 14, ngang=(0, .75, .66))
+        for i, t in enumerate((.028, .012, -.003, -.018, -.031)):
+            L.hot((-.06 + .003 * i, .368 + .75 * t, .39 + .66 * t), .0125 - .0013 * i, da, .5)
 
     return ([_luoi(ve)] + _dau(da, {'mo': 1.24, 'tron': (1.03, 1.0, .86), 'mieng': .88}) + [_luoi(mu_thanh_hien)]
-            + [_ban(da, (-.37, .39, .31), (-.2, .28, 1), (.1, 1, .25), .78, -1),           # tay phải đưa ngang gối, lòng ngửa ra trước, ngón co
+            + [_ban(da, (-.36, .41, .33), (-.7, .42, .57), (.3, .65, .7), .9, -1),           # tay phải đưa ngang gối, lòng ngửa, các ngón co lại
                _ban(da, (.29, .41, .33), (-.45, -.18, .85), (0, -1, -.15), .14, 1)])       # tay trái úp trên gối
 
 

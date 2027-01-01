@@ -91,7 +91,7 @@ sang(vW,N,V,k==2.?34.:k==1.?52.:12.,d,s);
 #endif
 
 float ngoai=smoothstep(-.02,.1,vW.z-(${Z0}.));
-float ao=mix(.52,1.,max(smoothstep(-.05,.85,vW.y),step(.5,N.y)))*mix(1.,.5,smoothstep(4.4,6.8,vW.y));
+float ao=mix(.52,1.,max(smoothstep(-.05,.85,vW.y),smoothstep(.2,.85,N.y)))*mix(1.,.5,smoothstep(4.4,6.8,vW.y));
 vec3 nen=mix(vec3(.110,.066,.050)+vec3(.100,.066,.052)*(N.y*.5+.5),vec3(.052,.060,.130)+vec3(.04,.045,.09)*(N.y*.5+.5),ngoai)*(.85+uSang*.85);
 vec3 cua=mix(vec3(.15,.11,.10),vec3(.10,.09,.13),ngoai)*max(dot(N,normalize(vec3(.22,.35,.9))),0.)*(.75+uSang*.55);
 vec3 o=c*(nen+cua+d*(.62+.45*uSang))*ao;
@@ -258,7 +258,7 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
     }
     // Bậc cao nhất: ba pho Tam Thế, khối nặn theo ảnh chùa Keo (tools/art3d/tuong.py), tải sau; không tải được thì dùng tượng đơn giản
     { const k = .9, cho = [-1.5, 0, 1.5];
-        taiGoi(null, `art/3d/chua-tuong${nhe ? '-nhe' : ''}.bin?v=cd16`).then(kho => {
+        taiGoi(null, `art/3d/chua-tuong${nhe ? '-nhe' : ''}.bin?v=cd17`).then(kho => {
             const dat = (ten, x, y, z, co, ngang = 1) => { if (!kho[ten]) return; const m = new T.Mesh(kho[ten].find(q => q.n === (nhe ? 'xa' : 'gan')).g, matTuong); m.position.set(x, y, z); m.scale.set(co * ngang, co, co * ngang); trong.add(m); };
             const ngoi = (x, day, z, co, than, ngang = 1) => { dat('dai_sen', x, day + .56 * co, z, co, ngang); for (const ten of than) dat(ten, x, day + .56 * co, z, co); };
             for (const x of cho) ngoi(x, 2.72, -15.35, k, ['than_ngoi', 'dau_phat']);
