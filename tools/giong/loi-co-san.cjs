@@ -41,6 +41,12 @@ function de() {
     return { ...cu, viec: viec(), dapAn: dapAn(cu.giai) };
 }
 
+// Câu người nhà nói khi chen nhau ở Chen Chợ (bảng QUIPS trong chen.js), mỗi người thu bằng giọng của mình ở bàn bài.
+function cho() {
+    const q = vm.runInNewContext('(' + goc('chen.js').match(/const QUIPS = (\{[\s\S]*?\n {4}\});/)[1] + ')', {});
+    return Object.fromEntries(Object.entries(q).map(([ten, bo]) => [ten, [...new Set(Object.values(bo).flat())]]));
+}
+
 const ghi = (ten, data) => fs.writeFileSync(path.join(__dirname, ten), JSON.stringify(data, null, 1) + '\n');
-if (require.main === module) { ghi('loto-loi.json', loto()); ghi('ve-loi.json', ve()); ghi('me-loi.json', me()); ghi('de-loi.json', de()); console.log('Đã ghi loto-loi.json, ve-loi.json, me-loi.json, de-loi.json'); }
-module.exports = { loto, ve, me, de };
+if (require.main === module) { ghi('loto-loi.json', loto()); ghi('ve-loi.json', ve()); ghi('me-loi.json', me()); ghi('de-loi.json', de()); ghi('cho-loi.json', cho()); console.log('Đã ghi loto-loi.json, ve-loi.json, me-loi.json, de-loi.json, cho-loi.json'); }
+module.exports = { loto, ve, me, de, cho };

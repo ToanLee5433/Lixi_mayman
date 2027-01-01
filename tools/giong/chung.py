@@ -92,7 +92,7 @@ def len_xuong(x, sr):
     return float(np.std(cung[np.abs(cung) < 9]))  # bỏ chỗ máy đo nhảy quãng tám
 
 
-def doc(cau, vai, lan_toi_da=5, du=.92):
+def doc(cau, vai, lan_toi_da=5, du=.92, hat=0):
     """Đọc một câu theo vai {giong, cao, nhanh, them, dien}. Đọc nhiều lần; trong các lần đúng chữ gần như nhau,
     vai diễn (dien) lấy lần lên xuống giọng nhiều nhất, còn lại lấy lần rõ nhất. Trả (tiếng, điểm, máy nghe ra)."""
     sach = chuan(cau)
@@ -100,10 +100,10 @@ def doc(cau, vai, lan_toi_da=5, du=.92):
     dien = vai.get('dien')
     ds = []
     # Câu cụt (reo, than) máy đọc thất thường hơn: chưa lần nào đúng thì cho đọc thêm.
-    for lan in range(max(lan_toi_da, 14 if tieng <= 3 else 8)):
+    for lan in range(lan_toi_da if hat else max(lan_toi_da, 14 if tieng <= 3 else 8)):
         if lan >= lan_toi_da and any(d[0] >= du for d in ds):
             break
-        np.random.seed(2027 + lan * 101)
+        np.random.seed(2027 + hat + lan * 101)  # hat: đọc lại câu khó bằng một chùm lần đọc khác
         x = tts().infer(cau, voice=vai['giong'], temperature=vai.get('nhiet', NHIET[lan % len(NHIET)]), silence_p=.18)
         y = chinh(np.asarray(x, dtype=np.float32), tts().sample_rate, vai.get('cao', 1), vai.get('nhanh', 1), vai.get('them', ''))
         dai = len(y) / SR

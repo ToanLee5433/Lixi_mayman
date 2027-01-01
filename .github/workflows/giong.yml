@@ -12,11 +12,11 @@ permissions:
 jobs:
   tao:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
-        viec: ['bai:ti phao:ti', 'bai:na phao:na', 'bai:hai phao:hai', 'bai:tu phao:tu', 'bai:ba phao:ba', 'bai:bac phao:bac', 'bai:chu phao:chu', 'bai:co phao:co', 'bai:di', 'loto', 've', 'de:0/3', 'de:1/3', 'de:2/3', 'me mau:me mau:me_b', 'mau:ti_b mau:ba_b mau:hai_b mau:na_b mau:tu_b']
+        viec: ['bai:ti phao:ti', 'bai:na phao:na', 'bai:hai phao:hai', 'bai:tu phao:tu', 'bai:ba phao:ba', 'bai:bac phao:bac', 'bai:chu phao:chu', 'bai:co phao:co', 'bai:di', 'loto', 've', 'de:0/3', 'de:1/3', 'de:2/3', 'me mau:me mau:me_b', 'mau:ba_b', 'bai:ti_b phao:ti_b', 'bai:na_b phao:na_b', 'bai:hai_b phao:hai_b', 'bai:tu_b phao:tu_b', 'cho']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -50,6 +50,7 @@ jobs:
           cp -r art/giong phan/art/
           if [ -d ra/mau ]; then cp -r ra/mau phan/; fi
           if [ -d ra/moc ]; then cp ra/moc/*.json phan/moc/; fi
+          if [ -d ra/thi ]; then cp -r ra/thi phan/; fi
       - uses: actions/upload-artifact@v4
         with:
           name: phan-${{ strategy.job-index }}
@@ -83,11 +84,12 @@ jobs:
           rm -rf art/giong && cp -r phan/art/giong art/giong
           mkdir -p ra/moc ra/mau && cp phan/moc/*.json ra/moc/
           if [ -d phan/mau ]; then cp phan/mau/*.mp3 ra/mau/; fi
+          if [ -d phan/thi ]; then cp -r phan/thi ra/; fi
           python tools/giong/tao.py ghep
           python tools/giong/so.py so
           mkdir -p ra/tep/art && cp -r art/giong ra/tep/art/
           cp bai-giong-moc.js phao-giong-moc.js giong-co.js ra/tep/
-          rm -rf ra/moc
+          rm -rf ra/moc ra/thi
       - uses: actions/upload-artifact@v4
         with:
           name: giong

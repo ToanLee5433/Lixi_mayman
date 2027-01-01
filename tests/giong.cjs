@@ -7,7 +7,7 @@ const nap = (files, name, env = {}) => vm.runInNewContext(files.map(doc).join('\
 
 // ---------- Câu thu sẵn từng tệp ----------
 const Giong = nap(['giong-co.js', 'giong.js'], 'Giong');
-const { loto, ve, me, de } = require('../tools/giong/loi-co-san.cjs');
+const { loto, ve, me, de, cho } = require('../tools/giong/loi-co-san.cjs');
 assert.deepEqual(json('tools/giong/loto-loi.json'), JSON.parse(JSON.stringify(loto())), 'Câu rao đổi rồi: chạy node tools/giong/loi-co-san.cjs rồi tạo lại tiếng');
 assert.deepEqual(json('tools/giong/ve-loi.json'), JSON.parse(JSON.stringify(ve())), 'Câu vè đổi rồi: chạy node tools/giong/loi-co-san.cjs rồi tạo lại tiếng');
 assert.deepEqual(json('tools/giong/me-loi.json'), JSON.parse(JSON.stringify(me())), 'Lời mẹ đổi rồi: chạy node tools/giong/loi-co-san.cjs rồi tạo lại tiếng');
@@ -19,6 +19,11 @@ for (const bo of ['loto', 've', 'de', 'me']) {
     }
 }
 assert.equal(Giong.coThu('loto', 'Câu này chưa thu.'), false);
+assert.deepEqual(json('tools/giong/cho-loi.json'), JSON.parse(JSON.stringify(cho())), 'Câu ở Chen Chợ đổi rồi: chạy node tools/giong/loi-co-san.cjs rồi tạo lại tiếng');
+for (const [ten, ds] of Object.entries(cho())) for (const cau of ds) {
+    assert.ok(Giong.coThu('cho_' + ten, cau), `Chen Chợ: ${ten} chưa thu "${cau}"`);
+    assert.ok(fs.statSync(path.join(root, `art/giong/c/${Giong.ma(cau)}.mp3`)).size > 1500, `Chen Chợ: tệp tiếng rỗng cho "${cau}"`);
+}
 
 // ---------- Gói tiếng của từng vai ----------
 for (const [moc, bien, loi] of [['bai-giong-moc.js', 'BaiGiongMoc', 'loi.json'], ['phao-giong-moc.js', 'PhaoGiongMoc', 'phao-loi.json']]) {

@@ -6,9 +6,10 @@
 - doc.json: cách ĐỌC một câu khi khác chữ hiện trên màn. Dấu "|" là một nhịp nghỉ (trước câu chốt, giữa hai vế).
 Trò khác (Ma Sói, đi chùa...) muốn có giọng: thêm một vai vào vai.json, một tệp <bộ>-loi.json dạng {"loại": ["câu", ...]},
 rồi khai trong LE_TUNG_CAU bên dưới; trên trang gọi Giong.cau('<bộ>', chữ) (xem giong.js)."""
-import hashlib, json, os, sys, unicodedata
+import hashlib, json, os, shutil, subprocess, sys, tempfile, unicodedata
 import numpy as np
-from chung import SR, doc, ghi_mp3, goi
+import soundfile as sf
+from chung import SR, doc, ghi_mp3, goi, len_xuong
 
 DAY = os.path.dirname(os.path.abspath(__file__))
 GOC = os.path.join(DAY, '..', '..')
@@ -17,7 +18,18 @@ doc_json = lambda ten: json.load(open(os.path.join(DAY, ten), encoding='utf-8'))
 VAI = doc_json('vai.json')
 DOC = doc_json('doc.json')
 # Bộ lẻ từng câu một tệp (tải khi cần): tên bộ -> vai đọc.
-LE_TUNG_CAU = {'loto': 'mc', 've': 'de', 'de': 'de', 'me': 'me'}
+LE_TUNG_CAU = {'loto': 'mc', 've': 'de', 'de': 'de', 'me': 'me',
+               **{'cho_' + t: t for t in ('ba', 'bac', 'chu', 'co', 'ti', 'na', 'hai', 'tu')}}  # câu người nhà nói ở Chen Chợ
+# Vai thu cả hai giọng (vai.json "<tên>" và "<tên>_b"), lúc ghép giữ giọng đo ra rõ chữ hơn. Muốn tự quyết thì
+# thêm "chon": "A" hoặc "B" vào vai đó trong vai.json rồi đẩy lên để thu lại.
+THI = ('ti', 'na', 'hai', 'tu')
+THU = os.path.join(GOC, 'ra', 'thi')
+
+
+def loi_le(bo):
+    if bo.startswith('cho_'):
+        return {bo: doc_json('cho-loi.json')[bo[4:]]}
+    return doc_json(f'{bo}-loi.json')
 BAO_CAO = {}
 
 
@@ -40,7 +52,15 @@ def noi(cau, ten_vai):
     manh, diem = [], []
     for ve in DOC.get(cau, cau).split('|'):
         # rieng: vài câu cần đọc khác nhịp thường của vai (mẹ ngân 'hai rưỡi', bật 'BA!').
-        y, d, nghe = doc(ve.strip(), {**vai, **vai.get('rieng', {}).get(cau, {})}, 10 if cau in vai.get('rieng', {}) else 5)
+        v = {**vai, **vai.get('rieng', {}).get(cau, {})}
+        y, d, nghe = doc(ve.strip(), v, 10 if cau in vai.get('rieng', {}) else 5)
+        # Câu máy đọc chưa rõ chữ: thử chậm lại một chút với chùm lần đọc khác, lấy khi rõ hơn hẳn.
+        for i, he in enumerate((.92, .85, 1.06)):
+            if d >= .9:
+                break
+            y2, d2, nghe2 = doc(ve.strip(), {**v, 'nhanh': v.get('nhanh', 1) * he}, 8, hat=7919 * (i + 1))
+            if d2 > d + .04:
+                y, d, nghe = y2, d2, nghe2
         manh += [y, np.zeros(int(SR * NHIP))]
         diem.append((d, nghe))
     d, nghe = min(diem)
@@ -66,21 +86,77 @@ def cau_cua(bo, ten):
 
 
 def goi_vai(bo, ten):
-    ds = cau_cua(bo, ten)
-    x, m = goi([noi(c, ten)[0] for _, c in ds], .12 if bo == 'bai' else .1)
+    ds = cau_cua(bo, ten.split('_')[0])  # "ti_b" đọc đúng lời của "ti"
+    doc_ra = [noi(c, ten) for _, c in ds]
+    x, m = goi([y for y, _ in doc_ra], .12 if bo == 'bai' else .1)
     ghi_mp3(x, f'{GOC}/art/giong/{bo}-{ten}.mp3', 32)
     os.makedirs(MOC, exist_ok=True)
-    json.dump([[k, mm] for (k, _), mm in zip(ds, m)], open(f'{MOC}/{bo}-{ten}.json', 'w', encoding='utf-8'), ensure_ascii=False)
+    # Kèm điểm rõ chữ và độ lên xuống giọng của từng câu để lúc ghép chọn giọng.
+    json.dump([[k, mm, round(d, 3), round(len_xuong(y, SR), 2)] for (k, _), mm, (y, d) in zip(ds, m, doc_ra)],
+              open(f'{MOC}/{bo}-{ten}.json', 'w', encoding='utf-8'), ensure_ascii=False)
     print(bo, ten, round(len(x) / SR), 's', flush=True)
 
 
 def le(bo, phan=''):
     """phan "1/3": chỉ làm phần thứ hai trong ba, để bộ dài chia cho nhiều máy."""
     k, n = map(int, (phan or '0/1').split('/'))
-    ds = [c for caus in doc_json(f'{bo}-loi.json').values() for c in caus]
+    ds = [c for caus in loi_le(bo).values() for c in caus]
     for c in ds[k::n]:
-            ghi_mp3(noi(c, LE_TUNG_CAU[bo])[0], f'{GOC}/art/giong/c/{ma(c)}.mp3', 40)
+        ghi_mp3(noi(c, LE_TUNG_CAU[bo])[0], f'{GOC}/art/giong/c/{ma(c)}.mp3', 40)
     print(bo, 'xong', flush=True)
+
+
+def cho_chen():
+    """Câu người nhà ở Chen Chợ, mỗi người một giọng. Vai đang thi thì thu cả giọng B, để riêng cho lúc ghép."""
+    for bo, ten in LE_TUNG_CAU.items():
+        if not bo.startswith('cho_'):
+            continue
+        le(bo)
+        if ten in THI:
+            for c in loi_le(bo)[bo]:
+                ghi_mp3(noi(c, ten + '_b')[0], f'{THU}/{bo}/{ma(c)}.mp3', 40)
+
+
+def mau_goi(ten):
+    """Năm câu tiêu biểu cắt từ gói bàn bài của một giọng, để người dùng nghe so hai phương án."""
+    ds = json.load(open(f'{MOC}/bai-{ten}.json', encoding='utf-8'))
+    with tempfile.TemporaryDirectory() as tam:
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f'{GOC}/art/giong/bai-{ten}.mp3', '-ar', str(SR), '-ac', '1', f'{tam}/a.wav'], check=True)
+        x, _ = sf.read(f'{tam}/a.wav')
+    manh = []
+    for loai in ('chao', 'chat', 'bichat', 'nhat', 'bet'):
+        a, d = next(e[1] for e in ds if e[0] == [loai, 0])
+        manh += [x[int(a * SR):int((a + d) * SR)], np.zeros(int(SR * .35))]
+    return np.concatenate(manh)
+
+
+def chon():
+    """Chọn giọng cho vai có hai phương án: B phải rõ chữ hơn ít nhất 5 câu, hoặc rõ không kém mà lên xuống giọng
+    nhiều hơn hẳn; không thì giữ A. Gói, mốc và câu ở Chen Chợ của giọng được chọn thay vào chỗ của vai."""
+    bang = {}
+    for ten in THI:
+        def so(v):
+            ds = [e for bo in VAI_BO for e in json.load(open(f'{MOC}/{bo}-{v}.json', encoding='utf-8'))]
+            return {'ro': sum(e[2] >= .9 for e in ds), 'len_xuong': round(float(np.mean([e[3] for e in ds])), 2), 'cau': len(ds)}
+        a, b = so(ten), so(ten + '_b')
+        for nhan, v in (('A', ten), ('B', ten + '_b')):
+            ghi_mp3(mau_goi(v), f'{GOC}/ra/mau/{ten}-{nhan}.mp3', 64)
+        ep = VAI[ten].get('chon')
+        lay_b = ep == 'B' or (not ep and (b['ro'] - a['ro'] >= 5 or (b['ro'] >= a['ro'] and b['len_xuong'] - a['len_xuong'] >= .4)))
+        for bo in VAI_BO:
+            for thu_muc, duoi in ((f'{GOC}/art/giong', 'mp3'), (MOC, 'json')):
+                moi = f'{thu_muc}/{bo}-{ten}_b.{duoi}'
+                if lay_b:
+                    os.replace(moi, f'{thu_muc}/{bo}-{ten}.{duoi}')
+                else:
+                    os.remove(moi)
+        if lay_b and os.path.isdir(f'{THU}/cho_{ten}'):
+            for tep in os.listdir(f'{THU}/cho_{ten}'):
+                shutil.copyfile(f'{THU}/cho_{ten}/{tep}', f'{GOC}/art/giong/c/{tep}')
+        bang[ten] = {'chon': 'B' if lay_b else 'A', 'giong': VAI[ten + '_b' if lay_b else ten]['giong'], 'A': a, 'B': b}
+    os.makedirs(f'{GOC}/ra/mau', exist_ok=True)
+    json.dump(bang, open(f'{GOC}/ra/mau/chon.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print('chọn giọng', json.dumps(bang, ensure_ascii=False))
 
 
 def mau(ten):
@@ -111,15 +187,16 @@ def mau_me(ten):
 
 
 def ghep():
-    """Ghép mốc của các vai thành hai tệp mốc trang web dùng, và bảng câu đã có tiếng."""
+    """Chọn giọng, ghép mốc của các vai thành hai tệp mốc trang web dùng, và bảng câu đã có tiếng."""
+    chon()
     for bo, ten_tep, bien in (('bai', 'bai-giong-moc.js', 'BaiGiongMoc'), ('phao', 'phao-giong-moc.js', 'PhaoGiongMoc')):
         moc = {}
         for ten in VAI_BO[bo]:
             ds = json.load(open(f'{MOC}/{bo}-{ten}.json', encoding='utf-8'))
             if bo == 'bai':
-                moc[ten] = {loai: [m for (l, _), m in ds if l == loai] for loai in doc_json('loi.json')}
+                moc[ten] = {loai: [e[1] for e in ds if e[0][0] == loai] for loai in doc_json('loi.json')}
             else:
-                moc[ten] = dict(ds)
+                moc[ten] = {e[0]: e[1] for e in ds}
         ghi_js(ten_tep, bien, {'loi': doc_json('loi.json' if bo == 'bai' else 'phao-loi.json'), 'moc': moc})
     bang_co()
 
@@ -135,7 +212,7 @@ def bang_co():
     co, dau = {}, hashlib.sha1()
     for bo in LE_TUNG_CAU:
         ds = []
-        for caus in doc_json(f'{bo}-loi.json').values():
+        for caus in loi_le(bo).values():
             for c in caus:
                 tep = f'{GOC}/art/giong/c/{ma(c)}.mp3'
                 if os.path.exists(tep):
@@ -153,6 +230,8 @@ if __name__ == '__main__':
             mau(ten)
         elif bo in VAI_BO:
             goi_vai(bo, ten)
+        elif bo == 'cho':
+            cho_chen()
         elif bo == 'ghep':
             ghep()
         else:
