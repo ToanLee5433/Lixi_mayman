@@ -4,8 +4,8 @@
 // Dựng bằng mã, đặt xa làng và xa gian chùa; chỉ tải khi đi lễ hoặc xem hội.
 // Nhà cửa, sân, hồ, cây nằm ở xuan-keo-nha.js; tệp này lo trời, nước, người và trò hội.
 import * as T from './three.js?v=188';
-import { tho, hop, tien, tru, cau, ong, cung } from './xuan-chua.js?v=cd16';
-import { dungKeo } from './xuan-keo-nha.js?v=cd16';
+import { tho, hop, tien, tru, cau, ong, cung } from './xuan-chua.js?v=cd17';
+import { dungKeo } from './xuan-keo-nha.js?v=cd17';
 
 export const ZH = -600;
 const PI = Math.PI;
@@ -15,7 +15,15 @@ vec3 chanTroi(){return mix(vec3(.62,.74,.86),vec3(.012,.017,.045),uDem);}
 vec3 suong(vec3 c,vec3 W){float d=max(0.,length(W-uCam)-45.);return mix(c,chanTroi(),1.-exp(-d*d*.000028));}
 vec3 denLong(vec3 W,vec3 N){vec3 a=vec3(0.);for(int i=0;i<6;i++){vec3 L=vec3(i<2?0.:i<4?-9.:9.,2.6,${ZH}.+(i<2?float(i)*14.-18.:(i==2||i==4)?-7.:-14.));vec3 v=L-W;float q=dot(v,v);a+=vec3(1.,.55,.2)*(max(dot(N,v/sqrt(q+.01)),0.)*.8+.2)*(5./(3.+q*.35));}return a;}`;
 const vs = `attribute vec4 aC;varying vec3 vC,vW,vN;varying float vK;uniform float uT;
-void main(){vK=aC.a;vC=pow(aC.rgb/255.,vec3(2.2));vec4 w=modelMatrix*vec4(position,1.);vN=normalize(mat3(modelMatrix)*normal);
+#ifdef CAT
+attribute vec3 aO;uniform vec3 uCam,uDe;varying float vMo,vNho; // aO: tâm x, z và đỉnh của vật nhỏ chứa đỉnh này
+#endif
+void main(){
+#ifdef CAT
+vMo=0.;vNho=step(.001,aO.z);
+if(vNho>.5){vec3 o=(modelMatrix*vec4(aO.x,aO.z,aO.y,1.)).xyz;vec2 a=uDe.xz-uCam.xz,f=o.xz-uCam.xz;float L=max(length(a),.01),t=dot(f,a)/L;if(t>0.&&t<L-.35&&o.y>mix(uCam.y,uDe.y,t/L)-.9)vMo=1.-smoothstep(1.,1.9,length(f-a*(t/L)));}
+#endif
+vK=aC.a;vC=pow(aC.rgb/255.,vec3(2.2));vec4 w=modelMatrix*vec4(position,1.);vN=normalize(mat3(modelMatrix)*normal);
 if(vK>6.5&&vK<7.5){w.x+=sin(uT*2.1+w.x*1.7+w.y*2.3)*.06;w.z+=cos(uT*1.7+w.x*2.1+w.y)*.09;}vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
 // k: 0 mờ, 1 bóng, 2 vàng, 3 tự sáng, 4 gạch lát, 5 mái ngói, 6 gỗ, 7 vải và lá bay, 8 đá, 9 cỏ
 // Hạt nhiễu lấy từ một ảnh 128x128 dựng sẵn: một lần đọc ảnh thay cho bốn phép sin, card yếu đỡ hẳn
@@ -24,10 +32,14 @@ float nh(vec2 q){return texture2D(uOn,(q+.5)/128.).r;}
 float on(vec2 q){vec2 i=floor(q),f=fract(q);return texture2D(uOn,(i+f*f*(3.-2.*f)+.5)/128.).r;}
 #ifdef CAT
 uniform vec3 uDe; // ngang ngực người đi
+varying float vMo,vNho;
 #endif
 void main(){
 #ifdef CAT
-if(vW.y>uDe.y-.55){vec3 a=uDe-uCam,f=vW-uCam;float L=length(a),t=dot(f,a)/L;if(t<L-.4&&t>-1.){float q=length(f-a*(t/L)),m=(nh(floor(gl_FragCoord.xy*.5))-.5)*.14;if(q+m<1.25||length(f)+m<2.6)discard;}}
+// Vật nhỏ, mảnh (cột, ngựa, cây) mờ nguyên cả vật; mảng lớn (mái, tường) mờ dần quanh đường nhìn, không khoét lỗ sắc cạnh
+float mo=vMo;
+if(vNho<.5&&vW.y>uDe.y-.55){vec3 a=uDe-uCam,f=vW-uCam;float L=length(a),t=dot(f,a)/L;if(t<L-.4&&t>-1.){float q=length(f-a*(t/L));mo=max(1.-smoothstep(.9,1.9,q),1.-smoothstep(2.,3.2,length(f)));}}
+if(mo>0.&&fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))))<mo*.88)discard;
 #endif
 float k=floor(vK+.5);vec3 c=vC,N=normalize(vN),V=normalize(uCam-vW);
 vec3 Q=vW-vec3(0.,0.,${ZH}.);float xa=smoothstep(55.,12.,length(uCam-vW));
@@ -164,6 +176,19 @@ function coHoi(t, x, z, h = 2.9, i = 0) {
     for (let k = 0; k < 4; k++) t.them(hop(.07, .16, .015), '#f2a012', 7, { p: [x + .12 + k * .19, h - .84, z] });
 }
 
+/** Ghi cho từng đỉnh của một vật nhỏ tâm (x, z) và độ cao đỉnh của vật ấy, để lúc chắn người đi thì mờ nguyên cả vật. */
+function ganVat(g) {
+    const P = g.attributes.position.array, I = g.index.array, n = P.length / 3, cha = new Int32Array(n);
+    for (let i = 0; i < n; i++) cha[i] = i;
+    const goc = i => { while (cha[i] !== i) i = cha[i] = cha[cha[i]]; return i; };
+    for (let i = 0; i < I.length; i += 3) { const a = goc(I[i]); cha[goc(I[i + 1])] = a; cha[goc(I[i + 2])] = a; }
+    const hop_ = new Map();
+    for (let i = 0; i < n; i++) { const k = goc(i), x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2]; let h = hop_.get(k); if (!h) hop_.set(k, h = [x, x, z, z, y]); if (x < h[0]) h[0] = x; if (x > h[1]) h[1] = x; if (z < h[2]) h[2] = z; if (z > h[3]) h[3] = z; if (y > h[4]) h[4] = y; }
+    const O = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { const h = hop_.get(goc(i)); if (h[1] - h[0] < 2.2 && h[3] - h[2] < 2.2 && h[4] > .6) { O[i * 3] = (h[0] + h[1]) / 2; O[i * 3 + 1] = (h[2] + h[3]) / 2; O[i * 3 + 2] = h[4]; } }
+    g.setAttribute('aO', new g.attributes.position.constructor(O, 3));
+}
+
 export function dungHoi(uCam, uT, { nhe = false } = {}) {
     const goc = new T.Group(); goc.position.z = ZH; goc.visible = false; const rac = [];
     const U = { uCam, uT, uDem: { value: 0 }, uDe: { value: new T.Vector3() } };
@@ -174,7 +199,7 @@ export function dungHoi(uCam, uT, { nhe = false } = {}) {
     let dangCat = false, daDoi = 0;
     /** Đi lễ thì dùng bản biết đục vật chắn; ngày hội dùng bản thường (card đồ hoạ chạy nhanh hơn). */
     const doiVat = cat => { if (cat === dangCat && daDoi === keo.lan()) return; dangCat = cat; daDoi = keo.lan(); const tu = cat ? vat : vatCat, sang = cat ? vatCat : vat; goc.traverse(o => { if (o.material === tu) o.material = sang; }); };
-    const luoi = (t, cha = goc, m = vat) => { const g = t.xong(), o = new T.Mesh(g, m); o.frustumCulled = false; cha.add(o); rac.push(g); return o; };
+    const luoi = (t, cha = goc, m = vat) => { const g = t.xong(); if (m === vat) ganVat(g); const o = new T.Mesh(g, m); o.frustumCulled = false; cha.add(o); rac.push(g); return o; };
     const nhom = (ve, cha = goc) => { const g = new T.Group(), t = tho(); ve(t); luoi(t, g); cha.add(g); return g; };
     let hat = 7; const r = () => (hat = (hat * 16807) % 2147483647) / 2147483647, chon = a => a[Math.floor(r() * a.length)];
     const AO = ['#8a2a1c', '#5a2a6a', '#1e4a7a', '#2a6a4a', '#b06a14', '#6a3a1a', '#a8304a', '#2a2a3a', '#c89a2a', '#e8e0cc'];
