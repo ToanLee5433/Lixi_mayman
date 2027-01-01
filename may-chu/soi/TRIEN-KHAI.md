@@ -14,14 +14,19 @@ Chỉ làm khi người dùng đã chơi thử và ưng. Nhánh `claude/ma-soi` 
    ```
    curl -H "Origin: https://lixi-may-man.web.app" https://lixi-masoi.lixi-may-man.workers.dev/co/ABCDEF
    ```
-3. **Kho hình.** Đẩy lên main thì việc "Kho hình" trên GitHub tự chạy vì có `art/3d/soi-bia.webp` mới. Đợi nó xong rồi mới đóng gói. Hình trong `art/2d/soi/` và tiếng `art/giong/soi.mp3` đi thẳng từ Firebase Hosting, không qua kho.
-4. **Web.**
+3. **Luật cơ sở dữ liệu và máy chủ AI, cũng trước web.** Luật phải lên trước vì nếu web gửi tên ô `tro-soi` mà luật chưa biết thì cả lượt đếm đó bị từ chối. Máy chủ AI thêm trò Sói cho Dê Lộc.
+   ```
+   firebase deploy --only database --project lixi-may-man
+   npx wrangler deploy -c may-chu/wrangler.toml
+   ```
+4. **Kho hình.** Đẩy lên main thì việc "Kho hình" trên GitHub tự chạy vì có `art/3d/soi-bia.webp` mới. Đợi nó xong rồi mới đóng gói. Hình trong `art/2d/soi/` và tiếng `art/giong/soi.mp3` đi thẳng từ Firebase Hosting, không qua kho.
+5. **Web.**
    ```
    node tools/prepare-hosting.cjs --kho
    firebase deploy --only hosting --project lixi-may-man
    ```
-   Nếu thư mục `.firebase/spark-public` còn tệp của bản đóng gói cũ, lệnh đầu sẽ dừng: xoá thư mục đó rồi chạy lại. CSP trong `firebase.json` đã cho phép địa chỉ máy chủ làng (cả `https` và `wss`). Không cần đổi luật cơ sở dữ liệu.
-5. **Soát trên bản thật.** Mở trang, vào Sói, "Chơi tập với bà con máy" và nghe ông từ đọc. Rồi mở một làng trên hai điện thoại thật: vào bằng link, bắt đầu cần đủ 5 người.
+   Nếu thư mục `.firebase/spark-public` còn tệp của bản đóng gói cũ, lệnh đầu sẽ dừng: xoá thư mục đó rồi chạy lại. CSP trong `firebase.json` đã cho phép địa chỉ máy chủ làng (cả `https` và `wss`).
+6. **Soát trên bản thật.** Mở trang, vào Sói, "Chơi tập với bà con máy" và nghe ông từ đọc. Hỏi Dê Lộc "ma sói chơi sao" và "ai là sói" (Dê phải từ chối đoán). Rồi mở một làng trên hai điện thoại thật: vào bằng link, bắt đầu cần đủ 5 người.
 
 ## Tiếng
 
@@ -29,14 +34,16 @@ Chỉ làm khi người dùng đã chơi thử và ưng. Nhánh `claude/ma-soi` 
 
 ## Quay lại bản cũ
 
-Quay lại bản Hosting trước đó. Máy chủ làng để nguyên cũng không sao, không trang nào gọi tới.
+Quay lại bản Hosting trước đó. Máy chủ làng, luật mới và máy chủ AI để nguyên cũng không sao.
 
-## Đã thử trên bản gộp này
+## Đã thử
 
-`tests/soi-core.cjs`, `local-tools`, `an-core`, `chay-core`, `hoi-logic`, `chu`: qua. `tests/soi-may-chu.cjs` với `wrangler dev`: qua. `tools/prepare-hosting.cjs`: đóng gói được 681 tệp. Một ván chơi tập trọn vẹn và ô trò trên trang chủ: không lỗi. Chưa chạy `npm test` đầy đủ, `test:lui`, `test:rooms`.
+Sau khi gộp: `tests/soi-core.cjs`, `local-tools`, `an-core`, `chay-core`, `hoi-logic`, `chu` qua; `tests/soi-may-chu.cjs` với `wrangler dev` qua; `tools/prepare-hosting.cjs` đóng gói được 681 tệp; một ván chơi tập trọn vẹn và ô trò trên trang chủ không lỗi.
+
+Sau khi nối Dê Lộc và bộ đếm: `troly`, `dem`, `soi-core`, `ai-may`, `am`, `local-tools` qua; hỏi Dê trong trình duyệt ba câu (hỏi vai, hỏi luật, mở trò) đúng như mong. Chưa thử câu trả lời của AI thật và chưa thử luật đếm trên máy giả lập.
+
+Chưa chạy `npm test` đầy đủ, `test:lui`, `test:rooms`.
 
 ## Chưa làm
 
-- Dê Lộc (`troly-lenh.js`) chưa biết trò này nên chưa mở giùm được.
-- Số liệu lượt mở trò (`dem.js`, `so-lieu.js`, `database.rules.json`) chưa tính Sói; thêm vào thì phải triển khai cả luật cơ sở dữ liệu.
 - Chưa đo và nghe trên điện thoại thật.

@@ -14,6 +14,7 @@ const TroLyLenh = (() => {
         lacuoi: { ten: 'Lá Cuối', hoi: 'lacuoi', goi: 'la cuoi|choi la cuoi|uno|la cui', cach: 'Mỗi người 7 lá. Đánh lá cùng màu hoặc cùng số với lá trên chiếu, không có thì rút. Còn đúng một lá phải hô “Lá cuối!”, quên mà bị bắt là rút thêm 2 lá.' },
         chencho: { ten: 'Chen Chợ Tết', hoi: 'chencho', goi: 'chen cho|chen cho tet|di cho tet', cach: 'Mỗi phiên ai cũng chọn một lá bước từ 1 tới 6 rồi chọn chỗ tới, cả bàn lật cùng lúc. Tới sạp một mình thì được hàng, đụng nhau thì ai đi ít bước hơn được. Gom đủ mâm, đủ bánh, đủ lộc là thắng.' },
         phao: { ten: 'Nổ Như Pháo', hoi: 'phao', goi: 'no nhu phao|tro noi xao|noi xao|no phao', cach: 'Úp bài hoặc lắc bầu cua rồi chém gió. Ai nghi thì hô “Xạo!”. Người bị bắt xạo, hoặc bắt trật, phải châm dây pháo giữa mâm: trong ống có đúng một quả đùng.' },
+        soi: { ten: 'Sói Về Ăn Tết', hoi: 'soi', goi: 'soi ve an tet|ma soi|choi ma soi|lang soi|soi ve lang', cach: 'Ma Sói ngày Tết, 5 đến 16 người, mỗi người một điện thoại: mở làng rồi gửi link. Ai cũng giữ kín một vai. Đêm Sói chọn người tha về hang, sáng cả làng cãi nhau rồi bỏ phiếu đuổi. Hết Sói thì làng thắng, Sói đông bằng số còn lại thì Sói thắng. Có một mình thì chơi tập với bà con máy.' },
         duxuan: { ten: 'Du xuân rước lộc', hoi: 'duxuan', goi: 'du xuan|ruoc loc|xin xam|du xuan ruoc loc', cach: 'Đi một vòng làng đêm giao thừa: qua tam quan, dâng nhang, thỉnh chuông, xin chữ, bốc xăm rồi xin lửa ở đình và che gió rước về nhà. Cứ đi theo chỗ sáng là tới.' },
         dechay: { ten: 'Mẹ đếm tới ba!', hoi: 'dechay', goi: 'me dem toi ba|me dem|me duoi|tron me|de chay|de chay tet|cho de chay', cach: 'Vuốt trái phải để đổi làn, vuốt lên để nhảy, vuốt xuống để trượt (máy tính thì dùng phím mũi tên). Nhặt xu, né chướng ngại, né cả dép mẹ ném. Vấp là mẹ bắt đầu đếm đó!' },
         vedoan: { ten: 'Vẽ đoán Tết', hoi: 'vedoan', goi: 'tam sao that ban|tam sao|thi ve|ve doan|ve doan tet|ve va doan|doan hinh', cach: 'Chơi một mình: vẽ theo đề, Dê đoán; bấm Xong khi vẽ đủ. Chơi cả nhà: một người vẽ, mọi người gõ câu đoán, đoán nhanh thì điểm cao. Còn có Tam sao thất bản, Thi vẽ bầu chọn và Dê giả.' },
@@ -94,7 +95,7 @@ const TroLyLenh = (() => {
     function goiY(plain) {
         const m = plain.match(/\b(\d{1,2}|mot|hai|ba|bon|tu|nam|sau|bay|tam|chin|muoi)( \w+)? (nguoi|dua|mang)\b/) || plain.match(/\b(mot minh)\b/);
         const n = !m ? 0 : m[1] === 'mot minh' ? 1 : +m[1] || SO[m[1]];
-        const ids = n === 1 ? ['dechay', 'duxuan', 'gopqua'] : n === 2 ? ['oanquan', 'tienlen', 'vedoan'] : n > 2 && n <= 4 ? ['tienlen', 'chencho', 'phao', 'lacuoi'] : n > 4 ? ['phao', 'loto', 'baucua', 'vedoan'] : ['phao', 'tienlen', 'dechay', 'baucua'];
+        const ids = n === 1 ? ['dechay', 'duxuan', 'gopqua'] : n === 2 ? ['oanquan', 'tienlen', 'vedoan'] : n > 2 && n <= 4 ? ['tienlen', 'chencho', 'phao', 'lacuoi'] : n > 4 ? ['phao', 'soi', 'loto', 'baucua'] : ['phao', 'tienlen', 'dechay', 'baucua'];
         return { loai: 'goi-y', ids, nguoi: n };
     }
     // Câu nhờ không nói tên trò: đoán ý rồi chìa nút cho bấm, không tự mở.
@@ -107,7 +108,7 @@ const TroLyLenh = (() => {
 
     /**
      * Nghe ra lệnh trong một câu. Trả về null nếu đó là chuyện trò (để Dê trả lời).
-     * { loai: 'mo' | 'chi' | 'goi-y' | 'giup' | 'tien' | 'im' | 'tat-tieng' | 'bat-tieng' | 'nhac' | 'lap' | 'cham' | 'nhanh' | 'dong' | 'chuyen' | 'do', id, ma }
+     * { loai: 'vai' | 'mo' | 'chi' | 'goi-y' | 'giup' | 'tien' | 'im' | 'tat-tieng' | 'bat-tieng' | 'nhac' | 'lap' | 'cham' | 'nhanh' | 'dong' | 'chuyen' | 'do', id, ma }
      * nho: việc vừa nhắc tới, để hiểu "mở cái đó đi", "cái đó chơi sao".
      */
     function hieu(text, nho) {
@@ -119,6 +120,8 @@ const TroLyLenh = (() => {
         // Hỏi hôm nay ngày mấy: trang tự tính lịch âm, khỏi tốn lượt AI và khỏi bịa.
         if (plain.split(' ').length <= 12 && /\b(hom nay|bua nay)\b.*\b(ngay may|mung may|mong may|ngay bao nhieu|thu may|ngay gi|am lich|lich am)\b|\b(ngay may|mung may|mong may|thu may|am lich|lich am)\b.*\b(hom nay|bua nay)\b|^(de oi |de )?nay (la )?(ngay|mung|mong) may/.test(plain)) return { loai: 'ngay' };
         if (/\b(chuyen khoan|chuyen tien|chuyen cho|ck cho|banking|nap tien|rut tien|gui tien|ban tien|so tai khoan|stk|ma otp)\b/.test(plain)) return { loai: 'tien' };
+        // Hỏi vai trong ván Ma Sói: Dê không thấy bàn chơi, và tuyệt đối không đoán giùm.
+        if (!coDau.includes('sôi') && /\b(ai|nguoi nao|dua nao|thang nao) (dang )?(la|lam) (con )?(ma )?soi\b|\b(co phai|phai|la) (con )?(ma )?soi (phai )?(khong|hong|ko|hem)\b|\b(toi|minh|tui|em|tao) (la |dang )?(lam )?vai gi\b|\bvai (cua )?(toi|minh|tui|em|tao|no) (la )?gi\b/.test(plain)) return { loai: 'vai' };
         if (/^(de )?(im|im di|nin|nin di|dung noi|thoi noi|suyt|stop)$/.test(plain)) return { loai: 'im' };
         if (/\b(tat tieng|tat giong|dung doc|khoi doc) ?(de|cua de)?\b/.test(plain) && plain.length < 30) return { loai: 'tat-tieng' };
         if (/\b(bat tieng|bat giong|doc len) ?(de|cua de)?\b/.test(plain) && plain.length < 30) return { loai: 'bat-tieng' };
