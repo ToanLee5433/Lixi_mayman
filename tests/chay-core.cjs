@@ -25,7 +25,7 @@ const SO = +process.env.DUONG || 24; // đủ 150 con đường: DUONG=150 (lâu
   assert.deepEqual(C.thuTuViec(7).map(v => v.k), C.thuTuViec(7).map(v => v.k)); for (let s = 1; s <= 200; s++) assert.notEqual(C.thuTuViec(s)[0].k, 'suyt'); assert.equal(C.tao({ seed: 1, dua: 1000 }).viec, null);
   const g = C.tao({ seed: 1 }), m = C.may(g, C.rng(10), 0); let thay = 0; for (let i = 0; i < 60 * 120 && !thay; i++) { m(); g.chay(1 / 60 + 1e-9); if (g.lay().some(x => x.k === 'xongviec')) thay = 1; } assert.ok(thay && g.mua > 0 && g.doi > 0); }
 // Việc làm dở được giữ sang lượt sau: đúng việc, đúng số; chạy không vấp thì tính lại từ đầu.
-{ for (let bo = 1; bo <= 20; bo++) { const ds = C.thuTuViec(bo); for (let thu = 0; thu < 7; thu++) { const g = C.tao({ seed: 99, giu: { bo, thu, co: 2 } }); assert.equal(g.viec.k, ds[thu % ds.length].k); assert.equal(g.viec.co, g.viec.k === 'sach' ? 0 : 2); assert.equal(g.viec.so, thu); } }
+{ for (let bo = 1; bo <= 20; bo++) { const ds = C.thuTuViec(bo); for (let thu = 0; thu < 7; thu++) { const g = C.tao({ seed: 99, giu: { bo, thu, co: 2 } }); assert.equal(g.viec.k, ds[thu % ds.length].k); assert.equal(g.viec.co, g.viec.k === 'sach' ? 0 : Math.min(2, g.viec.can - 1)); assert.equal(g.viec.so, thu); } }
   assert.ok(C.tao({ seed: 1, giu: { bo: 3, thu: 0, co: 1e9 } }).viec.co < C.tao({ seed: 1, giu: { bo: 3, thu: 0 } }).viec.can); }
 const v = {}; for (const r of C.doiThu) { let t = 0; for (let s = 1; s <= 40; s++) { const { g } = run(s, { dua: 1000, nhanh: r.nhanh }, r.sai, 1e9); assert.equal(g.ly, 'dich'); t += g.t; } v[r.id] = t / 40; }
 console.log('về đích (giây):', Object.fromEntries(Object.entries(v).map(([k, x]) => [k, +x.toFixed(1)])));
