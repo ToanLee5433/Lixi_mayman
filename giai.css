@@ -44,3 +44,20 @@
 .phong-vua[hidden] {display:none}
 .phong-vua.dinh {background:linear-gradient(#ffe07a,#ffbe2e);color:#57030a}
 @media (max-width:340px) {#prize-list .prize-item, .giai-cot {grid-template-columns:minmax(0,1fr) 54px 40px;gap:4px} #prize-list .input-field {padding-inline:6px}}
+
+/* Vòng quay: ô giữa báo kim đang chỉ giải nào. */
+.dial-chi {position:absolute;z-index:2;left:50%;top:50%;translate:-50% -50%;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;width:37%;aspect-ratio:1;border:3px solid #e89b0c;border-radius:50%;background:#fff6dc;box-shadow:0 6px 16px #1f010380;color:#8d0710;text-align:center;line-height:1.1;pointer-events:none}
+.dial-chi[hidden] {display:none}
+.dial-chi small {font:700 .875rem/1.3 var(--sans)}
+.dial-chi b {font:900 clamp(1.5rem,8vw,2.2rem)/1.1 var(--serif);white-space:nowrap;font-variant-numeric:tabular-nums}
+.dial-chi.trung {border-color:#a5141f;background:linear-gradient(#ffe07a,#ffbe2e);color:#57030a}
+/* Vé cào: gần lộ số thì vé đập theo nhịp tim. */
+.scratch-stage.sap-ra {animation:nhip-tim .72s ease-in-out infinite}
+@keyframes nhip-tim {0%,100%{scale:1} 18%{scale:1.035} 36%{scale:1} 52%{scale:1.02}}
+/* Trúng lộc to nhất: dải chữ đóng xuống như con dấu, tia sáng sau bao quay nhanh hơn. */
+#screen-result:not(.is-sealed) .thiep.dinh-phong .thiep-dinh, #screen-result.is-opening .thiep.dinh-phong:not(.dang-do) .thiep-dinh {animation:dong-dau .55s .1s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes dong-dau {from{opacity:0;transform:scale(2.6) rotate(-9deg)} to{opacity:1;transform:none}}
+#screen-result.is-dinh .hao-quang canvas {animation-duration:9s}
+#screen-result.is-dinh .hao-quang canvas + canvas {animation-duration:13s}
+@media (prefers-reduced-motion:reduce) {.scratch-stage.sap-ra,.thiep-dinh {animation:none!important}}
+[data-performance="lite"] .scratch-stage.sap-ra {animation:none}
