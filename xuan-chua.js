@@ -1,6 +1,7 @@
 // Trong lòng Tam bảo của chùa làng: dựng bằng mã (không tải thêm mô hình), đặt xa ngôi làng để chỉ vẽ một bên.
 // dungChua() dựng cảnh, xuan-canh.js gọi mỗi khung hình; diLe() (xuan-chua-le.js) dẫn buổi lễ.
 import * as T from './three.js?v=188';
+import { tai as taiGoi } from './chay-canh.js?v=sua1';
 
 export const LU = [0, 0, 5.6], HOM = [2.05, 0, -11.0];
 export const Z0 = -300; // cửa chùa nằm ở z = Z0, đi vào là z giảm dần, bàn Phật ở Z0 - 15
@@ -212,8 +213,11 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
         if (mu) { Ti([[.25, 0], [.27, .08], [.24, .14]].map(([a, b]) => [a * k, b * k]), x, y + (dau + .16) * k, z - .02 * k, VANG, 2, 20); for (let i = 0; i < 9; i++) { const a = -PI * .5 + i * PI / 8; E(.055, i === 4 ? .17 : .11, .03, Math.sin(a) * .24, dau + .34 + (i === 4 ? .05 : 0), Math.cos(a) * .22 - .02, '#ffd47a', 2); E(.022, .022, .02, Math.sin(a) * .265, dau + .24, Math.cos(a) * .245 - .02, '#d8301c', 3); } }
         else { E(.265, .2, .262, 0, dau + .15, -.045, '#b8781e', 2, undefined, 20); E(.12, .11, .12, 0, dau + .34, -.05, '#b8781e', 2); E(.04, .05, .04, 0, dau + .47, -.05, '#ffd47a', 2); if (!nhe) for (let j = 0; j < 3; j++) for (let i = 0, n = 18 - j * 4; i < n; i++) { const a = (i + j * .5) / n * PI * 2, b = .3 + j * .34; if (Math.cos(a) > .5 && j === 0) continue; E(.036, .036, .036, Math.sin(a) * Math.cos(b) * .265, dau + .15 + Math.sin(b) * .2, Math.cos(a) * Math.cos(b) * .26 - .045, '#c8882a', 2, undefined, 7); } }
     }
-    tuong(0, 2.72, -15.35, 1.22);
-    for (const s of [-1, 1]) tuong(s * 1.72, 2.28, -14.35, .6, { mu: true });
+    // Bậc cao nhất: ba pho Tam Thế, khối nặn theo ảnh chùa Keo (tools/art3d/tuong.py), tải sau; không tải được thì dùng tượng đơn giản
+    { const k = .9, cho = [-1.5, 0, 1.5];
+        taiGoi(null, 'art/3d/chua-tuong.bin?v=tam2').then(kho => {
+            for (const ten of ['dai_sen', 'than_ngoi', 'dau_phat']) { const g = kho[ten].find(q => q.n === (nhe ? 'xa' : 'gan')).g; for (const x of cho) { const m = new T.Mesh(g, vat); m.position.set(x, 2.72 + .56 * k, -15.35); m.scale.setScalar(k); trong.add(m); } }
+        }).catch(e => { console.warn(e); const t = tho(), cu = vao; vao = t; for (const x of cho) tuong(x, 2.72, -15.35, k); luoi(t); vao = cu; }); }
     // Thích Ca sơ sinh đứng giữa vòng chín rồng
     { const y = 1.6, z = -13.0; Tr(.3, .26, .14, 0, y, z, SON, 1); Ti([[0, 0], [.1, 0], [.085, .18], [.105, .36], [.06, .46], [0, .47]], 0, y + .14, z, '#ffc95e', 2, 12); Ca(.095, .11, .095, 0, y + .7, z, '#ffc95e', 2); On([[.08, y + .54, z], [.15, y + .7, z + .02], [.14, y + .87, z + .02]], .024, '#ffc95e', 2); On([[-.08, y + .54, z], [-.15, y + .38, z + .03], [-.15, y + .24, z + .04]], .024, '#ffc95e', 2);
         On(cung(30, t => { const a = -PI * .06 + t * PI * 1.12; return [Math.cos(a) * .52, y + .34 + Math.sin(a) * .74, z - .08]; }), t => .02 + .016 * Math.sin(t * PI), VANG, 2); for (let i = 0; i < 9; i++) { const a = i / 8 * PI; Ca(.062, .062, .06, Math.cos(a) * .53, y + .34 + Math.sin(a) * .755, z - .06, '#ffd47a', 2); Ca(.02, .02, .02, Math.cos(a) * .53, y + .34 + Math.sin(a) * .755, z + .005, '#d8301c', 3); } }
