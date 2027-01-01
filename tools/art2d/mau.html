@@ -38,23 +38,37 @@ img{display:block;user-select:none;-webkit-user-drag:none}
 @keyframes chop{0%,8%{opacity:0}14%,62%{opacity:1}64%{opacity:0}66%,88%{opacity:1}96%,100%{opacity:0}}
 
 /* Người ngồi quanh nồi */
-.ng{position:absolute;translate:-50% -50%;border:0;background:none;color:inherit;display:grid;justify-items:center;width:var(--w);font:inherit}
+.ng{position:absolute;translate:-50% -50%;border:0;background:none;color:inherit;display:grid;justify-items:center;width:var(--w);font:inherit;cursor:pointer}
 .ng img{width:var(--w);height:auto}
-.ng span{margin-top:-7px;padding:2px 9px;border-radius:99px;background:#140c2ce0;box-shadow:inset 0 0 0 1px #ffffff26;font-size:13px;white-space:nowrap;position:relative}
-.ng.minh span{background:var(--son);box-shadow:inset 0 0 0 1.5px var(--vang)}
+.ng.dong img{aspect-ratio:400/440;object-fit:cover;object-position:top}
+.ten{position:absolute;translate:-50% -50%;padding:0 6px;border-radius:99px;background:#140c2ceb;box-shadow:inset 0 0 0 1px #ffffff26;font-size:14px;line-height:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat .ten{font-size:13px;padding:0 4px;letter-spacing:-.01em}
+.ten.minh{background:var(--son);box-shadow:inset 0 0 0 1.5px var(--vang)}
 .ng::before{content:"";position:absolute;left:50%;bottom:6px;width:112%;height:30%;translate:-50% 0;border-radius:50%;background:#0008;filter:blur(7px);z-index:-1}
 .ng.chon img{filter:drop-shadow(0 0 3px #ffe28a) drop-shadow(0 0 14px #ffb01e)}
 .ng.chon::before{background:#ffc23dbb;width:132%;filter:blur(9px)}
-.ng.chon span{background:linear-gradient(#ffe596,#ffb32a);color:#4a1406}
+.ten.chon{background:linear-gradient(#ffe596,#ffb32a);color:#4a1406}
 .ng.mo:not(.chon) img{filter:brightness(.72) saturate(.85)}
 .ng.mo.chon img{filter:drop-shadow(0 0 3px #ffd0c0) drop-shadow(0 0 16px #ff2a1e)}
 .ng.mo.chon::before{background:#ff3b2a99}
-.ng.mo.chon span{background:linear-gradient(#ff5a46,#b3131d);color:#fff}
+.ten.mo.chon{background:linear-gradient(#ff5a46,#b3131d);color:#fff}
 .z{position:absolute;right:0;top:2px;font:900 15px Phudu;color:#cfe0ff;animation:z 3s ease-in-out infinite;text-shadow:0 1px 4px #000}
 @keyframes z{0%{opacity:0;transform:translate(-4px,8px) scale(.7)}40%{opacity:1}100%{opacity:0;transform:translate(8px,-14px) scale(1.1)}}
 
 /* Đầu màn: lời ông từ và đồng hồ */
-.dau{position:absolute;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) 14px 0;z-index:900}
+.dau{position:absolute;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) 14px 26px;z-index:900;background:linear-gradient(#05061cf2,#05061cd9 62%,#05061c00);pointer-events:none}
+.dau button{pointer-events:auto}
+.hoi{margin-top:14px;text-align:center;font-size:min(31px,8.4vw)}
+.phu-loi{margin-top:2px!important;font-size:19px!important}
+.lun .dau{padding-top:6px;padding-bottom:12px}
+.lun .loi{margin-top:6px;font-size:18px}
+.lun .hoi{margin-top:6px;font-size:24px}
+.lun .phu-loi{font-size:16px!important}
+.lun .day{gap:8px;padding:10px 14px 10px}
+.lun .nhac{display:none}
+.lun .nut{min-height:48px;font-size:18px}
+.lun .nut.phu2{min-height:44px;font-size:16px}
+.lun .gio{width:46px;height:46px}
 .hang{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .tron{width:44px;height:44px;border-radius:50%;border:0;background:#140c2ccc;color:var(--giay);display:grid;place-items:center;box-shadow:inset 0 0 0 1px #ffcf5c55}
 .gio{--p:.68;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:900 19px Phudu;background:radial-gradient(#170f33 59%,transparent 61%),conic-gradient(var(--vang) calc(var(--p)*1turn),#ffffff26 0);color:#fff3cf}
@@ -70,28 +84,55 @@ img{display:block;user-select:none;-webkit-user-drag:none}
 const A = '../../art/2d/soi/', q = new URLSearchParams(location.search), man = document.getElementById('man');
 const anh = (n, cls = '', style = '') => `<img src="${A}${n}.webp" class="${cls}" style="${style}" alt="">`;
 const W = man.clientWidth, H = man.clientHeight;
-const LANG = [['chu', 'Bạn'], ['ba', 'Bà Tư'], ['ti', 'Tí'], ['co', 'Cô Ba'], ['hai', 'Anh Hai'], ['na', 'Bé Na'], ['bac', 'Bác Năm'], ['tu', 'Chị Tư'], ['di', 'Dì Út']];
+if (H < 700) document.documentElement.classList.add('lun');
+const DU = [['chu', 'Bạn'], ['ba', 'Bà Tư'], ['ti', 'Tí'], ['co', 'Cô Ba'], ['hai', 'Anh Hai'], ['na', 'Bé Na'], ['bac', 'Bác Năm'], ['tu', 'Chị Tư'], ['di', 'Dì Út'], ['ti', 'Cu Bin'], ['hai', 'Chú Sáu'], ['co', 'Mợ Hiền'], ['bac', 'Ông Nội'], ['na', 'Nhím con'], ['chu', 'Dượng Bảy'], ['tu', 'Út Thương nhà bên']];
+const LANG = DU.slice(0, Math.max(5, Math.min(16, +q.get('n') || 9))), LUN = H < 700;
 const ve = (h) => { man.innerHTML = h; };
 const tan = (x, y, n) => Array.from({ length: n }, (_, i) => `<i class="tan" style="left:${x + (i * 37) % 70 - 35}px;top:${y}px;--x:${(i * 53) % 90 - 45}px;animation-delay:${(i * .47) % 3}s"></i>`).join('');
 const noiLua = (cx, cy, w, z) => `<div style="position:absolute;left:${cx - w / 2}px;top:${cy - w * .42}px;width:${w}px;z-index:${z}">${anh('noi', '', 'width:100%')}<img src="${A}lua.webp" class="lua" alt="" style="width:86%;left:7%;bottom:-6%"></div>${tan(cx, cy, 8).replaceAll('class="tan"', `class="tan" data-z`)}`;
-// Chỗ ngồi theo vòng quanh nồi: mình ở gần nhất, người phía xa nhỏ hơn.
-function vong(ds, { cx, cy, rx, ry, w, ngu, chon, minh = true }) {
-    return ds.map(([k, ten], i) => {
-        const a = Math.PI / 2 + i * 2 * Math.PI / ds.length, x = cx + rx * Math.cos(a), y = cy + ry * Math.sin(a), s = .86 + .22 * (Math.sin(a) + 1) / 2;
-        return `<div class="ng ${i === 0 && minh ? 'minh' : ''} ${chon === i ? 'chon' : ''}" data-i="${i}" style="left:${x}px;top:${y}px;--w:${w * s}px;z-index:${Math.round(y)}">${anh((ngu && chon !== i ? 'ngu-' : ngu ? 'ngu-' : 'n-') + k)}<span>${ten}</span>${ngu && i % 3 === 1 ? '<b class="z">z</b>' : ''}</div>`;
-    }).join('');
+// Chỗ ngồi quanh nồi: đường bo góc (ít người thì gần tròn, đông thì vuông dần), chia đều theo chiều dài, mình ở gần nhất.
+function choNgoi(n, { cx, cy, rx, ry }) {
+    const mu = n > 12 ? 4 : n > 9 ? 2.8 : 2, diem = [], dai = [0];
+    for (let i = 0; i <= 720; i++) {
+        const a = Math.PI / 2 + i * Math.PI / 360, c = Math.cos(a), s = Math.sin(a);
+        diem.push([cx + rx * Math.sign(c) * Math.abs(c) ** (2 / mu), cy + ry * Math.sign(s) * Math.abs(s) ** (2 / mu)]);
+        if (i) dai.push(dai[i - 1] + Math.hypot(diem[i][0] - diem[i - 1][0], diem[i][1] - diem[i - 1][1]));
+    }
+    const tong = dai[720];
+    return { buoc: tong / n, ghe: Array.from({ length: n }, (_, k) => diem[dai.findIndex(d => d >= k * tong / n)]) };
+}
+// Bề ngang nhân vật vừa với bàn: lấy vòng sát mép, rồi thu lại theo khoảng cách giữa hai ghế.
+function san(ds, { cx, tren, duoi }) {
+    const dong = ds.length > 10;
+    let w = Math.min(94, W * .24), o;
+    for (let i = 0; i < 3; i++) {
+        const cao = w * (dong ? 1.1 : 1.31);
+        o = choNgoi(ds.length, { cx, cy: (tren + duoi) / 2, rx: W / 2 - w / 2 - 3, ry: Math.min(230, (duoi - tren - cao) / 2) });
+        w = Math.max(48, Math.min(94, W * .24, o.buoc * (dong ? 1 : 1.04)));
+    }
+    return { ...o, w, dong, cx, cy: (tren + duoi) / 2 };
+}
+function vong(ds, S, { ngu, chon, mo } = {}) {
+    let nguoi = '', ten = '';
+    ds.forEach(([k, t], i) => {
+        const [x, y] = S.ghe[i], sau = (y - S.cy) / (S.duoi - S.tren || 400), w = S.w * (S.dong ? 1 : 1 + sau * .16), cao = w * (S.dong ? 1.1 : 1.31);
+        const lop = [i === 0 ? 'minh' : '', chon === i ? 'chon' : '', mo ? 'mo' : '', S.dong ? 'dong' : ''].join(' ');
+        nguoi += `<button class="ng ${lop}" data-i="${i}" aria-label="${t}" style="left:${x}px;top:${y}px;--w:${w}px;z-index:${Math.round(y)}">${anh((ngu ? 'ngu-' : 'n-') + k)}${ngu && i % 3 === 1 && !S.dong ? '<b class="z">z</b>' : ''}</button>`;
+        ten += `<span class="ten ${lop}" data-i="${i}" style="left:${x}px;top:${y + cao / 2 - 6}px;max-width:${Math.floor(Math.min(118, 2 * Math.min(x, W - x) - 4, ...S.ghe.filter((g, j) => j !== i && Math.abs(g[1] - y) < 20).map(g => Math.abs(g[0] - x) - 3)))}px">${t}</span>`;
+    });
+    return nguoi + `<div class="phu ${S.dong && W < 380 ? 'chat' : ''}" style="z-index:720">${ten}</div>`;
 }
 const dau = (pha, giay, p, loi) => `<div class="dau"><div class="hang"><button class="tron" aria-label="Rời làng"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="pha">${pha}</span><span class="gio" style="--p:${p}">${giay}</span></div><p class="loi">${loi}</p></div>`;
 
 const MAN = {
     sanh() {
-        const noiY = H - 252;
+        const noiY = H - (LUN ? 214 : 252), co = LUN ? .82 : 1;
         ve(`${anh('nen-sanh', 'nen')}
         <img src="${A}den-long.webp" class="den" alt="" style="left:2px;top:${H * .19}px"><img src="${A}den-long.webp" class="den" alt="" style="right:0;top:${H * .23}px;animation-delay:-1.6s">
         <div class="suong" style="top:${H * .45}px"></div>
-        <div style="position:absolute;left:0;right:0;top:${H * .43}px;text-align:center;z-index:800"><h1 class="tua vang" style="font-size:${Math.min(64, W * .165)}px">Sói Về<br>Ăn Tết</h1><p style="margin-top:6px;font:700 20px Charm;color:#fff3cf;text-shadow:0 2px 8px #000,0 0 12px #000">Đêm ba mươi, làng có kẻ lạ</p></div>
-        ${noiLua(W / 2, noiY - 4, 112, 5)}
-        ${[['ti', .12, 2, 84], ['ba', .285, 24, 80], ['co', .715, 24, 80], ['hai', .88, 2, 84]].map(([k, x, dy, w]) => `<div class="ng" style="left:${W * x}px;top:${noiY + dy - 22}px;--w:${w}px;z-index:${10 + dy}">${anh('n-' + k)}</div>`).join('')}
+        <div style="position:absolute;left:0;right:0;top:${H * (LUN ? .385 : .43)}px;text-align:center;z-index:800"><h1 class="tua vang" style="font-size:${Math.min(64, W * .165) * (LUN ? .84 : 1)}px">Sói Về<br>Ăn Tết</h1><p style="display:${LUN ? 'none' : 'block'};margin-top:6px;font:700 20px Charm;color:#fff3cf;text-shadow:0 2px 8px #000,0 0 12px #000">Đêm ba mươi, làng có kẻ lạ</p></div>
+        ${noiLua(W / 2, noiY - 4, 112 * co, 5)}
+        ${[['ti', .12, 2, 84], ['ba', .285, 24, 80], ['co', .715, 24, 80], ['hai', .88, 2, 84]].map(([k, x, dy, w]) => `<div class="ng" style="left:${W * x}px;top:${noiY + dy - 22}px;--w:${w * co}px;z-index:${10 + dy}">${anh('n-' + k)}</div>`).join('')}
         <div class="day"><button class="nut">Mở làng mới</button><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="nut phu2">Nhập mã làng</button><button class="nut phu2">Chơi tập</button></div><p style="text-align:center;font-size:14px;opacity:.8">5 đến 16 người, mỗi người một điện thoại</p></div>`);
     },
     lat() {
@@ -109,33 +150,33 @@ const MAN = {
         <div class="day"><button class="nut">Nhớ rồi, úp bài</button></div>`);
     },
     dem() {
-        const cy = H * .5, ry = Math.min(H * .21, 180);
+        const tren = LUN ? 122 : 176, duoi = H - (LUN ? 130 : 176), S = Object.assign(san(LANG, { cx: W / 2, tren, duoi }), { tren, duoi });
         ve(`${anh('nen-dem', 'nen', 'filter:brightness(.78) saturate(1.05)')}
         <div class="suong" style="top:${H * .36}px"></div>
         <div class="mat" style="left:16px;top:${H * .335}px"><i></i><i></i></div><div class="mat" style="right:24px;top:${H * .30}px;animation-delay:-2.3s;scale:.8"><i></i><i></i></div><div class="mat" style="right:58px;top:${H * .385}px;animation-delay:-3.7s;scale:.6"><i></i><i></i></div>
-        ${noiLua(W / 2, cy + 8, 120, Math.round(cy))}
-        ${vong(LANG, { cx: W / 2, cy, rx: W * .372, ry, w: Math.min(94, W * .24), ngu: true, chon: 3 })}
-        <div class="phu" style="z-index:700;background:radial-gradient(70% 46% at 50% 54%,transparent 45%,#05061ccc)"></div>
-        <div class="suong" style="top:${cy + ry - 20}px;z-index:710;animation-delay:-6s"></div>
+        <div class="phu" style="z-index:-1;background:radial-gradient(70% 46% at 50% 54%,transparent 45%,#05061ccc)"></div>
+        ${noiLua(S.cx, S.cy + 8, Math.min(120, W * .29), Math.round(S.cy))}
+        ${vong(LANG, S, { ngu: true, chon: 3 })}
+        <div class="suong" style="top:${duoi - 40}px;z-index:710;animation-delay:-6s"></div>
         ${dau('Đêm thứ nhất', 24, .68, 'Trăng lên rồi. Cả làng nhắm mắt,<br>ai có việc thì làm khẽ thôi.')}
         <div class="day"><p class="nhac">Chạm một người</p><div class="chip"><button>Người này nè</button><button>Đổi người đi</button><button>Ừ, chốt</button></div><button class="nut phu2">Giữ xem thẻ</button></div>`);
     },
     bo() {
-        const cy = H * .52, ry = Math.min(H * .2, 172), rx = W * .372, w = Math.min(90, W * .232), chon = 3;
-        const ac = Math.PI / 2 + chon * 2 * Math.PI / LANG.length, gx = W / 2 + rx * Math.cos(ac), gy = cy + ry * Math.sin(ac);
-        const phieu = { 3: ['n-chu', 'n-ba', 'n-ti', 'n-di'], 4: ['n-co', 'n-na'], 6: ['n-hai'] };
+        const tren = LUN ? 132 : 192, duoi = H - (LUN ? 128 : 162), S = Object.assign(san(LANG, { cx: W / 2, tren, duoi }), { tren, duoi }), chon = 3;
+        const phieu = { 3: ['n-chu', 'n-ba', 'n-ti', 'n-di'], [LANG.length > 5 ? 4 : 2]: ['n-co', 'n-na'], [LANG.length > 6 ? 6 : 1]: ['n-hai'] };
+        const [gx, gy] = S.ghe[chon];
+        const the = Object.entries(phieu).map(([i, ds]) => { const [x, y] = S.ghe[i], dan = +i === chon, kieu = `z-index:750;display:flex;align-items:center;gap:3px;border-radius:99px;background:${dan ? '#c8202b' : '#140c2cf2'};box-shadow:0 0 0 ${dan ? '2px #ffcf5c,0 0 14px #ff3a2a' : '1.5px #ffffff50'}`;
+            // Bàn đông chỉ hiện con số ở góc vai, bàn ít người hiện thêm mặt người bỏ phiếu.
+            return S.dong ? `<b class="so" style="position:absolute;left:${x + (x < S.cx - S.w * .6 ? -1 : 1) * S.w * .36}px;top:${y - S.w * .4}px;translate:-50% -50%;${kieu};justify-content:center;width:23px;height:23px;font:900 15px Phudu;color:#fff3cf">${ds.length}</b>`
+                : `<div class="so" style="position:absolute;left:${x}px;top:${y - S.w * .76}px;translate:-50% -50%;${kieu};padding:2px 3px">${ds.slice(0, 3).map((k, j) => `<span style="width:19px;height:19px;border-radius:50%;overflow:hidden;background:#f6e3bd;margin-left:${j ? -8 : 0}px;box-shadow:0 0 0 1.5px #140c2c">${anh(k, '', 'width:31px;max-width:none;margin:-3px 0 0 -6px')}</span>`).join('')}<b style="font:900 17px Phudu;padding:0 5px 0 3px;color:#fff3cf">${ds.length}</b></div>`; }).join('');
         ve(`${anh('nen-chieu', 'nen', 'filter:brightness(.8)')}
-        <div class="phu" style="z-index:1;background:linear-gradient(#ff3a2a00 8%,#ff4a2a66);clip-path:polygon(${gx - 12}px 22%,${gx + 26}px 22%,${gx + 70}px ${gy + 46}px,${gx - 62}px ${gy + 46}px);filter:blur(1px)"></div>
-        <div class="phu" style="z-index:2;background:radial-gradient(86px 34px at ${gx}px ${gy + 42}px,#ff3b2acc,transparent 72%)"></div>
-        ${noiLua(W / 2, cy + 8, 108, Math.round(cy))}
-        ${vong(LANG, { cx: W / 2, cy, rx, ry, w, chon }).replaceAll('class="ng ', 'class="ng mo ')}
-        ${Object.entries(phieu).map(([i, ds]) => { const a = Math.PI / 2 + i * 2 * Math.PI / LANG.length, x = W / 2 + rx * Math.cos(a), y = cy + ry * Math.sin(a), dan = +i === chon;
-            return `<div style="position:absolute;left:${x}px;top:${y - w * .84}px;translate:-50% -50%;z-index:750;display:flex;align-items:center;gap:3px;padding:2px 3px;border-radius:99px;background:${dan ? '#c8202b' : '#140c2ce6'};box-shadow:0 0 0 ${dan ? '2px #ffcf5c,0 0 18px #ff3a2a' : '1px #ffffff30'}">
-              ${ds.slice(0, 3).map((k, j) => `<span style="width:19px;height:19px;border-radius:50%;overflow:hidden;background:#f6e3bd;margin-left:${j ? -8 : 0}px;box-shadow:0 0 0 1.5px #140c2c">${anh(k, '', 'width:31px;max-width:none;margin:-3px 0 0 -6px')}</span>`).join('')}
-              <b style="font:900 17px Phudu;padding:0 5px 0 3px;color:#fff3cf">${ds.length}</b></div>`; }).join('')}
-        <div class="phu" style="z-index:700;background:radial-gradient(72% 48% at 50% 52%,transparent 45%,#12081fcc)"></div>
+        <div class="phu" style="z-index:-1;background:radial-gradient(72% 48% at 50% 52%,transparent 45%,#12081fcc)"></div>
+        <div class="phu" style="z-index:1;background:linear-gradient(#ff3a2a00 8%,#ff4a2a66);clip-path:polygon(${gx - 12}px 20%,${gx + 26}px 20%,${gx + 62}px ${gy + 44}px,${gx - 56}px ${gy + 44}px)"></div>
+        <div class="phu" style="z-index:2;background:radial-gradient(82px 32px at ${gx}px ${gy + 40}px,#ff3b2acc,transparent 72%)"></div>
+        ${noiLua(S.cx, S.cy + 8, Math.min(108, W * .26), Math.round(S.cy))}
+        ${vong(LANG, S, { chon, mo: true })}${the}
         <div class="dau"><div class="hang"><button class="tron" aria-label="Rời làng"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span class="pha">Ngày thứ hai</span><span class="gio" style="--p:.35">9</span></div>
-        <h2 class="tua vang" style="margin-top:14px;text-align:center;font-size:31px">Đuổi ai khỏi làng?</h2><p class="loi" style="margin-top:2px;font-size:19px">Bốn lá phiếu đang chỉ vào Cô Ba.</p></div>
+        <h2 class="tua vang hoi">Đuổi ai khỏi làng?</h2><p class="loi phu-loi">Bốn lá phiếu đang chỉ vào Cô Ba.</p></div>
         <div class="day"><button class="nut">Bỏ phiếu cho Cô Ba</button><button class="nut phu2">Chưa đuổi ai</button></div>`);
     }
 };

@@ -143,24 +143,31 @@ export const DAN = {
 export const CHIN = ['ti', 'na', 'hai', 'tu', 'ba', 'bac', 'chu', 'co', 'di'];
 
 // ---------- Sói ----------
-function long(ds, r, dai) { // viền lông xù: chen gai nhỏ dọc các đoạn thẳng
-    let d = `M${ds[0][0]} ${ds[0][1]}`;
-    for (let i = 1; i <= ds.length; i++) {
-        const [x1, y1] = ds[i - 1], [x2, y2] = ds[i % ds.length], L = Math.hypot(x2 - x1, y2 - y1), n = Math.max(1, Math.round(L / 30));
-        const nx = (y2 - y1) / L, ny = -(x2 - x1) / L;
-        for (let k = 0; k < n; k++) {
-            const t = (k + .62) / n, u = (k + 1) / n, ra = dai * (.45 + r() * .75);
-            d += ` L${(x1 + (x2 - x1) * t + nx * ra).toFixed(1)} ${(y1 + (y2 - y1) * t + ny * ra).toFixed(1)} L${(x1 + (x2 - x1) * u).toFixed(1)} ${(y1 + (y2 - y1) * u).toFixed(1)}`;
-        }
+// Vẽ nửa phải rồi lật sang trái. Mỗi đoạn là [x1,y1,x2,y2,x,y] (đường cong) hoặc [x,y] (đường thẳng).
+function doiXung(dau, doan) {
+    const lat = x => 400 - x, cuoi = d => [d[d.length - 2], d[d.length - 1]];
+    let s = `M${dau[0]} ${dau[1]}`;
+    for (const d of doan) s += d.length === 6 ? ` C${d[0]} ${d[1]} ${d[2]} ${d[3]} ${d[4]} ${d[5]}` : ` L${d[0]} ${d[1]}`;
+    for (let i = doan.length - 1; i >= 0; i--) {
+        const d = doan[i], [x, y] = i ? cuoi(doan[i - 1]) : dau;
+        s += d.length === 6 ? ` C${lat(d[2])} ${d[3]} ${lat(d[0])} ${d[1]} ${lat(x)} ${y}` : ` L${lat(x)} ${y}`;
     }
-    return d + ' Z';
+    return s + ' Z';
 }
+// Má có ba chỏm lông cong về phía sau, đủ xù mà nét vẫn gọn.
+const MA_LONG = [
+    [346, 156, 358, 180, 362, 200], [372, 214, 384, 228, 398, 238], [384, 240, 372, 242, 360, 240], [366, 252, 374, 264, 384, 278], [366, 278, 350, 274, 336, 270], [340, 282, 342, 294, 344, 308], [328, 304, 314, 298, 302, 292], [286, 332, 248, 366, 200, 378]
+];
+const DAU_SOI = doiXung([200, 92], [[222, 92, 240, 96, 256, 104], [274, 76, 292, 46, 314, 20], [332, 52, 342, 96, 340, 138], ...MA_LONG]);
+const DAU_SOI_TO = doiXung([200, 98], [[222, 98, 238, 100, 252, 106], [270, 70, 292, 28, 320, -6], [336, 30, 340, 80, 336, 132], ...MA_LONG]);
+const MOM = doiXung([200, 212], [[214, 214, 226, 228, 240, 236], [262, 246, 284, 246, 306, 250], [298, 260, 292, 264, 284, 268], [292, 278, 298, 290, 300, 300], [284, 300, 272, 304, 262, 310], [250, 338, 228, 358, 200, 364]]);
+
 /** Đầu sói nhìn thẳng, khung 400×400, mắt ở (142,190) và (258,190). bong: chỉ lấy bóng đen với mắt sáng. */
-export function soi({ bong = false, hat = 3, mieng = true, vienSoi } = {}) {
-    const r = rand(hat), v = vien(vienSoi || { trang: '#b7d4ff', lua: '#ff8a2c', day: 8 });
+export function soi({ bong = false, mieng = true, vienSoi } = {}) {
+    const v = vien(vienSoi || { trang: '#b7d4ff', lua: '#ff8a2c', day: 5 });
     const da = doc([[0, '#6b6f8c'], [.55, '#3d3e58'], [1, '#1d1a2c']]), trong = doc([[0, '#c9c4d4'], [1, '#6e6782']]), tai = doc([[0, '#7d3b52'], [1, '#2a1020']]);
     const mat = toa([[0, '#fff6b0'], [.45, '#ffc21a'], [1, '#e2570a']]), quang = toa([[0, '#ffb020', .9], [.4, '#ff8a10', .35], [1, '#ff8a10', 0]]);
-    const dau = long([[200, 88], [250, 96], [318, 22], [338, 140], [382, 232], [322, 258], [300, 320], [250, 352], [200, 380], [150, 352], [100, 320], [78, 258], [18, 232], [62, 140], [82, 22], [150, 96]], r, 15);
+    const dau = DAU_SOI;
     const matSoi = x => {
         const p = x < 200 ? 1 : -1;
         const hinh = `M${x - 34 * p} ${178} Q${x} ${168} ${x + 30 * p} ${202} Q${x - 2 * p} ${216} ${x - 30 * p} ${196} Z`;
@@ -170,8 +177,8 @@ export function soi({ bong = false, hat = 3, mieng = true, vienSoi } = {}) {
     if (bong) return `${defs}<g filter="${v.url}">${duong(dau, '#0b0a1a')}</g>${matSoi(142)}${matSoi(258)}`;
     return `${defs}<g filter="${v.url}">
         ${duong(dau, da.url)}
-        ${duong('M86 50 L140 108 L84 150 Z', tai.url)}${duong('M314 50 L260 108 L316 150 Z', tai.url)}
-        ${duong(long([[200, 210], [236, 236], [300, 246], [286, 308], [236, 348], [200, 362], [164, 348], [114, 308], [100, 246], [164, 236]], r, 9), trong.url)}
+        ${duong('M88 50 Q108 78 142 108 L82 148 Q76 92 88 50 Z', tai.url)}${duong('M312 50 Q292 78 258 108 L318 148 Q324 92 312 50 Z', tai.url)}
+        ${duong(MOM, trong.url)}
         ${duong('M200 96 L214 150 L208 224 L200 232 L192 224 L186 150 Z', '#2a2840', 'opacity=".7"')}
         ${duong('M94 156 L186 188 L182 172 L120 140 Z', '#15121f')}${duong('M306 156 L214 188 L218 172 L280 140 Z', '#15121f')}
         ${matSoi(142)}${matSoi(258)}
@@ -182,12 +189,12 @@ export function soi({ bong = false, hat = 3, mieng = true, vienSoi } = {}) {
 }
 /** Đầu sói khổng lồ nhô lên sau làng, khung 400×400: tai nhọn cao, mắt rực, nanh lóe trong bóng tối. */
 export function soiKhongLo() {
-    const r = rand(5), nen = doc([[0, '#0c0a1f'], [1, '#17102e']]), mat = toa([[0, '#fff6b0'], [.45, '#ffc21a'], [1, '#e2430a']]), quang = toa([[0, '#ffb020', .8], [.35, '#ff6a10', .3], [1, '#ff6a10', 0]]), v = vien({ trang: '#c3d8ff', lua: '#ff6a2c', day: 6, aL: .55 });
-    const dau = long([[200, 96], [236, 104], [318, -6], [334, 122], [356, 178], [398, 262], [344, 270], [372, 330], [296, 322], [266, 372], [200, 398], [134, 372], [104, 322], [28, 330], [56, 270], [2, 262], [44, 178], [66, 122], [82, -6], [164, 104]], r, 11);
+    const nen = doc([[0, '#0c0a1f'], [1, '#17102e']]), mat = toa([[0, '#fff6b0'], [.45, '#ffc21a'], [1, '#e2430a']]), quang = toa([[0, '#ffb020', .8], [.35, '#ff6a10', .3], [1, '#ff6a10', 0]]), v = vien({ trang: '#c3d8ff', lua: '#ff6a2c', day: 4, aL: .5 });
+    const dau = DAU_SOI_TO;
     const matSoi = x => { const p = x < 200 ? 1 : -1; return `${tron(x, 196, 64, quang.url)}${duong(`M${x - 40 * p} 174 Q${x + 2 * p} 172 ${x + 34 * p} 208 Q${x - 8 * p} 222 ${x - 36 * p} 198 Z`, mat.url)}${bau(x, 196, 4.5, 15, '#1a0500')}${tron(x + 9, 186, 3.6, '#fff')}`; };
     const rang = (ds) => ds.map(([x, y, cao]) => duong(`M${x - 7} ${y} Q${x} ${y + 3} ${x + 7} ${y} L${x} ${y + cao} Z`, '#f4eeff')).join('');
     return `<defs>${nen.def}${mat.def}${quang.def}${v.def}</defs><g filter="${v.url}">${duong(dau, nen.url)}</g>
-        ${duong('M86 36 L132 114 L80 140 Z M314 36 L268 114 L320 140 Z', '#3a1630')}
+        ${duong('M84 36 Q104 70 134 110 L76 136 Q72 80 84 36 Z M316 36 Q296 70 266 110 L324 136 Q328 80 316 36 Z', '#3a1630')}
         ${net('M96 150 L178 188 M304 150 L222 188', '#37295c', 9)}${net('M200 130 L196 228 M204 130 L208 228', '#2a2048', 4)}
         ${matSoi(142)}${matSoi(258)}
         ${duong('M174 242 Q200 228 226 242 Q220 262 200 268 Q180 262 174 242 Z', '#000')}${bau(190, 241, 7, 4, '#8f86b8')}

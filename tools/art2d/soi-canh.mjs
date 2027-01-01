@@ -127,7 +127,7 @@ const NEN_THE = '#9c1822';
 export function theSoi() {
     const r = rand(21);
     const than = `${tia(300, 330, '#ff6a3a', .22)}${tron(300, 300, 228, '#f8e7b0')}${tron(300, 300, 228, 'none', 'stroke="#2a1510" stroke-width="8"')}${tron(300, 300, 252, 'none', 'stroke="#f2c14e" stroke-width="5" stroke-dasharray="4 16"')}
-        <svg x="66" y="98" width="468" height="468" viewBox="0 0 400 400">${soi({ vienSoi: { trang: '#fff3c8', lua: '#ff7a2c', day: 9 } })}</svg>
+        <svg x="66" y="98" width="468" height="468" viewBox="0 0 400 400">${soi({ vienSoi: { trang: '#fff3c8', lua: '#ff7a2c', day: 5 } })}</svg>
         ${duong('M30 640 C90 590 130 650 190 612 C240 582 270 640 330 620 C400 596 430 660 500 616 C530 598 560 620 570 610 V760 H30 Z', '#2a1510')}
         <g transform="translate(24 560) scale(.62)">${canhDao(9)}</g>`;
     return khung(NEN_THE, than, r);
