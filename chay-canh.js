@@ -1,6 +1,7 @@
 // Cảnh 3D của Dê chạy Tết. Mô hình ở art/3d/chay.bin (tools/art3d/chay.py), vẽ bằng three.js (giấy phép MIT).
 // Trục: x ngang, y lên, chạy về phía -z; quãng đường d nằm ở z = -d.
 import * as T from './three.js?v=188';
+import { dungMe, dungDep } from './chay-me.js?v=1';
 
 const LAN = 2.3, KHUC = 24, XA = 108;
 const daMo = {};
@@ -41,7 +42,7 @@ const themUonHinh = shader => {
         .replace('vec4 mvPosition = modelViewMatrix[ 3 ];', 'vec4 mvPosition = modelViewMatrix[ 3 ];\n{float zz=mvPosition.z*mvPosition.z;mvPosition.y-=zz*uUon;mvPosition.x+=zz*uNgang;}');
 };
 const tamDung = o => { const m = new T.SpriteMaterial(o); m.onBeforeCompile = themUonHinh; return m; };
-function chatLieu(aoMau) {
+export function chatLieu(aoMau) {
     const m = new T.MeshStandardMaterial({ roughness: .7, metalness: 0 }); m.userData = { sang: { value: 1.25 }, ao: { value: new T.Color(aoMau || '#ffffff') }, doi: { value: aoMau ? 1 : 0 }, chop: { value: 0 } };
     m.onBeforeCompile = shader => {
         themUon(shader); shader.uniforms.uSang = m.userData.sang; shader.uniforms.uAo = m.userData.ao; shader.uniforms.uDoi = m.userData.doi; shader.uniforms.uChop = m.userData.chop;
@@ -63,6 +64,7 @@ const KHU = [ // trời trên, trời dưới, sương, ánh trời, ánh đất
 ];
 
 export function dungCanh(canvas, kho, { ao = '#c30811', non = false, nhe = false } = {}) {
+    kho.ho_me ||= dungMe(T); kho.dep ||= dungDep(T);
     const may = new T.WebGLRenderer({ canvas, antialias: !nhe, powerPreference: 'high-performance' }); may.outputColorSpace = T.SRGBColorSpace; may.toneMapping = T.NeutralToneMapping; may.toneMappingExposure = 1.02;
     const canh = new T.Scene(), cam = new T.PerspectiveCamera(62, 1, .1, 190); canh.fog = new T.Fog('#5a1840', 40, XA);
     const troi = new T.HemisphereLight('#fff', '#333', 1.6), nang = new T.DirectionalLight('#fff', 2); nang.position.set(4, 9, 6); canh.add(troi, nang, nang.target);
@@ -236,6 +238,21 @@ export function dungCanh(canvas, kho, { ao = '#c30811', non = false, nhe = false
             m.position.set(q.x ?? q.l * LAN, q.y + (q.k === 'xu' ? 0 : Math.sin(t * 3 + q.z) * .12), -q.z); m.rotation.y = t * (q.k === 'xu' ? 3.6 : 2) + q.z * .35;
         }
     }
+    // Dép mẹ ném: vòng đỏ báo làn sắp dính, chiếc dép bay vòng từ sau lưng tới rồi nằm lại trên đường.
+    const vongMat = new T.MeshBasicMaterial({ color: '#ff3b30', transparent: true, opacity: .85, depthWrite: false }); vongMat.onBeforeCompile = themUon;
+    const vongDich = new T.Mesh(new T.RingGeometry(.62, .92, 28), vongMat); vongDich.rotation.x = -Math.PI / 2; vongDich.renderOrder = 2; vongDich.visible = false; canh.add(vongDich);
+    let chiecDep = null, depNem = null;
+    function depTheo(g, t, meX) {
+        const q = g.dep;
+        if (q && q !== depNem?.q) { chiecDep ||= lay('dep'); chiecDep.visible = true; depNem = { q, x0: meX, nam: null }; }
+        if (!depNem) { vongDich.visible = false; return; }
+        const x = depNem.q.l * LAN;
+        if (g.dep === depNem.q) { // đang bay
+            const p = Math.max(0, Math.min(1, 1 - depNem.q.t / 1.25)), e = p * p;
+            chiecDep.position.set(depNem.x0 + (x - depNem.x0) * p, 1.9 * (1 - e) + .15 + Math.sin(p * Math.PI) * 2.3, -g.d + 2.4 * (1 - p)); chiecDep.rotation.set(p * 13, p * 7, .4);
+            vongDich.visible = true; vongDich.position.set(x, .06, -g.d - .1); vongDich.scale.setScalar(1 + .16 * Math.sin(t * 22)); depNem.nam = g.d;
+        } else { vongDich.visible = false; chiecDep.position.set(x, .12, -depNem.nam - .4); chiecDep.rotation.set(0, .6, 0); if (g.d > depNem.nam + 7 || g.d < depNem.nam - 1) { chiecDep.visible = false; depNem = null; } }
+    }
     let hoiChu = null, rung = 0, camX = 0, camY = 3.5, camZ = 6.2, fov = 62, tyLe = 1, mauKhu = null, pha = 0, tuaPhao = 0;
     const A = new T.Color(), B = new T.Color(); const hoa = (o, a, b, k, nhanh) => o.lerp(A.set(a).lerp(B.set(b), k), nhanh);
     function troiTheo(d, nhanh) {
@@ -250,7 +267,7 @@ export function dungCanh(canvas, kho, { ao = '#c30811', non = false, nhe = false
         datHoi(ds) { hoiChu = ds; }, rung(x) { rung = Math.max(rung, x); },
         thayDe(mau, coNon) { canh.remove(de.goc, de.bong); de = taoDe(mau, coNon); },
         chat(x) { tyLe = x; co(); }, chop(x) { de.mat.userData.chop.value = x; },
-        don() { for (const m of vatRa.values()) { tra(m.g); canh.remove(m.b); if (m.s) canh.remove(m.s); } vatRa.clear(); for (const m of quaRa.values()) tra(m); quaRa.clear(); for (const k of khach.values()) { canh.remove(k.goc, k.bong, k.ten); } khach.clear(); if (duoi) { canh.remove(duoi.goc, duoi.bong); duoi = null; } for (const k of khuc.values()) { canh.remove(k.g); k.ds.forEach(tra); } khuc.clear(); de.muc = null; camX = 0; },
+        don() { for (const m of vatRa.values()) { tra(m.g); canh.remove(m.b); if (m.s) canh.remove(m.s); } vatRa.clear(); if (chiecDep) chiecDep.visible = false; depNem = null; vongDich.visible = false; for (const m of quaRa.values()) tra(m); quaRa.clear(); for (const k of khach.values()) { canh.remove(k.goc, k.bong, k.ten); } khach.clear(); if (duoi) { canh.remove(duoi.goc, duoi.bong); duoi = null; } for (const k of khuc.values()) { canh.remove(k.g); k.ds.forEach(tra); } khuc.clear(); de.muc = null; camX = 0; },
         // Người chạy khác trong ván đua: bóng dê khoác áo màu riêng, có tên trên đầu.
         nguoiKhac(id, ten, mau) { let k = khach.get(id); if (!k) { k = taoDe(mau); k.ten = nhan(ten); canh.add(k.ten); k.d = 0; k.x = 0; khach.set(id, k); } return k; },
         boKhac(id) { const k = khach.get(id); if (k) { canh.remove(k.goc, k.bong, k.ten); khach.delete(id); } },
@@ -262,11 +279,12 @@ export function dungCanh(canvas, kho, { ao = '#c30811', non = false, nhe = false
             de.bong.position.set(g.x, .035, -g.d); { const c = 2.1 / (1 + g.y * .28); de.bong.scale.set(c, 1, c); }
             // Bà Nội đuổi theo
             const gan = s.che === 'sanh' ? 0 : s.duoi ?? 0; if (gan > 0 || duoi) {
-                duoi ||= Object.assign(taoNguoi('ba'), { sau: 2.6 }); duoi.g.scale.setScalar(gan > 1.5 ? .84 : .72); duoi.sau += ((gan > 1.5 ? .7 : gan > 0 ? 1.65 : 4.4) - duoi.sau) * Math.min(1, dt * (gan > 1.5 ? 5 : 3)); const v = gan > 1.5 ? 0 : g.v;
+                duoi ||= Object.assign(taoNguoi('me'), { sau: 2.6 }); duoi.g.scale.setScalar(gan > 1.5 ? .84 : .72); duoi.sau += ((gan > 1.5 ? .7 : gan > 0 ? 1.65 : 4.4) - duoi.sau) * Math.min(1, dt * (gan > 1.5 ? 5 : 3)); const v = gan > 1.5 ? 0 : g.v;
                 dang(duoi, { v, kieu: gan > 1.5 ? 'dung' : '', nguoi: true, t }, dt); duoi.k.tayP.rotation.set(-2.6 + Math.sin(t * 12) * .5, 0, .2); const nua = Math.tan(fov * Math.PI / 360) * cam.aspect * Math.max(3, camZ - duoi.sau), le = Math.max(.86, Math.min(1.5, nua - .36)); // nửa bề ngang nhìn thấy ở chỗ mẹ đứng
                 const dich = gan > 1.5 ? g.x * .9 + .95 : Math.max(camX - le, Math.min(camX + le, g.x + (g.x > .6 ? -1.2 : 1.2))); duoi.x = duoi.x === undefined ? dich : duoi.x + (dich - duoi.x) * Math.min(1, dt * 7); // dê đổi làn thì mẹ lượn theo, không nhảy cóc
                 duoi.goc.position.set(duoi.x, 0, -g.d + duoi.sau); duoi.goc.rotation.y = Math.PI + (gan > 1.5 ? .5 : 0); duoi.bong.position.set(duoi.goc.position.x, .035, duoi.goc.position.z); if (!gan && duoi.sau > 3.6) { canh.remove(duoi.goc, duoi.bong); duoi = null; }
             }
+            depTheo(g, t, duoi ? duoi.goc.position.x : g.x + 1.2);
             let canh2 = 0; for (const n of s.khach || []) { const k = api.nguoiKhac(n.id, n.ten, n.mau); const xa = Math.abs(n.d - g.d) < 95; k.goc.visible = k.bong.visible = k.ten.visible = xa; if (!xa) continue; k.x += (n.x - k.x) * Math.min(1, dt * 12); dang(k, { v: n.v, kieu: n.kieu, lech: (n.x - k.x) * .7, t }, dt); k.goc.position.set(k.x, n.y || 0, -n.d); k.goc.rotation.y = Math.PI; k.bong.position.set(k.x, .035, -n.d); const truoc = n.d - g.d, sat = Math.abs(k.x - g.x) < 1.1 && truoc < 12, rong = Math.max(0, Math.tan(fov * Math.PI / 360) * cam.aspect * (camZ + truoc) - .85);
                 k.ten.visible = truoc > 2; k.ten.position.set(Math.max(camX - rong, Math.min(camX + rong, k.x + (sat ? (canh2++ % 2 ? -1.4 : 1.4) : 0))), (n.y || 0) + 2.75, -n.d); }
             if (s.dich) { if (!api.cot) { api.cot = lay('cong'); } api.cot.position.set(0, 0, -s.dich); api.cot.rotation.set(0, 0, 0); } else if (api.cot) { tra(api.cot); api.cot = null; }
@@ -283,9 +301,17 @@ export function dungCanh(canvas, kho, { ao = '#c30811', non = false, nhe = false
             if (cam.fov !== fov) { cam.fov = fov; cam.updateProjectionMatrix(); } vom.position.copy(cam.position); trang.position.set(cam.position.x + 40, 58, cam.position.z - 140); nang.position.set(4, 9, -g.d + 7); nang.target.position.set(0, 0, -g.d - 4);
             may.render(canh, cam);
         },
+        // Ảnh bìa: Mẹ đuổi sát một bên, máy quay đặt phía trước nhìn ngược lại (gọi ngay sau ve(), toDataURL liền tay).
+        bia(d) {
+            if (duoi) { duoi.goc.position.set(-1.5, 0, -d + 2.6); duoi.goc.rotation.y = Math.PI + .16; duoi.bong.position.set(-1.5, .035, -d + 2.6); duoi.g.scale.setScalar(.95); }
+            de.goc.position.set(.72, 0, -d); de.goc.rotation.y = Math.PI - .42; de.bong.position.set(.72, .035, -d);
+            for (let i = Math.floor((d - 110) / KHUC); i <= d / KHUC; i++) if (!khuc.has(i)) dungKhuc(i); // nhìn ngược nên cần phố ở phía sau
+            const bay = lay('dep'); bay.position.set(-.28, 2.95, -d + 1.1); bay.rotation.set(.5, .3, -.9); bay.scale.setScalar(.85);
+            cam.position.set(0, 2.25, -d - 5.6); cam.lookAt(0, 1.2, -d + 1); cam.fov = 44; cam.updateProjectionMatrix(); vom.position.copy(cam.position); uonNgang.value = 0; may.render(canh, cam);
+        },
         chup(v, n, f) { cam.position.set(...v); cam.lookAt(...n); cam.fov = f; cam.updateProjectionMatrix(); vom.position.copy(cam.position); may.render(canh, cam); }, // chụp ảnh bìa
         chieu(x, y, d) { const v = new T.Vector3(x, y, -d).project(cam); return [(v.x + 1) / 2 * canvas.clientWidth, (1 - v.y) / 2 * canvas.clientHeight]; },
-        bo() { api.don(); for (const m of [chung, ...Object.values(cua), ...nenDuong, ...nenLe, ...matBo, bongMat, quangMat, troiMat, mHat]) { m.map?.dispose(); m.dispose(); } gHat.dispose(); canh.environment?.dispose(); may.dispose(); may.forceContextLoss(); }
+        bo() { api.don(); for (const m of [chung, vongMat, ...Object.values(cua), ...nenDuong, ...nenLe, ...matBo, bongMat, quangMat, troiMat, mHat]) { m.map?.dispose(); m.dispose(); } gHat.dispose(); canh.environment?.dispose(); may.dispose(); may.forceContextLoss(); }
     };
     co(); return api;
 }
