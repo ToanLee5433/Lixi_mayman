@@ -91,7 +91,7 @@ export async function diLe(m) {
         await chang('Thiêu Hương', 'Hai đầu hiên có đôi ngựa gỗ, một hồng một bạch. Trong cùng là Thượng Điện, cung cấm, thường đóng cửa.', 'Ra gác chuông');
         await toi(true); dungH(2, -40.9); mayH(-5.5, 5.2, -40.4, 5.5, .8, -40.9, 58); canh.catMay(); await toi(false);
         await di([[2, -40.9], [9.4, -40.9], [9.4, -68.3], [2.2, -68.6]], 5600, 4.6, 6.5);
-        dungH(2.2, -68.6, PI + .4); mayH(10.6, 7.5, -57, 0, 3.8, -72.5, 58);
+        dungH(2.2, -68.6, PI + .4); mayH(10.6, 7.5, -59, 0, 3.8, -75.5, 58);
         const $g = bang('Gác chuông', 'Ba tầng, mười hai mái. Tầng một treo khánh đá, tầng hai treo chuông đồng lớn, trên cùng là chuông nhỏ.', '<div class="cap-nut"><button class="btn" data-v="c">Nghe chuông</button><button class="btn btn-gold" data-v="g">Lễ xong</button></div><button class="text-button xuan-dao" data-v="dao">Đi dạo quanh chùa</button>');
         $g('c').onclick = () => keu('chuong', { vol: .8, pitch: .75 }); const chon = await doi(new Promise(r => { $g('g').onclick = () => r(false); $g('dao').onclick = () => r(true); })); het(); an();
         if (chon) await dao('gacchuong', 'Lễ xong');

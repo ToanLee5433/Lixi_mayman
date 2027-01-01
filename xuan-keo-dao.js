@@ -33,7 +33,7 @@ export async function daoChua(m, g, { batDau = 'cong', xong = 'Xong' } = {}) {
         const thap = (Math.abs(x) < 7 && z > 25 && z < 38) || (Math.abs(Math.abs(x) - 16) < 3 && Math.abs(z) < 5) || (Math.abs(Math.abs(x) - 10.2) < 2 && z > -25 && z < -15);
         const xa = thap ? 4.4 : 7, cao = thap ? 2.05 : 4.2;
         let ex = x - Math.sin(h) * xa, ez = z - Math.cos(h) * xa;
-        if (Math.abs(x) < 11 && z < -19 && z > -73) ex = Math.max(-10.3, Math.min(10.3, ex)); // trong sân không chui vào mái hành lang
+        if (Math.abs(x) < 11 && z < -19 && z > -76) ex = Math.max(-10.3, Math.min(10.3, ex)); // trong sân không chui vào mái hành lang
         mayH(ex, cao, ez, x + Math.sin(h) * 3, thap ? 1.1 : .9, z + Math.cos(h) * 3, 60);
     };
 

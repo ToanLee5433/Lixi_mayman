@@ -22,11 +22,11 @@ export const NHA = [
     { id: 'thieuhuong', x: 0, z: -52.2, w: 13.3, d: 5.3 },
     { id: 'phuquoc', x: 0, z: -58.1, w: 4.8, d: 6.5 },
     { id: 'thuongdien', x: 0, z: -64.4, w: 7, d: 6 },
-    { id: 'gacchuong', x: 0, z: -72.5, w: 6, d: 6.25 },
-    { id: 'hlang_d', x: 12.8, z: -46.8, w: 2.9, d: 54.6 },
-    { id: 'hlang_t', x: -12.8, z: -46.8, w: 2.9, d: 54.6 },
-    { id: 'hlang_dn', x: 7.3, z: -72.7, w: 8.2, d: 2.8 },
-    { id: 'hlang_tn', x: -7.3, z: -72.7, w: 8.2, d: 2.8 },
+    { id: 'gacchuong', x: 0, z: -75.5, w: 6, d: 6.25 },
+    { id: 'hlang_d', x: 12.8, z: -48.3, w: 2.9, d: 57.6 },
+    { id: 'hlang_t', x: -12.8, z: -48.3, w: 2.9, d: 57.6 },
+    { id: 'hlang_dn', x: 7.3, z: -75.7, w: 8.2, d: 2.8 },
+    { id: 'hlang_tn', x: -7.3, z: -75.7, w: 8.2, d: 2.8 },
     { id: 'nhamau', x: 16.4, z: -87, w: 5.6, d: 15 },
     { id: 'nhatuan', x: -16.4, z: -87, w: 5.6, d: 15 },
     { id: 'nhato', x: 0, z: -103, w: 17, d: 6.6 }
@@ -40,8 +40,8 @@ export const NOI = [
     { id: 'ongho', ten: 'Chùa Ông Hộ', stand: [0, -14.6], may: [3.6, 4.4, -4.4, -1.3, 1.6, -19], loi: 'Toà bảy gian đầu tiên của khu thờ Phật. Thắp hương ở lư công đồng ngoài sân, không mang hương vào trong chùa.' },
     { id: 'vuondai', ten: 'Điện thờ Phật', stand: [8.6, -34.2], may: [10.4, 3.4, -38.8, 7.2, 1.2, -30], loi: 'Ống muống nối chùa Ông Hộ với điện Phật. Hai bên là vườn cây đại, hành lang chạy dọc phía ngoài.' },
     { id: 'denthanh', ten: 'Đền Thánh', stand: [3.6, -49.4], qua: [[3.9, -43], [3.9, -47.6]], may: [4.4, 1.7, -46.7, 4.2, 1.15, -51, 66], loi: 'Đền thờ Thiền sư Dương Không Lộ ở sau chùa Phật: Giá Roi, Thiêu Hương, Phụ Quốc rồi Thượng Điện.' },
-    { id: 'gacchuong', ten: 'Gác chuông', stand: [4.8, -70], may: [12, 9, -60, 0, 2.8, -72.5], loi: 'Gác chuông gỗ ba tầng, mười hai mái đao, cao khoảng 11,5 mét. Tầng dưới treo khánh đá, các tầng trên treo chuông đồng.' },
-    { id: 'vuonthap', ten: 'Vườn tháp', stand: [-.6, -84.5], may: [1.8, 3.8, -77.4, -2.4, 1.2, -90], loi: 'Sau gác chuông là vườn cây và những ngôi tháp gạch, lối đi xuống nhà Tổ, nhà Mẫu.' },
+    { id: 'gacchuong', ten: 'Gác chuông', stand: [4.8, -72.4], may: [12, 9, -62, 0, 2.8, -75.5], loi: 'Gác chuông gỗ ba tầng, mười hai mái đao, cao khoảng 11,5 mét. Tầng dưới treo khánh đá, các tầng trên treo chuông đồng.' },
+    { id: 'vuonthap', ten: 'Vườn tháp', stand: [-.6, -87], may: [1.8, 3.8, -80.6, -2.4, 1.2, -92], loi: 'Sau gác chuông là vườn cây và những ngôi tháp gạch, lối đi xuống nhà Tổ, nhà Mẫu.' },
     { id: 'nhato', ten: 'Nhà Tổ, nhà Mẫu', stand: [0, -96], may: [0, 4.4, -87.5, 0, 1.6, -103], loi: 'Nhà Tổ ở chính giữa phía sau, phủ Mẫu ở bên Đông, nhà Tứ Ân ở bên Tây.' }
 ];
 
@@ -50,7 +50,7 @@ export const NUT = {
     cong: [0, 40], tqng: [0, 31.4], boN: [0, 28.4], dN: [43.4, 28.4], tN: [-43.4, 28.4], dB: [43.4, 2.2], tB: [-43.4, 2.2], boB: [0, 2.2],
     gd: [16, 2.2], gt: [-16, 2.2], gdT: [16, -2.8], gtT: [-16, -2.8], sdB: [14.3, -16.4], stB: [-14.3, -16.4], ongho: [0, -16.4],
     cgd: [10.2, -17.6], cgt: [-10.2, -17.6], cdd: [10.2, -23], cdt: [-10.2, -23], hd1: [9.4, -33], ht1: [-9.4, -33], hd2: [9.4, -40.9], ht2: [-9.4, -40.9], denthanh: [0, -40.9],
-    hd3: [9.4, -68.3], ht3: [-9.4, -68.3], sau: [0, -68.5], ngd: [17.4, -68.3], ngt: [-17.4, -68.3], rd: [17.4, -77.5], rt: [-17.4, -77.5], vd: [9, -77.5], vt: [-9, -77.5], vg: [0, -77.5],
+    hd3: [9.4, -68.3], ht3: [-9.4, -68.3], sau: [0, -68.5], ngd: [17.4, -68.3], ngt: [-17.4, -68.3], rd: [17.4, -80.5], rt: [-17.4, -80.5], vd: [9, -80.5], vt: [-9, -80.5], vg: [0, -80.5],
     vuonthap: [0, -82], s1: [0, -96.5], sd: [11, -96.5], st: [-11, -96.5]
 };
 export const DOAN = 'cong-tqng tqng-boN boN-dN boN-tN dN-dB tN-tB dB-gd tB-gt gd-boB boB-gt gd-gdT gt-gtT gdT-sdB gtT-stB sdB-ongho stB-ongho sdB-cgd stB-cgt cgd-cdd cgt-cdt cdd-hd1 cdt-ht1 hd1-hd2 ht1-ht2 hd2-denthanh ht2-denthanh hd2-hd3 ht2-ht3 hd3-sau ht3-sau hd3-ngd ht3-ngt ngd-rd ngt-rt rd-vd rt-vt vd-vg vt-vg vg-vuonthap vuonthap-s1 s1-sd s1-st'.split(' ').map(d => d.split('-'));
