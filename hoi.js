@@ -1282,18 +1282,22 @@ const Hoi = (() => {
         [V, 600, 15.68], [P, 900, 17.6, .088], [V, 400, 19.2], [V, 400, 14.88], [V, 700, 12.16], [V, 400, 13.44], [V, 600, 12.8]];
     const CHU = 'aăâbcdđeêghiklmnoôơpqrstuưvxy àáảãạ ằắẳẵặ ầấẩẫậ èéẻẽẹ ềếểễệ ìíỉĩị òóỏõọ ồốổỗộ ờớởỡợ ùúủũụ ừứửữự ỳýỷỹỵ ABCDĐEGHIKLMNOPQRSTUVXY 0123456789 .,:!?';
     const ranh = window.requestIdleCallback ? f => requestIdleCallback(f) : f => setTimeout(f, 120);
-    let cham = 0, hop = null;
+    const MANH = CHU.match(/.{1,9}/gu); // mỗi lát chỉ vài chữ, để không lát nào đủ dài thành một cú khựng
+    let cham = 0, hop = null, manh = 0, nghi = 60;
     const ban = () => { cham = performance.now(); }, su = ['pointerdown', 'pointermove', 'scroll', 'keydown', 'touchmove'];
     const buoc = () => {
         if (!kieu.length) { hop?.remove(); su.forEach(t => removeEventListener(t, ban, true)); return; }
         // Đang chơi, đang chạm hay trang bị che thì nhường, lát nữa thử lại
-        if (document.hidden || performance.now() - cham < 500 || document.querySelector('#screen-hoi.active')) { setTimeout(() => ranh(buoc), 700); return; }
-        const [ho, dam, co, gian = 0] = kieu.shift(), phong = `${dam} ${co}px "${ho}"`;
-        if (document.fonts.check(phong, 'aạ')) { // phông chưa tải thì bỏ qua, không tải thêm chỉ để hâm
+        if (document.hidden || performance.now() - cham < 900 || document.querySelector('#screen-hoi.active')) { setTimeout(() => ranh(buoc), 700); return; }
+        const [ho, dam, co, gian = 0] = kieu[0], phong = `${dam} ${co}px "${ho}"`;
+        if (!document.fonts.check(phong, 'aạ')) { kieu.shift(); manh = 0; } else { // phông chưa tải thì bỏ qua, không tải thêm chỉ để hâm
             if (!hop) { hop = document.createElement('div'); hop.setAttribute('aria-hidden', 'true'); hop.style.cssText = 'position:fixed;left:-999px;top:0;width:300px;height:10px;visibility:hidden;pointer-events:none;contain:strict'; document.body.append(hop); }
-            const p = document.createElement('p'); p.style.cssText = `font:${phong};letter-spacing:${gian || 'normal'}${gian ? 'px' : ''}`; p.textContent = CHU; hop.replaceChildren(p); void p.offsetWidth;
+            const p = document.createElement('p'); p.style.cssText = `font:${phong};letter-spacing:${gian || 'normal'}${gian ? 'px' : ''}`; p.textContent = MANH[manh]; hop.replaceChildren(p);
+            const t = performance.now(); void p.offsetWidth;
+            nghi = Math.min(400, 40 + (performance.now() - t) * 4); // máy càng yếu càng nghỉ lâu giữa hai lát
+            if (++manh >= MANH.length) { manh = 0; kieu.shift(); }
         }
-        setTimeout(() => ranh(buoc), 60);
+        setTimeout(() => ranh(buoc), nghi);
     };
     su.forEach(t => addEventListener(t, ban, { capture: true, passive: true }));
     const bat = () => setTimeout(() => ranh(buoc), 1500);
