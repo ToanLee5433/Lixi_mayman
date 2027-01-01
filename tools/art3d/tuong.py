@@ -247,6 +247,8 @@ class Nan:
         idx = np.clip(np.round(ij).astype(int), 0, np.array(self.f.shape) - 1)
         c = np.array(self.bang, np.uint8)[self.nhan[idx[:, 0], idx[:, 1], idx[:, 2]]]
         t = np.array(t, np.int64)
+        for cu, moi in getattr(self, 'thay', {}).items():
+            c[(c == np.array(cu, c.dtype)).all(axis=1)] = moi
         if getattr(self, 'nuong', False):
             c = self._nuong(v, n, c)
         # mặt quay ra ngoài theo pháp tuyến
@@ -326,7 +328,20 @@ def dx2(s, ds):
 
 # ---------- Đầu tượng Phật (Tam Thế): mặt thuôn đầy đặn, mắt khép nhìn xuống, mũi cao thẳng, môi khép, tai dài liền khối ----------
 # Tỉ lệ đo trên ảnh chính diện hai vị Tam Thế: cao 2.0, đầu (cằm tới đỉnh tóc) .70, mặt rộng .42.
-def dau_phat(N):
+def mu_thien(N):
+    """Mũ thiên quan: vành mũ, hàng lá đề dựng quanh đầu (Bồ Tát, Thập điện, Hộ pháp)."""
+    vanh = [(math.sin(a) * .222, 1.70 + .012 * math.cos(a), math.cos(a) * .226 - .012) for a in np.linspace(0, 2 * PI, 60)]
+    N.ong(vanh, .02, VIEN, .008)
+    N.cau((0, 1.76, -.02), (.17, .11, .17), TOC, .03)
+    for i, a in enumerate(np.linspace(-PI * .62, PI * .62, 7)):
+        cao = .19 if i == 3 else (.15 if i % 2 else .12)
+        x, z = math.sin(a) * .215, math.cos(a) * .218 - .012
+        N.cau((x, 1.72 + cao * .5, z), (.05, cao * .62, .022), VIEN, .008, quay=a)
+        N.cau((x * 1.06, 1.72 + cao * .42, z * 1.06 + .002), (.018, .022, .016), NGOC, .002, quay=a)
+    N.ong([(0, 1.84, -.03), (0, 1.94, -.03)], [.05, .02], VIEN, .02)
+
+
+def dau_phat(N, toc=True):
     # khối sọ và mặt
     N.cau((0, 1.61, -.005), (.207, .215, .212), DA, .03)
     N.cau((0, 1.515, .022), (.19, .175, .18), DA, .05)
@@ -383,6 +398,8 @@ def dau_phat(N):
         e = np.sqrt((x / .219) ** 2 + ((y - 1.625) / .228) ** 2 + ((z + .012) / .222) ** 2)
         return np.maximum((e - 1) * .22, chan_toc(x, z) - y)
 
+    if not toc:
+        return
     N.them((-.23, 1.43, -.25), (.23, 1.87, .22), mu_toc, TOC, .006)
     N.cau((0, 1.845, -.02), (.112, .085, .112), TOC, .03)
     for tam, rad, n, rc, duoi in [((0, 1.625, -.012), (.219, .228, .222), 560, .0185, None), ((0, 1.845, -.02), (.112, .085, .112), 120, .017, 1.832)]:
@@ -419,7 +436,93 @@ def than(N):
     N.them((-.72, Y[0], -.36), (.72, Y[-1], .45), ham, AO, .0)
 
 
-def tam_the():
+def _dau(toc=True, mu=False, doi=None):
+    D = Nan((-.27, 1.13, -.28), (.27, 2.0, .28), .0038)
+    D.nuong = True
+    D.min_ = 1.0
+    D.kim = .12
+    D.thay = doi or {}
+    dau_phat(D, toc)
+    if mu:
+        mu_thien(D)
+    return D
+
+
+PHONG = (1.2, (0, 1.27, -.012))       # phóng đầu cho đúng tỉ lệ ảnh
+NGA = (212, 170, 122, 1)              # mặt ngà của La Hán, Bồ Tát
+
+
+def dau_phat_():
+    return [(_dau(), 9000, 1400, PHONG)]
+
+
+def dau_tang():
+    return [(_dau(toc=False, doi={DA: NGA, AO: NGA}), 7000, 1200, PHONG)]
+
+
+def dau_mu():
+    return [(_dau(toc=False, mu=True), 10000, 1800, PHONG)]
+
+
+# ---------- Thân đứng (Phật A Di Đà tiếp dẫn, Hộ pháp): áo dài chấm chân, một tay buông, một tay ngang bụng ----------
+LAT_DUNG = [(0.0, .30, .22, -.2, 2.6), (.08, .37, .25, -.23, 2.5), (.5, .33, .22, -.22, 2.4), (1.0, .34, .21, -.22, 2.3),
+            (1.45, .36, .22, -.22, 2.4), (1.8, .34, .20, -.21, 2.4), (2.05, .39, .20, -.23, 2.4), (2.2, .40, .17, -.23, 2.3),
+            (2.3, .31, .13, -.2, 2.1), (2.38, .17, .08, -.15, 2.0), (2.42, .09, .04, -.11, 2.0)]
+
+
+def than_dung():
+    N = Nan((-.72, -.04, -.32), (.72, 2.48, .42), .008)
+    N.nuong = True
+    N.min_ = .6
+    Y, X, F, B, E = (np.array(c, float) for c in zip(*LAT_DUNG))
+
+    def ham(x, y, z):
+        xa, zf, zb, n = (np.interp(y, Y, c) for c in (X, F, B, E))
+        zc, hz = (zf + zb) * .5, (zf - zb) * .5
+        q = ((np.abs(x) / xa) ** n + (np.abs(z - zc) / hz) ** n) ** (1 / n)
+        return np.maximum((q - 1) * np.minimum(xa, hz), np.maximum(Y[0] - y, y - Y[-1]))
+
+    N.them((-.45, 0, -.3), (.45, 2.43, .3), ham, AO, .0)
+    for s in (-1, 1):
+        N.cau((s * .1, .035, .24), (.07, .04, .12), DA, .01)                       # bàn chân ló dưới gấu
+        N.cau((s * .33, 2.12, -.02), (.12, .11, .15), AO, .08)                     # bờ vai
+    # tay phải (bên trái người xem) buông xuống, lòng bàn tay hướng ra
+    N.ong([(-.36, 2.12, 0), (-.47, 1.7, .03), (-.47, 1.3, .08)], [.1, .095, .105], AO, .04)
+    N.ong([(-.47, 1.3, .08), (-.47, 1.08, .12)], [.04, .036], DA, .015)
+    N.cau((-.47, .99, .135), (.052, .08, .022), DA, .012)
+    for i in range(4):
+        x = -.502 + i * .022
+        N.ong([(x, .95, .14), (x, .83 + .012 * abs(i - 1.5), .15)], [.0125, .0095], DA, .004)
+    N.ong([(-.43, 1.02, .14), (-.4, .93, .15)], [.017, .012], DA, .006)
+    # tay trái co ngang bụng, ngửa lên
+    N.ong([(.36, 2.12, 0), (.45, 1.75, .02), (.4, 1.45, .14)], [.1, .095, .1], AO, .04)
+    N.ong([(.4, 1.45, .14), (.14, 1.48, .27)], [.085, .04], AO, .03)
+    N.cau((.08, 1.49, .29), (.085, .024, .055), DA, .012)
+    for i in range(4):
+        z = .255 + i * .024
+        N.ong([(.06, 1.492, z), (-.04, 1.5, z)], [.012, .0095], DA, .003)
+    for s in (-1, 1):
+        N.ong(duong([(s * .43, 1.42, .04), (s * .47, 1.05, .02), (s * .4, .62, .0)]), .055, AO, .06)   # ống tay rộng rủ
+    # nẹp áo, thắt lưng, nếp rủ thẳng và vòng cung
+    for s in (-1, 1):
+        ve = N.dan([(s * x, y) for x, y in ((.09, 2.31), (.14, 2.12), (.15, 1.85), (.12, 1.62), (.1, 1.5))], 0.0, 10)
+        N.dai(ve, .03, -.011)
+        N.son_ong(ve, .012, VIEN)
+        for x in (.05, .13, .21, .28):
+            ve = N.dan([(s * x * .7, 1.42), (s * x * .9, .9), (s * x, .45), (s * x * 1.08, .12)], 0.0, 10)
+            N.nep(ve, .012, -.0085)
+            N.nep([(px + s * .024, py, pz) for px, py, pz in ve], .01, .007)
+    for yy, r in ((2.06, .11), (1.93, .17), (1.8, .22)):
+        ve = N.dan([(-r, yy + .14), (-r * .6, yy + .02), (0, yy - .02), (r * .6, yy + .02), (r, yy + .14)], 0.0, 10)
+        N.nep(ve, .011, -.007)
+    ve = N.dan([(-.3, 1.44), (0, 1.41), (.3, 1.44)], 0.0, 12)
+    N.dai(ve, .035, -.014)
+    N.son_ong(ve, .03, VIEN)
+    N.ong(N.dan([(-.33, .075), (0, .05), (.33, .075)], -.006, 12), .012, VIEN, .006)
+    return [(N, 11000, 2600)]
+
+
+def than_ngoi():
     N = Nan((-.8, -.06, -.44), (.8, 1.37, .56), .0064)
     than(N)
     for s in (-1, 1):
@@ -524,15 +627,11 @@ def tam_the():
             T.ong([(s * .04, yy + .002, z), (-s * (dai_ - .065), yy + .002, z), (-s * (dai_ - .035), yy + .006, z)], [.0122, .0115, .0088], DA, .0015)
     for s in (-1, 1):
         T.ong(duong([(s * .095, .418, .34), (s * .072, .455, .35), (s * .04, .485, .36), (s * .008, .497, .365)]), [.0185] * 14 + [.0145] * 14 + [.0105] * 15, DA, .004)
-    D = Nan((-.27, 1.13, -.28), (.27, 2.0, .28), .0036)
-    dau_phat(D)
-    D.min_ = 1.0
     N.min_ = .6
-    D.kim = .12                  # mặt tượng sơn thếp đều, không viền vàng
-    for K in (N, T, D):
+    for K in (N, T):
         K.nuong = True
     gon = (np.array((.875, 1.0, .93), np.float32), (0, 0, 0))
-    return [(N, 38000, 8000, gon), (D, 30000, 4200, (1.2, (0, 1.27, -.012))), (T, 7000, 1500, gon)]
+    return [(N, 11000, 2200, gon), (T, 2600, 700, gon)]
 
 # ---------- Đài sen: lõi bầu dục, hai lớp cánh lớn đầu nhọn sơn son, viền vàng ----------
 def dai_sen():
@@ -569,11 +668,11 @@ def dai_sen():
             N.ong([diem(0, .1, .04), diem(0, .6, .05), diem(0, .99, .03)], [.016, .012, .006], SEN, .02)
     for y, r, m in ((-.012, 1.0, VIEN), (-.505, .99, VIEN)):
         N.ong([(math.sin(a) * RX * r, y, Z + math.cos(a) * RZ * r) for a in np.linspace(0, 2 * PI, 80)], .02, m, .004)
-    return [(N, 12000, 3600)]
+    return [(N, 5000, 1500)]
 
 
 # tên -> hàm nặn; mỗi hàm trả [(khối, số tam giác gần, số tam giác xa), ...]
-MAU = {'tam_the': tam_the, 'dai_sen': dai_sen}
+MAU = {'than_ngoi': than_ngoi, 'dau_phat': dau_phat_, 'dau_tang': dau_tang, 'dau_mu': dau_mu, 'than_dung': than_dung, 'dai_sen': dai_sen}
 
 
 def goi(cac, dich):
