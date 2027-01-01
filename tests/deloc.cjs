@@ -49,4 +49,9 @@ for (let p = 0; p < 4; p++) for (let v = 0; v < 4; v++) {
     assert.equal(brain.ve('An', p, v).length, 18);
 }
 assert.equal(brain.cleanName('<img src=x>'), 'img srcx');
+// Câu Tết hỏi nhiều: đáp ngay trên máy, và không giành câu chuyện trò khác.
+for (const [hoiGi, chu] of [['cúng ông táo ngày nào, cúng cái gì', /23 tháng Chạp.*30\/1\/2027/], ['rứa mùng 2 đi mô', /ngoại/], ['sao tết lại kiêng quét nhà vậy dê', /tài lộc/], ['mâm ngũ quả miền bắc gồm những quả gì', /chuối/], ['miền nam mâm ngũ quả có quả gì', /mãng cầu/]]) {
+    const dap = say(hoiGi); assert.ok(dap.chac, hoiGi); assert.match(dap.text, chu, hoiGi);
+}
+for (const hoiGi of ['kể chuyện ông táo cho con nghe', 'mùng 2 này tui buồn quá', 'viết thơ về mâm ngũ quả miền bắc']) assert.doesNotMatch(say(hoiGi).text, /tháng Chạp|Tết mẹ|Nải chuối/, hoiGi);
 console.log('Dê Lộc tests passed.');
