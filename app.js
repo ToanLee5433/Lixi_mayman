@@ -1159,7 +1159,8 @@ const App = {
         document.getElementById('music-picker').value = src;
         this._band = src === 'dan-nhac'; // dàn nhạc tự hoà tấu bằng mã, không tải tệp nhạc
         audio.pause();
-        if (!this._band) { audio.src = src; audio.volume = Sound.musicVolume; }
+        // Mỗi bài gần 4 MB nên lấy ở kho hình để đỡ tốn băng thông Firebase, kho hỏng thì playMusic quay về bài cùng tên miền.
+        if (!this._band) { audio.dataset.goc = src; audio.src = (document.documentElement.dataset.kho || '') + src; audio.volume = Sound.musicVolume; }
         preferences.setItem('lixi-music', src);
         if (playing) this.playMusic(true);
     },
@@ -1231,7 +1232,14 @@ const App = {
         const audio = document.getElementById('bgMusic');
         if (!on) { audio.pause(); this._danNhac = false; if (!this._gameTune) Nhac.stop(); }
         else if (this._band) { this._danNhac = Nhac.start(this._gameTune || 'hoi'); if (!this._danNhac) this.showToast('Chưa phát được nhạc. Hãy thử lại.'); }
-        else { if (!this._gameTune) Nhac.stop(); audio.volume = Sound.musicVolume; audio.play().catch(() => { this._musicSync(); this.showToast('Chưa phát được nhạc. Hãy thử lại.'); }); }
+        else {
+            if (!this._gameTune) Nhac.stop(); audio.volume = Sound.musicVolume;
+            audio.play().catch(error => {
+                const goc = audio.dataset.goc;
+                if (error.name === 'NotSupportedError' && goc && audio.getAttribute('src') !== goc) { audio.src = goc; return this.playMusic(true); }
+                this._musicSync(); this.showToast('Chưa phát được nhạc. Hãy thử lại.');
+            });
+        }
         this._musicSync();
     },
     // Nhạc của trò chơi: vào trò thì tự lên, rời trò thì trả lại nhạc nền khách đang nghe. tune: 'hoi' | 'dem' | 'gay' | null
@@ -2299,7 +2307,9 @@ const App = {
         } catch (e) {
             if (e.name === 'AbortError') return;
             window.Dem?.hong('vao-phong', e);
-            bao((e.code?.startsWith('auth/') ? 'Chưa vào được bằng tài khoản khách. Hãy thử đăng nhập.' : e.message) || 'Không tham gia được phòng. Hãy thử lại.');
+            // Đông người chung một mạng (4G, wifi công cộng) thì máy chủ chặn bớt tài khoản khách mới, mỗi giờ 100 máy.
+            const khach = { 'auth/too-many-requests': 'Mạng này đang có quá nhiều máy mới vào cùng lúc. Đổi giữa 4G và wifi, đợi ít phút, hoặc đăng nhập Google rồi vào.', 'auth/network-request-failed': 'Mạng đang yếu nên chưa vào được. Bạn bấm Vào phòng lại nhé.' }[e.code];
+            bao((e.code?.startsWith('auth/') ? khach || 'Chưa vào được bằng tài khoản khách. Hãy thử đăng nhập.' : e.message) || 'Không tham gia được phòng. Hãy thử lại.');
         } finally {
             this._joining = false;
             btn.disabled = false; if (!o) btn.textContent = 'Vào phòng';

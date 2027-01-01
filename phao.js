@@ -89,10 +89,11 @@ const Phao = (() => {
         $('ru').onclick = () => { if (ChoiBan.tenSach($('ten').value)) return $('mo').click(); $('ten').scrollIntoView({ block: 'center', behavior: kit.calm() ? 'auto' : 'smooth' }); $('ten').focus({ preventScroll: true }); App.showToast('Gõ tên bạn rồi bấm Mở bàn rủ cả nhà.'); };
         const ngoi = async (b, lam) => {
             const ten = ChoiBan.tenSach($('ten').value) || ''; if (!ten) { App.showToast('Cho xin cái tên để cả bàn còn gọi.', 'error'); $('ten').focus(); return; }
-            nho.ten = ten; luu(); const cu = b.textContent; b.disabled = true; b.textContent = 'Đang kê mâm…';
+            if (stage.dataset.dangVao) { App.showToast('Đang vào bàn rồi, đợi một chút nha.'); return; }
+            stage.dataset.dangVao = '1'; nho.ten = ten; luu(); const cu = b.textContent; b.disabled = true; b.textContent = 'Đang kê mâm…';
             try { const t = await lam(ten); if (!stage.isConnected || !stage.contains(b)) { t.leave(); return; } choi(t); }
             catch (error) { App.showToast(/[À-ỹ]/.test(error?.message || '') ? error.message : 'Chưa vào được bàn. Kiểm tra mạng rồi thử lại nhé.', 'error'); }
-            finally { if (b.isConnected) { b.disabled = false; b.textContent = cu; } }
+            finally { delete stage.dataset.dangVao; if (b.isConnected) { b.disabled = false; b.textContent = cu; } }
         };
         $('mo').onclick = e => ngoi(e.currentTarget, ten => B.create(ten, { t: nho.kieu, c: nho.che, m: true, so: nho.so, b: true }, nho.mat));
         $('vao').onsubmit = e => { e.preventDefault(); const m = B.clean($('ma').value); if (!B.valid(m)) { App.showToast('Mã bàn gồm 6 chữ cái.', 'error'); return; } ngoi(e.target.querySelector('button'), ten => B.join(m, ten, nho.mat)); };
