@@ -131,6 +131,31 @@ const chamTro = (w = 1024, h = 512) => anh(w, h, c => {
     for (let i = 0; i < 7; i++) sen(w * (i + .5) / 7, h * (i % 2 ? .62 : .5), i === 3 ? 92 : 62);
     c.strokeStyle = '#ffd86a'; c.lineWidth = 16; c.strokeRect(8, 8, w - 16, h - 16);
 });
+/** Ván bệ thờ: sơn son, khung vàng, hai rồng chầu ngọc chạm nổi thếp vàng (theo bệ ban Tam Bảo chùa Keo). */
+const chamRong = () => anh(1024, 320, (c, w, h) => {
+    c.fillStyle = '#6a100d'; c.fillRect(0, 0, w, h); c.lineCap = c.lineJoin = 'round';
+    c.strokeStyle = '#c9972f'; c.lineWidth = 10; c.strokeRect(10, 10, w - 20, h - 20); c.lineWidth = 3; c.strokeRect(26, 26, w - 52, h - 52);
+    const net = (ds, r, m) => { c.strokeStyle = m; c.lineWidth = r; c.beginPath(); c.moveTo(ds[0], ds[1]); for (let i = 2; i + 5 < ds.length; i += 6) c.bezierCurveTo(ds[i], ds[i + 1], ds[i + 2], ds[i + 3], ds[i + 4], ds[i + 5]); c.stroke(); };
+    const may = (x, y, r, d) => { c.beginPath(); for (let t = 0; t < 5; t += .25) { const q = r * (1 - t / 6); c.lineTo(x + Math.cos(t * d) * q, y + Math.sin(t * d) * q); } c.stroke(); };
+    const rong = () => {
+        const than = [70, 232, 110, 110, 190, 90, 232, 160, 272, 232, 340, 236, 372, 170, 396, 120, 396, 100, 420, 96];
+        c.strokeStyle = '#a87822'; c.lineWidth = 5; for (const [x, y, r, d] of [[96, 92, 34, 1], [206, 262, 30, -1], [318, 82, 36, -1], [452, 258, 30, 1], [150, 62, 22, -1], [300, 282, 20, 1]]) may(x, y, r, d);
+        for (const [x, y, dx] of [[128, 142, -1], [262, 218, 1], [366, 182, 1]]) { net([x, y, x + dx * 10, y + 30, x + dx * 24, y + 44, x + dx * 42, y + 52], 11, '#d8a436'); for (let k = -1; k <= 1; k++) net([x + dx * 42, y + 52, x + dx * 54, y + 54 + k * 9, x + dx * 60, y + 56 + k * 14, x + dx * 66, y + 52 + k * 20], 4, '#f0c45a'); }
+        net(than, 40, '#8a5a14'); net(than, 32, '#d8a436'); net(than, 10, '#f4cd68');
+        c.strokeStyle = '#7c4e10'; c.lineWidth = 3; const B = (a, b, cc, d, t) => { const u = 1 - t; return u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * cc + t * t * t * d; };
+        let x0 = than[0], y0 = than[1]; for (let i = 2; i + 5 < than.length; i += 6) { for (let t = .06; t < 1; t += .11) { const x = B(x0, than[i], than[i + 2], than[i + 4], t), y = B(y0, than[i + 1], than[i + 3], than[i + 5], t); c.beginPath(); c.arc(x, y, 12, .3, 2.6); c.stroke(); net([x, y - 17, x - 4, y - 28, x + 2, y - 34, x + 12, y - 36], 5, '#f0c45a'); c.strokeStyle = '#7c4e10'; c.lineWidth = 3; } x0 = than[i + 4]; y0 = than[i + 5]; }
+        // đầu rồng quay vào giữa
+        c.fillStyle = '#e0ac3c'; c.beginPath(); c.moveTo(404, 74); c.quadraticCurveTo(448, 58, 470, 84); c.lineTo(500, 88); c.quadraticCurveTo(506, 104, 488, 108); c.lineTo(450, 106); c.lineTo(484, 122); c.quadraticCurveTo(470, 140, 440, 132); c.quadraticCurveTo(408, 124, 404, 74); c.fill();
+        c.fillStyle = '#6a100d'; c.beginPath(); c.arc(446, 84, 8, 0, 7); c.fill(); c.fillStyle = '#ffe7a0'; c.beginPath(); c.arc(447, 83, 3.5, 0, 7); c.fill();
+        for (const ds of [[424, 68, 410, 40, 388, 36, 366, 44], [440, 66, 436, 38, 420, 26, 398, 24]]) net(ds, 8, '#f0c45a');
+        for (let k = 0; k < 5; k++) net([408, 82 + k * 12, 382, 74 + k * 16, 372, 92 + k * 18, 346, 74 + k * 22], 6, '#eab84a');
+        net([496, 92, 512, 70, 500, 52, 482, 56], 4, '#f4cd68'); net([470, 132, 478, 150, 466, 166, 448, 160], 4, '#f4cd68');
+    };
+    rong(); c.save(); c.translate(w, 0); c.scale(-1, 1); rong(); c.restore();
+    const g = c.createRadialGradient(w / 2, 122, 4, w / 2, 122, 34); g.addColorStop(0, '#fff4c4'); g.addColorStop(1, '#d8851c'); c.fillStyle = g; c.beginPath(); c.arc(w / 2, 122, 28, 0, 7); c.fill();
+    for (let i = 0; i < 7; i++) { const a = -Math.PI / 2 + (i - 3) * .34; net([w / 2 + Math.cos(a) * 34, 122 + Math.sin(a) * 34, w / 2 + Math.cos(a) * 50 - 6, 122 + Math.sin(a) * 50, w / 2 + Math.cos(a) * 54 + 6, 122 + Math.sin(a) * 58, w / 2 + Math.cos(a) * 70, 122 + Math.sin(a) * 72], 6, '#eab84a'); }
+    c.strokeStyle = '#c9972f'; c.lineWidth = 5; for (let i = 0; i < 9; i++) may(140 + i * 93, 292, 15, i % 2 ? 1 : -1);
+});
 /** Cửa sổ chữ Thọ: song gỗ trước nền trăng mờ. */
 const chuTho = (nen = '#17204a') => anh(256, 256, (c, w) => { c.fillStyle = nen; c.fillRect(0, 0, w, w); c.strokeStyle = '#4a1c10'; c.lineWidth = 15; c.strokeRect(8, 8, w - 16, w - 16); c.lineWidth = 11; c.beginPath(); c.arc(w / 2, w / 2, 92, 0, 7); c.stroke(); for (let i = 0; i < 8; i++) { const a = i * PI / 4; c.beginPath(); c.moveTo(w / 2 + Math.cos(a) * 44, w / 2 + Math.sin(a) * 44); c.lineTo(w / 2 + Math.cos(a) * 180, w / 2 + Math.sin(a) * 180); c.stroke(); } c.beginPath(); c.arc(w / 2, w / 2, 44, 0, 7); c.stroke(); c.strokeRect(w / 2 - 20, w / 2 - 20, 40, 40); });
 
@@ -187,8 +212,12 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
     tam(mCham, 3.9, .73, 0, 5.62, -10.7);
 
     // ----- Bàn thờ ba tầng -----
-    const bac = (w, h, d, z) => { H(w, h, d, 0, h / 2, z, SON, 1); H(w + .1, .09, d + .1, 0, h, z, VANG, 2); H(w + .06, .08, d + .06, 0, .06, z, VANG, 2); tam(mCham, w - .3, Math.max(.3, h - .34), 0, h / 2, z + d / 2 + .012); };
+    // Bệ sơn son, gờ chỉ vàng; mặt trước bậc ngoài là hai ván chạm rồng, các bậc trên là dải chạm hẹp
+    const mRong = coAnh(chamRong()), LACSON = '#6a100d', CHIVANG = '#c9972f';
+    const bac = (w, h, d, z) => { H(w, h, d, 0, h / 2, z, LACSON, 1); H(w + .08, .05, d + .08, 0, h, z, CHIVANG, 2); H(w + .04, .06, d + .04, 0, h - .13, z, LACSON, 1); H(w + .06, .025, d + .06, 0, h - .18, z, CHIVANG, 2); H(w + .06, .08, d + .06, 0, .05, z, CHIVANG, 2); };
     bac(5.0, 1.55, 1.0, -13.2); bac(4.6, 2.3, 1.1, -14.3); bac(4.2, 2.75, 1.4, -15.7);
+    for (const s of [-1, 1]) tam(mRong, 2.36, 1.14, s * 1.22, .72, -12.688);
+    for (const [w, y, z] of [[4.5, 1.86, -13.738], [4.1, 2.47, -14.988]]) for (const s of [-1, 1]) tam(mRong, w / 2 - .06, .34, s * w / 4, y, z);
 
     // ----- Tượng: dáng ngồi thiền trên đài sen, vàng son, đặt cao và trang nghiêm -----
     function daiSen(x, y, z, r, cao, n) {
@@ -212,25 +241,33 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
     }
     // Bậc cao nhất: ba pho Tam Thế, khối nặn theo ảnh chùa Keo (tools/art3d/tuong.py), tải sau; không tải được thì dùng tượng đơn giản
     { const k = .9, cho = [-1.5, 0, 1.5];
-        taiGoi(null, 'art/3d/chua-tuong.bin?v=cd3').then(kho => {
-            const dat = (ten, x, y, z, co) => { const m = new T.Mesh(kho[ten].find(q => q.n === (nhe ? 'xa' : 'gan')).g, vat); m.position.set(x, y + .56 * co, z); m.scale.setScalar(co); trong.add(m); };
-            for (const ten of ['dai_sen', 'than_ngoi', 'dau_phat']) for (const x of cho) dat(ten, x, 2.72, -15.35, k);
+        taiGoi(null, `art/3d/chua-tuong${nhe ? '-nhe' : ''}.bin?v=cd6`).then(kho => {
+            const dat = (ten, x, y, z, co, ngang = 1) => { const m = new T.Mesh(kho[ten].find(q => q.n === (nhe ? 'xa' : 'gan')).g, vat); m.position.set(x, y, z); m.scale.set(co * ngang, co, co * ngang); trong.add(m); };
+            const ngoi = (x, day, z, co, than, ngang = 1) => { dat('dai_sen', x, day + .56 * co, z, co, ngang); for (const ten of than) dat(ten, x, day + .56 * co, z, co); };
+            for (const x of cho) ngoi(x, 2.72, -15.35, k, ['than_ngoi', 'dau_phat']);
             // lớp giữa, trước ba pho Tam Thế: Quan Âm Chuẩn Đề mười hai tay
-            for (const ten of ['dai_sen', 'than_ngoi', 'dau_cd', 'cd_tay']) dat(ten, 0, 2.3, -14.3, .86);
+            ngoi(0, 2.3, -14.3, .86, ['than_cd', 'dau_cd', 'cd_tay'], 1.2);
+            // hai góc trước: Phổ Hiền cưỡi voi trắng bên trái người xem, Văn Thù cưỡi sư tử xanh bên phải
+            for (const [x, con, mu] of [[-1.9, 'voi', 'dau_ph'], [1.9, 'su_tu', 'dau_vt']]) { dat(con, x, 1.57, -13.2, .6); ngoi(x, 1.57 + .7 * .6, -13.25, .62, ['than_cd', mu, 'tay_bt']); }
+            // đứng trước bệ: Phật A Di Đà tiếp dẫn
+            dat('dai_sen', 0, .74, -12.3, .42); dat('than_dung', 0, .74, -12.3, .8); dat('dau_phat', 0, .74 + 1.12 * .8, -12.3, .8);
         }).catch(e => { console.warn(e); const t = tho(), cu = vao; vao = t; for (const x of cho) tuong(x, 2.72, -15.35, k); luoi(t); vao = cu; }); }
+    // bệ gỗ sơn son dưới pho đứng
+    H(.7, .74, .5, 0, .37, -12.3, '#6a100d', 1); H(.76, .04, .56, 0, .72, -12.3, '#c9972f', 2);
     // Thích Ca sơ sinh đứng giữa vòng chín rồng
-    { const y = 1.6, z = -13.0; Tr(.3, .26, .14, 0, y, z, SON, 1); Ti([[0, 0], [.1, 0], [.085, .18], [.105, .36], [.06, .46], [0, .47]], 0, y + .14, z, '#ffc95e', 2, 12); Ca(.095, .11, .095, 0, y + .7, z, '#ffc95e', 2); On([[.08, y + .54, z], [.15, y + .7, z + .02], [.14, y + .87, z + .02]], .024, '#ffc95e', 2); On([[-.08, y + .54, z], [-.15, y + .38, z + .03], [-.15, y + .24, z + .04]], .024, '#ffc95e', 2);
-        On(cung(30, t => { const a = -PI * .06 + t * PI * 1.12; return [Math.cos(a) * .52, y + .34 + Math.sin(a) * .74, z - .08]; }), t => .02 + .016 * Math.sin(t * PI), VANG, 2); for (let i = 0; i < 9; i++) { const a = i / 8 * PI; Ca(.062, .062, .06, Math.cos(a) * .53, y + .34 + Math.sin(a) * .755, z - .06, '#ffd47a', 2); Ca(.02, .02, .02, Math.cos(a) * .53, y + .34 + Math.sin(a) * .755, z + .005, '#d8301c', 3); } }
+    { const X = 3.35, y = 1.05, z = -11.4; H(.9, y - .07, .7, X, (y - .07) / 2, z, LACSON, 1); H(1.0, .06, .8, X, y - .04, z, CHIVANG, 2); Tr(.3, .26, .14, X, y, z, SON, 1); Ti([[0, 0], [.1, 0], [.085, .18], [.105, .36], [.06, .46], [0, .47]], X, y + .14, z, '#ffc95e', 2, 12); Ca(.095, .11, .095, X, y + .7, z, '#ffc95e', 2); On([[X + .08, y + .54, z], [X + .15, y + .7, z + .02], [X + .14, y + .87, z + .02]], .024, '#ffc95e', 2); On([[X - .08, y + .54, z], [X - .15, y + .38, z + .03], [X - .15, y + .24, z + .04]], .024, '#ffc95e', 2);
+        On(cung(30, t => { const a = -PI * .06 + t * PI * 1.12; return [X + Math.cos(a) * .52, y + .34 + Math.sin(a) * .74, z - .08]; }), t => .02 + .016 * Math.sin(t * PI), VANG, 2); for (let i = 0; i < 9; i++) { const a = i / 8 * PI; Ca(.062, .062, .06, X + Math.cos(a) * .53, y + .34 + Math.sin(a) * .755, z - .06, '#ffd47a', 2); Ca(.02, .02, .02, X + Math.cos(a) * .53, y + .34 + Math.sin(a) * .755, z + .005, '#d8301c', 3); } }
     // Đèn hoa sen trên các tầng, thắp lần lượt từ ngoài vào
     const denSen = (x, y, z, dot, r = 0) => { Tr(.035, .05, .16, x, y, z, DONG, 2, 8); for (let i = 0; i < 7; i++) { const a = i / 7 * PI * 2; Ca(.032, .085, .018, x + Math.sin(a) * .07, y + .21, z + Math.cos(a) * .07, '#ff8ab0', 7, [Math.cos(a) * .6, a, 0], 8); } lua(x, y + .27, z, .34, dot, r); };
-    [[2.3, 1.6, -12.85, 4], [1.62, 1.6, -12.85, 5], [.94, 1.6, -12.85, 6]].forEach(([x, y, z, dot]) => { for (const s of [-1, 1]) denSen(s * x, y, z, dot, s * x > 0 && x > 2 ? 2.6 : 0); });
+    [[2.42, 1.6, -12.76, 4], [1.32, 1.6, -12.78, 5], [.62, 1.6, -12.8, 6]].forEach(([x, y, z, dot]) => { for (const s of [-1, 1]) denSen(s * x, y, z, dot, s * x > 0 && x > 2 ? 2.6 : 0); });
     for (const s of [-1, 1]) { denSen(s * 1.05, 2.35, -13.9, 7, 3.2); denSen(s * .88, 2.8, -15.1, 8, 3.2); denSen(s * 2.0, 2.8, -15.2, 8); }
     for (const s of [-1, 1]) { // lọ hoa đại và mâm quả hai đầu tầng
-        Ti([[0, 0], [.14, 0], [.2, .16], [.13, .34], [.08, .44], [.12, .52], [0, .52]], s * 2.05, 1.6, -13.35, '#2a5ab0', 1, 14);
-        for (let i = 0; i < 9; i++) { const a = i / 9 * PI * 2, x = s * 2.05 + Math.sin(a) * (.14 + (i % 3) * .06), y = 2.34 + (i % 4) * .13, z = -13.35 + Math.cos(a) * .14; On([[s * 2.05, 2.08, -13.35], [x, y, z]], .012, '#2f7d3a', 7, 4); Ca(.085, .055, .085, x, y, z, i % 3 ? '#ff7fa6' : '#ffd23a', 7, [.4, a, 0], 8); }
+        // hai lọ lớn men trắng xanh đặt dưới chân bệ như ảnh
+        Ti([[0, 0], [.17, 0], [.27, .28], [.21, .56], [.12, .68], [.19, .8], [0, .8]], s * 1.92, 0, -12.3, '#2a5ab0', 1, 14);
+        for (let i = 0; i < 9; i++) { const a = i / 9 * PI * 2, x = s * 1.92 + Math.sin(a) * (.08 + (i % 3) * .04), y = .98 + (i % 4) * .09, z = -12.3 + Math.cos(a) * .1; On([[s * 1.92, .78, -12.3], [x, y, z]], .012, '#2f7d3a', 7, 4); Ca(.085, .055, .085, x, y, z, i % 3 ? '#ff7fa6' : '#ffd23a', 7, [.4, a, 0], 8); }
     }
     const mamQua = (x, y, z, k = 1) => { Ti([[0, 0], [.12 * k, 0], [.07 * k, .1 * k], [.3 * k, .16 * k], [.3 * k, .19 * k], [0, .19 * k]], x, y, z, DONG, 2, 16); [[-.15, 0, '#f2a20c'], [.15, 0, '#3a9a30'], [0, -.14, '#f2c40c'], [0, .14, '#e8481a'], [0, 0, '#f2a20c']].forEach(([a, b, c], i) => Ca(.11 * k, .105 * k, .11 * k, x + a * k, y + (.28 + (i === 4 ? .16 : 0)) * k, z + b * k, c, 7, undefined, 10)); };
-    for (const s of [-1, 1]) mamQua(s * 1.35, 1.6, -13.1, 1.05);
+    for (const s of [-1, 1]) mamQua(s * .95, 1.6, -13.05, .8);
 
     // ----- Hương án: bàn son chạm, bát hương, đôi chân nến, đôi lọ sen -----
     const HZ = -11.55, HY = 1.08;
