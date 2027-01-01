@@ -5,7 +5,7 @@ import * as T from './three.js?v=188';
 import { tai } from './chay-canh.js?v=sua1';
 import { vatVS, vatFS } from './xuan-chua.js';
 
-export const napKho = (nhe, goc = '') => tai(null, `${goc}art/3d/den-thanh${nhe ? '-nhe' : ''}.bin?v=den3`);
+export const napKho = (nhe, goc = '') => tai(null, `${goc}art/3d/den-thanh${nhe ? '-nhe' : ''}.bin?v=den5`);
 
 export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
     const FS = vatFS(U.uDenC.value.length / 4), rac = [];
@@ -20,7 +20,7 @@ export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
     for (const [k, g] of Object.entries(nhom)) g.name = k;
 
     // Chữ: nét trắng trên nền đen chép theo ảnh, tô lên tấm gỗ son. Tấm tự sáng theo đèn toà (MeshBasic).
-    const anh = ten => new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = `${goc}art/den-thanh/${ten}.webp?v=den3`; });
+    const anh = ten => new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = `${goc}art/den-thanh/${ten}.webp?v=den5`; });
     const toMau = async (ten, nen, muc, vien) => {
         const a = await anh(ten); if (!a) return null;
         const c = document.createElement('canvas'); c.width = a.width; c.height = a.height;
@@ -111,8 +111,8 @@ export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
         cham(pq, 'cham-da-ca-hong', 1.32, .46, 1.065, .43, 0, { phong: .05, ry: Math.PI / 2 }),
         cham(pq, 'cham-da-ca-hong', 1.32, .46, -1.065, .43, 0, { phong: .05, ry: -Math.PI / 2 }),
     ]);
-    dat(pq, 'ngai_ao', 0, MA, -.42, { s: 1.16 });
-    dat(pq, 'gia_kiem', 0, MA, -.1);
+    dat(pq, 'ngai_ao', 0, MA + .07, -.4, { s: 1.16 });
+    dat(pq, 'gia_kiem', 0, MA, -.07, { s: .82 });
     dat(pq, 'lu_huong_lon', .02, MA, .3);
     dat(pq, 'huong_vong', .06, MA + .27, .3, { s: .82 });
     dat(pq, 'dinh_nghe', -.34, MA, .33);

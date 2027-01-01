@@ -32,12 +32,6 @@ def binh_hoa(L):
     """Lọ gốm men lam vẽ dây lá."""
     vien = [(0, 0), (.085, 0), (.095, .03), (.13, .14), (.125, .25), (.075, .34), (.055, .4), (.07, .45), (.095, .47), (.075, .48), (0, .47)]
 
-    def lam(a, y):
-        s = np.sin(a * 5 + np.sin(y * 40) * 2.2) * np.sin(y * 55 + a * 3) + .5 * np.sin(a * 11 - y * 70)
-        xanh = (s > .35) & (y > .05) & (y < .33) | (np.abs(y - .04) < .012) | (np.abs(y - .345) < .01) | (np.abs(y - .455) < .012)
-        c = np.where(xanh[:, None], np.array((34, 66, 148)), np.array((226, 230, 232)))
-        return c.astype(float)
-
     muot = []
     for i in range(len(vien) - 1):
         k = L.so(5, 2)
@@ -45,7 +39,30 @@ def binh_hoa(L):
             t = j / k
             muot.append((vien[i][0] + (vien[i + 1][0] - vien[i][0]) * t, vien[i][1] + (vien[i + 1][1] - vien[i][1]) * t))
     muot.append(vien[-1])
-    L.xoay(muot, (0, 0, 0), TRANG, seg=36, mau_ham=lam)
+    L.xoay(muot, (0, 0, 0), TRANG, seg=32)
+    # men lam vẽ nét: đai miệng, đai vai, cánh sen chân, dây lá quanh thân và bốn bông cúc
+    rr = lambda y: float(np.interp(y, [p[1] for p in vien[1:-1]], [p[0] for p in vien[1:-1]])) + .0016
+    P = lambda a, y: (rr(y) * math.sin(a), y, rr(y) * math.cos(a))
+    xanh = (30, 60, 150, 1)
+    for y, d in ((.022, .004), (.062, .0022), (.285, .0022), (.315, .0045), (.452, .004)):
+        L.vong((0, y, 0), rr(y), rr(y), d, xanh, n=L.so(36, 16), canh=4)
+    for i in range(12):
+        a = i * PI / 6
+        L.ong([P(a - .2, .066), P(a - .13, .092), P(a, .108), P(a + .13, .092), P(a + .2, .066)], [.0026] * 5, xanh, canh=4, muot=3)
+    day_ = [P(a, .19 + .04 * math.sin(a * 4)) for a in np.linspace(0, 2 * PI, L.so(48, 24))]
+    L.ong(day_, [.0028] * len(day_), xanh, canh=4, muot=2)
+    for i in range(4):
+        a = PI / 8 + i * PI / 2
+        x, y = a, .19 + .04
+        for k in range(8 if L.gan else 5):
+            q = k / (8 if L.gan else 5) * 2 * PI
+            L.ong([P(x + math.cos(q) * .07, y + math.sin(q) * .011), P(x + math.cos(q) * .3, y + math.sin(q) * .042)], [.0018, .0055], xanh, canh=4, muot=2, det=.35)
+        L.cau(P(x, y), .007, xanh, seg=6)
+        for d, h in ((-.62, -.075), (.62, -.075), (PI / 4, .05)):
+            L.ong([P(a + d * .6, .19 + h * .4), P(a + d, .19 + h), P(a + d * 1.35, .19 + h * .7)], [.002, .0085, .0015], xanh, canh=4, muot=3, det=.3)
+    for i in range(16):
+        a = i * PI / 8
+        L.ong([P(a, .335), P(a, .372)], [.0048, .0012], xanh, canh=4, muot=2, det=.35)
 
 
 def hoa(L, mau=(244, 190, 22, 7), mau2=(255, 222, 70, 7), so=9, cao=.5, rong=.24, hat=3):

@@ -272,7 +272,7 @@ def mieng_(dau, gan):
     vt = np.clip((Y - giua) / np.maximum(tren - giua, 1e-5), 0, 1)
     vd = np.clip((giua - Y) / np.maximum(giua - duoi, 1e-5), 0, 1)
     gon = u ** .35
-    them_ = (.0024 * np.sin(PI * np.clip(vt * .86 + .07, 0, 1)) ** .8 * (Y > giua) + .0031 * np.sin(PI * np.clip(vd * .86 + .07, 0, 1)) ** .8 * (Y <= giua)) * gon * ((Y <= tren + 1e-6) & (Y >= duoi - 1e-6))
+    them_ = (.0018 * np.sin(PI * np.clip(vt * .86 + .07, 0, 1)) ** .8 * (Y > giua) + .0024 * np.sin(PI * np.clip(vd * .86 + .07, 0, 1)) ** .8 * (Y <= giua)) * gon * ((Y <= tren + 1e-6) & (Y >= duoi - 1e-6))
     them_ -= .0016 * np.exp(-((Y - giua) / .0010) ** 2) * gon                                           # đường khép môi
     them_ -= .0009 * np.exp(-(((np.abs(X) - .0312) / .004) ** 2 + ((Y - giua) / .0036) ** 2))                # lúm khoé
     e = np.hypot(X / .043, (Y - cy - .0004) / .0175)
@@ -299,6 +299,9 @@ def tai(K, gan, ben):
     co = .47
     y = .897 + (v[:, 1] - 1.615) * co
     z = -.008 + (v[:, 2] + .008) * co
+    tren = np.clip((y - (y.max() - .038)) / .038, 0, 1)            # đỉnh vành thu dần cho tròn
+    giua = (z[tren > .3].max() + z[tren > .3].min()) / 2
+    z = giua + (z - giua) * (1 - .3 * tren ** 2)
     da = np.interp(v[:, 1], [1.33, 1.37, 1.41, 1.46, 1.5, 1.55, 1.61], [.122, .134, .148, .161, .17, .181, .187])
     ys = np.linspace(.77, .91, 57)
     k = int(round((-.012 - K.lo[2]) / K.v))
@@ -353,11 +356,6 @@ def than(gan):
         ds = duong([(s * .228, .41, -.02), (s * .222, .30, .025), (s * .208, .17, .04), (s * .198, .085, .045)], 6)
         K.ong(ds, list(np.linspace(.044, .020, len(ds))), V, .04, det=.75)
         K.ong([cuoi, (s * .220, .27, .085), (s * .224, .15, .075)], [.028, .025, .014], V, .025)
-    # cửa tay áo
-    for cuoi, huong in ((phai, (.085, .012, .06)), (trai, (-.05, -.006, .09))):
-        h = dv(huong); a = dv(np.cross(h, (0, 1, 0))); b = np.cross(h, a)
-        vong = [tuple(np.array(cuoi) + (a * math.cos(t) + b * math.sin(t)) * .031) for t in np.linspace(0, 2 * PI, 40)]
-        K.ong(vong, .0055, NEP, .003)
     # ---------- y phục ----------
     # cổ áo trong chữ V hai lớp (nẹp nổi dựng riêng ở ao_co), vạt cà sa trái đè sang phải mép mềm
     vat = K.dan([(.108, .70), (.082, .63), (.045, .55), (-.01, .47), (-.075, .40), (-.122, .362)], 0, 12)
@@ -383,12 +381,11 @@ def than(gan):
         K.nep(K.dan([(s * .170, .285), (s * .198, .20), (s * .225, .075)], 0, 10), .0085, -.0062)
         K.nep(K.dan([(s * .130, .275), (s * .145, .17), (s * .140, .07)], 0, 10), .0072, .0056)
         # ống tay áo rộng: vài nếp dài, mềm, chảy từ vai xuống khuỷu rồi vòng vào lòng
-        for ds in (((.150, .640), (.176, .545), (.178, .450), (.150, .405)),
-                   ((.205, .610), (.232, .520), (.236, .430), (.205, .385)),
-                   ((.252, .420), (.228, .360), (.180, .330), (.130, .322))):
+        for ds in (((.150, .640), (.176, .545), (.180, .470), (.168, .432)),
+                   ((.205, .610), (.232, .520), (.238, .450), (.226, .420))):
             ve = K.dan([(s * x, y) for x, y in ds], 0, 10)
-            K.nep(ve, .0078, -.0056)
-            K.nep([(x - s * .017, y, zz) for x, y, zz in ve], .0078, .0045)
+            K.nep(ve, .0085, -.0068)
+            K.nep([(x - s * .018, y, zz) for x, y, zz in ve], .0085, .0055)
     return K
 
 
@@ -467,7 +464,7 @@ class Tuong:
         dau_ = [dau, mat_(dau, gan, -1), mat_(dau, gan, 1), mieng_(dau, gan)] + tai(K, gan, -1) + tai(K, gan, 1)
         T_ = than(gan)
         T_.agg = 2
-        ao_ = T_.luoi(13000 if gan else 3400)
+        ao_ = T_.luoi(16000 if gan else 3400)
         than_ = [ao_] + ao_co(ao_, gan) + [h.luoi(2600 if gan else 650) for h in hai_tay(gan)]
         V, N, C, I, g = [], [], [], [], 0
         for dau, ds in ((True, dau_), (False, than_)):
