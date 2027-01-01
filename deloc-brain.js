@@ -150,7 +150,8 @@ const DeLocBrain = (() => {
         const m = plain.match(/\b(19[2-9]\d|20[0-2]\d)\b/);
         if (!m || Number(m[1]) > 2026) return;
         const y = Number(m[1]), c = chi[y % 12];
-        return { text: 'Sinh năm ' + y + ' là ' + canChi(y) + ', ' + tuoi[c] + '. ' + (c === 'Mùi' ? '2027 là năm tuổi của bạn, Dê bao che hết! ' : '') + 'Nếu sinh trước Tết năm đó thì tính là ' + canChi(y - 1) + ' nhé.', mood: 'ngau', open: 'chiso' };
+        // Người hỏi có thể đang hỏi cho con hay cho ông bà, nên không gọi là "tuổi của bạn".
+        return { text: 'Sinh năm ' + y + ' là ' + canChi(y) + ', ' + tuoi[c] + '. Năm 2027 tròn ' + (2027 - y) + ' tuổi, tính tuổi mụ là ' + (2028 - y) + '. ' + (c === 'Mùi' ? 'Đúng năm tuổi luôn, Dê bao che hết! ' : '') + 'Nếu sinh trước Tết năm đó thì tính là ' + canChi(y - 1) + ' nhé.', mood: 'ngau', open: 'chiso' };
     }
     function countdown(plain, now) {
         if (!/\b(bao nhieu ngay|may ngay|bao lau|khi nao|bao gio|ngay nao|con may)\b.*\b(tet|giao thua|mung mot)\b|\b(tet|giao thua)\b.*\b(bao nhieu ngay|may ngay|bao lau|ngay nao|khi nao|bao gio)\b/.test(plain)) return;
@@ -158,6 +159,19 @@ const DeLocBrain = (() => {
         if (days > 0) return { text: 'Còn ' + days + ' ngày nữa là mùng Một Tết Đinh Mùi, thứ Bảy 6/2/2027. Năm nay tháng Chạp thiếu nên giao thừa rơi vào đêm 29. Ai hẹn “30 Tết trả tiền” là coi chừng đấy!', mood: 'soc' };
         if (days > -15) return { text: 'Đang Tết rồi còn gì! Ra ăn miếng bánh chưng đi, Dê trông máy cho.', mood: 'cuoi' };
         return { text: 'Tết Đinh Mùi 2027 qua rồi. Dê bắt đầu nhớ mùi lá dong rồi đây.', mood: 'nghi' };
+    }
+
+    // Mấy câu Tết hỏi nhiều nhất thì đáp ngay trên máy: đúng, tức thì, không tốn lượt AI.
+    function tetQuen(plain) {
+        if (plain.split(' ').length > 16) return;
+        const dap = text => ({ text, mood: 'vui' });
+        if (/\bong (tao|cong)\b/.test(plain) && /\b(ngay (nao|may|bao nhieu)|khi nao|bao gio|cung (gi|cai gi|nhung gi|sao|the nao)|sam gi|chuan bi|le vat)\b/.test(plain)) return dap('Cúng ông Công ông Táo vào ngày 23 tháng Chạp âm lịch, năm nay là thứ Bảy 30/1/2027. Mâm thường có bộ mũ áo ông Táo, cá chép, mâm cơm hoặc hương hoa trà quả. Cá thật thì cúng xong thả ra sông hồ, nhớ thả nhẹ tay.');
+        if (/\b(mung|mong) (1|2|3|mot|hai|ba)\b/.test(plain) && /\b(di dau|di mo|lam gi|nen di|di chuc ai|chuc tet ai|tet ai)\b/.test(plain)) return dap('Người ta hay nói: mùng Một Tết cha, mùng Hai Tết mẹ, mùng Ba Tết thầy. Tức là mùng Một chúc bên nội, mùng Hai về bên ngoại, mùng Ba thăm thầy cô. Mỗi nhà mỗi nếp, quen sao cứ vui vậy nha.');
+        if (/\bkieng quet (nha|rac)\b|\b(sao|vi sao|tai sao)\b.*\bquet nha\b/.test(plain)) return dap('Người xưa sợ quét nhà mấy ngày đầu năm là quét luôn tài lộc ra cửa. Nên nhà cửa dọn sạch từ trước giao thừa. Lỡ có bẩn thì gom vào một góc, ra Tết hẵng đổ.');
+        if (/\bngu qua\b/.test(plain) && /\b(gom|qua gi|trai gi|nhung qua|nhung trai|co gi|bay gi)\b/.test(plain)) {
+            if (/\bmien bac\b/.test(plain)) return dap('Mâm ngũ quả miền Bắc hay có chuối xanh, bưởi hoặc phật thủ, đào, hồng và quýt. Nải chuối nằm dưới đỡ mấy quả kia, như bàn tay che chở.');
+            if (/\bmien nam\b/.test(plain)) return dap('Miền Nam hay bày mãng cầu, dừa, đu đủ, xoài và sung, đọc trại thành cầu vừa đủ xài, thêm sung túc. Chuối thì thường kiêng vì nghe giống chúi.');
+        }
     }
 
     // Lời kêu cứu luôn được xét trước mọi câu đùa.
@@ -182,7 +196,7 @@ const DeLocBrain = (() => {
             return { text: 'Chào ' + state.name + '! Tên này đọc lên đã thấy có lộc. Để Dê làm hẳn một bài vè cho bạn nhé?', mood: 'cuoi', open: 've', name: state.name };
         }
         if (/^(nua|tiep|them|nua di|tiep di|them nua|cau khac|cau khac di|noi tiep|ke tiep|ke nua|ke tiep di|cai khac)$/.test(plain) && state.key) return speak(state.key);
-        const skill = countdown(plain, now) || split(raw, plain) || birth(plain);
+        const skill = countdown(plain, now) || split(raw, plain) || birth(plain) || tetQuen(plain);
         if (skill) { state.key = null; return { ...skill, chac: true }; }
         if (/\b(nhiem vu|thu thach|giao viec)\b/.test(plain)) return speak('nhiemvu');
         if (/\b(cau doi|loi chuc|viet thiep|soan thiep|chuc tet|loi moi)\b/.test(plain) || /^(viet |soan |cho (minh |toi )?(xin )?)?(mot )?(cau |loi )?chuc /.test(plain)) return speak('viet', raw);
