@@ -396,18 +396,34 @@ const DeLoc = (() => {
         canvas.setAttribute('role', 'img');
         canvas.setAttribute('aria-label', data.name + ', ' + data.title + ', ' + data.sub + '. ' + data.stats.map(([k, n]) => k + ' ' + n).join(', ') + '. Tuyệt chiêu: ' + data.skill + '. Điểm yếu: ' + data.weak + '. Nhiệm vụ mùng Một: ' + data.quest);
         const row = make('div', 'dl-hang');
-        row.append(button('Tải ảnh', 'btn btn-red', () => save(canvas, false)));
-        if (navigator.share && navigator.canShare) row.append(button('Chia sẻ', 'btn', () => save(canvas, true)));
+        row.append(button('Tải ảnh', 'btn btn-red', () => { xongThe(); save(canvas, false); }));
+        if (navigator.share && navigator.canShare) row.append(button('Chia sẻ', 'btn', () => { xongThe(); save(canvas, true); }));
         row.append(button('Nghe vè về mình', 'btn', () => { show('ve'); veScreen(); }), button('Đo người khác', 'btn', () => { me.name = ''; formScreen('chiso'); }));
         const chu = make('ul', 'dl-chu'); // chữ trong ảnh nhỏ trên điện thoại, chép lại bằng chữ thường
         [...data.stats, ['Tuyệt chiêu', data.skill], ['Điểm yếu', data.weak], ['Nhiệm vụ mùng Một', data.quest]].forEach(([k, v]) => { const li = make('li'); li.append(make('b', '', k + ': '), String(v)); chu.append(li); });
-        canvas.onclick = () => App.zoom(canvas, 'Thẻ Chỉ số Tết');
+        let xongThe = () => {}; // đang đo dở mà bấm lưu, phóng to thì nhảy luôn tới thẻ đầy đủ
+        canvas.onclick = () => { xongThe(); App.zoom(canvas, 'Thẻ Chỉ số Tết'); };
         const big = button('Xem ảnh lớn', 'btn', canvas.onclick);
         row.append(big);
         box.replaceChildren(canvas, row, chu, make('p', 'dl-nho', 'Chỉ để cười cho vui, không phải lời đoán.'));
         dialog.scrollTop = 0;
         face(el('mat'), 'ngau'); sound('drum');
-        await paint(canvas, data); if (canvas.isConnected) { sound('chop'); Vfx.burst(canvas, 'sao', { n: 24, power: 420 }); canvas.animate?.(calm() ? [] : [{ scale: .92, rotate: '-2deg' }, { scale: 1.02, offset: .6 }, { scale: 1 }], { duration: 420, easing: 'ease-out' }); }
+        const ve = await paint(canvas, data);
+        if (!canvas.isConnected) return;
+        // Dê đo từng món một: thanh chạy, số nhảy, đo xong mới đóng danh hiệu.
+        const MON = 340, CHOT = data.stats.length * MON, dung = () => { sound('chop'); Vfx.burst(canvas, 'sao', { n: 24, power: 420 }); canvas.animate?.(calm() ? [] : [{ scale: .92, rotate: '-2deg' }, { scale: 1.02, offset: .6 }, { scale: 1 }], { duration: 420, easing: 'ease-out' }); };
+        if (calm() || window.May?.muc === 'it') { ve(CHOT); return dung(); }
+        let khung = 0, mon = -1, xong = false;
+        const bd = performance.now();
+        xongThe = () => { if (xong) return; xong = true; cancelAnimationFrame(khung); ve(CHOT); };
+        const nhip = now => {
+            if (!canvas.isConnected || xong) return;
+            const t = now - bd, i = Math.floor(t / MON);
+            if (i !== mon && i < data.stats.length) { mon = i; try { Sound.note(2 + i * 2, { vol: .5 }); } catch { /* Không có tiếng vẫn đo được. */ } }
+            if (t < CHOT) { ve(t); khung = requestAnimationFrame(nhip); return; }
+            xongThe(); dung();
+        };
+        ve(0); khung = requestAnimationFrame(nhip);
     }
     async function paint(canvas, data) {
         const c = canvas.getContext('2d'), ink = '#3a0d0a', red = '#c20f19';
@@ -429,14 +445,11 @@ const DeLoc = (() => {
         c.lineWidth = 6; c.strokeStyle = gold; c.stroke();
         c.textAlign = 'center'; c.fillStyle = ink; c.textBaseline = 'alphabetic';
         const fit = (text, y, size, width, font) => { do { c.font = font(size); size -= 2; } while (c.measureText(text).width > width && size > 18); c.fillText(text, 540, y); };
-        fit(data.name, 482, 44, 880, body); c.fillStyle = red; fit(data.title, 566, 82, 890, head); c.fillStyle = ink; fit(data.sub, 614, 36, 880, body);
-        data.stats.forEach(([label, n], i) => {
+        fit(data.name, 482, 44, 880, body); c.fillStyle = ink; fit(data.sub, 614, 36, 880, body);
+        data.stats.forEach(([label], i) => {
             const y = 640 + i * 76;
             c.textAlign = 'left'; c.font = body(36, 700); c.fillStyle = ink; c.fillText(label, 100, y + 28);
-            c.textAlign = 'right'; c.font = head(46); c.fillText(n, 980, y + 29);
             c.beginPath(); c.roundRect(100, y + 38, 880, 22, 11); c.fillStyle = '#ffe9c2'; c.fill();
-            c.save(); c.clip(); const pair = [['#ff5a3c', '#b50d18'], ['#6da2ff', '#1f4bb0'], ['#3fd09a', '#0b7450'], ['#ffe07a', '#ee9418'], ['#ffb3c8', '#e8527f']][i], fill = c.createLinearGradient(100, 0, 980, 0);
-            fill.addColorStop(0, pair[1]); fill.addColorStop(1, pair[0]); c.fillStyle = fill; c.fillRect(100, y + 38, 880 * n / 100, 22); c.restore();
         });
         c.textAlign = 'left';
         [['Tuyệt chiêu', data.skill], ['Điểm yếu', data.weak], ['Nhiệm vụ mùng Một', data.quest]].forEach(([k, v], i) => {
@@ -445,6 +458,22 @@ const DeLoc = (() => {
             c.fillStyle = ink; let size = 29; do { c.font = body(size); size--; } while (c.measureText(v).width > 880); c.fillText(v, 100, y + 33);
         });
         c.textAlign = 'center'; c.font = body(24); c.fillStyle = '#6b4a3a'; c.fillText('Dê Lộc đo vui Tết Đinh Mùi 2027 | ' + location.host, 540, 1274);
+        // Phần trên đứng yên, chụp lại một lần; mỗi khung chỉ vẽ thêm thanh, số và danh hiệu.
+        const nen = document.createElement('canvas'); nen.width = 1080; nen.height = 1350; nen.getContext('2d').drawImage(canvas, 0, 0);
+        return t => {
+            c.drawImage(nen, 0, 0);
+            data.stats.forEach(([, n], i) => {
+                const y = 640 + i * 76, p = Math.min(1, Math.max(0, (t - i * 340) / 340)), muc = n * (1 - (1 - p) ** 3);
+                if (!p) return;
+                c.textAlign = 'right'; c.textBaseline = 'alphabetic'; c.fillStyle = ink; c.font = head(46); c.fillText(Math.round(muc), 980, y + 29);
+                c.save(); c.beginPath(); c.roundRect(100, y + 38, 880, 22, 11); c.clip();
+                const pair = [['#ff5a3c', '#b50d18'], ['#6da2ff', '#1f4bb0'], ['#3fd09a', '#0b7450'], ['#ffe07a', '#ee9418'], ['#ffb3c8', '#e8527f']][i], fill = c.createLinearGradient(100, 0, 980, 0);
+                fill.addColorStop(0, pair[1]); fill.addColorStop(1, pair[0]); c.fillStyle = fill; c.fillRect(100, y + 38, 880 * muc / 100, 22); c.restore();
+            });
+            c.textAlign = 'center'; c.fillStyle = red;
+            if (t >= data.stats.length * 340) { let size = 82; do { c.font = head(size); size -= 2; } while (c.measureText(data.title).width > 890 && size > 18); c.fillText(data.title, 540, 566); }
+            else { c.font = head(54); c.fillText('Dê đang đo' + '.'.repeat(1 + Math.floor(t / 250) % 3), 540, 560); }
+        };
     }
     async function save(canvas, sharing) {
         const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
