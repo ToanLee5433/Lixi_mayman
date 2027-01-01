@@ -113,8 +113,8 @@ def lan(K, tam, quay=0.0, co=1.0, mau=NAU, toi=NAU_SAM):   # đầu to, bờm d�
     H.ep((0, .035, .20), (.058, .045, .045), mau, nu=14, nv=10)                           # mũi
     for s in (-1, 1):
         H.ep((s * .033, .026, .232), (.020, .016, .014), toi, nu=8, nv=6)
-        H.ep((s * .068, .070, .100), (.027, .021, .024), (176, 140, 98, 1), nu=12, nv=10)          # mắt khép hờ, trầm
-        H.ep((s * .068, .068, .122), (.014, .013, .008), DEN, nu=8, nv=6)
+        H.ep((s * .068, .072, .100), (.031, .027, .026), (206, 196, 174, 1), nu=14, nv=10)          # mắt mở, lòng trắng ngà
+        H.ep((s * .068, .070, .124), (.015, .016, .008), DEN, nu=10, nv=8)
         H.ong([(s * .036, .076, .112), (s * .056, .090, .128), (s * .084, .090, .122), (s * .102, .076, .104)], [.008, .012, .012, .007], mau, canh=8, muot=5)  # mí trên
         H.ong([(s * .04, .056, .114), (s * .068, .048, .126), (s * .096, .056, .108)], .007, DEN, canh=5, muot=4)
         H.ong([(s * .02, .10, .125), (s * .07, .138, .125), (s * .13, .12, .07)], [.022, .034, .018], toi, canh=8, muot=5)  # mày
@@ -135,6 +135,14 @@ def lan(K, tam, quay=0.0, co=1.0, mau=NAU, toi=NAU_SAM):   # đầu to, bờm d�
     for i in range(-3, 4):
         H.xoan((i * .036, -.175 - .012 * (i % 2), .08 - abs(i) * .012), (0, -.3, 1), (i * .3, -1, 0), .036, .015, toi, chieu=1 if i < 0 else -1)
     H.xoan((0, .135, .07), (0, .5, 1), (0, 1, 0), .045, .018, mau)
+    for hang, (do_, r_) in enumerate(((.30, .036), (.72, .040), (1.14, .038))):        # bờm xoắn dày ôm quanh đầu
+        so = (13, 11, 7)[hang]
+        for i in range(so):
+            g = -PI * .22 + i / (so - 1) * PI * 1.44
+            huong = np.array((math.cos(g) * math.cos(do_), math.sin(g) * math.cos(do_), -math.sin(do_)))
+            H.xoan(huong * (.178, .165, .17) + (0, .005, -.02), huong, (math.cos(g), math.sin(g) - .6, 0), r_, .018, toi if (i + hang) % 2 else mau, chieu=1 if i % 2 else -1, so=13, canh=5, muot=1)
+    for i in range(-2, 3):
+        H.xoan((i * .052, -.225, .035 - abs(i) * .014), (0, -.4, 1), (i * .3 + .01, -1, 0), .034, .015, mau if i % 2 else toi, chieu=1 if i < 0 else -1, so=13, canh=5, muot=1)
     dat(K, H, tam, xoay(quay), co)
 
 
