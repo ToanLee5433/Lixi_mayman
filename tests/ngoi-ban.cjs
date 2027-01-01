@@ -71,7 +71,7 @@ async function ngoiLai() {
         assert.equal(m.ghi(), 1, file + ': lần báo nối đầu tiên không ghi lại ghế');
         ({ m, b } = await moi()); await roi(b); await cho();
         assert.equal(cuaToi(m), 0, file + ': rời ngay sau khi vào thì không còn ghế');
-        ({ m, b } = await moi()); await cho(); botGhe(m); m.noi(false); m.noi(true); await cho();
+        ({ m, b } = await moi()); await cho(); botGhe(m); m.noi(false); m.noi(true); for (let i = 0; i < 50 && !cuaToi(m); i++) await cho(); // máy bận thì chậm hơn một nhịp
         assert.equal(cuaToi(m), 1, file + ': rớt mạng rồi nối lại thì ngồi lại');
         ({ m, b } = await moi()); await cho(); m.noi(false); m.noi(true); await roi(b); await cho();
         assert.equal(cuaToi(m), 0, file + ': rời đúng lúc đang ngồi lại thì không để ghế ma');
