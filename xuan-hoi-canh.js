@@ -119,8 +119,9 @@ function mai(t, x, y, z, w, d, cao, mau = '#7a3320', song = .62) {
 // ---------- Người (bản nhẹ, dùng cho người xem và đám rước) ----------
 const DA = '#d49a74';
 /** Một người đứng tại (x,y,z) quay mặt theo h. mu: 'non' | 'khan' | ''; tay: 'xuoi' | 'truoc' | 'gio' */
-/** Ngựa thờ bằng gỗ sơn: mình, cổ, đầu, bốn chân có khuỷu và móng, bờm, đuôi, yên phủ gấm, dây cương, tua đỏ, bệ bốn bánh. Mặt quay về +z. */
-function nguaTho(t, mau, bom) {
+/** Ngựa thờ bằng gỗ sơn: mình, cổ, đầu, bốn chân có khuỷu và móng, bờm, đuôi, yên phủ gấm, dây cương, tua đỏ, bệ bốn bánh. Mặt quay về +z.
+ *  yen: màu da yên (lót đỏ khi khác đỏ). Đây là bản tạm, luồng đền Thánh dựng bản kỹ hơn thì thay nguyên hàm này. */
+function nguaTho(t, mau, bom, yen) {
     const VANG_ = '#f0b448', DO = '#c01a14', GO_ = '#5a2a14';
     const E = (x, y, z, rx, ry, rz, c = mau, k = 1, rot) => t.them(cau(14), c, k, { p: [x, y, z], s: [rx, ry, rz], r: rot });
     const O = (ds, rr, c = mau, k = 1, seg = 9) => t.them(ong(ds, rr, seg), c, k);
@@ -145,8 +146,10 @@ function nguaTho(t, mau, bom) {
     O([[0, 2.14, .63], [0, 2.12, .73], [0, 2.02, .79]], v => .04 - .03 * v, bom, 7, 5);
     for (const x of [-.04, 0, .04]) O([[x * .4, 1.36, -.62], [x * 1.4, 1.34, -.82], [x * 2.2, 1.02, -.86], [x * 2.6, .66, -.8]], v => .055 * Math.sin(Math.PI * (.15 + .8 * v)) + .008, bom, 7, 6);
     // yên phủ gấm đỏ viền vàng, tua hai bên
-    t.them(cau(16), DO, 1, { p: [0, 1.3, -.05], s: [.285, .2, .34] }); O(cung(20, u => { const a = u * PI; return [Math.cos(a) * .285, 1.24 + Math.sin(a) * .25, .27]; }), .018, VANG_, 2, 5); O(cung(20, u => { const a = u * PI; return [Math.cos(a) * .285, 1.24 + Math.sin(a) * .25, -.37]; }), .018, VANG_, 2, 5);
-    for (const s of [-1, 1]) { t.them(hop(.025, .36, .58), DO, 1, { p: [s * .275, 1.14, -.05] }); t.them(hop(.035, .035, .62), VANG_, 2, { p: [s * .278, .955, -.05] }); t.them(cau(10), VANG_, 2, { p: [s * .29, 1.17, -.05], s: [.02, .11, .11] }); for (let k = -2; k <= 2; k++) t.them(ong([[s * .28, .94, -.05 + k * .12], [s * .29, .82, -.05 + k * .12]], v => .012 + .012 * v, 5), DO, 7); }
+    t.them(cau(16), yen || DO, 1, { p: [0, 1.3, -.05], s: [.285, .2, .34] }); O(cung(20, u => { const a = u * PI; return [Math.cos(a) * .285, 1.24 + Math.sin(a) * .25, .27]; }), .018, VANG_, 2, 5); O(cung(20, u => { const a = u * PI; return [Math.cos(a) * .285, 1.24 + Math.sin(a) * .25, -.37]; }), .018, VANG_, 2, 5);
+    for (const s of [-1, 1]) { t.them(hop(.025, .36, .58), yen || DO, 1, { p: [s * .275, 1.14, -.05] }); if (yen) t.them(hop(.018, .41, .64), DO, 1, { p: [s * .264, 1.13, -.05] });
+        // dây cương vàng từ hàm thiếc vòng về yên
+        O([[s * .075, 1.74, .88], [s * .15, 1.76, .62], [s * .2, 1.6, .3], [s * .17, 1.48, .1]], .012, VANG_, 2, 5); t.them(hop(.035, .035, .62), VANG_, 2, { p: [s * .278, .955, -.05] }); t.them(cau(10), VANG_, 2, { p: [s * .29, 1.17, -.05], s: [.02, .11, .11] }); for (let k = -2; k <= 2; k++) t.them(ong([[s * .28, .94, -.05 + k * .12], [s * .29, .82, -.05 + k * .12]], v => .012 + .012 * v, 5), DO, 7); }
     t.them(cau(12), '#8a1008', 1, { p: [0, 1.5, -.08], s: [.15, .07, .22] }); O([[-.14, 1.47, .11], [0, 1.6, .13], [.14, 1.47, .11]], .03, VANG_, 2, 6); O([[-.16, 1.47, -.27], [0, 1.6, -.3], [.16, 1.47, -.27]], .03, VANG_, 2, 6);
     // dây cương, đai ngực có nhạc vàng và tua
     const vong = (z, y, rr, c) => O(cung(18, u => { const a = u * PI * 2; return [Math.cos(a) * rr, y + Math.sin(a) * rr, z - Math.sin(a) * rr * .55]; }), .012, c, 1, 5);
@@ -209,8 +212,8 @@ export function dungHoi(uCam, uT, { nhe = false } = {}) {
     // Đất, ba hồ, toàn bộ nhà cửa, cây và biển theo mặt bằng chùa (xuan-keo-so-do.js).
     const nuoc = new T.ShaderMaterial({ uniforms: U, vertexShader: 'varying vec3 vW,vN;void main(){vN=vec3(0.,1.,0.);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}', fragmentShader: nuocFS }); rac.push(nuoc);
     const keo = dungKeo({ goc, luoi, nhom, rac, nhe, nuoc });
-    // Thiêu Hương: đôi ngựa thờ hồng và bạch đứng trên bệ có bánh, đủ bờm, đuôi, yên cương và tua; quay chếch vào gian giữa
-    for (const [sd, mau, bom] of [[-1, '#9c241a', '#2a1410'], [1, '#e9e3d5', '#b9ac93']]) { const g = nhom(t => nguaTho(t, mau, bom)); g.position.set(sd * 4.3, .3, -50.9); g.rotation.y = -sd * .75; }
+    // Thiêu Hương: đôi ngựa thờ hồng (đỏ son, theo trang của chùa) và bạch đứng trên bệ có bánh, đủ bờm, đuôi, yên cương và tua; quay chếch vào gian giữa
+    for (const [sd, mau, bom, yen] of [[-1, '#b02c18', '#ece6d8', '#1a1210'], [1, '#e9e3d5', '#b9ac93']]) { const g = nhom(t => nguaTho(t, mau, bom, yen)); g.position.set(sd * 4.3, .3, -50.9); g.rotation.y = -sd * .75; }
     const co = tho(); let iCo = 0; for (const s of [-1, 1]) { for (const x of [5, 13, 20]) coHoi(co, s * x - (s < 0 ? .7 : 0), 3.75, 2.9, iCo++); for (const z of [-5, -10, -15]) coHoi(co, s * 15.3 - (s < 0 ? .8 : 0), z, 3.2, iCo++); for (const z of [7, 14, 21]) coHoi(co, s * 45.3 - (s < 0 ? .8 : 0), z, 3.0, iCo++); } for (const x of [-9.5, 8.8]) coHoi(co, x, -19, 3.8, iCo++);
     for (const z of [-9, -14.5]) { co.them(ong(cung(20, u => [-15.6 + u * 31.2, 3.7 - Math.sin(u * PI) * .6, z]), .012, 3), '#3a1a10', 0); for (const s of [-1, 1]) co.them(ong([[s * 15.6, 0, z], [s * 15.6, 3.75, z]], .05, 5), '#6a4020', 0); for (let i = 1; i < 18; i++) { const u = i / 18; co.them(cau(6), '#ff4a1c', 3, { p: [-15.6 + u * 31.2, 3.48 - Math.sin(u * PI) * .6, z], s: [.17, .2, .17] }); } }
     const coG = new T.Group(); luoi(co, coG); goc.add(coG);
