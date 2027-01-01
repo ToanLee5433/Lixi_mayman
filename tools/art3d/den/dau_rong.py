@@ -16,11 +16,29 @@ MAT = (24, 14, 10, 1)             # con ngươi
 DOI_VANG = {SON: (156, 106, 30, 2), VANG: (222, 170, 62, 2), DONG: (188, 136, 44, 2), LOI: (112, 40, 20, 1), MAT: (70, 44, 16, 1)}
 
 
+class Muot:
+    """Bọc khối nặn: ống qua ba điểm trở lên thì lượn theo đường cong, không gãy khúc."""
+
+    def __init__(self, K):
+        self.K = K
+
+    def __getattr__(self, ten):
+        return getattr(self.K, ten)
+
+    def ong(self, diem, r, *a, **kw):
+        if len(diem) > 2:
+            m = T.duong(diem, 5)
+            r = list(np.interp(np.linspace(0, 1, len(m)), np.linspace(0, 1, len(r)), r))
+            diem = m
+        self.K.ong(diem, r, *a, **kw)
+
+
 def dung(gan):
-    v = .0019 if gan else .0042
+    v = .0016 if gan else .0036
     K = T.Nan((-.095, -.095, -.12), (.095, .13, .14), v)
     K.bang = [SON]
     K.min_ = .45
+    goc, K = K, Muot(K)
 
     # cổ và sọ
     K.ong([(0, -.055, -.062), (0, -.018, -.028), (0, .008, .004)], [.027, .033, .036], SON, .012)
@@ -51,12 +69,12 @@ def dung(gan):
             K.ong([(s * .024, -.001, z), (s * .024, -.011, z + .002)], [.0042, .0024], DONG, .0015)
     # mắt lồi, mí trên dày, mí dưới mảnh
     for s in (-1, 1):
-        K.cau((s * .0245, .034, .040), .0135, VANG, .003)
-        K.cau((s * .0285, .0345, .0515), (.0062, .0062, .0045), MAT, .0012)
-        K.ong([(s * .010, .040, .050), (s * .020, .049, .053), (s * .034, .047, .047), (s * .040, .036, .038)], [.0042, .0058, .0055, .0035], SON, .0025)
-        K.ong([(s * .012, .028, .052), (s * .025, .021, .052), (s * .038, .029, .040)], [.0028, .0034, .0028], SON, .002)
+        K.cau((s * .026, .035, .054), .0138, VANG, .002)
+        K.cau((s * .0295, .0352, .0665), (.0068, .0068, .0048), MAT, .001)
+        K.ong([(s * .010, .040, .062), (s * .021, .050, .066), (s * .035, .048, .060), (s * .042, .037, .049)], [.0040, .0052, .0050, .0032], SON, .0016)
+        K.ong([(s * .012, .028, .064), (s * .026, .020, .064), (s * .040, .029, .050)], [.0026, .0032, .0026], SON, .0014)
         # mày đao lửa vút về sau
-        K.ong([(s * .008, .052, .056), (s * .026, .063, .046), (s * .046, .060, .024), (s * .058, .070, -.002), (s * .052, .082, -.012)],
+        K.ong([(s * .008, .052, .064), (s * .026, .064, .056), (s * .046, .060, .024), (s * .058, .070, -.002), (s * .052, .082, -.012)],
               [.0080, .0085, .0066, .0044, .0026], VANG, .004)
         for i, (x, z) in enumerate(((.022, .046), (.038, .032))):
             K.ong([(s * x, .062, z), (s * (x + .008), .078 + .004 * i, z - .018), (s * (x + .004), .088, z - .022)], [.0052, .0036, .0022], VANG, .003)
@@ -80,19 +98,34 @@ def dung(gan):
     for s in (-1, 1):
         K.ong([(s * .006, -.056, .062), (s * .012, -.076, .048), (s * .014, -.078, .028), (s * .012, -.064, .024)], [.0078, .0058, .004, .0026], VANG, .003)
     K.ong([(0, -.056, .072), (0, -.082, .072), (0, -.090, .058)], [.0068, .0046, .0026], DONG, .003)
-    return K
+    return goc
+
+
+def _em_mau(c, t, lan=2):
+    """Trộn màu với đỉnh kề cho ranh sơn và thếp khỏi răng cưa."""
+    c = c.astype(np.float32)
+    a = np.concatenate([t[:, 0], t[:, 1], t[:, 2], t[:, 1], t[:, 2], t[:, 0]])
+    b = np.concatenate([t[:, 1], t[:, 2], t[:, 0], t[:, 0], t[:, 1], t[:, 2]])
+    so = np.bincount(a, minlength=len(c))[:, None] + 1e-9
+    for _ in range(lan):
+        tong = np.stack([np.bincount(a, weights=c[b, k], minlength=len(c)) for k in range(3)], 1)
+        c[:, :3] = .45 * c[:, :3] + .55 * tong / so
+    return np.clip(np.rint(c), 0, 255).astype(np.uint8)
 
 
 class DauRong:
-    def __init__(self, doi=None):
-        self.doi = doi
+    def __init__(self, doi=None, so=(13000, 2600)):
+        self.doi, self.so = doi, so
 
     def luoi(self, gan):
         K = dung(gan)
         if self.doi:
             K.thay = self.doi
-        return K.luoi(7000 if gan else 1800)
+        K.agg = 2
+        v, n, c, t = K.luoi(self.so[0] if gan else self.so[1])
+        return v, n, _em_mau(c, t), t
 
 
 def mon():
-    return {'dau_rong': DauRong(), 'dau_rong_vang': DauRong(DOI_VANG)}
+    # dau_rong_nho: bản ít mặt cho đầu vươn trên long đình, mũi thuyền (nhỏ, nhiều cái)
+    return {'dau_rong': DauRong(), 'dau_rong_vang': DauRong(DOI_VANG), 'dau_rong_nho': DauRong(DOI_VANG, (3000, 1400))}

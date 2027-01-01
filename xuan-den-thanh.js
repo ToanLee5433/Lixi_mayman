@@ -179,7 +179,7 @@ export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
     for (const [i, mon] of ['long_dinh_do', 'long_dinh_vang', 'long_dinh_vang'].entries()) {
         const x = (i - 1) * 1.55;
         dat(nhom.longDinh, mon, x, 0, 0);
-        for (const s of [-1, 1]) dat(nhom.longDinh, 'dau_rong_vang', x + s * .665, 1.735, 0, { ry: s * Math.PI / 2, s: .85 });
+        for (const s of [-1, 1]) dat(nhom.longDinh, 'dau_rong_nho', x + s * .665, 1.735, 0, { ry: s * Math.PI / 2, s: .85 });
     }
     // ----- Gian hồi trái: giá chấp kích, bát bửu, quay vào giữa -----
     for (const x of [-.95, .95]) dat(nhom.chapKich, 'gia_chap_kich', x, 0, 0, { lat: x > 0 });
@@ -187,17 +187,17 @@ export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
     // ----- Toà Thiêu Hương: bên tả treo khánh đồng, bên hữu treo chuông đồng; mỗi bên một khám mái đỏ sau án thấp -----
     const chuDau = chuViet(['HÒM', 'TIỀN DẦU NHANG'], 512, 200, 52);
     const banKham = g => {
-        dat(g, 'kham_do', 0, 0, -.52);
+        dat(g, 'kham_do', 0, 0, -.52); dat(g, 'do_kham', 0, 0, -.52);
         dat(g, 'an_den', 0, 0, .12);
         const A = .642;
-        dat(g, 'lu_huong', 0, A, .02, { s: .8 }); dat(g, 'huong_vong', 0, A + .12, .02, { s: .75 });
+        dat(g, 'bat_su', 0, A, -.02); dat(g, 'huong_vong', 0, A + .17, -.02, { s: .7 });
         dat(g, 'tao', 0, A, .26, { s: .7 });
         for (const s of [-1, 1]) {
             dat(g, 'binh_hoa', s * .40, A, .02, { s: .6 }); dat(g, 'hoa_vang', s * .40, A + .27, .02, { s: .65, ry: s });
             dat(g, s < 0 ? 'hop_le' : 'oan', s * .52, A, .2, { s: .6 });
         }
-        const h = dat(g, 'hom', 0, 0, .66, { s: .95 });
-        const o = new T.Mesh(new T.PlaneGeometry(.42, .164), chuDau); o.position.set(0, .50, .19); h.add(o);
+        const h = dat(g, 'hom_dau', 0, 0, .70);
+        const o = new T.Mesh(new T.PlaneGeometry(.52, .20), chuDau); o.position.set(0, .19, .186); h.add(o);
     };
     banKham(nhom.thieuTa); banKham(nhom.thieuHuu);
     dat(nhom.thieuTa, 'khanh', -.95, 2.6, .35, { ry: .25 });
@@ -207,7 +207,7 @@ export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
     dat(nhom.thieuHuu, 'kieu_mui', 1.5, 0, 0, { ry: Math.PI / 2 - .15 });
     // thuyền rồng có mui, biển tên đúng như ở đền (dòng chữ nhỏ dưới biển không đọc được nên không chép)
     dat(nhom.thuyenRong, 'thuyen_rong', 0, 0, 0);
-    dat(nhom.thuyenRong, 'dau_rong_vang', 1.22, .93, 0, { ry: Math.PI / 2, s: 1.15 });
+    dat(nhom.thuyenRong, 'dau_rong_nho', 1.22, .93, 0, { ry: Math.PI / 2, s: 1.15 });
     {
         const bg = new T.MeshBasicMaterial({ color: '#8e1c14' }), hinh = new T.PlaneGeometry(.5, .15); rac.push(bg, hinh);
         const a = new T.Mesh(hinh, bg); a.position.set(0, .56, .345); const chu_ = new T.Mesh(hinh, chuViet(['THUYỀN RỒNG'], 512, 154, 60)); chu_.position.z = .002; a.add(chu_); nhom.thuyenRong.add(a);

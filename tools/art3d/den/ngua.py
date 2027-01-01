@@ -55,9 +55,6 @@ def than(gan, mau):
         K.cau((s * .038, 1.758, .968), (.014, .020, .014), mau, .006, cat=True)                                                              # lỗ mũi
         # mắt: gờ mí nổi, tròng vẽ
         K.cau((s * .066, 1.985, .70), (.027, .030, .034), mau, .016)
-        K.cau((s * .090, 1.985, .712), (.017, .020, .028), VIEN_MAT, son=True)
-        K.cau((s * .092, 1.985, .712), (.014, .0145, .022), MAT_TRANG, son=True)
-        K.cau((s * .093, 1.986, .719), (.012, .0095, .0095), MONG, son=True)
         # tai dựng nhọn
         K.ong([(s * .048, 2.065, .625), (s * .068, 2.135, .605), (s * .074, 2.20, .60)], [.031, .025, .006], mau, .018, det=.7)
         K.ong([(s * .058, 2.095, .635), (s * .072, 2.15, .622), (s * .074, 2.182, .612)], [.012, .010, .003], mau, .006, cat=True)
@@ -116,6 +113,20 @@ def tua(L, p, dai_, mau, rong=.022, n=7):
               [.007, .0055, .0025], mau, canh=4, muot=2)
 
 
+def mat_mieng(L, s):
+    """Mắt, lỗ mũi và đường miệng dựng thành khối riêng cho nét rõ (tô lên lưới thân thì nhoè)."""
+    R = quay(.38, 0, 0)                                             # đuôi mắt xếch về phía tai
+    L.cau((s * .0915, 1.986, .712), (.0085, .0150, .0235), MAT_TRANG, goc=R, seg=18)
+    L.cau((s * .0975, 1.986, .718), (.0048, .0115, .0120), MONG, goc=R, seg=14)
+    L.cau((s * .1015, 1.990, .722), (.0016, .0028, .0028), (248, 244, 232, 1), seg=8)
+    vong = lambda a: (s * (.0935 + .004 * math.sin(a)), 1.986 + .0165 * math.sin(a) * math.cos(.38) + .025 * math.cos(a) * math.sin(.38),
+                      .712 + .025 * math.cos(a) * math.cos(.38) - .0165 * math.sin(a) * math.sin(.38))
+    L.ong([vong(a) for a in np.linspace(0, PI, 13)], [.0045] * 13, MONG, canh=6, muot=2)             # mí trên đậm
+    L.ong([vong(a) for a in np.linspace(PI, 2 * PI, 13)], [.0026] * 13, VIEN_MAT, canh=5, muot=2)
+    L.cau((s * .040, 1.757, .972), (.009, .015, .008), MONG, goc=quay(0, s * .5, -s * .35), seg=10)    # lỗ mũi
+    L.ong([(0, 1.712, .958), (s * .040, 1.716, .942), (s * .056, 1.728, .900), (s * .055, 1.746, .862)], [.0036, .0040, .0036, .0022], MONG, canh=5, muot=4)
+
+
 def do_ngua(L, bom, yen):
     be_banh(L)
     rng = np.random.default_rng(7)
@@ -153,11 +164,12 @@ def do_ngua(L, bom, yen):
             L.cau((p[0] * 1.08, p[1] - .035, p[2] + .012), .022, VANG_NG, seg=10)
     # dàm cương: vòng mõm, dây má, dây trán, dây cằm, cương vòng về yên
     dai(L, (0, 1.80, .868), (.066, 0, 0), (0, .048, .048), .0105, VANG_NG, 24)
-    dai(L, (0, 1.975, .685), (.098, 0, 0), (0, .062, .075), .0095, VANG_NG, 28, -.2, PI + .2)
+    dai(L, (0, 2.028, .655), (.098, 0, 0), (0, .058, .070), .0095, VANG_NG, 28, -.2, PI + .2)
     for s in (-1, 1):
-        L.ong([(s * .062, 1.80, .868), (s * .082, 1.87, .80), (s * .098, 1.955, .70), (s * .078, 2.06, .60)], [.0095] * 4, VANG_NG, canh=6, muot=4)
+        L.ong([(s * .062, 1.80, .868), (s * .082, 1.865, .80), (s * .097, 1.925, .715), (s * .101, 1.975, .662), (s * .082, 2.055, .615)], [.0095] * 5, VANG_NG, canh=6, muot=4)
         L.cau((s * .068, 1.80, .87), .017, VANG_NG, seg=8)
-        L.cau((s * .103, 1.955, .698), .017, VANG_NG, seg=8)
+        L.cau((s * .102, 1.93, .708), .016, VANG_NG, seg=8)
+        mat_mieng(L, s)
         L.ong([(s * .068, 1.775, .87), (s * .15, 1.65, .66), (s * .19, 1.52, .36), (s * .13, 1.50, .14), (s * .05, 1.545, .10)], [.0085] * 5, DO_TUA, canh=6, muot=6)
         tua(L, (s * .07, 1.765, .87), .20, VANG_TUA if s < 0 else DO_TUA, .022, 6)
     # bờm rủ hai bên gáy, chỏm trán
