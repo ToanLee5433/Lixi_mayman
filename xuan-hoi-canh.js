@@ -3,7 +3,7 @@
 // Số gian và số đo lấy từ chuakeo.com.vn (tổng thể, tam quan, chùa Phật, đền Thánh, gác chuông) và dsvh.gov.vn; 1 đơn vị = 1/0,7 mét.
 // Dựng bằng mã, đặt xa làng và xa gian chùa; chỉ tải khi đi lễ hoặc xem hội.
 import * as T from './three.js?v=188';
-import { tho, hop, tien, tru, cau, ong, cung } from './xuan-chua.js?v=tam2';
+import { tho, hop, tien, tru, cau, ong, cung } from './xuan-chua.js?v=cd3';
 
 export const ZH = -600;
 const PI = Math.PI;

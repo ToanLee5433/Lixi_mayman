@@ -4,7 +4,8 @@ const Z0 = -300, PI = Math.PI;
 
 const LOC = ['Năm mới thân khỏe, tâm an.', 'Gieo một lời lành, cả nhà cùng vui.', 'Bớt giận một chút, thêm thương một chút.', 'Đi xa nhớ đường về, ở nhà nhớ hỏi han.', 'Làm việc gì cũng để tâm vào đó.', 'Có hiếu với người ngồi cùng mâm là phúc lớn.', 'Chậm một nhịp thì nghe được nhau.', 'Biết đủ thì ngày nào cũng là Tết.'];
 const KE = [ // [tên, x, y, z, lời kể, máy đứng cách bao xa]
-    ['Tam Thế', 0, 3.1, -15.2, 'Ba pho Tam Thế ngự đài sen ở bậc cao nhất của Tam bảo, tượng trưng cho chư Phật quá khứ, hiện tại và vị lai. Hai tay kết ấn thiền định.', 5.6, 3.85],
+    ['Quan Âm Chuẩn Đề', 0, 2.55, -14.0, 'Bồ Tát Chuẩn Đề nhiều tay ngồi đài sen ở lớp giữa ban Tam Bảo, trước ba pho Tam Thế. Đôi tay trước ngực chắp lại, đôi tay trong lòng kết ấn, các tay kia xoè sang hai bên.', 5.6, 3.3],
+    ['Tam Thế', 0, 5.3, -15.2, 'Ba pho Tam Thế ngự đài sen ở bậc cao nhất của Tam bảo, tượng trưng cho chư Phật quá khứ, hiện tại và vị lai. Hai tay kết ấn thiền định.', 5.6, 3.85],
     ['Thích Ca sơ sinh', 0, 2.25, -13, 'Tượng Phật lúc mới sinh đứng giữa vòng chín rồng, một tay chỉ trời, một tay chỉ đất. Nhiều chùa miền Bắc đặt ở bậc thấp, gần người đi lễ nhất.', 4.2],
     ['Chuông gia trì', -2.3, 1.05, -10.35, 'Tiếng chuông mở đầu, kết thúc khóa lễ và báo từng lạy, để cả điện cùng cúi một nhịp.', 3.6],
     ['Mõ', 1.7, .95, -10.08, 'Mõ giữ nhịp tụng kinh. Mõ tạc hình cá vì cá không bao giờ nhắm mắt, nhắc người tu chớ lơ là.', 3.6],
@@ -43,7 +44,7 @@ export async function diLe(m) {
     const mayH = (ex, ey, ez, nx, ny, nz, f = 56) => { S.may = { e: [ex, ey, ZH + ez], n: [nx, ny, ZH + nz], f, xa: 0 }; };
     const dungH = (x, z, h = PI) => { p.x = x; p.z = ZH + z; p.h = h; };
     async function moQuanThe(hoiNao) {
-        const mo = await doi(import('./xuan-hoi-canh.js?v=tam2')); ZH = mo.ZH; quanThe = canh.hoi(mo.dungHoi);
+        const mo = await doi(import('./xuan-hoi-canh.js?v=cd3')); ZH = mo.ZH; quanThe = canh.hoi(mo.dungHoi);
         c.ngoai = true; c.dem = false; c.hoi = hoiNao; c.san = () => []; S.anToi = false; p.y = 0; p.v = 0; p.dang = ''; p.tay = ''; p.ti = .9;
     }
     /** Đi bộ theo các điểm, máy quay theo sau lưng. */
