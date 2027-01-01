@@ -259,8 +259,77 @@ XOE = {
 }
 
 
+def _khoi(L, lat, ngang, mau, w, canh):
+    """Khối thuôn dọc một đường: lat = [(tâm, nửa rộng, nửa dày)], ngang là chiều rộng; hai đầu khép tròn."""
+    P = np.array([p for p, _, _ in lat], float)
+    D = dv(np.gradient(P, axis=0))
+    a = np.arange(canh) / canh * 2 * PI
+    U = dv(ngang - D * (D @ ngang)[:, None])
+    W = np.cross(D, U)
+    vong = [(P[0] - D[0] * lat[0][2] * .7, lat[0][1] * .45, lat[0][2] * .45, 0, -D[0] * 1.3)]
+    vong += [(P[i], rb, rn, i, 0) for i, (_, rb, rn) in enumerate(lat)]
+    vong += [(P[-1] + D[-1] * lat[-1][2] * .8, lat[-1][1] * .45, lat[-1][2] * .45, len(lat) - 1, D[-1] * 1.3)]
+    V, N = [], []
+    for p, rb, rn, i, nghieng in vong:
+        x, y = U[i], W[i]
+        V.append(p + np.cos(a)[:, None] * x * rb + np.sin(a)[:, None] * y * rn)
+        N.append(dv(np.cos(a)[:, None] * x / rb + np.sin(a)[:, None] * y / rn) + nghieng)
+    t = []
+    for i in range(len(vong) - 1):
+        for k in range(canh):
+            l = (k + 1) % canh
+            a0, a1, b0, b1 = i * canh + k, i * canh + l, (i + 1) * canh + k, (i + 1) * canh + l
+            t += [(a0, a1, b1), (a0, b1, b0)]
+    L.them(np.concatenate(V), np.concatenate(N), t, mau, w)
+
+
+def ban_tay_luoi(L, goc, huong, phap, co=.3, ben=1, k=1.0, mau=None, an=False, w=.62):
+    """Một bàn tay liền khối, ngón thuôn tách rõ: cổ tay ở goc, ngón theo huong, lòng quay về phap, ben là phía
+    ngón cái, co ngón chừng co, an là ấn ngón cái chạm ngón trỏ thành vòng."""
+    mau = mau or T.DA
+    g, h = np.array(goc, float), dv(huong)
+    n = np.asarray(phap, float)
+    n = dv(n - h * (n @ h))
+    b = dv(np.cross(h, n))
+    P = lambda dh, db=0.0, dn=0.0: g + (h * dh + b * (db * ben) + n * dn) * k
+    canh = 10 if L.gan else 5
+    so = 9 if L.gan else 5
+
+    def theo(diem, r, day=.86, muot=4):
+        d = np.array(T.duong([tuple(p) for p in diem], muot if L.gan else 2), float)
+        rr = np.interp(np.linspace(0, 1, len(d)), np.linspace(0, 1, len(r)), r) * k
+        _khoi(L, [(p, q, q * day) for p, q in zip(d, rr)], b, mau, w, canh if L.gan else 5)
+
+    # lòng và mu bàn tay: cổ tay tròn, xoè rộng dần tới chân ngón, dày hơn ở gò ngón cái
+    xs = np.linspace(-.018, .082, so)                          # cổ tay vừa ngậm vào đầu cẳng tay
+    _khoi(L, [(P(x, .003 * math.sin(PI * min(1, max(0, x / .08)))),
+               np.interp(x, (-.045, -.01, .03, .065, .082), (.0245, .026, .039, .045, .043)) * k,
+               np.interp(x, (-.045, -.01, .03, .065, .082), (.0215, .0205, .0205, .0155, .012)) * k) for x in xs], b, mau, w, canh + 2 if L.gan else 6)
+    for thu, (off, dai_, r0) in enumerate(((.0325, .086, .0118), (.0108, .096, .0122), (-.0108, .09, .0117), (-.0315, .072, .0104))):
+        if an and thu == 0:
+            theo([P(.066, off), P(.104, off * 1.12, .016), P(.112, off * 1.28, .044), P(.097, .05, .056)], (r0, r0 * .88, r0 * .74, r0 * .6))
+        else:
+            theo([P(.066, off), P(.082 + dai_ * .42, off * 1.03, co * dai_ * .16), P(.082 + dai_ * .72, off * 1.06, co * dai_ * .42),
+                  P(.082 + dai_ * (1 - co * .18), off * 1.08, co * dai_ * .7)], (r0, r0 * .92, r0 * .82, r0 * .66))
+    if an:
+        theo([P(.005, .022), P(.046, .054, .02), P(.08, .058, .046), P(.097, .05, .056)], (.0175, .0128, .0105, .008))
+    else:
+        theo([P(.0, .02), P(.04, .047, .008), P(.072, .051, .012 + co * .02), P(.1, .047, .014 + co * .045)], (.018, .0132, .0112, .0078))
+
+
+def tay_luoi(goc, huong, phap, **kw):
+    return (Luoi(lambda L: ban_tay_luoi(L, goc, huong, phap, **kw)), True, False)
+
+
 def _ban(goc, huong, phap, co, ben, k, an=False, so=700):
-    return (T.ban_tay(goc, huong, phap, co, ben, k=k, an=an), so, so // 4)
+    def ve(L):
+        ban_tay_luoi(L, goc, huong, phap, co, ben, k, an=an)
+        g, h = np.array(goc, float), dv(huong)
+        u = dv(np.cross(h, phap))
+        v = np.cross(h, u)
+        L.ong([g + (h * -.016 + (u * math.cos(a) + v * math.sin(a)) * .029) * k for a in np.linspace(0, 2 * PI, 20)],
+              .0062 * k, T.VIEN, .7, canh=6, muot=2)                 # vòng cổ tay
+    return (Luoi(ve), True, False)
 
 
 def ao_chap(L, s, DA, AO, VIEN, lot=None):
@@ -324,7 +393,7 @@ def cd_tay():
             else:
                 ra.append(_ban(w, h, (0, -.1, 1), .42 if kieu == 'an' else .16, -s, 1.5, an=kieu == 'an'))
         # đôi tay chắp: to, đầu ngón chạm tới cằm
-        ra.append(_ban((s * .05, .865, .372), (-s * .13, 1, .045), (-s, 0, .12), .02, -s, 2.05, so=1100))
+        ra.append(_ban((s * .041, .865, .372), (-s * .12, 1, .045), (-s, 0, .1), .02, -s, 2.05))
     return ra
 
 
@@ -336,9 +405,7 @@ def tay_bt():
 
     ra = [(Luoi(ve), True, False)]
     for s in (-1, 1):
-        K = T.ban_tay((s * .045, .87, .372), (-s * .12, 1, .05), (-s, 0, .12), .02, -s, k=1.75)
-        K.thay = {T.DA: T.NGA_MAT}
-        ra.append((K, 800, 200))
+        ra.append(tay_luoi((s * .036, .872, .372), (-s * .11, 1, .045), (-s, 0, .1), co=.02, ben=-s, k=1.75, mau=T.NGA_MAT, w=.5))
     return ra
 
 

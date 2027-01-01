@@ -663,18 +663,9 @@ def than_dung():
     # tay phải (bên trái người xem) buông xuống, lòng bàn tay hướng ra
     N.ong([(-.36, 2.12, 0), (-.47, 1.7, .03), (-.47, 1.3, .08)], [.1, .095, .105], AO, .04)
     N.ong([(-.47, 1.3, .08), (-.47, 1.08, .12)], [.04, .036], DA, .015)
-    N.cau((-.47, .99, .135), (.052, .08, .022), DA, .012)
-    for i in range(4):
-        x = -.502 + i * .022
-        N.ong([(x, .95, .14), (x, .83 + .012 * abs(i - 1.5), .15)], [.0125, .0095], DA, .004)
-    N.ong([(-.43, 1.02, .14), (-.4, .93, .15)], [.017, .012], DA, .006)
     # tay trái co ngang bụng, ngửa lên
     N.ong([(.36, 2.12, 0), (.45, 1.75, .02), (.4, 1.45, .14)], [.1, .095, .1], AO, .04)
     N.ong([(.4, 1.45, .14), (.14, 1.48, .27)], [.085, .04], AO, .03)
-    N.cau((.08, 1.49, .29), (.085, .024, .055), DA, .012)
-    for i in range(4):
-        z = .255 + i * .024
-        N.ong([(.06, 1.492, z), (-.04, 1.5, z)], [.012, .0095], DA, .003)
     for s in (-1, 1):
         N.ong(duong([(s * .43, 1.42, .04), (s * .47, 1.05, .02), (s * .4, .62, .0)]), .055, AO, .06)   # ống tay rộng rủ
     # nẹp áo, thắt lưng, nếp rủ thẳng và vòng cung
@@ -693,7 +684,10 @@ def than_dung():
     N.dai(ve, .035, -.014)
     N.son_ong(ve, .03, VIEN)
     N.ong(N.dan([(-.33, .075), (0, .05), (.33, .075)], -.006, 12), .012, VIEN, .006)
-    return [(N, 11000, 2600)]
+    import tuong_cd
+    return [(N, 11000, 2600),
+            tuong_cd.tay_luoi((-.47, 1.07, .122), (0, -1, .09), (0, .05, 1), co=.12, ben=-1, k=1.3, w=.6),      # tay buông, lòng hướng ra
+            tuong_cd.tay_luoi((.17, 1.483, .268), (-1, .03, .1), (0, 1, 0), co=.14, ben=1, k=1.25, w=.6)]       # tay ngang bụng, ngửa lên
 
 
 def than_ngoi():
@@ -796,20 +790,19 @@ def than_ngoi():
         N.nep(N.dan([(x * .7, .865), (x, .795)]), .005, -.006)
 
     # ấn thiền: hai bàn tay ngửa chồng lên nhau, ngón duỗi tách rõ, hai đầu ngón cái chạm thành vòng
-    T = Nan((-.2, .3, .17), (.2, .54, .5), .0036)
-    for s, yy, zz in ((1, .375, .372), (-1, .408, .372)):        # s=1: tay trái nằm dưới, s=-1: tay phải đặt trên
-        T.cau((s * .06, yy, zz - .005), (.07, .017, .058), DA, .008)
-        T.ong([(s * .165, yy + .004, zz - .06), (s * .09, yy, zz - .012)], [.042, .033], DA, .012)   # cổ tay
-        for i, dai_ in enumerate((.105, .118, .112, .092)):
-            z = zz - .034 + i * .0255
-            T.ong([(s * .04, yy + .002, z), (-s * (dai_ - .065), yy + .002, z), (-s * (dai_ - .035), yy + .006, z)], [.0122, .0115, .0088], DA, .0015)
-    for s in (-1, 1):
-        T.ong(duong([(s * .095, .418, .34), (s * .072, .455, .35), (s * .04, .485, .36), (s * .008, .497, .365)]), [.0185] * 14 + [.0145] * 14 + [.0105] * 15, DA, .004)
+    import tuong_cd
+
+    def an_thien(L):
+        for x, yy, ngang in ((-1, .378, 1), (1, .409, -1)):          # tay trái người xem nằm dưới, tay kia đặt trên
+            tuong_cd.ban_tay_luoi(L, (x * .108, yy, .358), (-x, .03, .05), (0, 1, 0), co=.1, ben=ngang, k=1.12, w=.6)
+            L.ong([(x * .2, yy + .006, .3), (x * .152, yy + .002, .342), (x * .1, yy, .36)], [.045, .036, .027], DA, .52, canh=10)
+        for x in (-1, 1):                                            # hai đầu ngón cái chạm nhau thành vòng
+            L.ong([(x * .086, .42, .386), (x * .062, .462, .38), (x * .034, .488, .374), (x * .004, .499, .372)],
+                  [.0185, .0145, .012, .0092], DA, .62, canh=9)
     N.min_ = .6
-    for K in (N, T):
-        K.nuong = True
+    N.nuong = True
     gon = (np.array((.875, 1.0, .93), np.float32), (0, 0, 0))
-    return [(N, 13000, 2400, gon), (T, 3200, 800, gon)]
+    return [(N, 13000, 2400, gon), (tuong_cd.Luoi(an_thien), True, False, gon)]
 
 # ---------- Quan Âm nhiều tay (Chuẩn Đề) ở giữa ban Tam Bảo: đo trên ảnh chính diện chùa Keo ----------
 def _dv(a):
