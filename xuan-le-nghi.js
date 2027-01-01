@@ -80,6 +80,38 @@ const vi = (chu, nguon) => `<details class="ln-vi"><summary>Vì sao làm vậy?<
  * u: { nen, bang(ten, chu, than, boqua) => $v, bam(nut), doi(promise), cho(ms), het(), keu(ten, o), rung(ms), nutGiu(nut, khi), nhanh, am, tenNam, hoi }
  * Mỗi hàm là một tờ việc; “p.dang” và máy quay do người gọi đặt qua các hàm dang, xong.
  */
+/**
+ * Chỗ cho người đi lễ đứng nép một bên một ban: không đè lên tượng, lễ vật trên màn hình và thấy được phía trên bảng việc.
+ * may: { e, n, f } máy quay đích; W, H: cỡ khung; top: mép trên bảng việc; lx, ly: độ đẩy khung hình (xuan.js);
+ * mep: mép phải phần còn nhìn thấy (bảng việc nằm bên); che: [x0, x1, y0, y1, z0, z1] hộp bao tượng và lễ vật; tam: [x, z] giữa ban. Trả [x, z, cỡ], hết chỗ thì null.
+ */
+export function choDung({ may: { e, n, f }, W, H, top, lx = 0, ly = 0, mep = W, che, tam, ti = .6 }) {
+    const tru = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], nhan = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], chuan = a => { const l = Math.hypot(...a) || 1; return a.map(v => v / l); };
+    const t = chuan(tru(n, e)), p = chuan([-t[2], 0, t[0]]), l = [p[1] * t[2] - p[2] * t[1], p[2] * t[0] - p[0] * t[2], p[0] * t[1] - p[1] * t[0]], k = Math.tan(f * Math.PI / 360);
+    const khung = diem => {
+        let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+        for (const q of diem) { const d = tru(q, e), z = nhan(d, t); if (z < .3) return null; const x = (nhan(d, p) / (z * k * W / H) + 1) / 2 * W - lx * W, y = (1 - nhan(d, l) / (z * k)) / 2 * H - ly * H; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+        return { x0, y0, x1, y1 };
+    };
+    const goc = [], [a0, a1, b0, b1, c0, c1] = che; for (const x of [a0, a1]) for (const y of [b0, b1]) for (const z of [c0, c1]) goc.push([x, y, z]);
+    const C = khung(goc); if (!C) return null;
+    for (const co of [ti, ti * .75]) {   // cỡ thường trước, chật thì thử nhỏ hơn
+        const cao = 1.75 * co, ban = .6 * co;   // dê cao và rộng chừng này, sừng tính cả
+        // gần ban trước, từ lệch ít tới lệch nhiều; đứng giữa khung không tính là nép sang bên
+        for (let dz = 1; dz <= 8; dz += .5) for (let dx = 1.2; dx <= 4.4; dx += .4) for (const s of [-1, 1]) {
+            const x = tam[0] + s * dx, z = tam[1] + dz; if (Math.abs(x) > 6.6) continue;
+            const h = Math.hypot(tam[0] - x, tam[1] - z), vx = (tam[0] - x) / h * .8 * co, vz = (tam[1] - z) / h * .8 * co, than = [];   // chừa chỗ phía trước để khi lạy không lấn vào ban
+            for (const y of [0, cao]) for (const a of [-ban, ban]) for (const b of [-ban, ban]) than.push([x + a, y, z + b], [x + vx, y * .6, z + vz]);
+            const g = khung(than);
+            if (!g || g.x0 < 4 || g.x1 > mep - 4 || g.y0 < 64 || g.y1 > top + (g.y1 - g.y0) * .3 || g.y1 - g.y0 < 40) continue;
+            const giua = (g.x0 + g.x1) / 2; if (giua > mep * .36 && giua < mep * .64) continue;
+            if (g.x0 < C.x1 + 8 && g.x1 > C.x0 - 8 && g.y0 < C.y1 + 8 && g.y1 > C.y0 - 8) continue;
+            return [x, z, co];
+        }
+    }
+    return null;
+}
+
 export function nghiLe(u) {
     const { bang, bam, doi, cho, het, keu, rung, nhanh } = u;
     const ng = ngayKhan(u.am, u.tenNam);

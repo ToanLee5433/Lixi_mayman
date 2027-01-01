@@ -20,5 +20,10 @@ const Lich = require('../lich-core.js'), XuanHoi = require('../xuan-le-hoi.js');
     const ng = le.ngayKhan(Lich.amLich('2027-02-09'), 'Đinh Mùi');
     assert.equal(ng, 'ngày mùng 4 tháng Giêng năm Đinh Mùi');
     for (const k of ['ducOng', 'phat', 'thanh']) assert.ok(le.KHAN[k](ng).some(d => d.includes(ng)), k);
+    // chỗ đứng của người đi lễ: máy rộng thì nép sang bên, màn hẹp nhìn gần ban thì ẩn
+    const ban = { che: [-2.6, 3.9, 1.1, 5.6, -15.6, -11.2], tam: [0, -11.4], may: { e: [.35, 3.2, -2.5], n: [-.05, 2.15, -12], f: 56 } };
+    const rong = le.choDung({ ...ban, W: 1366, H: 768, top: 760, mep: 900, lx: 466 / 2 / 1366 });
+    assert.ok(rong && Math.abs(rong[0]) >= 1.2 && rong[1] > -11.4);
+    assert.equal(le.choDung({ ...ban, W: 320, H: 568, top: 200, ly: .27 }), null);
     console.log('xuan-le-nghi: ổn');
 })().catch(e => { console.error(e); process.exit(1); });
