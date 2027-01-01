@@ -84,15 +84,24 @@ const Giong = (() => {
         const vi = ds.filter(v => /^vi([-_]|$)/i.test(v.lang) && (!rieng || v.localService)).sort((a, b) => diem(b) - diem(a));
         return { v: vi[0], coDs: ds.length > 0 };
     }
+    // Chữ viết tắt trên màn thì đọc thành lời, ký hiệu trang trí thì bỏ: "50k" -> "50 nghìn", "7h30" -> "7 giờ 30".
+    const loiNoi = text => String(text)
+        .replace(/(^|\n)[ \t]*[-•*][ \t]+/g, '$1').replace(/[*_#`“”"]/g, '').replace(/\p{Extended_Pictographic}/gu, '')
+        .replace(/(\d{1,3}(?:\.\d{3})+|\d+) ?(?:đ|vnđ|vnd)(?![\p{L}])/giu, '$1 đồng')
+        .replace(/(\d+) ?k(?![\p{L}\d])/giu, '$1 nghìn')
+        .replace(/(?<![\p{L}\d])([01]?\d|2[0-3])h([0-5]\d)?(?![\p{L}\d])/gu, (_, gio, phut) => gio + ' giờ' + (phut ? ' ' + phut : ''))
+        .replace(/(ngày|mùng|mồng|hôm) (\d{1,2})\/(\d{1,2})(?![\d/])/giu, '$1 $2 tháng $3')
+        .replace(/ ?\(([^()]*)\)/g, ', $1,').replace(/ [–—-] /g, ', ').replace(/,(?=\s*[,.!?…:;])/g, '');
     // Tách thành từng câu để ngắt nghỉ đúng chỗ, và để Chrome khỏi cắt ngang câu đọc dài quá 15 giây.
     function tach(text) {
-        return String(text).replace(/[“”"]/g, '').replace(/\p{Extended_Pictographic}/gu, '').replace(/([^.!?…\s])[ \t]*\n+/g, '$1. ').replace(/\n+/g, ' ')
+        return loiNoi(text).replace(/([^.!?…\s])[ \t]*\n+/g, '$1. ').replace(/\n+/g, ' ')
             .match(/[^.!?…]+(?:[.!?…]+|$)/g)?.map(c => c.trim()).filter(c => /[\p{L}\p{N}]/u.test(c)) || [];
     }
     const nghiSau = c => /(…|\.\.\.)$/.test(c) ? 420 : /[?!]$/.test(c) ? 260 : 190;
     /**
      * Đọc một đoạn chữ bằng giọng máy. Trả false nếu máy không có giọng hợp (nơi gọi chỉ hiện chữ).
-     * cao/nhanh giữ gần mức thường: ép cao quá thì giọng nào cũng thành giọng máy.
+     * cao/nhanh giữ gần mức thường: ép cao quá thì giọng nào cũng thành giọng máy. Giọng "tự nhiên" thì càng ít ép càng giống người.
+     * Mỗi câu một vẻ: câu hỏi nhích cao, câu reo nhanh hơn, câu chốt cuối chậm lại.
      */
     function noi(text, { cao = 1.08, nhanh = 1, rieng = false, moi, tu, xong } = {}) {
         const synth = window.speechSynthesis, { v, coDs } = giongViet({ rieng });
@@ -100,12 +109,14 @@ const Giong = (() => {
         if (!synth || !ds.length || (!v && (coDs || rieng))) return false;
         ngung();
         const toi = luot;
+        const that = v && /natural|neural|online|enhanced|premium|nâng cao/i.test(v.name + v.voiceURI) ? 1 + (cao - 1) * .35 : cao;
+        const nhip = (c, i) => nhanh * (/!$/.test(c) ? 1.05 : ds.length > 1 && i === ds.length - 1 ? .95 : 1);
         const doc = i => {
             if (toi !== luot) return;
             if (i >= ds.length) return xong?.();
             const u = new SpeechSynthesisUtterance(ds[i]);
             u.lang = 'vi-VN'; if (v) u.voice = v;
-            u.rate = nhanh; u.pitch = /\?$/.test(ds[i]) ? cao + .04 : cao;
+            u.rate = nhip(ds[i], i); u.pitch = /\?$/.test(ds[i]) ? that + .05 : that;
             if (tu) u.onboundary = tu;
             let qua = false;
             const tiep = () => { if (qua) return; qua = true; setTimeout(() => doc(i + 1), nghiSau(ds[i])); };

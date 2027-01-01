@@ -74,9 +74,11 @@ def goi_vai(bo, ten):
     print(bo, ten, round(len(x) / SR), 's', flush=True)
 
 
-def le(bo):
-    for caus in doc_json(f'{bo}-loi.json').values():
-        for c in caus:
+def le(bo, phan=''):
+    """phan "1/3": chỉ làm phần thứ hai trong ba, để bộ dài chia cho nhiều máy."""
+    k, n = map(int, (phan or '0/1').split('/'))
+    ds = [c for caus in doc_json(f'{bo}-loi.json').values() for c in caus]
+    for c in ds[k::n]:
             ghi_mp3(noi(c, LE_TUNG_CAU[bo])[0], f'{GOC}/art/giong/c/{ma(c)}.mp3', 40)
     print(bo, 'xong', flush=True)
 
@@ -154,6 +156,6 @@ if __name__ == '__main__':
         elif bo == 'ghep':
             ghep()
         else:
-            le(bo)
+            le(bo, ten)
     if BAO_CAO:
         print('Câu máy nghe lại chưa chắc:', json.dumps(BAO_CAO, ensure_ascii=False))

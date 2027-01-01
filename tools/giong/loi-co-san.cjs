@@ -23,6 +23,24 @@ function me() {
     return { dem: ['Một!', 'Hai!', 'Hai rưỡi…', 'Hai… bảy lăm…', 'BA!'], khac: ['Thôi, tha lần này!', 'Ăn dép nè!'], goi: C.loiMe };
 }
 
+// Lời của Dê không qua AI (chỉ cách chơi, dẫn đường, đáp câu đố): thu sẵn để nghe giọng Dê chứ không phải giọng máy.
+// Khớp chữ trong troly.js; câu cố định viết tay trong troly.js thì nằm ở mục "co" của de-loi.json.
+function viec() {
+    const { VIEC } = require('../../troly-lenh.js');
+    return [...new Set(Object.values(VIEC).flatMap(v => [
+        `Tới ${v.ten} rồi nè!`,
+        v.cach || `${v.ten} mở ra là biết liền à. Dê dắt tới nha?`,
+        `Bạn đang dở màn này đó. Vẫn qua ${v.ten} chứ?`,
+        ...v.hoiLai ? [`Dê mở mục ${v.ten} cho bạn nha? Tạo hay gửi gì vẫn là tự tay bạn bấm.`] : []
+    ]))];
+}
+const dapAn = giai => giai.flatMap(g => ['Trúng phóc! ' + g, 'Đáp án đây: ' + g]);
+function de() {
+    const cu = JSON.parse(fs.readFileSync(path.join(__dirname, 'de-loi.json'), 'utf8'));
+    delete cu.dau;
+    return { ...cu, viec: viec(), dapAn: dapAn(cu.giai) };
+}
+
 const ghi = (ten, data) => fs.writeFileSync(path.join(__dirname, ten), JSON.stringify(data, null, 1) + '\n');
-if (require.main === module) { ghi('loto-loi.json', loto()); ghi('ve-loi.json', ve()); ghi('me-loi.json', me()); console.log('Đã ghi loto-loi.json, ve-loi.json, me-loi.json'); }
-module.exports = { loto, ve, me };
+if (require.main === module) { ghi('loto-loi.json', loto()); ghi('ve-loi.json', ve()); ghi('me-loi.json', me()); ghi('de-loi.json', de()); console.log('Đã ghi loto-loi.json, ve-loi.json, me-loi.json, de-loi.json'); }
+module.exports = { loto, ve, me, de };

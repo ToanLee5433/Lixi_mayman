@@ -7,10 +7,11 @@ const nap = (files, name, env = {}) => vm.runInNewContext(files.map(doc).join('\
 
 // ---------- Câu thu sẵn từng tệp ----------
 const Giong = nap(['giong-co.js', 'giong.js'], 'Giong');
-const { loto, ve, me } = require('../tools/giong/loi-co-san.cjs');
+const { loto, ve, me, de } = require('../tools/giong/loi-co-san.cjs');
 assert.deepEqual(json('tools/giong/loto-loi.json'), JSON.parse(JSON.stringify(loto())), 'Câu rao đổi rồi: chạy node tools/giong/loi-co-san.cjs rồi tạo lại tiếng');
 assert.deepEqual(json('tools/giong/ve-loi.json'), JSON.parse(JSON.stringify(ve())), 'Câu vè đổi rồi: chạy node tools/giong/loi-co-san.cjs rồi tạo lại tiếng');
 assert.deepEqual(json('tools/giong/me-loi.json'), JSON.parse(JSON.stringify(me())), 'Lời mẹ đổi rồi: chạy node tools/giong/loi-co-san.cjs rồi tạo lại tiếng');
+assert.deepEqual(json('tools/giong/de-loi.json'), JSON.parse(JSON.stringify(de())), 'Lời Dê đổi rồi: chạy node tools/giong/loi-co-san.cjs rồi tạo lại tiếng');
 for (const bo of ['loto', 've', 'de', 'me']) {
     for (const cau of Object.values(json(`tools/giong/${bo}-loi.json`)).flat()) {
         assert.ok(Giong.coThu(bo, cau), `${bo}: chưa thu "${cau}"`);
@@ -48,6 +49,9 @@ assert.match(may(ds).giongViet().v.name, /Natural/, 'ưu tiên giọng tự nhi�
 assert.equal(may(ds).giongViet({ rieng: true }).v.name, 'Microsoft An', 'lời riêng tư chỉ dùng giọng trong máy');
 assert.equal(may(ds.slice(2)).noi('Chào bạn.'), false, 'máy không có giọng Việt thì để nơi gọi tự lo');
 assert.deepEqual(JSON.parse(JSON.stringify(Giong.tach('Chào “Tí” nha! Ăn mứt chưa?\nNgồi đây... chơi 🎉 chút'))), ['Chào Tí nha!', 'Ăn mứt chưa?', 'Ngồi đây...', 'chơi  chút']);
+
+const doc50 = Giong.tach('Lì xì **50k** (cho Tí) lúc 7h30 mùng 1/1 nha 🎉 - còn 200.000đ để dành.');
+assert.deepEqual(JSON.parse(JSON.stringify(doc50)), ['Lì xì 50 nghìn, cho Tí, lúc 7 giờ 30 mùng 1 tháng 1 nha , còn 200.000 đồng để dành.']);
 
 (async () => {
     const g = may(ds);

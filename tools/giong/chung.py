@@ -42,9 +42,14 @@ def nghe_lai(x, sr):
     return chuan(s.result.text)
 
 
+TRO_TU = {'nè': 'này', 'nhá': 'nha', 'nhé': 'nha', 'hông': 'không', 'hổng': 'không', 'tui': 'tôi', 'nghen': 'nhé'}
+
+
 def giong_nhau(muon, nghe):
     """Tỉ lệ giống theo từng tiếng (giữ dấu), pha thêm theo từng chữ cái để lệch một dấu không mất trọn điểm."""
-    a, b = chuan(muon), nghe
+    # Máy nghe hay viết trợ từ miền Nam theo chữ phổ thông ("nè" thành "này"): coi như một, khỏi bắt đọc lại oan.
+    gop = lambda s: ' '.join(TRO_TU.get(t, t) for t in s.split())
+    a, b = gop(chuan(muon)), gop(nghe)
     return .6 * difflib.SequenceMatcher(None, a.split(), b.split()).ratio() + .4 * difflib.SequenceMatcher(None, a, b).ratio()
 
 
@@ -94,7 +99,10 @@ def doc(cau, vai, lan_toi_da=5, du=.92):
     tieng = max(1, len(sach.split()))
     dien = vai.get('dien')
     ds = []
-    for lan in range(lan_toi_da):
+    # Câu cụt (reo, than) máy đọc thất thường hơn: chưa lần nào đúng thì cho đọc thêm.
+    for lan in range(max(lan_toi_da, 14 if tieng <= 3 else 8)):
+        if lan >= lan_toi_da and any(d[0] >= du for d in ds):
+            break
         np.random.seed(2027 + lan * 101)
         x = tts().infer(cau, voice=vai['giong'], temperature=vai.get('nhiet', NHIET[lan % len(NHIET)]), silence_p=.18)
         y = chinh(np.asarray(x, dtype=np.float32), tts().sample_rate, vai.get('cao', 1), vai.get('nhanh', 1), vai.get('them', ''))

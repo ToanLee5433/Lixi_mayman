@@ -209,7 +209,8 @@ const TroLy = (() => {
                 : 'Bạn đang dở màn này đó. Vẫn qua ' + v.ten + ' chứ?',
             [button('Đi luôn', 'btn btn-sm btn-red', lam), button('Thôi', 'btn btn-sm', () => { pending = null; noi('Ừ thì thôi, Dê ngồi đây gặm mứt chờ.'); })]);
     }
-    function docNgoai(text) { Giong.noi(text, { cao: 1.15 }); }
+    // Gọi lúc khung Dê vừa đóng: sự kiện đóng tới trễ và cắt tiếng đang đọc, nên đợi nó qua rồi mới nói.
+    function docNgoai(text) { setTimeout(() => { if (!Giong.cau('de', text, { luon: true, cham: 4000 })) Giong.noi(text, { cao: 1.15 }); }, 60); }
 
     // Viên nhỏ sau khi Dê đã mở giúp: xem cách chơi hoặc gọi Dê tiếp.
     let vien, hetVien = 0;
