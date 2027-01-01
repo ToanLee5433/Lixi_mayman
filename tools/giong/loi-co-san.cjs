@@ -20,7 +20,8 @@ function ve() {
 // Lời mẹ trong "Mẹ đếm tới ba!": khớp chữ hiện trên màn ở chay.js và chay-core.js.
 function me() {
     const C = require('../../chay-core.js');
-    return { dem: ['Một!', 'Hai!', 'Hai rưỡi…', 'Hai… bảy lăm…', 'BA!'], khac: ['Thôi, tha lần này!', 'Ăn dép nè!'], goi: C.loiMe };
+    return { dem: ['Một!', 'Hai!', 'Hai rưỡi…', 'Hai… bảy lăm…', 'BA!'], khac: ['Thôi, tha lần này!', 'Ăn dép nè!', 'Giỏi! Mưa lộc nè!'], goi: C.loiMe,
+        viec: Array.from({ length: 14 }, (_, i) => `Làm được ${i + 2} việc, nay ngoan đó!`) };
 }
 
 // Lời của Dê không qua AI (chỉ cách chơi, dẫn đường, đáp câu đố): thu sẵn để nghe giọng Dê chứ không phải giọng máy.

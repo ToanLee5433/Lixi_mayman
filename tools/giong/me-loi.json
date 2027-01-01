@@ -8,7 +8,8 @@
  ],
  "khac": [
   "Thôi, tha lần này!",
-  "Ăn dép nè!"
+  "Ăn dép nè!",
+  "Giỏi! Mưa lộc nè!"
  ],
  "goi": [
   "Chưa dọn nhà mà đi đâu?!",
@@ -21,5 +22,21 @@
   "Con nhà người ta có chạy đâu!",
   "Mẹ nói lần cuối đó!",
   "Đi đâu? Gói bánh đã!"
+ ],
+ "viec": [
+  "Làm được 2 việc, nay ngoan đó!",
+  "Làm được 3 việc, nay ngoan đó!",
+  "Làm được 4 việc, nay ngoan đó!",
+  "Làm được 5 việc, nay ngoan đó!",
+  "Làm được 6 việc, nay ngoan đó!",
+  "Làm được 7 việc, nay ngoan đó!",
+  "Làm được 8 việc, nay ngoan đó!",
+  "Làm được 9 việc, nay ngoan đó!",
+  "Làm được 10 việc, nay ngoan đó!",
+  "Làm được 11 việc, nay ngoan đó!",
+  "Làm được 12 việc, nay ngoan đó!",
+  "Làm được 13 việc, nay ngoan đó!",
+  "Làm được 14 việc, nay ngoan đó!",
+  "Làm được 15 việc, nay ngoan đó!"
  ]
 }

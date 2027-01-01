@@ -12,7 +12,7 @@
   "de": {"giong": "Thanh Bình", "cao": 1.16, "nhanh": 1.06, "ta": "Dê Lộc, trẻ và nhí nhảnh", "dien": true},
   "quan": {"giong": "Thiền Tâm Đức", "cao": 0.94, "nhanh": 1.0, "ta": "Để dành: quản trò Ma Sói, ông từ"},
   "su": {"giong": "Thiền Tâm Đức", "cao": 1.0, "nhanh": 0.95, "ta": "Để dành: thầy, sư ở chùa"},
-  "me": {"giong": "Ngọc Huyền", "cao": 1.0, "nhanh": 1.1, "dien": true, "rieng": {"Một!": {"nhanh": 0.95}, "Hai!": {"nhanh": 0.98}, "Hai rưỡi…": {"nhanh": 0.78}, "Hai… bảy lăm…": {"nhanh": 0.86}, "BA!": {"nhanh": 1.1, "cao": 1.05}}, "ta": "Mẹ, trong Mẹ đếm tới ba"},
+  "me": {"giong": "Ngọc Huyền", "cao": 1.0, "nhanh": 1.1, "dien": true, "rieng": {"Một!": {"nhanh": 0.95}, "Hai!": {"nhanh": 0.98}, "Hai rưỡi…": {"nhanh": 0.78}, "Hai… bảy lăm…": {"nhanh": 0.86}, "BA!": {"nhanh": 1.1, "cao": 1.05}, "Giỏi! Mưa lộc nè!": {"nhanh": 1.1, "cao": 1.04}}, "ta": "Mẹ, trong Mẹ đếm tới ba"},
   "ti_b": {"giong": "Ngọc Huyền", "cao": 1.16, "nhanh": 1.12, "dien": true, "ta": "Cu Tí, phương án B"},
   "ba_b": {"giong": "Mỹ Duyên", "cao": 0.86, "nhanh": 1.0, "dien": true, "ta": "Bà Nội, phương án B (giọng Nam)"},
   "hai_b": {"giong": "Đức Trí", "cao": 1.04, "nhanh": 1.14, "dien": true, "ta": "Anh Hai, phương án B (giọng Nam)"},
