@@ -1,0 +1,21 @@
+# Máy chủ làng "Sói Về Ăn Tết" (Cloudflare Workers + Durable Objects SQLite, gói Free).
+# Đưa lên TRƯỚC web: npx wrangler deploy -c may-chu/soi/wrangler.toml
+# Thử trên máy:      npx wrangler dev -c may-chu/soi/wrangler.toml --port 8787 --var CHO_THU:1
+name = "lixi-masoi"
+main = "worker.mjs"
+compatibility_date = "2026-04-07"
+workers_dev = true
+
+[[durable_objects.bindings]]
+name = "LANG"
+class_name = "Lang"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Lang"]
+
+# Chặn máy tự gọi dồn dập: mỗi địa chỉ mạng tối đa 120 lần vào làng một phút (cả nhà chung wifi vẫn thoải mái).
+[[ratelimits]]
+name = "NHIP"
+namespace_id = "2028"
+simple = { limit = 120, period = 60 }

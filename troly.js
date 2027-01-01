@@ -336,6 +336,7 @@ const TroLy = (() => {
             if (l.loai === 'mo') return moViec(l.id, { ma: l.ma });
             if (l.loai === 'chi') return chiCach(l.id);
             if (l.loai === 'tien') return noi('Tiền nong thì Dê xin đứng ngoài nha: web không chuyển tiền, Dê cũng không đọc hay điền số tài khoản. Lì xì là chủ phòng tự tay trao, vừa trao vừa cười mới đúng Tết.');
+            if (l.loai === 'vai') return noi('Ai vai gì thì Dê không thấy đâu, mà thấy cũng không mách. Muốn xem vai của mình thì giữ tay vào nút xem thẻ, thả ra là giấu liền.');
             if (l.loai === 'im') return trangThai('cho');
             if (l.loai === 'tat-tieng') { datTieng(false); return noi('Rồi, Dê nói bằng chữ thôi.'); }
             if (l.loai === 'bat-tieng') { datTieng(true); moGiong(); return noi('Be! Dê có tiếng lại rồi đây.'); }

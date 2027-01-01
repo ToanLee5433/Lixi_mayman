@@ -16,7 +16,8 @@ const Moi = (() => {
         baucua: { ten: 'Bầu cua', goc: 'choiBan', ma: 'baucua', ghe: 8, hinh: 'art/3d/i-batlac.webp?v=gam1', co: [360, 360] },
         oanquan: { ten: 'Ô ăn quan', goc: 'choiBan', ma: 'oanquan', ghe: 8, hinh: 'art/3d/i-banquan.webp?v=gam1', co: [360, 360] },
         dovui: { ten: 'Đố vui Tết', goc: 'choiBan', ma: 'dovui', ghe: 8, hinh: 'art/3d/i-dovui.webp?v=gam1', co: [360, 360] },
-        chencho: { ten: 'Chen Chợ Tết', goc: 'chenBan', ghe: 4, hinh: 'art/3d/cc-bia.webp?v=chen1', co: [960, 720], bia: true }
+        chencho: { ten: 'Chen Chợ Tết', goc: 'chenBan', ghe: 4, hinh: 'art/3d/cc-bia.webp?v=chen1', co: [960, 720], bia: true },
+        soi: { ten: 'Sói Về Ăn Tết', goc: 'soi', ghe: 16, hinh: 'art/3d/soi-bia.webp?v=2', co: [960, 720], bia: true, loai: 'làng' }
     };
     const PHONG = { ten: 'Phòng lì xì', hinh: 'art/3d/i-boc.webp?v=gam1', co: [360, 360], loai: 'phòng' };
     const NGOI = 'lixi-dang-ngoi', vaoTro = {}, dungBan = ma => /^[A-HJ-NP-Z]{6}$/.test(ma), dungPhong = ma => /^\d{6,7}$/.test(ma);
@@ -102,6 +103,8 @@ const Moi = (() => {
     async function xem() {
         const { luot, ma } = the, con = () => the?.luot === luot;
         try {
+            // Làng Ma Sói nằm ở máy chủ riêng, chỉ hỏi được còn mở hay không.
+            if (TRO[the.k].goc === 'soi') { if (!await SoiBan.coLang(ma) && con() && !the.dang) het('Làng này đã giải tán, hoặc link bị cụt mất chữ. Bạn mở làng mới rồi rủ lại cả nhà nhé.'); return; }
             await RoomService.connect(); if (!auth.currentUser) await auth.signInAnonymously(); if (!con()) return;
             // Đọc bằng REST: khách còn đang cầm thẻ thì chưa chiếm chỗ nào trong 100 chỗ nối, bàn kín chỗ vẫn xem được ai đang ngồi.
             const o = TRO[the.k], doc = phan => RoomService.rest(o.goc + '/' + ma + '/' + phan);
@@ -169,7 +172,9 @@ const Moi = (() => {
         if (thay[1]?.tao) return 'gopqua';
         if (cho) return 'chencho';
         if (thay[3]?.tao) return 'phao';
-        return thay[2]?.tao ? Object.keys(TRO).find(k => TRO[k].ma === thay[2].tro) : null;
+        if (thay[2]?.tao) return Object.keys(TRO).find(k => TRO[k].ma === thay[2].tro);
+        // Làng Ma Sói hỏi sau cùng: máy chủ đó có chậm cũng không bắt các trò khác đợi.
+        return typeof SoiBan !== 'undefined' && await SoiBan.coLang(ma).catch(() => false) ? 'soi' : null;
     }
     /** Mở đúng chỗ theo link hay mã khách dán. Trả về lời báo lỗi, hoặc '' khi đã mở. */
     async function moTheo(chu) {
