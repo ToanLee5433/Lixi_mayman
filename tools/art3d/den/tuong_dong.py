@@ -1,17 +1,17 @@
 # Tượng đồng thếp vàng Thiền sư Dương Không Lộ trong tủ kính trước cửa cung cấm (pho mới cung tiến, khách lễ nhìn thấy).
 # Đo từng nét trên ảnh VTC News 2024 ảnh 05 (chính diện) và phatgiao.org.vn: sư cạo đầu, đầu trái xoan má đầy,
-# mắt mở hiền nhìn thẳng, tai dài dái chảy gần ngang cằm, cổ tròn ngắn có ngấn, áo cà sa giao lĩnh,
+# vị sư đứng tuổi, mắt mở nhìn thẳng cùng màu đồng, tai dài dái chảy ngang cằm, cổ ngắn, áo cà sa giao lĩnh,
 # nếp chữ U giữa hai gối, tay phải nâng ngang bụng ngón khum, tay trái đặt trên gối trái.
 # Pho gỗ đàn hương trong cung cấm không dựng: không có ảnh nào công khai.
 # Đơn vị mét, gốc ở giữa mặt đế, tượng nhìn về +z.
 import math, types
 import numpy as np
 from nen import *
-from tuong import Nan, duong, tai_phat, _noi, loang
+from tuong import Nan, duong, _noi, loang
 
-VANG_T = (230, 196, 92, 2)       # đồng thếp vàng tươi như ảnh
-NEP = (244, 198, 94, 2)          # nẹp áo
-TOI = np.array((110, 78, 28), float)    # màu đồng sẫm đọng trong khe
+VANG_T = (236, 214, 112, 2)      # đồng thếp vàng sáng, ít ngả cam, như ảnh
+NEP = (242, 218, 116, 2)         # nẹp áo
+TOI = np.array((124, 100, 38), float)    # màu đồng sẫm đọng trong khe
 
 
 def nuong(K, v, n, c):
@@ -34,6 +34,9 @@ def nuong(K, v, n, c):
     sang = 1 + .1 * np.clip((lap - 70) / 220, 0, 1) + .03 * lg
     out = c.astype(float)
     out[:, :3] = (out[:, :3] + (TOI - out[:, :3]) * toi[:, None]) * sang[:, None]
+    # ánh kim nướng sẵn: chỗ hứng đèn phía trước trên hắt sáng gần trắng, cho ra đồng đánh bóng
+    loe = np.clip(n @ np.array((.22, .47, .855)), 0, 1) ** 14 * (1 - np.clip(toi * 2, 0, 1))
+    out[:, :3] += (np.array((255, 246, 190)) - out[:, :3]) * (.5 * loe)[:, None]
     return np.clip(out, 0, 255).astype(np.uint8)
 
 
@@ -46,68 +49,81 @@ def khoi_moi(lo, hi, v, mem=0.0):
     return K
 
 
+MAY = ((.0115, .904), (.022, .9165), (.040, .9212), (.060, .9135), (.073, .8985))       # sống mày cao, cong
+
+
+def _cach(x, y, ds):
+    """Khoảng cách trên mặt (x, y) tới một đường gấp khúc."""
+    d = np.full(len(x), 9.0)
+    P = duong([(a, b, 0) for a, b in ds], 8)
+    for (ax, ay, _), (bx, by, _) in zip(P[:-1], P[1:]):
+        vx, vy = bx - ax, by - ay
+        t = np.clip(((x - ax) * vx + (y - ay) * vy) / max(vx * vx + vy * vy, 1e-12), 0, 1)
+        d = np.minimum(d, np.hypot(x - ax - vx * t, y - ay - vy * t))
+    return d
+
+
+def nuong_dau(K, v, n, c):
+    """Đầu: nước đồng như thân, thêm bóng ria quanh miệng, đường môi và chân mày sẫm (cùng sắc đồng, không tô son)."""
+    out = nuong(K, v, n, c).astype(float)
+    p = v + K.lo.astype(np.float32)
+    x, y, z = p[:, 0], p[:, 1], p[:, 2]
+    truoc_ = np.clip((z - .045) / .02, 0, 1)
+
+    def to(mat_na, mau, dam):
+        out[:, :3] += (np.array(mau, float) - out[:, :3]) * (np.clip(mat_na * truoc_, 0, 1) * dam)[:, None]
+
+    ax = np.abs(x)
+    ria = np.exp(-(_cach(ax, y, ((.003, .8225), (.018, .8215), (.032, .814), (.041, .802), (.043, .790))) / .0052) ** 2)
+    to(ria, (132, 112, 52), .42)
+    to(np.exp(-((x / .012) ** 2 + ((y - .792) / .006) ** 2)), (132, 112, 52), .30)
+    to(np.exp(-(_cach(ax, y, [(a, b + .0008) for a, b in MAY]) / .0028) ** 2), (126, 100, 38), .62)
+    return np.clip(out, 0, 255).astype(np.uint8)
+
+
 def khoi_dau(gan):
-    """Khối đầu (chưa có tai, mắt, môi)."""
-    K = khoi_moi((-.14, .665, -.135), (.14, 1.035, .135), .0022 if gan else .0045, .55)
+    """Khối đầu vị sư đứng tuổi: gò má rõ, má hơi hóp, mày cao đậm khối, nếp giữa hai mày, rãnh mũi miệng sâu, môi liền."""
+    K = khoi_moi((-.14, .665, -.135), (.14, 1.035, .135), .0020 if gan else .0045, .45)
+    K._nuong = types.MethodType(nuong_dau, K)
     V = VANG_T
-    # sọ cạo, trán cao; gò má, má đầy, quai hàm rộng, cằm tròn (ảnh: mặt ở ngang miệng vẫn rộng bằng 0,85 thái dương)
+    # sọ cạo, trán cao
     K.cau((0, .897, -.008), (.087, .102, .098), V, .02)
-    K.cau((0, .853, .010), (.081, .078, .080), V, .03)
+    K.cau((0, .853, .010), (.080, .078, .079), V, .03)
     K.cau((0, .921, .022), (.068, .056, .070), V, .03)
     for s in (-1, 1):
-        K.cau((s * .045, .866, .052), (.027, .024, .030), V, .022)       # gò má
-        K.cau((s * .035, .836, .049), (.035, .041, .041), V, .026)       # má
-        K.cau((s * .029, .810, .024), (.039, .036, .046), V, .032)        # quai hàm
-    K.cau((0, .785, .063), (.027, .022, .026), V, .022)                  # cằm
-    # cổ tròn, ngắn, thon nhẹ, một ngấn nông
-    K.ong([(0, .81, -.016), (0, .748, -.019), (0, .702, -.025)], [.057, .054, .063], V, .016)
-    K.nep([(math.cos(a) * .056, .742 - .007 * math.sin(a), math.sin(a) * .056 - .020) for a in np.linspace(0, 2 * PI, 56)], .0026, .0008)
-    # mũi: sống thẳng cao, đầu tròn, hai cánh nở
-    K.ong([(0, .904, .084), (0, .874, .096), (0, .850, .105)], [.0048, .0062, .0092], V, .010)
+        K.cau((s * .049, .864, .050), (.027, .021, .029), V, .016)       # gò má cao
+        K.cau((s * .033, .834, .050), (.035, .038, .040), V, .024)       # má
+        K.cau((s * .031, .809, .024), (.041, .035, .046), V, .030)       # quai hàm
+        K.nep(K.dan([(s * x, y) for x, y in ((.062, .848), (.050, .828), (.040, .808))]), .0095, .0011)     # hóp nhẹ dưới gò má
+    K.cau((0, .785, .062), (.029, .021, .027), V, .018)                  # cằm
+    # cổ ngắn, đầy
+    K.ong([(0, .81, -.016), (0, .748, -.019), (0, .700, -.025)], [.058, .057, .068], V, .018)
+    # mũi: sống cao có khối, đầu tròn, hai cánh nở
+    K.ong([(0, .906, .085), (0, .874, .098), (0, .851, .106)], [.0074, .0084, .0108], V, .010)
     for s in (-1, 1):
-        K.cau((s * .0112, .8462, .094), (.0078, .0064, .0080), V, .006)
-        K.cau((s * .0058, .8402, .097), (.0034, .0022, .0045), (140, 92, 34, 2), .002, son=True)
-    # hốc mắt và bầu mắt (tròng, mí dựng riêng cho sắc)
+        K.cau((s * .0132, .8470, .0940), (.0096, .0078, .0092), V, .005)
+        K.cau((s * .0068, .8396, .099), (.0036, .0022, .0046), (150, 118, 48, 2), .002, son=True)
+    # hốc mắt và bầu mắt (mí dựng riêng)
     for s in (-1, 1):
-        K.cau((s * .037, .891, .101), (.027, .0145, .012), V, .012, cat=True)
-        K.cau((s * .037, .887, .0735), (.020, .0115, .017), V, .006)
-        K.nep(K.dan([(s * x, y) for x, y in ((.008, .902), (.022, .912), (.042, .914), (.060, .909), (.070, .898))]), .0048, -.0032)   # gờ mày
-        K.nep(K.dan([(s * x, y) for x, y in ((.016, .897), (.036, .9002), (.056, .895))]), .0030, .0014)          # rãnh mí trên
-        # rãnh mũi má khi mỉm cười
-        K.nep(K.dan([(s * x, y) for x, y in ((.019, .844), (.028, .832), (.036, .818))]), .0046, .0009)
-        K.nep(K.dan([(s * x, y) for x, y in ((.035, .813), (.038, .808))]), .0036, .0012)
-    K.nep(K.dan([(0, .834), (0, .819)]), .0024, .0015)                  # nhân trung
-    K.nep(K.dan([(-.018, .796), (0, .793), (.018, .796)]), .0048, .0024)        # dưới môi dưới
+        K.cau((s * .037, .892, .101), (.027, .0165, .012), V, .010, cat=True)
+        K.cau((s * .037, .8876, .0735), (.020, .0128, .017), V, .006)
+        K.nep(K.dan([(s * x, y) for x, y in MAY]), .0075, -.0034)                     # sống mày
+        K.nep(K.dan([(s * x, y) for x, y in ((.0048, .899), (.0066, .912), (.0090, .926))]), .0030, .0004)    # nếp giữa hai mày
+        K.nep(K.dan([(s * x, y) for x, y in ((.019, .870), (.037, .8655), (.055, .871))]), .0036, .0010)       # bọng mắt
+        # rãnh mũi má sâu, phần má ngoài rãnh đầy lên
+        K.nep(K.dan([(s * x, y) for x, y in ((.017, .849), (.029, .836), (.037, .821), (.041, .805))]), .0050, .0018)
+        K.nep(K.dan([(s * x, y) for x, y in ((.027, .851), (.040, .838), (.048, .822), (.050, .808))]), .0070, -.0007)
+    K.nep(K.dan([(0, .835), (0, .820)]), .0026, .0015)                  # nhân trung
+    K.cau((0, .808, .072), (.031, .017, .019), V, .022)                  # gò miệng (môi phủ sau)
     return K
 
 
-def net_mat(K, gan):
-    """Mày, mí, tròng mắt, môi: khối nổi nhỏ bám đúng mặt, mép sắc, cùng nước đồng."""
-    def z(x, y, lech):
-        q = K.truoc(x, y)
-        return (x, y, (q if q is not None else .08) + lech)
-
-    def ve(L):
-        # màu nét gần màu da: mí, mày, môi hiện bằng khối và bóng, không bằng viền đậm
-        may, mi, bong, moi, khe = (206, 158, 62, 4), (230, 188, 86, 4), (178, 130, 50, 4), (228, 180, 80, 4), (172, 122, 46, 4)
-        n = 10 if L.gan else 3
-        for s in (-1, 1):
-            ds = lambda pts, lech: [z(s * x, y, lech) for x, y in pts]
-            L.ong(ds(((.009, .9025), (.022, .9118), (.042, .9140), (.059, .9095), (.069, .899)), -.0008), [.0005, .0017, .0018, .0012, .0003], may, canh=L.so(6, 3), muot=n // 2 + 1, det=.45)
-            # môi trên cánh cung, môi dưới đầy, khoé hơi nhếch
-            L.ong(ds(((-.001, .8102), (.0085, .8126), (.018, .8110), (.0300, .8124)), .0002), [.0034, .0038, .0029, .0007], moi, canh=L.so(8, 5), muot=n // 2 + 1, det=.62)
-            L.ong(ds(((-.001, .8016), (.011, .8026), (.021, .8060), (.0292, .8112)), .0001), [.0045, .0042, .0029, .0006], moi, canh=L.so(8, 5), muot=n // 2 + 1, det=.62)
-            L.ong(ds(((-.001, .8064), (.012, .8060), (.023, .8086), (.0318, .8138)), .0030), [.0009, .0010, .0009, .0004], khe, canh=L.so(4, 3), muot=n // 2 + 1)
-
-    return Khoi(ve)
-
-
-def _chieu(luoi, X, Y):
+def _chieu(luoi, X, Y, zmin=.03):
     """Chiếu lưới mắt lên đúng lưới đầu đã giảm mặt: lấy cao độ, pháp tuyến, màu của mặt trước."""
     P, N, C, T = (np.asarray(v) for v in luoi)
     t = P[T]
     lo, hi = t[..., :2].min(1), t[..., :2].max(1)
-    giu = (hi[:, 0] >= X.min()) & (lo[:, 0] <= X.max()) & (hi[:, 1] >= Y.min()) & (lo[:, 1] <= Y.max()) & (t[..., 2].max(1) > .03)
+    giu = (hi[:, 0] >= X.min()) & (lo[:, 0] <= X.max()) & (hi[:, 1] >= Y.min()) & (lo[:, 1] <= Y.max()) & (t[..., 2].max(1) > zmin)
     x, y = X.ravel(), Y.ravel()
     Z = np.full(x.size, -1e9)
     Nn, Cc = np.zeros((x.size, 3)), np.zeros((x.size, 4))
@@ -130,7 +146,7 @@ def _chieu(luoi, X, Y):
         Z[i] = z[cao]
         Nn[i] = w @ N[tri]
         Cc[i] = w @ C[tri].astype(float)
-    assert (Z > -1e8).all(), 'lưới mắt ra ngoài mặt'
+    assert zmin < 0 or (Z > -1e8).all(), 'lưới mắt ra ngoài mặt'
     return Z.reshape(X.shape), Nn.reshape(X.shape + (3,)), Cc.reshape(X.shape + (4,))
 
 
@@ -138,14 +154,14 @@ def mat_(dau, gan, ben):
     """Một con mắt nặn liền, lưới chạy dọc theo mép mí nên đường mí mượt. Mí trên dày, mép chờm qua tròng rồi lượn êm lên;
     mí dưới mỏng; tròng sẫm nhẹ bị mí trên che một phần. Dài chừng ba lần cao, khoé ngoài hơi nhếch, không viền đậm."""
     cx, cy, nua = ben * .0372, .8874, .0212
-    nx = 72 if gan else 24
+    nx = 56 if gan else 22
     xs = np.linspace(cx - .0265, cx + .0265, nx)
     a = (xs - cx) * ben / nua                                   # -1 khoé trong, +1 khoé ngoài
     u = np.clip(1 - a * a, 0, 1)
     tilt = .0013 * np.clip(a, -1, 1)
-    duoi = cy + tilt - .0040 * u ** .85
-    tren = np.maximum(cy + tilt + .0041 * u ** .72, duoi + .0001)
-    moc = [duoi - .0085, duoi - .0046, duoi, tren, tren + .0060, tren + .0088, np.maximum(tren + .0108, cy + .0150)]
+    duoi = cy + tilt - .0053 * u ** .8
+    tren = np.maximum(cy + tilt + .0064 * u ** .68, duoi + .0001)
+    moc = [duoi - .0080, duoi - .0042, duoi, tren, tren + .0050, tren + .0076, np.maximum(tren + .0096, cy + .0158)]
     chia = (6, 9, 12, 11, 5, 5) if gan else (2, 3, 4, 4, 2, 2)
     cot = [moc[k] + (moc[k + 1] - moc[k]) * s for k, n in enumerate(chia) for s in np.linspace(0, 1, n, endpoint=False)] + [moc[-1]]
     Y = np.stack(cot, 1)
@@ -155,21 +171,21 @@ def mat_(dau, gan, ben):
     a, u, tilt, duoi, tren = (np.repeat(v[:, None], Y.shape[1], 1) for v in (a, u, tilt, duoi, tren))
     muot_ = lambda v, lo, hi: np.clip((v - lo) / (hi - lo), 0, 1) ** 2 * (3 - 2 * np.clip((v - lo) / (hi - lo), 0, 1))
     Z0_, N0, C0 = _chieu(dau, X, Y)
-    e = np.hypot((X - cx) / .0265, (Y - cy - .0012) / .0135)
+    e = np.hypot((X - cx) / .0265, (Y - cy - .0020) / .0172)
     trong = np.clip((.97 - e) / .32, 0, 1)
     mo = (j > k2) & (j < k3) & (np.abs(a) < .995)
     w = np.clip(u * 2.6, 0, 1) ** .8                            # mí tan dần về hai khoé
-    t = (Y - tren) / .0060
-    mi_t = np.where((j >= k3) & (t <= 1), .0040 * (1 - np.clip(t, 0, 1) ** 2), 0) - .0006 * np.exp(-((t - 1.15) / .24) ** 2)
-    t2 = (duoi - Y) / .0046
+    t = (Y - tren) / .0050
+    mi_t = np.where((j >= k3) & (t <= 1), .0034 * (1 - np.clip(t, 0, 1) ** 2), 0) - .0006 * np.exp(-((t - 1.15) / .24) ** 2)
+    t2 = (duoi - Y) / .0042
     mi_d = np.where((j <= k2) & (t2 <= 1), .0024 * (1 - np.clip(t2, 0, 1) ** 2), 0)
     ria = muot_(np.abs(a), .92, 1.22)
     lid = np.where(j >= k3, mi_t, np.where(j <= k2, mi_d, 0))
     lid = lid * w + (1 - w) * (1 - ria) * .0005 * np.exp(-((Y - cy - tilt) / .0032) ** 2)
-    cau_ = .0003 + .0021 * np.sqrt(u) * np.sqrt(np.clip(1 - ((Y - cy - tilt) / .0085) ** 2, 0, 1))
+    cau_ = .0003 + .0022 * np.sqrt(u) * np.sqrt(np.clip(1 - ((Y - cy - tilt) / .0100) ** 2, 0, 1))
     them_ = np.where(mo, cau_, lid)
     bien = muot_(trong, 0, 1)
-    Z = Z0_ + them_ * bien + .0003
+    Z = Z0_ + them_ * bien + .0007
     P = np.stack([X, Y, Z], -1)
     N = np.cross(np.gradient(P, axis=0), np.gradient(P, axis=1))
     N /= np.linalg.norm(N, axis=-1, keepdims=True) + 1e-12
@@ -178,18 +194,19 @@ def mat_(dau, gan, ben):
     N = N0 + (N - N0) * muot_(trong, .1, .85)[..., None]
     N /= np.linalg.norm(N, axis=-1, keepdims=True) + 1e-12
     C = C0[..., :3].copy()
-    ix, iy = ben * .0366, cy + .0004
+    ix, iy = ben * .0370, cy + .0010
     r = np.hypot(X - ix, Y - iy)
-    long_ = C * .55 + np.array((238, 214, 140), float) * .45
-    long_ += (np.array((158, 110, 40)) - long_) * (1 - muot_(r, .0040, .0050))[..., None]
-    long_ += (np.array((112, 74, 24)) - long_) * (1 - muot_(r, .0016, .0024))[..., None]
-    long_ *= (1 - .36 * muot_(Y, tren - .0040, tren))[..., None]
+    long_ = C * .72 + np.array((246, 230, 150), float) * .28                 # lòng mắt cùng nước đồng, chỉ sáng hơn chút
+    vanh = np.exp(-((r - .0045) / .00085) ** 2)                               # tròng khắc chìm một vòng
+    long_ += (np.array((146, 118, 46)) - long_) * (.48 * vanh)[..., None]
+    long_ += (np.array((132, 104, 38)) - long_) * (.80 * (1 - muot_(r, .0015, .0026)))[..., None]
+    long_ *= (1 - .22 * muot_(Y, tren - .0032, tren))[..., None]
     C += (long_ - C) * mo[..., None]
     tan_ = 1 - muot_(np.abs(a), .78, .99)
-    for hang, dam, mau_ in ((k3, .8, (132, 90, 30)), (k3 - 1, .55, (140, 98, 34)), (k2, .4, (170, 122, 44))):       # chân mí sẫm mảnh
+    for hang, dam, mau_ in ((k3, .8, (128, 102, 38)), (k3 - 1, .5, (136, 110, 42)), (k2, .45, (156, 128, 52))):       # chân mí sẫm mảnh
         C += (np.array(mau_) - C) * (dam * tan_ * (j == hang))[..., None]
     ranh = np.exp(-((t - 1.15) / .2) ** 2) * w
-    C += (np.array((170, 124, 46)) - C) * (.4 * ranh * bien)[..., None]
+    C += (np.array((164, 136, 56)) - C) * (.4 * ranh * bien)[..., None]
     nx_, ny = X.shape
     i = np.arange(nx_ * ny).reshape(nx_, ny)
     A, B, C_, D = i[:-1, :-1].ravel(), i[1:, :-1].ravel(), i[1:, 1:].ravel(), i[:-1, 1:].ravel()
@@ -202,35 +219,143 @@ def mat_(dau, gan, ben):
     return P.reshape(-1, 3)[dung_].astype(np.float32), N.reshape(-1, 3)[dung_].astype(np.float32), mau.reshape(-1, 4)[dung_], tam_
 
 
+def _muot(v, lo, hi):
+    t = np.clip((v - lo) / (hi - lo), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def _luoi_phu(dau, X, Y, them_, e, mau_ve, nang=0.0):
+    """Phủ một mảng lưới mịn lên đúng mặt đầu, đắp thêm độ cao them_; mép mảng tan vào mặt, cùng màu, cùng bóng."""
+    Z0_, N0, C0 = _chieu(dau, X, Y)
+    trong = np.clip((.97 - e) / .32, 0, 1)
+    bien = _muot(trong, 0, 1)
+    Z = Z0_ + (them_ + nang) * bien + .0007                              # nang: nhấc mảng lên để chỗ lõm không chìm dưới da
+    P = np.stack([X, Y, Z], -1)
+    N = np.cross(np.gradient(P, axis=0), np.gradient(P, axis=1))
+    N /= np.linalg.norm(N, axis=-1, keepdims=True) + 1e-12
+    N[N[..., 2] < 0] *= -1
+    N = ndimage.gaussian_filter(N, (.8, .8, 0), mode='nearest')
+    N = N0 + (N - N0) * _muot(trong, .1, .85)[..., None]
+    N /= np.linalg.norm(N, axis=-1, keepdims=True) + 1e-12
+    C = C0[..., :3].copy()
+    mau_ve(C, bien)
+    nx, ny = X.shape
+    i = np.arange(nx * ny).reshape(nx, ny)
+    A, B, C_, D = i[:-1, :-1].ravel(), i[1:, :-1].ravel(), i[1:, 1:].ravel(), i[:-1, 1:].ravel()
+    tam_ = np.concatenate([np.stack([A, B, C_], 1), np.stack([A, C_, D], 1)])
+    tam_ = tam_[(e.ravel()[tam_] < .99).any(1)]
+    dung_ = np.unique(tam_)
+    moi_ = np.zeros(nx * ny, int)
+    moi_[dung_] = np.arange(len(dung_))
+    mau = np.concatenate([np.clip(C, 0, 255).astype(np.uint8), np.clip(np.rint(C0[..., 3:]), 0, 255).astype(np.uint8)], -1)
+    return P.reshape(-1, 3)[dung_].astype(np.float32), N.reshape(-1, 3)[dung_].astype(np.float32), mau.reshape(-1, 4)[dung_], moi_[tam_]
+
+
+def _hang(moc, chia):
+    return np.stack([moc[k] + (moc[k + 1] - moc[k]) * s for k, n in enumerate(chia) for s in np.linspace(0, 1, n, endpoint=False)] + [moc[-1]], 1)
+
+
+def mieng_(dau, gan):
+    """Môi liền khối cùng màu đồng: môi trên hình cung, môi dưới đầy, đường khép mảnh, khoé hơi nhếch."""
+    nua, cy = .0295, .8070
+    xs = np.linspace(-.043, .043, 81 if gan else 27)
+    a = xs / nua
+    u = np.clip(1 - a * a, 0, 1)
+    giua = cy - .0006 + .0050 * np.clip(a * a, 0, 1.15) - .0004 * np.exp(-(xs / .004) ** 2)
+    tren = giua + .0070 * u ** .6 - .0016 * np.exp(-(xs / .0058) ** 2) * u + .00005
+    duoi = giua - .0092 * u ** .7 - .00005
+    moc = [duoi - .0085, duoi - .0036, duoi, np.maximum(duoi, giua - .0009), giua, np.minimum(tren, giua + .0009), tren, tren + .0030, tren + .0075]
+    chia = (5, 4, 9, 2, 2, 7, 4, 4) if gan else (2, 1, 3, 1, 1, 3, 1, 2)
+    Y = _hang(moc, chia)
+    X = np.repeat(xs[:, None], Y.shape[1], 1)
+    a, u, giua, tren, duoi = (np.repeat(v[:, None], Y.shape[1], 1) for v in (a, u, giua, tren, duoi))
+    vt = np.clip((Y - giua) / np.maximum(tren - giua, 1e-5), 0, 1)
+    vd = np.clip((giua - Y) / np.maximum(giua - duoi, 1e-5), 0, 1)
+    gon = u ** .35
+    them_ = (.0034 * np.sin(PI * np.clip(vt * .86 + .07, 0, 1)) ** .8 * (Y > giua) + .0046 * np.sin(PI * np.clip(vd * .86 + .07, 0, 1)) ** .8 * (Y <= giua)) * gon * ((Y <= tren + 1e-6) & (Y >= duoi - 1e-6))
+    them_ -= .0016 * np.exp(-((Y - giua) / .0010) ** 2) * gon                                           # đường khép môi
+    them_ -= .0015 * np.exp(-(((np.abs(X) - .0312) / .004) ** 2 + ((Y - giua) / .0036) ** 2))                # lúm khoé
+    them_ -= .0010 * np.exp(-((Y - (duoi - .0042)) / .0028) ** 2) * u                                       # trũng dưới môi
+    e = np.hypot(X / .043, (Y - cy - .0004) / .0175)
+
+    def ve(C, bien):
+        khep = np.exp(-((Y - giua) / .0008) ** 2) * (1 - _muot(np.abs(a), .8, .98))
+        C += (np.array((118, 92, 34)) - C) * (.75 * khep)[..., None]
+        vien = (np.exp(-((Y - tren) / .0008) ** 2) + np.exp(-((Y - duoi) / .0009) ** 2)) * u ** .3
+        C += (np.array((250, 232, 140)) - C) * (.22 * vien * (u > .02))[..., None]
+        C += (np.array((188, 158, 70)) - C) * (.16 * ((Y > giua) & (Y < tren)) * (u > .02))[..., None]
+
+    return _luoi_phu(dau, X, Y, them_, e, ve, .0018)
+
+
 def tai(K, gan, ben):
-    """Tai dùng chung của tượng chùa Keo (tuong.tai_phat, đã soát): thu về cỡ đầu pho này, áp sát theo đúng bề ngang
-    đầu, dái chảy dài gần ngang cằm như ảnh pho đồng."""
-    E = tai_phat(types.SimpleNamespace(kim=.3, thay={}), ben)
-    E.thay = {T.DA: VANG_T}
-    E.che_mat = .5
-    E._nuong = types.MethodType(nuong, E)
-    v, n, c, t = E.luoi(2200 if gan else 460)
-    co = .47
-    x_so = np.abs(v[:, 0]).astype(float)
-    da = np.interp(v[:, 1], [1.33, 1.37, 1.41, 1.46, 1.5, 1.55, 1.61], [.122, .134, .148, .161, .17, .181, .187])
-    y = .840 + (v[:, 1] - 1.493) * co
-    zz = (v[:, 2] + .03) * co - .012
-    # nửa bề ngang thật của đầu ở từng độ cao, đo trên khối đầu
-    ys = np.linspace(.77, .93, 33)
+    """Tai nhìn thẳng thấy rõ vành (theo ảnh chính pho này): một phiến liền từ đỉnh vành tới dái, vành nổi tròn,
+    lòng tai lõm, đối vành, bình tai; dái dài dày buông ngang cằm."""
+    ys = np.linspace(.773, .903, 72 if gan else 30)
     k = int(round((-.012 - K.lo[2]) / K.v))
-    rong = []
+    dau_ = []
     for yy in ys:
-        cot = K.f[:, int(round((yy - K.lo[1]) / K.v)), k]
-        trong = np.nonzero(cot < 0)[0]
-        rong.append(K.lo[0] + trong[-1] * K.v if len(trong) else .06)
-    rong = ndimage.uniform_filter1d(np.array(rong), 5)
-    x = np.interp(y, ys, rong) + (x_so - da) * co * .92 + .0012
-    ra = np.stack([ben * x, y, zz], 1).astype(np.float32)
-    return ra, n, c, t
+        trong = np.nonzero(K.f[:, int(round((yy - K.lo[1]) / K.v)), k] < 0)[0]
+        dau_.append(K.lo[0] + trong[-1] * K.v if len(trong) else .06)
+    dau_ = ndimage.uniform_filter1d(np.array(dau_), 7)
+    xin = np.maximum(dau_ - .006, np.interp(ys, [.773, .780, .800, .815], [.081, .070, .064, .040]))
+    ngoai = np.interp(ys, [.773, .777, .784, .795, .808, .822, .838, .855, .870, .883, .892, .898, .903],
+                          [.083, .091, .095, .0975, .097, .099, .1055, .111, .113, .110, .104, .095, .078])
+    ngoai = np.maximum(ngoai, xin + .002)
+    s = np.linspace(0, 1, 30 if gan else 10)
+    X = xin[:, None] + (ngoai - xin)[:, None] * s[None, :]
+    Y = np.repeat(ys[:, None], len(s), 1)
+    S = np.repeat(s[None, :], len(ys), 0)
+    rong = (ngoai - xin)[:, None]
+    d_mep = (1 - S) * rong                                                   # cách mép ngoài
+    d_mep = np.minimum(d_mep, np.minimum(.903 - Y, (Y - .773) * .9) + .001)
+    tren_dai = _muot(Y, .808, .824)                                            # phần có vành (trên dái)
+    # nhìn nghiêng ra hình bầu: mép sau tròn ở đỉnh, dái thon; phiến xoè khoảng 45 độ nên nhìn thẳng vẫn thấy vành
+    sau = np.maximum(.035 * np.sqrt(np.clip(1 - ((Y - .850) / .055) ** 2, 0, 1)), .017 * np.sqrt(np.clip(1 - ((Y - .797) / .027) ** 2, 0, 1)))
+    nen_z = .004 - .011 * np.clip((Y - .850) / .055, -1, 1) ** 2 * tren_dai - sau * S ** 1.15
+    g = lambda v, w: np.exp(-(v / w) ** 2)
+    vanh = .0078 * g(d_mep - .0050, .0045) * tren_dai
+    doi = .0036 * g(d_mep - .0148, .0030) * _muot(Y, .832, .842) * (1 - _muot(Y, .876, .888))
+    long_ = .0072 * g(X - np.interp(Y, [.83, .85, .88], [.084, .089, .092]), .0072) * g(Y - .850, .0150)
+    binh = .0056 * g(S - .16, .14) * g(Y - .841, .0080)
+    dai_ = .0050 * np.sqrt(np.clip(1 - ((S - .52) / .56) ** 2, 0, 1)) * (1 - tren_dai) * _muot(Y, .773, .784)
+    bo = _muot(d_mep, 0, .0048)                                                # mép bo tròn
+    Zt = nen_z + vanh + doi - long_ + binh + dai_ - .0040 * (1 - bo)
+    Zs = nen_z - .0088 + .004 * (1 - bo)
+
+    def mat(Z, sau):
+        P = np.stack([X * ben, Y, Z], -1)
+        N = np.cross(np.gradient(P, axis=0), np.gradient(P, axis=1))
+        N /= np.linalg.norm(N, axis=-1, keepdims=True) + 1e-12
+        lat = np.sign(np.sum(N[..., 2])) or 1
+        N *= lat * (-1 if sau else 1)
+        C = np.empty(X.shape + (3,))
+        C[:] = np.array(VANG_T[:3], float)
+        toi_ = np.clip(long_ / .0072 * .8 + .35 * g(d_mep - .0105, .0022) * tren_dai, 0, 1)
+        C += (TOI - C) * (toi_ * (0 if sau else 1))[..., None]
+        return P, N, np.concatenate([np.clip(C, 0, 255), np.full(X.shape + (1,), 2)], -1).astype(np.uint8)
+
+    ra = []
+    nx, ny = X.shape
+    i = np.arange(nx * ny).reshape(nx, ny)
+    A, B, C_, D = i[:-1, :-1].ravel(), i[1:, :-1].ravel(), i[1:, 1:].ravel(), i[:-1, 1:].ravel()
+    tam_ = np.concatenate([np.stack([A, B, C_], 1), np.stack([A, C_, D], 1)])
+    for P, N, C in (mat(Zt, False), mat(Zs, True)):
+        ra.append((P.reshape(-1, 3).astype(np.float32), N.reshape(-1, 3).astype(np.float32), C.reshape(-1, 4), tam_))
+    # vành nối mặt trước với mặt sau quanh mép ngoài
+    P = np.stack([np.stack([X[:, -1] * ben, Y[:, -1], Zt[:, -1]], 1), np.stack([X[:, -1] * ben, Y[:, -1], Zs[:, -1]], 1)], 1)
+    N = np.zeros_like(P)
+    N[..., 0] = ben
+    C = np.empty((len(ys), 2, 4), np.uint8)
+    C[:] = VANG_T[:3] + (2,)
+    j = np.arange(len(ys) * 2).reshape(len(ys), 2)
+    A, B, C_, D = j[:-1, 0], j[1:, 0], j[1:, 1], j[:-1, 1]
+    ra.append((P.reshape(-1, 3).astype(np.float32), N.reshape(-1, 3).astype(np.float32), C.reshape(-1, 4), np.concatenate([np.stack([A, B, C_], 1), np.stack([A, C_, D], 1)])))
+    return ra
 
 
 def than(gan):
-    K = khoi_moi((-.35, -.01, -.22), (.35, .77, .33), .0050 if gan else .0105, 1.0)
+    K = khoi_moi((-.35, -.01, -.22), (.35, .77, .33), .0045 if gan else .0105, 1.15)
     V = VANG_T
     # hông, lưng, ngực, vai xuôi
     K.cau((0, .30, -.055), (.170, .095, .125), V, .04)
@@ -239,7 +364,7 @@ def than(gan):
     K.ong([(-.165, .622, -.038), (0, .662, -.040), (.165, .622, -.038)], [.056, .070, .056], V, .045, det=.88)
     K.ong([(0, .675, -.030), (0, .712, -.026)], [.080, .055], V, .022)
     for s in (-1, 1):
-        K.ong([(s * .052, .735, -.032), (s * .120, .688, -.040), (s * .185, .645, -.040)], [.030, .034, .030], V, .04)
+        K.ong([(s * .046, .726, -.032), (s * .112, .704, -.040), (s * .182, .660, -.040), (s * .212, .600, -.040)], [.030, .036, .036, .040], V, .055)
         vai, khuyu = (s * .198, .618, -.04), (s * .240, .405, -.025)
         K.ong([vai, (s * .230, .51, -.04), khuyu], [.056, .055, .056], V, .028)
         # đùi, ống chân buông, mũi hài
@@ -257,9 +382,10 @@ def than(gan):
     K.ong([(.240, .405, -.025), (.228, .405, .052), trai], [.056, .046, .029], V, .02)
     # thân áo và tay áo liền một khối, không hở nách; lòng đùi phủ kín
     for s in (-1, 1):
-        K.ong([(s * .140, .56, -.055), (s * .170, .44, -.045), (s * .165, .32, -.03)], [.054, .070, .072], V, .04, det=.68)
-        K.ong([(s * .232, .40, -.01), (s * .195, .30, .045), (s * .145, .25, .07)], [.056, .060, .052], V, .032, det=.8)
+        K.ong([(s * .140, .56, -.055), (s * .170, .44, -.045), (s * .165, .32, -.03)], [.054, .070, .072], V, .065, det=.68)
+        K.ong([(s * .232, .40, -.01), (s * .195, .30, .045), (s * .145, .25, .07)], [.056, .060, .052], V, .06, det=.8)
     K.cau((0, .268, .060), (.146, .050, .11), V, .045)
+    K.ong([(0, .268, .140), (0, .17, .158), (0, .055, .166)], [.094, .102, .118], V, .05, det=.42)
     K.ong([(0, .26, .118), (0, .16, .128), (0, .05, .142)], [.098, .118, .160], V, .04, det=.38)
     for s, cuoi in ((-1, phai), (1, trai)):
         ds = duong([(s * .240, .41, -.02), (s * .240, .30, .03), (s * .230, .17, .05), (s * .220, .085, .055)], 6)
@@ -273,26 +399,19 @@ def than(gan):
     # ---------- y phục ----------
     # cổ áo trong chữ V hai lớp (nẹp nổi dựng riêng ở ao_co), vạt cà sa trái đè sang phải mép mềm
     vat = K.dan([(.108, .70), (.082, .63), (.045, .55), (-.01, .47), (-.075, .40), (-.122, .362)], 0, 12)
-    K.dai(vat, .017, -.0056)
-    K.nep([(x + .026, y - .005, zz) for x, y, zz in vat], .0075, .0040)
-    for lech in (.045, .085):
-        ds = K.dan([(.105 + lech * .55, .68 - lech * .2), (.055 + lech * .75, .55 - lech * .35), (-.02 + lech, .45 - lech * .35), (-.06 + lech, .40 - lech * .25)], 0, 10)
-        K.nep(ds, .0062, -.0052)
-        K.nep([(x + .017, y - .006, zz) for x, y, zz in ds], .0055, .0030)
-    for lech in (0.0, .05):
-        K.nep(K.dan([(-.11 - lech * .6, .66 - lech), (-.085 - lech * .4, .57 - lech), (-.10 - lech * .3, .47 - lech * .8)], 0, 10), .0068, -.0046)
+    K.dai(vat, .020, -.0030)
     # đai áo
     dai = K.dan([(-.155, .352), (-.08, .338), (0, .334), (.08, .338), (.155, .352)], 0, 12)
-    K.dai(dai, .019, -.008)
+    K.dai(dai, .019, -.005)
     K.nep([(x, y + .022, zz) for x, y, zz in dai], .0042, .0040)
     K.nep([(x, y - .022, zz) for x, y, zz in dai], .0042, .0040)
     for s in (-1, 1):
         K.dai(K.dan([(s * .012, .318), (s * .020, .285), (s * .027, .255)], 0, 8), .011, -.007)
-    # nếp chữ U mềm buông giữa hai gối, võng sâu như ảnh
-    for y, rong, sau in ((.292, .100, .070), (.240, .116, .105), (.180, .120, .120), (.116, .118, .105)):
-        ve = K.dan([(x, y - sau * math.cos(x / rong * PI / 2) ** 1.3 + sau * .42) for x in np.linspace(-rong, rong, 21)], 0, 6)
-        K.nep(ve, .0112, -.0054)
-        K.nep([(x, y_ - .021, zz) for x, y_, zz in ve], .0100, .0036)
+    # nếp chữ U buông giữa hai gối: nhiều nếp, nông, đều như ảnh
+    for y, rong, sau in ((.292, .100, .058), (.250, .122, .084), (.204, .136, .100), (.155, .142, .104), (.104, .140, .096)):
+        ve = K.dan([(x, y - sau * math.cos(x / rong * PI / 2) ** 1.25 + sau * .45) for x in np.linspace(-rong, rong, 25)], 0, 6)
+        K.nep(ve, .0105, -.0040)
+        K.nep([(x, y_ - .020, zz) for x, y_, zz in ve], .0095, .0024)
     # nẹp gấu
     gau = K.dan([(-.285, .045), (-.16, .032), (-.06, .052), (.06, .052), (.16, .032), (.285, .045)], 0, 12)
     K.dai(gau, .012, -.006)
@@ -301,27 +420,53 @@ def than(gan):
         # nếp ống chân và nếp tay áo
         K.nep(K.dan([(s * .170, .285), (s * .198, .20), (s * .225, .075)], 0, 10), .0085, -.0062)
         K.nep(K.dan([(s * .130, .275), (s * .145, .17), (s * .140, .07)], 0, 10), .0072, .0056)
-        for lech in (0.0, .055, .105):
-            ds = K.dan([(s * (.288 - lech * .25), .50 - lech), (s * (.248 - lech * .35), .455 - lech), (s * (.195 - lech * .3), .445 - lech * .9)], 0, 10)
-            K.nep(ds, .0064, -.0046)
-            K.nep([(x, y - .016, zz) for x, y, zz in ds], .0058, .0028)
+        # ống tay áo rộng: vài nếp dài, mềm, chảy từ vai xuống khuỷu rồi vòng vào lòng
+        for ds in (((.150, .640), (.176, .545), (.178, .450), (.150, .405)),
+                   ((.205, .610), (.232, .520), (.236, .430), (.205, .385)),
+                   ((.252, .420), (.228, .360), (.180, .330), (.130, .322))):
+            ve = K.dan([(s * x, y) for x, y in ds], 0, 10)
+            K.nep(ve, .0090, -.0040)
+            K.nep([(x - s * .018, y, zz) for x, y, zz in ve], .0085, .0030)
     return K
 
 
-def ao_co(K):
-    """Nẹp cổ áo: hai lớp chữ V bắt chéo trước ngực và mép vạt cà sa, ống dẹt bám đúng mặt áo cho nét rõ như ảnh."""
-    duong_ = []
-    for s, lech, sau in ((-1, .0, 0), (1, .0, .0012), (-1, .024, 0), (1, .024, .0012)):       # vạt trái đè vạt phải
-        ds = [(s * (.056 + lech), .712), (s * (.046 + lech * .85), .680 - lech * .35), (s * (.022 + lech * .3), .632 - lech), (-.006 * s, .598 - lech)]
-        duong_.append((K.dan(ds, .001 + sau, 10), (.0020, .0054, .0052, .0030) if not lech else (.0016, .0044, .0040, .0022)))
-    duong_.append((K.dan([(.108, .70), (.082, .63), (.045, .55), (-.005, .475), (-.048, .428)], .0012, 14), (.0030, .0048, .0052, .0040, .0012)))
-
-    def ve(L):
-        for ds, r in duong_:
-            if len(ds) > 3:
-                L.ong(ds if L.gan else ds[::6] + [ds[-1]], list(r), (234, 190, 86, 4), canh=L.so(8, 4), muot=1, det=.45)
-
-    return Khoi(ve)
+def ao_co(than_luoi, gan):
+    """Nẹp cổ áo: dải dẹt bản rộng, hai ba đường song song, hai vạt bắt chéo ở đáy chữ V; nằm sát đúng mặt áo."""
+    duong_ = (          # (đường giữa dải, bề rộng, độ nhô): dải sau đè dải trước
+        ([(.062, .736), (.061, .704), (.045, .648), (.014, .586), (-.030, .528)], .0135, .0000),
+        ([(-.062, .736), (-.061, .704), (-.043, .645), (-.012, .582), (.024, .534)], .0135, .0012),
+        ([(.043, .738), (.039, .704), (.026, .660), (-.002, .622)], .0105, .0004),
+        ([(-.043, .738), (-.039, .704), (-.024, .657), (.006, .620)], .0105, .0016),
+        ([(.112, .700), (.086, .636), (.050, .552), (.006, .478), (-.052, .424), (-.112, .372)], .0165, .0006),
+    )
+    ra = []
+    for ds, rong, nho in duong_:
+        P = np.array(duong([(x, y, 0) for x, y in ds], 12 if gan else 3))[:, :2]
+        t = np.gradient(P, axis=0)
+        t /= np.linalg.norm(t, axis=1, keepdims=True) + 1e-12
+        b = np.stack([-t[:, 1], t[:, 0]], 1)
+        cot = np.array((-.5, -.40, -.24, 0, .24, .40, .5))
+        cao = np.array((.0000, .0011, .0012, .0012, .0012, .0011, .0000)) + nho * .7 + .0008
+        q = np.linspace(0, 1, len(P))
+        thuon = .62 + .38 * np.clip(np.minimum(q, 1 - q) / .16, 0, 1)
+        XY = P[:, None, :] + b[:, None, :] * (cot[None, :] * rong * thuon[:, None])[..., None]
+        X, Y = XY[..., 0], XY[..., 1]
+        Z = _chieu(than_luoi, X, Y, -.06)[0]
+        giu = (Z > -1e8).all(1)                                    # bỏ hàng rơi ra ngoài thân
+        X, Y, Z = X[giu], Y[giu], Z[giu]
+        Z = ndimage.uniform_filter1d(Z, 3, axis=0, mode='nearest') + cao[None, :] * (thuon[giu] * .6 + .4)[:, None]
+        V3 = np.stack([X, Y, Z], -1)
+        N = np.cross(np.gradient(V3, axis=0), np.gradient(V3, axis=1))
+        N /= np.linalg.norm(N, axis=-1, keepdims=True) + 1e-12
+        N[N[..., 2] < 0] *= -1
+        C = np.empty(X.shape + (4,), np.uint8)
+        C[:] = (238, 214, 112, 2)
+        C[:, (0, 6)] = (156, 130, 50, 2)                     # hai mép chỉ sẫm cho nét dải rõ
+        i = np.arange(X.size).reshape(X.shape)
+        A, B, C_, D = i[:-1, :-1].ravel(), i[1:, :-1].ravel(), i[1:, 1:].ravel(), i[:-1, 1:].ravel()
+        tam_ = np.concatenate([np.stack([A, B, C_], 1), np.stack([A, C_, D], 1)])
+        ra.append((V3.reshape(-1, 3).astype(np.float32), N.reshape(-1, 3).astype(np.float32), C.reshape(-1, 4), tam_))
+    return ra
 
 
 def hai_tay(gan):
@@ -335,7 +480,8 @@ def hai_tay(gan):
     for i, dai in enumerate((1.0, 1.08, 1.0, .84)):            # trỏ, giữa, nhẫn, út
         y = .414 - i * .0182
         P.ong([(-.102, y, .146), (-.102 + .030 * dai, y + .001, .159), (-.102 + .052 * dai, y + .005, .152), (-.102 + .052 * dai, y + .010, .138)],
-              [.0108, .0100 - i * .0003, .0094 - i * .0004, .0085 - i * .0004], V, .0025)
+              [.0096, .0086 - i * .0003, .0079 - i * .0004, .0060 - i * .0003], V, .002)
+        P.cau((-.102 + .030 * dai, y + .001, .159), (.0088, .0084, .0088), V, .002)
     P.ong([(-.128, .390, .142), (-.116, .420, .158), (-.098, .440, .162)], [.0150, .0120, .0098], V, .006)
     Q = khoi_moi((.09, .31, .07), (.25, .45, .27), v, .5)
     Q.ong([(.188, .398, .116), (.178, .392, .148)], [.028, .028], V, .012, det=.8)
@@ -343,7 +489,8 @@ def hai_tay(gan):
     for i, dai in enumerate((.96, 1.06, 1.0, .84)):
         x = .151 + i * .0172
         Q.ong([(x, .391, .166), (x - .001, .390, .166 + .036 * dai), (x - .002, .372, .170 + .056 * dai), (x - .002, .372 - .022 * dai, .173 + .060 * dai)],
-              [.0106, .0096, .0090, .0080], V, .0025)
+              [.0096, .0084, .0078, .0060], V, .002)
+        Q.cau((x - .001, .390, .166 + .036 * dai), (.0086, .0082, .0088), V, .002)
     Q.ong([(.160, .390, .146), (.136, .382, .170), (.130, .368, .196)], [.0145, .0115, .0094], V, .006)
     return [P, Q]
 
@@ -351,22 +498,22 @@ def hai_tay(gan):
 class Tuong:
     S = .94
     DAU = 1.09                          # đầu phóng quanh gốc cổ cho đúng tỉ lệ đầu/vai đo trên ảnh
+    HA = np.array((0, -.017, 0), np.float32)      # đầu ngồi sát vai, cổ ngắn như ảnh
     GOC_CO = np.array((0, .745, -.02), np.float32)
 
     def luoi(self, gan):
         K = khoi_dau(gan)
-        net = net_mat(K, gan)
-        tai_ = [tai(K, gan, -1), tai(K, gan, 1)]
-        dau = K.luoi(11000 if gan else 2600)
-        dau_ = [dau, net.luoi(gan), mat_(dau, gan, -1), mat_(dau, gan, 1)] + tai_
+        dau = K.luoi(19000 if gan else 2800)
+        dau_ = [dau, mat_(dau, gan, -1), mat_(dau, gan, 1), mieng_(dau, gan)] + tai(K, gan, -1) + tai(K, gan, 1)
         T_ = than(gan)
         T_.agg = 2
-        than_ = [T_.luoi(17000 if gan else 3200), ao_co(T_).luoi(gan)] + [h.luoi(2800 if gan else 650) for h in hai_tay(gan)]
+        ao_ = T_.luoi(21000 if gan else 3400)
+        than_ = [ao_] + ao_co(ao_, gan) + [h.luoi(3200 if gan else 700) for h in hai_tay(gan)]
         V, N, C, I, g = [], [], [], [], 0
         for dau, ds in ((True, dau_), (False, than_)):
             for v, n, c, t in ds:
                 if dau:
-                    v = self.GOC_CO + (v - self.GOC_CO) * self.DAU
+                    v = self.GOC_CO + (v - self.GOC_CO) * self.DAU * np.array((.97, .975, 1), np.float32) + self.HA
                 V.append((v * self.S).astype(np.float32)); N.append(n); C.append(c); I.append(t + g); g += len(v)
         return np.concatenate(V), np.concatenate(N), np.concatenate(C), np.concatenate(I)
 

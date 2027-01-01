@@ -37,7 +37,7 @@ export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
         x.putImageData(d, 0, 0);
         const ra = new T.CanvasTexture(c); ra.anisotropy = 4; rac.push(ra); return ra;
     };
-    const tam = async (nhomX, ten, x, y, z, w, h, nen = '#3a0f0a', muc = '#e9b64c', vien = '#1a0503') => {
+    const tam = async (nhomX, ten, x, y, z, w, h, nen = '#5c2a2e', muc = '#e9b64c', vien = '#1a0503') => {
         const map = await toMau(ten, nen, muc, vien); if (!map) return null;
         const m = new T.MeshBasicMaterial({ map }); rac.push(m);
         const o = new T.Mesh(new T.PlaneGeometry(w, h), m); o.position.set(x, y, z); o.name = ten; nhomX.add(o); return o;

@@ -248,7 +248,7 @@ O_CHU = [(x, 2.89, .44, .42) for x in (-.75, -.25, .25, .75)] + [(-.98, 2.47, .3
 
 
 def khung_dai_tu(L):
-    go = (104, 44, 38, 1)
+    go = (116, 52, 50, 1)
     L.hop((0, 2.89, -.04), (2.34, .5, .06), go, .012)
     for x, y, w, h in O_CHU:
         if y < 2.7:
@@ -257,9 +257,17 @@ def khung_dai_tu(L):
             L.hop((x, y + dy * h / 2, .0), (w + .02, .018, .025), VANG_DAM, .004)
         for dx in (-1, 1):
             L.hop((x + dx * w / 2, y, .0), (.018, h, .025), VANG_DAM, .004)
-    nep = hoa_van.day_hoa(420, 64, 4, vien=False)
+    # giữa các ô: thanh chạm thủng thếp vàng (dây lá cuộn trên nền lõm tối), như ảnh
     for x in (-1.06, -.5, 0, .5, 1.06):
-        L.cham((x + .026, 2.66, -.005), (0, .46, 0), (-.052, 0, 0), nep, .02, (96, 34, 28, 1), VANG, nu=24, nv=5)
+        L.hop((x, 2.89, -.012), (.068, .455, .012), (52, 16, 10, 0), 0)
+        for dx in (-.033, .033):
+            L.hop((x + dx, 2.89, 0), (.008, .47, .022), VANG_DAM, .002)
+        for k in range(6):
+            y, d = 2.675 + k * .072, (-1) ** k
+            L.ong([(x - d * .022, y, .002), (x + d * .006, y + .018, .01), (x + d * .02, y + .045, .004), (x + d * .004, y + .066, .008), (x - d * .01, y + .052, .004)],
+                  [.0045, .0085, .007, .005, .0025], VANG, canh=6, muot=4, det=.4)
+            for j, (ax, ay) in enumerate(((.018, .012), (-.018, .04))):
+                L.ong([(x, y + ay - .012, .002), (x + d * ax * .7, y + ay, .009), (x + d * ax * 1.35, y + ay + .018, .003)], [.002, .0085, .0012], VANG, canh=5, muot=3, det=.3)
     # khuôn cửa cung cấm khép kín: hai cánh gỗ son sẫm, đố và núm đồng; không mở vào trong
     L.hop((0, 1.34, -.16), (1.56, 2.6, .05), (38, 12, 10, 0), .01)
     for s in (-1, 1):
