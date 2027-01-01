@@ -42,7 +42,7 @@ const Xuan = (() => {
     const vatLay = { ongtre: 1, tuimuoi: 2, cuonchu: 4, canhloc: 8 };
 
     let canhMo = null, van = null;
-    const taiCanh = bao => canhMo ||= import('./xuan-canh.js?v=nhanh1').then(async m => ({ m, kho: await m.tai(bao, nho.cg) })).catch(e => { canhMo = null; throw e; });
+    const taiCanh = bao => canhMo ||= import('./xuan-canh.js?v=hoi1').then(async m => ({ m, kho: await m.tai(bao, nho.cg) })).catch(e => { canhMo = null; throw e; });
 
     /** three.js cần WebGL 2; máy không có thì khỏi tải cảnh 3D. */
     let coGL2 = null; const coGL = () => { if (coGL2 === null) try { const g = document.createElement('canvas').getContext('webgl2'); coGL2 = !!g; g?.getExtension('WEBGL_lose_context')?.loseContext(); } catch { coGL2 = false; } return coGL2; };
@@ -70,7 +70,7 @@ const Xuan = (() => {
         return api;
     }
 
-    let leMo = null; const taiLe = () => leMo ||= import('./xuan-chua-le.js?v=2').catch(e => { leMo = null; throw e; });
+    let leMo = null; const taiLe = () => leMo ||= import('./xuan-chua-le.js?v=hoi1').catch(e => { leMo = null; throw e; });
 
     function choi(o = {}) { // o: { ban, tiep, lua: {lua, ten}, boc: chỉ ra đình bốc số rồi về, chua: chỉ vào chùa lễ rồi về }
         if (o.boc && !coGL()) return bocPhang(); van?.dong(true);
@@ -199,7 +199,7 @@ const Xuan = (() => {
             },
             async lephat() {
                 const le = await taiLe(); het(); viec.hidden = true;
-                const moMan = await le.diLe({ canh, p, S, nen, keu, not, rungMay, het, hien, cho, bam, nutGiu, calm: kit.calm(), chiChua: !!o.chua, moCanh: () => { $('tai').hidden = true; }, dongRoi: () => dongRoi, moViec, viecAn: () => { viec.hidden = true; } });
+                const moMan = await le.diLe({ canh, p, S, nen, keu, not, rungMay, het, hien, cho, bam, nutGiu, calm: kit.calm(), chiChua: !!o.chua, moCanh: () => { $('tai').hidden = true; }, dongRoi: () => dongRoi, moViec, viecAn: () => { viec.hidden = true; }, hoi: o.xemHoi ? XuanHoi.theoId(o.xemHoi) : XuanHoi.hom(kit.today(), LichCore.amLich), xemTruoc: !!o.xemHoi });
                 het(); if (o.chua) { dong(); return; }
                 p.x = 0; p.z = -63.3; p.h = 0; S.may = null; canh.catMay(); dongViec(); moMan(); toaSang(0, -62, 12); await tomTat('lephat', 'Lễ Phật đầu năm đã xong');
             },
@@ -458,15 +458,23 @@ const Xuan = (() => {
             <h3>Kỳ ngộ <span>${s.ky.length}/4</span></h3><ul class="so-ky">${Object.entries(C.kyNgo).map(([k, v]) => `<li class="${s.ky.includes(k) ? 'co' : ''}"><b>${v[0]}</b><span>${v[1]}</span></li>`).join('')}</ul>
             <h3>Áo mới</h3><ul class="so-ao">${ao.map(([i, [ten, co, can]]) => { const c = Math.min(can, co()); return `<li class="${c >= can ? 'co' : ''}"><i style="--m:${C.ao[i][1]}"></i><span><b>${C.ao[i][0]}</b> ${c >= can ? 'Đã mở' : `${ten} (${c}/${can})`}</span></li>`; }).join('')}</ul></div></section>`;
     }
+    /** Dải báo hội chùa Keo ở sảnh: hôm nay có hội gì, hội lớn kế tiếp, và cho xem trước cảnh hội. */
+    function daiHoi() {
+        const nay = XuanHoi.hom(kit.today(), LichCore.amLich), toi = XuanHoi.sapToi(kit.today(), LichCore.amLich, LichCore.cong);
+        if (nay) return `<p class="xuan-hoi"><b>Hôm nay: ${nay.ten}</b> Bấm “Đi lễ chùa” để ra sân hội.</p>`;
+        if (!toi) return '';
+        return `<p class="xuan-hoi"><b>${toi.ten}</b> ${toi.goi}, ngày ${XuanHoi.ngayVN(toi.iso)} (còn ${toi.con} ngày). <button class="text-button" data-xem="xuan">Xem trước hội xuân</button> <button class="text-button" data-xem="thu">Xem trước hội thu</button></p>`;
+    }
     function sanh(stage) {
         const d = nho.do?.d === kit.today() && C.buoc.includes(nho.do.b) && C.duong[nho.do.nga] && nho.do.b !== 'het' ? nho.do : null, l = moi?.k === 'lua' ? moi : null, b2 = moi?.k === 'so' ? moi : null, qi = nho.que?.d === kit.today() && nho.so.xam[nho.que.i] && C.que[nho.que.i] ? nho.que.i : -1;
         // Ở sảnh Du xuân thì tải sẵn phần người và mã cảnh, bấm vào là bước đi được ngay.
         setTimeout(() => { if (stage.isConnected && !van && !navigator.connection?.saveData && coGL()) taiCanh().catch(() => {}); }, 900);
-        stage.innerHTML = `<div class="gop-sanh xuan-sanh"><section class="gop-chinh">${bia}<div><h2>${l ? `${esc(l.ten)} truyền lửa cho bạn` : 'Đêm giao thừa, đi xin lửa về nhà'}</h2><p>${l ? `Ngọn lửa đã qua tay ${vn(l.lua)} người. Rước nó về nhà mình rồi truyền tiếp.` : 'Lễ chùa, bốc số, xin lửa ở đình rồi che gió mang về thắp bàn thờ. Thắp đèn giùm nhà nào, bạn nhà đó xách đèn đi theo.'}</p>${d ? '<button class="btn btn-gold btn-lg" data-s="tiep">Đi tiếp chuyến dở</button> <button class="btn" data-s="di">Đi từ đầu</button> <button class="btn" data-s="chua">Đi lễ chùa</button>' : `<button class="btn btn-gold btn-lg ca" data-s="di">Dạo cả làng <small>khoảng 10 phút</small></button> <button class="btn btn-lg${b2 ? ' ca' : ''}" data-s="chua">Đi lễ chùa <small>khoảng 3 phút</small></button>${b2 ? '' : ` <button class="btn btn-lg" data-s="boc2">${qi >= 0 ? 'Đọc tờ xăm' : 'Xin xăm nhanh <small>khoảng 1 phút</small>'}</button>`}`}${nho.chuyen ? `<p class="gop-kyluc">Bạn đã đi ${vn(nho.chuyen)} chuyến.</p>` : ''}</div></section>
+        stage.innerHTML = `<div class="gop-sanh xuan-sanh"><section class="gop-chinh">${bia}<div><h2>${l ? `${esc(l.ten)} truyền lửa cho bạn` : 'Đêm giao thừa, đi xin lửa về nhà'}</h2><p>${l ? `Ngọn lửa đã qua tay ${vn(l.lua)} người. Rước nó về nhà mình rồi truyền tiếp.` : 'Lễ chùa, bốc số, xin lửa ở đình rồi che gió mang về thắp bàn thờ. Thắp đèn giùm nhà nào, bạn nhà đó xách đèn đi theo.'}</p>${d ? '<button class="btn btn-gold btn-lg" data-s="tiep">Đi tiếp chuyến dở</button> <button class="btn" data-s="di">Đi từ đầu</button> <button class="btn" data-s="chua">Đi lễ chùa</button>' : `<button class="btn btn-gold btn-lg ca" data-s="di">Dạo cả làng <small>khoảng 10 phút</small></button> <button class="btn btn-lg${b2 ? ' ca' : ''}" data-s="chua">Đi lễ chùa <small>khoảng 3 phút</small></button>${b2 ? '' : ` <button class="btn btn-lg" data-s="boc2">${qi >= 0 ? 'Đọc tờ xăm' : 'Xin xăm nhanh <small>khoảng 1 phút</small>'}</button>`}`}${nho.chuyen ? `<p class="gop-kyluc">Bạn đã đi ${vn(nho.chuyen)} chuyến.</p>` : ''}${daiHoi()}</div></section>
             <section class="khung xuan-boc${b2 ? ' dau' : ''}"><div class="xuan-the" aria-hidden="true"><i></i><small>SỐ</small><b>${qi >= 0 ? X.so(qi) : b2 ? b2.so : '?'}</b></div><div><h2>${qi >= 0 ? `Hôm nay bạn được số ${X.so(qi)}` : b2 ? `${esc(b2.ten)} bốc được số ${b2.so}. Còn bạn?` : 'Bốc số đầu năm'}</h2><p>${qi >= 0 ? `Quẻ ${C.hang[C.que[qi][0]]}, “${C.que[qi][1]}”. Mai lại bốc được số mới.` : 'Xóc ống lấy thẻ, tung keo hỏi lại, rồi tìm đúng ngăn số để lấy tờ dự đoán cả năm. Chừng một phút.'}</p><button class="btn btn-gold btn-lg" data-s="boc">${qi >= 0 ? 'Đọc lại tờ xăm' : 'Bốc số của mình'}</button></div></section>
             ${soDuXuan()}
             <section class="khung xuan-chung"><h2>Đi chung với bạn bè</h2><p>Tối đa tám người trong một làng. Ai tắt lửa thì người đứng gần châm lại cho.</p>${khungLang('')}<p class="xuan-ghi">Không tính công đức, không bán lễ vật. Tờ xăm chỉ để vui và để nhắc nhau sống tử tế.</p></section></div>`;
         const $ = s => stage.querySelector(`[data-s=${s}]`); $('di').onclick = () => { moi = null; choi({ lua: l }); }; $('chua').onclick = () => { moi = null; choi({ chua: true }); }; if (d) $('tiep').onclick = () => choi({ tiep: d, lua: l }); $('boc').onclick = () => { if (qi >= 0) moXam.mo({ i: qi, di: () => choi({}) }); else { moi = null; choi({ boc: true }); } };
+        stage.querySelectorAll('[data-xem]').forEach(b => { b.onclick = () => { moi = null; choi({ chua: true, xemHoi: b.dataset.xem }); }; });
         if ($('boc2')) $('boc2').onclick = () => $('boc').click(); stage.querySelectorAll('[data-xam]').forEach(b => { b.onclick = () => moXam.mo({ i: Number(b.dataset.xam) }); });
         B.gan(stage.querySelector('.xuan-chung'), { tro: 'xuan', ten: () => nho.ten, luuTen: ten => { nho.ten = ten; luu(); }, vao: b => { moi = null; choi({ ban: b, tiep: d }); } });
     }

@@ -16,7 +16,8 @@ const KE = [ // [tên, x, y, z, lời kể, máy đứng cách bao xa]
 
 export async function diLe(m) {
     // chiChua: vào từ nút "Đi lễ chùa", không có làng bên ngoài nên lễ xong là về sạp.
-    const { canh, p, S, nen, keu, not, rungMay, het, hien, calm, chiChua } = m, nhanh = calm ? .35 : 1;
+    // hoi: lễ hội của ngày hôm nay (hoặc hội đang xem trước), xem xuan-le-hoi.js
+    const { canh, p, S, nen, keu, not, rungMay, het, hien, calm, chiChua, hoi = null, xemTruoc = false } = m, nhanh = calm ? .35 : 1;
     let boQua = false, baoBo; const choBo = new Promise((_, no) => { baoBo = no; }); choBo.catch(() => {});
     const doi = x => Promise.race([x, choBo]), cho = ms => doi(m.cho(ms)).then(het), bam = n => doi(m.bam(n)).then(het);
     const chay = (ms, f) => doi(new Promise(r => { const l = performance.now(), b = () => { if (m.dongRoi() || boQua) { r(); return; } const u = Math.min(1, (performance.now() - l) / Math.max(1, ms * nhanh)); f(u, u * u * (3 - 2 * u)); if (u < 1) requestAnimationFrame(b); else r(); }; b(); })).then(het);
@@ -28,7 +29,7 @@ export async function diLe(m) {
 
     // Khách cùng lễ: hai người quỳ hai bên, thỉnh thoảng cúi lạy
     const khach = [{ id: 'le1', cg: 1, ao: 3, x: -2.15, z: -7.5, pha: 0 }, { id: 'le2', cg: 10, ao: 1, x: 2.35, z: -8.0, pha: 2.3 }, { id: 'le3', cg: 5, ao: 4, x: -3.35, z: -9.3, pha: 3.6 }].slice(0, document.documentElement.dataset.canh === 'it' ? 2 : 3);
-    const c = { nen: false, cua: 0, sang: 0, le: [0, 0, 0], tu: [0, .9, -9.2], mo: false, tam: 0, chuong: 0, loc: 0, dep: false, khach: t => !c.cua ? [] : khach.map(k => ({ id: k.id, cg: k.cg, ao: k.ao, ti: .74, x: k.x, z: Z0 + k.z, h: PI, v: 0, dang: (t + k.pha) % 6.4 < 1.5 ? 'lay' : 'quy' })) };
+    const c = { nen: false, cua: 0, sang: 0, le: [0, 0, 0], tu: [0, .9, -9.2], mo: false, tam: 0, chuong: 0, loc: 0, dep: false, hoi: hoi?.id || null, bep: 0, ruoc: null, san: null, khach: t => c.san ? c.san(t) : !c.cua ? [] : khach.map(k => ({ id: k.id, cg: k.cg, ao: k.ao, ti: .74, x: k.x, z: Z0 + k.z, h: PI, v: 0, dang: (t + k.pha) % 6.4 < 1.5 ? 'lay' : 'quy' })) };
 
     /** Bảng việc gọn ở đáy màn, cảnh chùa vẫn chiếm phần lớn. */
     function bang(ten, chu, than = '', boqua = true) {
@@ -38,10 +39,50 @@ export async function diLe(m) {
     }
     const an = () => { m.viecAn(); };
 
+    // ---------- Sân hội: trò chơi và rước chỉ diễn ra ngoài sân, trong điện vẫn giữ yên ----------
+    const dan = (id, x, z, h, v = 0, dang = '', cg = 0, ao = 0) => ({ id, cg, ao, ti: .74, x, z: Z0 + z, h, v, dang });
+    const vong = u => { const a = u * PI * 2, x = Math.sin(a) * 1.9, z = 9.2 - Math.cos(a) * 2.5; return { x, z, h: Math.atan2(Math.cos(a) * 1.9, Math.sin(a) * 2.5) }; };
+    async function sanHoi() {
+        await toi(true); S.anToi = false; p.y = 0; p.v = 0; p.dang = '';
+        const dau = xemTruoc ? `Xem trước, hôm nay chưa phải ngày hội. ` : '';
+        let dung_ = true;
+        if (hoi.id === 'thu') {
+            dung(0, 13.2);
+            const quay = t => { const u = t / 34; return [0, .13, .25].map(d => vong(u + d)); };
+            c.san = t => { const [k, n1, n2] = quay(t); c.ruoc = [k, n1, n2]; const quanh = (q, dx, dz) => [q.x + Math.cos(q.h) * dx + Math.sin(q.h) * dz, q.z - Math.sin(q.h) * dx + Math.cos(q.h) * dz]; return [[-.52, -1.45], [.52, -1.45], [-.52, 1.45], [.52, 1.45]].map(([dx, dz], i) => dan('khieng' + i, ...quanh(k, dx, dz), k.h, 1.1, '', [1, 10, 5, 3][i], 1)).concat([n1, n2].map((q, i) => dan('dat' + i, ...quanh(q, 0, 1.05), q.h, 1.1, '', [6, 8][i], 4)), [dan('xem1', -3.3, 8.4, Math.PI / 2, 0, '', 2, 2), dan('xem2', 3.3, 9.6, -Math.PI / 2, 0, '', 9, 0)]); };
+            c.san(performance.now() / 1000); may(.4, 7.6, 19.0, 0, .6, 8.6, 54, .35);
+        } else {
+            dung(1.2, 8.6); c.ruoc = null;
+            const san = [dan('hoi1', 2.75, 5.9, -2.0, 0, '', 1, 3), dan('hoi2', -1.2, 5.6, -2.4, 0, 'quy', 10, 1), dan('hoi3', -2.65, 5.7, 2.4, 0, 'quy', 5, 4), dan('hoi4', -.1, 8.9, -2.0, 0, '', 3, 2), dan('hoi5', 2.6, 11.0, -2.6, 0, '', 8, 0)];
+            c.san = () => san;
+            may(.3, 7.0, 17.6, 0, .4, 7.9, 56, .35);
+        }
+        canh.catMay(); await toi(false); keu('trong', { vol: .7 });
+        let $v = bang(hoi.ten, dau + hoi.loi + (hoi.canh ? ' ' + hoi.canh : ''), hoi.id === 'xuan' ? `<div class="cap-nut"><button class="btn" data-v="x">${xemTruoc ? 'Xem xong' : 'Vào lễ'}</button><button class="btn btn-gold" data-v="g">Kéo lửa nấu cơm</button></div>` : `<button class="btn btn-gold btn-block" data-v="x">${xemTruoc || !chiChua ? 'Xem xong' : 'Vào lễ'}</button>`, false);
+        if (hoi.id === 'xuan') {
+            const choi = await doi(new Promise(r => { $v('g').onclick = () => r(true); $v('x').onclick = () => r(false); })); het();
+            if (choi) {
+                p.v = 0; dung(2.95, 7.3); p.h = Math.atan2(-1, -.7); p.dang = 'quy'; may(.9, 2.9, 10.6, 1.55, .45, 6.4, 50, .2);
+                $v = bang('Kéo lửa nấu cơm', 'Bấm liền tay cho thanh tre cọ nóng lên. Ngơi tay là nguội.', '<button class="btn btn-gold btn-lg btn-block xuan-giu" data-v="g">Kéo!</button>', false);
+                const nut = $v('g'); let k = 0, luc = performance.now(), lan = 0;
+                await doi(new Promise(r => { nut.onclick = () => { k = Math.min(1, k + .075); lan++; p.dang = lan % 2 ? 'giu' : 'quy'; keu('cac', { vol: .35, pitch: .8 + k }); rungMay(8); if (lan % 3 === 0) canh.phun(1.45, .3, Z0 + 6.75, 3, { m: k > .6 ? ['#ff9a3a', '#ffd263'] : ['#8a8a94', '#b8b8c0'], luc: .5, len: 1.1, co: .07, song: .9, nang: -.4 }); };
+                    const f = () => { if (m.dongRoi() || boQua) { r(); return; } const n = performance.now(), dt = Math.min(.05, (n - luc) / 1000); luc = n; if (k < 1) k = Math.max(0, k - dt * .085); c.bep = k >= 1 ? 1 : Math.max(0, k - .45) * .6; nut.style.setProperty('--k', k); if (k >= 1) r(); else requestAnimationFrame(f); }; f(); })); het();
+                nut.disabled = true; c.bep = 1; p.dang = 'vui'; keu('win', { vol: .7 }); rungMay(40); canh.phun(2.0, .9, Z0 + 6.6, 30, { m: ['#ffd263', '#ff7a3a', '#fff1c0'], luc: 2.2, len: 1.4, co: .09 });
+                $v = bang('Lửa bén rồi!', 'Niêu cơm sôi lục bục, cả đội vỗ tay. Ở hội thật, đội nào cơm chín dẻo trước thì thắng.', '<button class="btn btn-gold btn-block" data-v="g">Xong</button>', false); await bam($v('g')); p.dang = '';
+            }
+        } else await bam($v('x'));
+        an();
+    }
+
     try {
         // ---------- Ngoài cửa ----------
         if (!chiChua) await toi(true); else man.classList.add('bat');
-        canh.chua(); S.chua = c; S.anToi = false; p.ti = .85; p.v = 0; p.dang = ''; p.tay = ''; dung(0, 2.25);
+        canh.chua(); S.chua = c;
+        if (hoi && (xemTruoc || chiChua)) {
+            p.ti = .85; p.tay = ''; may(.3, 5.2, 15.6, 0, .7, 7.2, 56, .3); dung(1.2, 8.6); canh.catMay(); await doi(new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); m.moCanh();
+            await sanHoi(); if (xemTruoc) throw new Error('boqua');
+            await toi(true); c.san = null; c.ruoc = null; c.bep = 0;
+        } S.anToi = false; p.ti = .85; p.v = 0; p.dang = ''; p.tay = ''; dung(0, 2.25);
         may(1.5, 2.7, 8.8, 0, 1.75, 0, 58, .15); canh.catMay();
         // Đợi khung hình đầu của chùa vẽ xong mới bỏ màn chờ, khỏi thấy màn đen.
         await doi(new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); m.moCanh(); await toi(false);
