@@ -1284,8 +1284,8 @@ const Hoi = (() => {
     const ban = () => { cham = performance.now(); }, su = ['pointerdown', 'pointermove', 'scroll', 'keydown', 'touchmove'];
     const buoc = () => {
         if (!kieu.length) { hop?.remove(); su.forEach(t => removeEventListener(t, ban, true)); return; }
-        // Đang chơi, đang chạm hay trang bị che thì nhường, lát nữa thử lại
-        if (document.hidden || performance.now() - cham < 900 || document.querySelector('#screen-hoi.active')) { setTimeout(() => ranh(buoc), 700); return; }
+        // Chỉ làm khi đang ở trang chủ: vòng quay, bốc bao, cào hay trò nào đang chạy đều phải được trọn máy
+        if (document.hidden || performance.now() - cham < 900 || !document.querySelector('#screen-home.active') || document.querySelector('dialog[open]')) { setTimeout(() => ranh(buoc), 700); return; }
         const [ho, dam, co, gian = 0] = kieu[0], phong = `${dam} ${co}px "${ho}"`;
         if (!document.fonts.check(phong, 'aạ')) { kieu.shift(); manh = 0; } else { // phông chưa tải thì bỏ qua, không tải thêm chỉ để hâm
             if (!hop) { hop = document.createElement('div'); hop.setAttribute('aria-hidden', 'true'); hop.style.cssText = 'position:fixed;left:-999px;top:0;width:300px;height:10px;visibility:hidden;pointer-events:none;contain:strict'; document.body.append(hop); }
