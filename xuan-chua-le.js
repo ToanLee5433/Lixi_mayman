@@ -44,7 +44,7 @@ export async function diLe(m) {
     const mayH = (ex, ey, ez, nx, ny, nz, f = 56) => { S.may = { e: [ex, ey, ZH + ez], n: [nx, ny, ZH + nz], f, xa: 0 }; };
     const dungH = (x, z, h = PI) => { p.x = x; p.z = ZH + z; p.h = h; };
     async function moQuanThe(hoiNao) {
-        const mo = await doi(import('./xuan-hoi-canh.js?v=hoi6')); ZH = mo.ZH; quanThe = canh.hoi(mo.dungHoi);
+        const mo = await doi(import('./xuan-hoi-canh.js?v=hoi7')); ZH = mo.ZH; quanThe = canh.hoi(mo.dungHoi);
         c.ngoai = true; c.dem = false; c.hoi = hoiNao; c.san = () => []; S.anToi = false; p.y = 0; p.v = 0; p.dang = ''; p.tay = ''; p.ti = .9;
     }
     /** Đi bộ theo các điểm, máy quay theo sau lưng. */
@@ -66,7 +66,7 @@ export async function diLe(m) {
         await di([[0, 29], [22, 28.6], [22, 3], [6.1, 2.6]], 7000, 6, 8);
         mayH(5.9, 5.8, 14.5, 5.3, 1, 0, 56);
         await chang('Tam quan nội', 'Đôi cánh cửa giữa chạm rồng đóng lại, người đi lễ vào bằng cổng bên.', 'Vào cổng bên');
-        await di([[6.1, 2.6], [6.1, -2], [1, -8], [0, -15]], 3600, 5, 7);
+        await di([[6.1, 2.6], [6.1, -2], [.6, -7], [0, -15]], 3600, 4.4, 6.5);
         await toi(true); c.ngoai = false; c.san = null; c.hoi = hoi?.id || null;
     }
     /** Lễ Phật xong: sang đền Thánh ở phía sau rồi ra gác chuông. */

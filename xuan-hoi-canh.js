@@ -146,7 +146,7 @@ export function dungHoi(uCam, uT, { nhe = false } = {}) {
         for (const [a, b] of [[4.1, 4.9], [7.3, 13.6]]) { nha.them(hop(b - a, .16, .3), '#b8b4a8', 0, { p: [s * (a + b) / 2, .77, 0] }); for (let x = a + .1; x < b; x += .42) nha.them(hop(.14, .7, .2), '#a8a498', 0, { p: [s * x, .35, 0] }); } }
     // cau bốn hàng quanh sân cỏ
     const cayCau = (x, z, h) => { nha.them(ong([[x, 0, z], [x + .08, h * .5, z], [x + .02, h, z]], .09, 5), '#9a9484', 0); nha.them(ong([[x + .02, h, z], [x + .02, h + .5, z]], .11, 5), '#5a8a3a', 0); for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2; nha.them(ong([[x, h + .45, z], [x + Math.cos(a) * .55, h + .8, z + Math.sin(a) * .55], [x + Math.cos(a) * 1.15, h + .35, z + Math.sin(a) * 1.15]], u => .11 - .09 * u, 3), '#3e7a2c', 7); } };
-    for (const x of [-9.3, -1.9 - .1, 2, 9.3]) for (let z = -4; z > -17; z -= 4.1) cayCau(x, z, Math.abs(x) > 5 ? 4.6 : 4.0);
+    for (const x of [-9.3, -1.9 - .1, 2, 9.3]) for (let z = -4; z > -17; z -= 4.1) cayCau(x, z, Math.abs(x) > 5 ? 6.6 : 6.2);
     // chùa Phật, mặt bằng chữ Công: chùa Hộ 7 gian, ống muống 3 gian, tam bảo 3 gian
     toa(-23.4, 18.3, 7.7, 3.1, 7, { nghi: 1.85 }); docTruc(-30.4, 4.9, 6.3, 2.75, 1.25); toa(-35.8, 6.3, 4.8, 3.0, 3, { nghi: 1.55 });
     for (let i = 0; i < 2; i++) nha.them(hop(3.6, .12, .34), '#9a9a94', 0, { p: [0, .06 + i * .12, -18.9 - i * .28] });
