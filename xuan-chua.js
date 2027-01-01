@@ -68,7 +68,8 @@ export const cung = (n, f) => Array.from({ length: n + 1 }, (_, k) => f(k / n));
 
 // ---------- Chất liệu ----------
 // DEN: số đèn tính trên mỗi điểm ảnh; máy yếu tính ít đèn hơn và bỏ bóng phản chiếu trên gạch.
-const chungGL = DEN => `uniform vec4 uDenC[${DEN}];uniform vec3 uCam;uniform float uT,uSang,uTam;varying vec3 vW,vN;
+const chungGL = DEN => `uniform vec4 uDenC[${DEN}];uniform vec3 uCam;uniform float uT,uSang,uTam,uNgay;varying vec3 vW,vN;
+vec3 nang(vec3 c,vec3 N){return c*(mix(vec3(.34,.27,.22),vec3(.52,.60,.76),N.y*.5+.5)+vec3(1.,.86,.62)*max(dot(N,normalize(vec3(.45,.75,.5))),0.)*.95);}
 void sang(vec3 W,vec3 N,vec3 V,float bong,out vec3 d,out vec3 s){d=vec3(0.);s=vec3(0.);for(int i=0;i<${DEN};i++){vec4 f=uDenC[i];if(f.w<=.001)continue;vec3 v=f.xyz-W;float q=dot(v,v);float t=max(0.,1.-q/(f.w*f.w));t*=t;if(t<=0.)continue;vec3 l=v/sqrt(q+.02);float a=t*(.22+.9/(1.+q*.55));d+=a*(max(dot(N,l),0.)*.82+.18)*vec3(1.,.62,.28);s+=a*pow(max(dot(N,normalize(l+V)),0.),bong)*vec3(1.,.78,.46);}}
 vec3 khoi(vec3 c,vec3 W){float d=length(W-uCam);return mix(c,vec3(.050,.026,.020)*(1.+uSang*1.4),1.-exp(-d*d*.0007));}`;
 export const vatVS = `attribute vec4 aC;varying vec3 vC,vW,vN;varying vec2 vU;varying float vK;
@@ -82,7 +83,7 @@ void main(){float k=floor(vK+.5);vec3 c=vC,N=normalize(vN),V=normalize(uCam-vW);
 vec4 tx=texture2D(uAnh,vU);if(tx.a<.35)discard;c=tx.rgb;k=(c.r>.32&&c.g>.15)?2.:1.;
 #endif
 vec3 d,s;sang(vW,N,V,k==2.?34.:k==1.?52.:12.,d,s);
-float ngoai=smoothstep(.0,.25,vW.z-(${Z0}.));
+float ngoai=smoothstep(-.02,.1,vW.z-(${Z0}.));
 float ao=mix(.52,1.,max(smoothstep(-.05,.85,vW.y),step(.5,N.y)))*mix(1.,.5,smoothstep(4.4,6.8,vW.y));
 vec3 nen=mix(vec3(.110,.066,.050)+vec3(.100,.066,.052)*(N.y*.5+.5),vec3(.052,.060,.130)+vec3(.04,.045,.09)*(N.y*.5+.5),ngoai)*(.85+uSang*.85);
 vec3 cua=mix(vec3(.15,.11,.10),vec3(.10,.09,.13),ngoai)*max(dot(N,normalize(vec3(.22,.35,.9))),0.)*(.75+uSang*.55);
@@ -92,7 +93,8 @@ if(k==2.){vec3 R=reflect(-V,N);float b=smoothstep(-.55,.85,R.y*1.1+.28*sin(R.x*5
 if(k==3.){o=c*(1.04+.07*sin(uT*8.+vW.x*5.+vW.y*3.))+c*c*.35;}
 if(k==7.)o=c*(nen*1.5+cua*1.4+d*(.7+.4*uSang)+.10)*ao;
 o*=1.-uTam*.55*smoothstep(1.5,6.,length(vW.xz-vec2(0.,${Z0}.-14.6)));
-gl_FragColor=vec4(khoi(o,vW),1.);
+float ban=ngoai*uNgay;vec3 sangNgay=k==3.?c*1.2:nang(c,N)*mix(.72,1.,smoothstep(-.05,.9,vW.y));
+gl_FragColor=vec4(mix(khoi(o,vW),sangNgay,ban),1.);
 #include <colorspace_fragment>
 }`;
 // Nền gạch Bát Tràng, chiếu hoa trải trước hương án, thềm đá ngoài cửa
@@ -101,7 +103,7 @@ float nh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 void main(){vec2 w=vW.xz-vec2(0.,${Z0}.);vec3 N=vec3(0.,1.,0.),V=normalize(uCam-vW);
 vec2 g=w/.62;vec2 f=abs(fract(g)-.5),fw=fwidth(g)*1.1+.002;float khe=max(smoothstep(.485-fw.x,.485,f.x),smoothstep(.485-fw.y,.485,f.y));float xa=smoothstep(22.,6.,length(uCam-vW));
 float m=nh(floor(g)),m2=nh(floor(w*26.));vec3 c=mix(vec3(.19,.050,.028),vec3(.31,.105,.050),m)*(.88+.22*m2*xa)*(1.-.6*khe*xa);
-if(w.y>0.){c=mix(vec3(.055,.058,.082),vec3(.085,.088,.115),m)*(1.-.5*khe);}
+if(w.y>0.){c=mix(mix(vec3(.055,.058,.082),vec3(.085,.088,.115),m),mix(vec3(.30,.085,.040),vec3(.40,.140,.065),m)*(.9+.2*m2*xa),uNgay)*(1.-.5*khe);}
 float chieu=0.;
 for(int i=0;i<3;i++){vec4 r=i==0?vec4(0.,-8.7,2.15,1.35):i==1?vec4(-5.6,-10.2,1.25,1.):vec4(5.6,-10.2,1.25,1.);vec2 q=abs(w-r.xy)-r.zw;float trong=step(max(q.x,q.y),0.);if(trong>0.){float vien=step(-.16,max(q.x,q.y)),vien2=step(-.28,max(q.x,q.y))*(1.-vien);float soi=.5+.5*sin(w.x*62.),dan=step(.5,fract(w.y*11.+step(.5,fract(w.x*5.5))*.5));vec3 ch=mix(vec3(.50,.30,.085),vec3(.62,.41,.13),dan)*(.85+.15*soi*xa+(1.-xa)*.07);ch=mix(ch,vec3(.34,.030,.018),vien);ch=mix(ch,vec3(.07,.19,.07),vien2*step(.4,fract((w.x+w.y)*3.2)));float hoa=length(vec2(fract(w.x*1.4)-.5,fract((w.y+.35)*1.4)-.5));ch=mix(ch,vec3(.40,.045,.03),smoothstep(.2,.15,hoa)*smoothstep(.07,.11,hoa)*(1.-vien)*(1.-vien2)*xa);c=ch;chieu=1.;}}
 vec3 d,s;sang(vW,N,V,chieu>0.?14.:70.,d,s);float ngoai=step(0.,w.y);
@@ -110,7 +112,7 @@ vec3 o=c*(mix(vec3(.23,.15,.12),vec3(.09,.10,.22),ngoai)*(.8+uSang*.9)+d*(.72+.4
 #ifndef NHE
 vec3 R=reflect(-V,N);float fr=pow(1.-max(dot(N,V),0.),3.);for(int i=0;i<${DEN};i++){vec4 L=uDenC[i];if(L.w<=.001||chieu>0.)continue;vec3 v=L.xyz-vW;vec3 l=normalize(v);float h=max(dot(normalize(R.xz),normalize(l.xz)),0.);o+=vec3(1.,.56,.2)*pow(h,120.)*exp(-pow((R.y-l.y)*3.2,2.))*L.w*.020*fr*max(0.,1.-dot(v,v)/(L.w*L.w*6.));}
 #endif
-o*=1.-uTam*.45;gl_FragColor=vec4(khoi(o,vW),1.);
+o*=1.-uTam*.45;gl_FragColor=vec4(mix(khoi(o,vW),nang(c,vec3(0.,1.,0.))*mix(.75,1.,ao),ngoai*uNgay),1.);
 #include <colorspace_fragment>
 }`;
 
@@ -118,8 +120,8 @@ o*=1.-uTam*.45;gl_FragColor=vec4(khoi(o,vW),1.);
 function anh(w, h, ve) { const c = document.createElement('canvas'); c.width = w; c.height = h; ve(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; }
 const CHU = 'Phudu,"Be Vietnam Pro",sans-serif';
 function khung(c, w, h, vien = 16) { c.fillStyle = '#e8b040'; c.fillRect(0, 0, w, h); c.fillStyle = '#5a0a0a'; c.fillRect(vien * .55, vien * .55, w - vien * 1.1, h - vien * 1.1); c.fillStyle = '#f0c050'; c.fillRect(vien, vien, w - vien * 2, h - vien * 2); c.fillStyle = '#86100c'; c.fillRect(vien + 5, vien + 5, w - vien * 2 - 10, h - vien * 2 - 10); }
-const hoanhPhi = (chu, w = 1024, h = 192) => anh(w, h, c => { khung(c, w, h, 18); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#ffd86a'; c.font = `900 ${Math.round(h * .46)}px ${CHU}`; c.fillText(chu, w / 2, h / 2 + 5, w - 110); c.fillStyle = '#f0c050'; for (const x of [52, w - 52]) { c.beginPath(); for (let i = 0; i < 16; i++) { const a = i / 16 * PI * 2, r = i % 2 ? 13 : 27; c.lineTo(x + Math.cos(a) * r, h / 2 + Math.sin(a) * r); } c.fill(); } });
-const cauDoi = cau7 => anh(160, 960, (c, w, h) => { khung(c, w, h, 14); const t = cau7.split(' '), o = (h - 90) / t.length; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#ffd86a'; c.font = `900 50px ${CHU}`; t.forEach((x, i) => c.fillText(x, w / 2, 50 + o * (i + .5), w - 40)); });
+/** Ván sơn son chạm hoa dây thếp vàng, chỗ của câu đối. */
+const vanCham = () => anh(160, 960, (c, w, h) => { khung(c, w, h, 14); c.strokeStyle = '#e0a838'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); for (let y = 60; y <= h - 60; y += 6) c.lineTo(w / 2 + Math.sin(y / 46) * 30, y); c.stroke(); for (let i = 0; i < 9; i++) { const y = 100 + i * 95, d = i % 2 ? 1 : -1, x = w / 2 + Math.sin(y / 46) * 30; c.fillStyle = '#f0c050'; for (let j = 0; j < 6; j++) { const a = j / 6 * PI * 2; c.beginPath(); c.ellipse(x + Math.cos(a) * 17, y + Math.sin(a) * 17, 12, 7, a, 0, 7); c.fill(); } c.fillStyle = '#86100c'; c.beginPath(); c.arc(x, y, 7, 0, 7); c.fill(); c.beginPath(); c.moveTo(x, y + 30); c.quadraticCurveTo(x + d * 44, y + 36, x + d * 30, y + 62); c.stroke(); } });
 /** Chạm lộng: dây lá, hoa sen vàng trên nền son. */
 const chamTro = (w = 1024, h = 512) => anh(w, h, c => {
     c.fillStyle = '#7a0f0a'; c.fillRect(0, 0, w, h); c.lineCap = 'round'; const sen = (x, y, r) => { c.fillStyle = '#f2bc48'; for (let i = -3; i <= 3; i++) { c.save(); c.translate(x, y); c.rotate(i * .42); c.beginPath(); c.ellipse(0, -r * .62, r * .2, r * .62, 0, 0, 7); c.fill(); c.restore(); } c.fillStyle = '#86100c'; c.beginPath(); c.arc(x, y - r * .1, r * .17, 0, 7); c.fill(); c.fillStyle = '#ffd86a'; c.beginPath(); c.arc(x, y - r * .1, r * .1, 0, 7); c.fill(); };
@@ -136,7 +138,7 @@ const haoQuang = () => anh(512, 512, (c, w) => {
     c.fillStyle = 'rgba(255,170,50,.9)'; for (let i = 0; i < 26; i++) { c.save(); c.rotate(i / 26 * PI * 2); c.beginPath(); c.moveTo(-18, -188); c.quadraticCurveTo(-20, -224, 7, -244); c.quadraticCurveTo(-3, -214, 18, -188); c.fill(); c.restore(); }
 });
 /** Cửa sổ chữ Thọ: song gỗ trước nền trăng mờ. */
-const chuTho = () => anh(256, 256, (c, w) => { c.fillStyle = '#17204a'; c.fillRect(0, 0, w, w); c.strokeStyle = '#4a1c10'; c.lineWidth = 15; c.strokeRect(8, 8, w - 16, w - 16); c.lineWidth = 11; c.beginPath(); c.arc(w / 2, w / 2, 92, 0, 7); c.stroke(); for (let i = 0; i < 8; i++) { const a = i * PI / 4; c.beginPath(); c.moveTo(w / 2 + Math.cos(a) * 44, w / 2 + Math.sin(a) * 44); c.lineTo(w / 2 + Math.cos(a) * 180, w / 2 + Math.sin(a) * 180); c.stroke(); } c.beginPath(); c.arc(w / 2, w / 2, 44, 0, 7); c.stroke(); c.strokeRect(w / 2 - 20, w / 2 - 20, 40, 40); });
+const chuTho = (nen = '#17204a') => anh(256, 256, (c, w) => { c.fillStyle = nen; c.fillRect(0, 0, w, w); c.strokeStyle = '#4a1c10'; c.lineWidth = 15; c.strokeRect(8, 8, w - 16, w - 16); c.lineWidth = 11; c.beginPath(); c.arc(w / 2, w / 2, 92, 0, 7); c.stroke(); for (let i = 0; i < 8; i++) { const a = i * PI / 4; c.beginPath(); c.moveTo(w / 2 + Math.cos(a) * 44, w / 2 + Math.sin(a) * 44); c.lineTo(w / 2 + Math.cos(a) * 180, w / 2 + Math.sin(a) * 180); c.stroke(); } c.beginPath(); c.arc(w / 2, w / 2, 44, 0, 7); c.stroke(); c.strokeRect(w / 2 - 20, w / 2 - 20, 40, 40); });
 
 // ---------- Dựng cảnh ----------
 export function dungChua(uCam, uT, { nhe = false } = {}) {
@@ -144,7 +146,7 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
     const DEN = nhe ? 6 : 12, FS = vatFS(DEN);
     // Trong điện tách riêng: cửa còn đóng thì không vẽ, cảnh ngoài thềm nhẹ hẳn.
     const trong = new T.Group(); goc.add(trong);
-    const denU = new Float32Array(DEN * 4), U = { uDenC: { value: denU }, uCam, uT, uSang: { value: 0 }, uTam: { value: 0 } };
+    const denU = new Float32Array(DEN * 4), U = { uDenC: { value: denU }, uCam, uT, uSang: { value: 0 }, uTam: { value: 0 }, uNgay: { value: 0 } };
     const vat = new T.ShaderMaterial({ side: T.DoubleSide, vertexShader: vatVS, fragmentShader: FS, uniforms: U }); rac.push(vat);
     const coAnh = t => { const m = new T.ShaderMaterial({ side: T.DoubleSide, vertexShader: vatVS, fragmentShader: FS, defines: { ANH: 1 }, uniforms: { ...U, uAnh: { value: t } } }); rac.push(m, t); return m; };
     const luoi = (t, mat = vat, cha = trong) => { const g = t.xong(), m = new T.Mesh(g, mat); cha.add(m); rac.push(g); return m; };
@@ -163,9 +165,10 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
     const lua = (x, y, z, co, dot, r = 0) => ngon.push({ x, y, z, co, dot, r });
 
     // ----- Tường, trần, cột -----
+    const cuaDem = coAnh(chuTho()), cuaNgay = coAnh(chuTho('#9cc0e4')), cuaSo = [[], []];
     for (const s of [-1, 1]) {
         H(.3, 6.8, 18.4, s * 8.15, 3.4, -9.1, '#b5652a'); H(.1, 1.3, 18.2, s * 7.98, .65, -9.1, GO, 1); H(.12, .14, 18.2, s * 7.95, 1.36, -9.1, VANG, 2); H(.14, .3, 18.2, s * 7.95, 5.05, -9.1, SONDAM, 1);
-        for (const z of [-4.6, -8.8, -15.4]) { tam(coAnh(chuTho()), 1.9, 1.9, s * 7.96, 2.85, z, -s * PI / 2); H(.14, .16, 2.2, s * 7.93, 3.88, z, GO, 1); H(.14, .16, 2.2, s * 7.93, 1.82, z, GO, 1); }
+        for (const z of [-4.6, -8.8, -15.4]) { cuaSo[0].push(tam(cuaDem, 1.9, 1.9, s * 7.96, 2.85, z, -s * PI / 2)); cuaSo[1].push(tam(cuaNgay, 1.9, 1.9, s * 7.96, 2.85, z, -s * PI / 2)); H(.14, .16, 2.2, s * 7.93, 3.88, z, GO, 1); H(.14, .16, 2.2, s * 7.93, 1.82, z, GO, 1); }
     }
     H(16.6, 6.8, .3, 0, 3.4, -18.25, '#5c120e'); H(6.6, 4.6, .1, 0, 3.6, -18.05, SONDAM, 1); H(6.9, .18, .12, 0, 5.95, -18, VANG, 2); for (const x of [-3.35, 3.35]) H(.18, 4.6, .12, x, 3.65, -18, VANG, 2);
     H(16.6, .2, 18.6, 0, 6.85, -9.1, '#241009'); for (let i = 0; i < 17; i++) H(.16, .16, 18.4, -7.8 + i * .975, 6.68, -9.1, '#3a1a0c');
@@ -176,14 +179,14 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
         for (const y of [4.95]) Tr(.285, .285, .09, x, y, z, '#7a4a1c', 1, 18);
     }
     // ----- Câu đối trên hai cột giữa, hoành phi và cửa võng trước bàn Phật -----
-    tam(coAnh(cauDoi('CHUÔNG SỚM GỌI NGƯỜI VỀ BẾN GIÁC')), .5, 3.0, 2.85, 2.65, -7.7);
-    tam(coAnh(cauDoi('HƯƠNG XUÂN ĐƯA PHÚC ĐẾN MUÔN NHÀ')), .5, 3.0, -2.85, 2.65, -7.7);
+    // Chưa có nguồn về chữ trên hoành phi, câu đối chùa Keo nên chỉ dựng ván sơn son chạm hoa, không đề chữ
+    { const van = coAnh(vanCham()); for (const s of [-1, 1]) tam(van, .5, 3.0, s * 2.85, 2.65, -7.7); }
     const chamT = chamTro(), mCham = coAnh(chamT);
     { const xs = cung(64, t => -2.62 + 5.24 * t), duoi = x => 4.55 - Math.pow(Math.abs(x) / 2.62, 5) * 2.35 - .13 * Math.abs(Math.sin(x * 8.4));
         const t = tho(); t.them(dai(xs.map(x => [x, 5.35]), xs.map(x => [x, duoi(x)])), '#ffffff', 0); const m = luoi(t, mCham); m.position.z = -11.06;
         On(xs.map(x => [x, duoi(x), -11.03]), .045, VANG, 2); On(xs.map(x => [x, 5.36, -11.03]), .055, VANG, 2);
         for (const s of [-1, 1]) for (let k = 0; k < 3; k++) Ca(.09, .16, .06, s * (2.5 - k * .02), 2.28 - k * .27, -11, VANG, 2); }
-    tam(coAnh(hoanhPhi('PHẬT QUANG PHỔ CHIẾU')), 3.9, .73, 0, 5.62, -10.7);
+    tam(mCham, 3.9, .73, 0, 5.62, -10.7);
 
     // ----- Bàn thờ ba tầng -----
     const bac = (w, h, d, z) => { H(w, h, d, 0, h / 2, z, SON, 1); H(w + .1, .09, d + .1, 0, h, z, VANG, 2); H(w + .06, .08, d + .06, 0, .06, z, VANG, 2); tam(mCham, w - .3, Math.max(.3, h - .34), 0, h / 2, z + d / 2 + .012); };
@@ -204,8 +207,8 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
         O([[.44, Y + 1.2, .1], [.22, Y + .98, .3], [-.08, Y + .74, .34], [-.38, Y + .58, .22]], .026, '#c98a28', 2); O([[-.44, Y + 1.2, .1], [-.3, Y + .96, .28], [-.24, Y + .72, .3]], .022, '#c98a28', 2); O([[-.17, Y + 1.3, .12], [0, Y + 1.18, .22], [.17, Y + 1.3, .12]], .018, '#c98a28', 2);
         const dau = Y + 1.64;
         E(.255, .31, .25, 0, dau, -.02, '#ffc95e', 2, undefined, 24); for (const s of [-1, 1]) { E(.048, .15, .06, s * .265, dau - .06, -.03, '#ffc95e', 2); E(.036, .045, .04, s * .27, dau - .2, -.02, '#ffc95e', 2); }
-        for (const s of [-1, 1]) { O([[s * .035, dau + .055, .232], [s * .095, dau + .082, .228], [s * .165, dau + .055, .196]], .009, '#6a3a0c', 0); O([[s * .05, dau - .004, .232], [s * .1, dau - .022, .233], [s * .15, dau - .002, .212]], .011, '#4a2408', 0); }
-        O([[0, dau + .03, .245], [0, dau - .075, .272]], t => .014 + .018 * t, '#ffd47a', 2); O([[-.062, dau - .138, .228], [-.02, dau - .128, .246], [0, dau - .136, .246], [.02, dau - .128, .246], [.062, dau - .138, .228]], .012, '#a8401c', 1); E(.018, .018, .012, 0, dau + .11, .236, '#d8301c', 3);
+        for (const s of [-1, 1]) { O([[s * .04, dau + .072, .232], [s * .1, dau + .09, .226], [s * .165, dau + .072, .194]], .0055, '#8a5214', 0); O([[s * .05, dau - .004, .232], [s * .1, dau - .022, .233], [s * .15, dau - .002, .212]], .011, '#4a2408', 0); }
+        O([[0, dau + .03, .245], [0, dau - .075, .272]], t => .014 + .018 * t, '#ffd47a', 2); O([[-.068, dau - .122, .228], [-.03, dau - .137, .246], [0, dau - .133, .248], [.03, dau - .137, .246], [.068, dau - .122, .228]], .011, '#a8401c', 1); E(.018, .018, .012, 0, dau + .11, .236, '#d8301c', 3);
         if (mu) { Ti([[.25, 0], [.27, .08], [.24, .14]].map(([a, b]) => [a * k, b * k]), x, y + (dau + .16) * k, z - .02 * k, VANG, 2, 20); for (let i = 0; i < 9; i++) { const a = -PI * .5 + i * PI / 8; E(.055, i === 4 ? .17 : .11, .03, Math.sin(a) * .24, dau + .34 + (i === 4 ? .05 : 0), Math.cos(a) * .22 - .02, '#ffd47a', 2); E(.022, .022, .02, Math.sin(a) * .265, dau + .24, Math.cos(a) * .245 - .02, '#d8301c', 3); } }
         else { E(.265, .2, .262, 0, dau + .15, -.045, '#b8781e', 2, undefined, 20); E(.12, .11, .12, 0, dau + .34, -.05, '#b8781e', 2); E(.04, .05, .04, 0, dau + .47, -.05, '#ffd47a', 2); if (!nhe) for (let j = 0; j < 3; j++) for (let i = 0, n = 18 - j * 4; i < n; i++) { const a = (i + j * .5) / n * PI * 2, b = .3 + j * .34; if (Math.cos(a) > .5 && j === 0) continue; E(.036, .036, .036, Math.sin(a) * Math.cos(b) * .265, dau + .15 + Math.sin(b) * .2, Math.cos(a) * Math.cos(b) * .26 - .045, '#c8882a', 2, undefined, 7); } }
     }
@@ -240,7 +243,7 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
     for (const s of [-1, 1]) { Ti([[0, 0], [.3, 0], [.1, .16], [.06, 1.3], [.13, 1.42], [.05, 1.5], [.16, 1.66], [0, 1.66]], s * 2.15, 0, -11.75, DONG, 2, 14); Tr(.055, .055, .38, s * 2.15, 1.66, -11.75, '#d8241c', 1, 10); lua(s * 2.15, 2.16, -11.75, .6, 1, 6.2); }
 
     // ----- Ban Đức Thánh Hiền ở gian trước (chùa Keo thờ ở chùa Hộ) -----
-    function banBen(s, ten, ao, vienMu, rau, z) {
+    function banBen(s, ao, vienMu, rau, z) {
         const x = s * 6.15; H(2.1, 1.25, .95, x, .62, z, SON, 1); H(2.2, .09, 1.05, x, 1.27, z, VANG, 2); tam(mCham, 1.8, .82, x, .62, z + .487);
         H(1.35, 2.2, .14, x, 2.45, z - .5, SONDAM, 1); H(1.55, .2, .2, x, 3.62, z - .48, VANG, 2); for (const d of [-1, 1]) H(.12, 2.2, .18, x + d * .72, 2.45, z - .48, VANG, 2);
         const Y = 1.32;
@@ -251,11 +254,11 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
         if (rau) for (const d of [-.06, 0, .06]) On([[x + d, Y + 1.02, z + .06], [x + d * 1.4, Y + .86, z + .14], [x + d * .8, Y + .7, z + .17]], t => .035 - .03 * t, '#241c1a', 0);
         Tr(.18, .15, .2, x, Y + 1.27, z - .09, vienMu, 1, 16); H(.62, .07, .05, x, Y + 1.38, z - .14, vienMu, 1); Tr(.19, .19, .05, x, Y + 1.27, z - .09, VANG, 2, 18); Ca(.035, .035, .02, x, Y + 1.37, z + .075, '#d8301c', 3);
         On([[x - .24, Y + .82, z + .13], [x, Y + .66, z + .18], [x + .24, Y + .82, z + .13]], .03, VANG, 2);
-        tam(coAnh(hoanhPhi(ten, 512, 144)), 1.5, .42, x, 3.95, z - .38);
+        tam(mCham, 1.5, .42, x, 3.95, z - .38);
         for (const d of [-1, 1]) { denSen(x + d * .8, 1.31, z + .24, 3, d === s * -1 ? 3.4 : 0); }
         mamQua(x - s * .38, 1.31, z + .26, .8); Ti([[0, 0], [.1, 0], [.15, .12], [.13, .18], [0, .17]], x + s * .36, 1.31, z + .28, DONG, 2, 14); for (const d of [-.05, 0, .05]) { On([[x + s * .36 + d * .5, 1.48, z + .28], [x + s * .36 + d, 1.82, z + .28]], .007, '#b8341a', 0, 4); } nhang.push([x + s * .36, 1.84, z + .28]);
     }
-    banBen(1, 'ĐỨC THÁNH HIỀN', '#c87a14', '#8f150f', false, -5.6);
+    banBen(1, '#c87a14', '#8f150f', false, -5.6);
 
     // ----- Hòm công đức hai bên trước hương án (chùa Keo ghi "Hòm tiền dầu nhang"), chỉ là tượng trưng -----
     const chuHom = coAnh(anh(512, 300, (c, w, h) => { khung(c, w, h, 16); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#ffd86a'; c.font = `900 76px ${CHU}`; c.fillText('HÒM TIỀN', w / 2, h * .36, w - 60); c.fillText('DẦU NHANG', w / 2, h * .67, w - 60); }));
@@ -290,7 +293,7 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
     H(16.4, .16, 2.9, 0, 4.72, 1.5, SONDAM, 1, [.16, 0, 0]);
     for (let i = 0; i < 40; i++) vao.them(tru(.09, .09, 2.95, 7), i % 2 ? '#a83820' : '#8a2a18', 0, { p: [-7.9 + i * .405, 5.06, .06], r: [PI / 2 + .16, 0, 0] });
     for (let i = 0; i < 40; i++) Ca(.15, .13, .05, -7.9 + i * .405, 4.52, 3.0, '#6a1c12', 1, undefined, 8);
-    tam(coAnh(hoanhPhi('ĐẠI HÙNG BẢO ĐIỆN')), 3.4, .64, 0, 4.28, .2, 0, undefined, goc);
+    tam(mCham, 3.4, .64, 0, 4.28, .2, 0, undefined, goc);
     vao = G;
 
     luoi(N, vat, goc); luoi(G);
@@ -311,6 +314,8 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
     const dep = new T.Group(); goc.add(dep);
     { const t = tho(); [[-1.3, 1.05, '#c81e1e', .2], [-.82, 1.5, '#2450b8', -.3], [1.15, 1.2, '#0c8a5c', .15], [1.5, .8, '#7a2cb0', -.15]].forEach(([x, z, c, r]) => { for (const d of [-.11, .11]) { t.them(cau(10), c, 1, { p: [x + d, .05, z], s: [.085, .045, .19], r: [0, r, 0] }); t.them(ong([[x + d - .065, .06, z - .02], [x + d, .12, z - .09], [x + d + .065, .06, z - .02]], .014, 5), VANG, 2); } }); luoi(t, vat, dep); }
 
+    // Trời ban ngày sau lưng người đi lễ (vào từ sạp thì đi cả quần thể giữa ban ngày)
+    const troiNgay = (() => { const g = new T.SphereGeometry(70, 24, 12), m = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 p;void main(){float y=max(normalize(p).y,0.);gl_FragColor=vec4(mix(vec3(.62,.74,.86),vec3(.14,.32,.70),pow(y,.6)),1.);\n#include <colorspace_fragment>\n}' }), o = new T.Mesh(g, m); o.renderOrder = -1; o.frustumCulled = false; o.visible = false; goc.add(o); rac.push(g, m); return o; })();
     // ----- Nền -----
     { const g = new T.PlaneGeometry(26, 36); g.rotateX(-PI / 2); const m = new T.ShaderMaterial({ vertexShader: 'varying vec3 vW,vN;void main(){vN=vec3(0.,1.,0.);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}', fragmentShader: datFS(DEN), defines: nhe ? { NHE: 1 } : {}, uniforms: U }); const d = new T.Mesh(g, m); d.position.set(0, 0, -1); goc.add(d); rac.push(g, m); }
 
@@ -373,7 +378,8 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
     const mB = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { cao, uT, uSang: U.uSang, uLe: { value: 0 } }, vertexShader: 'attribute float pha;uniform float cao,uT,uLe;varying float vA;void main(){vec3 p=position;p.y=mod(p.y-uT*(.06+.08*pha)*(1.+uLe*2.),5.6);p.x+=sin(uT*.3+pha*40.)*.4;p.z+=cos(uT*.23+pha*31.)*.35;vA=(.35+.65*sin(uT*(1.+pha*2.)+pha*60.)*sin(uT*.7+pha*9.))*smoothstep(0.,.5,p.y);vec4 q=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*q;gl_PointSize=min(40.,(.028+.03*pha+uLe*.03)*cao/max(.5,-q.z));}', fragmentShader: 'varying float vA;uniform float uSang,uLe;void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vec3(1.,.74,.34)*smoothstep(1.,0.,r)*max(0.,vA)*(.25+.35*uSang+uLe*.5),1.);}' });
     const diemB = new T.Points(gB, mB); diemB.frustumCulled = false; diemB.renderOrder = 6; trong.add(diemB); rac.push(gB, mB);
     const mT = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: { uT }, vertexShader: 'varying vec2 u;varying float vD;void main(){u=uv;vec4 q=modelViewMatrix*vec4(position,1.);vD=-q.z;gl_Position=projectionMatrix*q;}', fragmentShader: 'varying vec2 u;varying float vD;uniform float uT;void main(){float a=sin(u.x*3.14159)*pow(u.y,1.4)*(.75+.25*sin(u.x*17.+uT*.25))*smoothstep(1.5,4.,vD);gl_FragColor=vec4(vec3(.24,.30,.55)*a*.17,1.);}' }); rac.push(mT);
-    if (!nhe) for (const s of [-1, 1]) for (const z of [-4.6, -8.8]) { const t = tho(); t.them(dai([[-.85, 0], [.85, 0]], [[-1.25, -4.4], [1.25, -4.4]]), '#ffffff', 0); const o = luoi(t, mT); o.position.set(s * 7.9, 3.5, z); o.rotation.set(0, -s * PI / 2, 0); o.rotateX(-.72); o.renderOrder = 3; }
+    const trang = []; // vệt trăng, chỉ có ban đêm
+    if (!nhe) for (const s of [-1, 1]) for (const z of [-4.6, -8.8]) { const t = tho(); t.them(dai([[-.85, 0], [.85, 0]], [[-1.25, -4.4], [1.25, -4.4]]), '#ffffff', 0); const o = luoi(t, mT); trang.push(o); o.position.set(s * 7.9, 3.5, z); o.rotation.set(0, -s * PI / 2, 0); o.rotateX(-.72); o.renderOrder = 3; }
 
     // ---------- Mỗi khung hình ----------
     let cu = 0, chuong = 9, guiChuong = 0, dotCu = 0;
@@ -385,6 +391,7 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
             const dich = .12 + .88 * (c.sang || 0); U.uSang.value += (dich - U.uSang.value) * Math.min(1, dt * 2.5);
             const mo = Math.min(1, Math.max(0, c.cua || 0)), em = mo * mo * (3 - 2 * mo); canhCua[0].rotation.y = em * 1.78; canhCua[1].rotation.y = -em * 1.78;
             dep.visible = !!c.dep; nenKhach.visible = !!c.nen;
+            U.uNgay.value = c.ngayNgoai ? 1 : 0; troiNgay.visible = !!c.ngayNgoai; for (const o of cuaSo[0]) o.visible = !c.ngayNgoai; for (const o of cuaSo[1]) o.visible = !!c.ngayNgoai; for (const o of trang) o.visible = !c.ngayNgoai;
             trong.visible = (c.cua || 0) > 0 || (c.z || 0) < 0;
             // Đèn nến: đợt 0 cháy sẵn, các đợt sau theo tiến độ thắp
             const dot = Math.floor((c.sang || 0) * 8.01), ds = [];

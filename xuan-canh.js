@@ -4,7 +4,7 @@
 // Vẽ bằng three.js (giấy phép MIT). Trục: bắc là +z, tây là +x.
 import * as T from './three.js?v=188';
 import { tai as moGoi } from './chay-canh.js?v=sua1';
-import { dungChua, Z0 } from './xuan-chua.js?v=hoi2';
+import { dungChua, Z0 } from './xuan-chua.js?v=hoi9';
 /* global XuanCore */ const C = XuanCore;
 const taiDau = cg => moGoi(null, `art/3d/duxuan-dau${cg}.bin?v=xuan4`);
 export const tai = async (bao, cg = 7) => { const [than, dau] = await Promise.all([moGoi(bao, 'art/3d/duxuan-nguoi.bin?v=xuan4'), taiDau(cg)]); return { ...than, ...dau }; };
@@ -278,7 +278,7 @@ export function dungCanh(canvas, khoDau, { nhe = false, giu = false, chiChua = f
             if (ba) nho(ba, 1.9, 90.2, quayVe(1.9, 90.2, p.x, p.z), { dang: s.ba || '' });
             for (const [i, v] of vit.entries()) { const a = t * .06 + i * .34; v.position.set(Math.cos(a) * 9, .02 + Math.sin(t * 2 + i) * .02, 40 + Math.sin(a) * 12); v.rotation.y = -a; }
             // Lửa cố định: bồn lửa đình, nến bàn thờ, đèn đá đã thắp
-            const ngoai = s.chua?.ngoai && sanHoi; if (sanHoi) { sanHoi.goc.visible = !!ngoai; if (ngoai) sanHoi.ve(s.chua, t, themLua); } U.uNgay.value = ngoai && !(s.chua.hoi === 'thu' && s.chua.dem) ? 1 : 0;
+            const ngoai = s.chua?.ngoai && sanHoi; if (sanHoi) { sanHoi.goc.visible = !!ngoai; if (ngoai) sanHoi.ve(s.chua, t, themLua); } U.uNgay.value = ngoai ? (s.chua.hoi === 'thu' && s.chua.dem ? 0 : 1) : s.chua?.ngayNgoai && p.z > Z0 + .1 ? 1 : 0;
             if (chua) { chua.goc.visible = !!s.chua && !ngoai; if (s.chua && !ngoai) { const c = s.chua; c.x = p.x; c.z = p.z - Z0; chua.cao.value = cao.value; chua.ve(c, t, dt, themLua, (x, y, z) => phun(x, y + .05, z, 10, { m: ['#ffd263', '#fff1c0'], luc: .7, len: .9, co: .07, song: .8, nang: .5 })); themDen(0, 3.2, Z0 - 8.4, 9.5 + 3 * c.sang); themDen(-2.4, 2.6, Z0 - 11.4, 5 + 2 * c.sang); themDen(2.4, 2.6, Z0 - 11.4, 5 + 2 * c.sang); themDen(0, 3, Z0 - 3, 7); } }
             if (s.lang !== false && !s.chua) { themLua(-3.9, 1.45, -12.4, 2.5, 7); themLua(-3.75, 1.3, -12.2, 1.7, 9); themDen(-3.9, 2.1, -12.4, 10.5 + Math.sin(t * 9) * .3); if (Math.random() < dt * 12) phun(-3.9, 1.8, -12.4, 1, { m: ['#ff9a3a', '#ffd263'], luc: .7, len: 2, co: .08, song: 1.5, nang: -.5, rong: .7 }); }
             if (s.tho) { for (const x of [-1.05, 1.05]) themLua(x, 1.86, 93.25, .34, 11 + x); themDen(0, 2.3, 93, 9); }
