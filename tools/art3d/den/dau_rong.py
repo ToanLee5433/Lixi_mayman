@@ -7,13 +7,13 @@ import numpy as np
 import tuong as T
 
 SON = (66, 34, 22, 1)             # then nâu đen
-VANG = (172, 124, 40, 4)          # thếp vàng cũ
-DONG = (128, 88, 30, 4)           # vàng sẫm trong khe
+VANG = (164, 116, 36, 1)          # thếp vàng cũ, không bóng
+DONG = (118, 80, 26, 1)           # vàng sẫm trong khe
 LOI = (86, 24, 16, 1)             # lòng miệng son sẫm
 MAT = (24, 14, 10, 1)             # con ngươi
 
 # bản thếp vàng toàn thân cho cửa võng
-DOI_VANG = {SON: (156, 106, 30, 4), VANG: (222, 170, 62, 4), DONG: (188, 136, 44, 4), LOI: (112, 40, 20, 1), MAT: (70, 44, 16, 1)}
+DOI_VANG = {SON: (156, 106, 30, 2), VANG: (222, 170, 62, 2), DONG: (188, 136, 44, 2), LOI: (112, 40, 20, 1), MAT: (70, 44, 16, 1)}
 
 
 def dung(gan):

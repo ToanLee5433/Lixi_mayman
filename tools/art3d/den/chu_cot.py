@@ -270,7 +270,7 @@ def dieu_vang(hm, bong=9.0):
 
 def tranh_cot(ten):
     chu = COT[ten]
-    o = CAO / O
+    o = (CAO - 28) / O                              # chừa mép trên dưới để nét không chạm rìa ván
     nen = ndimage.gaussian_filter(nen_phen(), .7)
     may = chu_khac()
     hm = np.where(may > .05, .45 + may * .6, nen)
@@ -287,7 +287,7 @@ def tranh_cot(ten):
     for i, ch in enumerate(chu):
         if ch == '□':
             continue
-        y0, x0 = int(i * o), (RONG - co) // 2
+        y0, x0 = 16 + int(i * o), (RONG - co) // 2
         h = min(co, CAO - y0)
         mat[y0:y0 + h, x0:x0 + co] = np.maximum(mat[y0:y0 + h, x0:x0 + co], mat_chu(ch, co)[:h])
     # chữ sơn then nổi: bóng đổ nhẹ, mép hắt sáng xanh xám

@@ -5,7 +5,7 @@ import * as T from './three.js?v=188';
 import { tai } from './chay-canh.js?v=sua1';
 import { vatVS, vatFS } from './xuan-chua.js';
 
-export const napKho = (nhe, goc = '') => tai(null, `${goc}art/3d/den-thanh${nhe ? '-nhe' : ''}.bin?v=den5`);
+export const napKho = (nhe, goc = '') => tai(null, `${goc}art/3d/den-thanh${nhe ? '-nhe' : ''}.bin?v=den6`);
 
 export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
     const FS = vatFS(U.uDenC.value.length / 4), rac = [];
@@ -20,7 +20,7 @@ export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
     for (const [k, g] of Object.entries(nhom)) g.name = k;
 
     // Chữ: nét trắng trên nền đen chép theo ảnh, tô lên tấm gỗ son. Tấm tự sáng theo đèn toà (MeshBasic).
-    const anh = ten => new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = `${goc}art/den-thanh/${ten}.webp?v=den5`; });
+    const anh = ten => new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = `${goc}art/den-thanh/${ten}.webp?v=den6`; });
     const toMau = async (ten, nen, muc, vien) => {
         const a = await anh(ten); if (!a) return null;
         const c = document.createElement('canvas'); c.width = a.width; c.height = a.height;
@@ -113,8 +113,14 @@ export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
     ]);
     dat(pq, 'ngai_ao', 0, MA + .07, -.4, { s: 1.16 });
     dat(pq, 'gia_kiem', 0, MA, -.07, { s: .82 });
+    // đầu rồng nặn riêng: hai đầu tay ngai (sơn then điểm vàng), hai góc cửa võng (thếp vàng)
+    for (const s of [-1, 1]) {
+        dat(pq, 'dau_rong', s * .41, MA + .07 + .65, -.17, { s: 1.15, ry: s * .14, lat: s < 0 });
+        dat(pq, 'dau_rong_vang', s * 1.1, 2.76, -.79, { s: 2.1, ry: -s * .5, lat: s < 0 });
+        dat(pq, 'den_tho', s * 1.0, MA, .02);
+    }
     dat(pq, 'lu_huong_lon', .02, MA, .3);
-    dat(pq, 'huong_vong', .06, MA + .27, .3, { s: .82 });
+    dat(pq, 'huong_vong', .13, MA + .27, .3, { s: .7 });
     dat(pq, 'dinh_nghe', -.34, MA, .33);
     const bien = dat(pq, 'bien_ha', 0, MA, .68);
     const chuBien = (() => {
@@ -130,6 +136,17 @@ export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
         dat(pq, 'chan_den', s * .6, MA, .52, { s: .8 });
         dat(pq, 'oan', s * .52, MA, .12, { s: .62 });
     }
+    // hai cột treo ván câu đối lòng mo: cột bên trái người xem mang vế "Việt địa…", bên phải "Nam thiên…"
+    await Promise.all([[-1, 'cot-trai'], [1, 'cot-phai']].map(async ([s, ten]) => {
+        const g = dat(pq, 'cot_cau_doi', s * 1.56, 0, .9, { ry: -s * .12 });
+        const a = await anh(ten); if (!a) return;
+        let nguon = a;
+        if (nhe) { nguon = document.createElement('canvas'); nguon.width = a.width >> 1; nguon.height = a.height >> 1; nguon.getContext('2d').drawImage(a, 0, 0, nguon.width, nguon.height); }
+        const map = new T.CanvasTexture(nguon); map.colorSpace = 'srgb'; map.anisotropy = 4; rac.push(map);
+        const m = new T.MeshBasicMaterial({ map, color: '#e6dccf' }); rac.push(m);
+        const hinh = new T.CylinderGeometry(.2, .2, 2.34, 24, 1, true, -1.3, 2.6); rac.push(hinh);
+        const van = new T.Mesh(hinh, m); van.position.y = 1.6; van.name = ten; g.add(van);
+    }));
     // án son đặt lễ chay trước hương án
     dat(pq, 'an_son', 0, 0, 1.28, { s: .8 });
     const ML = .752;
@@ -139,7 +156,7 @@ export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
         dat(pq, 'hoa_hong', s * .35, ML + .02, 1.23, { s: .48 });
     }
     dat(pq, 'tao', 0, ML, 1.27, { s: .68 });
-    hom(pq, -1.75, 0, .85, { ry: .2 }); hom(pq, 1.75, 0, .85, { ry: -.2 });
+    hom(pq, -1.14, 0, 1.52, { ry: .2, s: .85 }); hom(pq, 1.14, 0, 1.52, { ry: -.2, s: .85 });
 
     return { vat, nhom, rac };
 }
