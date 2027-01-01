@@ -76,6 +76,33 @@ async function main() {
         assert.equal((await get(ref(player.database, `users/${playerUid}/history`))).exists(), true, "users can save their own history");
         await denied(() => get(ref(stranger.database, `users/${playerUid}/history`)), "other accounts cannot read personal history");
         await denied(() => set(ref(player.database, `users/${playerUid}/profile`), { spam: "x" }), "user writes are limited to the history path");
+        // Everything the app writes there passes, including old entries without wins. Stuffing it does not.
+        const mine = ref(player.database, `users/${playerUid}/history`), when = new Date().toISOString();
+        await set(mine, {
+            created: [{ code, name: "Phòng thử", time: when }],
+            joined: [{ code, name: "Phòng thử", playerName: "Linh", time: when, wins: [{ prizeName: "50,000đ", value: 50000, time: when }] },
+                { code: "123456", name: "Phòng cũ", playerName: "Linh", time: when }]
+        });
+        for (const [label, bad] of [
+            ["another list", { spam: [{ code }] }],
+            ["a huge string", { created: [{ code, name: "x".repeat(201), time: when }] }],
+            ["an unknown field", { created: [{ code, photo: "x" }] }],
+            ["a nested object", { created: [{ code: { deep: "x" } }] }],
+            ["a plain string", "x".repeat(1000)],
+            ["a string in place of wins", { joined: [{ code, wins: "x".repeat(1000) }] }],
+            ["an entry past the limit", { joined: { 100: { code } } }],
+        ]) await denied(() => set(mine, bad), "history cannot hold " + label);
+        // A table older than a day is closed to strangers who only know its code.
+        for (const node of ["hoiBan", "baiBan", "phaoBan"]) {
+            for (const [code6, age] of [["ABCDEF", 1000], ["ABCDEG", 25 * 3600000]]) {
+                const res = await fetch(`http://127.0.0.1:9000/${node}/${code6}.json?ns=demo-lixi`, { method: "PUT", headers: { Authorization: "Bearer owner" }, body: JSON.stringify({ tao: Date.now() - age, ghe: { 0: { n: "A" } } }) });
+                assert.equal(res.ok, true);
+                const read = () => get(ref(stranger.database, `${node}/${code6}/ghe`));
+                if (age < 86400000) assert.equal((await read()).exists(), true, node + ": a fresh table can be read");
+                else await denied(read, node + ": an old table cannot be read");
+                await fetch(`http://127.0.0.1:9000/${node}/${code6}.json?ns=demo-lixi`, { method: "DELETE", headers: { Authorization: "Bearer owner" } });
+            }
+        }
 
         await denied(() => set(ref(player.database, `rooms/${code}`), makeRoom(code, playerUid)), "a guest cannot create a room");
         await denied(() => set(roomRef, makeRoom(code, ownerUid)), 'cannot create a legacy room');

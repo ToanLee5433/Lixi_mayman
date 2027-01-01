@@ -3,7 +3,7 @@
 // tay và đầu của người chơi tải trước để bước đi được ngay; đầu người khác và làng tải sau rồi hiện dần.
 // Vẽ bằng three.js (giấy phép MIT). Trục: bắc là +z, tây là +x.
 import * as T from './three.js?v=188';
-import { tai as moGoi } from './chay-canh.js?v=may3';
+import { tai as moGoi } from './chay-canh.js?v=sua1';
 import { dungChua, Z0 } from './xuan-chua.js?v=2';
 /* global XuanCore */ const C = XuanCore;
 const taiDau = cg => moGoi(null, `art/3d/duxuan-dau${cg}.bin?v=xuan4`);

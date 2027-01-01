@@ -4,7 +4,7 @@ name: Kho hình
 on:
   push:
     branches: [main]
-    paths: ['art/3d/**', 'art/ve/**', 'art/anh/**', 'art/fonts/**', 'art/am/**', '.github/workflows/kho-anh.yml']
+    paths: ['art/3d/**', 'art/ve/**', 'art/anh/**', 'art/fonts/**', 'art/am/**', 'music*.mp3', '.github/workflows/kho-anh.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,11 +29,12 @@ jobs:
           else echo "::notice::Chưa bật Pages nên bỏ qua. Bật ở Settings > Pages > Source: GitHub Actions, rồi chạy lại việc này."; fi
       - uses: actions/checkout@v4
         if: steps.bat.outputs.co
-      - name: Gom hình và phông
+      - name: Gom hình, phông và nhạc
         if: steps.bat.outputs.co
         run: |
           mkdir -p kho/art
           cp -r art/3d art/anh art/fonts art/ve art/am kho/art/
+          cp music1.mp3 music2.mp3 music3.mp3 kho/
           find kho -type f ! -name '*.webp' ! -name '*.woff2' ! -name 'chay.bin' ! -name 'duxuan*.bin' ! -name 'de-noi.bin' ! -name 'nao.bin' ! -name '*.mp3' ! -name 'NGUON.txt' ! -name 'LICENSE*' -delete
           echo '<!DOCTYPE html><html lang="vi"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Kho hình Lì Xì May Mắn</title><p>Đây chỉ là kho hình. Trang chính ở <a href="https://lixi-may-man.web.app/">lixi-may-man.web.app</a>.</p></html>' > kho/index.html
           du -sh kho

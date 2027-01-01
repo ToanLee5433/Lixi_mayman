@@ -10,7 +10,7 @@ const SoLieu = (() => {
         'tro-oanquan': 'Ô ăn quan', 'tro-nhip': 'Đọc theo nhịp', 'tro-dovui': 'Đố vui Tết', 'tro-nguqua': 'Bày mâm ngũ quả', 'tro-xinchu': 'Xin chữ ông đồ', 'tro-lich': 'Lịch Tết', 'tro-boclich': 'Lịch bóc Tết', 'tro-phaohoa': 'Bắn pháo hoa', 'tro-phao': 'Nổ Như Pháo',
     };
     const HONG = { 'tao-phong': 'Tạo phòng không được', 'vao-phong': 'Vào phòng không được', boc: 'Bốc lì xì không được', 'gui-tai-khoan': 'Gửi tài khoản không được' };
-    const GB = 10, MB_KHACH = document.documentElement.dataset.kho ? .54 : 1.09; // đo ở README, mục Kho hình
+    const GB = 10, MB_KHACH = document.documentElement.dataset.kho ? .92 : 1.51; // đo trên web thật ngày 1/1/2027, chưa kể khách bật nhạc (nhạc ở kho)
     const so = n => Number(n || 0).toLocaleString('vi-VN');
     const ngayCua = d => new Date(d * 86400000); // d là số ngày theo giờ Việt Nam nên đọc bằng UTC
     const nhan = d => ngayCua(d).getUTCDate() + '/' + (ngayCua(d).getUTCMonth() + 1);
