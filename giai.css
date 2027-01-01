@@ -47,6 +47,7 @@
 
 /* Vòng quay: ô giữa báo kim đang chỉ giải nào. */
 .dial-chi {position:absolute;z-index:2;left:50%;top:50%;translate:-50% -50%;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;width:37%;aspect-ratio:1;border:3px solid #e89b0c;border-radius:50%;background:#fff6dc;box-shadow:0 6px 16px #1f010380;color:#8d0710;text-align:center;line-height:1.1;pointer-events:none}
+.dial-chi {contain:layout style;will-change:transform}
 .dial-chi[hidden] {display:none}
 .dial-chi small {font:700 .875rem/1.3 var(--sans)}
 .dial-chi b {font:900 clamp(1.5rem,8vw,2.2rem)/1.1 var(--serif);white-space:nowrap;font-variant-numeric:tabular-nums}

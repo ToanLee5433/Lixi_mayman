@@ -446,10 +446,13 @@ const Wheel = {
         return box;
     },
     chi(index, trung = false) {
-        const box = this.kim(), chu = box.lastElementChild, ten = this.label(this.prizes[index], index);
-        box.hidden = false; box.classList.toggle('trung', trung);
-        box.firstElementChild.textContent = trung ? 'Trúng' : 'Đang chỉ';
-        chu.textContent = ten; chu.style.fontSize = ten.length > 6 ? '.72em' : '';
+        const box = this.kim(), chu = box.lastElementChild, ten = this.label(this.prizes[index], index), co = ten.length > 6 ? '.72em' : '';
+        // Gọi liên tục lúc vòng đang quay: chỉ đụng tới thứ thật sự đổi, và thay chữ tại chỗ để trang khỏi tính lại kiểu dáng
+        const ghi = (o, t) => { if (!o.firstChild) o.append(t); else if (o.firstChild.data !== t) o.firstChild.data = t; };
+        if (box.hidden) box.hidden = false;
+        if (box.classList.contains('trung') !== trung) box.classList.toggle('trung', trung);
+        ghi(box.firstElementChild, trung ? 'Trúng' : 'Đang chỉ'); ghi(chu, ten);
+        if (chu.style.fontSize !== co) chu.style.fontSize = co;
     },
     // Dừng rồi thì làm tối các ô khác, viền sáng ô trúng
     sang(index) {
@@ -540,16 +543,18 @@ const Wheel = {
         Sound.play('vut', { vol: 1.1 }); Sound.play('len', { delay: .15, vol: .5 });
         const duoi = r => ((Math.round(-r * n) % n) + n) % n; // ô đang nằm dưới kim khi vòng đã quay r vòng
         this.chi(0);
-        let last = 0, kick = 0, before = performance.now(), slow = false;
+        let last = 0, dang = 0, luc = 0, kick = 0, before = performance.now(), slow = false;
         const watch = now => {
             if (!this.spinning || spin.playState === 'finished') return;
             const m = new DOMMatrix(getComputedStyle(el).transform), goc = Math.atan2(m.b, m.a) / Math.PI / 2, turn = ((goc + 1 - .5 / n) % 1 + 1) % 1, peg = Math.floor(turn * n);
             const t = (spin.currentTime || 0) / 5600, dt = Math.min(.05, (now - before) / 1000); before = now;
             if (peg !== last) {
-                last = peg; this.chi(duoi(goc)); kick = -15 - 9 * Math.min(1, t * 1.3);
+                last = peg; kick = -15 - 9 * Math.min(1, t * 1.3);
                 Sound.play('nac', { pitch: .82 + t * .5, vol: .6 + t * .7 }); if (t > .5) Motion.buzz(7);
                 if (t > .06 && t < .55) Vfx.burst(pin, 'tia', { n: 2, angle: Math.PI * .75, spread: 1, power: 420 });
             }
+            // Lúc quay nhanh chữ đổi cũng không ai kịp đọc, nên tối đa tám lần mỗi giây
+            if (last !== dang && now - luc > 120) { dang = last; luc = now; this.chi(duoi(goc)); }
             kick *= Math.exp(-dt * 16); pin.style.rotate = kick.toFixed(1) + 'deg';
             if (!slow && t > .62) { slow = true; stage.classList.add('hoi-hop'); Sound.play('tim', { vol: .8 }); Sound.play('tim', { delay: .8 }); Sound.play('tim', { delay: 1.5, vol: 1.1 }); }
             requestAnimationFrame(watch);
