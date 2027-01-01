@@ -32,12 +32,9 @@ Ngày 1/1 người dùng chơi bản đầu và chưa ưng (cân bằng kém, í
 
 ## Tiếng
 
-`art/giong/soi.mp3` và `soi-giong-moc.js` là một cặp (đang là `?v=2`), đã nằm trong nhánh, không phải thu lại. Nếu thu lại thì đẩy lên `claude/giong-ma-soi` cho GitHub thu, và tăng số `?v=` của cả hai.
+`art/giong/soi.mp3` và `soi-giong-moc.js` là một cặp (đang là `?v=3`), đã nằm trong nhánh, không phải thu lại. Câu của ông từ và câu Dê cho bản 24 vai đã thu và gộp từ `claude/giong-ma-soi` (`3e99f46`). Nếu thu lại thì đẩy lên nhánh đó cho GitHub thu, và tăng số `?v=` của cả hai.
 
-**Còn thiếu giọng cho bản 24 vai, thu sau khi người dùng ưng lời:**
-
-- Ông từ: hai câu kết ván `het_ho` và `het_dia` (đang chỉ hiện chữ, xem `loiTin` trong `soi.js`). Thêm vào `tools/giong/soi-loi.json` rồi thu.
-- Dê: ba câu chỉ đường của trò Sói. Không thu thì `tests/giong.cjs` (nằm trong `npm test`) báo đỏ. Chạy `node tools/giong/loi-co-san.cjs`, đẩy lên một nhánh `claude/giong-*`, tải gói `giong` về rồi commit.
+Sau khi gộp giọng chưa chạy lại `tests/giong.cjs` và chưa nghe thử trong trình duyệt.
 
 ## Quay lại bản cũ
 
