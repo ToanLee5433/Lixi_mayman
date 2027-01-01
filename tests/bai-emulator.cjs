@@ -113,10 +113,37 @@ async function idle(lan = 0) { // Người ngồi đó mà không bấm: hết 2
     if (t.S.phase === 'het' || Object.values(t.hands).some(h => BaiCore.TienLen.instant(h))) { await t.leave(); await deleteAll([an, moi]); return idle(lan + 1); }
     const late = await moi.ban.join(t.code, 'Tới trễ'); await until(() => late.me >= 0 && late.S && late.hands[late.me]?.length === late.S.counts[late.me], 'ngồi thay máy');
     assert.equal(late.S.phase === 'het', false); assert.equal(t.data.van.quyen[late.me], moi.uid); late.setAuto(true);
-    let acted = false; t.onMove = ({ m }) => { if (m.g === t.me && ['danh', 'bo'].includes(m.k)) acted = true; }; await until(() => acted || t.S.phase === 'het', 'hết giờ tự đi', 90000); await late.leave(); await t.leave();
+    let acted = false; t.onMove = ({ m }) => { if (m.g === t.me && ['danh', 'bo'].includes(m.k)) acted = true; }; await until(() => acted || t.S.phase === 'het', 'hết giờ tự đi', 90000);
+    t.setAuto(true); await ended([t, late]); assert.ok(late.me >= 0, 'vào giữa ván và có đánh thì ván đó tính cho mình'); await late.leave(); await t.leave();
+}
+// Lõi bài sắp sẵn: ghế "trang" cầm tứ quý heo (tới trắng), ghế 3 cầm 3 bích, các ghế khác không tới trắng.
+function sap(trang) {
+    for (;;) {
+        const list = BaiCore.shuffled(52), dat = (cho, la) => { const b = list.indexOf(la); [list[cho], list[b]] = [list[b], list[cho]]; };
+        [48, 49, 50, 51].forEach((la, i) => dat(trang + 4 * i, la)); dat(3, 0);
+        if ([0, 1, 2, 3].every(g => g === trang || !BaiCore.TienLen.instant(list.filter((_, p) => p % 4 === g)))) return { ...BaiCore, layer: () => { const p = {}, v = {}; list.forEach((to, from) => { p[BaiCore.pad(from)] = BaiCore.pad(to); v[BaiCore.pad(to)] = BaiCore.pad(from); }); return { p, v }; } };
+    }
+}
+// Khách vào ngồi ghế máy sau khi ván đã xong: chỉ xem kết quả, không bị tính ván đó, ván sau mới được chia.
+async function vaoSau(kieu) {
+    const thuong = kieu === 'xong' || kieu === 'lá cuối', game = kieu === 'lá cuối' ? 'lacuoi' : 'tienlen'; // thường: chia ngẫu nhiên, máy đánh tới hết ván
+    const core = thuong ? BaiCore : sap(2), speed = kieu === 'giữa chừng' ? 1 : 25;
+    // Khách cũng góp một lớp xáo ở ván sau: lớp giữ nguyên vị trí, để ván sau vẫn đúng bộ bài đã sắp.
+    const giuNguyen = thuong ? BaiCore : { ...BaiCore, layer: n => { const p = {}; for (let i = 0; i < n; i++) p[BaiCore.pad(i)] = BaiCore.pad(i); return { p, v: { ...p } }; } };
+    const [an, moi] = [await client('Chủ ' + kieu, { core, speed }), await client('Sau ' + kieu, { core: giuNguyen, speed })], [t] = await gather([an], rule(game));
+    await t.start(); if (thuong) { await until(() => t.stage === 'choi' && t.S.phase !== 'mo', 'vào ván'); t.setAuto(true); }
+    if (kieu !== 'giữa chừng') await ended([t]);
+    const may = t.seats()[1].n, late = await moi.ban.join(t.code, 'Sau ' + kieu);
+    if (kieu === 'giữa chừng') assert.notEqual(t.S.phase, 'het', 'khách phải ngồi vào trước khi có người tới trắng');
+    await until(() => late.stage === 'choi' && late.S?.phase === 'het' && t.data.ghe[1], 'khách thấy kết quả'); await wait(300);
+    assert.equal(late.me, -1, kieu + ': khách không bị tính ván đã xong'); assert.deepEqual([t.seats()[1].n, late.seats()[1].n], [may, may], 'ván vừa xong vẫn đứng tên họ hàng máy');
+    if (!thuong) { assert.equal(late.S.win, 'Tứ quý heo'); assert.equal(late.trang.length, 13, 'khách thấy được bài tới trắng'); }
+    assert.ok(late.lineup().people.includes(late.seat), 'ván sau có phần');
+    if (kieu !== 'giữa chừng') { await t.start(); await until(() => late.round >= 1 && late.me === 1 && late.S && (late.S.phase === 'het' || late.hands[1]?.length > 0), 'ván sau được chia'); if (kieu === 'tới trắng') { await ended([t, late]); await wait(300); assert.equal(late.me, 1, 'được chia từ đầu thì ván tới trắng vẫn tính'); } }
+    await late.leave(); await t.leave();
 }
 (async () => {
-    const jobs = { secrets, talk, 'nhất bét': nhatBet, 'bốn ghế': bonGhe, 'tienlen 4': () => full('tienlen', ['A', 'B', 'C', 'D'], false), 'tienlen 2 + may': () => full('tienlen', ['E', 'F'], true), 'lacuoi 6': () => full('lacuoi', ['G', 'H', 'I', 'K', 'L', 'M'], false), 'lacuoi 3 + may': () => full('lacuoi', ['N', 'O', 'P'], true), dropout, idle, 'lat lai': reopen };
+    const jobs = { secrets, talk, 'nhất bét': nhatBet, 'bốn ghế': bonGhe, 'tienlen 4': () => full('tienlen', ['A', 'B', 'C', 'D'], false), 'tienlen 2 + may': () => full('tienlen', ['E', 'F'], true), 'lacuoi 6': () => full('lacuoi', ['G', 'H', 'I', 'K', 'L', 'M'], false), 'lacuoi 3 + may': () => full('lacuoi', ['N', 'O', 'P'], true), dropout, idle, 'lat lai': reopen, 'vào sau ván xong': () => vaoSau('xong'), 'vào sau tới trắng': () => vaoSau('tới trắng'), 'vào ngay trước tới trắng': () => vaoSau('giữa chừng'), 'vào sau ván Lá Cuối': () => vaoSau('lá cuối') };
     const wanted = process.argv.slice(2), list = Object.entries(jobs).filter(([k]) => !wanted.length || wanted.includes(k));
     const got = await Promise.allSettled(list.map(async ([k, job]) => { const begin = Date.now(), extra = await job(); console.log('ok', k, Date.now() - begin, 'ms', extra || ''); }));
     got.forEach((r, i) => { if (r.status === 'rejected') console.error('HỎNG', list[i][0], r.reason); });
