@@ -28,10 +28,10 @@ export async function daoChua(m, g, { batDau = 'cong', xong = 'Xong' } = {}) {
     const o = () => [p.x, p.z - ZH];
     const so = document.createElement('div'); so.className = 'xuan-sodo'; so.hidden = true; so.setAttribute('role', 'dialog'); so.setAttribute('aria-label', 'Sơ đồ chùa Keo'); nen.append(so);
 
-    /** Máy đứng sau lưng người đi; qua cổng và cửa thì hạ thấp để khỏi đâm vào mái. */
+    /** Máy đứng sau lưng người đi; qua cổng và cửa thì hạ thấp để khỏi đâm vào mái, đi men hồ thì nâng cao qua tán cây và cổng đá. */
     const theo = (x, z, h) => {
-        const thap = (Math.abs(x) < 7 && z > 25 && z < 38) || (Math.abs(Math.abs(x) - 16) < 3 && Math.abs(z) < 5) || (Math.abs(Math.abs(x) - 10.2) < 2 && z > -25 && z < -15);
-        const xa = thap ? 4.4 : 7, cao = thap ? 2.05 : 4.2;
+        const thap = (Math.abs(x) < 7 && z > 25 && z < 38) || (Math.abs(Math.abs(x) - 10.2) < 2 && z > -25 && z < -15), ria = !thap && Math.abs(x) > 12.5 && z < 12;
+        const xa = thap ? 4.4 : ria ? 5 : 7, cao = thap ? 2.05 : ria ? 7.4 : 4.2;
         let ex = x - Math.sin(h) * xa, ez = z - Math.cos(h) * xa;
         if (Math.abs(x) < 11 && z < -19 && z > -76) ex = Math.max(-10.3, Math.min(10.3, ex)); // trong sân không chui vào mái hành lang
         mayH(ex, cao, ez, x + Math.sin(h) * 3, thap ? 1.1 : .9, z + Math.cos(h) * 3, 60);
