@@ -144,6 +144,15 @@ const Gop = (() => {
         const popup = (text, x, y, size, colour = '#fff3c4', key) => { if (key) popups = popups.filter(p => p.key !== key); popups.push({ key, text, x: Math.min(C.W - 40, Math.max(40, x)), y, size, colour, age: 0 }); if (popups.length > 14) popups.shift(); };
         // Hạt bay vẽ bằng lớp chung của trang, nên đổi toạ độ mâm sang toạ độ màn hình
         const at = (x, y) => ({ x: view.left + x * view.k, y: view.top + y * view.k });
+        // Quả to lần đầu trong mâm thì ra mắt giữa bàn; bà con ló đầu vào trầm trồ khi có quả to hay chuỗi dài.
+        const daKhoe = new Set(); let ngoLuc = 0;
+        const dan = (cls, html, ms) => { const el = document.createElement('div'); el.className = cls; el.setAttribute('aria-hidden', 'true'); el.innerHTML = html; $('.gop-giua').append(el); setTimeout(() => el.remove(), ms); };
+        const raMat = tier => dan('gop-ramat', `<i></i><img src="${sprites[tier].file}" alt=""><b>Ra ${C.names[tier]}!</b>`, 1500);
+        function ngo() {
+            const now = performance.now(); if (calm || now - ngoLuc < 5000) return; ngoLuc = now;
+            const ai = ['ba', 'bac', 'chu', 'co', 'di', 'tu', 'na', 'ti'][Math.floor(Math.random() * 8)], loi = ['Ối giời, to thế!', 'Khéo tay ghê!', 'Quả này cúng được cả năm!', 'Xí phần quả này nha!', 'Gộp kiểu này ai chơi lại!', 'Chụp hình cái coi!'][Math.floor(Math.random() * 6)];
+            dan(`gop-ngo${Math.random() < .5 ? ' phai' : ''}`, `<img src="art/3d/n-${ai}-ung.webp?v=tro1" alt=""><q>${loi}</q>`, 2000);
+        }
         const splash = (x, y, kind, o) => { const p = at(x, y); Vfx.burst(p.x, p.y, kind, { scale: Math.max(.7, view.k * .9), ...o }); };
         const bump = () => { const el = $('#gop-score'), now = performance.now(); if (now - (bump.last || 0) > 120) { bump.last = now; Vfx.pop(el, 1.22, 260); } };
         const colours = ['#e5202a', '#9cc54a', '#ff9a2e', '#ff5a48', '#ffc93c', '#7cc267', '#ff5f9e', '#d6dd5c', '#5fbf6a', '#3f9d58', '#fff0c0'];
@@ -200,7 +209,9 @@ const Gop = (() => {
                     if (e.chain >= 3 || e.tier >= 6) { feel('vui'); shake = Math.min(11, 2 + e.chain * 1.2 + e.tier * .5); }
                     if (e.chain >= 4) Vfx.rays(at(C.W / 2, C.LINE + 64), { size: C.W * 1.5 * view.k, life: 1.1, mo: .3 }); if (e.chain === 5) ring('lenbac');
                     if (e.top) { slow = .9; popup('Đại cát!', C.W / 2, C.H / 2, 58); Vfx.celebrate(4, heart); }
-                    else if (e.tier >= 8) { slow = .45; popup(e.tier === 10 ? 'Ra Dê Lộc!' : `Ra ${C.names[e.tier]}!`, C.W / 2, C.H / 2 - 30, 38); if (e.tier === 10) Vfx.celebrate(3, heart); else { ring('lenbac'); splash(e.x, e.y, 'hoa', { n: 26 }); splash(e.x, e.y, 'xu', { n: 12 }); } if (e.tier === 10) ring('be', { delay: .3 }); buzz([30, 40, 60]); }
+                    else if (e.tier >= 8) { slow = .45; if (calm || daKhoe.has(e.tier)) popup(e.tier === 10 ? 'Ra Dê Lộc!' : `Ra ${C.names[e.tier]}!`, C.W / 2, C.H / 2 - 30, 38); if (e.tier === 10) Vfx.celebrate(3, heart); else { ring('lenbac'); splash(e.x, e.y, 'hoa', { n: 26 }); splash(e.x, e.y, 'xu', { n: 12 }); } if (e.tier === 10) ring('be', { delay: .3 }); buzz([30, 40, 60]); }
+                    if (!calm && e.tier >= 7 && !e.top && !daKhoe.has(e.tier)) { daKhoe.add(e.tier); raMat(e.tier); }
+                    if (e.tier >= 6 || e.chain >= 4) ngo();
                     if (e.tier === 4) mark('xoai'); if (e.tier === 7) mark('buoi'); if (e.chain === 5) mark('loc');
                     if (versus) { const n = C.attack(e); if (n) attack(n); }
                     $(`[data-t="${e.tier}"]`)?.classList.add('co');
@@ -216,7 +227,7 @@ const Gop = (() => {
         }
         function eat() {
             if (state !== 'choi' || g.meter < 100 || g.over) return;
-            g.meter = 0; const n = g.goat(); incoming = []; warn(); feel('vui', 2); shake = 8; popup(n ? `Dê ăn ${n} món, no quá!` : 'Mâm sạch, dê ăn không khí', C.W / 2, C.H / 2, 22); ring('be'); ring('vut', { delay: .1 }); for (let i = 0; i < Math.min(8, n); i++) ring('cac', { delay: .35 + i * .07, pitch: .9 + (i % 2) * .2 });
+            g.meter = 0; const n = g.goat(); incoming = []; warn(); feel('vui', 2); shake = 8; popup(n ? `Dê ăn ${n} món, no quá!` : 'Mâm sạch, dê ăn không khí', C.W / 2, C.H / 2 + 60, 22); ring('be'); ring('vut', { delay: .1 }); for (let i = 0; i < Math.min(8, n); i++) ring('cac', { delay: .35 + i * .07, pitch: .9 + (i % 2) * .2 });
         }
 
         function rivalStep() {
