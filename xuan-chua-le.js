@@ -42,19 +42,20 @@ export async function diLe(m) {
     // ---------- Sân hội: toàn cảnh riêng ngoài trời, trò chơi và rước chỉ diễn ra ở đây, trong điện vẫn giữ yên ----------
     async function sanHoi() {
         await toi(true); S.anToi = false; p.y = 0; p.v = 0; p.dang = '';
-        const mo = await doi(import('./xuan-hoi-canh.js?v=hoi2')), ZH = mo.ZH; canh.hoi(mo.dungHoi);
+        const mo = await doi(import('./xuan-hoi-canh.js?v=hoi3')), ZH = mo.ZH; canh.hoi(mo.dungHoi);
         const mayH = (ex, ey, ez, nx, ny, nz, f = 56) => { S.may = { e: [ex, ey, ZH + ez], n: [nx, ny, ZH + nz], f, xa: 0 }; };
         const dungH = (x, z, h = PI) => { p.x = x; p.z = ZH + z; p.h = h; };
         const dan = (id, x, z, h, v = 0, dang = '', cg = 0, ao = 0) => ({ id, cg, ao, ti: .74, x, z: ZH + z, h, v, dang });
-        const dau = xemTruoc ? 'Xem trước. ' : '', thu = hoi.id === 'thu';
+        const dau = xemTruoc ? 'Xem trước. ' : '', thu = hoi.id === 'thu', xuan = hoi.id === 'xuan';
         c.ngoai = true; c.dem = false;
         // ba người thi chạy giải quanh sân
         const chayGiai = t => [0, 1, 2].map(i => { const a = t * (.9 - i * .06) + i * 1.4, x = Math.sin(a) * 1.9, z = -3 - Math.cos(a) * 3.1; return dan('chay' + i, x, z, Math.atan2(Math.cos(a) * 1.9, Math.sin(a) * 3.1), 3.2, '', [1, 5, 3][i], [1, 4, 0][i]); });
         const ban = [dan('hoi1', -4.5, 2.1, 2.2, 0, 'quy', 10, 1)];
-        c.san = thu ? () => [] : t => chayGiai(t).concat(ban);
-        if (thu) dungH(-9.4, 15.6, 2.3); else dungH(-1.4, 2.6, -2.2);
+        c.san = xuan ? t => chayGiai(t).concat(ban) : () => [];
+        if (xuan) dungH(-1.4, 2.6, -2.2); else dungH(-9.4, 15.6, 2.3);
         // các góc xem: [tên, máy]
-        const GOC = thu ? [['toàn cảnh', () => mayH(0, 21, 38, 0, 1.2, -1.5, 52)], ['đám rước', () => mayH(3.4, 7.5, 25, 7, 1, 11.5, 50)], ['thuyền cò cốc', () => mayH(0, 14, 31, 0, 0, 12.3, 48)], ['gác chuông', () => mayH(7, 12, 1, 0, 5, -28, 52)]]
+        const GOC = !thu && !xuan ? [['toàn cảnh', () => mayH(0, 21, 38, 0, 1.2, -1.5, 52)], ['cây phướn', () => mayH(3, 6, 36, -3.6, 4.2, 20, 52)]]
+            : thu ? [['toàn cảnh', () => mayH(0, 21, 38, 0, 1.2, -1.5, 52)], ['đám rước', () => mayH(3.4, 7.5, 25, 7, 1, 11.5, 50)], ['thuyền cò cốc', () => mayH(0, 14, 31, 0, 0, 12.3, 48)], ['gác chuông', () => mayH(7, 12, 1, 0, 5, -28, 52)]]
             : [['toàn cảnh', () => mayH(0, 21, 38, 0, 1.2, -1.5, 52)], ['sân hội', () => mayH(0, 15, 12.5, -.4, 0, -3.2, 54)], ['cầu ngô, bắt vịt', () => mayH(-1.5, 6.5, 23, 2.4, .5, 10.5, 50)], ['gác chuông', () => mayH(7, 12, 1, 0, 5, -28, 52)]];
         const DEM = [['chèo cạn', () => mayH(0, 7.6, 3.2, 0, .3, -2.6, 62)], ['toàn cảnh đêm rằm', () => mayH(2, 11, 24, -1, 4, -10, 56)]];
         let iG = 0; GOC[0][1](); canh.catMay(); await toi(false); keu('trong', { vol: .7 });
@@ -62,7 +63,7 @@ export async function diLe(m) {
         for (;;) {
             const ds = c.dem ? DEM : GOC;
             const chu = c.dem ? 'Đêm rằm: sau khi rước Thánh hồi cung, mười hai trai chân kiệu chèo cạn chầu Thánh.' : dau + hoi.loi;
-            const $v = bang(c.dem ? 'Đêm rằm tháng 9' : hoi.ten, chu, `<div class="cap-nut"><button class="btn${thu ? ' btn-gold' : ''}" data-v="goc">Xem góc khác</button>${thu ? `<button class="btn" data-v="dem">${c.dem ? 'Về ban ngày' : 'Xem đêm rằm'}</button>` : '<button class="btn btn-gold" data-v="g">Kéo lửa nấu cơm</button>'}</div><button class="text-button" data-v="x">${xong}</button>`, false);
+            const $v = bang(c.dem ? 'Đêm rằm tháng 9' : hoi.ten, chu, `<div class="cap-nut"><button class="btn${xuan ? '' : ' btn-gold'}" data-v="goc">Xem góc khác</button>${thu ? `<button class="btn" data-v="dem">${c.dem ? 'Về ban ngày' : 'Xem đêm rằm'}</button>` : xuan ? '<button class="btn btn-gold" data-v="g">Kéo lửa nấu cơm</button>' : ''}</div><button class="text-button" data-v="x">${xong}</button>`, false);
             const viec = await doi(new Promise(r => { for (const k of ['goc', 'dem', 'g', 'x']) { const n = $v(k); if (n) n.onclick = () => r(k); } const f = () => { if (m.dongRoi() || boQua) r('x'); }; f(); })); het();
             if (viec === 'x') break;
             if (viec === 'goc') { iG = (iG + 1) % ds.length; ds[iG][1](); keu('giay', { vol: .5 }); continue; }
@@ -83,7 +84,7 @@ export async function diLe(m) {
         // ---------- Ngoài cửa ----------
         if (!chiChua) await toi(true); else man.classList.add('bat');
         canh.chua(); S.chua = c;
-        if (hoi && (xemTruoc || chiChua)) {
+        if (hoi && hoi.id !== 'ky' && (xemTruoc || chiChua)) { // lễ kỵ chỉ có lễ, không mở sân hội
             p.ti = .85; p.tay = ''; await doi(new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); m.moCanh();
             await sanHoi(); if (xemTruoc) throw new Error('boqua');
             await toi(true); c.san = null; c.ngoai = false; c.dem = false; c.bep = 0;

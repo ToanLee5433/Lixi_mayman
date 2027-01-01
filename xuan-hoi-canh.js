@@ -140,9 +140,6 @@ export function dungHoi(uCam, uT, { nhe = false } = {}) {
     const cayTan = (x, z, to, mauLa) => { nha.them(ong([[x, 0, z], [x + .2, to * 1.1, z]], to * .22, 6), '#5a3a22', 0); for (let i = 0; i < (nhe ? 7 : 12); i++) { const a = r() * PI * 2, d = r() * to * .9; nha.them(cau(8), chon(mauLa), 7, { p: [x + Math.cos(a) * d, to * (1.35 + r() * .8), z + Math.sin(a) * d], s: [to * (.45 + r() * .3), to * (.34 + r() * .2), to * (.45 + r() * .3)] }); } };
     for (const s of [-1, 1]) { for (const [z, to] of [[22, 2], [11, 1.5], [-1, 1.8], [-16, 2.4], [-28, 2.8], [-37, 2.6]]) cayTan(s * (14.5 + r() * 2), z, to, ['#2e5a26', '#3e6e2c', '#4e7e30']); }
     for (let i = 0; i < 9; i++) cayTan(-24 + i * 6 + r() * 2, -41 - r() * 5, 2.6, ['#33602a', '#466f34', '#547a3c']);
-    // phướn trước chùa Hộ
-    nha.them(ong([[-5.6, 0, -8.6], [-5.6, 8.2, -8.6]], .09, 6), '#6a5a20', 1); nha.them(ong([[-5.6, 8.2, -8.6], [-5.1, 8.65, -8.6], [-4.65, 8.3, -8.6]], .05, 5), '#6a5a20', 1);
-    ['#d8241c', '#f2b80c', '#1f8a3a', '#f2b80c', '#d8241c', '#2456c8', '#d8241c'].forEach((c, i) => nha.them(hop(.72, .66, .02), c, 7, { p: [-4.65, 7.85 - i * .68, -8.6] }));
     // cờ hội dọc bờ hồ và mép sân
     let iCo = 0; for (const s of [-1, 1]) { for (const z of [6.4, 10, 13.8, 17.6]) coHoi(nha, s * 10.3, z, 3.1, iCo++); for (const z of [-7.4, -3.6, .2]) coHoi(nha, s * 7.9, z, 3.3, iCo++); }
     for (const x of [-4.4, 4.4]) coHoi(nha, x, -9.5, 3.8, iCo++);
@@ -228,6 +225,10 @@ export function dungHoi(uCam, uT, { nhe = false } = {}) {
         t.them(cau(8), '#8a3a1a', 1, { p: [0, .6, 1.2], s: [.14, .11, .14] }); }, coCoc);
     for (const x of [-1, 1]) dam2.push(nhom(t => { for (let i = 0; i < 4; i++) { const z = -.9 + i * .55; t.them(ong([[x * .14, .14, z], [x * .74, -.28, z]], .022, 4), '#c8a050', 0); t.them(hop(.1, .24, .06), '#c8a050', 0, { p: [x * .77, -.31, z], r: [0, 0, x * .95] }); } }, coCoc)); for (const d of dam2) d.position.y = .34;
 
+    // cây phướn dựng ở sân cỏ trước tam quan ngoại từ ngày 11 tháng 9, đứng suốt hội thu
+    const phuon = nhom(t => { t.them(ong([[-4.6, 0, 21.6], [-4.6, 8.2, 21.6]], .09, 6), '#6a5a20', 1); t.them(ong([[-4.6, 8.2, 21.6], [-4.1, 8.65, 21.6], [-3.65, 8.3, 21.6]], .05, 5), '#6a5a20', 1);
+        ['#d8241c', '#f2b80c', '#1f8a3a', '#f2b80c', '#d8241c', '#2456c8', '#d8241c'].forEach((c, i) => t.them(hop(.72, .66, .02), c, 7, { p: [-3.65, 7.85 - i * .68, 21.6] })); });
+
     // ----- Đêm rằm: chèo cạn chầu Thánh của mười hai trai chân kiệu -----
     const dem = new T.Group(); goc.add(dem); const cheo = [];
     for (let i = 0; i < 12; i++) { const g = nhom(t => { nguoi(t, 0, 0, 0, PI, { ao: '#b8241c', quan: '#c8a878', mauMu: '#f2b80c', tay: 'truoc' }); t.them(ong([[.34, 1.2, -.18], [-.12, .18, -.5]], .03, 5), '#d8a84a', 1); t.them(hop(.13, .34, .05), '#d8a84a', 1, { p: [-.15, .15, -.52], r: [0, 0, -.45] }); }, dem); g.position.set((i % 2 ? 1 : -1) * 1.5, 0, 2.2 - Math.floor(i / 2) * 1.25); cheo.push(g); }
@@ -238,10 +239,10 @@ export function dungHoi(uCam, uT, { nhe = false } = {}) {
     return {
         goc,
         batDau() { lucVao = null; },
-        /** c: { hoi: 'xuan' | 'thu', dem: đêm rằm, bep: 0..1 } */
+        /** c: { hoi: 'xuan' | 'thu' | 'phuon', dem: đêm rằm, bep: 0..1 } */
         ve(c, t, themLua) {
             const laDem = c.hoi === 'thu' && c.dem; U.uDem.value += ((laDem ? 1 : 0) - U.uDem.value) * .08;
-            xuan.visible = c.hoi === 'xuan'; thu.visible = c.hoi === 'thu' && !laDem; dem.visible = laDem;
+            phuon.visible = c.hoi === 'thu' || c.hoi === 'phuon'; xuan.visible = c.hoi === 'xuan'; thu.visible = c.hoi === 'thu' && !laDem; dem.visible = laDem;
             dam.forEach((g, i) => { g.position.y = Math.abs(Math.sin(t * (2.2 + i * .35) + i * 1.9)) * .045; });
             if (xuan.visible) {
                 const u = (t * .09) % 2, v = u < 1 ? u : 2 - u; leoCau.position.set(6.5 - v * 3.6, .45 + v * .5 + Math.abs(Math.sin(t * 5)) * .03, 9.2); leoCau.rotation.z = Math.sin(t * 4.3) * .17; leoCau.rotation.y = u < 1 ? 0 : PI;

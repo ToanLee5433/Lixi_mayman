@@ -70,7 +70,7 @@ const Xuan = (() => {
         return api;
     }
 
-    let leMo = null; const taiLe = () => leMo ||= import('./xuan-chua-le.js?v=hoi3').catch(e => { leMo = null; throw e; });
+    let leMo = null; const taiLe = () => leMo ||= import('./xuan-chua-le.js?v=hoi4').catch(e => { leMo = null; throw e; });
 
     function choi(o = {}) { // o: { ban, tiep, lua: {lua, ten}, boc: chỉ ra đình bốc số rồi về, chua: chỉ vào chùa lễ rồi về }
         if (o.boc && !coGL()) return bocPhang(); van?.dong(true);
@@ -461,7 +461,7 @@ const Xuan = (() => {
     /** Dải báo hội chùa Keo ở sảnh: hôm nay có hội gì, hội lớn kế tiếp, và cho xem trước cảnh hội. */
     function daiHoi() {
         const nay = XuanHoi.hom(kit.today(), LichCore.amLich), toi = XuanHoi.sapToi(kit.today(), LichCore.amLich, LichCore.cong);
-        if (nay) return `<p class="xuan-hoi"><b>Hôm nay: ${nay.ten}</b> Bấm “Đi lễ chùa” để ra sân hội.</p>`;
+        if (nay) return `<p class="xuan-hoi"><b>Hôm nay: ${nay.ten}</b> ${nay.id === 'ky' ? nay.loi : 'Bấm “Đi lễ chùa” để ra sân hội.'}</p>`;
         if (!toi) return '';
         return `<p class="xuan-hoi"><b>${toi.ten}</b> ${toi.goi}, ngày ${XuanHoi.ngayVN(toi.iso)} (còn ${toi.con} ngày). <button class="text-button" data-xem="xuan">Xem trước hội xuân</button> <button class="text-button" data-xem="thu">Xem trước hội thu</button></p>`;
     }
