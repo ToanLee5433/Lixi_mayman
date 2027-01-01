@@ -6,7 +6,7 @@
 #   v05.jpg, v17.jpg  ảnh 07 và 35 trong bài VTC News ar851546
 import os, sys
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage
 
 DICH = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..', 'art', 'den-thanh'))
@@ -70,14 +70,6 @@ def xoa_vien(m, t, p, d, tr):
     return m
 
 
-def chu_phong(chu, w, h, day=5):
-    """Chữ bị che khuất trong ảnh: viết lại bằng phông Minh cho khỏi bịa nét."""
-    im = Image.new('L', (w, h))
-    f = ImageFont.truetype('C:/Windows/Fonts/simsun.ttc', int(min(w, h) * .84))
-    ImageDraw.Draw(im).text((w / 2, h / 2), chu, 255, f, anchor='mm', stroke_width=day, stroke_fill=255)
-    return np.asarray(im, float) / 255
-
-
 def luu(ten, m):
     os.makedirs(DICH, exist_ok=True)
     Image.fromarray((np.clip(m, 0, 1) * 255).astype(np.uint8), 'L').save(os.path.join(DICH, ten + '.webp'), lossless=True, quality=100)
@@ -97,15 +89,7 @@ def chinh():
     # ----- hai cột sơn thếp đứng hai bên hương án -----
     luu('cot-trai', xoa_vien(gon(mat_na(nan('v17.jpg', ((48, 0), (196, 0), (190, 866), (36, 866)), 192, 1120), 'muc'), 60), 2, 2, 8, 8))
     luu('cot-phai', xoa_vien(gon(mat_na(nan('v17.jpg', ((1822, 84), (1878, 84), (1894, 838), (1840, 838)), 96, 1216), 'muc', 48), 16), 2, 2, 6, 6))
-    # ----- khung trước cửa cung cấm: 萬古英靈, 肅靜 -----
-    h = 'v05.jpg'
-    for ten, tu in (('o-linh', ((434, 46), (644, 60), (634, 258), (424, 244))),
-                    ('o-anh', ((730, 80), (922, 92), (918, 274), (724, 264))),
-                    ('o-van', ((1254, 142), (1424, 152), (1424, 320), (1250, 312))),
-                    ('o-tuc', ((358, 262), (514, 270), (508, 418), (352, 412)))):
-        luu(ten, xoa_vien(gon(mat_na(nan(h, tu, 256, 256), 'phun'), 60), 8, 8, 8, 8))
-    luu('o-co', chu_phong('古', 256, 256))      # đèn chùm che mất nửa trên
-    luu('o-tinh', chu_phong('靜', 256, 256, 3))  # đầu hạc che gần hết
+    # Sáu chữ trên khung trước cửa cung cấm (萬古英靈, 嚴肅) tô tay từng nét ở chu_tay.py.
 
 
 if __name__ == '__main__':

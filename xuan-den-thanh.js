@@ -20,7 +20,7 @@ export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
     for (const [k, g] of Object.entries(nhom)) g.name = k;
 
     // Chữ: nét trắng trên nền đen chép theo ảnh, tô lên tấm gỗ son. Tấm tự sáng theo đèn toà (MeshBasic).
-    const anh = ten => new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = `${goc}art/den-thanh/${ten}.webp?v=den1`; });
+    const anh = ten => new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = `${goc}art/den-thanh/${ten}.webp?v=den2`; });
     const toMau = async (ten, nen, muc, vien) => {
         const a = await anh(ten); if (!a) return null;
         const c = document.createElement('canvas'); c.width = a.width; c.height = a.height;
@@ -59,8 +59,8 @@ export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
     // ----- Ban tượng đồng trước cửa cung cấm: tủ kính giữa, hai hạc chầu, mõ bên trái, chuông bên phải -----
     const td = nhom.tuongDong;
     dat(td, 'khung_dai_tu', 0, 0, -.72);
-    // đại tự đọc từ phải sang: 萬古英靈; hai ô thả xuống 肅 (trái) và 靜 (phải)
-    const chu = [['o-linh', -.75, 2.89], ['o-anh', -.25, 2.89], ['o-co', .25, 2.89], ['o-van', .75, 2.89], ['o-tuc', -.98, 2.47], ['o-tinh', .98, 2.47]];
+    // đại tự đọc từ phải sang: 萬古英靈; hai ô thả xuống đọc từ phải sang: 嚴肅
+    const chu = [['o-linh', -.75, 2.89], ['o-anh', -.25, 2.89], ['o-co', .25, 2.89], ['o-van', .75, 2.89], ['o-tuc', -.98, 2.47], ['o-nghiem', .98, 2.47]];
     await Promise.all(chu.map(([t, x, y], i) => tam(td, t, x, y, -.72 - .005, i < 4 ? .41 : .33, i < 4 ? .39 : .35)));
     // bệ hai cấp đỡ tủ kính
     dat(td, 'an_son', 0, 0, -.34, { s: .98 });
@@ -81,11 +81,12 @@ export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
         dat(td, s < 0 ? 'buoi' : 'cam', s * .27, M, .5, { s: .62 });
     }
     dat(td, 'tao', -.3, M, .24, { s: .7 }); dat(td, 'oan', .33, M, .24, { s: .62 });
-    hom(td, 0, 0, .98, { s: .9 });
+    // hòm công đức đứng trước án, lệch trái về phía mõ (theo ảnh chụp chéo)
+    hom(td, -.5, 0, 1.0, { s: .88, ry: .1 });
     dat(td, 'huong_vong', .17, M, .3, { s: .8 });
     dat(td, 'hop_le', -.52, M, .22, { s: .62 }); dat(td, 'hop_le_xanh', .53, M, .22, { s: .55 });
-    dat(td, 'hac', -1.22, 0, .02, { s: .96 }); dat(td, 'hac', 1.22, 0, .02, { s: .96, lat: true });
-    dat(td, 'mo', -1.62, 0, .72, { ry: .35 }); dat(td, 'chuong', 1.62, 0, .72, { ry: -.35 });
+    dat(td, 'hac', -1.25, 0, .02, { s: .9 }); dat(td, 'hac', 1.25, 0, .02, { s: .9, lat: true });
+    dat(td, 'mo', -1.6, 0, .74, { ry: .35, s: 1.12 }); dat(td, 'chuong', 1.6, 0, .78, { ry: -.35, s: 1.3 });
 
     return { vat, nhom, rac };
 }
