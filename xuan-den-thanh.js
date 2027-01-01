@@ -1,11 +1,12 @@
 // Đồ thờ khu đền Thánh chùa Keo (Thiền sư Dương Không Lộ), dựng rời để cảnh chùa ghép vào.
 // Khối ở art/3d/den-thanh*.bin (tools/art3d/den/), chữ Hán ở art/den-thanh/*.webp (chép nét theo ảnh).
-// dungDenThanh(U) trả { vat, nhom: { tuongDong, phuQuoc, thieuHuong, giaRoi } }, mỗi cụm gốc ở giữa sàn, mặt trước nhìn +z, đơn vị mét.
+// dungDenThanh(U) trả { vat, nhom: { tuongDong, phuQuoc, thieuHuong, giaRoi, nguaHong, nguaBach, longDinh, chapKich, thieuTa, thieuHuu, thuyenRong } },
+// mỗi cụm gốc ở giữa sàn, mặt trước nhìn +z, đơn vị mét.
 import * as T from './three.js?v=188';
 import { tai } from './chay-canh.js?v=sua1';
 import { vatVS, vatFS } from './xuan-chua.js';
 
-export const napKho = (nhe, goc = '') => tai(null, `${goc}art/3d/den-thanh${nhe ? '-nhe' : ''}.bin?v=den7`);
+export const napKho = (nhe, goc = '') => tai(null, `${goc}art/3d/den-thanh${nhe ? '-nhe' : ''}.bin?v=den8`);
 
 export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
     const FS = vatFS(U.uDenC.value.length / 4), rac = [];
@@ -16,11 +17,11 @@ export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
         for (const p of kho[ten] || []) g.add(new T.Mesh(p.g, vat));
         nhom.add(g); return g;
     };
-    const nhom = { tuongDong: new T.Group(), phuQuoc: new T.Group(), thieuHuong: new T.Group(), giaRoi: new T.Group(), nguaHong: new T.Group(), nguaBach: new T.Group() };
+    const nhom = { tuongDong: new T.Group(), phuQuoc: new T.Group(), thieuHuong: new T.Group(), giaRoi: new T.Group(), nguaHong: new T.Group(), nguaBach: new T.Group(), longDinh: new T.Group(), chapKich: new T.Group(), thieuTa: new T.Group(), thieuHuu: new T.Group(), thuyenRong: new T.Group() };
     for (const [k, g] of Object.entries(nhom)) g.name = k;
 
     // Chữ: nét trắng trên nền đen chép theo ảnh, tô lên tấm gỗ son. Tấm tự sáng theo đèn toà (MeshBasic).
-    const anh = ten => new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = `${goc}art/den-thanh/${ten}.webp?v=den7`; });
+    const anh = ten => new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = `${goc}art/den-thanh/${ten}.webp?v=den8`; });
     const toMau = async (ten, nen, muc, vien) => {
         const a = await anh(ten); if (!a) return null;
         const c = document.createElement('canvas'); c.width = a.width; c.height = a.height;
@@ -42,14 +43,15 @@ export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
         const m = new T.MeshBasicMaterial({ map }); rac.push(m);
         const o = new T.Mesh(new T.PlaneGeometry(w, h), m); o.position.set(x, y, z); o.name = ten; nhomX.add(o); return o;
     };
-    // chữ Việt trên hòm công đức (đúng chữ vàng như ở đền)
-    const chuHom = (() => {
-        const c = document.createElement('canvas'); c.width = 512; c.height = 160;
+    // chữ Việt trên hòm và biển (chép đúng chữ thấy ở đền)
+    const chuViet = (dong, w = 512, h = 160, co = 62) => {
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
         const x = c.getContext('2d'); x.fillStyle = '#e8b53c'; x.textAlign = 'center'; x.textBaseline = 'middle';
-        x.font = '700 62px "Times New Roman", serif'; x.fillText('HÒM CÔNG ĐỨC', 256, 80);
-        const t = new T.CanvasTexture(c); rac.push(t);
+        x.font = `700 ${co}px "Times New Roman", serif`; dong.forEach((d, i) => x.fillText(d, w / 2, h * (i + .5) / dong.length));
+        const t = new T.CanvasTexture(c); t.colorSpace = 'srgb'; rac.push(t);
         const m = new T.MeshBasicMaterial({ map: t, transparent: true }); rac.push(m); return m;
-    })();
+    };
+    const chuHom = chuViet(['HÒM CÔNG ĐỨC']);
     const hom = (nhomX, x, y, z, { ry = 0, s = 1 } = {}) => {
         const g = dat(nhomX, 'hom', x, y, z, { ry, s });
         const o = new T.Mesh(new T.PlaneGeometry(.42, .13), chuHom); o.position.set(0, .52, .19); g.add(o); return g;
@@ -171,6 +173,44 @@ export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
             p.setXYZ(i, .244 * Math.sin(a), 1.185 + .252 * Math.cos(a), -.25 + .4 * uv.getX(i));
         }
         for (const cum of [nhom.nguaHong, nhom.nguaBach]) { const o = new T.Mesh(hinh, m); o.name = 'yem'; cum.add(o); }
+    }
+
+    // ----- Toà Giá Roi, gian hồi phải (nhìn vào): ba long đình có bánh xe, một đỏ hai vàng, dựa tường quay vào giữa -----
+    for (const [i, mon] of ['long_dinh_do', 'long_dinh_vang', 'long_dinh_vang'].entries()) {
+        const x = (i - 1) * 1.55;
+        dat(nhom.longDinh, mon, x, 0, 0);
+        for (const s of [-1, 1]) dat(nhom.longDinh, 'dau_rong_vang', x + s * .665, 1.735, 0, { ry: s * Math.PI / 2, s: .85 });
+    }
+    // ----- Gian hồi trái: giá chấp kích, bát bửu, quay vào giữa -----
+    for (const x of [-.95, .95]) dat(nhom.chapKich, 'gia_chap_kich', x, 0, 0, { lat: x > 0 });
+
+    // ----- Toà Thiêu Hương: bên tả treo khánh đồng, bên hữu treo chuông đồng; mỗi bên một khám mái đỏ sau án thấp -----
+    const chuDau = chuViet(['HÒM', 'TIỀN DẦU NHANG'], 512, 200, 52);
+    const banKham = g => {
+        dat(g, 'kham_do', 0, 0, -.52);
+        dat(g, 'an_den', 0, 0, .12);
+        const A = .642;
+        dat(g, 'lu_huong', 0, A, .02, { s: .8 }); dat(g, 'huong_vong', 0, A + .12, .02, { s: .75 });
+        dat(g, 'tao', 0, A, .26, { s: .7 });
+        for (const s of [-1, 1]) {
+            dat(g, 'binh_hoa', s * .40, A, .02, { s: .6 }); dat(g, 'hoa_vang', s * .40, A + .27, .02, { s: .65, ry: s });
+            dat(g, s < 0 ? 'hop_le' : 'oan', s * .52, A, .2, { s: .6 });
+        }
+        const h = dat(g, 'hom', 0, 0, .66, { s: .95 });
+        const o = new T.Mesh(new T.PlaneGeometry(.42, .164), chuDau); o.position.set(0, .50, .19); h.add(o);
+    };
+    banKham(nhom.thieuTa); banKham(nhom.thieuHuu);
+    dat(nhom.thieuTa, 'khanh', -.95, 2.6, .35, { ry: .25 });
+    dat(nhom.thieuTa, 'thuyen_nho', 1.15, 0, .35, { ry: -1.25 });
+    dat(nhom.thieuTa, 'khay_roi', 1.35, 0, -.5, { ry: -.25 });
+    dat(nhom.thieuHuu, 'chuong_treo', -.95, 2.75, .35);
+    dat(nhom.thieuHuu, 'kieu_mui', 1.5, 0, 0, { ry: Math.PI / 2 - .15 });
+    // thuyền rồng có mui, biển tên đúng như ở đền (dòng chữ nhỏ dưới biển không đọc được nên không chép)
+    dat(nhom.thuyenRong, 'thuyen_rong', 0, 0, 0);
+    dat(nhom.thuyenRong, 'dau_rong_vang', 1.22, .93, 0, { ry: Math.PI / 2, s: 1.15 });
+    {
+        const bg = new T.MeshBasicMaterial({ color: '#8e1c14' }), hinh = new T.PlaneGeometry(.5, .15); rac.push(bg, hinh);
+        const a = new T.Mesh(hinh, bg); a.position.set(0, .56, .345); const chu_ = new T.Mesh(hinh, chuViet(['THUYỀN RỒNG'], 512, 154, 60)); chu_.position.z = .002; a.add(chu_); nhom.thuyenRong.add(a);
     }
 
     return { vat, nhom, rac };

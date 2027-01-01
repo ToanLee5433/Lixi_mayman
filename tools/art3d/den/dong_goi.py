@@ -8,7 +8,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 import nen                      # noqa: E402
 import tuong as T               # noqa: E402
 
-TEP = ['hac', 'do_tho', 'tuong_dong', 'huong_an', 'dau_rong', 'ngua']
+TEP = ['hac', 'do_tho', 'tuong_dong', 'huong_an', 'dau_rong', 'ngua', 'long_dinh', 'thieu_huong']
 NHO = os.environ.get('DEN_NHO') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '.nho')
 
 
