@@ -89,9 +89,10 @@ const ChayCore = (() => {
         };
         let ra = [], lCu = 0, luiLai = 0, hangI = 0, quaI = 0, bayTu = -1, cho = null, xaNhat = 0, lucNhay = -9; road.toi(140);
         const bao = (k, more) => ra.push({ k, ...more });
-        const ds = dua ? null : thuTuViec(options.seed ?? 1); let viecThu = 0, mocSach = 0;
-        function giao() { const v = ds[viecThu % ds.length]; g.viec = { k: v.k, ten: v.ten, can: v.so + v.them * Math.floor(viecThu / ds.length), co: 0, tu: g.d }; mocSach = g.d; }
-        if (ds) giao();
+        // giu: việc đang làm dở từ lượt trước { bo: thứ tự, thu: đang ở việc thứ mấy, co: đã được bao nhiêu }. Đường hôm nay và kèo thách không truyền, để ai cũng như ai.
+        const ds = dua ? null : thuTuViec(options.giu?.bo ?? options.seed ?? 1); let viecThu = options.giu?.thu || 0, mocSach = 0;
+        function giao() { const v = ds[viecThu % ds.length]; g.viec = { k: v.k, ten: v.ten, so: viecThu, can: v.so + v.them * Math.floor(viecThu / ds.length), co: 0, tu: g.d }; mocSach = g.d; }
+        if (ds) { giao(); if (g.viec.k !== 'sach') g.viec.co = Math.max(0, Math.min(g.viec.can - 1, options.giu?.co || 0)); } // chạy không vấp thì lượt nào tính lượt đó
         function lam(k, so = 1) {
             const v = g.viec; if (!v || v.k !== k) return;
             v.co = Math.min(v.can, v.co + so); if (v.co < v.can) return;

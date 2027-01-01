@@ -43,7 +43,7 @@
         },
         {
             ten: 'Làm việc mẹ giao để có mưa lì xì',
-            loi: 'Góc trên bên phải là việc mẹ giao: nhảy qua đồ, chui dây phơi, gom xu… Xong một việc được 100 điểm, rồi 7 giây điểm và xu nhân đôi.',
+            loi: 'Góc trên bên phải là việc mẹ giao: nhảy qua đồ, chui dây phơi, gom xu… Xong một việc được 100 điểm, rồi 7 giây điểm và xu nhân đôi. Chạy tự do mà làm dở thì lượt sau làm tiếp.',
             hinh: v => v.hinh('art/3d/n-me-hoi.webp?v=me1', 28, 46, 44) + v.chu('Gom xu 40/40', 70, 28, 'nhan') + v.chu('Giỏi! Mưa lộc nè!', 66, 52, 'vang') + v.hinh(H('lixi'), 22, 82, 18) + v.hinh(H('xu'), 50, 82, 18) + v.hinh(H('lixi'), 78, 82, 18)
         },
         {
