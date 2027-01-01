@@ -80,7 +80,7 @@
         { ten: 'Phe thứ ba', muc: [
             m('Thằng Bờm', 'Bị làng bỏ phiếu đuổi thì thắng riêng. Ván vẫn đi tiếp.', v => the(v, 'bom', 'Đuổi tui đi', 50, 40)),
             m('Chủ Nợ Cuối Năm', 'Dắt được làng đuổi đúng con nợ là thắng riêng.', v => the(v, 'no', 'Đòi nợ', 50, 40)),
-            m('Khách Ở Đậu', 'Còn ở trong làng lúc tàn cuộc là thắng. Đỡ được một đòn đêm.', v => the(v, 'khach', 'Sống dai', 50, 40)),
+            m('Khách Ở Đậu', 'Còn ở trong làng lúc tàn cuộc là thắng. Làng từ 11 người thì đỡ được một đòn đêm.', v => the(v, 'khach', 'Sống dai', 50, 40)),
             m('Hồ Ly Tinh', 'Cứ ba đêm tha một người. Thắng khi còn tối đa hai người. Thầy Bói soi trúng là mất mạng.', v => the(v, 'ho', 'Đơn độc', 50, 40)),
             m('Ông Địa', 'Mỗi đêm rủ một người vào đội lân. Rủ được nửa làng trở lên và ai còn lại cũng trong đội là thắng.', v => the(v, 'dia', 'Múa lân', 50, 40))
         ] },

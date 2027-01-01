@@ -42,7 +42,7 @@ const Soi = (() => {
         con: ['Sói đông bằng bà con còn lại.', 'Cùng bầy tha mồi. Bạn rời làng thì đêm sau bầy tha hai người.', 'Làng biết vậy nên ngại đụng bạn. Cứ lì.'],
         tai: ['Sói đông bằng bà con còn lại.', 'Cùng bầy tha mồi, rồi nghe lén một người để biết đúng vai của họ.', 'Tìm Thầy Bói, Bà Lang cho bầy.'],
         no: ['Làng bỏ phiếu đuổi đúng con nợ của bạn, lúc bạn còn trong làng.', 'Xem thẻ để biết con nợ. Đêm chọn người bạn nghi.', 'Dắt làng nghi con nợ, đừng lộ quá.'],
-        khach: ['Còn ở trong làng lúc tàn cuộc, phe nào thắng cũng được.', 'Đêm chọn người bạn thấy khả nghi.', 'Đỡ được một đòn đêm. Sống dai là thắng.'],
+        khach: ['Còn ở trong làng lúc tàn cuộc, phe nào thắng cũng được.', 'Đêm chọn người bạn thấy khả nghi.', 'Làng từ 11 người thì đỡ được một đòn đêm. Sống dai là thắng.'],
         ho: ['Sống tới khi làng còn nhiều nhất hai người.', 'Cứ ba đêm (đêm 3, 6, 9) tha đi một người.', 'Thầy Bói soi trúng là bạn lòi đuôi, mất mạng. Sói cũng cắn được. Núp cho khéo.'],
         dia: ['Đội lân từng rủ được ít nhất nửa làng, và ai còn lại cũng ở trong đội.', 'Mỗi đêm rủ một người vào đội lân.', 'Người được rủ biết mình trong đội, đừng để họ nghi bạn.']
     };

@@ -202,5 +202,5 @@ const SoiLap = (() => {
         return { dong: () => dongMan(false), doiN: doiNguoi };
     }
 
-    return { mo, dem, daDo, loiKhuyen, tho: 'soi-tho.js?v=2' };
+    return { mo, dem, daDo, loiKhuyen, tho: 'soi-tho.js?v=3' };
 })();

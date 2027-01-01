@@ -247,6 +247,11 @@ const toiDem = S => { for (let k = 0; S.van.pha !== 'dem' && k < 8; k++) qua(S);
     for (const i of songCua(S)) if (i !== 2) lam(S, i, { t: 'bo', x: 2 });
     qua(S); assert.equal(S.van.p[1].thangRieng, true);
 }
+for (const [n, mang] of [[C.SUC.khachTu - 1, 0], [C.SUC.khachTu, 1]]) { // Làng đông Khách mới đỡ được một đòn.
+    const S = lang(n, { yen: false, che: 'tuy', tuy: { soi: 2, khach: 1 } });
+    C.lam(S, 'u0', { t: 'bat' }, 0, seeded(1));
+    assert.equal(Object.values(S.van.p).find(p => p.vai === 'khach').mang, mang, `${n} người`);
+}
 { // Khách Ở Đậu đỡ được một đòn đêm.
     const S = vanDinhSan(['soi', 'khach', 'dan', 'dan', 'dan', 'dan']);
     lam(S, 0, { t: 'chon', x: 1 }); qua(S); assert.ok(S.van.p[1].song); assert.equal(thu(S, 1).k, 'cu');

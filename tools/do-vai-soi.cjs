@@ -1,7 +1,7 @@
 // Đo từng vai của Sói Về Ăn Tết bằng người máy, một luồng.
 //   node tools/do-vai-soi.cjs suc [--van=300]          so vài mức sức của Hồ Ly Tinh và Ông Địa trên các bộ làng loạn có hai vai này
 //   node tools/do-vai-soi.cjs vai [--van=500] [--n=7,9,12]   thêm từng vai vào một làng cơ bản, xem ba phe đổi ra sao
-//   node tools/do-vai-soi.cjs manh [--van=500] [--n=7,9,12]  so hai mức sức của Cô Hàng Mứt và Khách Ở Đậu
+//   node tools/do-vai-soi.cjs manh [--van=500] [--n=7,9,12]  so Khách Ở Đậu có và không đỡ được một đòn
 const fs = require('node:fs');
 const path = require('node:path');
 const C = require('../soi-core.js');
@@ -28,7 +28,7 @@ if (process.argv[2] === 'suc') {
     }
 } else if (process.argv[2] === 'manh') {
     const goc = { ...C.SUC };
-    for (const [vai, muc] of [['mut', [{ mutCach: 1 }, { mutCach: 2 }]], ['khach', [{ khachDo: 1 }, { khachDo: 0 }]]]) for (const n of lay('n', '7,9,12').split(',').map(Number)) for (const m of muc) {
+    for (const [vai, muc] of [['khach', [{ khachTu: 0 }, { khachTu: 99 }]]]) for (const n of lay('n', '7,9,12').split(',').map(Number)) for (const m of muc) {
         Object.assign(C.SUC, goc, m);
         const r = do_(lang(n, vai));
         console.log(`${vai} ${n} ${JSON.stringify(m)}: làng ${r.lang} sói ${r.soi} kèm ${JSON.stringify(r.rieng)}`);

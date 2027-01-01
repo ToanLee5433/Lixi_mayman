@@ -30,7 +30,7 @@ Ma Sói bản Tết, 5 đến 16 người, mỗi người một điện thoại.
 | --- | --- |
 | Làng | Bà Con (không có phép) · Thầy Bói (soi một người) · Chú Dựng Nêu (giữ một nhà, không hai đêm liền) · Bà Lang (một lần cứu, một lần thuốc ngủ) · Anh Đốt Pháo (rời làng thì kéo theo một người) · Bà Mối (đêm đầu se duyên) · Cụ Thượng Thọ (chịu lần cắn đầu) · Trưởng Thôn (gõ mõ, phiếu tính đôi) · Cô Hàng Mứt (hai người cùng hay khác phe) · Bác Hàng Xóm (đếm sói ngồi sát) · Bác Canh Bánh (biết ai ghé một nhà) · Thím Nấu Rượu (làm một người mất lượt) · Anh Tuần Đinh (một gậy, từ đêm hai) |
 | Sói | Sói · Sói Đội Nón (soi ra như bà con) · Sói Mạch Nha (dán miệng một người hôm sau) · Sói Tráo Bao (làm bà con soi ra sói) · Sói Con (rời làng thì đêm sau bầy tha hai) · Sói Tai Thính (biết đúng vai một người) |
-| Thứ ba | Thằng Bờm (bị đuổi thì thắng riêng) · Chủ Nợ Cuối Năm (đuổi trúng con nợ thì thắng riêng) · Khách Ở Đậu (còn trong làng lúc tàn cuộc thì thắng) · Hồ Ly Tinh (cứ ba đêm tha một người, làng từ 9 người; Thầy Bói soi trúng thì mất mạng) · Ông Địa (mỗi đêm rủ một người; đội từng rủ được ít nhất nửa làng và ai còn lại cũng ở trong đội thì thắng) |
+| Thứ ba | Thằng Bờm (bị đuổi thì thắng riêng) · Chủ Nợ Cuối Năm (đuổi trúng con nợ thì thắng riêng) · Khách Ở Đậu (còn trong làng lúc tàn cuộc thì thắng; làng từ 11 người thì đỡ được một đòn đêm) · Hồ Ly Tinh (cứ ba đêm tha một người, làng từ 9 người; Thầy Bói soi trúng thì mất mạng) · Ông Địa (mỗi đêm rủ một người; đội từng rủ được ít nhất nửa làng và ai còn lại cũng ở trong đội thì thắng) |
 
 Ban ngày ai cũng được "Nhận vai" (nói thật hoặc xạo), lời khai và lá phiếu ghi vào Sổ làng.
 
