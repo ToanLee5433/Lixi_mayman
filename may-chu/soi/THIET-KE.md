@@ -11,7 +11,9 @@ Ma Sói bản Tết, 5 đến 16 người, mỗi người một điện thoại.
 | `soi-ban.js` | Chỗ nối WebSocket và làng tập với bà con máy. |
 | `soi.js`, `soi.css` | Sảnh, phòng chờ, màn chơi. |
 | `hd-soi.js` | Cách chơi bằng hình. |
-| `tools/art3d/soi.mjs` | Dựng hình tò he (`art/3d/soi-*.webp`). |
+| `soi-san.js` | Sân khấu canvas: vòng người, máy quay, và các cảnh diễn (rời làng, sói, pháo, mõ, tơ hồng). |
+| `soi-am.js` | Trống, mõ, gà, sói hú, nhạc nền tự tổng hợp và phát giọng ông từ. |
+| `tools/art2d/soi*.mjs` | Vẽ mặt, thẻ vai, cảnh (`art/2d/soi/*.webp`). |
 | `tools/giong/soi.py`, `soi-loi.json` | Dựng giọng ông từ (`art/giong/soi.mp3`, `soi-giong-moc.js`). Giọng Piper vi_VN vais1000, CC BY 4.0. |
 
 ## Đưa lên
@@ -41,6 +43,7 @@ Ma Sói bản Tết, 5 đến 16 người, mỗi người một điện thoại.
 
 - Vai và chuyện đêm chỉ nằm ở máy chủ. Mỗi máy nhận đúng phần của người đó.
 - Đêm dài cố định, không kết thúc sớm dù ai bấm xong.
+- Cảnh rời làng, bóng sói, tiếng và rung trên sân khấu giống nhau ở mọi máy. Vì sao một người rời làng chỉ lộ khi tàn cuộc (`ra.cach` không gửi trước đó), buổi sáng đọc tên theo thứ tự ghế.
 - Chặng của Bà Lang luôn có nếu bộ vai có Bà Lang, kể cả khi Bà Lang đã rời làng.
 - Ai còn sống cũng chạm một người mỗi đêm. Màn đêm ở mọi máy giống hệt nhau: cùng tiêu đề, cùng các ô, cùng ba câu thì thầm, cùng một dấu ✓.
 - Chạm để làm gì, bầy sói là ai, sói đang nhắm ai: chỉ hiện khi giữ nút xem thẻ.

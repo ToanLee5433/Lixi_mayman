@@ -1,7 +1,7 @@
 // Cách chơi Sói Về Ăn Tết bằng hình. Luật lấy theo soi-core.js, đổi luật thì sửa cả ở đây.
 (() => {
     if (typeof HuongDan === 'undefined') return;
-    const vai = ten => `art/3d/soi-${ten}.webp?v=1`;
+    const vai = ten => `art/2d/soi/vai-${ten}.webp?v=2`;
     const mat = nv => `art/3d/n-${nv}-hoi.webp?v=tro1`;
     const m = (ten, loi, hinh) => ({ ten, loi, hinh });
     const hinhVai = (v, ten, x, y, w) => v.hinh(vai(ten), x, y, w);

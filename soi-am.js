@@ -122,8 +122,10 @@ const SoiAm = (() => {
         const t = ac.currentTime; nhacRa.gain.cancelScheduledValues(t); nhacRa.gain.setTargetAtTime(.18, t, .1); nhacRa.gain.setTargetAtTime(.5, t + dai, .4);
         return dai;
     }
+    /** Tắt nhạc và tiếng nền (máy không làm loa). */
+    function nghi() { nhac(null); clearInterval(henNen); if (gio) { gio.g.gain.linearRampToValueAtTime(.0001, ac.currentTime + .3); const cu = gio; gio = null; setTimeout(() => { try { cu.g.disconnect(); } catch { /* đã ngắt */ } }, 500); } try { nguon?.stop(); } catch { /* đã dừng */ } }
     const phat = (ten, tre = 0, ...a) => { if (ac && !tatHet) TIENG[ten](ac.currentTime + .02 + tre, ...a); };
     function tat(v) { tatHet = v; if (ra) ra.gain.value = v ? 0 : .9; }
-    return { mo, phat, nhac, canh, nap, noi, tat, dangTat: () => tatHet, luong: () => ghi?.stream };
+    return { mo, phat, nhac, canh, nghi, nap, noi, tat, dangTat: () => tatHet, luong: () => ghi?.stream };
 })();
 if (typeof module === 'object' && module.exports) module.exports = SoiAm;

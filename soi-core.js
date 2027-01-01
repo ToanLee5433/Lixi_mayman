@@ -193,11 +193,11 @@ const SoiCore = (() => {
             p.ghi.push(thu);
             p.cuu = false;
         }
-        const ra = loaiNguoi(S, chet);
-        v.so = ra.map(c => c[0]); // những người được viết sớ để lại
-        v.log.push({ d: v.d, k: 'dem', ra: ra.map(c => c[0]), can: x, dung, cuu, doc });
+        const ra = loaiNguoi(S, chet), ds = ra.map(c => c[0]).sort((a, b) => a - b); // xếp theo ghế, thứ tự không mách ai chết vì gì
+        v.so = ds.slice(); // những người được viết sớ để lại
+        v.log.push({ d: v.d, k: 'dem', ra: ds, can: x, dung, cuu, doc });
         chang(S, 'sang', ra.length ? gio(S).sang : gio(S).sangYen, now);
-        baoTin(S, ra.length ? 'sang' : 'yen', { ra: ra.map(c => c[0]) });
+        baoTin(S, ra.length ? 'sang' : 'yen', { ra: ds });
         if (!v.sau) v.sau = 'ban';
     }
     /** Cho rời làng, kéo theo người thương. Trả về danh sách [ghế, cách] thật sự rời. */
@@ -427,7 +427,7 @@ const SoiCore = (() => {
             const o = { n: g?.n || 'Đã về', mat: g?.mat || 0, off: g ? g.off : true, v: g?.v || 0 };
             if (q) {
                 o.choi = true; o.song = q.song;
-                if (!q.song) o.ra = q.ra;
+                if (!q.song) o.ra = cuoi || thien ? q.ra : { d: q.ra.d }; // cách rời làng chỉ lộ khi tàn cuộc
                 if (q.lat || cuoi || thien || k === i) o.vai = q.vai;
                 else if (soiXem && laSoi(q.vai)) o.vai = q.vai; // bầy sói biết nhau
                 if (q.lat || cuoi) o.lat = true; // thẻ đã lật cho cả làng

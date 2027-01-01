@@ -189,3 +189,84 @@ function khung2(nenMau, than, r, muc) {
     return svg(600, 900, `<rect width="600" height="900" rx="34" fill="${giay}"/><rect x="26" y="26" width="548" height="848" rx="16" fill="${nenMau}" stroke="${muc}" stroke-width="8"/>
         <svg x="30" y="30" width="540" height="840" viewBox="30 30 540 840">${than}</svg><rect x="44" y="44" width="512" height="812" rx="8" fill="none" stroke="${giay}" stroke-width="3" opacity=".7"/>`);
 }
+
+// ---------- Mười một thẻ vai, cùng một nền đỏ để liếc qua không đoán được phe ----------
+const vang = '#f2c14e', muc = '#2a1510', kem = '#f8e7b0';
+const dongXu = (x, y, s = 1, g = 0) => `<g transform="translate(${x} ${y}) rotate(${g}) scale(${s})">${tron(0, 0, 30, vang, `stroke="${muc}" stroke-width="6"`)}<rect x="-10" y="-10" width="20" height="20" fill="${NEN_THE}" stroke="${muc}" stroke-width="5"/></g>`;
+const phaoVien = (x, y, g) => `<g transform="translate(${x} ${y}) rotate(${g})"><rect x="-13" y="-30" width="26" height="60" rx="6" fill="#e02a2f" stroke="${muc}" stroke-width="5"/>${net('M-13 -17 H13 M-13 17 H13', vang, 6)}</g>`;
+const tim = (x, y, s, mau = '#ff5a7a') => `<path d="M0 22 C-34 -4 -30 -30 -12 -30 C-4 -30 0 -22 0 -18 C0 -22 4 -30 12 -30 C30 -30 34 -4 0 22 Z" fill="${mau}" stroke="${muc}" stroke-width="4" transform="translate(${x} ${y}) scale(${s})"/>`;
+const saoSang = (x, y, r, mau = '#fff6c8') => `<path d="M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r}Z" fill="${mau}"/>`;
+const laThuoc = (x, y, g, dai = 70) => `<g transform="translate(${x} ${y}) rotate(${g})">${duong(`M0 0 Q${dai * .5} ${-dai * .36} ${dai} 0 Q${dai * .5} ${dai * .36} 0 0Z`, '#5aa84a', `stroke="${muc}" stroke-width="4"`)}${net(`M4 0 H${dai - 8}`, '#d6f0a8', 3)}</g>`;
+/** Chân dung trong vòng tròn: bà con lấy từ soi-net, đồ nghề vẽ chồng lên (sau: nằm sau lưng, truoc: trước ngực). */
+function chanDung(o, { sau = '', truoc = '', co = 1.17 } = {}) {
+    return `${tia(300, 300, kem, .16)}${tron(300, 300, 218, kem)}${tron(300, 300, 218, 'none', `stroke="${muc}" stroke-width="8"`)}${tron(300, 300, 244, 'none', `stroke="${vang}" stroke-width="5" stroke-dasharray="4 16"`)}
+        ${sau}<svg x="${300 - 200 * co}" y="150" width="${400 * co}" height="${470 * co}" viewBox="0 0 400 470">${nguoi({ ...o, vien: { day: 5 } })}</svg>${truoc}`;
+}
+const VE_THE = {
+    tao: () => { const long_ = (hinh, x, y, w, h) => hinh.replace(/width="\d+" height="\d+"/, `x="${x}" y="${y}" width="${w}" height="${h}"`);
+        return { than: chanDung({ ...DAN.chu, ao: ['#8fb4ff', '#3a57a8'], co: '#fff6e0', mieng: 'cuoi', mat: 'nhay', tay: null }, { truoc: long_(muTao(), 150, 178, 300, 150) + long_(mayTao(), 60, 470, 480, 192) + saoSang(130, 220, 24) + saoSang(478, 200, 18) }) }; },
+    dan: () => ({ than: chanDung({ ...DAN.chu, tay: DAN.chu.tay }, { truoc: `<g transform="translate(380 40) scale(-.55 .55) translate(-380 0)">${canhDao(3)}</g>` }) }),
+    soi: () => ({ than: `${tia(300, 330, '#ff6a3a', .22)}${tron(300, 300, 228, kem)}${tron(300, 300, 228, 'none', `stroke="${muc}" stroke-width="8"`)}${tron(300, 300, 252, 'none', `stroke="${vang}" stroke-width="5" stroke-dasharray="4 16"`)}
+        <svg x="66" y="98" width="468" height="468" viewBox="0 0 400 400">${soi({ vienSoi: { trang: '#fff3c8', lua: '#ff7a2c', day: 5 } })}</svg>
+        ${duong('M30 640 C90 590 130 650 190 612 C240 582 270 640 330 620 C400 596 430 660 500 616 C530 598 560 620 570 610 V760 H30 Z', muc)}<g transform="translate(24 560) scale(.62)">${canhDao(9)}</g>` }),
+    non: () => ({ than: `${tia(300, 330, '#ff6a3a', .22)}${tron(300, 300, 228, kem)}${tron(300, 300, 228, 'none', `stroke="${muc}" stroke-width="8"`)}${tron(300, 300, 252, 'none', `stroke="${vang}" stroke-width="5" stroke-dasharray="4 16"`)}
+        <svg x="66" y="150" width="468" height="468" viewBox="0 0 400 400">${soi({ mieng: false })}</svg>
+        ${duong('M300 66 L548 300 Q300 366 52 300 Z', '#e9c478', `stroke="${muc}" stroke-width="8" stroke-linejoin="round"`)}${duong('M300 66 L548 300 Q424 328 320 330 Z', '#b98c45', 'opacity=".55"')}
+        ${[130, 180, 232].map((y, i) => net(`M${300 - (y - 66) * 1.06} ${y} Q300 ${y + 24 + i * 10} ${300 + (y - 66) * 1.06} ${y}`, '#9a7030', 4)).join('')}
+        ${net('M150 322 C170 470 240 560 296 566 M450 322 C430 470 360 560 304 566', '#d4222c', 9)}${tron(300, 568, 15, '#d4222c', `stroke="${muc}" stroke-width="4"`)}${net('M292 578 l-22 40 M308 578 l20 42', '#d4222c', 8)}
+        <g transform="translate(590 560) scale(-.62 .62)">${canhDao(6)}</g>` }),
+    boi: () => ({ than: chanDung({ ...DAN.ong, ao: ['#3f367f', '#19133f'], kinh: 'den', mieng: 'mim', tay: null }, { truoc:
+        `${dongXu(112, 250, 1, -14)}${dongXu(488, 214, .84, 18)}${dongXu(486, 410, 1.06, 8)}${dongXu(130, 452, .72, -24)}
+        ${duong('M196 600 C196 540 250 520 300 520 C350 520 404 540 404 600 C404 640 356 660 300 660 C244 660 196 640 196 600 Z', '#6b4a24', `stroke="${muc}" stroke-width="7"`)}
+        ${net('M300 522 V658 M244 534 Q262 596 240 650 M356 534 Q338 596 360 650 M204 590 Q300 566 396 590', '#3a2410', 6)}
+        ${bau(206, 600, 30, 24, '#f4b48a', `stroke="${muc}" stroke-width="5"`)}${bau(394, 600, 30, 24, '#e79e6f', `stroke="${muc}" stroke-width="5"`)}${saoSang(158, 160, 26)}${saoSang(446, 138, 18)}${saoSang(498, 300, 13)}` }) }),
+    neu: () => ({ than: chanDung({ ...DAN.hai, ao: ['#d2452c', '#7a1a10'], co: '#ffd36a', mieng: 'cuoi', may: 'quyet', tay: null }, { sau:
+        `${net('M462 640 C476 440 480 250 448 120 C434 70 398 60 372 78', '#5d7a2f', 22)}${[540, 440, 340, 240].map(y => net(`M${462 + (y > 400 ? 6 : 4)} ${y} h30`, '#3f5a1c', 8)).join('')}
+        ${net('M372 78 v34', vang, 5)}${tron(372, 128, 20, 'none', `stroke="${vang}" stroke-width="8"`)}${duong('M372 148 q-36 58 -14 140 q14 -18 24 4 q-4 -60 16 -134 Z', '#d42a2f', `stroke="${muc}" stroke-width="5"`)}${net('M368 176 v74', vang, 5, 'stroke-dasharray="8 12"')}`,
+        truoc: `${net('M420 690 C446 620 462 560 466 500', '#5d7a2f', 24)}${bau(448, 558, 30, 36, '#eab98c', `stroke="${muc}" stroke-width="6"`)}<g transform="translate(-20 440) scale(.6)">${canhDao(12)}</g>` }) }),
+    lang: () => ({ than: chanDung({ ...DAN.ba, ao: ['#1f7a5a', '#0a3d2c'], co: '#f3e0c0', hoa: '#a8e6c4', mieng: 'cuoi', tay: null }, { truoc:
+        `${laThuoc(52, 330, -24, 96)}${laThuoc(70, 420, 18, 82)}${laThuoc(548, 290, 204, 90)}${laThuoc(530, 400, 160, 76)}
+        <g transform="translate(206 556)">${tron(0, 20, 62, '#d98a2c', `stroke="${muc}" stroke-width="7"`)}${tron(0, -46, 38, '#e8a23c', `stroke="${muc}" stroke-width="7"`)}<rect x="-14" y="-100" width="28" height="28" rx="6" fill="#7a4020" stroke="${muc}" stroke-width="6"/>${net('M-34 -14 Q0 0 34 -14', '#d4222c', 10)}${bau(-22, 6, 12, 22, '#fff', 'opacity=".35"')}</g>
+        <g transform="translate(392 590)">${duong('M-64 -18 Q-60 52 0 52 Q60 52 64 -18 Z', '#f4ead2', `stroke="${muc}" stroke-width="7"`)}${bau(0, -18, 64, 17, '#7a9a3a', `stroke="${muc}" stroke-width="6"`)}${net('M-44 12 Q0 34 44 12', '#2d6fb0', 8)}${net('M-14 -34 q-16 -26 4 -48 q18 -22 0 -44 M22 -38 q16 -22 0 -42', '#fff', 8, 'opacity=".55"')}</g>
+        ${saoSang(462, 170, 22, '#d6ffd0')}${saoSang(126, 196, 16, '#d6ffd0')}` }) }),
+    phao: () => ({ than: chanDung({ ...DAN.ti, ao: ['#f0a81c', '#a35406'], co: '#c8202b', mieng: 'ho', may: 'quyet', tay: null }, { truoc:
+        `${net('M112 150 C96 300 130 430 110 590', muc, 7)}${[0, 1, 2, 3, 4, 5].map(i => phaoVien(94 + (i % 2) * 34, 210 + i * 66, i % 2 ? 38 : -38)).join('')}
+        ${net('M384 612 L476 430', '#a5663a', 12)}${net('M476 430 L492 398', '#6d3a1c', 12)}${saoSang(498, 384, 40, '#fff3a0')}${saoSang(498, 384, 22, '#ff9a2c')}${[[540, 350, 10], [462, 340, 13], [548, 416, 8], [516, 318, 7]].map(([x, y, r]) => saoSang(x, y, r, '#ffd36a')).join('')}
+        ${bau(402, 586, 34, 28, '#f4b48a', `stroke="${muc}" stroke-width="6"`)}` }) }),
+    mai: () => ({ than: chanDung({ ...DAN.co, ao: ['#ff5f8a', '#a8143c'], co: '#ffd36a', nep: '#ffd36a', hoa: '#fff1cf', mieng: 'cuoi', mat: 'nhay', tay: null }, { truoc:
+        `${net('M96 604 C40 470 150 420 190 500 C230 586 140 660 226 650 C300 640 300 560 372 560 C450 560 520 620 504 500 C496 440 540 420 552 380', '#e01b2a', 9)}
+        ${tim(112, 226, 1.5)}${tim(486, 204, 1.1, '#ff8fab')}${tim(526, 332, .8)}
+        <g transform="translate(404 556) rotate(-8)">${Array.from({ length: 9 }, (_, i) => { const a = (-160 + i * 17.5) * Math.PI / 180, b = a + 17.5 * Math.PI / 180; return duong(`M0 66 L${Math.cos(a) * 118} ${66 + Math.sin(a) * 118} L${Math.cos(b) * 118} ${66 + Math.sin(b) * 118} Z`, i % 2 ? '#fff1cf' : '#ffd36a', `stroke="${muc}" stroke-width="4" stroke-linejoin="round"`); }).join('')}${tron(0, 66, 10, '#d4222c', `stroke="${muc}" stroke-width="4"`)}${tron(0, -8, 14, '#ff7aa2')}</g>
+        ${bau(404, 622, 30, 24, '#f4b48a', `stroke="${muc}" stroke-width="5"`)}` }) }),
+    tho: () => ({ than: chanDung({ ...DAN.bac, ao: ['#f0b01c', '#a8600a'], co: '#c8202b', nep: '#c8202b', hoa: '#c8202b', tay: null, mieng: 'cuoi' }, { truoc:
+        `${net('M470 690 C462 560 470 420 456 300 C448 240 486 214 510 240 C530 264 510 296 484 286', '#6d3a1c', 22)}${tron(468, 332, 24, '#d98a2c', `stroke="${muc}" stroke-width="6"`)}${tron(468, 302, 15, '#e8a23c', `stroke="${muc}" stroke-width="5"`)}${bau(462, 470, 28, 32, '#d58f63', `stroke="${muc}" stroke-width="6"`)}
+        <g transform="translate(140 560)">${duong('M0 -62 C52 -48 72 -4 56 30 C40 64 8 70 0 56 C-8 70 -40 64 -56 30 C-72 -4 -52 -48 0 -62 Z', '#ff8f8a', `stroke="${muc}" stroke-width="7" stroke-linejoin="round"`)}${net('M0 -50 Q-12 0 0 52', '#d64a58', 6)}${laThuoc(4, 58, 16, 70)}${laThuoc(-4, 58, 164, 70)}${bau(-24, -20, 10, 20, '#fff', 'opacity=".45"')}</g>
+        ${bau(168, 622, 32, 26, '#f2c69c', `stroke="${muc}" stroke-width="5"`)}${saoSang(128, 190, 20)}${saoSang(520, 170, 24)}` }) }),
+    truong: () => ({ than: chanDung({ ...DAN.duong, kinh: 'tron', ao: ['#2b2f5e', '#121436'], co: '#f2c14e', nep: '#f2c14e', hoa: '#8f9ad8', may: 'quyet', mieng: 'mim', tay: null, truoc: DAN.ong.truoc, rau: DAN.chu.rau }, { truoc:
+        `<g transform="translate(262 584)">${duong('M-132 -14 C-132 -66 -70 -78 0 -78 C76 -78 136 -62 136 -12 C136 44 76 70 0 70 C-74 70 -132 42 -132 -14 Z', '#c8642a', `stroke="${muc}" stroke-width="8"`)}${net('M-78 -10 Q0 22 84 -10', '#3a140a', 20)}${net('M-96 -46 Q0 -76 100 -44', '#ffb070', 9, 'opacity=".7"')}${tron(112, 12, 12, vang, `stroke="${muc}" stroke-width="4"`)}${net('M118 20 q26 30 8 60', '#d4222c', 8)}</g>
+        ${net('M448 520 L372 590', '#6d3a1c', 16)}${tron(372, 590, 24, '#a85a2a', `stroke="${muc}" stroke-width="6"`)}${bau(454, 514, 30, 26, '#eab98c', `stroke="${muc}" stroke-width="6"`)}
+        ${net('M404 534 q-28 -8 -44 -34 M420 512 q-12 -24 -10 -50 M388 558 q-34 4 -60 -8', '#fff3c8', 7, 'opacity=".9"')}` }) }),
+    bom: () => ({ than: chanDung({ ...DAN.ti, ao: ['#6fae3c', '#2f6214'], co: '#fff1cf', mieng: 'ho', mat: 'nhay', tay: null }, { truoc:
+        `<g transform="translate(428 496) rotate(16)">${net('M0 96 L-6 196', '#8a6428', 20)}${duong('M0 104 C-86 96 -132 20 -118 -60 C-104 -138 -46 -176 0 -182 C46 -176 104 -138 118 -60 C132 20 86 96 0 104 Z', '#e0b865', `stroke="${muc}" stroke-width="8"`)}${Array.from({ length: 9 }, (_, i) => { const g = (i - 4) / 4; return net(`M0 100 Q${g * 60} ${-10} ${g * 104} ${-110 - (1 - Math.abs(g)) * 60}`, '#a5781f', 5); }).join('')}${net('M-112 -40 Q0 -8 112 -40', '#d4222c', 10)}</g>
+        ${bau(420, 636, 32, 26, '#f4b48a', `stroke="${muc}" stroke-width="5"`)}${dongXu(126, 250, .7, 20)}${phaoVien(118, 450, -30)}<g transform="translate(160 590)">${duong('M-46 -34 H46 V34 H-46 Z', '#57993c', `stroke="${muc}" stroke-width="6" stroke-linejoin="round"`)}${net('M-46 0 H46 M0 -34 V34', '#f0dc9c', 8)}</g>${saoSang(470, 130, 22)}` }) })
+};
+export const VAI_THE = Object.keys(VE_THE);
+/** Thẻ vai 600×900, chừa dải giấy dưới để trò viết tên. */
+export function theVai(v) { const r = rand(31 + VAI_THE.indexOf(v) * 7); return khung(NEN_THE, VE_THE[v]().than, r); }
+
+// ---------- Đồ vật cho từng chuyện trong làng ----------
+export function moGo() {
+    return svg(240, 200, `<g transform="translate(112 118)">${duong('M-100 -10 C-100 -52 -52 -62 0 -62 C58 -62 104 -48 104 -8 C104 36 58 56 0 56 C-56 56 -100 34 -100 -10 Z', '#c8642a', `stroke="${muc}" stroke-width="7"`)}${net('M-60 -8 Q0 16 66 -8', '#3a140a', 16)}${net('M-74 -36 Q0 -60 78 -34', '#ffb070', 7, 'opacity=".7"')}${tron(86, 10, 9, vang, `stroke="${muc}" stroke-width="3"`)}</g>`);
+}
+export function dui() { return svg(60, 160, `${net('M30 150 V44', '#6d3a1c', 14)}${tron(30, 34, 24, '#a85a2a', `stroke="${muc}" stroke-width="6"`)}${bau(22, 26, 7, 9, '#fff', 'opacity=".4"')}`); }
+export function quatMo() {
+    return svg(260, 320, `<g transform="translate(130 188)">${net('M0 88 L0 124', '#8a6428', 18)}${duong('M0 98 C-80 90 -120 20 -108 -54 C-96 -126 -42 -164 0 -170 C42 -164 96 -126 108 -54 C120 20 80 90 0 98 Z', '#e0b865', `stroke="${muc}" stroke-width="7"`)}${Array.from({ length: 9 }, (_, i) => { const g = (i - 4) / 4; return net(`M0 94 Q${g * 54} -10 ${g * 96} ${-102 - (1 - Math.abs(g)) * 56}`, '#a5781f', 4.5); }).join('')}${net('M-102 -36 Q0 -6 102 -36', '#d4222c', 9)}</g>`);
+}
+export function cuonSo() {
+    return svg(260, 180, `<g>${duong('M40 34 H220 V146 H40 Z', '#f6e3bd', `stroke="${muc}" stroke-width="5" stroke-linejoin="round"`)}${[62, 84, 106, 128].map((y, i) => net(`M66 ${y} H${i === 3 ? 150 : 194}`, '#a5121d', 6, 'opacity=".8"')).join('')}${tron(190, 126, 17, '#c8202b')}${tron(190, 126, 8, vang)}
+        ${[30, 230].map(x => `<rect x="${x - 16}" y="20" width="32" height="140" rx="16" fill="#c8202b" stroke="${muc}" stroke-width="5"/><rect x="${x - 10}" y="6" width="20" height="18" rx="7" fill="${vang}" stroke="${muc}" stroke-width="4"/><rect x="${x - 10}" y="156" width="20" height="18" rx="7" fill="${vang}" stroke="${muc}" stroke-width="4"/>`).join('')}</g>`);
+}
+export function mayTao() {
+    const m = mo(2);
+    return svg(300, 120, `<defs>${m.def}</defs><g filter="${m.url}">${[[70, 72, 56, 30], [130, 56, 66, 42], [196, 64, 62, 36], [240, 82, 44, 24], [150, 84, 104, 28]].map(([x, y, rx, ry]) => bau(x, y, rx, ry, '#eaf2ff')).join('')}${net('M40 84 q30 16 56 2 M180 92 q34 14 62 -2 M100 56 q22 -18 46 -4', '#9fc0f0', 5)}</g>`);
+}

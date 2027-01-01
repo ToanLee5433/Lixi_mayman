@@ -23,6 +23,7 @@ function kinDao(S, now) {
             if (!g?.vai || k === u) return;
             assert.ok(v.p[k].lat || thien || (soi && C.laSoi(v.p[k].vai)), `ghế ${u} thấy vai ghế ${k} ở chặng ${v.pha}`);
         });
+        if (!thien) o.ghe.forEach((g, k) => assert.ok(!g?.ra?.cach, `ghế ${u} biết ghế ${k} rời làng vì gì ở chặng ${v.pha}`));
         const s = JSON.stringify(o);
         for (const khoa of ['"hat"', '"thuoc":{"cuu"', '"neuTruoc"', '"soiChon"', '"log"']) {
             if (khoa === '"thuoc":{"cuu"' && p?.vai === 'lang') continue;
