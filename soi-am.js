@@ -107,7 +107,12 @@ const SoiAm = (() => {
         }
         gio.g.gain.linearRampToValueAtTime(laDem ? .06 : .018, ac.currentTime + 1.5);
     }
-    async function nap(url) { if (!mo()) return; giong = await ac.decodeAudioData(await (await fetch(url)).arrayBuffer()).catch(() => null); }
+    async function nap(url) {
+        if (!mo()) return;
+        // Địa chỉ data: tự giải mã, vì trang bị khóa kết nối (CSP) có thể chặn fetch.
+        const du = url.startsWith('data:') ? Uint8Array.from(atob(url.slice(url.indexOf(',') + 1)), c => c.charCodeAt(0)).buffer : await (await fetch(url)).arrayBuffer();
+        giong = await ac.decodeAudioData(du).catch(() => null);
+    }
     /** Ông từ đọc một câu; trả về số giây. */
     function noi(doan) {
         if (!ac || !giong || !doan) return 0;
