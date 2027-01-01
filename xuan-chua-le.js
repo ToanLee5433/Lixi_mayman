@@ -87,7 +87,7 @@ export async function diLe(m) {
         dungH(-.6, -43.4); mayH(0, 2.5, -39.2, 0, 1.0, -46.6, 64);
         await chang('Đền Thánh', 'Sau chùa Phật là đền thờ Thiền sư Dương Không Lộ: Giá Roi, Thiêu Hương, Phụ Quốc rồi Thượng Điện. Lễ Thánh thì chắp tay vái.', 'Chắp tay vái');
         p.dang = 'vai'; for (let i = 0; i < 3; i++) { keu('cac', { vol: .3, pitch: .8 }); await cho(800 * nhanh + 100); } p.dang = '';
-        mayH(4.4, 2.35, -46.8, 5.3, 1.3, -49.9, 60);
+        mayH(3.5, 2.35, -47.5, 4.3, 1.25, -50.9, 60);
         await chang('Thiêu Hương', 'Hai đầu hiên có đôi ngựa gỗ, một hồng một bạch. Trong cùng là Thượng Điện, cung cấm, thường đóng cửa.', 'Ra gác chuông');
         await toi(true); dungH(2, -40.9); mayH(-5.5, 5.2, -40.4, 5.5, .8, -40.9, 58); canh.catMay(); await toi(false);
         await di([[2, -40.9], [9.4, -40.9], [9.4, -68.3], [2.2, -68.6]], 5600, 4.6, 6.5);

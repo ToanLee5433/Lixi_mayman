@@ -18,9 +18,10 @@ const vs = `attribute vec4 aC;varying vec3 vC,vW,vN;varying float vK;uniform flo
 void main(){vK=aC.a;vC=pow(aC.rgb/255.,vec3(2.2));vec4 w=modelMatrix*vec4(position,1.);vN=normalize(mat3(modelMatrix)*normal);
 if(vK>6.5&&vK<7.5){w.x+=sin(uT*2.1+w.x*1.7+w.y*2.3)*.06;w.z+=cos(uT*1.7+w.x*2.1+w.y)*.09;}vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
 // k: 0 mờ, 1 bóng, 2 vàng, 3 tự sáng, 4 gạch lát, 5 mái ngói, 6 gỗ, 7 vải và lá bay, 8 đá, 9 cỏ
-const fs = `${chung}varying vec3 vC;varying float vK;
-float nh(vec2 q){return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);}
-float on(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(nh(i),nh(i+vec2(1,0)),f.x),mix(nh(i+vec2(0,1)),nh(i+1.),f.x),f.y);}
+// Hạt nhiễu lấy từ một ảnh 128x128 dựng sẵn: một lần đọc ảnh thay cho bốn phép sin, card yếu đỡ hẳn
+const fs = `${chung}varying vec3 vC;varying float vK;uniform sampler2D uOn;
+float nh(vec2 q){return texture2D(uOn,(q+.5)/128.).r;}
+float on(vec2 q){vec2 i=floor(q),f=fract(q);return texture2D(uOn,(i+f*f*(3.-2.*f)+.5)/128.).r;}
 void main(){float k=floor(vK+.5);vec3 c=vC,N=normalize(vN),V=normalize(uCam-vW);
 vec3 Q=vW-vec3(0.,0.,${ZH}.);float xa=smoothstep(55.,12.,length(uCam-vW));
 if(k==4.){ // gạch vuông nung đỏ, mạch vữa xám, viên đậm viên nhạt, chỗ ám rêu
@@ -42,8 +43,8 @@ float t=on(Q.xz*.8),m=on(Q.xz*6.5);c*=.72+.34*t+.3*mix(.5,m,xa);c=mix(c,vec3(.2,
 if(!gl_FrontFacing)N=-N;
 vec3 S=normalize(vec3(.45,.75,.5));float nang=max(dot(N,S),0.),tr=N.y*.5+.5,bong=mix(.62,1.,smoothstep(-.1,1.1,vW.y));
 vec3 ngay=c*(mix(vec3(.34,.27,.22),vec3(.52,.60,.76),tr)+vec3(1.,.86,.62)*nang*.95)*bong;
-vec3 dem=c*(vec3(.045,.055,.120)+vec3(.09,.11,.20)*max(dot(N,normalize(vec3(-.5,.7,.3))),0.)+denLong(vW,N)*.9)*bong;
-vec3 o=mix(ngay,dem,uDem);
+vec3 o=ngay;
+if(uDem>.002)o=mix(ngay,c*(vec3(.045,.055,.120)+vec3(.09,.11,.20)*max(dot(N,normalize(vec3(-.5,.7,.3))),0.)+denLong(vW,N)*.9)*bong,uDem); // ban ngày khỏi tính đèn lồng
 if(k==1.||k==2.){float s=pow(max(dot(N,normalize(S+V)),0.),k==2.?20.:44.);o+=vec3(1.,.82,.45)*s*(k==2.?.55:.18)*(1.-uDem*.6);if(k==2.)o+=c*.12;}
 if(k==3.)o=c*(1.1+.25*uDem+.06*sin(uT*7.+vW.x*4.));
 gl_FragColor=vec4(suong(o,vW),1.);
@@ -149,6 +150,8 @@ function coHoi(t, x, z, h = 2.9, i = 0) {
 export function dungHoi(uCam, uT, { nhe = false } = {}) {
     const goc = new T.Group(); goc.position.z = ZH; goc.visible = false; const rac = [];
     const U = { uCam, uT, uDem: { value: 0 } };
+    const anhOn = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), d = x.createImageData(128, 128); let s = 7; for (let i = 0; i < d.data.length; i += 4) { s = s * 16807 % 2147483647; d.data[i] = d.data[i + 1] = d.data[i + 2] = s >> 9 & 255; d.data[i + 3] = 255; } x.putImageData(d, 0, 0); const a = new T.CanvasTexture(c); a.wrapS = a.wrapT = 1000; a.minFilter = a.magFilter = 1006; a.generateMipmaps = false; return a; })(); // lặp lại, lọc thẳng
+    U.uOn = { value: anhOn }; rac.push(anhOn);
     const vat = new T.ShaderMaterial({ side: T.DoubleSide, vertexShader: vs, fragmentShader: fs, uniforms: U }); rac.push(vat);
     const luoi = (t, cha = goc, m = vat) => { const g = t.xong(), o = new T.Mesh(g, m); o.frustumCulled = false; cha.add(o); rac.push(g); return o; };
     const nhom = (ve, cha = goc) => { const g = new T.Group(), t = tho(); ve(t); luoi(t, g); cha.add(g); return g; };
@@ -161,7 +164,7 @@ export function dungHoi(uCam, uT, { nhe = false } = {}) {
     const nuoc = new T.ShaderMaterial({ uniforms: U, vertexShader: 'varying vec3 vW,vN;void main(){vN=vec3(0.,1.,0.);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}', fragmentShader: nuocFS }); rac.push(nuoc);
     const keo = dungKeo({ goc, luoi, nhom, rac, nhe, nuoc });
     // Thiêu Hương: đôi ngựa thờ hồng và bạch đứng trên bệ có bánh, đủ bờm, đuôi, yên cương và tua; quay chếch vào gian giữa
-    for (const [sd, mau, bom] of [[-1, '#9c241a', '#2a1410'], [1, '#e9e3d5', '#b9ac93']]) { const g = nhom(t => nguaTho(t, mau, bom)); g.position.set(sd * 5.3, .3, -49.9); g.rotation.y = -sd * .75; }
+    for (const [sd, mau, bom] of [[-1, '#9c241a', '#2a1410'], [1, '#e9e3d5', '#b9ac93']]) { const g = nhom(t => nguaTho(t, mau, bom)); g.position.set(sd * 4.3, .3, -50.9); g.rotation.y = -sd * .75; }
     const co = tho(); let iCo = 0; for (const s of [-1, 1]) { for (const x of [5, 13, 20]) coHoi(co, s * x - (s < 0 ? .7 : 0), 3.75, 2.9, iCo++); for (const z of [-5, -10, -15]) coHoi(co, s * 15.3 - (s < 0 ? .8 : 0), z, 3.2, iCo++); for (const z of [7, 14, 21]) coHoi(co, s * 45.3 - (s < 0 ? .8 : 0), z, 3.0, iCo++); } for (const x of [-9.5, 8.8]) coHoi(co, x, -19, 3.8, iCo++);
     for (const z of [-9, -14.5]) { co.them(ong(cung(20, u => [-15.6 + u * 31.2, 3.7 - Math.sin(u * PI) * .6, z]), .012, 3), '#3a1a10', 0); for (const s of [-1, 1]) co.them(ong([[s * 15.6, 0, z], [s * 15.6, 3.75, z]], .05, 5), '#6a4020', 0); for (let i = 1; i < 18; i++) { const u = i / 18; co.them(cau(6), '#ff4a1c', 3, { p: [-15.6 + u * 31.2, 3.48 - Math.sin(u * PI) * .6, z], s: [.17, .2, .17] }); } }
     const coG = new T.Group(); luoi(co, coG); goc.add(coG);

@@ -64,7 +64,7 @@ export async function daoChua(m, g, { batDau = 'cong', xong = 'Xong' } = {}) {
         di = { duong, d, L, s: 0, n, toc: Math.max(7, L / 9) * (calm ? 2 : 1), luc: performance.now(), h: null };
         S.nhin = [0, 0]; bangDi(ten);
     };
-    const diToi = n => { so.hidden = true; keu('dap', { vol: .35 }); const q = NOI[n], nut = Object.keys(NUT).reduce((a, k) => Math.hypot(NUT[k][0] - q.stand[0], NUT[k][1] - q.stand[1]) < Math.hypot(NUT[a][0] - q.stand[0], NUT[a][1] - q.stand[1]) ? k : a); buoc([...duongDi(...o(), nut), q.stand], n, q.ten); };
+    const diToi = n => { so.hidden = true; keu('dap', { vol: .35 }); const q = NOI[n], nut = Object.keys(NUT).reduce((a, k) => Math.hypot(NUT[k][0] - q.stand[0], NUT[k][1] - q.stand[1]) < Math.hypot(NUT[a][0] - q.stand[0], NUT[a][1] - q.stand[1]) ? k : a); buoc([...duongDi(...o(), nut), ...(q.qua || []), q.stand], n, q.ten); };
 
     function moSoDo() {
         so.innerHTML = `<div class="xuan-sodo-dau"><h2>Sơ đồ chùa Keo</h2><button class="btn" data-v="dong">Đóng</button></div>${veSoDo(o(), NOI[i].id)}<div class="xuan-sodo-ds">${NOI.map((q, n) => `<button data-noi="${n}"${n === i ? ' aria-current="true"' : ''}><b>${n + 1}</b>${NGAN[q.id]}</button>`).join('')}</div>`;
