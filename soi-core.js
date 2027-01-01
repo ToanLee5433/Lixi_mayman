@@ -37,6 +37,11 @@ const SoiCore = (() => {
 
     // Giây của từng chặng. Đêm dài đúng bằng nhau dù ai bấm nhanh hay chậm, để không ai đoán được gì qua nhịp.
     const GIO = { chia: 30, dem: 30, dem2: 16, sang: 14, sangYen: 9, bo: 45, bien: 25, phan: 15, xu: 9, phao: 16 };
+    // Sức của hai vai phe ba giành cả ván, chỉnh theo số đo (tools/do-vai-soi.cjs đổi được để so sánh).
+    // hoCach: mấy đêm hồ ly tha một người. hoSoi: thầy bói soi trúng hồ ly thì nó mất mạng.
+    // diaDoi: đội lân phải từng rủ được chừng này phần làng thì Ông Địa mới thắng.
+    const SUC = { hoCach: 3, hoSoi: true, diaDoi: .5 };
+    const doiCanLan = n => Math.ceil(n * SUC.diaDoi);
     const NHANH = { chia: 14, dem: 16, dem2: 10, sang: 9, sangYen: 6, bo: 30, bien: 10, phan: 10, xu: 7, phao: 10 };
     const giayBan = (song, nhanh) => nhanh ? 25 : Math.min(150, 45 + song * 9);
 
@@ -181,7 +186,7 @@ const SoiCore = (() => {
             if (laSoi(p.vai)) return 'can';
             if (['boi', 'mut', 'neu', 'canh', 'ruou', 'dia'].includes(p.vai)) return p.vai;
             if (p.vai === 'tuan') return v.d >= 2 && p.dan ? 'tuan' : 'nghi';
-            if (p.vai === 'ho') return v.d % 3 === 0 ? 'ho' : 'nghi';
+            if (p.vai === 'ho') return v.d % SUC.hoCach === 0 ? 'ho' : 'nghi';
             if (p.vai === 'mai' && v.d === 1 && !v.doi) return 'doi';
             return 'nghi';
         }
@@ -285,7 +290,7 @@ const SoiCore = (() => {
         }
         const ho = tinh('ho');
         let moi = -1;
-        if (ho !== undefined && v.d % 3 === 0) { moi = chon(ho); if (moi >= 0 && moi !== ho && v.p[moi]?.song) { qua(moi, ho); don(moi, 'ho'); } else moi = -1; }
+        if (ho !== undefined && v.d % SUC.hoCach === 0) { moi = chon(ho); if (moi >= 0 && moi !== ho && v.p[moi]?.song) { qua(moi, ho); don(moi, 'ho'); } else moi = -1; }
         const tuan = tinh('tuan');
         let ban = -1;
         if (tuan !== undefined && v.d >= 2 && v.p[tuan].dan) { ban = chon(tuan); if (ban >= 0 && ban !== tuan && v.p[ban]?.song) { v.p[tuan].dan = 0; qua(ban, tuan); don(ban, 'tuan'); } else ban = -1; }
@@ -301,6 +306,8 @@ const SoiCore = (() => {
         const mai = ai('mai');
         if (v.d === 1 && v.doi && mai !== undefined && mai !== say) for (const y of v.doi) qua(y, mai);
         const boi = tinh('boi'), soiAi = boi === undefined ? -1 : chon(boi); qua(soiAi, boi);
+        const loHo = SUC.hoSoi && soiAi >= 0 && v.p[soiAi]?.vai === 'ho'; // hồ ly bị soi trúng thì lòi đuôi, nêu hay sức dai cũng không đỡ
+        if (loHo && !chet.some(c => c[0] === soiAi)) chet.push([soiAi, 'boi']);
         const mut = tinh('mut');
         let cap = null;
         if (mut !== undefined) { const a = chon(mut), b = chon2(mut); if (a >= 0 && b >= 0 && a !== b) { cap = [a, b]; qua(a, mut); qua(b, mut); } }
@@ -313,7 +320,7 @@ const SoiCore = (() => {
             const p = v.p[i];
             let thu = { d: v.d, k: 'mo', c: Math.floor(rnd() * 24) };
             if (i === say) thu = { d: v.d, k: 'say' };
-            else if (p.vai === 'boi') { if (soiAi >= 0) thu = { d: v.d, k: 'boi', x: soiAi, soi: raSoi(soiAi) }; }
+            else if (p.vai === 'boi') { if (soiAi >= 0) thu = { d: v.d, k: 'boi', x: soiAi, soi: raSoi(soiAi), ...(loHo ? { duoi: true } : {}) }; }
             else if (p.vai === 'mut') { if (cap) thu = { d: v.d, k: 'mut', x: cap[0], y: cap[1], cung: phe(cap[0]) === phe(cap[1]) }; }
             else if (p.vai === 'hang') thu = { d: v.d, k: 'hang', n: canhHai(i).filter(raSoi).length, ai: canhHai(i) };
             else if (p.vai === 'canh') { if (trong >= 0) thu = { d: v.d, k: 'canh', x: trong, ai: [...(ghe[trong] || [])].filter(k => k !== i).sort((a, b) => a - b) }; }
@@ -366,7 +373,7 @@ const SoiCore = (() => {
         const ho = song.find(i => v.p[i].vai === 'ho'), dia = song.find(i => v.p[i].vai === 'dia');
         // Đôi uyên ương khác phe còn đúng hai đứa thì hai đứa thắng.
         if (v.doi && song.length <= 2 && v.doi.every(i => v.p[i].song) && VAI[v.p[v.doi[0]].vai].phe !== VAI[v.p[v.doi[1]].vai].phe) return 'doi';
-        if (dia !== undefined && song.length > 1 && song.every(i => i === dia || v.doiLan[i])) return 'dia';
+        if (dia !== undefined && song.length > 1 && Object.keys(v.doiLan).length >= doiCanLan(Object.keys(v.p).length) && song.every(i => i === dia || v.doiLan[i])) return 'dia';
         if (ho !== undefined) return song.length <= 2 ? 'ho' : ''; // còn hồ ly thì chưa phe nào được tính là thắng
         if (!soi) return 'lang';
         if (soi >= song.length - soi) return 'soi';
@@ -635,7 +642,7 @@ const SoiCore = (() => {
             const me = { vai: p.vai, song: p.song, ghi: p.ghi, chon: p.chon, chon2: p.chon2, viec: viecDem(S, i), kenh: kenhDuoc(S, i), cuu: !!p.cuu };
             if (me.viec) { me.duoc = ghe.map((_, k) => k).filter(k => chonDuoc(S, i, k)); if (HAI.includes(me.viec)) me.hai = true; }
             if (p.vai === 'no') { me.muc = p.muc; me.songThang = !!p.songThang; }
-            if (p.vai === 'dia') me.lan = Object.keys(v.doiLan).map(Number);
+            if (p.vai === 'dia') { me.lan = Object.keys(v.doiLan).map(Number); me.lanCan = doiCanLan(Object.keys(v.p).length); }
             if (v.doiLan[i]) me.trongLan = true;
             if (p.vai === 'tuan') me.dan = p.dan;
             if (laSoi(p.vai) && v.hai === v.d) me.doiCan = true;
@@ -656,6 +663,6 @@ const SoiCore = (() => {
         return o;
     }
 
-    return { TOI_DA, IT_NHAT, VAI, DAC_BIET, BO, BO_SO, GIO, CAU_DEM, laSoi, boVai, baiTuy, loiBo, uocLuong, soSoi, cauKhai, taoPhong, vao, roi, rot, lam, den, han, xem, gheCua, sach };
+    return { TOI_DA, IT_NHAT, VAI, DAC_BIET, BO, BO_SO, GIO, SUC, CAU_DEM, laSoi, boVai, baiTuy, loiBo, uocLuong, soSoi, cauKhai, taoPhong, vao, roi, rot, lam, den, han, xem, gheCua, sach };
 })();
 if (typeof module !== 'undefined') module.exports = SoiCore;

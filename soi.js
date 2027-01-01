@@ -43,8 +43,8 @@ const Soi = (() => {
         tai: ['Sói đông bằng bà con còn lại.', 'Cùng bầy tha mồi, rồi nghe lén một người để biết đúng vai của họ.', 'Tìm Thầy Bói, Bà Lang cho bầy.'],
         no: ['Làng bỏ phiếu đuổi đúng con nợ của bạn, lúc bạn còn trong làng.', 'Xem thẻ để biết con nợ. Đêm chọn người bạn nghi.', 'Dắt làng nghi con nợ, đừng lộ quá.'],
         khach: ['Còn ở trong làng lúc tàn cuộc, phe nào thắng cũng được.', 'Đêm chọn người bạn thấy khả nghi.', 'Đỡ được một đòn đêm. Sống dai là thắng.'],
-        ho: ['Sống tới khi làng còn nhiều nhất hai người.', 'Cứ ba đêm (đêm 3, 6, 9) tha đi một người.', 'Sói cũng cắn được bạn. Núp cho khéo, để hai bên tự đánh nhau.'],
-        dia: ['Mọi người còn lại đều đã vào đội lân của bạn.', 'Mỗi đêm rủ một người vào đội lân.', 'Người được rủ biết mình trong đội, đừng để họ nghi bạn.']
+        ho: ['Sống tới khi làng còn nhiều nhất hai người.', 'Cứ ba đêm (đêm 3, 6, 9) tha đi một người.', 'Thầy Bói soi trúng là bạn lòi đuôi, mất mạng. Sói cũng cắn được. Núp cho khéo.'],
+        dia: ['Đội lân từng rủ được ít nhất nửa làng, và ai còn lại cũng ở trong đội.', 'Mỗi đêm rủ một người vào đội lân.', 'Người được rủ biết mình trong đội, đừng để họ nghi bạn.']
     };
     const PHE = { lang: 'Phe làng', soi: 'Phe sói', rieng: 'Phe thứ ba' };
     const thongTinVai = v => { const [thang, viec, meo] = THE[v]; return { phe: PHE[C.VAI[v].phe], thang: thang.toLowerCase(), viec, meo }; };
@@ -181,7 +181,7 @@ const Soi = (() => {
         const dangChon = () => { const me = v.me; if (chonTam) return chonTam; if (me.viec === 'thuoc') return me.cuu ? [me.can] : me.chon >= 0 ? [me.chon] : []; return [me.chon, me.hai ? me.chon2 : -1].filter(x => x >= 0); };
         const thu = g => {
             switch (g.k) {
-                case 'boi': return `Quẻ đêm ${g.d}: <b>${esc(ten(g.x))}</b> ${g.soi ? '<em class="do">là SÓI</em>' : 'không phải sói'}.`;
+                case 'boi': return g.duoi ? `Quẻ đêm ${g.d}: <b>${esc(ten(g.x))}</b> lòi đuôi chồn! Đúng Hồ Ly Tinh, nó mất mạng ngay trong đêm.` : `Quẻ đêm ${g.d}: <b>${esc(ten(g.x))}</b> ${g.soi ? '<em class="do">là SÓI</em>' : 'không phải sói'}.`;
                 case 'soi': return g.x >= 0 ? `Đêm ${g.d}: bầy sói nhắm <b>${esc(ten(g.x))}</b>${g.x2 >= 0 ? ` và <b>${esc(ten(g.x2))}</b>` : ''}.` : `Đêm ${g.d}: bầy sói chỉ nhận mặt nhau.`;
                 case 'say': return `Đêm ${g.d}: bạn say mèm vì rượu nếp, chẳng làm được gì.`;
                 case 'mut': return `Đêm ${g.d}: <b>${esc(ten(g.x))}</b> và <b>${esc(ten(g.y))}</b> ${g.cung ? '<em>cùng phe</em>' : '<em class="do">khác phe</em>'}.`;
@@ -652,7 +652,7 @@ const Soi = (() => {
             const thuoc = (me.thuoc ? `<p>Thuốc cứu: ${me.thuoc.cuu ? 'còn' : 'đã dùng'} · Thuốc ngủ: ${me.thuoc.doc ? 'còn' : 'đã dùng'}</p>` : '')
                 + (me.dan !== undefined ? `<p>Gậy tuần đinh: ${me.dan ? 'còn một cú' : 'đã vung'}</p>` : '')
                 + (me.muc >= 0 ? `<p class="thuong">Con nợ: <b>${esc(ten(me.muc))}</b></p>` : me.songThang ? '<p class="thuong">Mất con nợ: sống tới cuối là thắng.</p>' : '')
-                + (me.lan?.length ? `<p>Đội lân: ${me.lan.map(i => esc(ten(i))).join(', ')}.</p>` : '')
+                + (me.lanCan ? `<p>Đội lân đã rủ ${me.lan.length}/${me.lanCan} người${me.lan.length ? `: ${me.lan.map(i => esc(ten(i))).join(', ')}` : ''}.</p>` : '')
                 + (me.trongLan ? '<p class="thuong">Bạn đang trong đội lân của Ông Địa.</p>' : '')
                 + (me.doiCan ? '<p class="bay">Bầy nổi điên: đêm nay tha được hai nhà.</p>' : '');
             const dem_ = v.pha === 'dem' || v.pha === 'dem2';
