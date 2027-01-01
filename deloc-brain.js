@@ -150,7 +150,8 @@ const DeLocBrain = (() => {
         const m = plain.match(/\b(19[2-9]\d|20[0-2]\d)\b/);
         if (!m || Number(m[1]) > 2026) return;
         const y = Number(m[1]), c = chi[y % 12];
-        return { text: 'Sinh năm ' + y + ' là ' + canChi(y) + ', ' + tuoi[c] + '. ' + (c === 'Mùi' ? '2027 là năm tuổi của bạn, Dê bao che hết! ' : '') + 'Nếu sinh trước Tết năm đó thì tính là ' + canChi(y - 1) + ' nhé.', mood: 'ngau', open: 'chiso' };
+        // Người hỏi có thể đang hỏi cho con hay cho ông bà, nên không gọi là "tuổi của bạn".
+        return { text: 'Sinh năm ' + y + ' là ' + canChi(y) + ', ' + tuoi[c] + '. Năm 2027 tròn ' + (2027 - y) + ' tuổi, tính tuổi mụ là ' + (2028 - y) + '. ' + (c === 'Mùi' ? 'Đúng năm tuổi luôn, Dê bao che hết! ' : '') + 'Nếu sinh trước Tết năm đó thì tính là ' + canChi(y - 1) + ' nhé.', mood: 'ngau', open: 'chiso' };
     }
     function countdown(plain, now) {
         if (!/\b(bao nhieu ngay|may ngay|bao lau|khi nao|bao gio|ngay nao|con may)\b.*\b(tet|giao thua|mung mot)\b|\b(tet|giao thua)\b.*\b(bao nhieu ngay|may ngay|bao lau|ngay nao|khi nao|bao gio)\b/.test(plain)) return;
