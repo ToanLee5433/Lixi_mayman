@@ -469,6 +469,7 @@ def _mat_nga(da=None, so=(13000, 1800), phong=None, toc=False, mat=None, mai=Fal
 
     tam_x, ban, tam_y = .0785, .0128, 1.5468                    # lòng đen tròn, mí trên che một phần
     xm = np.array((0, .010, .020, .030, .040, .049))
+    nang = lambda x: m.get('cuoi', 0) * (np.abs(x) / (.049 * rm)) ** 2          # hai khoé miệng nhếch lên khi cười
     net = {}
     for s in (-1, 1):
         def dan(ds, lech, s=s):
@@ -480,11 +481,11 @@ def _mat_nga(da=None, so=(13000, 1800), phong=None, toc=False, mat=None, mai=Fal
                   manh(s, xd, lambda x: np.minimum(tam_y + cung_(x), mi_tren(x)), lambda x: np.maximum(tam_y - cung_(x), mi_duoi(x)), .0056, 9),
                   dan(list(zip(tren_x, tren_y)), .0060),                                                                   # mí trên
                   dan(list(zip(duoi_x[1:-1], [y - .0006 for y in duoi_y[1:-1]])), .0022),                                  # mí dưới
-                  manh(s, xm * rm, lambda x: np.interp(x / rm, xm, (1.4122, 1.4146, 1.4126, 1.4092, 1.4064, 1.4048)),     # môi trên
-                       lambda x: np.interp(x / rm, xm, (1.4030, 1.4032, 1.4034, 1.4036, 1.4040, 1.4046)), .0012, 7, .0048),
-                  manh(s, xm * rm, lambda x: np.interp(x / rm, xm, (1.4028, 1.4030, 1.4032, 1.4035, 1.4040, 1.4046)),     # môi dưới
-                       lambda x: np.interp(x / rm, xm, (1.3942, 1.3946, 1.3960, 1.3984, 1.4016, 1.4044)), .0012, 7, .0052),
-                  dan(list(zip(xm * rm, (1.4030, 1.4031, 1.4033, 1.4036, 1.4040, 1.4048))), .0040))                       # khe môi khép
+                  manh(s, xm * rm, lambda x: np.interp(x / rm, xm, (1.4122, 1.4146, 1.4126, 1.4092, 1.4064, 1.4048)) + nang(x),     # môi trên
+                       lambda x: np.interp(x / rm, xm, (1.4030, 1.4032, 1.4034, 1.4036, 1.4040, 1.4046)) + nang(x), .0012, 7, .0048),
+                  manh(s, xm * rm, lambda x: np.interp(x / rm, xm, (1.4028, 1.4030, 1.4032, 1.4035, 1.4040, 1.4046)) + nang(x),     # môi dưới
+                       lambda x: np.interp(x / rm, xm, (1.3942, 1.3946, 1.3960, 1.3984, 1.4016, 1.4044)) + nang(x), .0012, 7, .0052),
+                  dan([(x, y + nang(x)) for x, y in zip(xm * rm, (1.4030, 1.4031, 1.4033, 1.4036, 1.4040, 1.4048))], .0040))                       # khe môi khép
 
     def ve(L):
         for s in (-1, 1):

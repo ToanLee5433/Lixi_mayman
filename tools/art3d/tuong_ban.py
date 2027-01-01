@@ -203,8 +203,8 @@ def rau_bac(L):
     def chom(u, v):
         rong = .118 * (1 - v ** 2.1) * (.5 + .5 * min(1, v * 3.5)) + .004
         x = (u - .5) * 2 * rong + .008 * math.sin(v * 7 + u * 5)
-        y = 1.285 - .42 * v - .03 * (1 - (2 * u - 1) ** 2) * (1 - v)
-        z = .2 * (1 - v) + mat_truoc(0, .88, .075) * v + .045 * math.sin(PI * v) + .025 * (1 - (2 * u - 1) ** 2) + .006 * math.sin(u * 7 * PI)
+        y = 1.285 - .33 * v - .03 * (1 - (2 * u - 1) ** 2) * (1 - v)
+        z = .2 * (1 - v) + mat_truoc(0, .955, .075) * v + .045 * math.sin(PI * v) + .025 * (1 - (2 * u - 1) ** 2) + .006 * math.sin(u * 7 * PI)
         return V3(x, y, z)
 
     L.tam(chom, 22, 14, TRANG_RAU, .5, day=.016)
@@ -243,7 +243,7 @@ def than_duc_ong():
         _dai_lung(L)
 
     da = (232, 192, 152, 1)          # mặt hồng ngà, không đỏ
-    return ([_luoi(ve)] + _dau(da, {'may': (226, 220, 206, 1), 'mo': 1.22, 'tron': (1.06, 1.02, 1.0)}) + [_luoi(mu_duc_ong), _luoi(rau_bac)]
+    return ([_luoi(ve)] + _dau(da, {'may': (226, 220, 206, 1), 'mo': 1.28, 'cuoi': .007, 'mieng': .96, 'tron': (1.06, 1.02, 1.0)}) + [_luoi(mu_duc_ong), _luoi(rau_bac)]
             + [_ban(da, (-.23, .43, .33), (-.12, -.22, 1), (0, -1, -.1), .32, -1),       # tay phải pho úp, ngón co trên gối
                _ban(da, (.25, .4, .34), (-.75, -.06, .66), (0, -1, 0), .1, 1)])           # tay trái duỗi ngón đặt trên đùi
 
