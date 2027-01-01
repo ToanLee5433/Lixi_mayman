@@ -4,7 +4,7 @@
 // Vẽ bằng three.js (giấy phép MIT). Trục: bắc là +z, tây là +x.
 import * as T from './three.js?v=188';
 import { tai as moGoi } from './chay-canh.js?v=sua1';
-import { dungChua, Z0 } from './xuan-chua.js?v=hoi1';
+import { dungChua, Z0 } from './xuan-chua.js?v=hoi2';
 /* global XuanCore */ const C = XuanCore;
 const taiDau = cg => moGoi(null, `art/3d/duxuan-dau${cg}.bin?v=xuan4`);
 export const tai = async (bao, cg = 7) => { const [than, dau] = await Promise.all([moGoi(bao, 'art/3d/duxuan-nguoi.bin?v=xuan4'), taiDau(cg)]); return { ...than, ...dau }; };
@@ -21,7 +21,7 @@ vec3 phu(vec3 c,vec3 W){float d=length(W-uCam);float f=1.-exp(-d*d*.00034*(1.-.8
 const dinhGL = `attribute vec4 aC;varying vec3 vC,vW,vN;varying float vK;uniform float uT;
 void main(){vK=aC.a;vC=pow(aC.rgb/255.,vec3(2.2));vec4 w=modelMatrix*vec4(position,1.);vN=normalize(mat3(modelMatrix)*normal);
 if(vK>6.5&&vK<7.5){w.xz+=vec2(sin(uT*1.3+w.x*.7+w.y),cos(uT*1.1+w.z*.8))*.035;}vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
-const vatGL = `${chungGL}varying vec3 vC,vW,vN;varying float vK;uniform vec3 uAo,uLong;uniform float uMo,uChop;
+const vatGL = `${chungGL}varying vec3 vC,vW,vN;varying float vK;uniform vec3 uAo,uLong;uniform float uMo,uChop,uNgay;
 void main(){float k=floor(vK+.5);vec3 c=vC,N=normalize(vN),V=normalize(uCam-vW);if(!gl_FrontFacing)N=-N;
 if(k==4.)c=uAo*clamp(c.r/.578,0.,1.3);if(k==5.)c=uLong*clamp(c.r/.686,0.,1.3);
 if(k==6.){float ngang=abs(N.x)>abs(N.z)?vW.z:vW.x;float h=vW.y*2.6+length(vW.xz)*.0;vec2 g=vec2(ngang*3.1+step(.5,fract(h*.5))*.5,h);vec2 f=fract(g);float vay=smoothstep(.0,.35,f.y)*(.72+.28*sin(f.x*3.14159));float xa=smoothstep(60.,18.,length(uCam-vW));c*=mix(.8,.5+.75*vay,xa)*(.86+.28*nh(floor(g)*.137));}
@@ -36,7 +36,9 @@ sang+=vec3(1.,.72,.4)*loe*(k==1.||k==4.?.42:.12)+vec3(.9,.45,.2)*vien*.09;
 if(k==2.){vec3 R=reflect(-V,N);float b=smoothstep(-.35,.75,R.y+.35*nh(R.xz*.4+.3))+.8*smoothstep(.55,1.,R.y);vec3 v=mix(vec3(.20,.075,.012),vec3(1.,.64,.19),b);sang=v*(vec3(.32)+.7*L.g+1.15*(1.-exp(-s*.85)))+vec3(1.,.78,.40)*min(loe,.9)*.62;toi=vec3(.085,.062,.040)*(.4+b)+vec3(.7,.42,.12)*vien*.16;}
 if(k==3.){float chay=.9+.1*sin(uT*7.+vW.x*3.+vW.z*2.);toi=c*.16+vec3(.5,.3,.12)*vien*.12;sang=c*(1.05+.35*L.g)*chay+c*c*.55;}
 vec3 o=mix(toi,sang,e);float bien=smoothstep(.02,.3,e)*smoothstep(.98,.55,e);float hat=step(.80,nh(floor(vW.xz*11.+vW.y*7.)*.173));o+=vec3(1.,.66,.2)*bien*hat*(.35+.35*sin(uT*3.+n*40.));
-o+=uChop;gl_FragColor=vec4(phu(o,vW),1.);
+o+=uChop;
+if(uNgay>0.){vec3 ngay=c*(mix(vec3(.34,.27,.22),vec3(.52,.60,.76),N.y*.5+.5)+vec3(1.,.86,.62)*max(dot(N,normalize(vec3(.45,.75,.5))),0.)*.95)*(k==3.?2.:1.);o=mix(phu(o,vW),ngay,uNgay);}else o=phu(o,vW);
+gl_FragColor=vec4(o,1.);
 #include <colorspace_fragment>
 }`;
 const datGL = `${chungGL}varying vec3 vW;uniform sampler2D uDat;
@@ -63,6 +65,7 @@ gl_FragColor=vec4(phu(o,vW),1.);
 // chiChua: chỉ vào chùa lễ rồi về, khỏi dựng làng (đỡ vài giây trên máy yếu).
 export function dungCanh(canvas, khoDau, { nhe = false, giu = false, chiChua = false } = {}) {
     const kho = { ...khoDau }; let daBo = false; // gói làng tới sau thì thêm vào bản riêng này, gói đã nhớ sẵn giữ nguyên
+    let sanHoi = null;
     const may = new T.WebGLRenderer({ canvas, antialias: !nhe, powerPreference: 'high-performance', preserveDrawingBuffer: giu }); may.outputColorSpace = T.SRGBColorSpace; may.setClearColor('#262b46');
     may.debug.checkShaderErrors = false; // dò lỗi shader bắt máy đứng chờ card đồ hoạ dịch xong mới đi tiếp
     const canh = new T.Scene(), cam = new T.PerspectiveCamera(52, 1, .1, 260);
@@ -70,7 +73,7 @@ export function dungCanh(canvas, khoDau, { nhe = false, giu = false, chiChua = f
     const bangNhieu = new T.DataTexture(hat64, 128, 128); bangNhieu.wrapS = bangNhieu.wrapT = T.RepeatWrapping; bangNhieu.magFilter = bangNhieu.minFilter = T.LinearFilter; bangNhieu.needsUpdate = true;
     const du = new Uint8Array(BD.o * BD.o * 4), bangSang = new T.DataTexture(du, BD.o, BD.o); bangSang.magFilter = bangSang.minFilter = T.LinearFilter; bangSang.needsUpdate = true;
     const denU = Array.from({ length: DEN }, () => new Float32Array(4)); denU.phang = new Float32Array(DEN * 4);
-    const U = { uSang: { value: bangSang }, uNhieu: { value: bangNhieu }, uMap: { value: [BD.x, BD.z, 1 / BD.w, 1 / BD.d] }, uDen: { value: denU.phang }, uCam: { value: cam.position }, uSuong: { value: new T.Color().setRGB(.020, .026, .062) }, uT: { value: 0 }, uXuan: { value: 0 } };
+    const U = { uSang: { value: bangSang }, uNhieu: { value: bangNhieu }, uMap: { value: [BD.x, BD.z, 1 / BD.w, 1 / BD.d] }, uDen: { value: denU.phang }, uCam: { value: cam.position }, uSuong: { value: new T.Color().setRGB(.020, .026, .062) }, uT: { value: 0 }, uXuan: { value: 0 }, uNgay: { value: 0 } };
     const matVat = (them = {}) => new T.ShaderMaterial({ side: T.DoubleSide, vertexShader: dinhGL, fragmentShader: vatGL, uniforms: { ...U, uAo: { value: new T.Color('#c81e1e') }, uLong: { value: new T.Color('#fff') }, uMo: { value: 0 }, uChop: { value: 0 }, ...them } });
     const chung = matVat();
 
@@ -231,6 +234,8 @@ export function dungCanh(canvas, khoDau, { nhe = false, giu = false, chiChua = f
     const api = {
         /** Dựng trong lòng chùa khi lần đầu bước vào, khỏi tốn gì cho người chỉ đi ngoài làng. */
         chua() { if (!chua) { chua = dungChua(U.uCam, U.uT, { nhe }); chua.cao.value = cao.value; canh.add(chua.goc); } return chua; },
+        /** Sân hội: mô-đun xuan-hoi-canh.js chỉ tải khi cần, dựng một lần. */
+        hoi(dung) { if (!sanHoi) { sanHoi = dung(U.uCam, U.uT, { nhe }); canh.add(sanHoi.goc); } sanHoi.batDau(); return sanHoi; },
         /** Gói làng tới: dựng dần, ô gần người chơi trước. Mỗi khung hình chỉ chen thêm chừng nửa thời gian của một khung để đi lại không khựng. */
         async dungLang(them, gan, che = false) { // che: còn màn chờ đậy thì làm một mạch cho nhanh
             if (chiChua || coLang || daBo) return; coLang = true; Object.assign(kho, them); bayLang();
@@ -273,7 +278,8 @@ export function dungCanh(canvas, khoDau, { nhe = false, giu = false, chiChua = f
             if (ba) nho(ba, 1.9, 90.2, quayVe(1.9, 90.2, p.x, p.z), { dang: s.ba || '' });
             for (const [i, v] of vit.entries()) { const a = t * .06 + i * .34; v.position.set(Math.cos(a) * 9, .02 + Math.sin(t * 2 + i) * .02, 40 + Math.sin(a) * 12); v.rotation.y = -a; }
             // Lửa cố định: bồn lửa đình, nến bàn thờ, đèn đá đã thắp
-            if (chua) { chua.goc.visible = !!s.chua; if (s.chua) { const c = s.chua; c.x = p.x; c.z = p.z - Z0; chua.cao.value = cao.value; chua.ve(c, t, dt, themLua, (x, y, z) => phun(x, y + .05, z, 10, { m: ['#ffd263', '#fff1c0'], luc: .7, len: .9, co: .07, song: .8, nang: .5 }), themDen); themDen(0, 3.2, Z0 - 8.4, 9.5 + 3 * c.sang); themDen(-2.4, 2.6, Z0 - 11.4, 5 + 2 * c.sang); themDen(2.4, 2.6, Z0 - 11.4, 5 + 2 * c.sang); themDen(0, 3, Z0 - 3, 7); } }
+            const ngoai = s.chua?.ngoai && sanHoi; if (sanHoi) { sanHoi.goc.visible = !!ngoai; if (ngoai) sanHoi.ve(s.chua, t, themLua); } U.uNgay.value = ngoai && !(s.chua.hoi === 'thu' && s.chua.dem) ? 1 : 0;
+            if (chua) { chua.goc.visible = !!s.chua && !ngoai; if (s.chua && !ngoai) { const c = s.chua; c.x = p.x; c.z = p.z - Z0; chua.cao.value = cao.value; chua.ve(c, t, dt, themLua, (x, y, z) => phun(x, y + .05, z, 10, { m: ['#ffd263', '#fff1c0'], luc: .7, len: .9, co: .07, song: .8, nang: .5 })); themDen(0, 3.2, Z0 - 8.4, 9.5 + 3 * c.sang); themDen(-2.4, 2.6, Z0 - 11.4, 5 + 2 * c.sang); themDen(2.4, 2.6, Z0 - 11.4, 5 + 2 * c.sang); themDen(0, 3, Z0 - 3, 7); } }
             if (s.lang !== false && !s.chua) { themLua(-3.9, 1.45, -12.4, 2.5, 7); themLua(-3.75, 1.3, -12.2, 1.7, 9); themDen(-3.9, 2.1, -12.4, 10.5 + Math.sin(t * 9) * .3); if (Math.random() < dt * 12) phun(-3.9, 1.8, -12.4, 1, { m: ['#ff9a3a', '#ffd263'], luc: .7, len: 2, co: .08, song: 1.5, nang: -.5, rong: .7 }); }
             if (s.tho) { for (const x of [-1.05, 1.05]) themLua(x, 1.86, 93.25, .34, 11 + x); themDen(0, 2.3, 93, 9); }
             if (s.nhang > 0) { if (Math.random() < dt * 9 * s.nhang) phun((Math.random() - .5) * .8, 2.3, -50 + (Math.random() - .5) * .8, 1, { m: ['#3a2a2c', '#33302f'], luc: .12, len: .55, co: .8, song: 3.4, nang: -.05 }); themDen(0, 2.2, -50, 6); }
@@ -300,7 +306,7 @@ export function dungCanh(canvas, khoDau, { nhe = false, giu = false, chiChua = f
             den.sort((a, b) => Math.hypot(a[0] - p.x, a[2] - p.z) - Math.hypot(b[0] - p.x, b[2] - p.z)); denU.phang.fill(0); den.slice(0, DEN).forEach((d, i) => denU.phang.set(d, i * 4));
             // Máy quay
             const doc = cam.aspect < 1, hep = Math.max(0, .75 - cam.aspect), em = mq.moi ? 1 : 1 - Math.exp(-dt * (s.may ? 3.6 : 5)); let f = doc ? 60 : 50;
-            if (p.z > 87.5 && !s.may) { const q = Math.atan2(Math.sin(-mq.h), Math.cos(-mq.h)); mq.h = mq.moi ? 0 : mq.h + q * (1 - Math.exp(-dt * 4)); } if (s.may) { const m = s.may, l = m.xa && doc ? 1 + hep * m.xa : 1; dE.set(m.n[0] + (m.e[0] - m.n[0]) * l, m.n[1] + (m.e[1] - m.n[1]) * l, m.n[2] + (m.e[2] - m.n[2]) * l); dN.set(...m.n); f = m.f || f; mq.h = Math.atan2(dN.x - dE.x, dN.z - dE.z); if (s.nhin) { const a = dN.x - dE.x, b = dN.z - dE.z, c1 = Math.cos(s.nhin[0]), s1 = Math.sin(s.nhin[0]); dN.x = dE.x + a * c1 + b * s1; dN.z = dE.z - a * s1 + b * c1; dN.y += s.nhin[1] * Math.hypot(a, b); } if (s.chua) dE.x = Math.max(-7.6, Math.min(7.6, dE.x)); }
+            if (p.z > 87.5 && !s.may) { const q = Math.atan2(Math.sin(-mq.h), Math.cos(-mq.h)); mq.h = mq.moi ? 0 : mq.h + q * (1 - Math.exp(-dt * 4)); } if (s.may) { const m = s.may, l = m.xa && doc ? 1 + hep * m.xa : 1; dE.set(m.n[0] + (m.e[0] - m.n[0]) * l, m.n[1] + (m.e[1] - m.n[1]) * l, m.n[2] + (m.e[2] - m.n[2]) * l); dN.set(...m.n); f = m.f || f; mq.h = Math.atan2(dN.x - dE.x, dN.z - dE.z); if (s.nhin) { const a = dN.x - dE.x, b = dN.z - dE.z, c1 = Math.cos(s.nhin[0]), s1 = Math.sin(s.nhin[0]); dN.x = dE.x + a * c1 + b * s1; dN.z = dE.z - a * s1 + b * c1; dN.y += s.nhin[1] * Math.hypot(a, b); } if (s.chua && !s.chua.ngoai) dE.x = Math.max(-7.6, Math.min(7.6, dE.x)); }
             else { mq.tayLuc = Math.max(0, (mq.tayLuc || 0) - dt); if (!mq.tayLuc) mq.tay = (mq.tay || 0) * (1 - Math.min(1, dt * 2)); if (p.v > .4) { let q = p.h - mq.h; q = Math.atan2(Math.sin(q), Math.cos(q)); if (s.dan || Math.abs(q) < 2.5) mq.h += q * (1 - Math.exp(-dt * 1.5)); } if (mq.moi && p.z <= 87.5) mq.h = p.h; const h = mq.h + (mq.tay || 0), dn = mq.dn = (mq.dn || 0) + (Math.min(6, s.doan || 0) - (mq.dn || 0)) * Math.min(1, dt), y = 3.5 + hep * 1.7 + dn * .32; let d = 6.3 + hep * 3.4 + dn * .42; for (let i = 0; i < 7 && vatChan.some(([x, z, r]) => [1, .6].some(k => Math.hypot(p.x - Math.sin(h) * d * k - x, p.z - Math.cos(h) * d * k - z) < r * (k < 1 ? .8 : 1))); i++) d *= .82; dE.set(p.x - Math.sin(h) * d, y, p.z - Math.cos(h) * d); dN.set(p.x + Math.sin(h) * 1.7, 1.35, p.z + Math.cos(h) * 1.7); if (p.z > 86.5) { dE.y = 2.6; dE.x = p.x - Math.sin(h) * 4.6; dE.z = p.z - Math.cos(h) * 4.6; } }
             mq.e.lerp(dE, em); mq.n.lerp(dN, em);
             // Máy quay không chui vào thân cây: chạm thân nào thì trượt vòng ra ngoài thân ấy
@@ -310,7 +316,7 @@ export function dungCanh(canvas, khoDau, { nhe = false, giu = false, chiChua = f
             may.render(canh, cam);
         },
         chup() { return canvas.toDataURL('image/jpeg', .9); }, kichThuoc(w, h) { mq.lx = mq.ly = 0; cam.clearViewOffset(); may.setPixelRatio(1); may.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); cao.value = h * .95; },
-        bo() { daBo = true; for (const n of [toiN, ba, ...khach.values(), ...Object.values(npc)]) if (n) boNguoi(n); for (const g of bo) g.dispose(); chua?.bo(); for (const x of [vongMinh.geometry, vongMinh.material, chung, dat.material, dat.geometry, troi.material, troi.geometry, datTex, bangSang, bangNhieu, mLua, mHat, gLua, gHat, mMoc, mBong, gBong]) x.dispose(); may.dispose(); may.forceContextLoss(); }
+        bo() { daBo = true; for (const n of [toiN, ba, ...khach.values(), ...Object.values(npc)]) if (n) boNguoi(n); for (const g of bo) g.dispose(); chua?.bo(); sanHoi?.bo(); for (const x of [vongMinh.geometry, vongMinh.material, chung, dat.material, dat.geometry, troi.material, troi.geometry, datTex, bangSang, bangNhieu, mLua, mHat, gLua, gHat, mMoc, mBong, gBong]) x.dispose(); may.dispose(); may.forceContextLoss(); }
     };
     co(); return api;
 }

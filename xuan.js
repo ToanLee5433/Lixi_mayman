@@ -42,7 +42,7 @@ const Xuan = (() => {
     const vatLay = { ongtre: 1, tuimuoi: 2, cuonchu: 4, canhloc: 8 };
 
     let canhMo = null, van = null;
-    const taiCanh = bao => canhMo ||= import('./xuan-canh.js?v=hoi1').then(async m => ({ m, kho: await m.tai(bao, nho.cg) })).catch(e => { canhMo = null; throw e; });
+    const taiCanh = bao => canhMo ||= import('./xuan-canh.js?v=hoi2').then(async m => ({ m, kho: await m.tai(bao, nho.cg) })).catch(e => { canhMo = null; throw e; });
 
     /** three.js cần WebGL 2; máy không có thì khỏi tải cảnh 3D. */
     let coGL2 = null; const coGL = () => { if (coGL2 === null) try { const g = document.createElement('canvas').getContext('webgl2'); coGL2 = !!g; g?.getExtension('WEBGL_lose_context')?.loseContext(); } catch { coGL2 = false; } return coGL2; };
@@ -70,7 +70,7 @@ const Xuan = (() => {
         return api;
     }
 
-    let leMo = null; const taiLe = () => leMo ||= import('./xuan-chua-le.js?v=hoi1').catch(e => { leMo = null; throw e; });
+    let leMo = null; const taiLe = () => leMo ||= import('./xuan-chua-le.js?v=hoi3').catch(e => { leMo = null; throw e; });
 
     function choi(o = {}) { // o: { ban, tiep, lua: {lua, ten}, boc: chỉ ra đình bốc số rồi về, chua: chỉ vào chùa lễ rồi về }
         if (o.boc && !coGL()) return bocPhang(); van?.dong(true);
@@ -326,7 +326,7 @@ const Xuan = (() => {
             bungLuc = Math.max(0, bungLuc - dt); p.bung = bungLuc; S.gio = lua && lua.pha === 'gio' ? 1 : lua && lua.pha === 'bao' ? .35 : 0;
             if (songSang) { const w = songSang; w.t += dt / w.d; const u = Math.min(1, w.t), e = 1 - (1 - u) ** 2; canh.toSang(w.x, w.z, w.r * e, 1, w.r > 20 ? .3 * e : .35 * e); if (u >= 1) songSang = null; }
             // Tờ việc che mất cảnh thì đẩy cảnh sang phần còn trống
-            if (dangViec && !viec.hidden && S.may) { if (demKhung % 10 === 0) { const r = viec.getBoundingClientRect(), W = nen.clientWidth, H = nen.clientHeight; S.lech = r.width < W * .7 ? [(W - r.left) / 2 / W, 0] : [0, S.chua ? Math.max(0, (H - r.top) / H - .2) * .6 : Math.max(0, (H - r.top) / H - .4) * .62]; } } else S.lech = null;
+            if (dangViec && !viec.hidden && S.may) { if (demKhung % 10 === 0) { const r = viec.getBoundingClientRect(), W = nen.clientWidth, H = nen.clientHeight; S.lech = r.width < W * .7 ? [(W - r.left) / 2 / W, 0] : [0, S.chua?.ngoai ? (H - r.top) / H * .34 : S.chua ? Math.max(0, (H - r.top) / H - .2) * .6 : Math.max(0, (H - r.top) / H - .4) * .62]; } } else S.lech = null;
             nhatHoa(dt); chayKyNgo(dt); toiNoi(); bang(); const cung = khachVe(dt), khach = [...(buoc ? cung : []), ...doanVe(dt), ...(S.trau ? [{ id: 'trau', ten: '', cg: 1, ao: 3, x: S.trau.x, z: S.trau.z, h: Math.atan2(p.x - S.trau.x, p.z - S.trau.z), v: 0, tay: 'longden', dang: S.trau.vui ? 'vui' : '' }] : [])], d = dangViec ? null : dich();
             if (S.chua) { const k = Math.floor(t * 1.55 + .86); if (S.chua.mo && k !== moNhip) keu('cac', { vol: .22, pitch: .7 }); moNhip = k; }
             if (!cung.length) banLuc = 0; else if (!dangViec) banLuc += dt; canh.ve({ t, chua: S.chua, nhin: S.nhin, toi: p, minh: cung.length > 0 && !dangViec, minhTen: banLuc > 0 && banLuc < 9 && !dangViec, dan: !!dan, khach: S.chua ? S.chua.khach(t) : khach, lech: S.lech, dich: d && buoc !== 'loc' ? d : buoc === 'loc' && !S.tui ? d : null, may: S.may, anToi: S.anToi, gio: S.gio, buoc, sucsac: S.sucsac, nhip: S.nhip, nhang: S.nhang, tho: S.tho, xuan: S.xuan, phao: S.phao && !kit.calm(), no: () => { if (Math.random() < .55) keu('phao', { vol: .16, pitch: .7 + Math.random() * .5, pan: Math.random() * 1.4 - .7 }); }, keo: S.keo, ong: S.ong, the: S.the, bao: S.bao, tui: S.tui, doan: buoc === 've' ? theo.length : 0, tu: S.tu, cuon: S.cuon, hoa: S.hoa, vit: S.vit, mua: S.mua, lan: S.lan, ba: S.ba, laySang: p.tay === 'namhuong' && p.lua > 0 ? 5.5 + 3 * p.lua : 4.6, canhHoa: !S.chua && (S.xuan > 0 || p.z < -38) }, dt); guiLang(now);
