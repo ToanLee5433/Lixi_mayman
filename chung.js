@@ -48,8 +48,9 @@ const Chung = (() => {
     const NHIP = 4200, CHO_DAU = 3000;
     function loto(box) {
         let cu = '', dem = -1, ve = null, tui = [], idx = [], danh = new Set(), thang = [], lap = 0, daThuong = 0, doc = laChu();
-        const giong = () => { try { return speechSynthesis.getVoices().find(v => /^vi/i.test(v.lang)); } catch { return null; } };
-        const noi = chu => { const v = giong(); if (!v || !doc) return; speechSynthesis.cancel(); const c = new SpeechSynthesisUtterance(chu); c.voice = v; c.lang = v.lang; speechSynthesis.speak(c); };
+        const coGiong = () => Giong.coThu('loto', 'Số một!') || !!Giong.giongViet().v;
+        // Giọng người rao thu sẵn; câu nào chưa thu thì giọng của máy. Phải vừa một nhịp rao nên dài quá thì đọc nhanh lên.
+        const noi = ds => { if (doc && Sound.on && !Giong.cau('loto', ds, { nghi: .2, vua: NHIP / 1000 - .15, cham: 1500 })) Giong.noi(ds.join(' '), { cao: 1 }); };
         const veCua = (s, i) => D.ticket(D.seeded(s + 7919 * (i + 1)));
         const $ = s => box.querySelector(`[data-c=${s}]`);
         const thieu = (to, n) => Math.min(...to.map(hang => hang.filter(x => x && !(idx[x] < n)).length));
@@ -69,7 +70,7 @@ const Chung = (() => {
                 <label class="hoi-check" data-c="doc-hang"><input type="checkbox" data-c="doc" ${doc ? 'checked' : ''}> Đọc số thành tiếng</label></div></div>`;
             if (innerWidth <= 560) $('ve').after(box.querySelector('.chung-bang'));
             toiCho(box.firstChild); if (document.body.classList.contains('dang-to') && innerWidth >= 600) box.querySelector('.chung-bang').open = true;
-            $('doc-hang').hidden = !giong(); $('doc').onchange = e => { doc = e.target.checked; };
+            $('doc-hang').hidden = !coGiong(); $('doc').onchange = e => { doc = e.target.checked; };
             box.querySelectorAll('[data-so]').forEach(b => { b.onclick = () => {
                 const n = Number(b.dataset.so);
                 if (!(idx[n] < dem)) { $('cau').textContent = `Số ${n} chưa ra mà. Đừng nôn.`; return; }
@@ -99,7 +100,9 @@ const Chung = (() => {
                 if (n) {
                     const so = tui[n - 1], cau = D.rao(so, D.seeded(v.s * 91 + so)); $('bong').textContent = so; $('bong').classList.remove('pop'); void $('bong').offsetWidth; $('bong').classList.add('pop');
                     $('cau').innerHTML = `<span class="ve-rao">${cau[0]}<br>${cau[1]}<br></span><b>Số ${D.spell(so)}!</b>`; $('vua').innerHTML = tui.slice(Math.max(0, n - 7), n - 1).reverse().map(x => `<span>${x}</span>`).join('');
-                    if (moi && !thang.length) { keu('xucxac', { vol: .6 }); noi(cau.join(' ') + ' Số ' + D.spell(so)); }
+                    if (moi && !thang.length) { keu('xucxac', { vol: .6 }); noi([cau.join(' '), `Số ${D.spell(so)}!`]); }
+                    // Số kế đã biết trước, tải sẵn tiếng để rao đúng nhịp cả khi mạng chậm.
+                    const ke = tui[n]; if (doc && ke) Giong.cho('loto', [D.rao(ke, D.seeded(v.s * 91 + ke)).join(' '), `Số ${D.spell(ke)}!`]);
                 }
                 [...$('bang').children].forEach((s, i) => s.classList.toggle('on', idx[i + 1] < n));
                 $('dem').textContent = n ? `Đã rao ${n} số. Vào muộn thì mở bảng 90 số mà dò.` : '';
@@ -113,13 +116,13 @@ const Chung = (() => {
                 // Ghi đủ năm số của hàng trúng cho cả nhà dò, vé của người thắng thì viền riêng hàng đó.
                 $('cau').innerHTML = `<b>${esc(chu)} đã Kinh sau ${thang[0][1].h} số!</b>${hangThang.map(q => `<span class="hang-trung">Hàng trúng: ${q.so.map(x => x === cuoi ? `<b>${x}</b>` : x).join(' · ')}</span>`).join('')}`; $('dem').textContent = '';
                 hangThang.filter(q => q.i === ban.ghe).forEach(q => box.querySelectorAll(`[data-h="${q.r}"]`).forEach(o => o.classList.add('win')));
-                $('kinh').hidden = true; diem(); noi('Kinh! Có người kinh rồi bà con ơi!');
+                $('kinh').hidden = true; diem(); noi(['Kinh! Có người kinh rồi bà con ơi!']);
                 if (minh) { mung(3, $('bong')); if (daThuong !== v.r) { daThuong = v.r; kit.earn(50); ban.trangThai({ s: (ghe()[ban.ghe]?.s || 0) + 1 }); } } else keu('thua');
             }
             if (thang.length) veTiep(ket, v.r);
         }
         lap = setInterval(nhip, 250);
-        return { dong() { clearInterval(lap); try { speechSynthesis.cancel(); } catch { /* Không có giọng đọc. */ } }, doi(phan) { const v = coVan(), k = v ? String(v.r) : ''; if (k !== cu || (!v && phan === 'ghe')) { cu = k; dung(); } else { nhip(); if (phan === 'ghe') diem(); } } , dung };
+        return { dong() { clearInterval(lap); Giong.ngung(); }, doi(phan) { const v = coVan(), k = v ? String(v.r) : ''; if (k !== cu || (!v && phan === 'ghe')) { cu = k; dung(); } else { nhip(); if (phan === 'ghe') diem(); } } , dung };
     }
 
     // ---------- Bầu cua ----------

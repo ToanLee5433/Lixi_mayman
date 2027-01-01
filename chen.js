@@ -629,6 +629,8 @@ const Chen = (() => {
             const o = $('.cc-phien'), gon2 = !go && o.clientWidth >= 120 && matchMedia('(orientation:portrait)').matches; // điện thoại dựng: câu của họ hàng nằm gọn trong ô đếm phiên, không che nút hay chợ
             const q = (gon2 ? o : chip(g))?.querySelector('q'); if (!q || !text) return; root.querySelectorAll('.cc-ghe q,.cc-phien q').forEach(x => { x.hidden = true; }); q.textContent = gon2 ? `${nameOf(g)}: ${text}` : text; q.style.setProperty('--mau', COLOR[g]); q.hidden = false; // mỗi lúc một người nói cho khỏi đè nhau
             clearTimeout(q._t); q._t = setTimeout(() => { q.hidden = true; }, 2400);
+            // Người nhà nói câu của mình bằng đúng giọng ở bàn bài. Tin người thật gõ thì không đọc; lướt nhanh hay mạng chậm thì chỉ hiện chữ.
+            if (!go && !fast && typeof Giong !== 'undefined') Giong.cau('cho_' + shown.p[g].nv, text, { cham: 900 });
         }
         function mood(g, m) { const li = chip(g); if (!li) return; li.dataset.mood = m; li.querySelector('img').src = face(shown.p[g].nv, m); }
         function gain(g, l, from) { // cộng lộc nhặt được vào ván đang diễn
