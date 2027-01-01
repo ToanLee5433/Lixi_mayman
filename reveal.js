@@ -158,9 +158,9 @@ const Reveal = {
         // Có các mức của phòng thì lớn nhỏ tính theo phòng, không theo con số cứng.
         if (opts.bac && PrizeLook.money(prize)) this.kind = opts.bac >= 3 ? 'big' : 'money';
         this.p = 0; this.drag = null; this.busy = false; this.opened = false; this.ready = false; this.early = null; this.born = 0; this.veiled = null;
-        this.el.card.className = 'thiep tint-' + PrizeLook.tint(prize) + (opts.bac === 4 ? ' dinh-phong' : '');
+        this.el.card.className = 'thiep tint-' + PrizeLook.tint(prize) + (opts.bac === 4 ? ' dinh-phong' : '') + (this.kind === 'gift' ? ' co-hop cho-mo' : '');
         this.el.card.innerHTML = this.cardHTML(prize, opts.player, opts.thu, opts.bac);
-        this.screen.classList.remove('is-open', 'is-big', 'is-waiting', 'is-opening');
+        this.screen.classList.remove('is-open', 'is-big', 'is-dinh', 'is-waiting', 'is-opening');
         this.screen.classList.add('is-sealed');
         this.rays(); this.light(0);
         document.body.classList.add('reveal-lock');
@@ -198,13 +198,39 @@ const Reveal = {
     cardHTML(prize, player, thu, bac) {
         const esc = t => { const d = document.createElement('div'); d.textContent = t; return d.innerHTML; };
         return '<svg class="thiep-hoa" viewBox="0 0 200 200" aria-hidden="true">' + this.guilloche() + '</svg>' +
-            '<img class="thiep-de" src="art/3d/dau-vui.webp?v=gam1" width="300" height="267" alt="">' +
+            (this.kind === 'gift' ? this.hopQua() + '<p class="hop-moi">Chạm để mở quà</p>' : '<img class="thiep-de" src="art/3d/dau-vui.webp?v=gam1" width="300" height="267" alt="">') +
             '<div class="thiep-chu"><p class="thiep-gui' + ([...String(player || '')].length > 12 ? ' dai' : '') + '">Gửi ' + esc(player || 'bạn') + '</p>' +
             (bac === 4 ? '<p class="thiep-dinh">★ Lộc to nhất phòng</p>' : '') +
             '<p class="thiep-so" id="result-prize"><span>' + esc(PrizeLook.label(prize)) + '</span></p>' +
             // Ảnh chụp riêng tấm thiệp lúc chơi thử cũng phải thấy ngay đó không phải tiền thật
             (thu ? '<p class="thiep-xuan thu">Tiền chơi thử</p>' : '<p class="thiep-xuan">Xuân ' + this.lunarYear(new Date()) + '</p>') + '</div>' +
             '<svg class="thiep-mai" viewBox="0 0 120 120" aria-hidden="true"><use href="#canh-mai"></use></svg>';
+    },
+    // Trúng quà thì trên thiệp là một hộp quà đóng kín, tự tay chạm cho bật nắp mới thấy tên quà
+    hopQua() {
+        return '<div class="thiep-qua" aria-hidden="true"><svg viewBox="0 0 120 110">' +
+            '<ellipse cx="60" cy="104" rx="46" ry="5" fill="#5a040b" opacity=".18"/>' +
+            '<g class="hop-than"><rect x="20" y="52" width="80" height="50" rx="7" fill="#c20f19"/><rect x="52" y="52" width="16" height="50" fill="#ffc93c"/><rect x="20" y="52" width="80" height="8" fill="#5a040b" opacity=".3"/></g>' +
+            '<g class="hop-nap"><path d="M60 34C48 8 24 14 30 28c4 8 18 8 30 6ZM60 34C72 8 96 14 90 28c-4 8-18 8-30 6Z" fill="#ffc93c" stroke="#b9780d" stroke-width="2"/>' +
+            '<rect x="13" y="34" width="94" height="21" rx="6" fill="#e5202a"/><rect x="51" y="34" width="18" height="21" fill="#ffdf7a"/><circle cx="60" cy="33" r="7" fill="#ffdf7a" stroke="#b9780d" stroke-width="2"/></g></svg></div>';
+    },
+    // Hộp lắc chờ, chạm là bật nắp. Ai không chạm thì lát sau tự bật, không kẹt lại.
+    async moHop(live) {
+        const card = this.el.card;
+        card.classList.add('dang-cho'); this.scene.setAttribute('aria-label', 'Mở hộp quà'); this.scene.focus({ preventScroll: true });
+        Sound.play('tim'); Motion.buzz(18);
+        await new Promise(done => {
+            const xong = e => { if (e?.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return; clearTimeout(hen); ['pointerdown', 'keydown'].forEach(t => this.scene.removeEventListener(t, xong)); done(); };
+            const hen = setTimeout(xong, 3200);
+            ['pointerdown', 'keydown'].forEach(t => this.scene.addEventListener(t, xong));
+        });
+        if (!live()) return;
+        card.classList.add('bat-nap');
+        const hop = card.querySelector('.thiep-qua');
+        Sound.play('xoe'); Sound.play('cac', { vol: 1.2 }); Motion.buzz([20, 40, 60]);
+        Vfx.burst(hop, 'giay', { n: 30, power: 520 }); Vfx.burst(hop, 'sao', { n: 18, power: 420 }); Vfx.ring(hop, { size: 260 });
+        await Motion.wait(420);
+        card.classList.remove('dang-cho');
     },
     // Từ tháng 9 trở đi tính cho Tết sắp tới
     lunarYear(d) {
@@ -313,12 +339,13 @@ const Reveal = {
         // Kéo càng cao, nốt đàn càng cao và ánh sáng càng mạnh
         if (p > this.GRIP && Math.abs(p - (d.lastRustle || 0)) > 0.075) { const up = p > (d.lastRustle || 0); d.lastRustle = p; if (up) Sound.note(2 + Math.round((p - this.GRIP) * 14), { vol: .55 }); Sound.play('paper', { vol: .8 }); Motion.buzz(5 + p * 10); }
         this.setPull(p); this.light(Math.max(0, (p - .12) * .85));
+        this.el.bao.style.rotate = (Math.sin(p * 70) * p * 1.7).toFixed(2) + 'deg'; // càng kéo cao bao càng rung trên tay
         if (p >= 0.82) { this.drag = null; this.open(); }
     },
     release(e) {
         const early = this.early; if (early?.id === e.pointerId) { early.held = false; early.tap ||= early.real && e.type === 'pointerup'; return; }
         const d = this.drag; if (!d || e.pointerId !== d.id) return;
-        this.drag = null; this.screen.classList.remove('is-held');
+        this.drag = null; this.screen.classList.remove('is-held'); this.el.bao.style.rotate = '';
         if (!d.moved || this.p > 0.6) { this.open(); return; }
         // Buông sớm: thiệp tụt lại, nắp vẫn hé nếu đã bật
         const from = this.p, to = from > this.GRIP ? this.GRIP : 0, run = this.run;
@@ -331,9 +358,11 @@ const Reveal = {
         Sound.play('tear'); Sound.play('cac', { vol: 1.3 }); Motion.buzz(14);
         Vfx.burst(x, y, 'manh', { n: 14, colour: '#e9b23c' }); Vfx.burst(x, y, 'nhu', { n: 10 }); Vfx.ring({ x, y }, { size: 170, life: .4 });
     },
+    // Số tiền và dòng tựa luôn đọc được, xu hoa bay ngang thì lặn ra sau
+    chua() { Vfx.chua(this.el.card.querySelector('.thiep-chu'), document.getElementById('result-title')); },
     async open() {
         if (!this.ready || this.busy || this.opened) return;
-        this.busy = true; this.drag = null;
+        this.busy = true; this.drag = null; this.el.bao.style.rotate = '';
         Quay.start();
         this.screen.classList.remove('is-waiting'); this.screen.classList.add('is-opening');
         const run = this.run, start = { ...this.s }, live = () => run === this.run, calm = Motion.reduced;
@@ -354,8 +383,9 @@ const Reveal = {
         Sound.play('paper'); Sound.play('vut');
         const mouth = this.el.bao.getBoundingClientRect(), at = { x: mouth.left + mouth.width / 2, y: mouth.top + mouth.height * 0.2 };
         const level = this.level(), money = PrizeLook.money(this.prize), text = this.el.card.querySelector('.thiep-so').firstElementChild;
-        const rolling = !!this.veiled;
+        const rolling = !!this.veiled, hop = this.kind === 'gift' && !calm;
         const mung = () => {
+            this.chua();
             Vfx.celebrate(level, at); Motion.buzz(level >= 3 ? [30, 40, 30, 40, 80, 40, 120] : 25);
             if (level >= 3) Vfx.shake(this.scene, 12, 620);
             if (this.kind === 'luck') Sound.play('be', { delay: .35, vol: .8 });
@@ -365,11 +395,14 @@ const Reveal = {
             if (!live()) return;
             mung(); Vfx.pop(text.parentNode, level >= 3 ? 1.32 : 1.16); if (money) Sound.play('xu');
         }) : null;
-        if (money && !calm && !rolling) text.textContent = '0 ₫';
-        if (!rolling) Motion.wait(this.opts.auto ? 180 : 60).then(() => {
+        // Vòng quay và vé cào đã thấy số rồi: đếm lại từ 0 là thừa và làm nhạt cú mừng
+        const dem = money && !calm && !rolling && !this.opts.auto;
+        if (dem) text.textContent = '0 ₫';
+        if (!rolling && !hop) Motion.wait(this.opts.auto ? 180 : 60).then(() => {
             if (!live()) return;
             mung();
-            if (money && !calm) Vfx.count(text, 0, money, { ms: level >= 3 ? 1500 : 850, show: n => (Math.round(n / 1000) * 1000).toLocaleString('vi-VN') + ' ₫', tick: i => Sound.play('nac', { pitch: 1 + i * .05, vol: .7 }) })
+            if (!dem && money) Sound.play('xu');
+            if (dem) Vfx.count(text, 0, money, { ms: level >= 3 ? 1500 : 850, show: n => (Math.round(n / 1000) * 1000).toLocaleString('vi-VN') + ' ₫', tick: i => Sound.play('nac', { pitch: 1 + i * .05, vol: .7 }) })
                 .then(() => { if (!live()) return; text.textContent = PrizeLook.label(this.prize); Vfx.pop(text.parentNode, level >= 3 ? 1.32 : 1.16); Sound.play('xu'); });
         });
         await Motion.tween(860, Motion.back, v => {
@@ -379,13 +412,21 @@ const Reveal = {
         });
         await stopped;
         if (!live()) return;
+        if (hop) {
+            await this.moHop(live);
+            if (!live()) return;
+            this.el.card.classList.remove('cho-mo'); mung(); Vfx.pop(text.parentNode, 1.4, 520);
+        }
         this.finish(false);
     },
     finish(still) {
         this.unveil();
+        if (this.kind === 'gift') { this.el.card.classList.remove('cho-mo', 'dang-cho'); this.el.card.classList.add('bat-nap'); }
         this.s = { flap: 1, rise: 1, settle: 1, enter: 1 }; this.p = 0;
         this.busy = false; this.opened = true; this.render();
         this.screen.classList.remove('is-sealed', 'is-held', 'is-opening'); this.screen.classList.add('is-open');
+        this.screen.classList.toggle('is-dinh', !still && this.level() === 4 && PrizeLook.money(this.prize) > 0);
+        if (!still) this.chua();
         this.screen.classList.toggle('is-big', this.kind === 'big');
         this.light(still ? 0 : this.kind === 'luck' ? .25 : this.kind === 'big' ? 1 : .6);
         document.body.classList.remove('reveal-lock');

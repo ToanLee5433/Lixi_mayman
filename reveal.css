@@ -218,6 +218,19 @@ body.reveal-lock {
     width: 30%;
 }
 
+/* Hộp quà trên thiệp: đóng kín, lắc chờ, rồi bật nắp */
+.thiep-qua {top:2%;left:50%;width:52%;transform:translateX(-50%);transition:transform .4s cubic-bezier(.3,1.5,.5,1)}
+.thiep.dang-cho .thiep-qua {transform:translate(-50%,26%) scale(1.5)}
+.thiep.dang-cho .thiep-gui {visibility:hidden}
+.thiep-qua svg {display:block;width:100%;height:auto;overflow:visible;transform-origin:50% 90%}
+.hop-nap {transform-box:fill-box;transform-origin:0 100%;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+.thiep.bat-nap .hop-nap {transform:translate(-11px,-19px) rotate(-19deg)}
+.thiep.cho-mo .thiep-so,.thiep.cho-mo .thiep-xuan {visibility:hidden}
+.thiep .hop-moi {top:60%;left:6%;right:6%;font-size:calc(var(--bao-w) * .068);font-weight:800;color:#a5141f;visibility:hidden}
+.thiep.dang-cho .hop-moi {visibility:visible}
+.thiep.dang-cho:not(.bat-nap) .thiep-qua svg {animation:hop-lac .85s ease-in-out infinite}
+@keyframes hop-lac {0%,45%,100%{rotate:0deg;scale:1} 54%{rotate:-8deg;scale:1.06} 63%{rotate:8deg;scale:1.06} 72%{rotate:-5deg} 81%{rotate:3deg}}
+
 /* Vệt sáng lướt qua thiệp một lần khi vừa rút xong */
 .is-open .thiep::after {
     content: '';
