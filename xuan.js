@@ -42,7 +42,7 @@ const Xuan = (() => {
     const vatLay = { ongtre: 1, tuimuoi: 2, cuonchu: 4, canhloc: 8 };
 
     let canhMo = null, van = null;
-    const taiCanh = bao => canhMo ||= import('./xuan-canh.js?v=chua1').then(async m => ({ m, kho: await m.tai(bao) })).catch(e => { canhMo = null; throw e; });
+    const taiCanh = bao => canhMo ||= import('./xuan-canh.js?v=chua2').then(async m => ({ m, kho: await m.tai(bao) })).catch(e => { canhMo = null; throw e; });
 
     /** three.js cần WebGL 2; máy không có thì khỏi tải cảnh 3D. */
     let coGL2 = null; const coGL = () => { if (coGL2 === null) try { const g = document.createElement('canvas').getContext('webgl2'); coGL2 = !!g; g?.getExtension('WEBGL_lose_context')?.loseContext(); } catch { coGL2 = false; } return coGL2; };
@@ -70,7 +70,7 @@ const Xuan = (() => {
         return api;
     }
 
-    let leMo = null; const taiLe = () => leMo ||= import('./xuan-chua-le.js?v=1').catch(e => { leMo = null; throw e; });
+    let leMo = null; const taiLe = () => leMo ||= import('./xuan-chua-le.js?v=2').catch(e => { leMo = null; throw e; });
 
     function choi(o = {}) { // o: { ban, tiep, lua: {lua, ten}, boc: chỉ ra đình bốc số rồi về, chua: chỉ vào chùa lễ rồi về }
         if (o.boc && !coGL()) return bocPhang(); van?.dong(true);
@@ -82,7 +82,7 @@ const Xuan = (() => {
             <div class="xuan-tu" data-c="tu" hidden></div><div class="xuan-lua" data-c="lua" hidden><i><u data-c="muc"></u></i><span data-c="gio" hidden></span></div>
             <div class="xuan-tay" data-c="tay" hidden><button class="btn" data-c="di">Dẫn đường</button><button class="btn btn-gold" data-c="lam2" hidden></button><button class="xuan-che" data-c="che" hidden>Che lửa</button></div>
             <section class="xuan-viec" data-c="viec" hidden></section><div class="gop-ket xuan-ket" data-c="ket" hidden></div>
-            <div class="chay-tai xuan-tai" data-c="tai"><img src="art/3d/dau-cool.webp?v=net1" alt=""><b>Đang dựng làng đêm ba mươi…</b><i><u data-c="thanh"></u></i></div>`;
+            <div class="chay-tai xuan-tai" data-c="tai"><img src="art/3d/dau-cool.webp?v=net1" alt=""><b>${o.chua ? 'Đang mở cửa chùa…' : 'Đang dựng làng đêm ba mươi…'}</b><i><u data-c="thanh"></u></i></div>`;
         document.body.append(nen); document.body.classList.add('gop-dang-choi');
         const $ = s => nen.querySelector(`[data-c=${s}]`), ve = nen.querySelector('canvas'), viec = $('viec');
         let nutChe = null, doiAo = null, tuChonAo = false, banLuc = 0, timBan = null, timLuc = 0, conLuc = -9, tayChu = null, canh = null, dongRoi = false, khung = 0, truoc = 0, t = 0, dan = null, cam = null, buoc = '', nga = 'tay', lua = null, che = false, tb = 16, chat = 1, demKhung = 0, sangXong = false, bungLuc = 0, daThuong = 0, dangViec = false, tatRoi = false, ban = o.ban || null, guiCu = '', guiLuc = 0, loiNoi = 0, lanNoi = 0, dai = 0, songSang = null, ngung = false, chuongLan = 0;
@@ -199,7 +199,7 @@ const Xuan = (() => {
             },
             async lephat() {
                 const le = await taiLe(); het(); viec.hidden = true;
-                const moMan = await le.diLe({ canh, p, S, nen, keu, not, rungMay, het, hien, cho, bam, nutGiu, calm: kit.calm(), dongRoi: () => dongRoi, moViec, viecAn: () => { viec.hidden = true; } });
+                const moMan = await le.diLe({ canh, p, S, nen, keu, not, rungMay, het, hien, cho, bam, nutGiu, calm: kit.calm(), chiChua: !!o.chua, moCanh: () => { $('tai').hidden = true; }, dongRoi: () => dongRoi, moViec, viecAn: () => { viec.hidden = true; } });
                 het(); if (o.chua) { dong(); return; }
                 p.x = 0; p.z = -63.3; p.h = 0; S.may = null; canh.catMay(); dongViec(); moMan(); toaSang(0, -62, 12); await tomTat('lephat', 'Lễ Phật đầu năm đã xong');
             },
@@ -411,8 +411,8 @@ const Xuan = (() => {
 
         (async () => {
             try {
-                if (!coGL()) throw new Error('khong co WebGL 2'); const { m, kho } = await taiCanh(x => { const e = nen.querySelector('[data-c=thanh]'); if (e) e.style.transform = `scaleX(${x})`; }); if (dongRoi) return; await document.fonts?.load('700 44px "Be Vietnam Pro"', 'Đợi mình với').catch(() => {}); if (dongRoi) return;
-                canh = m.dungCanh(ve, kho, { nhe: kit.calm() || document.documentElement.dataset.canh === 'it' }); canh.thayAo(nho.cg, C.ao[nho.ao][1]); $('tai').hidden = true; truoc = performance.now(); khung = requestAnimationFrame(lap); try { App.gameMusic('dem'); Nhac.level(1); } catch { /* không có nhạc */ }
+                if (!coGL()) throw new Error('khong co WebGL 2'); if (o.chua) taiLe().catch(() => {}); const { m, kho } = await taiCanh(x => { const e = nen.querySelector('[data-c=thanh]'); if (e) e.style.transform = `scaleX(${x})`; }); if (dongRoi) return; await document.fonts?.load('700 44px "Be Vietnam Pro"', 'Đợi mình với').catch(() => {}); if (dongRoi) return;
+                canh = m.dungCanh(ve, kho, { nhe: kit.calm() || document.documentElement.dataset.canh === 'it', chiChua: !!o.chua }); canh.thayAo(nho.cg, C.ao[nho.ao][1]); if (!o.chua) $('tai').hidden = true; truoc = performance.now(); khung = requestAnimationFrame(lap); try { App.gameMusic('dem'); Nhac.level(1); } catch { /* không có nhạc */ }
                 if (ban) nhanBan(ban); else veLang(); const d = o.tiep;
                 if (o.chua) { p.x = 0; p.z = -63.3; canh.catMay(); buoc = 'lephat'; $('chang').hidden = false; $('ten').textContent = chang.lephat[0]; $('lang').hidden = true; dangViec = true; p.v = 0; lam.lephat().catch(e => { if (e.message !== 'dong') { console.warn(e); dong(); } }); return; }
                 if (o.boc) { p.x = 1.4; p.z = -15.6; p.h = 1; canh.toSang(2, -12, 15, .95, .25); for (const x of ['sucsac', 'muoi']) S[x] = null; canh.catMay(); buoc = 'que'; $('chang').hidden = false; $('ten').textContent = chang.que[0]; $('lang').hidden = true; dangViec = true; p.v = 0; lam.que().catch(e => { if (e.message !== 'dong') { console.warn(e); dong(); } }); return; }

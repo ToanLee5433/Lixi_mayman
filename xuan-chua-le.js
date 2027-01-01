@@ -17,7 +17,8 @@ const KE = [ // [tên, x, y, z, lời kể, máy đứng cách bao xa]
 ];
 
 export async function diLe(m) {
-    const { canh, p, S, nen, keu, not, rungMay, het, hien, calm } = m, nhanh = calm ? .35 : 1;
+    // chiChua: vào từ nút "Đi lễ chùa", không có làng bên ngoài nên lễ xong là về sạp.
+    const { canh, p, S, nen, keu, not, rungMay, het, hien, calm, chiChua } = m, nhanh = calm ? .35 : 1;
     let boQua = false, baoBo; const choBo = new Promise((_, no) => { baoBo = no; }); choBo.catch(() => {});
     const doi = x => Promise.race([x, choBo]), cho = ms => doi(m.cho(ms)).then(het), bam = n => doi(m.bam(n)).then(het);
     const chay = (ms, f) => doi(new Promise(r => { const l = performance.now(), b = () => { if (m.dongRoi() || boQua) { r(); return; } const u = Math.min(1, (performance.now() - l) / Math.max(1, ms * nhanh)); f(u, u * u * (3 - 2 * u)); if (u < 1) requestAnimationFrame(b); else r(); }; b(); })).then(het);
@@ -29,11 +30,11 @@ export async function diLe(m) {
 
     // Khách cùng lễ: hai người quỳ hai bên, thỉnh thoảng cúi lạy
     const khach = [{ id: 'le1', cg: 1, ao: 3, x: -2.15, z: -7.5, pha: 0 }, { id: 'le2', cg: 10, ao: 1, x: 2.35, z: -8.0, pha: 2.3 }, { id: 'le3', cg: 5, ao: 4, x: -3.35, z: -9.3, pha: 3.6 }].slice(0, document.documentElement.dataset.canh === 'it' ? 2 : 3);
-    const c = { cua: 0, sang: 0, le: [0, 0, 0], tu: [0, .9, -9.2], mo: false, tam: 0, chuong: 0, loc: 0, dep: false, khach: t => khach.map(k => ({ id: k.id, cg: k.cg, ao: k.ao, ti: .74, x: k.x, z: Z0 + k.z, h: PI, v: 0, dang: (t + k.pha) % 6.4 < 1.5 ? 'lay' : 'quy' })) };
+    const c = { cua: 0, sang: 0, le: [0, 0, 0], tu: [0, .9, -9.2], mo: false, tam: 0, chuong: 0, loc: 0, dep: false, khach: t => !c.cua ? [] : khach.map(k => ({ id: k.id, cg: k.cg, ao: k.ao, ti: .74, x: k.x, z: Z0 + k.z, h: PI, v: 0, dang: (t + k.pha) % 6.4 < 1.5 ? 'lay' : 'quy' })) };
 
     /** Bảng việc gọn ở đáy màn, cảnh chùa vẫn chiếm phần lớn. */
     function bang(ten, chu, than = '', boqua = true) {
-        const $v = m.moViec(`<h2>${ten}</h2>${chu ? `<p data-v="loi" role="status">${chu}</p>` : ''}${than}${boqua ? '<button class="text-button" data-v="bo">Lễ xong rồi, ra sân</button>' : ''}`, 'xuan-le');
+        const $v = m.moViec(`<h2>${ten}</h2>${chu ? `<p data-v="loi" role="status">${chu}</p>` : ''}${than}${boqua ? `<button class="text-button" data-v="bo">Lễ xong rồi, ${chiChua ? 'về sạp' : 'ra sân'}</button>` : ''}`, 'xuan-le');
         if (boqua) $v('bo').onclick = () => { boQua = true; baoBo(new Error('boqua')); };
         return $v;
     }
@@ -41,8 +42,11 @@ export async function diLe(m) {
 
     try {
         // ---------- Ngoài cửa ----------
-        await toi(true); canh.chua(); S.chua = c; S.anToi = false; p.ti = .85; p.v = 0; p.dang = ''; p.tay = ''; dung(0, 2.25);
-        may(1.5, 2.7, 8.8, 0, 1.75, 0, 58, .15); canh.catMay(); await toi(false);
+        if (!chiChua) await toi(true); else man.classList.add('bat');
+        canh.chua(); S.chua = c; S.anToi = false; p.ti = .85; p.v = 0; p.dang = ''; p.tay = ''; dung(0, 2.25);
+        may(1.5, 2.7, 8.8, 0, 1.75, 0, 58, .15); canh.catMay();
+        // Đợi khung hình đầu của chùa vẽ xong mới bỏ màn chờ, khỏi thấy màn đen.
+        await doi(new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); m.moCanh(); await toi(false);
         keu('chuong', { vol: .45, pitch: .6 });
         let $v = bang('Trước cửa Tam bảo', 'Nhiều chùa mời khách để dép ngoài thềm, ngả nón và nói khẽ.', '<button class="btn btn-gold btn-block" data-v="g">Bỏ dép, ngả nón</button>');
         await bam($v('g')); c.dep = true; keu('dap', { vol: .5, pitch: 1.2 }); p.dang = 'vai';
@@ -110,7 +114,7 @@ export async function diLe(m) {
         // ---------- Ngắm chùa ----------
         p.dang = ''; dung(-1.5, -6.6); const toanCanh = () => may(0, 2.9, -2.4, 0, 2.6, -14, 60);
         toanCanh(); S.nhinDuoc = true; S.nhin = [0, 0];
-        $v = bang('Ngắm chùa', 'Kéo để nhìn quanh. Chạm tên nào thì lại gần nghe chuyện ấy.', '<div class="cap-nut"><button class="btn" data-v="ke">Chỗ kế tiếp</button><button class="btn btn-gold" data-v="g">Ra sân chùa</button></div>', false);
+        $v = bang('Ngắm chùa', 'Kéo để nhìn quanh. Chạm tên nào thì lại gần nghe chuyện ấy.', `<div class="cap-nut"><button class="btn" data-v="ke">Chỗ kế tiếp</button><button class="btn btn-gold" data-v="g">${chiChua ? 'Về sạp' : 'Ra sân chùa'}</button></div>`, false);
         diem = document.createElement('div'); diem.className = 'xuan-diem'; diem.innerHTML = KE.map((k, i) => `<button data-k="${i}">${k[0]}</button>`).join(''); nen.append(diem);
         const nut = [...diem.children]; let dangKe = -1; $v('ke').onclick = () => nut[(dangKe + 1) % nut.length].onclick(); nut.forEach((b, i) => { b.onclick = () => { dangKe = i; const [ten, x, y, z, loi, xa] = KE[i], h = Math.atan2(-x * .8, 5 - z * .18); S.nhin = [0, 0]; may(x + Math.sin(h) * xa * .75, Math.max(2.1, Math.min(3.4, y + .3)), Math.min(-1.2, z + Math.cos(h) * xa), x, y - .15, z, 48); nen.querySelector('.xuan-le h2').textContent = ten; nen.querySelector('.xuan-le [data-v=loi]').textContent = loi; nut.forEach(q => q.classList.toggle('chon', q === b)); keu(ten === 'Chuông lớn' || ten === 'Chuông gia trì' ? 'chuong' : ten === 'Trống' ? 'trong' : ten === 'Mõ' ? 'cac' : 'giay', { vol: .7, pitch: ten === 'Chuông lớn' ? .45 : 1 }); if (ten === 'Chuông gia trì') c.chuong++; }; });
         const dat = () => { if (!diem?.isConnected || m.dongRoi()) return; const day = nen.querySelector('.xuan-le')?.getBoundingClientRect(), W = nen.clientWidth, dung2 = [];

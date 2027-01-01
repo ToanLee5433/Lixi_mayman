@@ -2,7 +2,7 @@
 // Mô hình ở art/3d/duxuan.bin (tools/art3d/duxuan.py), vẽ bằng three.js (giấy phép MIT). Trục: bắc là +z, tây là +x.
 import * as T from './three.js?v=188';
 import { tai as moGoi } from './chay-canh.js?v=may3';
-import { dungChua, Z0 } from './xuan-chua.js?v=1';
+import { dungChua, Z0 } from './xuan-chua.js?v=2';
 /* global XuanCore */ const C = XuanCore;
 export const tai = bao => moGoi(bao, 'art/3d/duxuan.bin?v=xuan3');
 
@@ -56,7 +56,8 @@ gl_FragColor=vec4(phu(o,vW),1.);
 #include <colorspace_fragment>
 }`;
 
-export function dungCanh(canvas, kho, { nhe = false, giu = false } = {}) {
+// chiChua: chỉ vào chùa lễ rồi về, khỏi dựng làng (đỡ vài giây trên máy yếu).
+export function dungCanh(canvas, kho, { nhe = false, giu = false, chiChua = false } = {}) {
     const may = new T.WebGLRenderer({ canvas, antialias: !nhe, powerPreference: 'high-performance', preserveDrawingBuffer: giu }); may.outputColorSpace = T.SRGBColorSpace; may.setClearColor('#262b46');
     const canh = new T.Scene(), cam = new T.PerspectiveCamera(52, 1, .1, 260);
     const hat64 = new Uint8Array(128 * 128 * 4); { const r = ngau(20270206); for (let i = 0; i < hat64.length; i++) hat64[i] = r() * 256; }
@@ -86,20 +87,21 @@ export function dungCanh(canvas, kho, { nhe = false, giu = false } = {}) {
         c.fillStyle = '#00f'; c.beginPath(); c.ellipse(X(0), Z(42), 17.5 * t, 21 * t, 0, 0, 7); c.fill(); c.beginPath(); c.ellipse(X(-3), Z(24), 11 * t, 9 * t, 0, 0, 7); c.fill(); c.filter = 'none';
     };
     const datTex = hoaTiet(1024, 1024, gocDat); datTex.flipY = false; datTex.anisotropy = 4;
-    const dat = new T.Mesh(new T.PlaneGeometry(320, 380), new T.ShaderMaterial({ vertexShader: 'varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}', fragmentShader: datGL, uniforms: { ...U, uDat: { value: datTex } } })); dat.rotation.x = -Math.PI / 2; canh.add(dat);
+    const dat = new T.Mesh(new T.PlaneGeometry(320, 380), new T.ShaderMaterial({ vertexShader: 'varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}', fragmentShader: datGL, uniforms: { ...U, uDat: { value: datTex } } })); dat.rotation.x = -Math.PI / 2; if (!chiChua) canh.add(dat);
 
     // ---------- Trời đêm ba mươi: không trăng, chỉ có sao ----------
     const troi = new T.Mesh(new T.SphereGeometry(230, 32, 20), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: { uNhieu: U.uNhieu, uT: U.uT, uXuan: U.uXuan }, vertexShader: 'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 p;uniform sampler2D uNhieu;uniform float uT,uXuan;
         void main(){float y=max(p.y,0.);vec3 c=mix(vec3(.034,.040,.096),vec3(.0055,.0085,.0330),pow(smoothstep(0.,.6,y),.6))+vec3(.055,.020,.012)*smoothstep(.13,.0,y);c+=uXuan*mix(vec3(.130,.050,.060),vec3(.022,.012,.050),smoothstep(0.,.5,y));vec2 u=p.xz/(y+.35);float m=texture2D(uNhieu,u*.035+uT*.0006).r*.6+texture2D(uNhieu,u*.09).r*.4;c+=vec3(.020,.020,.042)*smoothstep(.45,.8,m)*smoothstep(.0,.2,y)*smoothstep(.9,.3,y);
         vec2 g=vec2(atan(p.x,p.z)*42.,p.y*60.),i=floor(g),f=fract(g)-.5;float h=texelFetch(uNhieu,ivec2(i)&127,0).r,h2=texelFetch(uNhieu,ivec2(i+31.)&127,0).g;f-=(vec2(h2,texelFetch(uNhieu,ivec2(i+57.)&127,0).b)-.5)*.6;float s=step(.93,h)*smoothstep(.12*(.5+h2),.0,length(f))*smoothstep(.06,.3,y);c+=s*mix(vec3(1.,.8,.5),vec3(.8,.85,1.),h2)*(.45+.4*sin(uT*1.7+h2*50.));gl_FragColor=vec4(c,1.);
         #include <colorspace_fragment>
-        }` })); troi.frustumCulled = false; canh.add(troi);
+        }` })); troi.frustumCulled = false; if (!chiChua) canh.add(troi);
 
     // ---------- Dựng làng: gom vật đứng yên theo ô để vẽ ít lệnh ----------
     const o = {}, m4 = new T.Matrix4(), v3 = new T.Vector3(), eu = new T.Euler(), qt = new T.Quaternion(), ti3 = new T.Vector3(), bo = [];
     // Vật to thì máy quay không chui vào: [x, z, bán kính]
     const vatChan = [-6, 0, 6].flatMap(x => [[x, -3.4, 6.2], [x, -73.4, 7.4]]), chanMay = { dongrom: 1.8, gianngoi: 4, gianla: 4, bonlua: 1.8, gacchuong: 3 }, thanCay = [], doThan = { cayneu: .75, caytre: 1.5, dada: 2.1 };
     function dat1(ten, x, z, quay = 0, ti = 1, y = 0, chi) {
+        if (chiChua) return;
         if (chanMay[ten]) vatChan.push([x, z, chanMay[ten] * ti]); if (doThan[ten]) thanCay.push([x, z, doThan[ten] * ti]);
         for (const q of kho[ten]) { if (chi && !chi.includes(q.n)) continue; const k = Math.floor((x + 60) / 34) + '_' + Math.floor((z + 100) / 34); (o[k] ||= []).push([q.g, m4.compose(v3.set(x, y, z), qt.setFromEuler(eu.set(0, quay, 0)), ti3.setScalar(ti)).clone(), q.goc]); }
     }
@@ -221,6 +223,7 @@ export function dungCanh(canvas, kho, { nhe = false, giu = false } = {}) {
         phaoHoa() { const n = nhe ? 60 : 130, a = (Math.random() - .5) * .95 + mq.h, d = 48 + Math.random() * 22, y = 20 + Math.random() * 18, x = cam.position.x + Math.sin(a) * d, z = cam.position.z + Math.cos(a) * d, bang = [['#ffd263', '#fff1b0'], ['#ff5a6a', '#ffc4b0'], ['#7fe8c0', '#e8fff0'], ['#ff8a3a', '#ffe0a0'], ['#ff8ad0', '#ffe0f0']][Math.floor(Math.random() * 5)]; phun(x, y, z, n, { m: bang, luc: 13, len: 1.5, co: 1.35, song: 1.7, nang: 4 }); phun(x, y, z, n >> 2, { m: ['#fff6d8'], luc: 4, len: 1, co: 1.8, song: .7, nang: 2 }); U.uXuan.value = Math.min(1.3, U.uXuan.value + .14); },
         /** s: { t, toi, khach[], dich, may, lua, gio, buoc, sangQue, keo, the, bao, tui[], ba, noi } */
         ve(s, dt) {
+            if (chiChua && !s.chua) return;
             const t = s.t; U.uT.value = t; den.length = 0; soLua = 0; const p = s.toi; mLua.uniforms.uGio.value += ((s.gio || 0) - mLua.uniforms.uGio.value) * Math.min(1, dt * 5); U.uXuan.value += ((s.xuan || 0) - U.uXuan.value) * Math.min(1, dt * 1.2);
             // Người chơi và khách
             if (toiN) { dang(toiN, { ti: 1, ...p, t }, dt); toiN.goc.visible = !s.anToi; const ten = p.tay; if (ten && ten !== 'ongtre') { const d = dauLua(toiN, ten); if (ten === 'longden') themDen(d.x, d.y, d.z, 7.5 + Math.sin(t * 5) * .15); else if (ten === 'motnen') themDen(d.x, d.y + .1, d.z, 5.5); else if (p.lua > 0) { const l = p.lua, b = p.bung > 0 ? 1.5 : 1; themLua(d.x, d.y + .02, d.z, (.42 + .5 * l) * b, 1); themDen(d.x, d.y + .25, d.z, (5 + 6 * l) * (b > 1 ? 1.25 : 1) * (1 + Math.sin(t * 13) * .015)); if (Math.random() < dt * 14 * l) phun(d.x, d.y + .15, d.z, 1, { m: ['#ffb347'], luc: .5, len: 1, co: .06, song: .8, nang: -.6 }); } else if (Math.random() < dt * 9) phun(d.x, d.y, d.z, 1, { m: ['#30262a'], luc: .2, len: .6, co: .35, song: 1.6, nang: -.2 }); } }
