@@ -523,6 +523,38 @@ const Gop = (() => {
         $('#g-roi').onclick = () => { leaveTable(); lobby(stage); }; kit.onLeave(leaveTable);
     }
 
+    // Đủ một bộ thì được bức tranh Ngũ Phúc có thầy viết chữ, để lưu và khoe.
+    async function tranhPhuc(stage, moi) {
+        const hop = stage.querySelector('.gop-tranh'); if (!hop) return;
+        hop.hidden = false;
+        const canvas = hop.querySelector('canvas'), c = canvas.getContext('2d'), nut = [...hop.querySelectorAll('button')], W = canvas.width, H = canvas.height;
+        const bo = phuc().sets, cua = store.name ? ` của ${store.name}` : '';
+        nut.forEach(b => { b.disabled = true; });
+        await Promise.all([ChuBut.nap(), document.fonts.load('900 44px "Phudu"', 'NHÀ CÓ PHÚC'), document.fonts.load('700 56px "Charm"', 'Phú Quý Thọ'), document.fonts.load('500 30px "Be Vietnam Pro"', 'Tiền ạ')]).catch(() => {});
+        if (!canvas.isConnected) return;
+        const nen = document.createElement('canvas'), muc = document.createElement('canvas'); nen.width = muc.width = W; nen.height = muc.height = H;
+        const n = nen.getContext('2d'), o = ChuBut.lien(n, W, H, 'dieu'), giua = o.x + o.w / 2;
+        n.save(); n.globalCompositeOperation = 'destination-over'; n.fillStyle = '#fdf0d5'; n.fillRect(0, 0, W, H); n.restore(); // ảnh gửi đi không bị viền đen
+        n.textAlign = 'center'; n.fillStyle = '#ffd77a'; n.font = '900 44px "Phudu", sans-serif'; n.fillText('NHÀ CÓ PHÚC', giua, o.y + 70);
+        cards.forEach(([, chu, loi], i) => {
+            const y = o.y + 452 + i * 94;
+            n.textAlign = 'left'; n.fillStyle = '#ffd45e'; n.font = '700 56px "Charm", cursive'; n.fillText(chu, o.x + 44, y);
+            n.fillStyle = '#fff4da'; n.font = '500 30px "Be Vietnam Pro", sans-serif'; n.fillText(loi, o.x + 214, y - 8, o.w - 240);
+        });
+        n.textAlign = 'center'; n.fillStyle = '#f5cf6b'; n.font = '600 30px "Be Vietnam Pro", sans-serif';
+        n.fillText(`Bộ Ngũ Phúc thứ ${bo}${cua}  ·  Đinh Mùi 2027`, giua, o.y + o.h - 36, o.w - 60);
+        const chong = but => { c.clearRect(0, 0, W, H); c.drawImage(nen, 0, 0); ChuBut.inMuc(c, muc); if (but) ChuBut.veBut(c, but.x, but.y, Math.sin(but.x / 37) * .07, 1, 1.15); };
+        const ngay = !moi || kit.calm();
+        const viet = ChuBut.viet(muc, ChuBut.xep('Ngũ Phúc', { x: o.x + 40, y: o.y + 96, w: o.w - 80, h: 260 }), { ms: 2200, moi: chong, ngay, mau: 'vang' });
+        canvas.onclick = () => viet.ngay();
+        if (!await viet.xong || !canvas.isConnected) return;
+        ChuBut.trien(c, o.x + o.w - 82, o.y + 364, 84, 'Phúc', { nen: '#ffd25a', net: '#8a0410' });
+        canvas.setAttribute('aria-label', `Tranh Ngũ Phúc: ${cards.map(x => x[1]).join(', ')}. Bộ thứ ${bo}${cua}.`);
+        canvas.onclick = null; nut.forEach(b => { b.disabled = false; });
+        nut[0].onclick = () => kit.savePng(canvas, 'ngu-phuc.png');
+        nut[1].onclick = () => Que.khoe(nut[1], canvas, 'ngu-phuc.png', `Nhà mình gom đủ Phú, Quý, Thọ, Khang, Ninh rồi. Cả nhà săn thử coi.`);
+    }
+
     // ---------- Sạp Săn Ngũ Phúc ----------
     function nguphuc(stage) {
         const p = phuc(), left = kit.daysTo('2027-02-06'); // tới mùng 1, khớp ô lịch ngoài trang chủ
@@ -537,6 +569,7 @@ const Gop = (() => {
         const soon = left > 0 ? `Còn ${left} ngày tới Tết.` : 'Năm mới rồi, vẫn mở bao tiếp được.';
         stage.innerHTML = `<div class="gop-phuc">${gift}
             <p class="hoi-lead">Gom đủ Phú, Quý, Thọ, Khang, Ninh để đổi một mâm mới cho trò Gộp quả. Mỗi ngày vào là có một bao, làm việc hôm nay thì thêm bao. ${soon}</p><p class="hoi-lead"><b>${full ? 'Đủ năm chữ rồi, đổi thưởng được ngay.' : `Bạn có ${cards.filter(c => p.have[c[0]] > 0).length}/5 chữ, còn thiếu ${cards.filter(c => !(p.have[c[0]] > 0)).map(c => c[1]).join(', ')}.`}</b></p>
+            ${p.sets ? `<section class="khung gop-tranh" hidden><canvas width="900" height="1200" role="img"></canvas><div class="que-nut"><button type="button" class="btn btn-gold">Lưu ảnh</button><button type="button" class="btn">Khoe cả nhà</button></div></section><button type="button" class="btn gop-xemtranh">Xem tranh Ngũ Phúc của bạn</button>` : ''}
             <div class="gop-the">${cards.map(c => { const n = p.have[c[0]] || 0; return `<figure class="gop-chu ${n ? 'co' : ''}" data-chu="${c[0]}"><b>${c[1]}</b><figcaption>${n ? c[2] : 'Chưa có'}</figcaption>${n > 1 ? `<i>x${n}</i><button class="btn btn-sm" data-tang="${c[0]}">Tặng bạn 1 chữ</button>` : ''}</figure>`; }).join('')}</div>
             <div class="gop-hai"><section class="khung gop-bao">${full ? `<h2>Ngũ Phúc lâm môn!</h2><p>Đủ năm chữ. Đổi lấy <b>${p.sets + 1 < skins.length ? skins[p.sets + 1][1] : '200 hạt dưa'}</b>.</p><button class="btn btn-gold btn-lg" id="g-doi">Đổi thưởng</button>` : ''}
                 <button class="gop-xe" id="g-xe" ${p.tickets ? '' : 'disabled'} aria-label="Mở bao"><img src="art/3d/bao-${p.tickets % 4}.webp?v=gam1" alt=""></button><p id="g-ra" role="status">${p.tickets ? `Còn ${p.tickets} bao. Chạm để xé.` : 'Hết bao. Làm việc hôm nay để có thêm.'}</p><p class="hoi-note">Năm chữ ra đều như nhau. Trùng ba bao liền thì bao sau chắc chắn là chữ còn thiếu.</p></section>
@@ -552,7 +585,9 @@ const Gop = (() => {
             $('#g-xe').classList.add('xe'); kit.sound('tear'); Vfx.burst($('#g-xe'), 'manh', { n: 14, colour: '#e5202a' }); ring('len', { pitch: 2.2, vol: .5 }); await kit.wait(kit.calm() ? 50 : 620); buzz(30);
             nguphuc(stage); const chu = $(`[data-chu=${got.card[0]}]`); chu.classList.add('moi'); Vfx.celebrate(got.fresh ? 3 : 1, chu); $('#g-ra').innerHTML = `<b>${got.fresh ? `Chữ ${got.card[1]} mới tinh!` : `Lại chữ ${got.card[1]}. Đem tặng bạn được đó.`}</b> ${p.tickets ? `Còn ${p.tickets} bao.` : 'Hết bao rồi.'}`; stage.querySelector('.gop-mo')?.replaceWith(); if (p.tickets) { $('#g-ra').insertAdjacentHTML('afterend', '<button class="btn btn-gold gop-mo">Mở tiếp 1 bao</button>'); $('.gop-mo').onclick = () => $('#g-xe').click(); } $('#g-xe').focus({ preventScroll: true });
         };
-        if (full) $('#g-doi').onclick = () => { cards.forEach(c => { p.have[c[0]]--; }); p.sets++; p.dry = 0; const skin = skins[p.sets]; if (skin) store.skin = skin[0]; else kit.earn(200); save(); nguphuc(stage); Vfx.celebrate(4); App.showToast(skin ? `Đã đổi được ${skin[1]}. Vào Gộp quả ngắm thử.` : 'Cộng 200 hạt dưa.', 'success'); };
+        if (full) $('#g-doi').onclick = () => { cards.forEach(c => { p.have[c[0]]--; }); p.sets++; p.dry = 0; const skin = skins[p.sets]; if (skin) store.skin = skin[0]; else kit.earn(200); save(); nguphuc(stage); Vfx.celebrate(4); App.showToast(skin ? `Đã đổi được ${skin[1]}. Vào Gộp quả ngắm thử.` : 'Cộng 200 hạt dưa.', 'success'); moTranh(true); };
+        function moTranh(moi) { const nut = $('.gop-xemtranh'); if (!nut) return; nut.hidden = true; tranhPhuc(stage, moi); $('.gop-tranh').scrollIntoView({ block: 'center', behavior: kit.calm() ? 'auto' : 'smooth' }); }
+        if ($('.gop-xemtranh')) $('.gop-xemtranh').onclick = () => moTranh(false);
         stage.querySelectorAll('[data-mam]').forEach(b => { b.onclick = () => { store.skin = b.dataset.mam; save(); nguphuc(stage); stage.querySelector(`[data-mam=${store.skin}]`).focus({ preventScroll: true }); }; });
         stage.querySelectorAll('[data-tang]').forEach(b => { b.onclick = async () => {
             const id = b.dataset.tang, card = cards.find(c => c[0] === id), number = [...crypto.getRandomValues(new Uint8Array(8))].map(n => (n % 36).toString(36)).join('');

@@ -194,3 +194,7 @@
 @media (max-width:340px) {.bai-ket .du:not(.to) {--w:18px}}
 .bai-cho.khach #b-gui,.bai-cho.khach .gop-qr {display:none} .bai-cho.khach.mo-ma #b-gui {display:block} .bai-cho.khach.mo-ma .gop-qr:not([hidden]) {display:flex}
 .ngang .bai-khach[data-n="1"] li :is(b,.diem),.ngang .bai-khach[data-n="3"] li:nth-child(2) :is(b,.diem),.ngang .bai-khach[data-n="5"] li:nth-child(3) :is(b,.diem) {margin-left:14px}
+/* Người về nhất được đội mão: rơi xuống đúng lúc hàng đầu bảng hiện ra. */
+.bai-ket ol li:first-child .mat::before {content:"";position:absolute;z-index:2;left:50%;top:-12px;width:30px;height:18px;margin-left:-15px;background:linear-gradient(#ffe56b,#d98f0e);clip-path:polygon(0 100%,0 15%,26% 55%,50% 0,74% 55%,100% 15%,100% 100%);animation:bai-mien .55s .45s cubic-bezier(.2,1.5,.4,1) backwards}
+@keyframes bai-mien {from {opacity:0;transform:translateY(-22px) rotate(-30deg) scale(1.9)}}
+.bai-ket ol li:first-child {background:linear-gradient(90deg,#ffe08a66,#ffe08a1a)}

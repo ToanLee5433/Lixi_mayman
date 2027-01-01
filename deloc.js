@@ -200,6 +200,14 @@ const DeLoc = (() => {
         catch { target.textContent = 'Máy chặn sao chép'; }
         setTimeout(() => { target.textContent = label; }, 1600);
     }
+    async function khoeBang(canvas, text, target) {
+        const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+        const file = blob && new File([blob], 'bang-khen.png', { type: 'image/png' });
+        if (file && navigator.canShare?.({ files: [file] })) {
+            try { return await navigator.share({ files: [file], text }); } catch (e) { if (e.name === 'AbortError') return; }
+        }
+        share(text, target);
+    }
     async function share(text, target) {
         if (navigator.share) {
             try { return await navigator.share({ text }); } catch (e) { if (e.name === 'AbortError') return; }
@@ -326,19 +334,63 @@ const DeLoc = (() => {
         const [title, detail] = DeLocBrain.danhHieu(average), record = average > old;
         if (record) best.set(average);
         const [scores, detail2] = review(game.log);
+        const hay = game.log.reduce((a, b) => b.result.score > a.result.score ? b : a); // câu đáp cao điểm nhất lên bằng khen
         game = null;
         face(el('mat'), average >= 70 ? 'ngau' : average >= 35 ? 'cuoi' : 'soc');
         Vfx.celebrate(average >= 70 ? 3 : average >= 35 ? 2 : 1, el('mat'));
         const line = make('div', 'dl-doi');
         line.append(...Object.keys(nguoi).map(k => person(k, average >= 52 ? 'ung' : average >= 30 ? 'hoi' : 'gat')));
-        const row = make('div', 'dl-hang'), send = button('Khoe với bạn bè', 'btn', () => share('Mình được ' + average + ' điểm Đấu trí họ hàng, danh hiệu “' + title + '”. Chan đê bạn đỡ được 5 câu hỏi xoáy của cô dì chú bác! ' + location.origin, send));
+        const row = make('div', 'dl-hang'), send = button('Khoe với bạn bè', 'btn', () => khoeBang(bang, 'Mình được ' + average + ' điểm Đấu trí họ hàng, danh hiệu “' + title + '”. Chan đê bạn đỡ được 5 câu hỏi xoáy của cô dì chú bác! ' + location.origin, send));
         row.append(button('Chơi ván nữa', 'btn btn-red', startScreen), send);
+        const bang = make('canvas', 'dl-the'); bang.width = 1080; bang.height = 1350; bang.setAttribute('role', 'img');
+        bang.setAttribute('aria-label', `Bằng khen: ${title}, điểm trung bình ${average}. Câu đáp hay nhất, ${hay.result.score} điểm: ${hay.dap}`);
+        bang.onclick = () => App.zoom(bang, 'Bằng khen đấu trí');
+        row.append(button('Tải bằng khen', 'btn', () => save(bang, false, 'bang-khen.png')), button('Xem ảnh lớn', 'btn', bang.onclick));
         const head = make('h3', 'dl-danh', title); head.tabIndex = -1;
         // Danh hiệu trước, rồi mới tới phần xem lại đang mở sẵn
         box.replaceChildren(line, head, make('p', 'dl-lon', 'Điểm trung bình ' + average + '. ' + detail),
-            make('p', 'dl-nho', record && old ? 'Phá kỷ lục cũ ' + old + ' điểm!' : 'Kỷ lục trên máy này: ' + Math.max(old, average) + ' điểm'), row,
+            make('p', 'dl-nho', record && old ? 'Phá kỷ lục cũ ' + old + ' điểm!' : 'Kỷ lục trên máy này: ' + Math.max(old, average) + ' điểm'), bang, row,
             scores, make('p', 'dl-nho dl-mach', 'Đang mở câu thấp điểm nhất. Chạm câu khác để xem lại.'), detail2);
         dialog.scrollTop = 0; head.focus({ preventScroll: true });
+        bangKhen(bang, title, average, hay).then(() => {
+            if (!bang.isConnected) return;
+            bang.animate?.(calm() ? [] : [{ scale: 1.12, rotate: '3deg', opacity: 0 }, { scale: .97, offset: .7, opacity: 1 }, { scale: 1, rotate: '0deg' }], { duration: 520, easing: 'ease-out' });
+        });
+    }
+    // Bằng khen dán tủ lạnh: danh hiệu, điểm và câu đáp hay nhất của chính người chơi.
+    async function bangKhen(canvas, title, average, hay) {
+        const c = canvas.getContext('2d'), ink = '#3a0d0a', red = '#b50d18';
+        const goat = headOf(average >= 70 ? 'ngau' : average >= 35 ? 'cuoi' : 'soc');
+        const ready = await Promise.all([goat.decode().then(() => true, () => false), document.fonts?.load('900 60px "Phudu"', 'BẰNG KHEN ' + title).catch(() => {}), document.fonts?.load('600 34px "Be Vietnam Pro"', hay.dap).catch(() => {}), document.fonts?.load('italic 600 34px "Be Vietnam Pro"', hay.hoi).catch(() => {})]);
+        const head = size => '900 ' + size + 'px "Phudu", sans-serif', body = (size, w = 600) => w + ' ' + size + 'px "Be Vietnam Pro", sans-serif';
+        const nen = c.createRadialGradient(540, 300, 40, 540, 600, 1000);
+        nen.addColorStop(0, '#ef3b3f'); nen.addColorStop(1, '#6d040b'); c.fillStyle = nen; c.fillRect(0, 0, 1080, 1350);
+        c.beginPath(); c.roundRect(44, 44, 992, 1262, 36); c.fillStyle = '#fff8ea'; c.fill(); c.lineWidth = 10; c.strokeStyle = '#d9a045'; c.stroke();
+        c.beginPath(); c.roundRect(66, 66, 948, 1218, 26); c.lineWidth = 3; c.stroke();
+        c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+        const vua = (text, y, size, width, font, color) => { c.fillStyle = color; do { c.font = font(size); size -= 2; } while (c.measureText(text).width > width && size > 18); c.fillText(text, 540, y); };
+        vua('BẰNG KHEN', 190, 106, 860, head, red);
+        vua('Đỡ đủ 5 câu hỏi xoáy của họ hàng', 244, 34, 860, body, ink);
+        if (ready[0]) c.drawImage(goat, 380, 270, 320, 320 * goat.naturalHeight / goat.naturalWidth);
+        vua(title, 636, 78, 880, head, red);
+        vua('Điểm trung bình ' + average + ' trên 100', 694, 36, 860, size => body(size, 700), ink);
+        c.beginPath(); c.roundRect(100, 732, 880, 456, 28); c.fillStyle = '#ffefc9'; c.fill();
+        // Câu hỏi và câu đáp: chữ nhỏ dần tới khi lọt khung, dài quá thì cắt bớt dòng. Cả khối đứng giữa khung vàng.
+        const doan = (text, size, weight, toiDa) => {
+            let dong, font;
+            do { font = weight + ' ' + size + 'px "Be Vietnam Pro", sans-serif'; c.font = font; dong = Khoe.wrap(c, text, 800); size -= 2; } while (dong.length > toiDa && size > 24);
+            if (dong.length > toiDa) { dong = dong.slice(0, toiDa); dong[toiDa - 1] += '…'; }
+            return { dong, font, cao: size + 16 };
+        };
+        const hoi = doan(hay.hoi, 32, 'italic 600', 3), dap = doan('“' + hay.dap + '”', 44, '700', 4);
+        const ve = (khoi, y, color) => { c.font = khoi.font; c.fillStyle = color; khoi.dong.forEach((d, i) => c.fillText(d, 540, y + i * khoi.cao)); return y + khoi.dong.length * khoi.cao; };
+        const cao = 44 + hoi.dong.length * hoi.cao + 60 + dap.dong.length * dap.cao;
+        let y = 960 - cao / 2 + 28;
+        c.fillStyle = '#7a4a2a'; c.font = body(28, 700); c.fillText(hay.ten + ' hỏi', 540, y);
+        y = ve(hoi, y + 44, '#7a4a2a');
+        c.fillStyle = '#7a4a2a'; c.font = body(28, 700); c.fillText('Câu đáp ăn điểm nhất: ' + hay.result.score + ' điểm', 540, y + 24);
+        ve(dap, y + 80, red);
+        c.fillStyle = '#6b4a3a'; c.font = body(26); c.fillText('Đấu trí họ hàng · Tết Đinh Mùi 2027 | ' + location.host, 540, 1252);
     }
 
     // Năm ô điểm: chạm ô nào đọc lại câu đó, câu mình đáp và một câu Dê mớm. Mở sẵn câu thấp điểm nhất.
@@ -396,18 +448,34 @@ const DeLoc = (() => {
         canvas.setAttribute('role', 'img');
         canvas.setAttribute('aria-label', data.name + ', ' + data.title + ', ' + data.sub + '. ' + data.stats.map(([k, n]) => k + ' ' + n).join(', ') + '. Tuyệt chiêu: ' + data.skill + '. Điểm yếu: ' + data.weak + '. Nhiệm vụ mùng Một: ' + data.quest);
         const row = make('div', 'dl-hang');
-        row.append(button('Tải ảnh', 'btn btn-red', () => save(canvas, false)));
-        if (navigator.share && navigator.canShare) row.append(button('Chia sẻ', 'btn', () => save(canvas, true)));
+        row.append(button('Tải ảnh', 'btn btn-red', () => { xongThe(); save(canvas, false); }));
+        if (navigator.share && navigator.canShare) row.append(button('Chia sẻ', 'btn', () => { xongThe(); save(canvas, true); }));
         row.append(button('Nghe vè về mình', 'btn', () => { show('ve'); veScreen(); }), button('Đo người khác', 'btn', () => { me.name = ''; formScreen('chiso'); }));
         const chu = make('ul', 'dl-chu'); // chữ trong ảnh nhỏ trên điện thoại, chép lại bằng chữ thường
         [...data.stats, ['Tuyệt chiêu', data.skill], ['Điểm yếu', data.weak], ['Nhiệm vụ mùng Một', data.quest]].forEach(([k, v]) => { const li = make('li'); li.append(make('b', '', k + ': '), String(v)); chu.append(li); });
-        canvas.onclick = () => App.zoom(canvas, 'Thẻ Chỉ số Tết');
+        let xongThe = () => {}; // đang đo dở mà bấm lưu, phóng to thì nhảy luôn tới thẻ đầy đủ
+        canvas.onclick = () => { xongThe(); App.zoom(canvas, 'Thẻ Chỉ số Tết'); };
         const big = button('Xem ảnh lớn', 'btn', canvas.onclick);
         row.append(big);
         box.replaceChildren(canvas, row, chu, make('p', 'dl-nho', 'Chỉ để cười cho vui, không phải lời đoán.'));
         dialog.scrollTop = 0;
         face(el('mat'), 'ngau'); sound('drum');
-        await paint(canvas, data); if (canvas.isConnected) { sound('chop'); Vfx.burst(canvas, 'sao', { n: 24, power: 420 }); canvas.animate?.(calm() ? [] : [{ scale: .92, rotate: '-2deg' }, { scale: 1.02, offset: .6 }, { scale: 1 }], { duration: 420, easing: 'ease-out' }); }
+        const ve = await paint(canvas, data);
+        if (!canvas.isConnected) return;
+        // Dê đo từng món một: thanh chạy, số nhảy, đo xong mới đóng danh hiệu.
+        const MON = 340, CHOT = data.stats.length * MON, dung = () => { sound('chop'); Vfx.burst(canvas, 'sao', { n: 24, power: 420 }); canvas.animate?.(calm() ? [] : [{ scale: .92, rotate: '-2deg' }, { scale: 1.02, offset: .6 }, { scale: 1 }], { duration: 420, easing: 'ease-out' }); };
+        if (calm() || window.May?.muc === 'it') { ve(CHOT); return dung(); }
+        let khung = 0, mon = -1, xong = false;
+        const bd = performance.now();
+        xongThe = () => { if (xong) return; xong = true; cancelAnimationFrame(khung); ve(CHOT); };
+        const nhip = now => {
+            if (!canvas.isConnected || xong) return;
+            const t = now - bd, i = Math.floor(t / MON);
+            if (i !== mon && i < data.stats.length) { mon = i; try { Sound.note(2 + i * 2, { vol: .5 }); } catch { /* Không có tiếng vẫn đo được. */ } }
+            if (t < CHOT) { ve(t); khung = requestAnimationFrame(nhip); return; }
+            xongThe(); dung();
+        };
+        ve(0); khung = requestAnimationFrame(nhip);
     }
     async function paint(canvas, data) {
         const c = canvas.getContext('2d'), ink = '#3a0d0a', red = '#c20f19';
@@ -429,14 +497,11 @@ const DeLoc = (() => {
         c.lineWidth = 6; c.strokeStyle = gold; c.stroke();
         c.textAlign = 'center'; c.fillStyle = ink; c.textBaseline = 'alphabetic';
         const fit = (text, y, size, width, font) => { do { c.font = font(size); size -= 2; } while (c.measureText(text).width > width && size > 18); c.fillText(text, 540, y); };
-        fit(data.name, 482, 44, 880, body); c.fillStyle = red; fit(data.title, 566, 82, 890, head); c.fillStyle = ink; fit(data.sub, 614, 36, 880, body);
-        data.stats.forEach(([label, n], i) => {
+        fit(data.name, 482, 44, 880, body); c.fillStyle = ink; fit(data.sub, 614, 36, 880, body);
+        data.stats.forEach(([label], i) => {
             const y = 640 + i * 76;
             c.textAlign = 'left'; c.font = body(36, 700); c.fillStyle = ink; c.fillText(label, 100, y + 28);
-            c.textAlign = 'right'; c.font = head(46); c.fillText(n, 980, y + 29);
             c.beginPath(); c.roundRect(100, y + 38, 880, 22, 11); c.fillStyle = '#ffe9c2'; c.fill();
-            c.save(); c.clip(); const pair = [['#ff5a3c', '#b50d18'], ['#6da2ff', '#1f4bb0'], ['#3fd09a', '#0b7450'], ['#ffe07a', '#ee9418'], ['#ffb3c8', '#e8527f']][i], fill = c.createLinearGradient(100, 0, 980, 0);
-            fill.addColorStop(0, pair[1]); fill.addColorStop(1, pair[0]); c.fillStyle = fill; c.fillRect(100, y + 38, 880 * n / 100, 22); c.restore();
         });
         c.textAlign = 'left';
         [['Tuyệt chiêu', data.skill], ['Điểm yếu', data.weak], ['Nhiệm vụ mùng Một', data.quest]].forEach(([k, v], i) => {
@@ -445,11 +510,27 @@ const DeLoc = (() => {
             c.fillStyle = ink; let size = 29; do { c.font = body(size); size--; } while (c.measureText(v).width > 880); c.fillText(v, 100, y + 33);
         });
         c.textAlign = 'center'; c.font = body(24); c.fillStyle = '#6b4a3a'; c.fillText('Dê Lộc đo vui Tết Đinh Mùi 2027 | ' + location.host, 540, 1274);
+        // Phần trên đứng yên, chụp lại một lần; mỗi khung chỉ vẽ thêm thanh, số và danh hiệu.
+        const nen = document.createElement('canvas'); nen.width = 1080; nen.height = 1350; nen.getContext('2d').drawImage(canvas, 0, 0);
+        return t => {
+            c.drawImage(nen, 0, 0);
+            data.stats.forEach(([, n], i) => {
+                const y = 640 + i * 76, p = Math.min(1, Math.max(0, (t - i * 340) / 340)), muc = n * (1 - (1 - p) ** 3);
+                if (!p) return;
+                c.textAlign = 'right'; c.textBaseline = 'alphabetic'; c.fillStyle = ink; c.font = head(46); c.fillText(Math.round(muc), 980, y + 29);
+                c.save(); c.beginPath(); c.roundRect(100, y + 38, 880, 22, 11); c.clip();
+                const pair = [['#ff5a3c', '#b50d18'], ['#6da2ff', '#1f4bb0'], ['#3fd09a', '#0b7450'], ['#ffe07a', '#ee9418'], ['#ffb3c8', '#e8527f']][i], fill = c.createLinearGradient(100, 0, 980, 0);
+                fill.addColorStop(0, pair[1]); fill.addColorStop(1, pair[0]); c.fillStyle = fill; c.fillRect(100, y + 38, 880 * muc / 100, 22); c.restore();
+            });
+            c.textAlign = 'center'; c.fillStyle = red;
+            if (t >= data.stats.length * 340) { let size = 82; do { c.font = head(size); size -= 2; } while (c.measureText(data.title).width > 890 && size > 18); c.fillText(data.title, 540, 566); }
+            else { c.font = head(54); c.fillText('Dê đang đo' + '.'.repeat(1 + Math.floor(t / 250) % 3), 540, 560); }
+        };
     }
-    async function save(canvas, sharing) {
+    async function save(canvas, sharing, ten = 'chi-so-tet.png') {
         const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
         if (!blob) return;
-        const file = new File([blob], 'chi-so-tet.png', { type: 'image/png' });
+        const file = new File([blob], ten, { type: 'image/png' });
         if (sharing && navigator.canShare({ files: [file] })) {
             try { return await navigator.share({ files: [file] }); } catch (e) { if (e.name === 'AbortError') return; }
         }
