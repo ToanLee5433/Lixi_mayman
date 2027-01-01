@@ -18,6 +18,11 @@ const same = [run(5).g.diem, run(5).g.diem]; assert.equal(same[0], same[1]);
         if (!hong) { nem += k + 1; break; }
         assert.ok(k >= 0 && (chon[k] = (chon[k] || 0) + 1) < nhip.length, `hạt ${s}: không nhịp nào né được dép, ${hong}`); } }
   assert.ok(nem > 600, `mới ném ${nem} lần`); }
+// Việc mẹ giao: máy chạy làm xong được vài việc, cùng hạt giống thì cùng thứ tự, xong việc là có mưa lì xì; đua thì không có.
+{ let xong = 0, doi = 0; for (let s = 1; s <= 30; s++) { const { g, e } = run(s, {}, 0, 2500); xong += g.xongViec; doi += e.doiviec || 0; assert.equal(g.xongViec, e.xongviec || 0); }
+  assert.ok(xong >= 90, `mới xong ${xong} việc`); console.log('việc mỗi lượt 2,5 km:', (xong / 30).toFixed(1), 'đổi việc:', (doi / 30).toFixed(1));
+  assert.deepEqual(C.thuTuViec(7).map(v => v.k), C.thuTuViec(7).map(v => v.k)); for (let s = 1; s <= 200; s++) assert.notEqual(C.thuTuViec(s)[0].k, 'suyt'); assert.equal(C.tao({ seed: 1, dua: 1000 }).viec, null);
+  const g = C.tao({ seed: 1 }), m = C.may(g, C.rng(10), 0); let thay = 0; for (let i = 0; i < 60 * 120 && !thay; i++) { m(); g.chay(1 / 60 + 1e-9); if (g.lay().some(x => x.k === 'xongviec')) thay = 1; } assert.ok(thay && g.mua > 0 && g.doi > 0); }
 const v = {}; for (const r of C.doiThu) { let t = 0; for (let s = 1; s <= 40; s++) { const { g } = run(s, { dua: 1000, nhanh: r.nhanh }, r.sai, 1e9); assert.equal(g.ly, 'dich'); t += g.t; } v[r.id] = t / 40; }
 console.log('về đích (giây):', Object.fromEntries(Object.entries(v).map(([k, x]) => [k, +x.toFixed(1)])));
 assert.ok(v.co > v.chu && v.chu > v.bac && v.bac > v.ba);

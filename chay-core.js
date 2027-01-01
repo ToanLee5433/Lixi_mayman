@@ -16,6 +16,21 @@ const ChayCore = (() => {
     // Lời mẹ gọi theo: lúc xuất phát và trên bảng hết lượt.
     const loiMe = ['Chưa dọn nhà mà đi đâu?!', 'Lá dong ai rửa?', 'Lau cửa chưa mà chạy?', 'Suốt ngày đi chơi!', 'Mâm ngũ quả ai bày?', 'Áo mới để mùng Một mặc!', 'Đứng lại! Ăn cơm chưa?', 'Con nhà người ta có chạy đâu!', 'Mẹ nói lần cuối đó!', 'Đi đâu? Gói bánh đã!'];
     const NEM = 1.25, GIO = 1.2; // giây từ lúc mẹ giơ dép tới lúc dép rơi; từ lúc vấp tới lúc mẹ giơ dép
+    // Việc mẹ giao: làm từng việc một, xong thì được điểm và mưa lì xì. Đổi hạt giống thì đổi thứ tự, làm hết vòng thì khó thêm.
+    const VIEC = [
+        { k: 'nhay', ten: 'Nhảy qua đồ', so: 4, them: 2 },
+        { k: 'truot', ten: 'Chui dây phơi', so: 3, them: 1 },
+        { k: 'xu', ten: 'Gom xu cho mẹ', so: 40, them: 15 },
+        { k: 'suyt', ten: 'Lách xe sát nút', so: 2, them: 1 },
+        { k: 'sach', ten: 'Mét không vấp', so: 250, them: 100 }
+    ];
+    const MUA = 7, HAN = 700; // giây mưa lì xì; quá ngần này mét chưa xong thì mẹ đổi việc khác
+    function thuTuViec(seed) {
+        const r = rng(hash('viec' + seed)), a = [...VIEC];
+        for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+        if (a[0].k === 'suyt') [a[0], a[1]] = [a[1], a[0]]; // việc đầu tiên phải làm được ngay
+        return a;
+    }
     const doiThu = [ // sai: xác suất hụt một chướng ngại, nhanh: tốc độ so với bạn
         { id: 'co', name: 'Cô Út', sai: .2, nhanh: .97, win: 'Cô vừa chạy vừa livestream vẫn hơn con nha.', lose: 'Cô nhường, cô mang giày cao gót mà.' },
         { id: 'chu', name: 'Chú Ba', sai: .13, nhanh: 1, win: 'Hồi xưa chú chạy trốn nợ, à nhầm, chạy bộ.', lose: 'Tại chú vừa ăn no xong thôi.' },
@@ -70,16 +85,25 @@ const ChayCore = (() => {
         const dua = options.dua || 0, road = duong(options.seed ?? 1, dua), nhanh = options.nhanh || 1;
         const g = {
             d: 0, x: 0, y: 0, vy: 0, l: 0, v: 11, diem: 0, xu: 0, bao: 0, t: 0, truot: 0, choang: 0, mien: 0, ganDuoi: 0, bay: 0, nam: 0, doi: 0, khien: false,
-            xong: false, ly: '', suyt: 0, dua, road, nem: 0, cuuRoi: false, vuot: 0, dep: null, depCho: 0, neDep: 0
+            xong: false, ly: '', suyt: 0, dua, road, nem: 0, cuuRoi: false, vuot: 0, dep: null, depCho: 0, neDep: 0, mua: 0, viec: null, xongViec: 0
         };
         let ra = [], lCu = 0, luiLai = 0, hangI = 0, quaI = 0, bayTu = -1, cho = null, xaNhat = 0, lucNhay = -9; road.toi(140);
         const bao = (k, more) => ra.push({ k, ...more });
+        const ds = dua ? null : thuTuViec(options.seed ?? 1); let viecThu = 0, mocSach = 0;
+        function giao() { const v = ds[viecThu % ds.length]; g.viec = { k: v.k, ten: v.ten, can: v.so + v.them * Math.floor(viecThu / ds.length), co: 0, tu: g.d }; mocSach = g.d; }
+        if (ds) giao();
+        function lam(k, so = 1) {
+            const v = g.viec; if (!v || v.k !== k) return;
+            v.co = Math.min(v.can, v.co + so); if (v.co < v.can) return;
+            g.xongViec++; g.diem += 100; g.mua = MUA; g.doi = Math.max(g.doi, MUA); bao('xongviec', { ten: v.ten }); viecThu++; giao();
+        }
+        const vapMot = () => { mocSach = g.d; if (g.viec?.k === 'sach') g.viec.co = 0; };
         const xe = (o, d) => o.chay && o.z - d < 40 ? o.z + o.chay * (o.z - d) : o.chay ? o.z + o.chay * 40 : o.z;
         function va(o) {
             if (g.mien > 0 || o.vo) return;
             if (g.khien) { g.khien = false; g.mien = 1.1; o.vo = true; bao('khien', { o }); return; }
             if (dua) { o.vo = true; g.choang = 1.05; g.mien = 2.3; g.vuot++; bao('va', { o }); return; }
-            if (o.c === 'nhay' && g.ganDuoi <= 0) { o.vo = true; g.ganDuoi = 7; g.mien = .9; g.choang = .16; g.depCho = GIO; bao('vap', { o }); return; }
+            if (o.c === 'nhay' && g.ganDuoi <= 0) { o.vo = true; g.ganDuoi = 7; g.mien = .9; g.choang = .16; g.depCho = GIO; vapMot(); bao('vap', { o }); return; }
             g.xong = true; g.ly = 'va'; g.boi = o; bao('chet', { o });
         }
         function depChay(h) {
@@ -95,11 +119,11 @@ const ChayCore = (() => {
             g.dep = null;
             if (!trung) { g.neDep++; g.diem += 25; g.ganDuoi = 0; bao('depne', { l }); } // né được dép là mẹ tha luôn
             else if (g.khien) { g.khien = false; g.mien = 1.1; bao('khien', { l }); }
-            else { g.ganDuoi = 7; g.mien = .9; g.choang = .16; bao('deptrung', { l }); } // trúng dép chỉ bị mẹ đếm, không bao giờ hết lượt
+            else { g.ganDuoi = 7; g.mien = .9; g.choang = .16; vapMot(); bao('deptrung', { l }); } // trúng dép chỉ bị mẹ đếm, không bao giờ hết lượt
         }
         function buoc() {
             const h = BUOC; if (g.xong) return; g.t += h;
-            for (const k of ['truot', 'mien', 'ganDuoi', 'nam', 'doi']) if (g[k] > 0) { g[k] = Math.max(0, g[k] - h); if (!g[k]) bao('het', { c: k }); }
+            for (const k of ['truot', 'mien', 'ganDuoi', 'nam', 'doi', 'mua']) if (g[k] > 0) { g[k] = Math.max(0, g[k] - h); if (!g[k]) bao('het', { c: k }); }
             const dich = tocDo(g.d, dua) * nhanh * (g.bay > 0 ? 1.35 : 1);
             if (g.choang > 0) { g.choang -= h; g.v += ((dua ? 0 : dich * .7) - g.v) * .25; } else g.v += (dich - g.v) * (dua ? .05 : .08);
             g.d += g.v * h; g.diem += g.v * h * (g.doi > 0 ? 2 : 1);
@@ -112,20 +136,21 @@ const ChayCore = (() => {
             if (g.y > 0) lucNhay = g.t;
             road.toi(g.d + 130);
             if (!dua) depChay(h);
+            if (g.viec) { if (g.viec.k === 'sach') lam('sach', Math.floor(g.d - mocSach) - g.viec.co); if (g.d - g.viec.tu > Math.max(HAN, g.viec.k === 'sach' ? g.viec.can + 500 : 0)) { viecThu++; giao(); bao('doiviec'); } }
             while (hangI < road.hang.length && road.hang[hangI].z < g.d - 12) hangI++;
             for (let i = hangI; i < road.hang.length && road.hang[i].z < g.d + 26; i++) for (const o of road.hang[i].o) {
                 const z = xe(o, g.d), xa = Math.abs(z - g.d), ngang = Math.abs(o.l * LAN - g.x);
                 if (o.qua) continue;
-                if (z < g.d - o.n - .5) { o.qua = true; if (o.c === 'ne' && !o.vo && ngang < LAN * 1.2 && g.t - luiLai < .34 && g.bay <= 0 && lCu === o.l) { g.suyt++; g.diem += 10; bao('suyt', { o }); } continue; }
+                if (z < g.d - o.n - .5) { o.qua = true; if (o.c === 'ne' && !o.vo && ngang < LAN * 1.2 && g.t - luiLai < .34 && g.bay <= 0 && lCu === o.l) { g.suyt++; g.diem += 10; bao('suyt', { o }); lam('suyt'); } continue; }
                 if (g.bay > 0 || xa > o.n + .3 || ngang > 1.02) continue;
-                if (o.c === 'nhay' && g.y > .62) continue;
-                if (o.c === 'truot' && (g.truot > 0 || g.y > 2.7)) continue;
+                if (o.c === 'nhay' && g.y > .62) { if (!o.tinh) { o.tinh = true; lam('nhay'); } continue; }
+                if (o.c === 'truot' && (g.truot > 0 || g.y > 2.7)) { if (!o.tinh && g.truot > 0) { o.tinh = true; lam('truot'); } continue; }
                 if (o.c === 'ne' && g.y > 3.2) continue;
                 // Tạt ngang vào hông xe thì dội về làn cũ, không tính là đâm thẳng.
                 if (o.c === 'ne' && ngang > .75 && lCu !== g.l && g.t - luiLai < .3 && xa < o.n && g.mien <= 0 && !g.khien) {
                     const ve = lCu; lCu = g.l; g.l = ve; luiLai = -9;
                     if (g.ganDuoi > 0 && !dua) { g.xong = true; g.ly = 'va'; g.boi = o; bao('chet', { o }); return; }
-                    g.ganDuoi = 7; g.mien = .35; g.depCho = GIO; bao('quet', { o }); continue;
+                    g.ganDuoi = 7; g.mien = .35; g.depCho = GIO; vapMot(); bao('quet', { o }); continue;
                 }
                 va(o); if (g.xong) return;
             }
@@ -135,7 +160,7 @@ const ChayCore = (() => {
                 const xa = Math.abs(q.z - g.d), ngang = Math.abs((q.x ?? q.l * LAN) - g.x), cao = Math.abs(q.y - (g.y + (g.truot > 0 ? .5 : 1)));
                 if (!(xa < .75 && ngang < 1 && cao < 1.25) && !(g.nam > 0 && q.k === 'xu' && q.z - g.d < 11 && xa < 11 && q.y < 4)) continue;
                 q.an = true;
-                if (q.k === 'xu') { g.xu++; g.diem += 2 * (g.doi > 0 ? 2 : 1); bao('xu', { q }); }
+                if (q.k === 'xu') { g.xu += g.mua > 0 ? 2 : 1; g.diem += 2 * (g.doi > 0 ? 2 : 1); bao('xu', { q }); lam('xu'); }
                 else if (q.k === 'bao') { g.bao++; g.xu += 10; g.diem += 20; bao('bao', { q }); }
                 else {
                     if (q.k === 'namcham') g.nam = 9; else if (q.k === 'hoa2') g.doi = 10; else if (q.k === 'non') g.khien = true; else if (q.k === 'nem') g.nem++;
@@ -169,6 +194,6 @@ const ChayCore = (() => {
             if (o.c === 'nhay' && s < .3) { g.nhay(); lam = true; } else if (o.c === 'truot' && s < .26 && g.y <= .02) { g.cui(); lam = true; }
         };
     }
-    return { LAN, KHU, NEM, vat, loai, boi, khu, chuc, chucCua, hoi, loiMe, doiThu, rng, hash, tocDo, duong, tao, may };
+    return { LAN, KHU, NEM, MUA, VIEC, thuTuViec, vat, loai, boi, khu, chuc, chucCua, hoi, loiMe, doiThu, rng, hash, tocDo, duong, tao, may };
 })();
 if (typeof module !== 'undefined') module.exports = ChayCore;

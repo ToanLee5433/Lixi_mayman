@@ -32,6 +32,8 @@ const Chay = (() => {
         van?.dong(true);
         const nen = document.createElement('div'); nen.className = 'chay-san'; nen.setAttribute('role', 'dialog'); nen.setAttribute('aria-modal', 'true'); nen.setAttribute('aria-label', 'Mẹ đếm tới ba');
         nen.innerHTML = `<canvas class="chay-ve" tabindex="0" aria-label="Đường chạy. Mũi tên trái phải để đổi làn, lên để nhảy, xuống để trượt."></canvas>
+            <div class="chay-mua" data-c="mua" aria-hidden="true" hidden>${Array.from({ length: 10 }, (_, i) => `<i style="left:${(i * 37 + 5) % 96}%;--t:${1.5 + i % 4 * .3}s;--tre:${-(i * .43 % 2).toFixed(2)}s"></i>`).join('')}</div>
+            <div class="chay-viec" data-c="viec" hidden><span>Mẹ giao: <span data-c="viecten"></span></span><b data-c="viecso"></b></div>
             <div class="chay-tren"><button class="gop-nho" data-c="thoat" aria-label="Thoát">✕</button><div class="chay-diem"><b data-c="diem">0</b><span data-c="phu"></span></div><div class="chay-xu"><img src="art/3d/h-xu.webp?v=tro4" alt="Xu"><b data-c="xu">0</b></div><button class="gop-nho" data-c="tieng" aria-label="Âm thanh">♪</button></div>
             <div class="chay-dua" data-c="dua" hidden></div><ul class="chay-bua" data-c="bua" aria-hidden="true"></ul><p class="chay-hien" data-c="hien" role="status"></p><p class="chay-dem" data-c="dem" hidden></p>
             <div class="chay-cauhoi" data-c="cauhoi" hidden></div><div class="chay-me" data-c="me" role="status" hidden><img src="art/3d/n-me-gat.webp?v=me1" alt="Mẹ"><b data-c="loi"></b></div><button class="btn btn-gold chay-nem" data-c="nem" hidden></button><p class="chay-day" data-c="day" hidden></p>
@@ -110,6 +112,8 @@ const Chay = (() => {
             else if (e.k === 'depne') { keu('dung', { vol: .6 }); hien('Né dép, mẹ tha! +25', 'suyt'); canh.phun(e.l * C.LAN, .2, Z, 10, { mau: ['#ffc414', '#d9b89a'], luc: 3, len: 1, co: .3, song: .4 }); }
             else if (e.k === 'deptrung') { rung(.8); keu('loi'); hien('Trúng dép!', 'xau'); rungMay([40, 40, 40]); canh.phun(X, Y, Z, 16, { mau: ['#ffc414', '#fff'], luc: 5 }); demMuc = 0; }
             else if (e.k === 'khu') { hien(C.khu[e.n % 3], 'to'); keu('chieng'); }
+            else if (e.k === 'xongviec') { keu('win'); rungMay(30); hien('Xong việc! +100', 'to'); if (!(g.ganDuoi > 0)) meNoi('Giỏi! Mưa lộc nè!', { lop: 'tha', lau: 1800, doc: 'Giỏi, mưa lộc nè!' }); $('mua').hidden = chat < 1; canh.phun(X, Y + 1, Z, 30, { mau: ['#ffd263', '#ff5a3a', '#fff3c0'], luc: 6, vz: -g.v * .8 }); }
+            else if (e.k === 'het' && e.c === 'mua') $('mua').hidden = true;
             else if (e.k === 'chet') { rung(1.3); keu('thua'); rungMay([90, 50, 140]); if (!dua) meNoi('BA!', { lop: 'ba', lau: 1450, doc: 'Ba!' }); demMuc = 0; canh.phun(X, Y, Z, 34, { mau: ['#fff', '#ffd263', '#ff5a3a'], luc: 7 }); hetLuc = t; che = 'nga'; nhac('', 0); setTimeout(() => { if (!dongRoi && che === 'nga') tongKet(); }, 1500); }
             else if (e.k === 'dich') veDich();
         }
@@ -146,6 +150,7 @@ const Chay = (() => {
             const m = g.bay > 0 ? 3 : dua ? (g.d > dua * .75 ? 3 : g.d > dua * .4 ? 2 : 1) : Math.min(3, Math.floor(g.d / 450)); if (m !== mucNhac) { mucNhac = m; nhac('', m); }
             if (now - bangLuc < 90) return; bangLuc = now;
             $('diem').textContent = dua ? `${Math.floor(g.d)} m` : vn(g.diem); $('xu').textContent = g.xu;
+            const w = g.viec, ow = $('viec'); ow.hidden = !w || g.xong; if (w) { $('viecten').textContent = w.ten; $('viecso').textContent = `${w.co}/${w.can}`; ow.style.setProperty('--con', (w.co / w.can).toFixed(2)); }
             const b = []; if (g.khien) b.push(['h-non', 1]); if (g.nam > 0) b.push(['h-namcham', g.nam / 9]); if (g.doi > 0) b.push(['h-hoamai', g.doi / 10]); if (g.bay > 0) b.push(['i-phao', g.bay / 5.2]);
             $('bua').innerHTML = b.map(q => `<li style="--con:${q[1].toFixed(2)}"><img src="art/3d/${q[0]}.webp" alt=""></li>`).join('');
             if (dua) { const ds = [['Bạn', g.d, aoNay()[2], 1], ...(doi ? [[doi.name, doi.g.d, '#ff5f95']] : banGhe().map(([i, s]) => [s.n, noi[i]?.d ?? s.h, mauGhe[i]]))], hang = 1 + ds.filter(q => q[1] > g.d + .01).length; $('dua').innerHTML = `<b>Hạng ${hang}</b><div>${ds.reverse().map(q => `<i class="${q[3] ? 'toi' : Math.abs(q[1] - g.d) < dua * .06 ? 'ben' : ''}" style="left:${(q[1] / dua * 100).toFixed(1)}%;--m:${q[2]}">${q[3] ? 'Bạn' : esc([...q[0]][0])}</i>`).join('')}</div>`; }
@@ -153,14 +158,14 @@ const Chay = (() => {
         }
 
         // ---------- Hết lượt ----------
-        function bangKet(html, gan) { const h = $('ket'); if (dua && g.xong) $('diem').textContent = `${dua} m`; $('dua').hidden = true; $('hien').classList.remove('bat'); h.innerHTML = `<div class="khung chay-bangket">${html}</div>`; h.hidden = false; gan(s => h.querySelector(`[data-k=${s}]`)); h.querySelector('.btn')?.focus({ preventScroll: true }); }
+        function bangKet(html, gan) { const h = $('ket'); if (dua && g.xong) $('diem').textContent = `${dua} m`; $('dua').hidden = true; $('viec').hidden = true; $('mua').hidden = true; $('hien').classList.remove('bat'); h.innerHTML = `<div class="khung chay-bangket">${html}</div>`; h.hidden = false; gan(s => h.querySelector(`[data-k=${s}]`)); h.querySelector('.btn')?.focus({ preventScroll: true }); }
         function tongKet() {
             che = 'ket'; const met = Math.floor(g.d), diem = Math.floor(g.diem), ngay = o.kieu === 'ngay', kyCu = ngay ? homNay().cao : nho.ky, moiKy = diem > kyCu, vuot = o.moc && diem > o.moc.diem; const cuu = !g.cuuRoi && kit.seeds >= 50;
-            const cau = C.loiMe[Math.floor(Math.random() * C.loiMe.length)]; $('me').hidden = true;
+            const cau = g.xongViec > 1 ? `Làm được ${g.xongViec} việc, nay ngoan đó!` : C.loiMe[Math.floor(Math.random() * C.loiMe.length)]; $('me').hidden = true;
             const dong = vuot ? `Bạn vượt ${esc(o.moc.ten)} (${vn(o.moc.diem)}) rồi. Gửi lại cho họ đỡ buồn.` : moiKy && kyCu ? `Kỷ lục mới, hơn mốc cũ ${vn(diem - kyCu)} điểm.` : kyCu && !moiKy ? `Thiếu ${vn(kyCu - diem + 1)} điểm là phá kỷ lục. Tức không?` : `Chạy được ${vn(met)} mét thì mẹ đếm tới ba.`;
-            const ghi = () => { if (tongKet.xong) return; tongKet.xong = true; if (ngay) { const n = homNay(); n.luot++; n.cao = Math.max(n.cao, diem); } else nho.ky = Math.max(nho.ky, diem); luu(); kit.earn(Math.min(150, g.xu * .6 + met / 40)); };
+            const ghi = () => { if (tongKet.xong) return; tongKet.xong = true; if (ngay) { const n = homNay(); n.luot++; n.cao = Math.max(n.cao, diem); } else nho.ky = Math.max(nho.ky, diem); luu(); kit.earn(Math.min(150, g.xu * .6 + met / 40) + Math.min(60, g.xongViec * 10)); };
             const con = ngay ? 3 - homNay().luot - (tongKet.xong ? 0 : 1) : 1;
-            bangKet(`<div class="chay-tom"><img src="art/3d/n-me-gat.webp?v=me1" alt="Mẹ"><p>“${esc(cau)}”</p></div><p class="gop-chuc">${esc(C.chucCua(met))}</p><h2 class="gop-to" data-k="so">${vn(diem)}</h2><p class="gop-cau">${dong}</p><p class="gop-so"><span>Quãng đường <b>${vn(met)} m</b></span><span>Xu nhặt <b>${g.xu}</b></span><span>Né sát <b>${g.suyt}</b></span></p>
+            bangKet(`<div class="chay-tom"><img src="art/3d/n-me-gat.webp?v=me1" alt="Mẹ"><p>“${esc(cau)}”</p></div><p class="gop-chuc">${esc(C.chucCua(met))}</p><h2 class="gop-to" data-k="so">${vn(diem)}</h2><p class="gop-cau">${dong}</p><p class="gop-so"><span>Quãng đường <b>${vn(met)} m</b></span><span>Xu nhặt <b>${g.xu}</b></span><span>Né sát <b>${g.suyt}</b></span><span>Việc mẹ <b>${g.xongViec}</b></span></p>
                 <div class="gop-nut">${cuu ? '<button class="btn btn-red" data-k="cuu">Năn nỉ mẹ (50 hạt dưa), chạy tiếp</button>' : ''}${con > 0 ? `<button class="btn btn-gold btn-lg" data-k="lai">${ngay ? `Thử lại (còn ${con} lượt)` : 'Chạy lại'}</button>` : '<p>Hết ba lượt hôm nay. Mai có đường mới.</p>'}<button class="btn" data-k="khoe">Thách bạn bè</button><div class="chay-phu"><button class="text-button" data-k="ao">Tủ áo của dê</button><button class="text-button" data-k="ra">Về sạp</button></div></div>`, q => {
                 if (moiKy && diem > 200) { try { Vfx.celebrate(vuot || kyCu ? 3 : 2, q('so')); } catch { /* không có hiệu ứng */ } } try { Vfx.count(q('so'), 0, diem); } catch { /* giữ số có sẵn */ }
                 if (cuu) q('cuu').onclick = () => { kit.earn(-50); $('ket').hidden = true; g.cuu(); che = 'choi'; truoc = performance.now(); nhac('gay'); mucNhac = -1; keu('be'); hien('Mẹ tha. Chạy lẹ!'); demMuc = 0; ve.focus({ preventScroll: true }); };

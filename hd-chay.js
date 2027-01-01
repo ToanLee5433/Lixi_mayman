@@ -42,6 +42,11 @@
             hinh: v => duong(v) + v.hinh('art/3d/n-me-gat.webp?v=me1', 24, 66, 34) + v.o('<svg viewBox="0 0 40 24" aria-hidden="true"><ellipse cx="20" cy="12" rx="17" ry="9" fill="none" stroke="#ff3b30" stroke-width="3"/></svg>', 50, 46, 30, 18) + de(v, 50, 74) + v.mui('M54 72 Q72 70 78 76') + v.chu('Ăn dép nè!', 50, 20, 'do')
         },
         {
+            ten: 'Làm việc mẹ giao để có mưa lì xì',
+            loi: 'Góc trên bên phải là việc mẹ giao: nhảy qua đồ, chui dây phơi, gom xu… Xong một việc được 100 điểm, rồi 7 giây điểm và xu nhân đôi.',
+            hinh: v => v.hinh('art/3d/n-me-hoi.webp?v=me1', 28, 46, 44) + v.chu('Gom xu 40/40', 70, 28, 'nhan') + v.chu('Giỏi! Mưa lộc nè!', 66, 52, 'vang') + v.hinh(H('lixi'), 22, 82, 18) + v.hinh(H('xu'), 50, 82, 18) + v.hinh(H('lixi'), 78, 82, 18)
+        },
+        {
             ten: 'Nhặt bùa trên đường',
             loi: 'Mỗi bùa có tác dụng vài giây, riêng nón lá giữ tới khi đỡ được một cú.',
             hinh: v => v.hinh(H('namcham'), 26, 24, 22) + v.chu('Hút xu', 26, 45, 'nhan') + v.hinh(H('non'), 74, 24, 24) + v.chu('Đỡ một cú', 74, 45, 'nhan')
