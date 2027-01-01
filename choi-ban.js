@@ -65,7 +65,7 @@ const ChoiBan = (() => {
                 // Luật chỉ cho đọc bàn mở trong một ngày: bàn cũ hơn chỉ còn chờ người sau dọn, không để người lạ xem tên và nét vẽ.
                 const [co, loai, ghe] = await Promise.all(['tao', 'tro', 'ghe'].map(p => ref.child(p).get())).catch(error => { if (tuChoi(error)) throw new Error('Bàn này mở đã hơn một ngày nên đóng rồi. Mở bàn mới nhé.'); throw error; });
                 if (!co.val()) throw new Error('Không thấy bàn này. Kiểm tra lại mã giúp mình nhé.');
-                if (loai.val() !== tro) throw new Error(`Mã này của trò ${{ ve: 'Vẽ đoán Tết', xuan: 'Du xuân rước lộc', loto: 'Lô tô', baucua: 'Bầu cua', oanquan: 'Ô ăn quan', dovui: 'Đố vui Tết' }[loai.val()] || 'Dê chạy Tết'}. Bạn mở trò đó rồi nhập mã nhé.`);
+                if (loai.val() !== tro) throw new Error(`Mã này của trò ${{ ve: 'Vẽ đoán Tết', xuan: 'Du xuân rước lộc', loto: 'Lô tô', baucua: 'Bầu cua', oanquan: 'Ô ăn quan', dovui: 'Đố vui Tết' }[loai.val()] || 'Mẹ đếm tới ba!'}. Bạn mở trò đó rồi nhập mã nhé.`);
                 await ngoi(ghe); await batNghe();
             },
             batDau(them = {}) { return ref.child('van').set({ r: (ban.data.van?.r || 0) + 1, s: crypto.getRandomValues(new Uint32Array(1))[0], b: gio(), ...them }); },

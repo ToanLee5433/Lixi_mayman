@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        viec: ['bai:ti phao:ti', 'bai:na phao:na', 'bai:hai phao:hai', 'bai:tu phao:tu', 'bai:ba phao:ba', 'bai:bac phao:bac', 'bai:chu phao:chu', 'bai:co phao:co', 'bai:di', 'loto', 've de', 'mau:ti_b mau:ba_b mau:hai_b']
+        viec: ['bai:ti phao:ti', 'bai:na phao:na', 'bai:hai phao:hai', 'bai:tu phao:tu', 'bai:ba phao:ba', 'bai:bac phao:bac', 'bai:chu phao:chu', 'bai:co phao:co', 'bai:di', 'loto', 've de', 'me mau:me mau:me_b', 'mau:ti_b mau:ba_b mau:hai_b']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

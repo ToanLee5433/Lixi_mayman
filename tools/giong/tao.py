@@ -17,7 +17,7 @@ doc_json = lambda ten: json.load(open(os.path.join(DAY, ten), encoding='utf-8'))
 VAI = doc_json('vai.json')
 DOC = doc_json('doc.json')
 # Bộ lẻ từng câu một tệp (tải khi cần): tên bộ -> vai đọc.
-LE_TUNG_CAU = {'loto': 'mc', 've': 'de', 'de': 'de'}
+LE_TUNG_CAU = {'loto': 'mc', 've': 'de', 'de': 'de', 'me': 'me'}
 BAO_CAO = {}
 
 
@@ -39,7 +39,8 @@ def noi(cau, ten_vai):
     vai = VAI[ten_vai]
     manh, diem = [], []
     for ve in DOC.get(cau, cau).split('|'):
-        y, d, nghe = doc(ve.strip(), vai)
+        # rieng: vài câu cần đọc khác nhịp thường của vai (mẹ ngân 'hai rưỡi', bật 'BA!').
+        y, d, nghe = doc(ve.strip(), {**vai, **vai.get('rieng', {}).get(cau, {})}, 10 if cau in vai.get('rieng', {}) else 5)
         manh += [y, np.zeros(int(SR * NHIP))]
         diem.append((d, nghe))
     d, nghe = min(diem)
@@ -82,9 +83,29 @@ def le(bo):
 
 def mau(ten):
     """Giọng dự phòng để người dùng nghe chọn: vài câu tiêu biểu, để ở ra/mau/, không lên web."""
+    if ten.startswith('me'):
+        return mau_me(ten)
     loi = doc_json('loi.json')
     y = [np.concatenate([noi(loi[l][0], ten)[0], np.zeros(int(SR * .35))]) for l in ('chao', 'chat', 'bichat', 'nhat', 'bet')]
     ghi_mp3(np.concatenate(y), f'{GOC}/ra/mau/{ten}.mp3', 64)
+
+
+def mau_me(ten):
+    """Nghe thử mẹ đếm đúng nhịp trong trò: mỗi mức cách nhau chừng một giây rưỡi, "BA!" bật to."""
+    loi = doc_json('me-loi.json')
+    x = np.zeros(int(SR * 13))
+    for luc, cau, to in zip((0, 2, 3.6, 5.3, 7), loi['dem'], (1, 1, 1, 1, 1.35)):
+        y = noi(cau, ten)[0]
+        i = int(SR * luc)
+        x[i:] = 0  # câu sau cắt câu trước, như trong trò
+        x[i:i + len(y)] = y[:len(x) - i] * to
+    t = int(SR * 8.6)
+    for cau in (loi['goi'][8], loi['goi'][6], loi['khac'][0]):
+        y = noi(cau, ten)[0]
+        x = np.concatenate([x[:t], y])
+        t = len(x) + int(SR * .6)
+        x = np.concatenate([x, np.zeros(int(SR * .6))])
+    ghi_mp3(np.clip(x, -1, 1), f'{GOC}/ra/mau/dem-{ten}.mp3', 64)
 
 
 def ghep():

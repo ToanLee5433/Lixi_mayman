@@ -1,4 +1,4 @@
-// Gom những câu nằm sẵn trong mã (câu rao lô tô, vè của Dê) ra loto-loi.json và ve-loi.json cho công cụ tạo tiếng.
+// Gom những câu nằm sẵn trong mã (câu rao lô tô, vè của Dê, lời mẹ đếm) ra các tệp <bộ>-loi.json cho công cụ tạo tiếng.
 // Chạy sau khi sửa câu trong hoi-data.js hay deloc-brain.js: node tools/giong/loi-co-san.cjs  (tests/giong.cjs nhắc nếu quên)
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const goc = file => fs.readFileSync(path.join(__dirname, '../..', file), 'utf8');
@@ -17,6 +17,12 @@ function ve() {
     return { ve: [...new Set(cau)], ten: ['Có người bạn này'] };
 }
 
+// Lời mẹ trong "Mẹ đếm tới ba!": khớp chữ hiện trên màn ở chay.js và chay-core.js.
+function me() {
+    const C = require('../../chay-core.js');
+    return { dem: ['Một!', 'Hai!', 'Hai rưỡi…', 'Hai… bảy lăm…', 'BA!'], khac: ['Thôi, tha lần này!', 'Ăn dép nè!'], goi: C.loiMe };
+}
+
 const ghi = (ten, data) => fs.writeFileSync(path.join(__dirname, ten), JSON.stringify(data, null, 1) + '\n');
-if (require.main === module) { ghi('loto-loi.json', loto()); ghi('ve-loi.json', ve()); console.log('Đã ghi loto-loi.json, ve-loi.json'); }
-module.exports = { loto, ve };
+if (require.main === module) { ghi('loto-loi.json', loto()); ghi('ve-loi.json', ve()); ghi('me-loi.json', me()); console.log('Đã ghi loto-loi.json, ve-loi.json, me-loi.json'); }
+module.exports = { loto, ve, me };

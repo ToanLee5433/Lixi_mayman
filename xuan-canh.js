@@ -1,7 +1,7 @@
 // Cảnh 3D của Du xuân rước lộc. Cả làng là một bức sơn mài: chưa có lửa thì chỉ thấy nền then và nét vàng, lửa tới đâu son hiện tới đó.
 // Mô hình ở art/3d/duxuan.bin (tools/art3d/duxuan.py), vẽ bằng three.js (giấy phép MIT). Trục: bắc là +z, tây là +x.
 import * as T from './three.js?v=188';
-import { tai as moGoi } from './chay-canh.js?v=may3';
+import { tai as moGoi } from './chay-canh.js?v=me1';
 /* global XuanCore */ const C = XuanCore;
 export const tai = bao => moGoi(bao, 'art/3d/duxuan.bin?v=xuan3');
 
