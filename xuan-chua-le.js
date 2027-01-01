@@ -2,6 +2,7 @@
 // Các tờ thao tác bằng tay ở xuan-le-nghi.js.
 // Web không nhận tiền, không xin xỏ được mất; web không hỏi và không lưu điều người chơi khấn. Cảnh ở xuan-chua.js.
 import { nghiLe, KHAN, ngayKhan } from './xuan-le-nghi.js?v=ln2';
+import { DIEM, leDen } from './xuan-le-diem.js?v=ln3';
 
 const Z0 = -300, PI = Math.PI;
 
@@ -86,10 +87,17 @@ export async function diLe(m) {
         dungH(-.6, -43.4); mayH(0, 2.5, -39.2, 0, 1.0, -46.6, 64);
         await chang('Đền Thánh', 'Sau chùa Phật là đền thờ Thiền sư Dương Không Lộ. Tượng gỗ trầm trong cung cấm đóng quanh năm; khách không vào Thượng Điện mà bái trước pho tượng đồng ở hiên sau toà Phụ Quốc, trước cửa cung cấm.', 'Sắm lễ dâng Thánh');
         const mamDen = await le.samLe(); an();
-        await le.datLe(mamDen, 'Đặt lễ ở đền', 'Chạm từng món, dâng bằng hai tay.', async () => { p.dang = 'giu'; keu('dap', { vol: .35, pitch: 1.5 }); await cho(280 * nhanh + 60); p.dang = ''; });
-        await le.khan('Khấn Đức Thánh', KHAN.thanh(ngayNay));
-        await le.lay('Lễ Đức Thánh', 4, 'Theo tục dân gian, lễ Thánh bốn lạy. Chọn cách hợp với sức mình.', le.vi('Dân gian giữ lệ lễ Thánh, lễ người đã khuất bốn lạy; nhiều người chỉ chắp tay vái ba vái. Chùa Keo không công bố quy định nên bạn lễ theo cách nhà mình vẫn làm cũng được.', 'hodongba.vn về vái lạy'), (cach, i) => { p.dang = i < 0 ? '' : cach === 'lay' ? 'lay' : 'vai'; if (i >= 0) { keu('chuong', { vol: .5, pitch: .6 }); setTimeout(() => { p.dang = ''; }, 700 * nhanh + 150); } });
-        await le.haLe(mamDen, 'Xin hạ lễ ở đền'); p.dang = ''; an();
+        const ban = leDen(quanThe.goc), nhinBan = () => { S.anToi = true; mayH(...DIEM.giaRoi.may); }, nhinDen = () => { S.anToi = false; mayH(0, 2.5, -39.2, 0, 1.0, -46.6, 64); };   // nhìn gần thì ẩn người lễ cho khỏi che ban
+        try {
+            nhinBan();
+            await le.datLe(mamDen, 'Đặt lễ ở đền', 'Đặt lên nhang án toà Giá Roi, dâng bằng hai tay.', async v => { p.dang = 'giu'; await chay(800, u => ban.dat(v.id, u)); keu('dap', { vol: .35, pitch: 1.5 }); p.dang = ''; });
+            nhinDen();
+            await le.khan('Khấn Đức Thánh', KHAN.thanh(ngayNay));
+            await le.lay('Lễ Đức Thánh', 4, 'Theo tục dân gian, lễ Thánh bốn lạy. Chọn cách hợp với sức mình.', le.vi('Dân gian giữ lệ lễ Thánh, lễ người đã khuất bốn lạy; nhiều người chỉ chắp tay vái ba vái. Chùa Keo không công bố quy định nên bạn lễ theo cách nhà mình vẫn làm cũng được.', 'hodongba.vn về vái lạy'), (cach, i) => { p.dang = i < 0 ? '' : cach === 'lay' ? 'lay' : 'vai'; if (i >= 0) { keu('chuong', { vol: .5, pitch: .6 }); setTimeout(() => { p.dang = ''; }, 700 * nhanh + 150); } });
+            nhinBan(); await le.haLe(mamDen, 'Xin hạ lễ ở đền'); p.dang = ''; an();
+        } finally { ban.don(); S.anToi = false; }
+        nhinDen(); mayH(...DIEM.congDong.may);
+        await le.vaiBan('Vái án công đồng', 'Giữa toà Thiêu Hương là án bát hương công đồng. Đi qua ban nào thì vái ban ấy.', null, le.vi('Án công đồng là nơi thắp hương chung cho chư vị thờ trong đền. Chùa Keo không công bố thứ tự lễ, nên web vái theo đúng lối đi từ Giá Roi vào.', 'tục chung; chưa có quy định riêng của chùa Keo'), () => { p.dang = 'vai'; keu('chuong', { vol: .35, pitch: .7 }); setTimeout(() => { p.dang = ''; }, 700 * nhanh + 150); });
         mayH(4.4, 2.35, -46.8, 5.3, 1.3, -49.9, 60);
         await chang('Thiêu Hương', 'Hai đầu hiên có đôi ngựa gỗ, một hồng một bạch. Trong cùng là Thượng Điện, cung cấm, thường đóng cửa.', 'Ra gác chuông');
         await toi(true); dungH(2, -40.2); mayH(-5.5, 5.2, -40.2, 5.5, .8, -40.6, 58); canh.catMay(); await toi(false);
@@ -186,8 +194,8 @@ export async function diLe(m) {
         await cho(1700 * nhanh + 300);
 
         // ---------- Trình Đức Ông trước khi lễ Phật ----------
-        // Cảnh chưa dựng ban Đức Ông: khi có toạ độ thì đổi đúng dòng may() này cho máy nhìn vào ban.
-        dung(-.35, -6.6); S.anToi = false; may(.35, 3.2, -2.5, -.05, 2.15, -12, 56);
+        // Cảnh đã dựng ban (KE có tên Đức Ông) thì máy quay sang ban, chưa dựng thì nhìn về chính điện.
+        dung(-.35, -6.6); S.anToi = false; may(...(KE.some(k => k[0] === 'Đức Ông') ? DIEM.ducOng : DIEM.chinhDien).may);
         await le.vaiBan('Trình Đức Ông trước', 'Lễ ban Đức Ông trước để trình, rồi mới lễ Phật.', KHAN.ducOng(ngayNay), le.vi('Đức Ông là vị coi giữ đất đai, cửa chùa, nên nhiều chùa miền Bắc trình ngài trước. Ảnh tư liệu chùa Keo có ban Đức Ông; nhà chùa không công bố quy định thứ tự.', 'VnEconomy và Báo Hà Tĩnh về thứ tự hành lễ; ảnh chùa Keo của Võ Văn Tường'), () => { p.dang = 'vai'; keu('chuong', { vol: .35, pitch: .7 }); setTimeout(() => { p.dang = ''; }, 700 * nhanh + 150); });
 
         // ---------- Đặt lễ lên ban ----------
@@ -221,7 +229,7 @@ export async function diLe(m) {
         c.tam = 0; p.dang = ''; hien('Lòng thành gửi tới, nhẹ người đi về', 2600); await cho(900);
 
         // ---------- Lễ Phật xong mới sang ban Đức Thánh Hiền ----------
-        may(3.96, 2.8, -2.04, 6.15, 2.35, -5.6, 48);
+        may(...DIEM.thanhHien.may);
         await le.vaiBan('Vái ban Đức Thánh Hiền', 'Lễ Phật xong thì sang vái các ban bên.', null, le.vi('Ban Đức Thánh Hiền thường được hiểu là thờ ngài A Nan. Thứ tự chung là Đức Ông, Tam bảo, rồi tới Thánh Hiền và các ban khác.', 'VnEconomy; ảnh chùa Keo của Võ Văn Tường'), () => { p.dang = 'vai'; keu('chuong', { vol: .35, pitch: .7 }); setTimeout(() => { p.dang = ''; }, 700 * nhanh + 150); });
 
         // ---------- Công đức tượng trưng ----------

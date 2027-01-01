@@ -31,6 +31,12 @@ Chưa tìm được quy định chính thức nào của nhà chùa hay ban qu�
 
 Các bài khấn trong web là mẫu rút gọn viết theo cấu trúc khấn thông dụng (xưng danh vị, ngày, tên và nơi ở, điều mong), không chép nguyên bài của sách nào.
 
+## Chỗ đặt lễ ở đền (cách web làm, không phải quy định)
+
+- Mâm lễ đặt lên nhang án toà Giá Roi, hạ lễ thì dọn đi. Chưa có nguồn nào nói khách chùa Keo đặt lễ ở đúng án này.
+- Sau đó vái án bát hương công đồng ở toà Thiêu Hương theo lối đi từ ngoài vào. Các bài hướng dẫn đi đền không thống nhất được thứ tự ban công đồng, và chùa Keo không công bố thứ tự.
+- Toạ độ các ban nằm ở `xuan-le-diem.js`.
+
 ## Chỗ các nguồn khác nhau
 
 - Lễ mặn: có nguồn cho đặt ở ban Đức Ông hoặc ban Thánh. Web để chay vì chùa Keo không có nguồn nào nói khách dâng mặn.
