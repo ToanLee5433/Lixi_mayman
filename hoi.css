@@ -155,6 +155,16 @@
 .hoi-way {display:flex;justify-content:center;gap:14px;margin-top:16px}
 .hoi-way .btn {flex:0 1 230px;background:var(--mai)}
 .hoi-quan-tools {display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:20px}
+.hoi-quan small {display:block;font-size:.72rem;font-weight:500;line-height:1.25;opacity:.8}
+.hoi-quan-tools .hoi-seg {flex:1 1 100%;display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
+.hoi-quan-tools .hoi-seg button {padding-inline:2px}
+.quan-nut {flex:1 1 100%;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.quan-nut .btn {min-height:48px;padding-inline:6px;line-height:1.2}
+.quan-nut .btn[hidden] {display:none}
+.quan-so {flex:1 1 100%;margin:0;font-size:.85rem;text-align:center}
+.quan-kq {margin-top:14px;text-align:center} .quan-kq p {margin:2px 0 10px}
+.quan-sao {font-size:1.8rem;color:var(--son);letter-spacing:4px}
+.hoi-way .btn.goi {box-shadow:0 0 0 4px var(--son)}
 .hoi-rules {margin-top:16px}
 .hoi-rules summary {min-height:44px;display:list-item;padding:9px 0;font-weight:700;cursor:pointer}
 .hoi-rules ul {padding-left:20px;max-width:44em}
