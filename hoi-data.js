@@ -130,6 +130,26 @@ const HoiData = (() => {
         return best;
     }
 
+    // Số điểm một nước ăn được (chỉ tính quân ăn, không tính lúc gom cuối ván).
+    const nuocAn = (b, cell, dir) => play(b, cell, dir)?.steps.reduce((t, s) => t + (s.gain || 0), 0) || 0;
+    // Thế cờ hôm nay: máy nào cũng dựng ra cùng một thế từ ngày. Đi thử vài nước ngẫu nhiên tới khi gặp thế
+    // có đúng một hai nước ăn đậm hẳn, còn lại ăn ít hơn: phải nhìn mới ra.
+    function quanDe(key) {
+        let hat = 0;
+        for (const ch of key) hat = Math.imul(hat, 31) + ch.charCodeAt(0) | 0;
+        const r = seeded(hat);
+        for (let lan = 0; lan < 2000; lan++) {
+            let b = newBoard();
+            for (let n = 4 + r(10); n > 0 && !b.over; n--) { const m = moves(b); b = play(b, ...m[r(m.length)]).board; }
+            if (b.over || b.turn !== 0) continue;
+            const board = { ...copyBoard(b), score: [0, 0] }, ds = moves(board), an = ds.map(m => nuocAn(board, ...m)), best = Math.max(...an);
+            const dam = ds.filter((m, i) => an[i] === best);
+            if (ds.length >= 6 && best >= 7 && dam.length <= 2 && new Set(an).size >= 3) return { board, best, nuoc: dam[0] };
+        }
+        const board = newBoard(), m = moves(board).sort((x, y) => nuocAn(board, ...y) - nuocAn(board, ...x))[0];
+        return { board, best: nuocAn(board, ...m), nuoc: m };
+    }
+
     // ---------- Lô tô ----------
     // Tờ 9 × 9, mỗi hàng và mỗi cột có đúng 5 số. Cột đầu 1–9, cột cuối 80–90.
     function ticket(r = random) {
@@ -504,5 +524,5 @@ const HoiData = (() => {
     // Bộ số có hạt giống (mulberry32), dùng cho bàn chung.
     const seeded = seed => { let s = seed >>> 0; return n => { s = s + 0x6d2b79f5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return Math.floor(((t ^ t >>> 14) >>> 0) / 4294967296 * n); }; };
 
-    return { seeded, random, shuffle, pick, faces, settle, baCon, baConDat, bcViec, bcMoi, bcTinh, bcDanh, newBoard, play, moves, think, worth, quanCell, ticket, fullRow, verses, rao, dangCho, ltDanh, spell, fruits, regions, judgeTray, chuongMam, mamKhach, mamKiem, mamGiai, mamNgay, mamCho, tang, raDe, deNgay, words, newYear, calendar, customs, yearName, firstFoot, quiz, quizRanks, decks, rounds, beatRow, luatNhip, phatNoi, tenNha, hinhCam };
+    return { seeded, random, shuffle, pick, faces, settle, baCon, baConDat, bcViec, bcMoi, bcTinh, bcDanh, newBoard, play, moves, think, nuocAn, quanDe, worth, quanCell, ticket, fullRow, verses, rao, dangCho, ltDanh, spell, fruits, regions, judgeTray, chuongMam, mamKhach, mamKiem, mamGiai, mamNgay, mamCho, tang, raDe, deNgay, words, newYear, calendar, customs, yearName, firstFoot, quiz, quizRanks, decks, rounds, beatRow, luatNhip, phatNoi, tenNha, hinhCam };
 })();

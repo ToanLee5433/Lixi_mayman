@@ -156,4 +156,12 @@ assert.equal(H.tenNha('a,b,c,d,e,f,g,h,i,j').length, 8);
 for (let l = 0; l < H.rounds.length; l++) assert.equal(H.beatRow([[null, 'Ba'], [null, 'Má']], l).length, 8);
 assert.equal(H.luatNhip.length, 4);
 assert.equal(H.hinhCam([[1, 'a'], [1, 'a'], [2, 'b'], [1, 'a']])[1], 'b');
+// Thế cờ hôm nay: ngày nào cũng ra một thế chơi được, máy nào cũng như nhau, và nước đậm nhất đúng là đậm nhất.
+for (let i = 0; i < 60; i++) {
+    const k = new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10), q = H.quanDe(k), an = H.moves(q.board).map(m => H.nuocAn(q.board, ...m));
+    assert.deepEqual(plain(H.quanDe(k)), plain(q), k);
+    assert.ok(q.board.turn === 0 && !q.board.over && !q.board.score[0] && !q.board.score[1], k);
+    assert.equal(q.best, Math.max(...an), k); assert.equal(H.nuocAn(q.board, ...q.nuoc), q.best, k);
+    assert.ok(q.best >= 7 && an.filter(x => x === q.best).length <= 2 && new Set(an).size >= 3, k);
+}
 console.log('Passed: bầu cua payouts, 420 ô ăn quan games, 500 lô tô tickets, lunar dates, content.');
