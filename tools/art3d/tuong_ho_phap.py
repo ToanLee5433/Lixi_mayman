@@ -289,7 +289,10 @@ def khieu(K, S, do=False):
     # ---------- sư tử phục: đầu kề gối bên tay chống, thân khuất sau vạt áo, đuôi chạm dựng bên kia ----------
     lx = -ben
     lan(K, (lx * .90, 1.08, .27), quay=lx * .34, co=1.66)
-    K.ong([(lx * .84, .86, .02), (lx * .62, .58, -.20), (0, .50, -.26), (-lx * .60, .50, -.18)], [.22, .24, .22, .18], NAU, canh=16, muot=5)
+    K.ong([(lx * .82, .80, -.02), (lx * .62, .50, -.14), (0, .40, -.18), (-lx * .60, .40, -.14)], [.17, .15, .13, .11], NAU_SAM, canh=14, muot=5)
+    for i, (x_, y_, r_) in enumerate(((.92, .72, .085), (.86, .52, .095), (.70, .40, .080), (.96, .34, .070), (.78, .68, .070))):      # lông xoắn trên mông, hết trơn bóng
+        K.xoan((lx * (x_ + .02), y_, -.24), (lx * .6, .1, -1), (lx, 1 if i % 2 else -1, 0), r_, .030, NAU if i % 2 else NAU_SAM, chieu=1 if i % 2 else -1, so=13, canh=5, muot=1)
+        K.xoan((lx * (x_ + .14), y_ + .06, -.12), (lx, 0, -.2), (0, -1, .3), r_, .028, NAU_SAM if i % 2 else NAU, chieu=-1 if i % 2 else 1, so=13, canh=5, muot=1)
     for hang, (y_, r_, n_) in enumerate(((.80, .075, 4), (.66, .070, 4), (.53, .068, 4), (.40, .066, 4), (.27, .062, 3), (.15, .058, 3))):      # bờm xoắn đổ tới bệ
         for i in range(n_):
             x_ = lx * (.82 + .10 * i + .03 * (hang % 2))
