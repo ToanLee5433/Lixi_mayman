@@ -56,7 +56,7 @@ const Chay = (() => {
         const meNoi = (chu, { lop = '', lau = 2200, doc = chu, toc = 1, thu = chu } = {}) => { const e = $('me'); $('loi').textContent = chu; e.className = 'chay-me ' + lop; e.hidden = false; e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; $('day').hidden = true; clearTimeout(meHen); if (lau) meHen = setTimeout(() => { e.hidden = true; }, lau); if (doc) noiMe(doc, toc, thu, lop === 'ba' ? 2.1 : 1.5); };
         const DEM = [null, ['Một!', 'Một!', 1], ['Hai!', 'Hai!', 1], ['Hai rưỡi…', 'Hai rưỡi', .85], ['Hai… bảy lăm…', 'Hai, bảy mươi lăm', .8]];
         // Tải trước mọi câu của mẹ để lúc đếm bật tiếng ngay.
-        if (!dua) try { Giong.cho('me', [...DEM.slice(1).map(d => d[0]), 'BA!', 'Thôi, tha lần này!', 'Ăn dép nè!', ...C.loiMe]); } catch { /* Không có tiếng vẫn chơi được. */ }
+        if (!dua) try { Giong.cho('me', [...DEM.slice(1).map(d => d[0]), 'BA!', 'Thôi, tha lần này!', 'Ăn dép nè!', 'Giỏi! Mưa lộc nè!', ...C.loiMe]); } catch { /* Không có tiếng vẫn chơi được. */ }
         function demMe() {
             if (dua || che !== 'choi') return;
             const con = g.ganDuoi, muc = con <= 0 ? 0 : con > 5 ? 1 : con > 3.4 ? 2 : con > 1.7 ? 3 : 4;
@@ -118,7 +118,7 @@ const Chay = (() => {
             else if (e.k === 'depne') { keu('dung', { vol: .6 }); hien('Né dép, mẹ tha! +25', 'suyt'); canh.phun(e.l * C.LAN, .2, Z, 10, { mau: ['#ffc414', '#d9b89a'], luc: 3, len: 1, co: .3, song: .4 }); }
             else if (e.k === 'deptrung') { rung(.8); keu('loi'); hien('Trúng dép!', 'xau'); rungMay([40, 40, 40]); canh.phun(X, Y, Z, 16, { mau: ['#ffc414', '#fff'], luc: 5 }); demMuc = 0; }
             else if (e.k === 'khu') { hien(C.khu[e.n % 3], 'to'); keu('chieng'); }
-            else if (e.k === 'xongviec') { keu('win'); rungMay(30); hien('Xong việc! +100', 'to'); if (!(g.ganDuoi > 0)) meNoi('Giỏi! Mưa lộc nè!', { lop: 'tha', lau: 1800, doc: '' }) /* câu này chưa thu giọng, để chuông thắng thay tiếng */; $('mua').hidden = chat < 1; canh.phun(X, Y + 1, Z, 30, { mau: ['#ffd263', '#ff5a3a', '#fff3c0'], luc: 6, vz: -g.v * .8 }); }
+            else if (e.k === 'xongviec') { keu('win'); rungMay(30); hien('Xong việc! +100', 'to'); if (!(g.ganDuoi > 0)) meNoi('Giỏi! Mưa lộc nè!', { lop: 'tha', lau: 1800 }); $('mua').hidden = chat < 1; canh.phun(X, Y + 1, Z, 30, { mau: ['#ffd263', '#ff5a3a', '#fff3c0'], luc: 6, vz: -g.v * .8 }); }
             else if (e.k === 'het' && e.c === 'mua') $('mua').hidden = true;
             else if (e.k === 'chet') { rung(1.3); keu('thua'); rungMay([90, 50, 140]); if (!dua) meNoi('BA!', { lop: 'ba', lau: 1450, doc: 'Ba!' }); demMuc = 0; canh.phun(X, Y, Z, 34, { mau: ['#fff', '#ffd263', '#ff5a3a'], luc: 7 }); hetLuc = t; che = 'nga'; nhac('', 0); setTimeout(() => { if (!dongRoi && che === 'nga') tongKet(); }, 1500); }
             else if (e.k === 'dich') veDich();
@@ -168,6 +168,8 @@ const Chay = (() => {
         function tongKet() {
             che = 'ket'; const met = Math.floor(g.d), diem = Math.floor(g.diem), ngay = o.kieu === 'ngay', kyCu = ngay ? homNay().cao : nho.ky, moiKy = diem > kyCu, vuot = o.moc && diem > o.moc.diem; const cuu = !g.cuuRoi && kit.seeds >= 50;
             const cau = g.xongViec > 1 ? `Làm được ${g.xongViec} việc, nay ngoan đó!` : C.loiMe[Math.floor(Math.random() * C.loiMe.length)]; $('me').hidden = true;
+            // Mẹ nói thành tiếng câu trên bảng, chờ tiếng thua dứt; chưa có giọng thu thì chỉ hiện chữ.
+            setTimeout(() => { if (!dongRoi && che === 'ket' && Sound.on) try { Giong.cau('me', cau, { cham: 900 }); } catch { /* Không có tiếng cũng được. */ } }, 500);
             const dong = vuot ? `Bạn vượt ${esc(o.moc.ten)} (${vn(o.moc.diem)}) rồi. Gửi lại cho họ đỡ buồn.` : moiKy && kyCu ? `Kỷ lục mới, hơn mốc cũ ${vn(diem - kyCu)} điểm.` : kyCu && !moiKy ? `Thiếu ${vn(kyCu - diem + 1)} điểm là phá kỷ lục. Tức không?` : `Chạy được ${vn(met)} mét thì mẹ đếm tới ba.`;
             const ghi = () => { if (tongKet.xong) return; tongKet.xong = true; nhoViec(); if (ngay) { const n = homNay(); n.luot++; n.cao = Math.max(n.cao, diem); } else nho.ky = Math.max(nho.ky, diem); luu(); kit.earn(Math.min(150, g.xu * .6 + met / 40) + Math.min(60, g.xongViec * 10)); };
             const con = ngay ? 3 - homNay().luot - (tongKet.xong ? 0 : 1) : 1;
