@@ -1,7 +1,7 @@
 // Buổi lễ: sắm mâm lễ chay, thắp hương ngoài sân, bỏ dép, đẩy cửa, trình Đức Ông, đặt lễ, thắp đèn, khấn, lạy, công đức, đợi tuần hương, hạ lễ; rồi sang đền Thánh.
 // Các tờ thao tác bằng tay ở xuan-le-nghi.js.
 // Web không nhận tiền, không xin xỏ được mất; web không hỏi và không lưu điều người chơi khấn. Cảnh ở xuan-chua.js.
-import { nghiLe, KHAN, ngayKhan, choDung } from './xuan-le-nghi.js?v=ln4';
+import { nghiLe, KHAN, ngayKhan, choDung } from './xuan-le-nghi.js?v=ln5';
 import { DIEM, leDen } from './xuan-le-diem.js?v=ln4';
 
 const Z0 = -300, PI = Math.PI;
@@ -110,7 +110,7 @@ export async function diLe(m) {
         await di([[11.6, -18], [11.6, -40.6], [0, -41.2]], 4800);
         dungH(-.6, -43.4); mayH(0, 2.5, -39.2, 0, 1.0, -46.6, 64); banLe = DIEM.giaRoi;
         await chang('Đền Thánh', 'Sau chùa Phật là đền thờ Thiền sư Dương Không Lộ. Tượng gỗ trầm trong cung cấm đóng quanh năm; khách không vào Thượng Điện mà bái trước pho tượng đồng ở hiên sau toà Phụ Quốc, trước cửa cung cấm.', 'Sắm lễ dâng Thánh');
-        const mamDen = await le.samLe(); an();
+        const mamDen = await le.samLe(true); an();
         const ban = leDen(quanThe.goc), nhinBan = () => mayH(...DIEM.giaRoi.may), nhinDen = () => mayH(0, 2.5, -39.2, 0, 1.0, -46.6, 64);
         try {
             nhinBan();

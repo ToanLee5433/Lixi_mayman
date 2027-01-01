@@ -3,6 +3,12 @@
 .xuan-le.cao p[data-v=loi] {font-size:1.04rem;line-height:1.45}
 .xuan-le.cao > .btn {margin-top:8px;min-height:52px}
 .xuan-le.cao > .btn[data-v=g] {position:sticky;bottom:0;z-index:1}
+/* Nút dính đáy còn hở phần đệm của tờ: che dải đó và bốn góc khuyết của khung nút để chữ cuộn không lộ ra. */
+:root:not(#_):not(#__) .xuan-le.cao > .btn[data-v=g] {background-color:#2a0708}
+.xuan-le.cao > .btn[data-v=g]::after {content:"";position:absolute;inset:100% -1px auto;height:11px;background:#2a0708;pointer-events:none}
+/* Nút đang khoá bị lọc tối đi; màu này qua bộ lọc thì vẫn trùng nền tờ. */
+:root:not(#_):not(#__) .xuan-le.cao > .btn[data-v=g]:disabled {background-color:#7a0000}
+.xuan-le.cao > .btn[data-v=g]:disabled::after {background:#7a0000}
 .xuan-le.cao > .btn[data-v=g]:disabled {opacity:1;filter:saturate(.35) brightness(.7)}
 .xuan-le.cao .ln-vi {margin-top:4px}
 .ln-nhan, .ln-chon, .ln-so, .ln-cach {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}

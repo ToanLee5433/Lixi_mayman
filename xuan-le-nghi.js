@@ -9,9 +9,9 @@ export const LE_VAT = [ // chay: true thì dâng được; không thì chạm v�
     { id: 'oan', ten: 'Oản', chay: true, canh: 2 },
     { id: 'xoi', ten: 'Xôi chè', chay: true },
     { id: 'nuoc', ten: 'Nước sạch', chay: true },
-    { id: 'ga', ten: 'Gà luộc', chay: false, vi: 'Bàn Phật chỉ dâng đồ chay. Có chùa cho đặt lễ mặn ở ban Đức Ông hay ban Thánh, còn ở hội chùa Keo lễ dâng là đồ chay. Để gà ở nhà.' },
-    { id: 'ma', ten: 'Vàng mã', chay: false, vi: 'Lễ Phật không dâng vàng mã, tiền âm phủ. Giáo hội khuyên không đốt đồ mã ở nơi thờ tự.' },
-    { id: 'tien', ten: 'Tiền lẻ', chay: false, vi: 'Đừng đặt tiền lên ban thờ hay tay tượng. Muốn công đức thì lát nữa bỏ vào hòm.' }
+    { id: 'ga', ten: 'Gà luộc', chay: false, vi: 'Bàn Phật chỉ dâng đồ chay. Có chùa cho đặt lễ mặn ở ban Đức Ông hay ban Thánh, còn ở hội chùa Keo lễ dâng là đồ chay. Để gà ở nhà.', viDen: 'Ở hội chùa Keo lễ dâng là đồ chay, nên mâm này cũng không đặt gà.' },
+    { id: 'ma', ten: 'Vàng mã', chay: false, vi: 'Lễ Phật không dâng vàng mã, tiền âm phủ. Giáo hội khuyên không đốt đồ mã ở nơi thờ tự.', viDen: 'Mâm này chỉ sắm lễ chay, không đặt vàng mã, tiền âm phủ.' },
+    { id: 'tien', ten: 'Tiền lẻ', chay: false, vi: 'Đừng đặt tiền lên ban thờ hay tay tượng. Muốn công đức thì lát nữa bỏ vào hòm.', viDen: 'Đừng đặt tiền lên ban thờ hay tay tượng. Tiền công đức thì bỏ vào hòm.' }
 ];
 
 /** Khay đã đủ để bưng đi chưa: có hương và ít nhất một món chay nữa. Người đi lễ vẫn được đi tiếp với ít hơn, đây chỉ là lời nhắc. */
@@ -127,17 +127,18 @@ export function nghiLe(u) {
         const $v = to('Trước khi vào lễ', '', `<p class="ln-ngay"><b>${n.ten}.</b> ${n.loi}</p>${VE}${vi('Nơi thờ tự là chốn trang nghiêm. Ăn mặc kín vai, kín gối, không chạm tượng và đồ thờ, không đùa to.', 'chỉ dẫn của phatgiao.org.vn về chùa Keo và các báo VnEconomy, Vietnam Tourism')}${nut('Sắm lễ')}`);
         await bam($v('g')); keu('giay', { vol: .6 });
     }
-    /** Chọn món đặt lên mâm; trả về danh sách món đã chọn. */
-    async function samLe() {
-        const $v = to('Sắm mâm lễ chay', 'Chạm món muốn dâng. Chạm lại để bỏ ra.', `<div class="ln-khay" data-v="khay">${mam([])}</div><p class="ln-loi" data-v="noi" role="status">Bàn Phật dâng đồ chay.</p><div class="ln-chon">${LE_VAT.map(v => `<button data-id="${v.id}" aria-pressed="false">${hinhVat(v.id)}<span>${v.ten}</span></button>`).join('')}</div>${nut('Bưng mâm lễ đi')}`);
+    /** Chọn món đặt lên mâm; trả về danh sách món đã chọn. den: mâm dâng ở đền Thánh, không phải bàn Phật. */
+    async function samLe(den = false) {
+        const dau = den ? 'Sắm lễ chay dâng Đức Thánh.' : 'Bàn Phật dâng đồ chay.';
+        const $v = to('Sắm mâm lễ chay', 'Chạm món muốn dâng. Chạm lại để bỏ ra.', `<div class="ln-khay" data-v="khay">${mam([])}</div><p class="ln-loi" data-v="noi" role="status">${dau}</p><div class="ln-chon">${LE_VAT.map(v => `<button data-id="${v.id}" aria-pressed="false">${hinhVat(v.id)}<span>${v.ten}</span></button>`).join('')}</div>${nut('Bưng mâm lễ đi')}`);
         const chon = [];
         $v('g').disabled = true;
         for (const b of $v.qa('.ln-chon button')) b.onclick = () => {
             const v = LE_VAT.find(x => x.id === b.dataset.id);
-            if (!v.chay) { $v('noi').textContent = v.vi; $v('noi').classList.add('nhac'); keu('cac', { vol: .4 }); return; }
+            if (!v.chay) { $v('noi').textContent = (den && v.viDen) || v.vi; $v('noi').classList.add('nhac'); keu('cac', { vol: .4 }); return; }
             const i = chon.indexOf(v.id); if (i < 0) chon.push(v.id); else chon.splice(i, 1);
             b.setAttribute('aria-pressed', String(i < 0)); keu(i < 0 ? 'giay' : 'dap', { vol: .5 }); rung(12);
-            $v('khay').innerHTML = mam(chon); $v('noi').textContent = chon.length ? nhacKhay(chon) : 'Bàn Phật dâng đồ chay.'; $v('noi').classList.remove('nhac'); $v('g').disabled = !chon.length;
+            $v('khay').innerHTML = mam(chon); $v('noi').textContent = chon.length ? nhacKhay(chon) : dau; $v('noi').classList.remove('nhac'); $v('g').disabled = !chon.length;
         };
         await bam($v('g')); return chon;
     }
