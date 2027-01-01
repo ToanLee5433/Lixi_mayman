@@ -42,7 +42,7 @@ const Xuan = (() => {
     const vatLay = { ongtre: 1, tuimuoi: 2, cuonchu: 4, canhloc: 8 };
 
     let canhMo = null, van = null;
-    const taiCanh = bao => canhMo ||= import('./xuan-canh.js?v=chua2').then(async m => ({ m, kho: await m.tai(bao) })).catch(e => { canhMo = null; throw e; });
+    const taiCanh = bao => canhMo ||= import('./xuan-canh.js?v=nhanh1').then(async m => ({ m, kho: await m.tai(bao, nho.cg) })).catch(e => { canhMo = null; throw e; });
 
     /** three.js cần WebGL 2; máy không có thì khỏi tải cảnh 3D. */
     let coGL2 = null; const coGL = () => { if (coGL2 === null) try { const g = document.createElement('canvas').getContext('webgl2'); coGL2 = !!g; g?.getExtension('WEBGL_lose_context')?.loseContext(); } catch { coGL2 = false; } return coGL2; };
@@ -259,7 +259,7 @@ const Xuan = (() => {
             if (buoc === 'cuara') { if (p.z > -30.4) { hien(p.x < 0 ? 'Ra cửa bên trái, thuận một vòng' : 'Cửa này để vào. Lần sau ra cửa bên trái nhé', 3200); keu('dung', { vol: .6 }); xongBuoc('cuara'); } return; }
             if (tatRoi) { if (xa < 1.6) { lua.cham(); p.lua = 1; tatRoi = false; keu('xoe', { vol: .7 }); hien('Hàng xóm mở cửa cho xin lại lửa'); canh.phun(p.x, 1.5, p.z, 40, { m: ['#ffd263', '#ff7a3a'], luc: 3 }); } return; }
             if (xa > (buoc === 've' || buoc === 'xong' ? 1.9 : 1.15)) return; if (buoc === 've') { dan = null; nutChe.nha(); nen.classList.remove('co-gio', 'sap-gio'); lua.muc = 1; $('che').hidden = $('lua').hidden = true; che = false; hien('Lửa về tới sân nhà rồi!'); keu('win', { vol: .7 }); xongBuoc('ve'); return; }
-            dan = null; cam = null; dangViec = true; p.v = 0; catKe(); $('tay').hidden = true; const b = buoc; dangLam = true; dungCho(d); lam[b]().catch(e => { if (e.message !== 'dong') { console.warn(e); if (!dongRoi) { dongViec(); xongBuoc(b); } } }).finally(() => { dangLam = false; });
+            dan = null; cam = null; dangViec = true; p.v = 0; catKe(); $('tay').hidden = true; const b = buoc; dangLam = true; dungCho(d); if (!coLang) hien('Làng đang hiện ra, đợi một chút…'); langXong.then(() => dongRoi ? null : lam[b]()).catch(e => { if (e.message !== 'dong') { console.warn(e); if (!dongRoi) { dongViec(); xongBuoc(b); } } }).finally(() => { dangLam = false; });
         }
         /** Tới nơi rồi thì bước nốt vào đúng chỗ đứng, để cận cảnh lúc nào cũng đủ mặt mọi người. */
         function dungCho(d) { const x = p.x, z = p.z, l = performance.now(), f = () => { if (dongRoi) return; const u = Math.min(1, (performance.now() - l) / 420), e = u * (2 - u); p.x = x + (d.x - x) * e; p.z = z + (d.z - z) * e; if (u < 1) requestAnimationFrame(f); }; f(); }
@@ -409,13 +409,23 @@ const Xuan = (() => {
         function dong(im) { if (dongRoi) return; dongRoi = true; cancelAnimationFrame(khung); tayChu?.huy(); kichThuoc.disconnect(); removeEventListener('blur', boPhim); document.removeEventListener('visibilitychange', an); clearTimeout(hienHen); canh?.bo(); try { App.gameMusic(null); } catch { /* không có nhạc */ } ban?.roi(); nen.remove(); if (van === api) van = null; document.body.classList.remove('gop-dang-choi'); if (im) return; Hoi.open('duxuan'); }
         const api = { dong, p, S, get canh() { return canh; }, get buoc() { return buoc; }, get lua() { return lua; }, get ban() { return ban; }, get viec() { return dangViec; }, get daThap() { return daThap; }, theo, batDau, dan: danDuong, kq }; van = api;
 
+        let langXong = Promise.resolve(), coLang = !!o.chua;
+        /** Tải gói làng rồi để cảnh dựng dần; mạng chập chờn thì thử lại. */
+        async function dungLang(m) {
+            for (let lan = 0; ; lan++) {
+                try { const them = await m.taiLang(); if (dongRoi) return; await canh.dungLang(them, p, !$('tai').hidden); coLang = true; ve.dataset.lang = 'du'; return; }
+                catch (e) { if (dongRoi) return; console.warn(e); hien('Mạng yếu, hình làng đang tải lại…', 3600); await new Promise(r => setTimeout(r, Math.min(8000, 1500 * (lan + 1)))); if (dongRoi) return; }
+            }
+        }
         (async () => {
             try {
                 if (!coGL()) throw new Error('khong co WebGL 2'); if (o.chua) taiLe().catch(() => {}); const { m, kho } = await taiCanh(x => { const e = nen.querySelector('[data-c=thanh]'); if (e) e.style.transform = `scaleX(${x})`; }); if (dongRoi) return; await document.fonts?.load('700 44px "Be Vietnam Pro"', 'Đợi mình với').catch(() => {}); if (dongRoi) return;
-                canh = m.dungCanh(ve, kho, { nhe: kit.calm() || document.documentElement.dataset.canh === 'it', chiChua: !!o.chua }); canh.thayAo(nho.cg, C.ao[nho.ao][1]); if (!o.chua) $('tai').hidden = true; truoc = performance.now(); khung = requestAnimationFrame(lap); try { App.gameMusic('dem'); Nhac.level(1); } catch { /* không có nhạc */ }
+                canh = m.dungCanh(ve, kho, { nhe: kit.calm() || document.documentElement.dataset.canh === 'it', chiChua: !!o.chua }); canh.thayAo(nho.cg, C.ao[nho.ao][1]); if (!o.chua && !o.boc) $('tai').hidden = true; truoc = performance.now(); khung = requestAnimationFrame(lap);
+                if (!o.chua) { langXong = dungLang(m); try { Nhac.nhuong(langXong); } catch { /* không có nhạc */ } } // bước đi trước, làng hiện dần, nhạc tải sau cùng
+                try { App.gameMusic('dem'); Nhac.level(1); } catch { /* không có nhạc */ }
                 if (ban) nhanBan(ban); else veLang(); const d = o.tiep;
                 if (o.chua) { p.x = 0; p.z = -63.3; canh.catMay(); buoc = 'lephat'; $('chang').hidden = false; $('ten').textContent = chang.lephat[0]; $('lang').hidden = true; dangViec = true; p.v = 0; lam.lephat().catch(e => { if (e.message !== 'dong') { console.warn(e); dong(); } }); return; }
-                if (o.boc) { p.x = 1.4; p.z = -15.6; p.h = 1; canh.toSang(2, -12, 15, .95, .25); for (const x of ['sucsac', 'muoi']) S[x] = null; canh.catMay(); buoc = 'que'; $('chang').hidden = false; $('ten').textContent = chang.que[0]; $('lang').hidden = true; dangViec = true; p.v = 0; lam.que().catch(e => { if (e.message !== 'dong') { console.warn(e); dong(); } }); return; }
+                if (o.boc) { p.x = 1.4; p.z = -15.6; p.h = 1; canh.toSang(2, -12, 15, .95, .25); for (const x of ['sucsac', 'muoi']) S[x] = null; canh.catMay(); buoc = 'que'; $('chang').hidden = false; $('ten').textContent = chang.que[0]; $('lang').hidden = true; dangViec = true; p.v = 0; langXong.then(() => { if (dongRoi) return; $('tai').hidden = true; return lam.que(); }).catch(e => { if (e.message !== 'dong') { console.warn(e); dong(); } }); return; }
                 if (d) { nga = d.nga; Object.assign(kq, d.kq); (d.nha || []).forEach(i => { if (C.nha[i]) { daThap.add(i); canh.thapNha(i); nhapDoan(C.nha[i]); } }); d.deo.forEach(v => { if (vatLay[v]) p.deo.add(v); }); const i = C.buoc.indexOf(d.b), tr = i > 0 ? C.toi(C.buoc[i - 1], nga) : C.NHA; [p.x, p.z] = C.giu(tr.x, tr.z); if (i > C.buoc.indexOf('nhang')) S.nhang = 1; if (i > C.buoc.indexOf('lua')) { p.tay = 'namhuong'; lua = C.taoLua(); p.lua = 1; } if (i > C.buoc.indexOf('tho')) { S.tho = true; S.xuan = 1; canh.toSang(0, 40, 118, 1, .3); } for (let k = 0; k <= 20; k++) { const q = C.diem(nga, k / 20); if (i > 1) canh.toSang(q.x, q.z, 5, .86); } canh.catMay(); batDau(d.b); }
                 else { await sanSang(); await chonHuong(); canh.catMay(); batDau('sucsac'); hien('Kéo ngón tay để đi, hoặc bấm “Dẫn đường”', 4600); }
             } catch (e) { if (e.message === 'dong' || dongRoi) return; console.warn(e); $('tai').hidden = false; $('tai').innerHTML = '<img src="art/3d/dau-buon.webp?v=net1" alt=""><b>Máy này chưa mở được cảnh 3D</b><span>' + (coGL() ? 'Có thể do mạng yếu, lát nữa bạn thử lại nhé.' : 'Trình duyệt đang tắt phần vẽ 3D (WebGL).') + ' Bạn vẫn bốc số được bằng tủ xăm vẽ phẳng.</span><button class="btn btn-gold" data-c="phang">Bốc số ngay</button><button class="btn" data-c="ra">Về sạp</button>'; $('ra').onclick = () => dong2(); $('phang').onclick = () => { dong(true); bocPhang(); }; }
@@ -450,6 +460,8 @@ const Xuan = (() => {
     }
     function sanh(stage) {
         const d = nho.do?.d === kit.today() && C.buoc.includes(nho.do.b) && C.duong[nho.do.nga] && nho.do.b !== 'het' ? nho.do : null, l = moi?.k === 'lua' ? moi : null, b2 = moi?.k === 'so' ? moi : null, qi = nho.que?.d === kit.today() && nho.so.xam[nho.que.i] && C.que[nho.que.i] ? nho.que.i : -1;
+        // Ở sảnh Du xuân thì tải sẵn phần người và mã cảnh, bấm vào là bước đi được ngay.
+        setTimeout(() => { if (stage.isConnected && !van && !navigator.connection?.saveData && coGL()) taiCanh().catch(() => {}); }, 900);
         stage.innerHTML = `<div class="gop-sanh xuan-sanh"><section class="gop-chinh">${bia}<div><h2>${l ? `${esc(l.ten)} truyền lửa cho bạn` : 'Đêm giao thừa, đi xin lửa về nhà'}</h2><p>${l ? `Ngọn lửa đã qua tay ${vn(l.lua)} người. Rước nó về nhà mình rồi truyền tiếp.` : 'Lễ chùa, bốc số, xin lửa ở đình rồi che gió mang về thắp bàn thờ. Thắp đèn giùm nhà nào, bạn nhà đó xách đèn đi theo.'}</p>${d ? '<button class="btn btn-gold btn-lg" data-s="tiep">Đi tiếp chuyến dở</button> <button class="btn" data-s="di">Đi từ đầu</button> <button class="btn" data-s="chua">Đi lễ chùa</button>' : `<button class="btn btn-gold btn-lg ca" data-s="di">Dạo cả làng <small>khoảng 10 phút</small></button> <button class="btn btn-lg${b2 ? ' ca' : ''}" data-s="chua">Đi lễ chùa <small>khoảng 3 phút</small></button>${b2 ? '' : ` <button class="btn btn-lg" data-s="boc2">${qi >= 0 ? 'Đọc tờ xăm' : 'Xin xăm nhanh <small>khoảng 1 phút</small>'}</button>`}`}${nho.chuyen ? `<p class="gop-kyluc">Bạn đã đi ${vn(nho.chuyen)} chuyến.</p>` : ''}</div></section>
             <section class="khung xuan-boc${b2 ? ' dau' : ''}"><div class="xuan-the" aria-hidden="true"><i></i><small>SỐ</small><b>${qi >= 0 ? X.so(qi) : b2 ? b2.so : '?'}</b></div><div><h2>${qi >= 0 ? `Hôm nay bạn được số ${X.so(qi)}` : b2 ? `${esc(b2.ten)} bốc được số ${b2.so}. Còn bạn?` : 'Bốc số đầu năm'}</h2><p>${qi >= 0 ? `Quẻ ${C.hang[C.que[qi][0]]}, “${C.que[qi][1]}”. Mai lại bốc được số mới.` : 'Xóc ống lấy thẻ, tung keo hỏi lại, rồi tìm đúng ngăn số để lấy tờ dự đoán cả năm. Chừng một phút.'}</p><button class="btn btn-gold btn-lg" data-s="boc">${qi >= 0 ? 'Đọc lại tờ xăm' : 'Bốc số của mình'}</button></div></section>
             ${soDuXuan()}

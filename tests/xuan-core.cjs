@@ -45,3 +45,9 @@ assert.deepEqual([1, 4, 5, 10, 11, 15, 20, 21, 24, 25, 34, 36].map(X.chuSo), ['m
 for (const n of ['tay', 'dong']) { const h = C.hoa(n, .04, .95); assert(h.length > 25 && h.length < 60, `${n} ${h.length} bông`); for (const q of h) assert(C.trong(q.x, q.z)); }
 for (const d of C.doVui) { assert.equal(new Set(d[1]).size, 3); assert(d[1][d[2]]); } assert(!C.trong(C.TU.x, C.TU.z));
 console.log('Du xuân: lối đi, lửa, quẻ, chuỗi vị trí đều đúng.');
+// Các gói hình tách ra (người, từng cái đầu, làng) phải khớp từng đỉnh với gói gốc.
+{ const { giai, goiCua } = require('../tools/art3d/tach-duxuan.cjs'), tep = t => require('node:path').join(__dirname, '..', 'art', '3d', t), goc = giai(tep('duxuan.bin'));
+    const tach = {}; for (const g of new Set(Object.keys(goc).map(goiCua))) for (const [t, m] of Object.entries(giai(tep(g)))) { assert(goiCua(t) === g && !tach[t]); tach[t] = m; }
+    assert.deepEqual(Object.keys(tach).sort(), Object.keys(goc).sort(), 'chạy lại node tools/art3d/tach-duxuan.cjs');
+    for (const t of Object.keys(goc)) assert.deepStrictEqual(tach[t], goc[t], `${t} lệch gói gốc: chạy lại node tools/art3d/tach-duxuan.cjs`); }
+console.log('Du xuân: các gói hình khớp gói gốc.');
