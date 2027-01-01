@@ -1,16 +1,20 @@
 # Toà Phụ Quốc: hương án bảo vật (227 x 156 x 153 cm, thế kỷ 17), ngai phủ áo mũ, giá kiếm, bát hương lớn,
 # đỉnh nghê, biển đề và cửa võng chạm lộng. Chép theo ảnh VTC News 2024 và báo Đại Đoàn Kết 09/2025 (chỉ đối chiếu).
 # Gốc mỗi món ở giữa đáy, mặt trước nhìn +z. Mặt hương án (chỗ đặt đồ) cao MAT = 1,45.
-import math
+import math, os
 import numpy as np
 from PIL import Image, ImageDraw
+from scipy import ndimage
 from nen import *
 import hoa_van
-from hoa_van import Ve, may_nen, dau_rong, than_rong, chan_rong
+from hoa_van import Ve, may_nen
+from rong import rong
 
 MAT = 1.45
-SON_CHAM = (108, 30, 22, 1)        # nền son đỏ nâu dưới lớp chạm
-THEM_ = (58, 36, 30, 1)            # gờ chỉ sơn đã xỉn
+SON_CHAM = (86, 28, 22, 1)         # nền son đỏ nâu dưới lớp chạm
+THEM_ = (60, 44, 38, 1)            # gờ chỉ sơn đã xỉn
+CHAM = (66, 54, 48, 1)             # mảng chạm sơn then ngả xám
+BAC_CHAM = (138, 122, 106, 1)      # gờ chạm mòn bắt sáng
 DO = (208, 16, 70, 7)              # áo ngoài đỏ điều
 VANG_LUA = (252, 198, 12, 7)       # khăn phủ và lót áo
 LAM_LUA = (30, 52, 172, 7)         # áo trong xanh
@@ -58,11 +62,9 @@ def da_ca(w, h, hat):
         v.net([(X(.99), h * .1), (X(.82), h * .3), (X(.66), h * .15), (X(.48), h * .26), (X(.3), h * .11), (X(.15), h * .2)], h * .07, h * .038, 228)
         for u, y, r in ((.9, .34, .11), (.72, .18, .09), (.55, .18, .085), (.38, .19, .075), (.84, .54, .08), (.06, .72, .09)):
             v.xoan(X(u), h * y, h * r, s, 0, 232, .22, 1.5)
-        than = [(X(.93), h * .44), (X(.77), h * .64), (X(.62), h * .43), (X(.47), h * .68), (X(.34), h * .5), (X(.25), h * .42)]
-        than_rong(v, than, h * .06)
-        for i in (1, 3):
-            chan_rong(v, than[i][0], than[i][1], PI * .5 - s * .5, h * .14)
-        dau_rong(v, X(.2), h * .41, h * .12, -s)
+        # rồng chầu vào giữa: đầu ở phía mặt nguyệt, thân uốn về chân
+        rong(v, [(X(.27), h * .42), (X(.37), h * .58), (X(.49), h * .66), (X(.6), h * .5), (X(.72), h * .36), (X(.83), h * .52), (X(.95), h * .4)],
+             h * .085, h * .125)
     v.tron(m, h * .43, h * .105, 255)
     for i in range(11):
         q = -PI / 2 + (i - 5) * .38
@@ -104,7 +106,7 @@ def o_hoa(w, h):
 
 
 # ---------- hương án ----------
-def bon_mat(L, y0, cao, hx, hz, truoc, ben, sau, nu, nv, doc=0.0, mau=(SON_CHAM, THEN, THEN_BAC)):
+def bon_mat(L, y0, cao, hx, hz, truoc, ben, sau, nu, nv, doc=0.0, mau=(SON_CHAM, CHAM, BAC_CHAM)):
     """Bốn tấm chạm quanh một đai chữ nhật; doc > 0 là mép trên đua ra, < 0 là thu vào. Lưng dựng thô."""
     ben_nu = max(12, int(nu * hz / hx))
     L.cham((-hx, y0, hz), (2 * hx, 0, 0), (0, cao, doc), truoc, sau, *mau, nu=nu, nv=nv)
@@ -114,19 +116,28 @@ def bon_mat(L, y0, cao, hx, hz, truoc, ben, sau, nu, nv, doc=0.0, mau=(SON_CHAM,
 
 
 def chan_quy(L, sx, sz):
-    """Chân quỳ: phình ra ở đầu gối rồi thắt vào, bàn chân hất nhẹ; đầu gối chạm đao lửa."""
-    ds = [(sx * x, y, sz * z) for x, y, z in ((1.0, .68, .66), (1.1, .58, .735), (1.085, .44, .72), (1.0, .31, .665), (.985, .23, .65), (1.07, .19, .70))]
-    L.ong(ds, [.095, .115, .092, .062, .056, .04], SON_CHAM, canh=12, muot=6)
+    """Chân quỳ: phình ở đầu gối rồi thắt vào, bàn chân hất nhẹ; đầu gối đắp mặt hổ phù và đao lửa."""
+    ds = [(sx * x, y, sz * z) for x, y, z in ((1.0, .68, .66), (1.085, .575, .725), (1.07, .44, .715), (1.0, .31, .665), (.985, .23, .65), (1.07, .19, .70))]
+    L.ong(ds, [.072, .078, .062, .046, .044, .03], (64, 30, 26, 1), canh=12, muot=6)
     for lech in (-1, 1):
-        L.ong([(x + sx * .012 * lech, y, z + sz * (.075 if i < 3 else .05)) for i, (x, y, z) in enumerate(ds)][:5], [.012, .016, .014, .01, .007], THEN_BAC, canh=6, muot=5)
-    hinh = la_lat(160, 220)
-    # đắp chạm mặt trước và mặt hồi của đầu gối, lồi theo dáng chân
-    z0 = sz * .80
-    goc = (sx * 1.07 - sz * .085, .33, z0)
-    L.cham(goc, (sz * .17, 0, 0), (0, .29, 0), hinh, .03, SON_CHAM, THEN, THEN_BAC, nu=24, nv=30, thung=.12, cong=lambda u, v: .035 * np.sin(v * PI * .85) - .02)
-    x0 = sx * 1.18
-    goc = (x0, .33, sz * .70 + sx * .085)
-    L.cham(goc, (0, 0, -sx * .17), (0, .29, 0), hinh, .03, SON_CHAM, THEN, THEN_BAC, nu=24, nv=30, thung=.12, cong=lambda u, v: .035 * np.sin(v * PI * .85) - .02)
+        L.ong([(x + sx * .01 * lech, y, z + sz * (.06 if i < 3 else .04)) for i, (x, y, z) in enumerate(ds)][:5], [.012, .018, .015, .01, .007], BAC_CHAM, canh=6, muot=5)
+    # mặt hổ phù trên đầu gối, quay ra góc
+    q = math.atan2(sx, sz)
+    R = quay(ry=q)
+    o = np.array((sx * 1.105, .53, sz * .755))
+    P = lambda x, y, z: tuple(o + R @ (np.array((x, y, z)) * (.8, .8, .8)))
+    L.cau(P(0, 0, -.025), (.056, .05, .034), CHAM, goc=R, seg=14)
+    for t in (-1, 1):
+        L.ong([P(t * .01, .022, .03), P(t * .045, .048, .032), P(t * .085, .03, .004)], [.012, .016, .004], BAC_CHAM, canh=6, muot=4)    # mày
+        L.cau(P(t * .033, .016, .028), .0135, BAC_CHAM, seg=10)                                                                   # mắt
+        L.cau(P(t * .033, .016, .04), .0055, MUN, seg=6)
+        L.ong([P(t * .04, -.036, .025), P(t * .036, -.066, .03), P(t * .022, -.07, .038)], [.007, .005, .002], NGA, canh=5, muot=3)   # nanh
+        for k, cao in enumerate((.085, .05, .01)):
+            L.ong([P(t * .06, cao * .6, -.01), P(t * .1, cao, -.005), P(t * .095, cao + .05, -.012)], [.016, .01, .002], CHAM, canh=5, muot=4, det=.5)
+        L.ong([P(t * .012, -.04, .03), P(t * .05, -.046, .02), P(t * .085, -.025, .0)], [.01, .009, .003], CHAM, canh=5, muot=4)       # môi trên
+    L.cau(P(0, -.012, .036), (.02, .015, .014), BAC_CHAM, goc=R, seg=10)                                                           # mũi
+    for k, x in enumerate((-.04, -.018, 0, .018, .04)):
+        L.ong([P(x * .8, -.07, .0), P(x * 1.1, -.105 + abs(x) * .6, .002), P(x * 1.35, -.135 + abs(x), -.012)], [.014, .011, .002], CHAM if k % 2 else BAC_CHAM, canh=5, muot=4, det=.5)
 
 
 def huong_an(L):
@@ -141,17 +152,30 @@ def huong_an(L):
             L.xoay([(0, -.04), (.078, -.04), (.086, -.028), (.086, .028), (.078, .04), (0, .04)], (x, .156, z), (96, 78, 62, 0), seg=24, goc=quay(rz=PI / 2))
             L.ong([(x - sx * .06, .156, z), (x + sx * .19, .2, z)], [.02, .02], DONG_DEN, canh=8, muot=2)
             chan_quy(L, sx, sz)
-    # diềm dạ cá chạm lộng bốn mặt, sau lưng diềm là ruột bệ sẫm
-    L.hop((0, .555, 0), (1.9, .2, 1.22), (46, 18, 14, 0), .01)
-    truoc, ben = da_ca(1024, 240, 11), da_ca(704, 240, 17)
-    phong = lambda u, v: .05 * v * v
-    L.cham((-1.01, .2, .69), (2.02, 0, 0), (0, .46, 0), truoc, .06, SON_CHAM, THEN, THEN_BAC, nu=128, nv=38, thung=.13, cong=phong)
-    L.cham((1.065, .2, .65), (0, 0, -1.3), (0, .46, 0), ben, .055, SON_CHAM, THEN, THEN_BAC, nu=78, nv=34, thung=.13, cong=phong)
-    L.cham((-1.065, .2, -.65), (0, 0, 1.3), (0, .46, 0), ben, .055, SON_CHAM, THEN, THEN_BAC, nu=78, nv=34, thung=.13, cong=phong)
-    L.cham((1.01, .2, -.69), (-2.02, 0, 0), (0, .46, 0), truoc, .04, SON_CHAM, THEN, THEN_BAC, nu=48, nv=16)
-    # dải mây dày chạy ngang đầu diềm
+    # ruột bệ sẫm sau diềm dạ cá; tấm chạm thủng là tranh dán ở cảnh, đây đắp các gờ nổi thật
+    L.hop((0, .555, 0), (1.9, .2, 1.22), (40, 16, 12, 0), .01)
     for s in (-1, 1):
-        L.ong([(-1.02, .645, s * .755), (-.6, .6, s * .775), (-.28, .635, s * .775), (0, .6, s * .78), (.28, .635, s * .775), (.6, .6, s * .775), (1.02, .645, s * .755)], [.026, .018, .03, .016, .03, .018, .026], THEM_, canh=7, muot=6)
+        for truc, nua, mat_ in (('x', 1.0, .69), ('z', .65, 1.065)):
+            P = (lambda a, y, t=0.0: (a, y, s * (mat_ + t))) if truc == 'x' else (lambda a, y, t=0.0: (s * (mat_ + t), y, a))
+            y_mep = lambda u: .66 - .46 * float(mep_da_ca(abs(u)))
+            ds = [P(u * nua, y_mep(u) + .022, .05 * max(0, (y_mep(u) + .022 - .2) / .46) ** 2 + .012) for u in np.linspace(-1, 1, 25)]
+            L.ong(ds, [.017] * len(ds), THEM_, canh=7, muot=3)
+            for t in (-1, 1):
+                L.ong([P(t * nua * u, y, .04) for u, y in ((.99, .63), (.8, .57), (.62, .625), (.45, .575), (.28, .63), (.12, .595))], [.019, .014, .019, .013, .014, .006], CHAM, canh=7, muot=5)
+                L.ong([P(t * nua * u, y, .052) for u, y in ((.97, .62), (.8, .562), (.62, .615), (.45, .567), (.28, .622), (.14, .592))], [.004, .004, .004, .004, .004, .002], BAC_CHAM, canh=5, muot=5)
+            # đầu rồng nhìn thẳng ở giữa
+            L.cau(P(0, .52, .045), (.075, .065, .05) if truc == 'x' else (.05, .065, .075), CHAM, seg=14)
+            for t in (-1, 1):
+                L.cau(P(t * .032, .54, .09), .014, BAC_CHAM, seg=10)
+                L.cau(P(t * .032, .54, .104), .0055, MUN, seg=6)
+                L.ong([P(t * .012, .562, .09), P(t * .052, .585, .09), P(t * .1, .568, .06)], [.012, .017, .004], BAC_CHAM, canh=6, muot=4)
+                L.ong([P(t * .03, .58, .07), P(t * .075, .64, .065), P(t * .06, .675, .05)], [.012, .008, .002], CHAM, canh=5, muot=4)
+                L.ong([P(t * .06, .52, .07), P(t * .13, .525, .065), P(t * .17, .475, .055), P(t * .15, .45, .05)], [.015, .012, .007, .002], CHAM, canh=5, muot=5, det=.5)
+                L.ong([P(t * .025, .49, .095), P(t * .07, .478, .075), P(t * .11, .5, .055)], [.01, .009, .003], BAC_CHAM, canh=5, muot=4)
+            L.cau(P(0, .508, .098), (.022, .018, .018), BAC_CHAM, seg=10)
+            L.cau(P(0, .455, .075), .03, BAC_CHAM, seg=14)
+    for s in (-1, 1):
+        L.ong([(-1.02, .645, s * .755), (-.6, .625, s * .77), (0, .62, s * .775), (.6, .625, s * .77), (1.02, .645, s * .755)], [.02, .016, .018, .016, .02], THEM_, canh=7, muot=6)
     # đai sen dưới
     L.hop((0, .656, 0), (2.28, .022, 1.57), THEM_, .007)
     bon_mat(L, .667, .07, 1.125, .775, np.flipud(nep_sen(1280, 44, 34)), np.flipud(nep_sen(880, 44, 23)), .016, 170, 9, doc=-.05)
@@ -163,10 +187,10 @@ def huong_an(L):
     for s in (-1, 1):
         for x in np.linspace(-.82, .82, 5):
             L.hop((x, .798, s * .665), (.3, .09, .075), THEN, .022)
-            L.cham((x - s * .14, .758, s * .703), (s * .28, 0, 0), (0, .08, 0), khoi, .018, THEN, THEN, THEN_BAC, nu=30, nv=10)
+            L.cham((x - s * .14, .758, s * .703), (s * .28, 0, 0), (0, .08, 0), khoi, .018, CHAM, CHAM, BAC_CHAM, nu=30, nv=10)
         for z in (-.44, 0, .44):
             L.hop((s * .98, .798, z), (.075, .09, .3), THEN, .022)
-            L.cham((s * 1.018, .758, z + s * .14), (0, 0, -s * .28), (0, .08, 0), khoi, .018, THEN, THEN, THEN_BAC, nu=30, nv=10)
+            L.cham((s * 1.018, .758, z + s * .14), (0, 0, -s * .28), (0, .08, 0), khoi, .018, CHAM, CHAM, BAC_CHAM, nu=30, nv=10)
     L.hop((0, .86, 0), (2.12, .03, 1.45), THEM_, .008)
     L.hop((0, .878, 0), (2.07, .008, 1.40), THEN_BAC, 0)
     # hàng lan can: trụ, con tiện và ô hoa trên nền son
@@ -186,7 +210,7 @@ def huong_an(L):
                         goc_, U = (giua - s * rong / 2, .892, s * .638), (s * rong, 0, 0)
                     else:
                         goc_, U = (s * .978, .892, giua + s * rong / 2), (0, 0, -s * rong)
-                    L.cham(goc_, U, (0, .115, 0), o, .018, SON_CHAM, THEN, THEN_BAC, nu=20, nv=16)
+                    L.cham(goc_, U, (0, .115, 0), o, .018, SON_CHAM, CHAM, BAC_CHAM, nu=20, nv=16)
                 else:
                     for k in (.28, .72):
                         L.ong([diem(a + rong * k, y, -.012) for y in (.885, .93, .955, .98, 1.015)], [.011, .008, .018, .008, .011], THEN, canh=8, muot=2)
@@ -206,8 +230,8 @@ def huong_an(L):
     hx = lambda v: 1.14 + .012 * v * v
     hz = lambda v: .785 + .022 * v * v
     for s in (-1, 1):
-        L.tam(lambda u, v, s=s: (s * (2 * u - 1) * hx(v), 1.388 + .128 * v, s * hz(v)), 12, 6, (112, 28, 20, 1), day=.022, ra=(0, 0, s))
-        L.tam(lambda u, v, s=s: (s * hx(v), 1.388 + .128 * v, -s * (2 * u - 1) * hz(v)), 10, 6, (112, 28, 20, 1), day=.022, ra=(s, 0, 0))
+        L.tam(lambda u, v, s=s: (s * (2 * u - 1) * hx(v), 1.388 + .128 * v, s * hz(v)), 12, 6, (100, 30, 24, 1), day=.022, ra=(0, 0, s))
+        L.tam(lambda u, v, s=s: (s * hx(v), 1.388 + .128 * v, -s * (2 * u - 1) * hz(v)), 10, 6, (100, 30, 24, 1), day=.022, ra=(s, 0, 0))
         L.ong([(-hx(1), 1.516, s * hz(1)), (0, 1.516, s * hz(1)), (hx(1), 1.516, s * hz(1))], [.015, .015, .015], THEM_, canh=8, muot=3)
         L.ong([(s * hx(1), 1.516, -hz(1)), (s * hx(1), 1.516, 0), (s * hx(1), 1.516, hz(1))], [.015, .015, .015], THEM_, canh=8, muot=3)
     for sx in (-1, 1):
@@ -219,7 +243,7 @@ def huong_an(L):
 # ---------- ngai phủ áo mũ ----------
 def _ao_r(a, y):
     """Bán kính tà áo theo góc và độ cao, có nếp rủ."""
-    r = np.interp(y, [.03, .2, .38, .52, .6, .66], [.315, .275, .24, .2, .16, .126])
+    r = np.interp(y, [.03, .2, .38, .52, .6, .66], [.37, .32, .275, .22, .17, .126])
     s = np.clip((.66 - y) / .3, 0, 1)
     return r * (1 + (.075 * math.sin(a * 13 + 2.2 * math.sin(y * 7)) + .03 * math.sin(a * 29 + 1)) * s)
 
@@ -364,10 +388,14 @@ def bien_ha(L):
 
 # ---------- cửa võng ----------
 def cua_vong(L):
-    """Cửa võng thếp vàng chạm lộng rồng và hoa lá, đóng trong khung gỗ son."""
-    h = hoa_van.cua_vong(768, 448)
-    L.cham((-1.36, 1.45, 0), (2.72, 0, 0), (0, 1.6, 0), h, .075, VANG_DAM, VANG, (246, 204, 96, 4), nu=132, nv=80, thung=.14)
+    """Khung gỗ son và gờ vòm thếp vàng nổi; tấm chạm thủng rồng hoa là tranh dán ở cảnh."""
+    X = lambda u: u * 1.36
+    Y = lambda u: 1.45 + 1.6 * (1 - float(mep_vong(abs(u))))
+    ds = [(X(u), Y(u), .028) for u in np.linspace(-.8, .8, 41)]
+    L.ong(ds, [.024] * len(ds), VANG, canh=8, muot=3)
+    L.ong([(x, y + .055, .022) for x, y, _ in ds], [.01] * len(ds), VANG_DAM, canh=6, muot=3)
     for s in (-1, 1):
+        L.ong([(s * X(.8), Y(.8), .028), (s * X(.805), 2.0, .028), (s * X(.8), 1.46, .028)], [.022, .019, .022], VANG, canh=8, muot=4)
         L.hop((s * 1.41, 1.56, -.01), (.1, 3.12, .1), SON_DAM, .016)
         L.hop((s * 1.365, 2.25, .035), (.016, 1.6, .016), VANG, .003)
         L.xoay([(0, 0), (.09, 0), (.095, .03), (.07, .06), (.085, .1), (.062, .13), (0, .13)], (s * 1.41, 0, -.01), THEN, seg=20)
@@ -375,7 +403,81 @@ def cua_vong(L):
     L.hop((0, 3.052, .045), (2.74, .016, .016), VANG, .003)
 
 
+# ---------- tranh chạm: bản vẽ độ cao nướng bóng sẵn, chỗ thủng để trong suốt ----------
+def mep_vong(t):
+    """Mép dưới cửa võng (phần chiều cao tính từ trên), t = 0 giữa tới 1 mép ngoài: vòm nhiều nhịp."""
+    t = np.asarray(t, float)
+    return np.where(t < .8, .34 + .2 * (t / .8) ** 3 - .045 * np.abs(np.sin(t * PI * 4.2)), 1.0)
+
+
+def hm_cua_vong(w, h, hat=5):
+    """Cửa võng: hai rồng lớn chầu mặt nguyệt giữa hoa cúc và lá, hai dải hoa lá rủ xuống."""
+    v = Ve(w, h, 0)
+    rnd = np.random.RandomState(hat)
+    m = w / 2
+    b = h * .07
+    for j in range(int(h / (b * .82)) + 1):
+        for i in range(int(w / b) + 2):
+            x, y = (i + .5 * (j % 2)) * b + rnd.uniform(-.2, .2) * b, (j + .5) * b * .82 + rnd.uniform(-.2, .2) * b
+            if rnd.rand() < .24:
+                v.hoa(x, y, b * .55, 9, 170)
+            else:
+                q = rnd.uniform(-PI, PI)
+                v.la(x, y, q, b * .85, 150)
+                v.xoan(x - math.cos(q) * b * .2, y - math.sin(q) * b * .2, b * .34, 1 if rnd.rand() > .5 else -1, q, 140, .2, 1.3)
+    a = np.array(v.im)
+    t = np.abs(np.arange(w) - m) / m
+    a[np.arange(h)[:, None] > (mep_vong(t) * h)[None, :]] = 0
+    v.im = Image.fromarray(a)
+    v.d = ImageDraw.Draw(v.im)
+    for s in (-1, 1):
+        X = lambda u: m + s * u * m
+        rong(v, [(X(.25), h * .17), (X(.34), h * .08), (X(.43), h * .23), (X(.55), h * .1), (X(.67), h * .24), (X(.79), h * .09), (X(.92), h * .19), (X(.9), h * .33)],
+             h * .044, h * .068)
+        rong(v, [(X(.88), h * .44), (X(.94), h * .52), (X(.9), h * .6)], h * .026, h * .058, chan_o=())
+        v.net([(X(.9), h * .5), (X(.94), h * .62), (X(.88), h * .74), (X(.93), h * .86), (X(.9), h * .99)], h * .016, h * .012, 200)
+        for i in range(6):
+            y = h * (.54 + i * .085)
+            v.hoa(X(.9 + .045 * (-1) ** i), y, h * .038, 8, 240)
+    v.tron(m, h * .13, h * .06, 255)
+    for i in range(13):
+        q = -PI / 2 + (i - 6) * .34
+        v.lua(m + math.cos(q) * h * .07, h * .13 + math.sin(q) * h * .07, q, h * .13, 220, .24)
+    v.d.rectangle((0, 0, w, h * .018), fill=215)
+    for s in (-1, 1):
+        v.d.rectangle((m + s * m * .995 - h * .012, 0, m + s * m * .995 + h * .012, h), fill=215)
+    return v.mang()
+
+
+def tranh(hm, nen, noi, sang, thung, ten, bong=7.0, chat=82):
+    """Nướng ánh sáng từ trên trái vào bản vẽ độ cao rồi ghi art/den-thanh/<ten>.webp (RGBA)."""
+    g = ndimage.gaussian_filter(hm, 1.2)
+    gy, gx = np.gradient(g)
+    n = np.dstack([-gx * bong, gy * bong, np.ones_like(g)])
+    n /= np.linalg.norm(n, axis=2, keepdims=True)
+    L_ = np.array((-.42, .66, .62)); L_ /= np.linalg.norm(L_)
+    H_ = L_ + (0, 0, 1); H_ /= np.linalg.norm(H_)
+    khuat = np.clip(ndimage.gaussian_filter(hm, 7) - hm, 0, 1)
+    t = np.clip((hm - .14) / .45, 0, 1)[..., None]
+    c = np.array(nen, float) + (np.array(noi, float) - nen) * t
+    c += (np.array(sang, float) - c) * np.clip((hm - .68) / .2, 0, 1)[..., None]
+    c *= (.5 + .75 * np.clip(n @ L_, 0, 1))[..., None] * (1 - np.clip(khuat * 1.5, 0, .7))[..., None]
+    c += (np.clip(n @ H_, 0, 1) ** 30 * 34)[..., None] * t * (np.array(sang, float) / 255)
+    al = np.clip((hm - thung) / .04 + .5, 0, 1)
+    rgb = np.where(al[..., None] > .02, np.clip(c, 0, 255), np.array(nen, float))
+    ra = os.path.join(T.GOC, 'art', 'den-thanh', ten + '.webp')
+    Image.fromarray(np.dstack([rgb, al * 255]).astype(np.uint8), 'RGBA').save(ra, 'WEBP', quality=chat, method=6)
+    print(ten, os.path.getsize(ra) // 1024, 'KB', flush=True)
+
+
+def tranh_ra():
+    tranh(da_ca(1536, 350, 11), (52, 18, 14), (58, 46, 40), (112, 96, 82), .16, 'cham-da-ca', bong=6.0)
+    tranh(da_ca(1024, 350, 17), (52, 18, 14), (58, 46, 40), (112, 96, 82), .16, 'cham-da-ca-hong', bong=6.0)
+    tranh(hm_cua_vong(1360, 800), (88, 50, 8), (184, 124, 24), (244, 198, 80), .16, 'cua-vong', bong=8.0, chat=78)
+
+
 def mon():
+    tranh_ra()
     return {
         'huong_an': Khoi(huong_an), 'ngai_ao': Khoi(ngai_ao), 'gia_kiem': Khoi(gia_kiem), 'lu_huong_lon': Khoi(lu_huong_lon),
         'dinh_nghe': Khoi(dinh_nghe), 'bien_ha': Khoi(bien_ha), 'cua_vong': Khoi(cua_vong),
