@@ -41,8 +41,12 @@ const SoiSan = (() => {
         const ti0 = () => Math.max(W / RONG, H / CAO);
         function bienDoi(sau) { // sau: 0 là tít xa, 1 là mặt sân nơi bà con ngồi
             const z = 1 + (may.z - 1) * Math.min(1, sau), s = ti0() * z;
-            const cx = 420 + (may.x - 420) * sau + may.nghiengX * (sau - .6) * 40 + (gon ? 0 : Math.sin(t * .23) * 5 * (sau - .5));
-            const cy = 840 + (may.y - 840) * sau + may.nghiengY * (sau - .6) * 24;
+            let cx = 420 + (may.x - 420) * sau + may.nghiengX * (sau - .6) * 40 + (gon ? 0 : Math.sin(t * .23) * 5 * (sau - .5));
+            let cy = 840 + (may.y - 840) * sau + may.nghiengY * (sau - .6) * 24;
+            // Nghiêng sát một người ngồi mép cũng không được lòi ra ngoài tranh.
+            const nx = W / 2 / s, ny = H / 2 / s;
+            if (nx * 2 <= RONG) cx = kep(cx, nx, RONG - nx);
+            if (ny * 2 <= CAO) cy = kep(cy, ny, CAO - ny);
             const rx = may.rung ? ngau(-1, 1) * may.rung : 0, ry = may.rung ? ngau(-1, 1) * may.rung : 0;
             return [s, W / 2 - cx * s + rx, H / 2 - cy * s + ry];
         }
@@ -425,6 +429,8 @@ const SoiSan = (() => {
         function khungHinh(ms) {
             if (!chay) return;
             khung = requestAnimationFrame(khungHinh);
+            // Máy yếu mà sân đang yên thì vẽ 30 hình một giây là đủ, chừa sức cho ngón tay bấm.
+            if (gon && !chuyen.length && !hieuUng.length && truoc && ms - truoc < 31) return;
             const dt = Math.min(.05, truoc ? (ms - truoc) / 1000 : 0), thuc = truoc ? ms - truoc : 16; truoc = ms; t += dt;
             // Máy ì thì tự bớt hạt, bớt điểm ảnh.
             chamDan = thuc > 24 ? chamDan + 1 : Math.max(0, chamDan - 1);
