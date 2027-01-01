@@ -11,7 +11,7 @@ const SoiSan = (() => {
         const ctx = canvas.getContext('2d', { alpha: false });
         const toi = document.createElement('canvas'), tx = toi.getContext('2d');
         const itDong = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-        let W = 390, H = 844, ti = 2, ty = 1, t = 0, truoc = 0, chay = true, khung = 0, chamDan = 0, gon = gonSan;
+        let W = 390, H = 844, ti = 2, ty = 1, t = 0, truoc = 0, chay = true, khung = 0, chamDan = 0, gon = gonSan, chamHan = 0, rat = false; // gon: máy ì; rat: đã gọn mà vẫn ì
         const VONG = { x: 420, y: 965, rx: 290, ry: 318 }; // vòng chỗ ngồi; dẹt lại khi màn thấp
         const NHA = { x: 420, y: 840, z: 1 }; // chỗ đứng mặc định của máy quay
         let oNha = true; // máy quay đang ở chỗ mặc định (hay đang bay về đó)
@@ -57,9 +57,9 @@ const SoiSan = (() => {
         function co() {
             const r = canvas.getBoundingClientRect();
             W = Math.max(1, r.width); H = Math.max(1, r.height);
-            ti = Math.min(gon ? 1.1 : 2, window.devicePixelRatio || 1);
+            ti = Math.min(rat ? .85 : gon ? 1.1 : 2, window.devicePixelRatio || 1);
             canvas.width = Math.round(W * ti); canvas.height = Math.round(H * ti);
-            ty = gon ? 5 : 3; toi.width = Math.ceil(W / ty); toi.height = Math.ceil(H / ty);
+            ty = rat ? 6 : gon ? 5 : 3; toi.width = Math.ceil(W / ty); toi.height = Math.ceil(H / ty);
             vua();
         }
         /** Xếp vòng người cho vừa vùng trống giữa lời dẫn và nút bấm. */
@@ -193,12 +193,12 @@ const SoiSan = (() => {
         }
 
         // ---------- Hạt: tàn lửa, khói, cánh đào, đom đóm, xác pháo ----------
-        function them(o) { if (hat.length < (gon ? 110 : 260)) hat.push({ tuoi: 0, doi: 1, vx: 0, vy: 0, g: 0, r: 4, quay: ngau(0, 6), xoay: 0, sau: 1, ...o }); }
+        function them(o) { if (hat.length < (rat ? 45 : gon ? 110 : 260)) hat.push({ tuoi: 0, doi: 1, vx: 0, vy: 0, g: 0, r: 4, quay: ngau(0, 6), xoay: 0, sau: 1, ...o }); }
         const banTung = (x, y, n, o) => { for (let i = 0; i < n; i++) { const a = ngau(0, Math.PI * 2), v = ngau(o.v0 ?? 60, o.v1 ?? 320); them({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (o.len ?? 0), g: o.g ?? 300, doi: ngau(.6, o.doi ?? 1.5), r: ngau(3, o.r ?? 8), kieu: o.kieu, xoay: ngau(-8, 8), mau: o.mau?.[i % o.mau.length] }); } };
         let henHoa = 0, henLua = 0, henKhoi = 0, henDom = 0;
         function sinhHat(dt) {
             if ((henLua -= dt) < 0) { henLua = gon ? .16 : .07; them({ kieu: 'tan', x: VONG.x + ngau(-48, 48), y: VONG.y + 40, vx: ngau(-25, 25), vy: ngau(-220, -110), g: -20, doi: ngau(.8, 1.8), r: ngau(3, 7) }); }
-            if ((henKhoi -= dt) < 0) { henKhoi = gon ? .7 : .38; them({ kieu: 'khoi', x: VONG.x + ngau(-30, 30), y: VONG.y - 40, vx: ngau(-6, 20), vy: ngau(-70, -45), doi: 4, r: ngau(22, 34) }); }
+            if ((henKhoi -= dt) < 0 && !rat) { henKhoi = gon ? .7 : .38; them({ kieu: 'khoi', x: VONG.x + ngau(-30, 30), y: VONG.y - 40, vx: ngau(-6, 20), vy: ngau(-70, -45), doi: 4, r: ngau(22, 34) }); }
             if ((henHoa -= dt) < 0 && dien.hoaRoi) { henHoa = gon ? .9 : .4; them({ kieu: 'hoa', x: ngau(0, 520), y: ngau(-20, 260), vx: ngau(20, 70), vy: ngau(50, 100), doi: 12, r: ngau(7, 13), xoay: ngau(-3, 3), sau: 1.25 }); }
             if ((henDom -= dt) < 0 && troi.dem > .6) { henDom = gon ? 1.2 : .55; them({ kieu: 'dom', x: ngau(40, 800), y: ngau(700, 1300), vx: ngau(-18, 18), vy: ngau(-24, 6), doi: ngau(3, 6), r: ngau(6, 11) }); }
         }
@@ -430,11 +430,13 @@ const SoiSan = (() => {
             if (!chay) return;
             khung = requestAnimationFrame(khungHinh);
             // Máy yếu mà sân đang yên thì vẽ 30 hình một giây là đủ, chừa sức cho ngón tay bấm.
-            if (gon && !chuyen.length && !hieuUng.length && truoc && ms - truoc < 31) return;
+            if (gon && (rat || !chuyen.length && !hieuUng.length) && truoc && ms - truoc < 31) return;
             const dt = Math.min(.05, truoc ? (ms - truoc) / 1000 : 0), thuc = truoc ? ms - truoc : 16; truoc = ms; t += dt;
             // Máy ì thì tự bớt hạt, bớt điểm ảnh.
             chamDan = thuc > 24 ? chamDan + 1 : Math.max(0, chamDan - 1);
             if (!gon && !giuCo && chamDan > 24) { gon = true; co(); }
+            chamHan = gon && thuc > 55 ? chamHan + 1 : Math.max(0, chamHan - 1);
+            if (gon && !rat && !giuCo && chamHan > 20) { rat = true; co(); }
             for (const c of [...chuyen]) { const k = kep((t - c.bat) / c.giay, 0, 1); for (const n in c.dich) c.vat[n] = tron(c.tu[n], c.dich[n], c.em(k)); if (k >= 1) { chuyen.splice(chuyen.indexOf(c), 1); c.xong(); } }
             for (const h of [...hen]) if (t >= h.luc) { hen.splice(hen.indexOf(h), 1); h.xong(); }
             may.rung = may.rung > .5 ? may.rung * Math.pow(.004, dt) : 0;
@@ -461,7 +463,7 @@ const SoiSan = (() => {
             dat(1); for (const h of hat) if (h.kieu !== 'hoa') veHat(h);
             veHieu('tren');
             dat(1.25); for (const h of hat) if (h.kieu === 'hoa') veHat(h);
-            dat(1.35); if (anh['lop-dao']) { ctx.save(); ctx.translate(-60, 40); ctx.rotate(Math.sin(t * .7) * .012); ctx.drawImage(anh['lop-dao'], 0, -40, RONG, CAO); ctx.restore(); }
+            dat(1.35); if (anh['lop-dao'] && !rat) { ctx.save(); ctx.translate(-60, 40); ctx.rotate(Math.sin(t * .7) * .012); ctx.drawImage(anh['lop-dao'], 0, -40, RONG, CAO); ctx.restore(); }
             manHinh(); for (const g of dsGhe) veTen(g);
             veHieu('man');
             lop?.(ctx, W, H, t, dt);

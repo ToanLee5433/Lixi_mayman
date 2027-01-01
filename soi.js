@@ -52,6 +52,7 @@ const Soi = (() => {
     let man = null; // màn chơi đang mở
     const chonMat = () => `<div class="soi-mat" role="group" aria-label="Chọn mặt">${MAT.map((_, i) => `<button type="button" data-mat="${i}" aria-pressed="${i === nho.mat % MAT.length}" aria-label="Mặt số ${i + 1}"><img src="${anhMat(i)}" alt="" loading="lazy"></button>`).join('')}</div>`;
     /** Bìa sống ở sảnh: làng đêm ba mươi, lâu lâu sói nhô lên sau đình. */
+    let veBia = null; // bật, tắt tấm bìa sống ở phòng chờ
     function biaSong(canvas) {
         if (typeof SoiSan === 'undefined') return;
         const mat = [6, 4, 0, 7, 2, 1, 5, 3, 8];
@@ -65,7 +66,10 @@ const Soi = (() => {
             if (t > hen) { hen = t + 11; S.soiTroi(4.2); S.ghes().forEach(g => { g.so = 1; }); S.cho(2).then(() => S.ghes().forEach(g => { g.so = 0; })); }
             if (t > phao) { phao = t + 4 + Math.random() * 4; S.phaoHoa(120 + Math.random() * 600, 300 + Math.random() * 200); }
         });
-        if (window.IntersectionObserver) new IntersectionObserver(ds => S.tam(!ds[ds.length - 1].isIntersecting)).observe(canvas);
+        // Khuất khỏi màn hình, hay ván đang mở đè lên trên, thì ngừng vẽ: IntersectionObserver không biết chuyện bị che.
+        let thay = true;
+        veBia = () => S.tam(!thay || document.body.classList.contains('gop-dang-choi'));
+        if (window.IntersectionObserver) new IntersectionObserver(ds => { thay = ds[ds.length - 1].isIntersecting; veBia(); }).observe(canvas);
     }
     function sanh(stage, maSan = '') {
         const ten = nho.ten || (() => { try { return localStorage.getItem('lixi-last-name') || ''; } catch { return ''; } })();
@@ -131,7 +135,7 @@ const Soi = (() => {
             </div>
             <aside class="soi-chat" data-m="chat" hidden aria-label="Chuyện trong làng"><header><b data-m="kenh">Chuyện làng</b><button type="button" class="soi-nut-tron" data-a="chat" aria-label="Đóng">×</button></header><ol data-m="tin"></ol><form data-m="go"><input class="input-field" maxlength="140" autocomplete="off" enterkeyhint="send" aria-label="Nhắn cả làng"><button class="btn btn-gold">Gửi</button></form></aside>
             <div class="bai-thoai soi-thoai" data-m="bthoai" hidden></div>`;
-        document.body.append(nen); document.body.classList.add('gop-dang-choi');
+        document.body.append(nen); document.body.classList.add('gop-dang-choi'); veBia?.();
         const $ = m => nen.querySelector(`[data-m=${m}]`);
         const cu = new Map(); // vùng -> HTML đã vẽ, không đổi thì không vẽ lại
         const ve = (m, html) => { if (cu.get(m) !== html) { cu.set(m, html); $(m).innerHTML = html; } };
@@ -639,11 +643,14 @@ const Soi = (() => {
 
         // ---------- Đồng hồ ----------
         let daNhac = '';
+        // Đổi chữ ngay trong nút chữ cũ, và chỉ khi khác: thay nút chữ mới là trình duyệt tính lại kiểu cho cả trang (vì body:has).
+        const chuCon = $('con').appendChild(document.createTextNode(''));
+        const datCon = (chu, ty) => { if (chuCon.data !== chu) chuCon.data = chu; if ($('vach').style.transform !== ty) $('vach').style.transform = ty; };
         function gio() {
-            if (!v?.het || v.pha === 'het') { $('con').textContent = ''; $('vach').style.transform = 'scaleX(0)'; return; }
+            nen.classList.toggle('soi-gon', S.gon()); // máy ì thì lớp chữ, nút cũng bỏ bớt bóng và nhịp lắc
+            if (!v?.het || v.pha === 'het') return datCon('', 'scaleX(0)');
             const con = Math.max(0, v.het - ban.bayGio()), tong = Math.max(1, v.het - v.tu);
-            $('con').textContent = Math.ceil(con / 1000) + 's';
-            $('vach').style.transform = `scaleX(${Math.min(1, con / tong).toFixed(3)})`;
+            datCon(Math.ceil(con / 1000) + 's', `scaleX(${Math.min(1, con / tong).toFixed(2)})`);
             const khoaNhac = v.pha + v.tu;
             if ((v.pha === 'dem' || v.pha === 'dem2') && con < 7000 && con > 5000 && daNhac !== khoaNhac) { daNhac = khoaNhac; if (v.pha === 'dem') doc('gap', 0); rung(40); }
         }
@@ -679,7 +686,7 @@ const Soi = (() => {
                 for (const su of ['pointerup', 'pointercancel', 'blur']) removeEventListener(su, dongThe);
                 desktop.removeEventListener('change', thayMan);
                 ban.dong(roiLang !== false); Moi.roi(ban.ma);
-                nen.remove(); document.body.classList.remove('gop-dang-choi'); man = null;
+                nen.remove(); document.body.classList.remove('gop-dang-choi'); veBia?.(); man = null;
             }
         };
         man = api;

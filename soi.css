@@ -224,6 +224,9 @@
 }
 .soi-thoai {position:absolute;top:56px;right:8px;z-index:18;width:min(340px,calc(100% - 16px))}
 .soi-man.mat-mang .soi-ten span::after {content:' · đang nối lại…';color:#ffdf5a}
+/* Máy ì (sân khấu tự báo): bỏ bóng đổ và nhịp lắc thẻ, giữ nguyên hình. */
+.soi-gon :is(.soi-the-to,.soi-ong,.soi-huy) {filter:none}
+.soi-gon .soi-the-to {animation:none}
 [data-motion=reduce] .soi-man :is(.soi-the-to,.phieu b,.soi-quan p,.soi-the-mo,.soi-chat,.soi-bang,.soi-tua,.soi-thang,.soi-huy),[data-motion=reduce] .soi-gioi {animation:none}
 /* Máy rất thấp (360×640): thu bìa, bỏ dòng nhãn để nút Mở làng nằm trọn trong màn đầu */
 @media (max-height:700px) and (max-width:759px) {
