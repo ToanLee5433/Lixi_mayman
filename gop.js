@@ -466,12 +466,14 @@ const Gop = (() => {
         stage.querySelectorAll('[data-ho]').forEach(b => { b.onclick = () => play({ mode: 'hohang', rival: C.relatives.find(r => r.id === b.dataset.ho) }); });
         const enter = async (button, action) => {
             const name = cleanName($('#g-ten').value); if (!name) { App.showToast('Cho xin cái tên để cả bàn còn gọi.', 'error'); $('#g-ten').focus(); return; }
-            store.name = name; save(); const label = button.textContent; button.disabled = true; button.textContent = 'Đang kê bàn…';
+            if (stage.dataset.dangVao) { App.showToast('Đang vào bàn rồi, đợi một chút nha.'); return; }
+            stage.dataset.dangVao = '1'; store.name = name; save(); const label = button.textContent; button.disabled = true; button.textContent = 'Đang kê bàn…';
             try {
                 const got = await action(name);
                 if (!stage.isConnected || !document.getElementById('screen-hoi').classList.contains('active') || document.getElementById('screen-hoi').dataset.view !== 'gopqua') { got.leave(); return; }
                 invite = null; vaoBan(got); waiting(stage); if (table.data) changed(table.data);
             } catch (error) { App.showToast(/[À-ỹ]/.test(error.message) ? error.message : 'Chưa vào được bàn. Kiểm tra mạng rồi thử lại nhé.', 'error'); button.disabled = false; button.textContent = label; }
+            finally { delete stage.dataset.dangVao; }
         };
         $('#g-mo').onclick = event => enter(event.currentTarget, name => GopBan.create(name));
         $('#g-vao').onsubmit = event => { event.preventDefault(); const code = GopBan.clean($('#g-ma').value); if (!GopBan.valid(code)) { App.showToast('Mã bàn gồm 6 chữ cái.', 'error'); return; } enter(event.target.querySelector('button'), name => GopBan.join(code, name)); };
