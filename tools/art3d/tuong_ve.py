@@ -198,17 +198,17 @@ class Khuon(Luoi):
             for j in (0, nu - 1):
                 self.ong([tuple(p) for p in q[::2, j]] + [tuple(q[-1, j])], r_vien, vien, canh=5, muot=2)
 
-    def xoan(self, tam, n, len_, r, day, mau, chieu=1, vong_=1.6, nhon=.35):
+    def xoan(self, tam, n, len_, r, day, mau, chieu=1, vong_=1.6, nhon=.35, so=22, canh=6, muot=2):
         """Xoắn ốc chạm nổi (cụm mây, lọn bờm) trên mặt có pháp tuyến n; len_ là hướng đuôi."""
         tam, n = np.array(tam, float), dv(n)
         u = dv(np.array(len_, float) - n * (np.array(len_, float) @ n))
         b = np.cross(n, u)
-        a = np.linspace(0, vong_ * 2 * PI, 22)
+        a = np.linspace(0, vong_ * 2 * PI, so)
         q = r * (1 - a / a[-1] * .82)
         P = tam + (u * np.cos(a)[:, None] + b * (np.sin(a) * chieu)[:, None]) * q[:, None] + n * (day * .6 * a / a[-1])[:, None]
         duoi = tam + u * r * 1.05 - b * chieu * r * .9
         P = np.vstack([duoi, P])
-        self.ong([tuple(p) for p in P], np.interp(np.linspace(0, 1, len(P)), (0, .25, 1), (day * nhon, day, day * .55)), mau, canh=6, muot=2)
+        self.ong([tuple(p) for p in P], np.interp(np.linspace(0, 1, len(P)), (0, .25, 1), (day * nhon, day, day * .55)), mau, canh=canh, muot=muot)
 
 
 def xoay(quay=0.0, nghieng=0.0, lan=0.0):
@@ -284,7 +284,7 @@ def lao_hoa(v, n, c, t, manh=1.0, o_luoi=.014):
     go = np.clip((loi - 6) / 45, 0, 1)
     khe = np.clip(-(loi + 4) / 40, 0, 1)
     # thếp vàng: khe lộ sơn then, gờ còn sáng, loang
-    wv = np.clip(1 - che * .85 - khe * .55 + go * .18 + .16 * lg - .05, 0, 1)[:, None]
+    wv = np.clip(1 - che * .95 - khe * .65 + go * .22 + .27 * lg - .08, 0, 1)[:, None]
     mau_v = np.array((70, 30, 16.0)) + (c[:, :3] - np.array((70, 30, 16.0))) * wv ** 1.1
     mau_k = c[:, :3] * np.clip(1 - che * .6 - khe * .22 + go * .16 + .07 * lg, .3, 1.15)[:, None]
     out[:, :3] = np.where(vang[:, None], mau_v, mau_k)

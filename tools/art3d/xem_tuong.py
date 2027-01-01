@@ -19,6 +19,10 @@ def _raster(P, t, W, H):
     a, b, c = P[t[:, 0]], P[t[:, 1]], P[t[:, 2]]
     lo = np.floor(np.minimum(np.minimum(a, b), c)[:, :2]).astype(int)
     hi = np.ceil(np.maximum(np.maximum(a, b), c)[:, :2]).astype(int)
+    thay = (hi[:, 0] >= 0) & (hi[:, 1] >= 0) & (lo[:, 0] < W) & (lo[:, 1] < H)      # bỏ tam giác ngoài khung, cắt ô theo khung
+    so_ = np.nonzero(thay)[0]
+    a, b, c = a[so_], b[so_], c[so_]
+    lo, hi = np.maximum(lo[so_], 0), np.minimum(hi[so_], (W - 1, H - 1))
     canh = (hi - lo).max(1) + 1
     zb = np.full(W * H, -np.inf, np.float32)
     ib = np.full(W * H, -1, np.int64)
@@ -55,7 +59,7 @@ def _raster(P, t, W, H):
             hon = z > zb[p]
             p, z, r, s = p[hon], z[hon], r[hon], s[hon]
             zb[p] = z
-            ib[p] = k[r]
+            ib[p] = so_[k[r]]
             wb[p, 0], wb[p, 1] = w0[r, s], w1[r, s]
         co *= 2
     p = np.nonzero(ib >= 0)[0]

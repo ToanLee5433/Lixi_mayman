@@ -105,7 +105,7 @@ def ban_tay(K, goc, huong, phap, mau, co=.15, ben=1, k=1.6, an=False, vong=None,
     K.them_san(v, n, c.astype(float), t)
 
 
-def lan(K, tam, quay=0.0, co=1.0, mau=NAU, toi=NAU_SAM):
+def lan(K, tam, quay=0.0, co=1.0, mau=NAU, toi=NAU_SAM):   # đầu to, bờm dày
     """Đầu lân nâu cánh gián: trán gồ, mắt lồi, mũi to, miệng há nhe răng, mày và bờm xoắn."""
     H = Khuon(K.muc)
     H.ep((0, .02, -.05), (.17, .155, .16), mau, nu=28, nv=18)
@@ -113,9 +113,10 @@ def lan(K, tam, quay=0.0, co=1.0, mau=NAU, toi=NAU_SAM):
     H.ep((0, .035, .20), (.058, .045, .045), mau, nu=14, nv=10)                           # mũi
     for s in (-1, 1):
         H.ep((s * .033, .026, .232), (.020, .016, .014), toi, nu=8, nv=6)
-        H.ep((s * .068, .072, .096), (.031, .027, .028), NGA, nu=12, nv=10)                # mắt
-        H.ong([(s * .068 + .034 * math.cos(a), .072 + .030 * math.sin(a), .108) for a in np.linspace(0, 2 * PI, 14)], .008, DEN, canh=5, muot=2)
-        H.ep((s * .069, .071, .122), (.014, .015, .008), DEN, nu=8, nv=6)
+        H.ep((s * .068, .070, .100), (.027, .021, .024), (176, 140, 98, 1), nu=12, nv=10)          # mắt khép hờ, trầm
+        H.ep((s * .068, .068, .122), (.014, .013, .008), DEN, nu=8, nv=6)
+        H.ong([(s * .036, .076, .112), (s * .056, .090, .128), (s * .084, .090, .122), (s * .102, .076, .104)], [.008, .012, .012, .007], mau, canh=8, muot=5)  # mí trên
+        H.ong([(s * .04, .056, .114), (s * .068, .048, .126), (s * .096, .056, .108)], .007, DEN, canh=5, muot=4)
         H.ong([(s * .02, .10, .125), (s * .07, .138, .125), (s * .13, .12, .07)], [.022, .034, .018], toi, canh=8, muot=5)  # mày
         for i in range(3):
             H.xoan((s * (.04 + .035 * i), .128 - .006 * i, .128 - .02 * i), (0, .3, 1), (s, .4, 0), .026, .011, XAM, chieu=-s)
