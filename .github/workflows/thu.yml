@@ -3,7 +3,7 @@
 name: Chạy bài thử
 on:
   push:
-    branches: [main, claude/chen-cho-khach]
+    branches: [main]
   pull_request:
 permissions:
   contents: read
