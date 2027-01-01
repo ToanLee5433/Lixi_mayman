@@ -5,7 +5,7 @@ import * as T from './three.js?v=188';
 import { tai } from './chay-canh.js?v=sua1';
 import { vatVS, vatFS } from './xuan-chua.js';
 
-export const napKho = (nhe, goc = '') => tai(null, `${goc}art/3d/den-thanh${nhe ? '-nhe' : ''}.bin?v=den6`);
+export const napKho = (nhe, goc = '') => tai(null, `${goc}art/3d/den-thanh${nhe ? '-nhe' : ''}.bin?v=den7`);
 
 export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
     const FS = vatFS(U.uDenC.value.length / 4), rac = [];
@@ -16,11 +16,11 @@ export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
         for (const p of kho[ten] || []) g.add(new T.Mesh(p.g, vat));
         nhom.add(g); return g;
     };
-    const nhom = { tuongDong: new T.Group(), phuQuoc: new T.Group(), thieuHuong: new T.Group(), giaRoi: new T.Group() };
+    const nhom = { tuongDong: new T.Group(), phuQuoc: new T.Group(), thieuHuong: new T.Group(), giaRoi: new T.Group(), nguaHong: new T.Group(), nguaBach: new T.Group() };
     for (const [k, g] of Object.entries(nhom)) g.name = k;
 
     // Chữ: nét trắng trên nền đen chép theo ảnh, tô lên tấm gỗ son. Tấm tự sáng theo đèn toà (MeshBasic).
-    const anh = ten => new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = `${goc}art/den-thanh/${ten}.webp?v=den6`; });
+    const anh = ten => new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = `${goc}art/den-thanh/${ten}.webp?v=den7`; });
     const toMau = async (ten, nen, muc, vien) => {
         const a = await anh(ten); if (!a) return null;
         const c = document.createElement('canvas'); c.width = a.width; c.height = a.height;
@@ -157,6 +157,21 @@ export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
     }
     dat(pq, 'tao', 0, ML, 1.27, { s: .68 });
     hom(pq, -1.14, 0, 1.52, { ry: .2, s: .85 }); hom(pq, 1.14, 0, 1.52, { ry: -.2, s: .85 });
+
+    // ----- Đôi ngựa thờ: mỗi con một nhóm, gốc giữa sàn, mặt quay +z; cảnh đặt ở x -4,3 (hồng) và +4,3 (bạch) -----
+    for (const [cum, mon] of [[nhom.nguaHong, 'ngua_hong'], [nhom.nguaBach, 'ngua_bach']]) dat(cum, mon);
+    const yem = await anh('yem-ngua');
+    if (yem) {
+        const map = new T.CanvasTexture(yem); map.colorSpace = 'srgb'; map.anisotropy = 4; rac.push(map);
+        const m = new T.MeshBasicMaterial({ map, color: '#e6dccf', side: T.DoubleSide }); rac.push(m);
+        const hinh = new T.PlaneGeometry(1, 1, 8, 32); rac.push(hinh);
+        const p = hinh.attributes.position, uv = hinh.attributes.uv;
+        for (let i = 0; i < p.count; i++) {
+            const a = (uv.getY(i) - .5) * 3.5;
+            p.setXYZ(i, .244 * Math.sin(a), 1.185 + .252 * Math.cos(a), -.25 + .4 * uv.getX(i));
+        }
+        for (const cum of [nhom.nguaHong, nhom.nguaBach]) { const o = new T.Mesh(hinh, m); o.name = 'yem'; cum.add(o); }
+    }
 
     return { vat, nhom, rac };
 }
