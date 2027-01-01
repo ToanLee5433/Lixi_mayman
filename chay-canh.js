@@ -279,9 +279,9 @@ export function dungCanh(canvas, kho, { ao = '#c30811', non = false, nhe = false
             de.bong.position.set(g.x, .035, -g.d); { const c = 2.1 / (1 + g.y * .28); de.bong.scale.set(c, 1, c); }
             // Bà Nội đuổi theo
             const gan = s.che === 'sanh' ? 0 : s.duoi ?? 0; if (gan > 0 || duoi) {
-                duoi ||= Object.assign(taoNguoi('me'), { sau: 2.6 }); duoi.g.scale.setScalar(gan > 1.5 ? .84 : .72); duoi.sau += ((gan > 1.5 ? .7 : gan > 0 ? 1.65 : 4.4) - duoi.sau) * Math.min(1, dt * (gan > 1.5 ? 5 : 3)); const v = gan > 1.5 ? 0 : g.v;
-                dang(duoi, { v, kieu: gan > 1.5 ? 'dung' : '', nguoi: true, t }, dt); duoi.k.tayP.rotation.set(-2.6 + Math.sin(t * 12) * .5, 0, .2); const nua = Math.tan(fov * Math.PI / 360) * cam.aspect * Math.max(3, camZ - duoi.sau), le = Math.max(.86, Math.min(1.5, nua - .36)); // nửa bề ngang nhìn thấy ở chỗ mẹ đứng
-                const dich = gan > 1.5 ? g.x * .9 + .95 : Math.max(camX - le, Math.min(camX + le, g.x + (g.x > .6 ? -1.2 : 1.2))); duoi.x = duoi.x === undefined ? dich : duoi.x + (dich - duoi.x) * Math.min(1, dt * 7); // dê đổi làn thì mẹ lượn theo, không nhảy cóc
+                duoi ||= Object.assign(taoNguoi('me'), { sau: 2.6 }); duoi.g.scale.setScalar(gan > 1.5 ? .84 : .62); duoi.sau += ((gan > 1.5 ? .7 : gan > 0 ? 2.1 : 4.4) - duoi.sau) * Math.min(1, dt * (gan > 1.5 ? 5 : 3)); const v = gan > 1.5 ? 0 : g.v;
+                dang(duoi, { v, kieu: gan > 1.5 ? 'dung' : '', nguoi: true, t }, dt); duoi.k.tayP.rotation.set(-2.6 + Math.sin(t * 12) * .5, 0, .2); const nua = Math.tan(fov * Math.PI / 360) * cam.aspect * Math.max(3, camZ - duoi.sau), le = Math.max(.9, Math.min(2.6, nua - .2)); // mẹ bám sát mép màn hình, chừa làn đang chạy và chỗ dép rơi cho người chơi thấy
+                const dich = gan > 1.5 ? g.x * .9 + .95 : camX + (g.x > .6 ? -le : le); duoi.x = duoi.x === undefined ? dich : duoi.x + (dich - duoi.x) * Math.min(1, dt * 5); // dê sang mép bên này thì mẹ vòng qua mép kia, không nhảy cóc
                 duoi.goc.position.set(duoi.x, 0, -g.d + duoi.sau); duoi.goc.rotation.y = Math.PI + (gan > 1.5 ? .5 : 0); duoi.bong.position.set(duoi.goc.position.x, .035, duoi.goc.position.z); if (!gan && duoi.sau > 3.6) { canh.remove(duoi.goc, duoi.bong); duoi = null; }
             }
             depTheo(g, t, duoi ? duoi.goc.position.x : g.x + 1.2);

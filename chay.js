@@ -15,8 +15,9 @@ const Chay = (() => {
     const not = (bac, o) => { try { Sound.note(bac, o); } catch { /* như trên */ } };
     const nhac = (ten, muc) => { try { if (muc !== undefined) Nhac.level(muc); else App.gameMusic(ten); } catch { /* như trên */ } };
     const maHinh = id => id === 'ba' ? 'me' : id; // hàng 'ba' giờ là Mẹ, giữ mã cũ để ai thắng rồi vẫn còn
-    // Mẹ gọi thành tiếng bằng giọng tiếng Việt có sẵn trong máy; máy không có thì thôi, chữ vẫn hiện.
-    const noiMe = (chu, nhanhCham = 1) => { try { if (!Sound.on) return; const v = speechSynthesis.getVoices().find(q => /^vi/i.test(q.lang)); if (!v) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(chu); u.voice = v; u.lang = v.lang; u.rate = nhanhCham; u.pitch = 1.15; speechSynthesis.speak(u); } catch { /* Không có giọng đọc. */ } };
+    // Mẹ gọi bằng giọng thu sẵn (tools/giong, vai "me"); câu chưa thu thì nhờ giọng của máy. Chữ luôn hiện trên màn.
+    // cham ngắn: tiếng tới trễ thì bỏ, đừng đếm lệch với chữ.
+    const noiMe = (chu, nhanhCham = 1, thu = chu, to = 1.5) => { try { if (Sound.on && !Giong.cau('me', thu, { cham: 350, to })) Giong.noi(chu, { cao: 1.15, nhanh: nhanhCham }); } catch { /* Không có giọng đọc. */ } };
     const rungMay = x => { if (!kit.calm()) try { navigator.vibrate?.(x); } catch { /* Máy không rung. */ } };
 
     const hoi = new URLSearchParams(location.search); let moi = null;
@@ -27,7 +28,7 @@ const Chay = (() => {
 
     // ---------- Màn chơi phủ kín ----------
     let van = null, canhMo = null;
-    const taiCanh = bao => canhMo ||= import('./chay-canh.js?v=me1').then(async m => ({ m, kho: await m.tai(bao) })).catch(error => { canhMo = null; throw error; });
+    const taiCanh = bao => canhMo ||= import('./chay-canh.js?v=viec1').then(async m => ({ m, kho: await m.tai(bao) })).catch(error => { canhMo = null; throw error; });
     function choi(o = {}) { // o: {kieu: 'dai'|'ngay'|'ho'|'ban', doi, ban, r, seed, moc, xong}
         van?.dong(true);
         const nen = document.createElement('div'); nen.className = 'chay-san'; nen.setAttribute('role', 'dialog'); nen.setAttribute('aria-modal', 'true'); nen.setAttribute('aria-label', 'Mẹ đếm tới ba');
@@ -49,15 +50,17 @@ const Chay = (() => {
         const kichThuoc = new ResizeObserver(() => canh?.co()); kichThuoc.observe(ve);
         // Bảng mẹ gọi: lời dặn lúc xuất phát, và đếm "một, hai, hai rưỡi…" suốt lúc mẹ áp sát.
         let meHen = 0, demMuc = 0;
-        const meNoi = (chu, { lop = '', lau = 2200, doc = chu, toc = 1 } = {}) => { const e = $('me'); $('loi').textContent = chu; e.className = 'chay-me ' + lop; e.hidden = false; e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; $('day').hidden = true; clearTimeout(meHen); if (lau) meHen = setTimeout(() => { e.hidden = true; }, lau); noiMe(doc, toc); };
+        const meNoi = (chu, { lop = '', lau = 2200, doc = chu, toc = 1, thu = chu } = {}) => { const e = $('me'); $('loi').textContent = chu; e.className = 'chay-me ' + lop; e.hidden = false; e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; $('day').hidden = true; clearTimeout(meHen); if (lau) meHen = setTimeout(() => { e.hidden = true; }, lau); if (doc) noiMe(doc, toc, thu, lop === 'ba' ? 2.1 : 1.5); };
         const DEM = [null, ['Một!', 'Một!', 1], ['Hai!', 'Hai!', 1], ['Hai rưỡi…', 'Hai rưỡi', .85], ['Hai… bảy lăm…', 'Hai, bảy mươi lăm', .8]];
+        // Tải trước mọi câu của mẹ để lúc đếm bật tiếng ngay.
+        if (!dua) try { Giong.cho('me', [...DEM.slice(1).map(d => d[0]), 'BA!', 'Thôi, tha lần này!', 'Ăn dép nè!', ...C.loiMe]); } catch { /* Không có tiếng vẫn chơi được. */ }
         function demMe() {
             if (dua || che !== 'choi') return;
             const con = g.ganDuoi, muc = con <= 0 ? 0 : con > 5 ? 1 : con > 3.4 ? 2 : con > 1.7 ? 3 : 4;
             if (muc === demMuc) return; const truoc = demMuc; demMuc = muc;
             if (!muc) { if (truoc) meNoi('Thôi, tha lần này!', { lop: 'tha', lau: 1600, doc: 'Thôi tha lần này' }); return; }
             const [chu, doc, toc] = DEM[muc], goi = muc === 1 && nho.ten ? `${nho.ten} ơi! ` : '';
-            meNoi(goi + chu, { lop: 'dem', lau: 0, doc: goi + doc, toc }); keu('trong', { vol: .55 });
+            meNoi(goi + chu, { lop: 'dem', lau: 0, doc: goi + doc, toc, thu: chu }); keu('trong', { vol: .55 });
         }
         let hienHen = 0; const hien = (chu, lop = '') => { const e = $('hien'); e.textContent = chu; e.className = 'chay-hien ' + lop; void e.offsetWidth; e.classList.add('bat'); clearTimeout(hienHen); hienHen = setTimeout(() => e.classList.remove('bat'), 1300); };
 
@@ -112,7 +115,7 @@ const Chay = (() => {
             else if (e.k === 'depne') { keu('dung', { vol: .6 }); hien('Né dép, mẹ tha! +25', 'suyt'); canh.phun(e.l * C.LAN, .2, Z, 10, { mau: ['#ffc414', '#d9b89a'], luc: 3, len: 1, co: .3, song: .4 }); }
             else if (e.k === 'deptrung') { rung(.8); keu('loi'); hien('Trúng dép!', 'xau'); rungMay([40, 40, 40]); canh.phun(X, Y, Z, 16, { mau: ['#ffc414', '#fff'], luc: 5 }); demMuc = 0; }
             else if (e.k === 'khu') { hien(C.khu[e.n % 3], 'to'); keu('chieng'); }
-            else if (e.k === 'xongviec') { keu('win'); rungMay(30); hien('Xong việc! +100', 'to'); if (!(g.ganDuoi > 0)) meNoi('Giỏi! Mưa lộc nè!', { lop: 'tha', lau: 1800, doc: 'Giỏi, mưa lộc nè!' }); $('mua').hidden = chat < 1; canh.phun(X, Y + 1, Z, 30, { mau: ['#ffd263', '#ff5a3a', '#fff3c0'], luc: 6, vz: -g.v * .8 }); }
+            else if (e.k === 'xongviec') { keu('win'); rungMay(30); hien('Xong việc! +100', 'to'); if (!(g.ganDuoi > 0)) meNoi('Giỏi! Mưa lộc nè!', { lop: 'tha', lau: 1800, doc: '' }) /* câu này chưa thu giọng, để chuông thắng thay tiếng */; $('mua').hidden = chat < 1; canh.phun(X, Y + 1, Z, 30, { mau: ['#ffd263', '#ff5a3a', '#fff3c0'], luc: 6, vz: -g.v * .8 }); }
             else if (e.k === 'het' && e.c === 'mua') $('mua').hidden = true;
             else if (e.k === 'chet') { rung(1.3); keu('thua'); rungMay([90, 50, 140]); if (!dua) meNoi('BA!', { lop: 'ba', lau: 1450, doc: 'Ba!' }); demMuc = 0; canh.phun(X, Y, Z, 34, { mau: ['#fff', '#ffd263', '#ff5a3a'], luc: 7 }); hetLuc = t; che = 'nga'; nhac('', 0); setTimeout(() => { if (!dongRoi && che === 'nga') tongKet(); }, 1500); }
             else if (e.k === 'dich') veDich();
