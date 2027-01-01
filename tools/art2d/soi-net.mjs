@@ -68,7 +68,8 @@ export function nguoi(o) {
         ${net(`M${x - 23} 196 Q${x} 176 ${x + 23} 195`, '#3a1c10', 6.5)}
         ${net(`M${x - 17} 217 Q${x} 224 ${x + 17} 217`, '#b0603f', 2.5, 'opacity=".5"')}</g>`;
     const nham = x => net(`M${x - 20} 198 Q${x} 220 ${x + 20} 198`, '#3a1c10', 6.5);
-    const cacMat = o.mat === 'nham' ? nham(160) + nham(240) : o.mat === 'nhay' ? mot(160, 1) + nham(240) : mot(160, o.lia ?? 1) + mot(240, o.lia ?? -1);
+    const trong = x => `${bau(x, 199, 24, 23, '#fffaf2', 'stroke="#3a1c10" stroke-width="5"')}${tron(x, 202, 7, '#130805')}${tron(x + 3, 198, 2.4, '#fff')}`;
+    const cacMat = o.mat === 'to' ? trong(160) + trong(240) : o.mat === 'nham' ? nham(160) + nham(240) : o.mat === 'nhay' ? mot(160, 1) + nham(240) : mot(160, o.lia ?? 1) + mot(240, o.lia ?? -1);
     const mui = net('M196 222 Q188 242 203 244', '#b96a45', 4.5) + bau(204, 238, 5, 3, '#fff', 'opacity=".4"');
     const mieng = {
         cuoi: duong('M172 262 Q200 290 228 262 Q200 272 172 262 Z', '#8e2b26', 'stroke="#6d1b1b" stroke-width="4" stroke-linejoin="round"'),

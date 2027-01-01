@@ -11,9 +11,17 @@ const { chromium } = require('playwright');
 const RA = path.resolve(import.meta.dirname, '../../art/2d/soi');
 const nguoiNgoi = (o) => N.svg(400, 526, N.nguoi({ ...o, ngoi: true }));
 
+// Ông Từ giữ đình, người dẫn chuyện.
+const ongTu = mieng => N.svg(400, 470, N.nguoi({ ...N.DAN.bac, ao: ['#37306b', '#17123a'], co: '#f2c14e', nep: '#f2c14e', mieng, tay: null }));
 const DS = {
     'nen-dem': [() => C.nen('dem'), 840, 1680, .86], 'nen-ngay': [() => C.nen('ngay'), 840, 1680, .86],
     'nen-chieu': [() => C.nen('chieu'), 840, 1680, .86], 'nen-sanh': [() => C.nen('dem', { khongLo: true }), 840, 1680, .86],
+    // các lớp cho cảnh động
+    ...Object.fromEntries(['dem', 'chieu', 'ngay'].map(g => ['lop-troi-' + g, [() => C.nen(g, { lop: 'troi' }), 840, 1000, .86]])),
+    ...Object.fromEntries(['dem', 'ngay'].flatMap(g => ['xa', 'giua', 'san'].map(l => [`lop-${l}-${g}`, [() => C.nen(g, { lop: l }), 840, 1680, .86]]))),
+    'lop-dao': [() => C.nen('dem', { lop: 'dao' }), 420, 840],
+    trang: [C.matTrang, 240, 240], 'mat-troi': [C.matTroi, 240, 240], 'ca-chep': [C.caChep, 420, 320], 'mu-tao': [C.muTao, 220, 110], 'the-lung': [C.theLung, 450, 675],
+    'ong-tu': [() => ongTu('mim'), 300, 353], 'ong-tu-noi': [() => ongTu('ho'), 300, 353],
     noi: [C.noi, 360, 300], lua: [C.lua, 300, 180], 'den-long': [C.denLong, 160, 240],
     'soi-dau': [() => N.svg(520, 520, N.soi(), '0 0 400 400'), 520, 520],
     'soi-bong': [() => N.svg(520, 520, N.soi({ bong: true }), '0 0 400 400'), 520, 520],
@@ -21,6 +29,8 @@ const DS = {
 };
 for (const k of N.CHIN) {
     DS['n-' + k] = [() => nguoiNgoi(N.DAN[k]), 300, 394];
+    DS['chop-' + k] = [() => nguoiNgoi({ ...N.DAN[k], mat: 'nham' }), 300, 394];
+    DS['so-' + k] = [() => nguoiNgoi({ ...N.DAN[k], mat: 'to', mieng: 'chu_o', may: 'lo' }), 300, 394];
     DS['ngu-' + k] = [() => nguoiNgoi({ ...N.DAN[k], mat: 'nham', mieng: 'mim', may: 'hien' }), 300, 394];
 }
 

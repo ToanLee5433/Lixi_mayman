@@ -51,7 +51,7 @@ function cayNeu(g) {
         ${duong('M652 220 q-22 40 -8 96 q10 -12 16 2 q-2 -40 10 -92 Z', '#d42a2f')}${net('M650 240 v56', '#f2c14e', 3, 'stroke-dasharray="6 9"')}
         ${[[730, 330], [738, 360], [724, 300]].map(([x, y], i) => la(x, y, 44, 160 - i * 30, '#c8202b')).join('')}`;
 }
-export function nen(g, { khongLo = false } = {}) {
+export function nen(g, { khongLo = false, lop = null } = {}) {
     const v = GIO[g], dem = g !== 'ngay', r = rand(11);
     const troi = doc(v.troi), san = doc([[0, v.san[0]], [1, v.san[1]]]), quangTrang = toa([[0, dem ? '#cfe0ff' : '#fff6cf', .75], [.34, dem ? '#7f9bff' : '#ffd98a', .22], [1, '#7f9bff', 0]]);
     const trang = toa([[0, '#fffdf0'], [.72, dem ? '#f4efd2' : '#fff0b0'], [1, dem ? '#cfd0d8' : '#ffd05a']], .42, .4, .62);
@@ -61,23 +61,24 @@ export function nen(g, { khongLo = false } = {}) {
     const may = (x, y, w, o) => `<g filter="${m.url}" opacity="${o}">${bau(x, y, w, 20, v.suong)}${bau(x + w * .4, y - 16, w * .6, 18, v.suong)}</g>`;
     let gach = '';
     for (let i = 0; i < 13; i++) { const y = 850 + i * i * 5.6 + i * 12; gach += net(`M0 ${y} H840`, v.mach, 2 + i * .18, 'opacity=".42"'); const buoc = 70 + i * 17; for (let x = (i % 2) * buoc / 2 - 40; x < 900; x += buoc) gach += net(`M${x} ${y} L${420 + (x - 420) * 1.14} ${y + i * 11.2 + 18}`, v.mach, 2, 'opacity=".34"'); }
-    return svg(840, 1680, `<defs>${troi.def}${san.def}${quangTrang.def}${trang.def}${anhLua.def}${m.def}${m2.def}${toi.def}</defs>
-        <rect width="840" height="1000" fill="${troi.url}"/>${sao}
-        ${tron(T.x, T.y, T.q, quangTrang.url)}${tron(T.x, T.y, T.r, trang.url)}
-        ${dem && !khongLo ? [[568, 232, 20], [640, 296, 28], [626, 216, 10], [578, 318, 13]].map(([x, y, s]) => tron(x, y, s, '#c9c6b8', 'opacity=".35"')).join('') : ''}
-        ${may(470, 318, 170, dem ? .3 : .75)}${may(730, 226, 130, dem ? .24 : .6)}${may(150, 410, 210, dem ? .16 : .55)}
-        ${duong('M0 660 C90 590 140 560 210 600 C280 640 330 520 430 548 C520 574 560 650 650 590 C720 546 790 580 840 560 V900 H0 Z', v.nui1)}
-        <g filter="${m2.url}" opacity=".28">${bau(420, 690, 520, 34, v.suong)}</g>
-        ${duong('M0 760 C80 700 180 690 260 730 C360 780 470 690 580 720 C680 750 760 690 840 706 V900 H0 Z', v.nui2)}
-        ${[[-10, 520, 60], [40, 640, 20], [96, 430, 46], [150, 330, 30]].map(([x, c, ng]) => tre(r, x, c, ng, v.tre)).join('')}
-        ${[[850, 520, -70], [800, 390, -34], [690, 250, 16]].map(([x, c, ng]) => tre(r, x, c, ng, v.tre, 12)).join('')}
-        ${khongLo ? `<svg x="120" y="50" width="600" height="600" viewBox="0 -12 400 412" overflow="visible">${soiKhongLo()}</svg>` : ''}
-        ${maiDinh(g)}${cayNeu(g)}
-        <rect y="786" width="840" height="894" fill="${san.url}"/>${gach}
-        <g filter="${m.url}">${bau(420, 800, 520, 26, v.suong, `opacity="${dem ? .3 : .6}"`)}</g>
-        ${bau(420, 1190, 470, 400, anhLua.url)}
-        <rect y="1300" width="840" height="380" fill="${toi.url}"/>
-        <g>${canhDao(5)}</g>`);
+    const L = {
+        troi: `<rect width="840" height="1000" fill="${troi.url}"/>${lop ? '' : sao}
+            ${lop ? '' : `${tron(T.x, T.y, T.q, quangTrang.url)}${tron(T.x, T.y, T.r, trang.url)}${dem && !khongLo ? [[568, 232, 20], [640, 296, 28], [626, 216, 10], [578, 318, 13]].map(([x, y, s]) => tron(x, y, s, '#c9c6b8', 'opacity=".35"')).join('') : ''}`}
+            ${may(470, 318, 170, dem ? .3 : .75)}${may(730, 226, 130, dem ? .24 : .6)}${may(150, 410, 210, dem ? .16 : .55)}`,
+        xa: `${duong('M0 660 C90 590 140 560 210 600 C280 640 330 520 430 548 C520 574 560 650 650 590 C720 546 790 580 840 560 V900 H0 Z', v.nui1)}
+            <g filter="${m2.url}" opacity=".28">${bau(420, 690, 520, 34, v.suong)}</g>
+            ${duong('M0 760 C80 700 180 690 260 730 C360 780 470 690 580 720 C680 750 760 690 840 706 V900 H0 Z', v.nui2)}`,
+        giua: `${[[-10, 520, 60], [40, 640, 20], [96, 430, 46], [150, 330, 30]].map(([x, c, ng]) => tre(r, x, c, ng, v.tre)).join('')}
+            ${[[850, 520, -70], [800, 390, -34], [690, 250, 16]].map(([x, c, ng]) => tre(r, x, c, ng, v.tre, 12)).join('')}
+            ${khongLo ? `<svg x="120" y="50" width="600" height="600" viewBox="0 -12 400 412" overflow="visible">${soiKhongLo()}</svg>` : ''}
+            ${maiDinh(g)}${cayNeu(g)}`,
+        san: `<rect y="786" width="840" height="894" fill="${san.url}"/>${gach}
+            <g filter="${m.url}">${bau(420, 800, 520, 26, v.suong, `opacity="${dem ? .3 : .6}"`)}</g>
+            ${lop ? '' : bau(420, 1190, 470, 400, anhLua.url)}
+            <rect y="1300" width="840" height="380" fill="${toi.url}"/>`,
+        dao: `<g>${canhDao(5)}</g>`
+    };
+    return svg(840, 1680, `<defs>${troi.def}${san.def}${quangTrang.def}${trang.def}${anhLua.def}${m.def}${m2.def}${toi.def}</defs>${lop ? L[lop] : Object.values(L).join('')}`);
 }
 /** Nồi bánh chưng trên ông đầu rau, chưa kể lửa. Khung 360×300. */
 export function noi() {
@@ -138,4 +139,53 @@ export function theDan(k, hat) {
         <svg x="66" y="150" width="468" height="550" viewBox="0 0 400 470">${nguoi({ ...DAN[k], vien: { day: 5 } })}</svg>
         <g transform="translate(380 40) scale(-.55 .55) translate(-380 0)">${canhDao(3)}</g>`;
     return khung(NEN_THE, than, r);
+}
+
+// ---------- Đồ vật cho các cảnh động ----------
+export function matTrang() {
+    const q = toa([[0, '#fffdf0'], [.72, '#f4efd2'], [1, '#cfd0d8']], .42, .4, .62);
+    return svg(240, 240, `<defs>${q.def}</defs>${tron(120, 120, 116, q.url)}${[[84, 90, 22], [158, 154, 30], [142, 70, 11], [94, 176, 14], [176, 100, 8]].map(([x, y, r]) => tron(x, y, r, '#c9c6b8', 'opacity=".34"')).join('')}`);
+}
+export function matTroi() {
+    const q = toa([[0, '#fffbe0'], [.7, '#ffe27a'], [1, '#ffb13d']]);
+    return svg(240, 240, `<defs>${q.def}</defs>${tron(120, 120, 116, q.url)}`);
+}
+/** Cá chép chở ông Táo về trời, mình cong, vảy vàng đỏ, đầu quay sang trái. Khung 420×320. */
+export function caChep() {
+    const than = doc([[0, '#ffd45a'], [.5, '#ff8a2a'], [1, '#d6341f']]), vay = doc([[0, '#fff0a8', .95], [1, '#ff5a2a', .9]]), v = vien({ day: 6 });
+    const vayDs = []; for (let h = 0; h < 5; h++) for (let i = 0; i < 9; i++) vayDs.push([132 + i * 25 + (h % 2) * 12, 130 + h * 24 + Math.sin((i + 1) / 3) * 10]);
+    const id = moi('cc'), hinh = 'M40 172 C58 110 130 84 206 96 C286 108 322 148 344 150 C336 164 336 190 346 204 C316 206 282 246 206 250 C124 254 60 226 40 172 Z';
+    return svg(420, 320, `<defs>${than.def}${vay.def}${v.def}<clipPath id="${id}"><path d="${hinh}"/></clipPath></defs><g filter="${v.url}">
+        ${duong('M330 166 C362 128 374 86 414 66 C408 110 420 136 386 172 C420 200 410 238 416 286 C378 262 360 228 330 190 Z', '#e8432a')}
+        ${net('M344 176 C372 150 384 120 402 90 M346 182 C374 206 388 236 406 268 M348 178 C370 174 382 176 392 176', '#ffd45a', 4)}
+        ${duong('M150 104 C176 54 236 40 298 62 C270 72 262 92 264 124 Z', '#e8432a')}${net('M178 98 C196 74 226 62 262 64 M212 100 C224 84 240 76 258 76', '#ffd45a', 4)}
+        ${duong('M196 232 C204 272 236 296 276 292 C256 272 258 254 262 236 Z', '#e8432a')}
+        ${duong(hinh, than.url)}
+        <g clip-path="url(#${id})">${vayDs.map(([x, y]) => net(`M${x} ${y} q18 14 0 28`, vay.url, 5)).join('')}</g>
+        ${duong('M40 172 C58 116 108 96 138 102 C118 130 116 208 142 244 C96 236 52 212 40 172 Z', '#ffb03a')}
+        ${tron(92, 146, 19, '#fffaf0')}${tron(88, 148, 11, '#1a0805')}${tron(93, 142, 4, '#fff')}
+        ${net('M42 182 Q66 196 90 188', '#8a1f14', 7)}${net('M46 190 C20 206 18 232 34 244 M66 196 C58 220 66 240 84 244', '#ffd45a', 5)}
+        ${duong('M150 190 C176 184 204 200 214 228 C184 232 158 218 150 190 Z', '#ffd45a')}
+    </g>`);
+}
+export function muTao() {
+    return svg(220, 110, `${[[-1, 26], [1, 194]].map(([p, x]) => `${bau(x, 66, 30, 13, '#1a1016', `transform="rotate(${p * -10} ${x} 66)"`)}${bau(x, 66, 22, 8, 'none', 'stroke="#f2c14e" stroke-width="3"')}`).join('')}
+        ${duong('M52 92 C48 44 72 16 110 16 C148 16 172 44 168 92 Q110 74 52 92 Z', '#1a1016')}
+        ${net('M56 80 Q110 62 164 80', '#f2c14e', 8)}${tron(110, 46, 13, '#f2c14e')}${tron(110, 46, 6, '#d4222c')}${net('M78 38 q10 12 0 24 M142 38 q-10 12 0 24', '#f2c14e', 4)}`);
+}
+/** Lưng thẻ: đồng tiền, trăng và đôi mắt sói lấp ló. Khung 600×900. */
+export function theLung() {
+    const r = rand(77), muc = '#2a1510', vang = '#f2c14e';
+    const tien = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">${tron(0, 0, 30, 'none', `stroke="${vang}" stroke-width="5"`)}<rect x="-9" y="-9" width="18" height="18" fill="none" stroke="${vang}" stroke-width="4"/></g>`;
+    let luoi = ''; for (let y = 90; y < 860; y += 90) for (let x = 90 + ((y / 90) % 2) * 45; x < 560; x += 90) luoi += tien(x, y, .62);
+    const than = `<g opacity=".32">${luoi}</g>${tron(300, 450, 190, '#7c0f18')}${tron(300, 450, 190, 'none', `stroke="${vang}" stroke-width="10"`)}${tron(300, 450, 214, 'none', `stroke="${vang}" stroke-width="5" stroke-dasharray="4 16"`)}
+        ${tron(300, 450, 150, '#f8e7b0')}
+        <svg x="160" y="318" width="280" height="280" viewBox="0 0 400 400">${soi({ bong: true })}</svg>
+        <g transform="translate(20 40) scale(.6)">${canhDao(4)}</g><g transform="translate(580 860) scale(-.6 -.6)">${canhDao(8)}</g>`;
+    return khung2('#9c1822', than, r, muc);
+}
+function khung2(nenMau, than, r, muc) {
+    const giay = '#f3dfb4';
+    return svg(600, 900, `<rect width="600" height="900" rx="34" fill="${giay}"/><rect x="26" y="26" width="548" height="848" rx="16" fill="${nenMau}" stroke="${muc}" stroke-width="8"/>
+        <svg x="30" y="30" width="540" height="840" viewBox="30 30 540 840">${than}</svg><rect x="44" y="44" width="512" height="812" rx="8" fill="none" stroke="${giay}" stroke-width="3" opacity=".7"/>`);
 }
