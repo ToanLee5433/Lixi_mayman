@@ -97,7 +97,7 @@ const Chung = (() => {
                 // Chưa rao số nào thì nút chỉ là chỗ chờ, người mới khỏi tưởng đó là nút bắt đầu.
                 if (n && $('kinh').textContent !== 'Kinh!') { $('kinh').textContent = 'Kinh!'; $('kinh').disabled = false; }
                 if (n) {
-                    const so = tui[n - 1], cau = D.verses[so % 10]; $('bong').textContent = so; $('bong').classList.remove('pop'); void $('bong').offsetWidth; $('bong').classList.add('pop');
+                    const so = tui[n - 1], cau = D.rao(so, D.seeded(v.s * 91 + so)); $('bong').textContent = so; $('bong').classList.remove('pop'); void $('bong').offsetWidth; $('bong').classList.add('pop');
                     $('cau').innerHTML = `<span class="ve-rao">${cau[0]}<br>${cau[1]}<br></span><b>Số ${D.spell(so)}!</b>`; $('vua').innerHTML = tui.slice(Math.max(0, n - 7), n - 1).reverse().map(x => `<span>${x}</span>`).join('');
                     if (moi && !thang.length) { keu('xucxac', { vol: .6 }); noi(cau.join(' ') + ' Số ' + D.spell(so)); }
                 }

@@ -23,6 +23,8 @@
     ], [
         { ten: 'Hạt dưa và cách chơi khác', muc: [
             m('Chỉ để vui', 'Hạt dưa không đổi ra tiền. Chơi một mình mà hết sạch thì được cho thêm 100.', v => v.hinh(H('hatdua'), 50, 50, 56)),
+            m('Bà con ngồi chung chiếu', 'Bà Năm, Chú Tư, Bé Na cũng chọn con mỗi ván, cho rôm rả. Không ăn hạt của ai.', v => v.hinh('art/3d/n-ba-hoi.webp?v=tro1', 20, 50, 28) + v.hinh('art/3d/n-chu-hoi.webp?v=tro1', 50, 50, 28) + v.hinh('art/3d/n-ti-hoi.webp?v=tro1', 80, 50, 28)),
+            m('Việc xin lộc', 'Luôn có ba việc nhỏ. Xong việc nào được thêm hạt dưa, lên danh hiệu, rồi có việc mới.', v => v.chu('✓ +15', 50, 26, 'nhan vua') + v.chu('✓ +30', 50, 52, 'nhan vua') + v.chu('Trùm!', 50, 78, 'vang vua')),
             m('Đổi ý trước khi lắc', 'Bấm “Rút hết về” để lấy lại phần đã đặt, hoặc đặt y như ván trước.', v => v.nut('Rút hết', 50, 50, 70, '')),
             m('Chỉ lắc cho cả nhà', 'Đặt máy giữa chiếu, mọi người đặt kẹo bên ngoài, máy lo phần lắc.', v => v.hinh(H('bat'), 50, 50, 78)),
             m('Mỗi người một máy', 'Chọn “Chơi chung”: chủ bàn úp bát, ai cũng đặt trên máy mình, cả bàn thấy cùng một bát.', v => v.hinh('art/3d/dau-vui.webp?v=net1', 30, 50, 40) + v.hinh('art/3d/dau-cool.webp?v=net1', 70, 50, 40))
@@ -47,6 +49,8 @@
     ], [
         { ten: 'Cách chơi khác', muc: [
             m('Rao cho cả nhà', 'Chọn “Rao cho cả nhà”: máy làm người rao, mọi người dò trên vé giấy.', v => bong(v, 90, 50, 50)),
+            m('Số ruột', 'Trước khi rao, chạm một số trên vé. Số đó ra là được thêm hạt dưa.', v => ve(v, 30, [41]) + v.tay(55, 33) + v.chu('Số ruột +10', 50, 9, 'vang vua')),
+            m('Đang chờ và sổ Kinh', 'Đủ bốn số là máy báo số bạn đang chờ, bà con cũng vậy. Thắng được lộc, thắng liền được thêm.', v => v.chu('Chờ 41!', 50, 28, 'do vua') + v.chu('Chờ 7', 50, 54, 'nhan vua') + v.chu('Kinh!', 50, 80, 'vang vua')),
             m('Đổi vé, đổi nhịp', 'Trước khi rao được đổi vé khác. Có nút rao nhanh và đọc thành tiếng.', v => v.chu('Đổi vé', 50, 32, 'nhan vua') + v.chu('Rao nhanh', 50, 68, 'vang vua')),
             m('Mỗi người một máy', 'Chọn “Chơi chung”: cả bàn nghe chung một lồng số, ai đủ hàng hô Kinh sớm nhất thì ăn.', v => v.hinh('art/3d/dau-vui.webp?v=net1', 30, 50, 40) + v.hinh('art/3d/dau-cool.webp?v=net1', 70, 50, 40))
         ] }
@@ -63,10 +67,14 @@
     const dap = (v, ds, y) => ds.map(([chu, lop], i) => the(v, `<b>${chu}</b>`, i % 2 ? 74 : 26, y + Math.floor(i / 2) * 21, 44, 15, lop)).join('');
     let daDap = false;
     them('dovui', [
-        m('Đọc câu đố, chạm câu bạn chọn', 'Một lượt tám câu về Tết. Không tính giờ khi chơi một mình.', v => v.chu('Bánh chưng gói bằng lá gì?', 50, 24, 'nhan vua') + dap(v, [['Lá chuối'], ['Lá dong'], ['Lá sen'], ['Lá tre']], 56) + v.tay(79, 59)),
+        m('Đọc câu đố, chạm câu bạn chọn', 'Mỗi tầng năm câu về Tết. Chơi một mình không tính giờ.', v => v.chu('Bánh chưng gói bằng lá gì?', 50, 24, 'nhan vua') + dap(v, [['Lá chuối'], ['Lá dong'], ['Lá sen'], ['Lá tre']], 56) + v.tay(79, 59)),
         m('Đúng thì xanh, sai thì đỏ', 'Có lời giải ngay dưới câu hỏi, đọc xong bấm “Câu tiếp theo”.', v => dap(v, [['Lá chuối', 'sai'], ['Lá dong', 'dung'], ['Lá sen'], ['Lá tre']], 28) + v.nut('Câu tiếp theo', 50, 80, 62)),
-        m('Đúng càng nhiều, danh hiệu càng oai', 'Cuối lượt xem lại được những câu đã sai.', v => v.hinh(H('banhchung'), 50, 38, 36) + v.chu('Trạng nguyên bánh chưng', 50, 68, 'vang vua') + v.chu('đúng cả 8 câu', 50, 86, 'be'))
+        m('Đúng ba câu là lên tầng', 'Năm tầng từ Bàn trẻ con tới Ghế Trạng nguyên, đúng càng nhiều càng nhiều sao.', v => [1, 2, 3, 4, 5].map((n, i) => v.o('', 18 + i * 16, 62 - i * 6, 11, 14 + i * 10, 'le-cot')).join('') + v.chu('Trạng nguyên', 70, 16, 'vang vua') + v.chu('★★★', 50, 86, 'vang'))
     ], [
+        { ten: 'Trợ giúp và đề mỗi ngày', muc: [
+            m('Bí thì nhờ', 'Mỗi lượt có một lần “Bỏ hai”, một lần “Hỏi cả nhà”, một lần “Đổi câu”. Cả nhà cũng có lúc nhớ nhầm.', v => v.nut('Bỏ hai', 22, 50, 28, '') + v.nut('Hỏi cả nhà', 52, 50, 28, '') + v.nut('Đổi câu', 82, 50, 26, '')),
+            m('Đề hôm nay', 'Mỗi ngày một đề năm câu, ai cũng giống ai. Làm xong khoe kết quả cho cả nhà.', v => v.chu('Đề hôm nay', 50, 34, 'nhan vua') + v.chu('🟩🟩🟥🟩🟩', 50, 70, 'vang vua'))
+        ] },
         { ten: 'Chơi chung nhiều máy', muc: [
             m('Đúng và nhanh', 'Chọn “Chơi chung”: mỗi câu 15 giây, đúng được 100 điểm, trả lời sớm được thêm.', v => v.chu('15s', 50, 36, 'do to') + v.chu('+100', 50, 72, 'vang vua'))
         ] }
@@ -86,7 +94,8 @@
         m('Mỗi vòng một nhanh', 'Qua được càng nhiều vòng càng giỏi. Chơi nhóm thì chuyền máy theo vòng tròn.', v => [1, 2, 3, 4, 5].map((n, i) => v.o('', 18 + i * 16, 70 - i * 6, 11, 14 + i * 10, 'le-cot')).join('') + v.chu('nhanh dần', 50, 90, 'vang'))
     ], [
         { ten: 'Tuỳ chọn', muc: [
-            m('Đổi bộ hình', 'Đồ Tết, bộ líu lưỡi L và N, hoặc sáu con bầu cua.', v => v.hinh(H('non'), 30, 50, 40) + v.hinh(H('la'), 70, 50, 40)),
+            m('Bốn luật đọc', 'Đọc thường, đọc ngược, Dê kêu Be (gặp hình cấm thì kêu “Be!”), và Úp hình đọc theo trí nhớ.', v => ['Xuôi', 'Ngược', 'Be!', 'Úp'].map((t, i) => v.chu(t, 27 + (i % 2) * 47, 34 + Math.floor(i / 2) * 32, i ? 'nhan vua' : 'vang vua')).join('')),
+            m('Đổi bộ hình', 'Đồ Tết, líu lưỡi L và N, sáu con bầu cua, hoặc “Nhà mình”: gõ tên người nhà vào mà đọc.', v => v.hinh(H('non'), 22, 40, 34) + v.hinh(H('la'), 52, 40, 34) + v.chu('Má', 80, 40, 'vang') + v.chu('Nhà mình', 50, 76, 'nhan vua')),
             m('Tập chậm', 'Trống chậm hơn, không tính vào kỷ lục. Có thể tắt tên dưới hình cho khó hơn.', v => v.chu('chậm', 50, 50, 'nhan vua'))
         ] }
     ], (k) => {
@@ -99,10 +108,16 @@
     const qua = (v, ds, y, w, sang) => ds.map(([id, ten], i) => the(v, `<img src="${H(id)}" alt=""><b>${ten}</b>`, 12 + i * 19, y, w, w * 1.3, i === sang ? 'chon' : '')).join('');
     const QUA = [['chuoi', 'Chuối'], ['buoi', 'Bưởi'], ['cam', 'Cam'], ['hong', 'Hồng'], ['sung', 'Sung']];
     them('nguqua', [
-        m('Chọn miền của nhà mình', 'Mỗi miền một lối bày, lời chấm cũng theo miền.', v => ['Miền Bắc', 'Miền Trung', 'Miền Nam'].map((t, i) => v.chu(t, 18 + i * 32, 45, i === 0 ? 'vang' : 'nhan')).join('') + v.tay(20, 49)),
-        m('Chạm quả để bày lên mâm', 'Chọn đủ năm loại. Chạm lại quả đó là lấy xuống.', v => v.o('', 50, 30, 76, 6, 'le-mam') + v.hinh(H('buoi'), 37, 20, 22) + v.hinh(H('cam'), 62, 22, 17) + qua(v, QUA, 72, 17, 2) + v.tay(52, 76)),
-        m('Chạm hai quả trên mâm để đổi chỗ', 'Chạm quả thứ nhất rồi quả thứ hai.', v => v.o('', 50, 74, 76, 6, 'le-mam') + v.hinh(H('buoi'), 30, 55, 32) + v.hinh(H('hong'), 70, 59, 24) + v.mui('M32 34 Q50 12 68 36') + v.tay(33, 58)),
-        m('Đủ năm quả thì được chấm', 'Xem lời khen chê rồi tải ảnh mâm quả gửi nhóm nhà.', v => v.o('', 50, 52, 80, 6, 'le-mam') + [['chuoi', 24, 39, 24], ['buoi', 43, 36, 24], ['cam', 58, 41, 17], ['hong', 70, 41, 17], ['sung', 80, 43, 13]].map(([id, x, y, w]) => v.hinh(H(id), x, y, w)).join('') + v.nut('Tải ảnh mâm quả', 50, 80, 66))
+        m('Khách dặn gì, bày nấy', 'Đọc lời dặn và từng điều khách muốn. Có điều nói thẳng, có điều là câu đố.', v => v.hinh('art/3d/n-ba-hoi.webp?v=tro1', 22, 34, 28) + v.chu('Một quả đọc lên là “cầu”', 64, 26, 'nhan') + v.chu('Một quả đọc lên là “đủ”', 64, 44, 'nhan') + v.chu('12 khách đang đợi', 50, 80, 'vang vua')),
+        m('Chạm quả để bày lên mâm', 'Chọn đủ năm loại, chạm lại là cất xuống. Mỗi quả báo cho bạn ý nghĩa của nó.', v => v.o('', 50, 30, 76, 6, 'le-mam') + v.hinh(H('buoi'), 37, 20, 22) + v.hinh(H('cam'), 62, 22, 17) + qua(v, QUA, 72, 17, 2) + v.tay(52, 76)),
+        m('Khách dặn chỗ ngồi thì đổi chỗ', 'Chạm quả thứ nhất rồi quả thứ hai trên mâm.', v => v.o('', 50, 74, 76, 6, 'le-mam') + v.hinh(H('buoi'), 30, 55, 32) + v.hinh(H('hong'), 70, 59, 24) + v.mui('M32 34 Q50 12 68 36') + v.tay(33, 58)),
+        m('Bấm “Dâng mâm” nghe khách chấm', 'Điều đúng có dấu ✓, điều sai dấu ✗, sửa rồi dâng lại. Đúng ngay lần đầu được ba sao.', v => v.chu('✓ Đúng rồi', 50, 20, 'vang') + v.chu('✗ Sửa chút', 50, 38, 'nhan') + v.chu('★★★', 50, 58, 'vang to') + v.nut('Dâng mâm', 50, 80, 52) + v.tay(64, 83))
+    ], [
+        { ten: 'Thêm để chơi', muc: [
+            m('Bí thì hỏi', '“Mách nước” chỉ cho một bước. Mỗi lần mách bớt một sao.', v => v.nut('Mách nước', 50, 50, 60, '') + v.tay(64, 53)),
+            m('Đơn hôm nay', 'Qua khách đầu tiên là mở: mỗi ngày một đề mới, giải xong khoe cả nhà. Đủ 12 khách thì thêm khách vãng lai.', v => v.chu('Đơn hôm nay', 50, 34, 'nhan vua') + v.chu('+30 hạt dưa', 50, 70, 'vang vua')),
+            m('Bày tự do', 'Chọn miền của nhà mình, bày tùy thích, nghe lời chấm và tải ảnh mâm quả.', v => ['Miền Bắc', 'Miền Trung', 'Miền Nam'].map((t, i) => v.chu(t, 18 + i * 32, 30, i === 0 ? 'vang' : 'nhan')).join('') + v.nut('Tải ảnh mâm quả', 50, 72, 66))
+        ] }
     ], null, (k) => {
         const chon = k.querySelectorAll('[data-fruit][aria-pressed="true"]').length, o = k.querySelector('.hoi-basket');
         return chon ? 'het' : o ? { khoa: 'qua', o, loi: 'Chạm một quả để bày lên mâm.' } : null;
@@ -111,6 +126,7 @@
     // ---------- Pháo hoa ----------
     const phaoHoa = (v, x, y, mau, w = 30) => v.o(`<svg viewBox="-50 -50 100 100" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<path d="M0 -14V-42" transform="rotate(${i * 30})" stroke="${mau}" stroke-width="5" stroke-linecap="round"/><circle cy="-48" r="3" fill="#fff6e0" transform="rotate(${i * 30 + 15})"/>`).join('')}</svg>`, x, y, w, w);
     them('phaohoa', [
+        m('Đêm hội: chạm đúng lúc vòng khép', 'Pháo bay lên, vòng sáng thu nhỏ dần. Chạm khi vòng vừa khít là nở to nhất. Lỡ thì pháo chỉ xịt nhẹ.', v => phaoHoa(v, 70, 30, '#ffd263', 40) + v.o('<span class="hd-vong-phao"></span>', 34, 46, 30, 30) + v.chu('Đúng đỉnh!', 34, 82, 'vang vua') + v.tay(36, 52)),
         m('Chạm lên trời để bắn', 'Chạm chỗ nào, pháo nổ chỗ đó.', v => phaoHoa(v, 62, 32, '#ffd263', 36) + phaoHoa(v, 24, 54, '#ff8ab0', 24) + v.tay(62, 60)),
         m('Viết tên ai đó lên trời', 'Gõ tối đa 14 chữ rồi bấm “Bắn chữ”.', v => v.chu('NHÀ MÌNH', 50, 28, 'to') + v.o('<span>Chúc Tết!</span>', 36, 76, 50, 13, 'le-o') + v.nut('Bắn chữ', 79, 76, 30) + v.tay(84, 79)),
         m('Đổi kiểu hoa, hoặc bắn cả tràng', 'Hoa cúc, liễu rủ, vòng tròn, lép bép, trái tim.', v => phaoHoa(v, 25, 30, '#ffd263') + phaoHoa(v, 50, 40, '#7fe8c0') + phaoHoa(v, 76, 28, '#ff6a5a') + v.nut('Bắn một tràng', 50, 78, 60) + v.tay(64, 81))
