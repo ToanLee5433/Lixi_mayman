@@ -301,7 +301,8 @@ const BaiBan = (() => {
                 table.seat = 0; await ref.child('ghe/0').onDisconnect().update({ on: false, t: stamp() }); watch();
             },
             async join() {
-                if (!(await ref.child('tao').get()).exists()) throw new Error('Không thấy bàn này. Kiểm tra lại mã giúp mình nhé.');
+                const tao = await ref.child('tao').get().catch(error => { if (denied(error)) throw new Error('Bàn này mở đã hơn một ngày nên đóng rồi. Mở bàn mới nhé.'); throw error; });
+                if (!tao.exists()) throw new Error('Không thấy bàn này. Kiểm tra lại mã giúp mình nhé.');
                 await sit(); watch();
             },
             setRule: rule => ref.child('luat').set({ ...table.data.luat, ...rule }),

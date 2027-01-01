@@ -114,7 +114,8 @@ const Fair = {
             // then the pending-only one. Each is checked against the frozen policy.
             for (const approved of [true, false]) {
                 try {
-                    await ref.set({ uid, name, joinedAt: this.now(), approved });
+                    // Mất mạng thì Firestore xếp hàng chờ mãi; quá 12 giây thì báo để người chơi bấm lại.
+                    await this.online(ref.set({ uid, name, joinedAt: this.now(), approved }));
                     p = { uid, name, approved };
                     break;
                 } catch (e) {
@@ -186,11 +187,32 @@ const Fair = {
         const displayPrizes = room.initialPrizes.filter((_, i) => !used.has(i));
         return { room, displayPrizes, prize, prizeIndex: displayPrizes.indexOf(room.initialPrizes[event.prizeIndex]) };
     },
+    // Nghe phòng trong lúc bốc: máy chủ tự đẩy thay đổi về nên khỏi hỏi liên tục, và lượt của mình có giờ máy chủ ngay khi ghi xong.
+    follow(ref) {
+        let data, count = 0, wake, stop, dead = !ref.onSnapshot;
+        if (!dead) stop = ref.onSnapshot({ includeMetadataChanges: true }, s => {
+            if (s.metadata.hasPendingWrites || s.metadata.fromCache) return;
+            data = s.data(); count++; wake?.();
+        }, () => { dead = true; wake?.(); });
+        return {
+            get count() { return count; },
+            stop: () => stop?.(),
+            // Bản mới hơn bản thứ `seen`; đợi tối đa ms, không có thì trả null.
+            after: async (seen, ms) => {
+                if (count <= seen && ms > 0) await new Promise(done => {
+                    const timer = setTimeout(done, ms);
+                    if (!dead) wake = () => { clearTimeout(timer); done(); };
+                });
+                wake = null;
+                return count > seen ? data : null;
+            }
+        };
+    },
     async draw(code, id) {
         const ref = this.room(code), uid = auth.currentUser.uid;
         const { players, history } = App.currentRoom;
         const name = App.currentPlayer;
-        const seen = history.filter(event => event.uid === uid).length;
+        const before = history.filter(event => event.uid === uid).length;
         const revision = data => [data.events.length, data.pending?.uid, data.pending?.id].join('/');
         // firestore.rules is the lock: it rejects a reservation while another one is
         // pending, and any settlement that does not extend the current history. Plain
@@ -198,43 +220,82 @@ const Fair = {
         // The ticket id makes a repeated or late write harmless.
         // true: written. false: refused. undefined: no answer yet, so look at the room again;
         // the ticket id makes a second try harmless.
-        const commit = changes => this.within(ref.update(changes).then(() => true, error => {
-            if (['permission-denied', 'aborted', 'failed-precondition'].includes(error.code)) return false;
-            throw error;
-        }), 8000);
-        const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+        let rtt = 300; // một lần ghi đi về mất bao lâu, đo trên chính máy này
+        const commit = changes => {
+            const sent = Date.now();
+            return this.within(ref.update(changes).then(() => true, error => {
+                if (['permission-denied', 'aborted', 'failed-precondition'].includes(error.code)) return false;
+                throw error;
+            }), 8000).finally(() => { rtt = Math.max(100, Date.now() - sent); });
+        };
+        const ticket = () => ({ id, uid, playerName: name, at: this.now() });
         const deadline = Date.now() + 45000;
         let last, since = 0, denied = 0, lost = 0;
+        // seen: bản đã xem; patience: đợi bản mới bao lâu trước khi hỏi thẳng máy chủ; queued: đã phải nhường mấy lần.
+        let seen = 0, patience = 1500, wrote = false, queued = 0, chain = true, chained = '';
         const helpAfter = 3000 + Math.random() * 2000;
-        while (Date.now() < deadline) {
-            const data = (await this.read(ref)).data();
-            const existing = data.events.findIndex(e => e.uid === uid && e.id === id);
-            if (existing >= 0) return this.result(data, existing, players);
-            if ((data.counts[uid]?.ids.length || 0) > seen) {
-                return this.result(data, data.events.findLastIndex(e => e.uid === uid), players);
-            }
-            const now = revision(data);
-            if (now !== last) { last = now; since = Date.now(); denied = 0; }
-            if (data.pending) {
-                // A disconnected player leaves an irrevocable reservation. Give its owner a
-                // moment, then any admitted player can finish exactly that result.
-                const mine = data.pending.uid === uid;
-                if (mine || Date.now() - since > helpAfter) {
+        // Càng đông, mạng càng chậm thì mỗi người lệch nhau càng xa; thấy người khác ghi trước rồi thì khỏi gửi.
+        const yielded = async () => { await feed.after(seen, Math.random() * Math.min(4000, rtt * Math.min(8, .3 * (queued + lost)))); return feed.count > seen; };
+        const feed = this.follow(ref);
+        try {
+            while (Date.now() < deadline) {
+                let data = await feed.after(seen, patience);
+                // Vừa ghi xong mà bản nghe được chưa có vé của mình thì đừng tính trên bản cũ.
+                if (data && wrote && data.pending?.id !== id && !data.events.some(e => e.id === id)) data = await feed.after(feed.count, 300);
+                data ||= (await this.read(ref)).data();
+                seen = feed.count; wrote = false; patience = 0;
+                const existing = data.events.findIndex(e => e.uid === uid && e.id === id);
+                if (existing >= 0) return this.result(data, existing, players);
+                if ((data.counts[uid]?.ids.length || 0) > before) {
+                    return this.result(data, data.events.findLastIndex(e => e.uid === uid), players);
+                }
+                // Mạng quá chậm: lần ghi của mình còn đang trên đường nên vé chưa có giờ máy chủ, đợi thêm.
+                if (data.pending && !data.pending.at) { patience = 500; continue; }
+                const now = revision(data);
+                if (now !== last) { last = now; since = Date.now(); denied = 0; }
+                else if (now === chained) chain = false; // bị từ chối mà phòng không đổi: thôi ghi gộp
+                if (data.pending) {
+                    const mine = data.pending.uid === uid;
                     const changes = await this.settle(data);
-                    if (await commit(changes) && mine) return this.result({ ...data, ...changes }, data.events.length, players);
-                } else await wait(100 + Math.random() * 250);
-                continue;
+                    if (mine) {
+                        // Đang đông thì nán một nhịp cho người sau chốt hộ và giữ chỗ trong cùng một lần ghi.
+                        if (queued && await feed.after(seen, Math.max(600, 2 * rtt))) continue;
+                        if (await commit(changes)) return this.result({ ...data, ...changes }, data.events.length, players);
+                        patience = 300;
+                        continue;
+                    }
+                    // Chốt lượt đang chờ (kết quả đã cố định) và giữ luôn chỗ cho mình.
+                    const next = { ...data, ...changes }, account = next.counts[uid];
+                    if (chain && next.isOpen && next.remaining.length && next.events.length < 400
+                        && (account?.ids.length || 0) < next.maxTurns + (account?.bonus || 0)) {
+                        queued++;
+                        if (await yielded()) continue;
+                        const sent = await commit({ ...changes, pending: ticket() });
+                        if (sent !== false) { wrote = sent === true; patience = 1500; continue; }
+                        chained = now;
+                        patience = 200 + Math.random() * Math.min(2000, 150 * 2 ** lost++);
+                    } else if (Date.now() - since > helpAfter) {
+                        // A disconnected player leaves an irrevocable reservation. Give its owner a
+                        // moment, then any admitted player can finish exactly that result.
+                        await commit(changes);
+                        patience = 300;
+                    } else patience = Math.max(100, since + helpAfter - Date.now());
+                    continue;
+                }
+                if (!data.isOpen || !data.remaining.length || data.events.length >= 400) {
+                    throw new Error('Phòng đã khóa, hết giải hoặc đạt giới hạn 400 lượt.');
+                }
+                if (queued && await yielded()) continue;
+                const sent = await commit({ pending: ticket() });
+                if (sent !== false) { wrote = sent === true; patience = 1500; continue; }
+                // Losing the slot moves the revision. Several refusals without any movement
+                // mean the room itself says no (no turns left, expired, not approved).
+                if (++denied >= 4) throw new Error('Bạn đã hết lượt hoặc phòng đã đóng.');
+                queued++;
+                // Spread the crowd out: refused writes still hold the document for a while.
+                patience = 200 + Math.random() * Math.min(2000, 150 * 2 ** lost++);
             }
-            if (!data.isOpen || !data.remaining.length || data.events.length >= 400) {
-                throw new Error('Phòng đã khóa, hết giải hoặc đạt giới hạn 400 lượt.');
-            }
-            if (await commit({ pending: { id, uid, playerName: name, at: this.now() } }) !== false) continue;
-            // Losing the slot moves the revision. Several refusals without any movement
-            // mean the room itself says no (no turns left, expired, not approved).
-            if (++denied >= 4) throw new Error('Bạn đã hết lượt hoặc phòng đã đóng.');
-            // Spread the crowd out: refused writes still hold the document for a while.
-            await wait(60 + Math.random() * Math.min(2500, 150 * 2 ** lost++));
-        }
+        } finally { feed.stop(); }
         throw new Error('Nhiều người đang chơi. Hãy bấm lại để xem kết quả lượt này.');
     },
     LOST: 'Mất kết nối. Kiểm tra mạng rồi bấm lại, lượt của bạn vẫn được giữ.',

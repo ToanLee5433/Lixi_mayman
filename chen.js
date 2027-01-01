@@ -129,9 +129,11 @@ const Chen = (() => {
 
         const enter = async (button, action) => {
             const name = cleanName($('#cc-ten').value); if (!name) { App.showToast('Cho xin cái tên để cả bàn còn gọi.', 'error'); $('#cc-ten').focus(); return; }
-            store.name = name; save(); const before = button.textContent; button.disabled = true; button.textContent = 'Đang dọn chợ…';
+            if (stage.dataset.dangVao) { App.showToast('Đang vào bàn rồi, đợi một chút nha.'); return; }
+            stage.dataset.dangVao = '1'; store.name = name; save(); const before = button.textContent; button.disabled = true; button.textContent = 'Đang dọn chợ…';
             try { const got = await action(name); if (!stage.isConnected || !active() || !button.isConnected) { got.leave(); return; } adopt(got); waiting(stage); }
             catch (error) { App.showToast(/[À-ỹ]/.test(error.message) ? error.message : 'Chưa vào được bàn. Kiểm tra mạng rồi thử lại nhé.', 'error'); button.disabled = false; button.textContent = before; }
+            finally { delete stage.dataset.dangVao; }
         };
         $('#cc-mo').onclick = $('#cc-moi').onclick = event => enter(event.currentTarget, name => B.create(name, store.nv));
         $('#cc-vaoban').onsubmit = event => {

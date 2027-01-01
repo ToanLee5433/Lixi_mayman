@@ -27,10 +27,14 @@ service cloud.firestore {
           && r.openAt < request.time + duration.value(1440, 'h'));
       }
       function label(s, max) { return s is string && s.size() > 0 && s.size() <= max; }
+      // Kept short on purpose: twelve of these plus a scheduled opening time must stay
+      // under the 1000-expression limit of one request.
       function validWeight(p) {
+        let v = p.value;
+        let w = p.w;
         return p.size() == 3 && p.name.matches('^.{1,60}$')
-          && p.value is int && p.value >= -1 && p.value <= 1000000000
-          && p.w is int && p.w > 0 && p.w <= 10000 ? p.w : -1000000;
+          && v is int && v >= -1 && v <= 1000000000
+          && w is int && w > 0 && w <= 10000 ? w : -1000000;
       }
       function validPrizes(p) {
         let n = p.size();
@@ -82,16 +86,18 @@ service cloud.firestore {
         return r.counts.get(uid, {'ids':[], 'bonus':0, 'won':false});
       }
       // The player irrevocably consumes the next slot before its server time is known.
-      function reserve(r, next) {
-        let t = next.pending;
+      // `now` is the room the new ticket `t` is taken against.
+      function takes(now, t) {
         let uid = request.auth.uid;
-        let a = account(r,uid);
-        return t is map && next.diff(r).affectedKeys().hasOnly(['pending'])
-          && t.keys().hasOnly(['uid','id','at','playerName']) && t.uid == uid
+        let a = account(now,uid);
+        return t is map && t.keys().hasOnly(['uid','id','at','playerName']) && t.uid == uid
           && t.playerName == entrant(uid).name
           && t.at == request.time && t.id is string && t.id.matches('^[0-9a-f]{32}$')
-          && !(t.id in a.ids) && a.ids.size() < r.maxTurns + a.bonus
-          && !owner(r) && open(r) && started(r) && eligible(r) && entrant(uid).approved == true;
+          && !(t.id in a.ids) && a.ids.size() < now.maxTurns + a.bonus
+          && !owner(now) && open(now) && started(now) && eligible(now) && entrant(uid).approved == true;
+      }
+      function reserve(r, next) {
+        return next.diff(r).affectedKeys().hasOnly(['pending']) && takes(r, next.pending);
       }
       // Matches Fair.pick. The prior committed timestamp is never supplied at settlement.
       function sample(t) {
@@ -107,13 +113,14 @@ service cloud.firestore {
         let start = weightBefore(r,i);
         return i is int && i in r.remaining && roll >= start && roll < start + r.prizes[i].w;
       }
-      function settle(r,next) {
+      // The waiting ticket turned into its one possible result.
+      function settled(r,next) {
         let t = r.pending;
         let i = next.events[r.events.size()].index;
         let a = account(r,t.uid);
         let value = r.prizes[i].value;
         let event = {'id':t.id, 'uid':t.uid, 'at':t.at, 'index':i, 'playerName':t.playerName};
-        return next.pending == null && next.diff(r).affectedKeys().hasOnly(['events','remaining','pending','counts'])
+        return next.diff(r).affectedKeys().hasOnly(['events','remaining','pending','counts'])
           && next.events == r.events.concat([event])
           && next.counts.diff(r.counts).affectedKeys().hasOnly([t.uid])
           && next.counts[t.uid] == {'ids':a.ids.concat([t.id]),
@@ -122,11 +129,16 @@ service cloud.firestore {
           && (t.uid == request.auth.uid || owner(r) || entrant(request.auth.uid).approved)
           && correctIndex(r,i);
       }
+      // With a ticket waiting, one write either settles it, or settles it and takes the slot
+      // for the writer at once, so a crowd does not leave the room idle between two players.
+      function finish(r,next) {
+        return settled(r,next) && (next.pending == null || takes(next, next.pending));
+      }
       function update(r,next) {
         return (owner(r) && next.diff(r).affectedKeys().hasOnly(['isOpen']) && next.isOpen is bool)
           // The host may open a scheduled room early, never push it back.
           || (owner(r) && next.diff(r).affectedKeys().hasOnly(['openAt']) && !started(r) && next.openAt == request.time)
-          || (r.pending == null ? reserve(r,next) : settle(r,next));
+          || (r.pending == null ? reserve(r,next) : finish(r,next));
       }
       allow get: if signed() && (owner(resource.data) || entrant(request.auth.uid).approved == true);
       allow create: if signed() && validRoom(request.resource.data);
