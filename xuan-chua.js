@@ -85,7 +85,7 @@ vec4 tx=texture2D(uAnh,vU);if(tx.a<.35)discard;c=tx.rgb;k=(c.r>.32&&c.g>.15)?2.:
 #endif
 vec3 d,s;
 #ifdef TUONG
-sang(vW,N,V,k==2.?18.:k==1.?40.:12.,d,s);
+sang(vW,N,V,k==2.?22.:k==1.?44.:12.,d,s);
 #else
 sang(vW,N,V,k==2.?34.:k==1.?52.:12.,d,s);
 #endif
@@ -95,10 +95,13 @@ float ao=mix(.52,1.,max(smoothstep(-.05,.85,vW.y),step(.5,N.y)))*mix(1.,.5,smoot
 vec3 nen=mix(vec3(.110,.066,.050)+vec3(.100,.066,.052)*(N.y*.5+.5),vec3(.052,.060,.130)+vec3(.04,.045,.09)*(N.y*.5+.5),ngoai)*(.85+uSang*.85);
 vec3 cua=mix(vec3(.15,.11,.10),vec3(.10,.09,.13),ngoai)*max(dot(N,normalize(vec3(.22,.35,.9))),0.)*(.75+uSang*.55);
 vec3 o=c*(nen+cua+d*(.62+.45*uSang))*ao;
+#ifdef TUONG
+if(k==1.)o+=s*.16+c*.16;
+#endif
 if(k==1.)o+=s*.20+vec3(.45,.16,.06)*pow(1.-max(dot(N,V),0.),4.)*.16;
 if(k==2.){vec3 R=reflect(-V,N);
 #ifdef TUONG
-float troi=smoothstep(-.35,.9,R.y),vin=pow(1.-max(dot(N,V),0.),3.);o=c*(nen*1.5+cua*1.6+d*(.70+.40*uSang)+.22+.30*troi)*ao+c*s*.9+vec3(1.,.74,.40)*(s*.22+vin*.05)+c*pow(max(dot(R,normalize(vec3(.25,.45,.86))),0.),12.)*.5;
+float troi=smoothstep(-.35,.9,R.y),vin=pow(1.-max(dot(N,V),0.),3.);o=c*(nen*1.5+cua*1.6+d*(.70+.40*uSang)+.22+.30*troi)*ao+c*s*1.15+vec3(1.,.76,.42)*(s*.34+vin*.05)+c*pow(max(dot(R,normalize(vec3(.25,.45,.86))),0.),12.)*.5;
 #else
 float b=smoothstep(-.55,.85,R.y*1.1+.28*sin(R.x*5.+R.z*3.));o=mix(c*vec3(.16,.11,.07),c*vec3(.86,.80,.62),b)*(.52+.48*uSang)*ao+c*d*.34+c*s*1.5+vec3(1.,.82,.45)*pow(max(dot(R,normalize(vec3(.25,.45,.86))),0.),22.)*.32*(.5+uSang);
 #endif
@@ -255,7 +258,7 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
     }
     // Bậc cao nhất: ba pho Tam Thế, khối nặn theo ảnh chùa Keo (tools/art3d/tuong.py), tải sau; không tải được thì dùng tượng đơn giản
     { const k = .9, cho = [-1.5, 0, 1.5];
-        taiGoi(null, `art/3d/chua-tuong${nhe ? '-nhe' : ''}.bin?v=cd11`).then(kho => {
+        taiGoi(null, `art/3d/chua-tuong${nhe ? '-nhe' : ''}.bin?v=cd14`).then(kho => {
             const dat = (ten, x, y, z, co, ngang = 1) => { const m = new T.Mesh(kho[ten].find(q => q.n === (nhe ? 'xa' : 'gan')).g, matTuong); m.position.set(x, y, z); m.scale.set(co * ngang, co, co * ngang); trong.add(m); };
             const ngoi = (x, day, z, co, than, ngang = 1) => { dat('dai_sen', x, day + .56 * co, z, co, ngang); for (const ten of than) dat(ten, x, day + .56 * co, z, co); };
             for (const x of cho) ngoi(x, 2.72, -15.35, k, ['than_ngoi', 'dau_phat']);

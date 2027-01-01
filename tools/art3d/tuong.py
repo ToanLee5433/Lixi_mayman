@@ -311,7 +311,7 @@ def _nuong(self, v, n, c):
         nen[(c == np.array(mau, c.dtype)).all(axis=1)] = k
     kim = getattr(self, 'kim', 1.0)
     mat_ = (c == np.array(DA, c.dtype)).all(axis=1) | (c == np.array(MOI, c.dtype)).all(axis=1) | (c == np.array(TOC, c.dtype)).all(axis=1)   # da mặt, tay còn thếp dày hơn và không để khe hốc mắt sẫm thành vẻ cau
-    w = np.clip(nen + go * (.4 + kim * .6) + .14 * np.clip(n[:, 1], -.4, 1) + np.where(mat_, getattr(self, 'loang_mat', .22), .24) * lg + np.where(mat_, .13, .16) * lg2 - .05 - khe * np.where(mat_, .16, .4) - che * np.where(mat_, .34, .65), 0, 1)
+    w = np.clip(nen + go * (.4 + kim * .6) + .14 * np.clip(n[:, 1], -.4, 1) + np.where(mat_, getattr(self, 'loang_mat', .14), .24) * lg + np.where(mat_, .07, .16) * lg2 - .05 - khe * np.where(mat_, .16, .4) - che * np.where(mat_, .34, .65), 0, 1)
     out = c.astype(float)
     son = c[:, 3] == 2
     mau = SON_THEN + (VANG_MON - SON_THEN) * (w[:, None] ** 1.25)
@@ -428,18 +428,31 @@ def dau_phat(N, toc=True):
     N.cau((0, 1.505, .022), (.168, .178, .178), DA, .05)
     for s in (-1, 1):
         N.cau((s * .08, 1.478, .106), (.08, .09, .086), DA, .055)       # má
-        N.cau((s * .06, 1.395, .092), (.074, .066, .09), DA, .06)           # hàm
-    N.cau((0, 1.342, .14), (.058, .046, .054), DA, .05)                   # cằm
+        if not getattr(N, 'tron', None):
+            N.cau((s * .069, 1.393, .09), (.079, .066, .09), DA, .06)       # hàm đầy, hơi vuông
+        else:
+            N.cau((s * .058, 1.398, .088), (.07, .064, .088), DA, .06)       # đầu sơn màu: hàm thon dần, má mới là chỗ đầy
+    N.cau((0, 1.343, .139), (.068, .047, .055), DA, .05)                   # cằm tròn ngắn
+    tron = getattr(N, 'tron', None)                                        # đầu sơn màu: má bầu, mặt tròn đầy, mũi nhỏ
+    if tron:
+        ma, ham_, mui = tron
+        for s in (-1, 1):
+            N.cau((s * .088, 1.452, .096), (.08 * ma, .082 * ma, .09), DA, .06)
+            N.cau((s * .056, 1.398, .084), (.07 * ham_, .06, .09), DA, .05)
+        N.cau((0, 1.348, .128), (.078 * ham_, .054, .062), DA, .045)
+    else:
+        mui = 1.0
     # cổ ba ngấn
     N.ong([(0, 1.43, -.02), (0, 1.25, -.035)], [.098, .118], DA, .03)
     for h in (1.325, 1.29, 1.255):
         r = .1 + (1.33 - h) * .22
         N.nep([(math.cos(a) * r, h - .012 * math.sin(a), math.sin(a) * r - .028) for a in np.linspace(0, 2 * PI, 40)], .0075, .007)
     # mũi: sống thẳng, cao, đầu mũi tròn, cánh mũi nhỏ
-    N.ong([(0, 1.6, .188), (0, 1.53, .212), (0, 1.476, .236)], [.01, .0155, .022], DA, .02)
+    lui = (1 - mui) * .05
+    N.ong([(0, 1.6, .188), (0, 1.53, .212 - lui * .5), (0, 1.476, .236 - lui)], [.01 * mui, .0155 * mui, .022 * mui], DA, .02)
     for s in (-1, 1):
-        N.cau((s * .024, 1.466, .209), (.019, .015, .019), DA, .015)
-        N.cau((s * .013, 1.45, .222), (.0075, .0045, .009), MAT, .004, son=True)
+        N.cau((s * .024 * mui, 1.466, .209 - lui), (.019 * mui, .015 * mui, .019 * mui), DA, .015)
+        N.cau((s * .013 * mui, 1.45, .222 - lui), (.0075 * mui, .0045 * mui, .009 * mui), MAT, .004, son=True)
     # hốc mắt, mí mắt khép nhìn xuống
     for s in (-1, 1):
         N.cau((s * .08, 1.558, .212), (.062, .03, .024), DA, .032, cat=True)
@@ -608,7 +621,7 @@ def _dau(toc=True, mu=False, doi=None):
 
 
 PHONG = (1.2, (0, 1.27, -.012))       # phóng đầu cho đúng tỉ lệ ảnh
-NGA = (212, 170, 122, 1)              # mặt ngà của La Hán, Bồ Tát
+NGA = (226, 190, 134, 1)              # mặt ngà của La Hán, Bồ Tát
 
 
 def dau_phat_():
@@ -617,7 +630,7 @@ def dau_phat_():
 
 def dau_tang():
     import tuong_cd                   # đầu sư sơn màu: nét mặt vẽ nổi riêng
-    return tuong_cd._mat_nga(NGA, (10500, 1500), PHONG)
+    return tuong_cd._mat_nga(NGA, (10500, 1500), PHONG, mat={'tron': (.9, .96, 1.0), 'mo': 1.0, 'cong': .9, 'mieng': 1.0})
 
 
 def dau_mu():
@@ -650,18 +663,9 @@ def than_dung():
     # tay phải (bên trái người xem) buông xuống, lòng bàn tay hướng ra
     N.ong([(-.36, 2.12, 0), (-.47, 1.7, .03), (-.47, 1.3, .08)], [.1, .095, .105], AO, .04)
     N.ong([(-.47, 1.3, .08), (-.47, 1.08, .12)], [.04, .036], DA, .015)
-    N.cau((-.47, .99, .135), (.052, .08, .022), DA, .012)
-    for i in range(4):
-        x = -.502 + i * .022
-        N.ong([(x, .95, .14), (x, .83 + .012 * abs(i - 1.5), .15)], [.0125, .0095], DA, .004)
-    N.ong([(-.43, 1.02, .14), (-.4, .93, .15)], [.017, .012], DA, .006)
     # tay trái co ngang bụng, ngửa lên
     N.ong([(.36, 2.12, 0), (.45, 1.75, .02), (.4, 1.45, .14)], [.1, .095, .1], AO, .04)
     N.ong([(.4, 1.45, .14), (.14, 1.48, .27)], [.085, .04], AO, .03)
-    N.cau((.08, 1.49, .29), (.085, .024, .055), DA, .012)
-    for i in range(4):
-        z = .255 + i * .024
-        N.ong([(.06, 1.492, z), (-.04, 1.5, z)], [.012, .0095], DA, .003)
     for s in (-1, 1):
         N.ong(duong([(s * .43, 1.42, .04), (s * .47, 1.05, .02), (s * .4, .62, .0)]), .055, AO, .06)   # ống tay rộng rủ
     # nẹp áo, thắt lưng, nếp rủ thẳng và vòng cung
@@ -680,7 +684,10 @@ def than_dung():
     N.dai(ve, .035, -.014)
     N.son_ong(ve, .03, VIEN)
     N.ong(N.dan([(-.33, .075), (0, .05), (.33, .075)], -.006, 12), .012, VIEN, .006)
-    return [(N, 11000, 2600)]
+    import tuong_cd
+    return [(N, 11000, 2600),
+            tuong_cd.tay_luoi((-.47, 1.07, .122), (0, -1, .09), (0, .05, 1), co=.12, ben=-1, k=1.3, w=.6),      # tay buông, lòng hướng ra
+            tuong_cd.tay_luoi((.17, 1.483, .268), (-1, .03, .1), (0, 1, 0), co=.14, ben=1, k=1.25, w=.6)]       # tay ngang bụng, ngửa lên
 
 
 def than_ngoi():
@@ -783,20 +790,19 @@ def than_ngoi():
         N.nep(N.dan([(x * .7, .865), (x, .795)]), .005, -.006)
 
     # ấn thiền: hai bàn tay ngửa chồng lên nhau, ngón duỗi tách rõ, hai đầu ngón cái chạm thành vòng
-    T = Nan((-.2, .3, .17), (.2, .54, .5), .0036)
-    for s, yy, zz in ((1, .375, .372), (-1, .408, .372)):        # s=1: tay trái nằm dưới, s=-1: tay phải đặt trên
-        T.cau((s * .06, yy, zz - .005), (.07, .017, .058), DA, .008)
-        T.ong([(s * .165, yy + .004, zz - .06), (s * .09, yy, zz - .012)], [.042, .033], DA, .012)   # cổ tay
-        for i, dai_ in enumerate((.105, .118, .112, .092)):
-            z = zz - .034 + i * .0255
-            T.ong([(s * .04, yy + .002, z), (-s * (dai_ - .065), yy + .002, z), (-s * (dai_ - .035), yy + .006, z)], [.0122, .0115, .0088], DA, .0015)
-    for s in (-1, 1):
-        T.ong(duong([(s * .095, .418, .34), (s * .072, .455, .35), (s * .04, .485, .36), (s * .008, .497, .365)]), [.0185] * 14 + [.0145] * 14 + [.0105] * 15, DA, .004)
+    import tuong_cd
+
+    def an_thien(L):
+        for x, yy, ngang in ((-1, .378, 1), (1, .409, -1)):          # tay trái người xem nằm dưới, tay kia đặt trên
+            tuong_cd.ban_tay_luoi(L, (x * .108, yy, .358), (-x, .03, .05), (0, 1, 0), co=.1, ben=ngang, k=1.12, w=.6)
+            L.ong([(x * .2, yy + .006, .3), (x * .152, yy + .002, .342), (x * .1, yy, .36)], [.045, .036, .027], DA, .52, canh=10)
+        for x in (-1, 1):                                            # hai đầu ngón cái chạm nhau thành vòng
+            L.ong([(x * .086, .42, .386), (x * .062, .462, .38), (x * .034, .488, .374), (x * .004, .499, .372)],
+                  [.0185, .0145, .012, .0092], DA, .62, canh=9)
     N.min_ = .6
-    for K in (N, T):
-        K.nuong = True
+    N.nuong = True
     gon = (np.array((.875, 1.0, .93), np.float32), (0, 0, 0))
-    return [(N, 13000, 2400, gon), (T, 3200, 800, gon)]
+    return [(N, 13000, 2400, gon), (tuong_cd.Luoi(an_thien), True, False, gon)]
 
 # ---------- Quan Âm nhiều tay (Chuẩn Đề) ở giữa ban Tam Bảo: đo trên ảnh chính diện chùa Keo ----------
 def _dv(a):
@@ -837,7 +843,7 @@ def ban_tay(goc, huong, phap, co=.3, ben=1, vong_=True, k=1.0, an=False):
 
 
 # ---------- Phổ Hiền cưỡi voi trắng (bên trái người xem), Văn Thù cưỡi sư tử xanh (bên phải) ----------
-NGA_MAT = (226, 196, 158, 1)      # mặt sơn trắng ngà
+NGA_MAT = (234, 204, 152, 1)      # mặt sơn trắng ngà ngả vàng, bóng
 VOI = (206, 198, 180, 1)
 NGA_VOI = (236, 228, 206, 1)
 LAM = (36, 104, 156, 1)          # khăn phủ lưng voi
