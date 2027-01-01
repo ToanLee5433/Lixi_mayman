@@ -18,17 +18,19 @@ def nuong(K, v, n, c):
     """Đồng thếp: khe nếp và chỗ khuất sẫm nâu, gờ nhô sáng lên, loang nhẹ cho khỏi bóng đều."""
     p = v + K.lo.astype(np.float32)
     f0 = _noi(K.f, K.lo, K.v, p)
-    che = 0
-    for h, w in ((.005, .3), (.013, .34), (.032, .36)):
-        che = che + w * np.clip((h - (_noi(K.f, K.lo, K.v, p + n * h) - f0)) / h, 0, 1)
     d = max(.007, K.v * 2)
-    lap = -6 * f0
+    quanh = []                                            # mẫu hai phía theo từng trục
     for a in range(3):
         for s in (-d, d):
             q = p.copy()
             q[:, a] += s
-            lap = lap + _noi(K.f, K.lo, K.v, q)
-    lap = lap / (d * d)
+            quanh.append(_noi(K.f, K.lo, K.v, q))
+    # trường của khối dẹt dốc thoải hơn 1: không chia ra thì thành mảng sẫm, sáng có mép sắc như lưới xuyên nhau
+    doc = np.clip(np.sqrt(sum(((quanh[2 * a + 1] - quanh[2 * a]) / (2 * d)) ** 2 for a in range(3))), .35, 1.2)
+    che = 0
+    for h, w in ((.005, .3), (.013, .34), (.032, .36)):
+        che = che + w * np.clip((h - (_noi(K.f, K.lo, K.v, p + n * h) - f0) / doc) / h, 0, 1)
+    lap = (sum(quanh) - 6 * f0) / (d * d) / doc
     lg = loang(p * 3)
     toi = np.clip(che * .95 + np.clip(-lap / 110, 0, 1) * .45 - .06 + .09 * lg + .07 * np.clip(-n[:, 1], 0, 1), 0, 1)
     sang = 1 + .1 * np.clip((lap - 70) / 220, 0, 1) + .03 * lg
@@ -272,7 +274,7 @@ def mieng_(dau, gan):
     vt = np.clip((Y - giua) / np.maximum(tren - giua, 1e-5), 0, 1)
     vd = np.clip((giua - Y) / np.maximum(giua - duoi, 1e-5), 0, 1)
     gon = u ** .35
-    them_ = (.0018 * np.sin(PI * np.clip(vt * .86 + .07, 0, 1)) ** .8 * (Y > giua) + .0024 * np.sin(PI * np.clip(vd * .86 + .07, 0, 1)) ** .8 * (Y <= giua)) * gon * ((Y <= tren + 1e-6) & (Y >= duoi - 1e-6))
+    them_ = (.0016 * np.sin(PI * np.clip(vt * .93 + .07, 0, 1)) * (Y > giua) + .0021 * np.sin(PI * np.clip(vd * .93 + .07, 0, 1)) * (Y <= giua)) * gon * ((Y <= tren + 1e-6) & (Y >= duoi - 1e-6))
     them_ -= .0016 * np.exp(-((Y - giua) / .0010) ** 2) * gon                                           # đường khép môi
     them_ -= .0009 * np.exp(-(((np.abs(X) - .0312) / .004) ** 2 + ((Y - giua) / .0036) ** 2))                # lúm khoé
     e = np.hypot(X / .043, (Y - cy - .0004) / .0175)
@@ -439,7 +441,7 @@ def hai_tay(gan):
     for i, dai in enumerate((1.0, 1.08, 1.0, .84)):            # trỏ, giữa, nhẫn, út
         y = .414 - i * .0182
         P.ong([(-.102, y, .146), (-.102 + .030 * dai, y + .001, .159), (-.102 + .052 * dai, y + .005, .152), (-.102 + .052 * dai, y + .010, .138)],
-              [.0098, .0090 - i * .0003, .0078 - i * .0004, .0058 - i * .0003], V, .0045)
+              [.0089, .0078 - i * .0003, .0064 - i * .0004, .0042 - i * .0002], V, .0028)
     P.ong([(-.128, .390, .142), (-.116, .420, .158), (-.098, .440, .162)], [.0150, .0120, .0098], V, .006)
     Q = khoi_moi((.09, .31, .07), (.25, .45, .27), v, .5)
     Q.ong([(.188, .398, .116), (.178, .392, .148)], [.028, .028], V, .012, det=.8)
@@ -447,7 +449,7 @@ def hai_tay(gan):
     for i, dai in enumerate((.96, 1.06, 1.0, .84)):
         x = .151 + i * .0172
         Q.ong([(x, .391, .166), (x - .001, .390, .166 + .036 * dai), (x - .002, .372, .170 + .056 * dai), (x - .002, .372 - .022 * dai, .173 + .060 * dai)],
-              [.0098, .0088, .0077, .0058], V, .0045)
+              [.0086, .0075, .0062, .0042], V, .0028)
     Q.ong([(.160, .390, .146), (.136, .382, .170), (.130, .368, .196)], [.0145, .0115, .0094], V, .006)
     return [P, Q]
 
@@ -465,7 +467,7 @@ class Tuong:
         T_ = than(gan)
         T_.agg = 2
         ao_ = T_.luoi(16000 if gan else 3400)
-        than_ = [ao_] + ao_co(ao_, gan) + [h.luoi(2600 if gan else 650) for h in hai_tay(gan)]
+        than_ = [ao_] + ao_co(ao_, gan) + [h.luoi(3600 if gan else 650) for h in hai_tay(gan)]
         V, N, C, I, g = [], [], [], [], 0
         for dau, ds in ((True, dau_), (False, than_)):
             for v, n, c, t in ds:
