@@ -81,7 +81,7 @@ class Khuon(Luoi):
             if bo_nho and np.linalg.norm(np.ptp(v, axis=0)) < bo_nho:
                 continue
             if len(t) >= tu and np.ptp(c, axis=0).max() <= .5:
-                q, tr = fast_simplification.simplify(v.astype(np.float32), t.astype(np.int32), ti_le, agg=3 if not bo_nho else 6)
+                q, tr = fast_simplification.simplify(v.astype(np.float32), t.astype(np.int32), ti_le, agg=3)
                 if len(tr) >= 4:
                     j = cKDTree(v).query(q)[1]
                     v, n, c, t = q.astype(float), n[j], c[j], tr.astype(np.int64)
