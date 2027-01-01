@@ -141,7 +141,7 @@ function chiaVung(o, rac) {
         let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9;
         for (let i = 0; i < q.length; i++) { const a = q[i] * 3, x = P[a], y = P[a + 1], z = P[a + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; }
         h.boundingSphere = g.boundingSphere.clone(); h.boundingSphere.center.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); h.boundingSphere.radius = Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2 + .2;
-        const m = new o.constructor(h, o.material); o.parent.add(m); rac.push(h);
+        const m = new o.constructor(h, o.material); m.matrixAutoUpdate = false; o.parent.add(m); m.updateMatrix(); rac.push(h); // đứng yên, khỏi tính lại mỗi khung
     }
     o.parent.remove(o);
 }
