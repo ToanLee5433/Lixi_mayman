@@ -60,7 +60,7 @@ const Soi = (() => {
     function moTieng() {
         if (typeof SoiAm === 'undefined') return;
         SoiAm.mo(); SoiAm.tat(!coTieng());
-        napGiong ||= SoiAm.nap('art/giong/soi.mp3?v=2').catch(() => { napGiong = null; });
+        napGiong ||= SoiAm.nap('art/giong/soi.mp3?v=3').catch(() => { napGiong = null; });
     }
     const am = (ten, tre, ...a) => { if (typeof SoiAm !== 'undefined' && coTieng()) SoiAm.phat(ten, tre, ...a); };
     const cauLoi = (loai, k) => { const ds = typeof SoiGiong !== 'undefined' ? SoiGiong.loi[loai] : null; return ds ? ds[k % ds.length] : ''; };
