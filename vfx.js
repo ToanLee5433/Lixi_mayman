@@ -91,7 +91,8 @@ class KhungHat {
         this.made = false;
     }
     static shader = [`#version 300 es
-        uniform vec2 view; uniform float now;
+        uniform vec2 view; uniform float now; uniform vec4 giu1, giu2;
+        float trong(vec4 b, vec2 p) { vec2 d = max(b.xy - p, p - b.zw); return 1. - smoothstep(0., 24., max(d.x, d.y)); }
         layout(location=0) in vec2 q; layout(location=1) in vec4 go; layout(location=2) in vec4 t; layout(location=3) in vec4 s;
         layout(location=4) in vec4 r; layout(location=5) in vec4 tint; layout(location=6) in vec4 m;
         out vec2 uv; out vec4 c; flat out vec2 kind;
@@ -116,6 +117,7 @@ class KhungHat {
             }
             float fade = min(1., a * 26.) * smoothstep(0., .4, 1. - u);
             if (s.w > .5 && r.w != 0.) fade *= .35 + .65 * abs(turn);
+            fade *= 1. - max(trong(giu1, p), trong(giu2, p)) * (s.z < 90. ? .94 : .6);
             p += at; gl_Position = vec4(p.x / view.x * 2. - 1., 1. - p.y / view.y * 2., 0., 1.);
             kind = vec2(s.z, s.w); c = vec4(tint.rgb * light, tint.a * fade);
             uv = s.z < 90. ? (vec2(mod(s.z, 8.), floor(s.z / 8.)) + q + .5) / vec2(8., 4.) : q;
@@ -136,6 +138,7 @@ class KhungHat {
         gl.linkProgram(program);
         if (!gl.getProgramParameter(program, gl.LINK_STATUS)) { if (!gl.isContextLost()) console.warn('Hạt không dựng được:', gl.getProgramInfoLog(program)); return; }
         gl.useProgram(program); this.view = gl.getUniformLocation(program, 'view'); this.now = gl.getUniformLocation(program, 'now');
+        this.o1 = gl.getUniformLocation(program, 'giu1'); this.o2 = gl.getUniformLocation(program, 'giu2');
         const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-.5, -.5, .5, -.5, -.5, .5, .5, .5]), gl.STATIC_DRAW);
         gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
         this.store = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.store); gl.bufferData(gl.ARRAY_BUFFER, this.data.byteLength, gl.DYNAMIC_DRAW);
@@ -151,6 +154,12 @@ class KhungHat {
         const k = Math.min(devicePixelRatio || 1, this.sharp, Math.sqrt(this.dots / (w * h))) * (this.slow ? .62 : 1);
         this.w = w; this.h = h; this.k = k; this.canvas.width = Math.round(w * k); this.canvas.height = Math.round(h * k);
         if (this.gl) { this.gl.viewport(0, 0, this.canvas.width, this.canvas.height); this.gl.uniform2f(this.view, w, h); }
+    }
+    // Vùng cần đọc cho rõ (số tiền, tên giải): hạt bay ngang thì lặn ra sau, đỡ che mất lúc mừng
+    chua(...els) { this.giu = els.filter(Boolean); if (this.frame) this.dodo(); }
+    dodo() {
+        this.vung = [0, 1].map(i => { const e = this.giu?.[i], r = e?.isConnected && (window.Xoay ? Xoay.hop(e) : e.getBoundingClientRect()); return r && r.width ? [r.left - 6, r.top - 6, r.left + r.width + 6, r.top + r.height + 6] : [-999, -999, -999, -999]; });
+        if (this.gl) { this.gl.uniform4fv(this.o1, this.vung[0]); this.gl.uniform4fv(this.o2, this.vung[1]); }
     }
     // Hạt: { hinh, x, y, vx, vy, size, to, life, wait, g, drag, rot, spin, flip, mau: [r,g,b], mo, sway, swing, sang, keo } hoặc bay tới đích: { toi: {x, y}, cong: {x, y} }
     add(list) {
@@ -175,10 +184,10 @@ class KhungHat {
         const c = this.canvas; c.hidden = false;
         // Hộp thoại đang mở nằm trên mọi lớp, nên lớp hạt phải nhảy lên trên cùng một lần nữa
         if (this.cover && c.showPopover) { c.popover = 'manual'; try { if (c.matches(':popover-open')) c.hidePopover(); c.showPopover(); } catch { /* Trình duyệt cũ: nằm dưới hộp thoại. */ } }
-        this.size(); this.last = performance.now(); this.frame = requestAnimationFrame(this.loop);
+        this.size(); this.dodo(); this.nhip = 0; this.last = performance.now(); this.frame = requestAnimationFrame(this.loop);
     }
     clear() {
-        cancelAnimationFrame(this.frame); this.frame = 0; this.used = this.head = this.ends = 0;
+        cancelAnimationFrame(this.frame); this.frame = 0; this.used = this.head = this.ends = 0; this.giu = null;
         if (this.gl) this.gl.clear(this.gl.COLOR_BUFFER_BIT); else this.pen?.clearRect(0, 0, this.canvas.width, this.canvas.height);
         if (this.cover) { try { this.canvas.hidePopover?.(); } catch { /* Chưa từng mở. */ } this.canvas.hidden = true; }
         this.onRest?.();
@@ -191,6 +200,8 @@ class KhungHat {
         this.frame = requestAnimationFrame(this.loop);
         if (stamp - this.last > 27) this.late++; else this.late = Math.max(0, this.late - .25);
         this.last = stamp;
+        // Thiệp còn đang trồi lên và khách có thể cuộn, nên vài khung hình đo lại một lần
+        if (this.giu && !(++this.nhip % 3)) this.dodo();
         if (!this.slow && this.late > 16) { this.slow = 1; this.size(); window.May?.ha(); }
         if (this.gl) { const gl = this.gl; gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform1f(this.now, now); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.used); }
         else if (this.pen) this.flat(now);
@@ -199,9 +210,10 @@ class KhungHat {
     flat(now) {
         const x = this.pen, d = this.data, C = HatHinh.CELL; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, this.canvas.width, this.canvas.height);
         for (let n = 0, shown = 0; n < this.used && shown < 200; n++) {
-            const i = n * 24, a = now - d[i + 4], u = a / d[i + 5]; if (a < 0 || u >= 1 || d[i + 10] > 90) continue; shown++;
+            const i = n * 24, a = now - d[i + 4], u = a / d[i + 5]; if (a < 0 || u >= 1 || d[i + 10] > 90) continue;
             let px, py; if (d[i + 22]) { const w = u * u * (3 - 2 * u), v = 1 - w; px = v * v * d[i] + 2 * v * w * (d[i] + d[i + 6]) + w * w * d[i + 2]; py = v * v * d[i + 1] + 2 * v * w * (d[i + 1] + d[i + 7]) + w * w * d[i + 3]; }
             else { const k = Math.max(.01, d[i + 7]), f = (1 - Math.exp(-k * a)) / k; px = d[i] + d[i + 2] * f + d[i + 20] * Math.sin(d[i + 21] * a + d[i + 14]) * Math.min(1, a * 2); py = d[i + 1] + d[i + 3] * f + d[i + 6] / k * (a - f); }
+            if (this.vung.some(b => px > b[0] && px < b[2] && py > b[1] && py < b[3])) continue; shown++;
             const size = (d[i + 8] + (d[i + 9] - d[i + 8]) * u) * this.k, o = d[i + 12] + d[i + 13] * a, squash = d[i + 15] ? .16 + .84 * Math.abs(Math.cos(d[i + 14] + d[i + 15] * a)) : 1, cell = d[i + 10];
             x.setTransform(Math.cos(o) * squash, Math.sin(o) * squash, -Math.sin(o), Math.cos(o), px * this.k, py * this.k); x.globalAlpha = Math.min(1, (1 - u) * 2.5) * d[i + 19]; x.globalCompositeOperation = d[i + 11] > .5 ? 'lighter' : 'source-over';
             if (d[i + 16] + d[i + 17] + d[i + 18] < 2.95) { x.fillStyle = `rgb(${d[i + 16] * 255} ${d[i + 17] * 255} ${d[i + 18] * 255})`; x.beginPath(); x.arc(0, 0, size * (d[i + 11] > .5 ? .2 : .34), 0, 7); x.fill(); }
@@ -276,6 +288,7 @@ const Vfx = (() => {
     const V = {
         kinds: Object.keys(kinds), quiet, shell, get san() { return stage(); },
         add(list) { if (!quiet() && !document.hidden) stage().add(list); },
+        chua(...els) { if (!quiet()) stage().chua(...els); },
         // Vfx.burst(x, y, 'xu', { n, power, angle, spread, colour, scale }) hoặc Vfx.burst(phần tử, 'xu', {...})
         burst(x, y, kind, o) {
             if (typeof x === 'object') { [kind, o] = [y, kind]; ({ x, y } = point(x)); } else ({ x, y } = point({ x, y }));

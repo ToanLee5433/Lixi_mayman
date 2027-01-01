@@ -27,7 +27,11 @@
 .tl-bong {max-width:88%;padding:9px 14px;border:var(--vien);border-radius:18px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
 .tl-de {background:var(--soft);border-bottom-left-radius:4px}
 .tl-ban {align-self:flex-end;background:var(--cham);color:#fff;border-bottom-right-radius:4px}
-.tl-cho {font-size:1.4rem;line-height:1;font-weight:700}
+.tl-cho {font-size:1.4rem;line-height:1;font-weight:700;animation:tl-cho 1s ease-in-out infinite alternate}
+.tl-cho.tl-dem {font-size:inherit;line-height:1.5;font-weight:400;font-style:italic;animation:none}
+@keyframes tl-cho {to {opacity:.35}}
+.tl-san[data-trang=nghi] .tl-anh {animation:tl-nghi 1.6s ease-in-out infinite alternate}
+@keyframes tl-nghi {from {rotate:-4deg} to {rotate:5deg}}
 .tl-ghichu {align-self:center;border:0;padding:0 6px;font-size:.82rem;color:var(--text-muted);text-align:center}
 /* Các nút đi cùng nhau luôn bằng nhau: hai cột đều, nút lẻ cuối trải hết hàng */
 .tl-viec {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;flex:none}
@@ -53,7 +57,7 @@
     .tl-hop {width:100%;height:min(92dvh,760px);margin:auto 0 0;border-radius:24px 24px 0 0;border-bottom:0}
 }
 /* Máy thấp hoặc đang mở bàn phím: thu sân dê để còn chỗ đọc */
-@media(max-height:620px) {.tl-san {height:clamp(96px,24dvh,150px)}}
+@media(max-height:620px) {.tl-san {height:clamp(96px,24dvh,150px)} .tl-hop:has(.tl-viec) .tl-goi {display:none}}
 @media(max-height:460px) {.tl-san {height:64px} .tl-goi,.tl-nho {display:none} .tl-hoi {padding-bottom:10px}}
 @media(orientation:landscape) and (max-height:500px) {
     .tl-hop {width:min(720px,100%);height:calc(100dvh - 12px);margin:auto}
@@ -61,4 +65,4 @@
     .tl-san {grid-area:1 / 1 / -1 / 2;height:auto;border-bottom:0;border-right:var(--vien)}
     .tl-loi,.tl-goi,.tl-hoi,.tl-nho {grid-column:2}
 }
-@media(prefers-reduced-motion:reduce) {.tl-hop[open],.tl-vien,.tl-mic[aria-pressed=true],.tl-anh {animation:none !important}}
+@media(prefers-reduced-motion:reduce) {.tl-hop[open],.tl-vien,.tl-mic[aria-pressed=true],.tl-anh,.tl-cho {animation:none !important}}

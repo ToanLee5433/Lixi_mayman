@@ -83,3 +83,16 @@ window.May = (() => {
         new MutationObserver(list => { for (const { addedNodes } of list) for (const node of addedNodes) if (node.nodeType === 1) { if (node.matches('img,image')) doi(node); node.querySelectorAll('img,image').forEach(doi); } }).observe(document, { subtree: true, childList: true });
     }, true);
 }
+// Hộp thoại đang mở, ô chữ đang gõ: ghi thành lớp trên <html>. Trước đây là body:has(...) trong style.css,
+// khiến mỗi lần đổi một dòng chữ trong trò, trình duyệt lại tính kiểu cho cả trang và máy yếu bị giật.
+{
+    const goc = document.documentElement, dat = (ten, co) => { if (goc.classList.contains(ten) !== co) goc.classList.toggle(ten, co); };
+    const soat = () => {
+        dat('mo-hop', !!document.querySelector('dialog[open]'));
+        dat('dang-go', !!document.activeElement?.matches('input:not([type=checkbox],[type=radio],[type=range],[type=file]),textarea'));
+    };
+    new MutationObserver(soat).observe(goc, { subtree: true, attributes: true, attributeFilter: ['open', 'data-screen'] });
+    // Hộp hay ô chữ bị gỡ khỏi trang lúc còn mở thì không có tín hiệu riêng, nên soát lại sau mỗi cú chạm và mỗi lần đổi màn
+    for (const ten of ['focusin', 'focusout', 'click', 'keyup']) addEventListener(ten, () => setTimeout(soat), true);
+    for (const ten of ['popstate', 'hoi:mo', 'pageshow']) addEventListener(ten, () => setTimeout(soat), true);
+}

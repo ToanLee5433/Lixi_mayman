@@ -2,7 +2,7 @@
 // Mô hình là chính chú dê của trò Dê chạy Tết (art/3d/de-noi.bin, tách bằng tools/art3d/tach-de.cjs).
 // Chỉ tải khi mở khung. Máy không vẽ được 3D thì troly.js giữ hình vẽ sẵn.
 import * as T from './three.js?v=188';
-import { tai } from './chay-canh.js?v=sua1';
+import { tai } from './chay-canh.js?v=viec1';
 
 // Màu đỉnh nằm trong mô hình; kênh cuối cho biết loại bề mặt (vải, bóng, vàng, tự sáng), như ở chay-canh.js.
 function chatLieu() {

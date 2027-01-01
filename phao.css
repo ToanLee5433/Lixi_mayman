@@ -259,3 +259,10 @@
 
 /* Ô đầu trang: cắt ngang vẫn thấy dây pháo */
 .tro-moi .tro-dau[data-hoi=phao] img {object-position:50% 62%}
+/* Ngòi đang cháy thì màn tối dần theo nhịp tim; pháo nổ thì chớp một cái (phao.js: noNgay). */
+.phao-canh::after {content:"";position:absolute;z-index:2;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse 72% 62% at 50% 52%,#0000 45%,#2a0002f2)}
+.phao-canh.nin::after {animation:phao-nin .9s ease-in-out infinite}
+@keyframes phao-nin {0%,100% {opacity:.55} 18% {opacity:1} 34% {opacity:.65} 48% {opacity:.9}}
+.phao-chop {position:absolute;z-index:4;inset:0;pointer-events:none;background:#fff3c4;animation:phao-chop .42s ease-out forwards}
+@keyframes phao-chop {from {opacity:.75} to {opacity:0}}
+:root[data-canh=it] .phao-canh.nin::after {animation:none;opacity:.7}

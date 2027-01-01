@@ -2,7 +2,7 @@
 // Việc làm được chỉ nằm trong TroLyLenh.VIEC (troly-lenh.js). AI chỉ được đề nghị, người dùng bấm mới chạy.
 // Không đọc, không điền, không gửi số tài khoản; không chuyển tiền. Micro chỉ bật khi người dùng bấm.
 const TroLy = (() => {
-    const { VIEC, hieu, dongY, fold } = TroLyLenh;
+    const { VIEC, hieu, dongY, fold, nhacToi } = TroLyLenh;
     const make = (tag, cls, text) => {
         const node = document.createElement(tag);
         if (cls) node.className = cls;
@@ -19,6 +19,16 @@ const TroLy = (() => {
 
     let dialog, el = {}, pending = null, luot = 0, voiceOn = doc('lixi-troly-tieng') !== 'tat', bao = false;
     const lich = [];
+    let choGhi = ''; // câu người dùng đang chờ ghép với lời đáp để nhớ
+    // Nhớ cả lượt Dê tự đáp trên máy, để câu nói tiếp ("cái đó", "ngắn hơn") AI vẫn hiểu.
+    function ghiLich(chu) {
+        if (!choGhi) return;
+        lich.push({ vai: 'user', chu: choGhi }, { vai: 'model', chu: String(chu).slice(0, 400) });
+        lich.splice(0, lich.length - 8);
+        choGhi = '';
+    }
+    let vuaNhac = '', loiCuoi = null, cauDo = null; // việc vừa nhắc, lời Dê vừa nói, câu đố đang chờ đáp
+    let tocDoc = Number(doc('lixi-troly-toc')) || 1;
 
     // ---------- Chú dê ----------
     let de = null, dangDung = null, trang = 'cho', hetTrang = 0;
@@ -49,7 +59,7 @@ const TroLy = (() => {
         // Khung chat hiện ra trước, chú dê 3D tới sau.
         let boDi = false;
         dangDung = new Promise(xong => setTimeout(xong, 250))
-            .then(() => import('./troly-de.js?v=1'))
+            .then(() => import('./troly-de.js?v=viec1'))
             .then(m => m.dungDe(canvas, { nhe: muc === 'nhe', tinh: calm(), ep: epBaChieu(), onYeu: thoiDe }))
             .then(d => {
                 if (!dialog.open || !canvas.isConnected) { boDi = true; d.huy(); canvas.remove(); return; }
@@ -63,28 +73,24 @@ const TroLy = (() => {
     // ---------- Giọng đọc ----------
     const synth = window.speechSynthesis;
     let dangDoc = 0, moKhoa = false;
-    const giongViet = () => { const ds = synth?.getVoices() || []; const vi = ds.filter(v => /^vi([-_]|$)/i.test(v.lang)); return { v: vi.find(v => v.localService) || vi[0], coDs: ds.length > 0 }; };
-    function ngungDoc() { dangDoc++; synth?.cancel(); if (trang === 'noi') trangThai('cho'); }
+    function ngungDoc() { dangDoc++; Giong.ngung(); if (trang === 'noi') trangThai('cho'); }
     // iPhone chỉ cho đọc sau một lần chạm, nên mở khoá ngay lúc người dùng bấm.
     function moGiong() { if (moKhoa || !synth || !voiceOn) return; moKhoa = true; try { synth.speak(new SpeechSynthesisUtterance('')); } catch { /* máy không có giọng */ } }
     function docTo(text) {
         ngungDoc();
-        const lau = Math.min(9000, 600 + text.length * 55), { v, coDs } = giongViet();
-        // Giọng đọc trên mạng thì chữ đi qua hãng trình duyệt: lời có số hay thư riêng thì thôi đọc.
-        const doc_ = voiceOn && synth && (v ? v.localService || !AiMay.riengTu(text) : !coDs);
-        if (!doc_) {
-            if (voiceOn && !bao && synth && coDs && !v) { bao = true; ghiChu('Máy này chưa có giọng đọc tiếng Việt nên Dê chỉ nhép miệng và viết chữ.'); }
-            return trangThai('noi', lau);
-        }
-        const toi = ++dangDoc, cau = text.replace(/\n+/g, '. ').match(/[^.!?…]+[.!?…]*/g) || [text];
-        trangThai('noi', cau.join('').length * 110 + 2500); // phòng khi máy không báo đọc xong
-        cau.forEach((c, i) => {
-            const u = new SpeechSynthesisUtterance(c.trim());
-            u.lang = 'vi-VN'; if (v) u.voice = v; u.rate = 1.08; u.pitch = 1.35;
-            u.onboundary = () => de?.phatAm();
-            u.onend = u.onerror = () => { if (toi === dangDoc && i === cau.length - 1) trangThai('cho'); };
-            synth.speak(u);
-        });
+        const lau = Math.min(9000, 600 + text.length * 55);
+        if (!voiceOn) return trangThai('noi', lau);
+        const toi = ++dangDoc, het = () => { if (toi === dangDoc) trangThai('cho'); };
+        trangThai('noi', text.length * 110 + 4000); // phòng khi máy không báo đọc xong
+        // Chuyện cười, câu đố đã thu sẵn thì Dê kể bằng giọng thu, có nhịp trước câu chốt.
+        const nhip = typeof tocDoc === 'number' ? tocDoc : 1; // người dùng bảo Dê nói chậm lại hay nhanh lên
+        if (Giong.cau('de', text, { nhip, luon: true, cham: 4000, moi: () => de?.phatAm(), xong: het })) return;
+        // Giọng đọc trên mạng thì chữ đi qua hãng trình duyệt: lời có số hay thư riêng thì chỉ dùng giọng trong máy.
+        const rieng = AiMay.riengTu(text);
+        if (Giong.noi(text, { cao: 1.15, nhanh: 1.04 * nhip, rieng, tu: () => de?.phatAm(), xong: het })) return;
+        const { v, coDs } = Giong.giongViet();
+        if (!bao && synth && coDs && !v) { bao = true; ghiChu('Máy này chưa có giọng đọc tiếng Việt nên Dê chỉ nhép miệng và viết chữ.'); }
+        trangThai('noi', lau);
     }
 
     // ---------- Khung ----------
@@ -125,7 +131,8 @@ const TroLy = (() => {
         nutTieng();
         q('[data-tl=dong]').onclick = () => dialog.close();
         el.tieng.onclick = () => { datTieng(!voiceOn); };
-        el.mic.onclick = () => { moGiong(); nghe(); };
+        el.mic.onclick = () => { moGiong(); AiMay.chuanBi(); nghe(); };
+        el.cau.addEventListener('input', () => AiMay.chuanBi());
         el.form.onsubmit = e => {
             e.preventDefault();
             const text = el.cau.value.trim();
@@ -139,7 +146,7 @@ const TroLy = (() => {
             if (e.target === dialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) dialog.close();
         });
         document.addEventListener('visibilitychange', () => { if (document.hidden) { ngungDoc(); ngungNghe(true); de?.dung(true); } else if (dialog.open) de?.dung(false); });
-        goiY(['Chơi gì cho vui?', 'Mở Tiến lên', 'Cách chơi Bầu cua', 'Kể chuyện cười', 'Chúc Tết ông bà', 'Cô hỏi bao giờ cưới', 'Tạo phòng lì xì', 'Đố Dê một câu']);
+        goiY(['Chơi gì cho vui?', 'Kể chuyện cười', 'Mở Tiến lên', 'Đố mình một câu', 'Cách chơi Bầu cua', 'Chúc Tết ông bà', 'Cô hỏi bao giờ cưới', 'Tạo phòng lì xì']);
         bong('de', 'Be! Dê Lộc trực Tết đây. Bấm micro rồi bảo “mở Tiến lên”, “tạo phòng”, “chỉ cách chơi lô tô”, hay tám chuyện gì cũng được.');
     }
     function nutTieng() {
@@ -160,8 +167,13 @@ const TroLy = (() => {
     /** Dê nói: hiện chữ, đọc to, kèm nút việc làm nếu có. */
     function noi(text, nut = [], { im = false } = {}) {
         el.loi.querySelectorAll('.tl-viec').forEach(n => n.remove());
-        bong('de', text);
+        loiCuoi = { text, nut };
+        ghiLich(text);
+        const loi = bong('de', text);
         if (nut.length) { const row = make('div', 'tl-viec'); row.append(...nut); el.loi.append(row); el.loi.scrollTop = el.loi.scrollHeight; }
+        // Lời dài hơn khung thì đứng ở đầu câu để đọc từ đầu, đừng nhảy xuống cuối.
+        const dauCau = loi.getBoundingClientRect().top - el.loi.getBoundingClientRect().top + el.loi.scrollTop - 8;
+        if (dauCau < el.loi.scrollTop) el.loi.scrollTop = dauCau;
         if (!im) docTo(text);
     }
 
@@ -192,8 +204,10 @@ const TroLy = (() => {
     function moViec(id, { ma = '', chacRoi = false } = {}) {
         const v = VIEC[id];
         if (!v) return;
+        vuaNhac = id;
         const lam = () => {
             pending = null;
+            ghiLich('Dê mở ' + v.ten + ' cho bạn.');
             bong('de', chon(['Đi liền nha!', 'Dê dắt đi ngay!', 'Lên đường, be!']));
             trangThai('vui');
             const toi = ++luot, giong = voiceOn;
@@ -213,7 +227,8 @@ const TroLy = (() => {
                 : 'Bạn đang dở màn này đó. Vẫn qua ' + v.ten + ' chứ?',
             [button('Đi luôn', 'btn btn-sm btn-red', lam), button('Thôi', 'btn btn-sm', () => { pending = null; noi('Ừ thì thôi, Dê ngồi đây gặm mứt chờ.'); })]);
     }
-    function docNgoai(text) { const { v, coDs } = giongViet(); if (!synth || (!v && coDs)) return; const u = new SpeechSynthesisUtterance(text); u.lang = 'vi-VN'; if (v) u.voice = v; u.pitch = 1.35; synth.speak(u); }
+    // Gọi lúc khung Dê vừa đóng: sự kiện đóng tới trễ và cắt tiếng đang đọc, nên đợi nó qua rồi mới nói.
+    function docNgoai(text) { setTimeout(() => { if (!Giong.cau('de', text, { luon: true, cham: 4000 })) Giong.noi(text, { cao: 1.15 }); }, 60); }
 
     // Viên nhỏ sau khi Dê đã mở giúp: xem cách chơi hoặc gọi Dê tiếp.
     let vien, hetVien = 0;
@@ -232,15 +247,62 @@ const TroLy = (() => {
     }
     function chiCach(id) {
         const v = VIEC[id], nut = [];
+        vuaNhac = id;
         if (!v.cach) return noi(v.ten + ' mở ra là biết liền à. Dê dắt tới nha?', [button('Mở ' + v.ten, 'btn btn-sm btn-red', () => moViec(id))]);
         if (typeof HuongDan !== 'undefined' && HuongDan.co(id)) nut.push(button('Xem bằng hình', 'btn btn-sm btn-gold', () => { dialog.close(); HuongDan.mo(id); }));
         if (manHoi() !== id) nut.push(button('Mở ' + v.ten, 'btn btn-sm btn-red', () => moViec(id)));
         noi(v.cach, nut);
     }
 
+    // ---------- Chuyện cười, câu đố: viết sẵn, chỉ tải khi hỏi tới ----------
+    let kho = null;
+    const napChuyen = () => kho ||= new Promise((ok, loi) => {
+        const s = make('script'); s.src = 'troly-chuyen.js?v=1';
+        s.onload = () => ok(TroLyChuyen);
+        s.onerror = () => { s.remove(); kho = null; loi(new Error('chua tai duoc')); };
+        document.head.append(s);
+    });
+    // Lần đầu bắt đầu ở chỗ bất kỳ, sau đó đi tiếp: hết vòng mới gặp lại.
+    function luanPhien(ten, so) {
+        const khoa = 'lixi-troly-' + ten, cu = doc(khoa), i = (cu === null ? Math.floor(Math.random() * so) : Number(cu) || 0) % so;
+        ghi(khoa, String((i + 1) % so));
+        return i;
+    }
+    const nutTiep = () => [button('Kể tiếp', 'btn btn-sm', () => { moGiong(); hoi('Kể chuyện cười'); }), button('Đố mình', 'btn btn-sm btn-gold', () => { moGiong(); hoi('Đố mình một câu'); })];
+    async function keChuyen(loai) {
+        const toi = ++luot;
+        let c;
+        try { c = await napChuyen(); } catch { return noi('Mạng yếu quá nên Dê chưa lấy được sổ chuyện. Bạn hỏi lại sau chút nha.'); }
+        if (toi !== luot || !dialog.open) return;
+        if (loai === 'chuyen') { trangThai('vui'); return noi(c.truyen[luanPhien('truyen', c.truyen.length)], nutTiep()); }
+        const [hoiDo, dap, giai] = c.do[luanPhien('do', c.do.length)];
+        cauDo = { dap, giai, sai: 0 };
+        noi(hoiDo, [button('Chịu thua', 'btn btn-sm', () => { moGiong(); hoi('Chịu thua'); })]);
+    }
+    // Đáp án: bỏ chữ đệm ("là con dê" = "dê") rồi so.
+    const BO = new Set('da la con cai qua trai hoa banh hat cay chac phai do day a nhe nha'.split(' '));
+    const gon = s => fold(s).split(' ').filter(w => !BO.has(w)).join(' ');
+    /** Trả true nếu câu này là lời đáp câu đố (đúng, sai hay chịu). */
+    function dapDo(text) {
+        const x = gon(text), dung = cauDo.dap.map(gon).some(k => k === x || (k.includes(' ') && (' ' + x + ' ').includes(' ' + k + ' ')));
+        const chiu = /\b(khong biet|ko biet|hong biet|chiu|dau hang|bo cuoc|dap an|goi y di)\b/.test(fold(text));
+        if (!dung && !chiu) {
+            if (hieu(text, vuaNhac) || fold(text).split(' ').length > 6) { cauDo = null; return false; }
+            if (!cauDo.sai++) { noi('Chưa trúng. Đoán lần nữa đi, hoặc nói “chịu” là Dê bật mí.'); return true; }
+        }
+        const { giai } = cauDo; cauDo = null;
+        if (dung) trangThai('vui');
+        noi((dung ? 'Trúng phóc! ' : 'Đáp án đây: ') + giai, [button('Đố câu nữa', 'btn btn-sm btn-gold', () => { moGiong(); hoi('Đố mình một câu'); }), button('Kể chuyện cười', 'btn btn-sm', () => { moGiong(); hoi('Kể chuyện cười'); })]);
+        return true;
+    }
+
+    // Nói tới trò đang mở trên màn trước, rồi mới tới việc vừa nhắc.
+    const dangNhac = () => VIEC[manHoi()] ? manHoi() : vuaNhac;
+
     // ---------- Trò chuyện ----------
     function khanCap(tra) {
         const goi = tra.calls?.map(n => { const a = make('a', 'btn btn-sm btn-red', n === '0963061414' ? 'Gọi Ngày Mai 096 306 1414' : 'Gọi ' + n); a.href = 'tel:' + n; return a; }) || [];
+        choGhi = ''; // chuyện khẩn cấp không đưa vào lịch sử gửi AI
         ngungDoc(); noi(tra.text, goi, { im: true });
     }
     function traMay(tra, them = '') {
@@ -252,6 +314,9 @@ const TroLy = (() => {
     async function hoi(text) {
         bong('ban', text);
         ngungDoc();
+        choGhi = '';
+        const an = typeof An !== 'undefined' && !DeLocBrain.serious(text) && An.de(text); if (an) return noi(an.loi, an.nut);
+        choGhi = AiMay.riengTu(text) ? '' : text.slice(0, 600);
         // Đang chờ "đi luôn hay thôi"
         if (pending) {
             const y = dongY(text), cho = pending;
@@ -261,8 +326,10 @@ const TroLy = (() => {
         }
         const nguy = DeLocBrain.serious(text);
         if (nguy) return khanCap(nguy);
-        const l = hieu(text);
+        if (cauDo && dapDo(text)) return;
+        const l = hieu(text, dangNhac());
         if (l) {
+            cauDo = null;
             if (l.loai === 'mo') return moViec(l.id, { ma: l.ma });
             if (l.loai === 'chi') return chiCach(l.id);
             if (l.loai === 'tien') return noi('Tiền nong thì Dê xin đứng ngoài nha: web không chuyển tiền, Dê cũng không đọc hay điền số tài khoản. Lì xì là chủ phòng tự tay trao, vừa trao vừa cười mới đúng Tết.');
@@ -270,23 +337,74 @@ const TroLy = (() => {
             if (l.loai === 'tat-tieng') { datTieng(false); return noi('Rồi, Dê nói bằng chữ thôi.'); }
             if (l.loai === 'bat-tieng') { datTieng(true); moGiong(); return noi('Be! Dê có tiếng lại rồi đây.'); }
             if (l.loai === 'giup') return noi('Dê mở trò, tạo phòng, dẫn tới mục bạn cần, chỉ cách chơi, soạn lời chúc và tám chuyện Tết. Tiền và mật khẩu thì Dê không đụng.', ['tienlen', 'taophong', 'thiep'].map(id => button('Mở ' + VIEC[id].ten, 'btn btn-sm', () => moViec(id))));
-            if (l.loai === 'goi-y') return noi('Đông người thì Nổ Như Pháo cho rôm rả, hai ba người thì làm ván Tiến lên, một mình thì Dê chạy Tết. Chọn đi bạn!', ['phao', 'tienlen', 'dechay', 'baucua'].map(id => button(VIEC[id].ten, 'btn btn-sm', () => moViec(id))));
+            if (l.loai === 'goi-y') {
+                vuaNhac = l.ids[0];
+                const loi = l.doan ? 'Dê đoán bạn muốn cái này, bấm là tới liền.' : l.nguoi === 1 ? 'Một mình thì mấy món này vui nè.' : l.nguoi ? 'Có ' + l.nguoi + ' người thì mấy trò này vừa bàn nè.'
+                    : 'Đông người thì Nổ Như Pháo cho rôm rả, hai ba người thì làm ván Tiến lên, một mình thì Dê chạy Tết. Chọn đi bạn!';
+                // Tên trò nằm trên nút, nhớ kèm để câu "cái đầu tiên" còn có nghĩa.
+                ghiLich(loi + ' Gồm: ' + l.ids.map(id => VIEC[id].ten).join(', ') + '.');
+                return noi(loi, l.ids.map(id => button(VIEC[id].ten, 'btn btn-sm', () => moViec(id))));
+            }
+            if (l.loai === 'chuyen' || l.loai === 'do') return keChuyen(l.loai);
+            if (l.loai === 'ngay' && typeof LichCore !== 'undefined') {
+                const iso = LichCore.sang(), am = LichCore.amLich(iso), [nam, thang, ngay] = iso.split('-').map(Number);
+                const con = LichCore.cach(iso, LichCore.TET);
+                return noi('Hôm nay ' + ['Chủ nhật', 'thứ Hai', 'thứ Ba', 'thứ Tư', 'thứ Năm', 'thứ Sáu', 'thứ Bảy'][LichCore.thu(iso)] + ' ngày ' + ngay + ' tháng ' + thang + ' năm ' + nam +
+                    ', âm lịch là ' + (am.ngay <= 10 ? 'mùng ' : 'ngày ') + am.ngay + ' tháng ' + ({ 1: 'Giêng', 11: 'Một', 12: 'Chạp' }[am.thang] || am.thang) + (am.nhuan ? ' nhuận' : '') +
+                    ', năm ' + LichCore.canChiNam(am.nam) + '.' + (con > 0 ? ' Còn ' + con + ' ngày nữa là mùng Một Tết.' : ''),
+                    [button('Xem Lịch Tết', 'btn btn-sm btn-red', () => moViec('lich'))]);
+            }
+            if (l.loai === 'lap') return loiCuoi ? noi(loiCuoi.text, loiCuoi.nut) : noi('Dê đã nói gì đâu mà nhắc lại.');
+            if (l.loai === 'cham' || l.loai === 'nhanh') {
+                tocDoc = Math.round(Math.min(1.4, Math.max(.7, tocDoc + (l.loai === 'cham' ? -.2 : .2))) * 100) / 100;
+                ghi('lixi-troly-toc', String(tocDoc));
+                return noi(l.loai === 'cham' ? 'Rồi, Dê nói chậm lại cho dễ nghe nha.' : 'Rồi, Dê nói lẹ lên đây.');
+            }
+            if (l.loai === 'nhac') {
+                const nut = document.getElementById('musicToggle');
+                if (nut && (nut.getAttribute('aria-pressed') === 'true') !== l.bat) nut.click();
+                return noi(l.bat ? 'Nhạc Tết lên nào!' : 'Tắt nhạc rồi nha.', [], { im: l.bat });
+            }
+            if (l.loai === 'dong') {
+                const toi = ++luot;
+                noi('Be! Dê đi gặm mứt đây, cần thì gọi nha.');
+                return setTimeout(() => { if (toi === luot) dialog.close(); }, voiceOn ? 1800 : 700);
+            }
         }
         // "Chỉ cách chơi" không nói tên: là trò đang mở trên màn.
         if (/\b(cach choi|choi sao|choi the nao|choi kieu gi|luat)\b/.test(fold(text)) && VIEC[manHoi()]) return chiCach(manHoi());
-        const may = DeLocBrain.answer(text), toi = ++luot;
+        const may = DeLocBrain.answer(text), toi = ++luot, hoiAi = text.slice(0, 600);
         if (may.serious) return khanCap(may);
         if (may.chac || !AiMay.bat() || AiMay.riengTu(text)) return traMay(may);
         trangThai('nghi');
         const cham = bong('de tl-cho', '…');
-        const ai = await AiMay.hoi('de', [...lich, { vai: 'user', chu: text.slice(0, 600) }], { troLy: true });
+        // Đợi hơi lâu thì Dê lên tiếng trước cho đỡ im (chỉ hiện chữ, không đọc).
+        const dem = [[1200, chon(['Để Dê nghĩ cái đã…', 'Hừm, Dê đang nhai câu này…', 'Chờ Dê một nhịp nha…'])], [4500, 'Đường mạng hơi đông, Dê sắp nói xong rồi nè…']]
+            .map(([ms, chu]) => setTimeout(() => { cham.classList.add('tl-dem'); cham.textContent = chu; el.loi.scrollTop = el.loi.scrollHeight; }, ms));
+        const thoiDem = () => dem.forEach(clearTimeout);
+        // Mục đang được nhắc, đang mở hay vừa nói tới: máy chủ chỉ chép luật của những mục này vào lời dặn.
+        const ve = [...new Set([...nhacToi(text), manHoi(), vuaNhac])].filter(id => Object.hasOwn(VIEC, id)).slice(0, 3);
+        const ai = await AiMay.hoi('de', [...lich, { vai: 'user', chu: hoiAi }], { troLy: true, ve }, undefined, dan => {
+            const t = sach(dan);
+            if (!t || toi !== luot || !dialog.open) return;
+            // Chữ hiện dần trong bong bóng chờ; xong mới đọc thành tiếng cả câu.
+            thoiDem();
+            cham.classList.remove('tl-cho', 'tl-dem');
+            cham.textContent = t;
+            el.loi.scrollTop = el.loi.scrollHeight;
+        });
+        thoiDem();
         cham.remove();
         if (toi !== luot || !dialog.open) return; // đã hỏi câu khác hoặc đã đóng
         if (ai?.khanCap) return khanCap(DeLocBrain.serious('muốn tự tử'));
         const chu = sach(ai?.traLoi);
-        if (!chu) return traMay(may, navigator.onLine === false ? ' (Đang mất mạng nên Dê đáp tạm.)' : ' (Dê đang khản giọng nên đáp tạm; bảo mở trò thì Dê vẫn làm được nha.)');
-        lich.push({ vai: 'user', chu: text.slice(0, 600) }, { vai: 'model', chu });
-        lich.splice(0, lich.length - 8);
+        if (!chu) {
+            choGhi = '';
+            // Hết phần miễn phí trong ngày (làm mới lúc 7 giờ sáng giờ Việt Nam): nói thật, và chỉ việc Dê vẫn làm được.
+            if (AiMay.hetHan()) return noi((may.unsure ? 'Hôm nay Dê trò chuyện nhiều quá nên đang nghỉ, khoảng 7 giờ sáng mai khoẻ lại.' : may.text) + ' Chuyện cười, câu đố, mở trò thì Dê vẫn làm được nha.', nutTiep());
+            return traMay(may, navigator.onLine === false ? ' (Đang mất mạng nên Dê đáp tạm.)' : ' (Dê đang khản giọng nên đáp tạm; bảo mở trò thì Dê vẫn làm được nha.)');
+        }
+        if (Object.hasOwn(VIEC, ai.lenh)) vuaNhac = ai.lenh;
         const nut = Object.hasOwn(VIEC, ai.lenh) ? [button('Mở ' + VIEC[ai.lenh].ten, 'btn btn-sm btn-red', () => moViec(ai.lenh))] : [];
         noi(chu, nut);
     }
@@ -307,18 +425,23 @@ const TroLy = (() => {
     }
     const khongNghe = () => noi(trongApp ? 'Trình duyệt trong ứng dụng này chưa cho Dê nghe. Bạn mở web bằng Chrome hoặc Safari, hay bấm micro trên bàn phím để đọc thành chữ nha.' : 'Máy này chưa cho Dê nghe. Bạn bấm nút micro trên bàn phím để đọc thành chữ, hoặc gõ cho Dê cũng được.');
     const chanMic = () => noi('Dê chưa được phép dùng micro. Bạn mở quyền Micro cho trang này trong cài đặt trình duyệt rồi bấm lại nha.');
+    // Máy đoán vài cách nghe: ưu tiên cách ra đúng câu đang chờ, rồi cách ra đúng tên trò.
+    function chonNghe(ds) {
+        const l = t => hieu(t, dangNhac());
+        return (pending && ds.find(t => dongY(t) !== null)) || (cauDo && ds.find(t => cauDo.dap.map(gon).includes(gon(t)))) ||
+            ds.find(t => ['mo', 'chi'].includes(l(t)?.loai)) || ds.find(l) || ds[0];
+    }
     function nghe() {
         if (may || ghiAm) return ngungNghe(false);
         ngungDoc();
         if (!Nghe || boNghe) return thuGiong();
         const m = new Nghe(); let chot = '';
-        m.lang = 'vi-VN'; m.interimResults = true; m.maxAlternatives = 3;
+        m.lang = 'vi-VN'; m.interimResults = true; m.maxAlternatives = 5;
         m.onresult = e => {
             let tam = ''; chot = '';
             for (const r of e.results) {
                 if (!r.isFinal) { tam += r[0].transcript; continue; }
-                // Máy đoán vài cách nghe: ưu tiên cách ra đúng lệnh
-                chot += ([...r].find(a => hieu(a.transcript)) || r[0]).transcript;
+                chot += chonNghe([...r].map(a => a.transcript));
             }
             el.cau.value = chot || tam;
         };
@@ -335,7 +458,7 @@ const TroLy = (() => {
     async function thuGiong() {
         if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder || !AiMay.bat()) return khongNghe();
         let stream;
-        try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+        try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
         catch { return chanMic(); }
         const thoi = () => stream.getTracks().forEach(t => t.stop());
         if (!dialog.open || ghiAm) return thoi();
@@ -349,7 +472,8 @@ const TroLy = (() => {
             if (toi !== luot || !dialog.open) return;
             trangThai('cho');
             if (chu === null) return khongNghe();
-            if (!chu) return noi('Dê chưa nghe rõ, bạn nói lại nha.');
+            // Đoạn ồn hay quá ngắn, máy chép hay bịa câu quảng cáo kênh video
+            if (!chu || /subscribe|đăng k[ýí] kênh|ghiền mì gõ|video hấp dẫn/i.test(chu)) return noi('Dê chưa nghe rõ, bạn nói lại nha.');
             hoi(chu.slice(0, 160));
         };
         ghiAm = phien; rec.start(); nutMic(true); trangThai('nghe');

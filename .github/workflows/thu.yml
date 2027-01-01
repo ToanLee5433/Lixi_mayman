@@ -23,6 +23,6 @@ jobs:
           java-version: 21
       - run: npm ci
       - run: npm test
-      - run: npx --yes firebase-tools@14 emulators:exec --project demo-lixi --config firebase.emulator.json --only auth,firestore,database "npm run test:rooms"
       - run: npx playwright install --with-deps chromium --only-shell
+      - run: npx --yes firebase-tools@14 emulators:exec --project demo-lixi --config firebase.emulator.json --only auth,firestore,database "npm run test:rooms"
       - run: npm run test:lui

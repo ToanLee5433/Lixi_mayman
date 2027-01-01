@@ -38,3 +38,41 @@
 .gt-moi label .input-field {margin-top:6px;font-weight:400}
 .gt-nho {font-size:.85rem;color:var(--text-muted)}
 @media(max-height:520px) {.gt-troi {min-height:max(220px,calc(100svh - 90px))} .dem-cuoi .gt-dong-ho strong {font-size:min(46svh,11rem)} .gt-dong-ho strong {font-size:min(18svh,4.5rem)}}
+
+/* --- Cảnh đêm: trăng, sao, đèn lồng, nồi bánh chưng --- */
+.gt-troi {grid-template-rows:1fr auto;padding-top:8px}
+.gt-canh {position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.gt-trang {position:absolute;top:16px;right:13%;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 38% 36%,#fffbe8,#ffe08a 70%,#f2c45a);box-shadow:0 0 34px 10px #ffd9773d}
+.gt-canh b {position:absolute;width:3px;height:3px;border-radius:50%;background:#fff3cf;animation:gt-sao 3s ease-in-out infinite}
+.gt-canh b:nth-of-type(1) {left:8%;top:12%} .gt-canh b:nth-of-type(2) {left:22%;top:7%;animation-delay:.7s} .gt-canh b:nth-of-type(3) {left:37%;top:17%;animation-delay:1.4s}
+.gt-canh b:nth-of-type(4) {left:55%;top:6%;animation-delay:2.1s} .gt-canh b:nth-of-type(5) {left:68%;top:21%;animation-delay:.3s} .gt-canh b:nth-of-type(6) {left:91%;top:28%;animation-delay:1.1s}
+.gt-canh b:nth-of-type(7) {left:5%;top:38%;animation-delay:1.8s} .gt-canh b:nth-of-type(8) {left:15%;top:57%;animation-delay:.5s} .gt-canh b:nth-of-type(9) {left:83%;top:49%;animation-delay:2.5s}
+.gt-canh b:nth-of-type(10) {left:95%;top:66%;animation-delay:.9s} .gt-canh b:nth-of-type(11) {left:3%;top:73%;animation-delay:2.3s} .gt-canh b:nth-of-type(12) {left:74%;top:11%;animation-delay:1.6s}
+.gt-canh b:nth-of-type(13) {left:46%;top:27%;animation-delay:2.8s} .gt-canh b:nth-of-type(14) {left:30%;top:33%;animation-delay:.2s}
+@keyframes gt-sao {0%,100% {opacity:.25;transform:scale(.7)} 50% {opacity:1;transform:scale(1.35)}}
+.gt-long {position:absolute;top:-6px;width:clamp(44px,12vw,74px);height:auto;transform-origin:50% 0;animation:gt-long 3.6s ease-in-out infinite alternate}
+.gt-long:nth-of-type(1) {left:3%} .gt-long:nth-of-type(2) {left:17%;width:clamp(32px,8vw,50px);animation-delay:-1.8s}
+@keyframes gt-long {from {transform:rotate(-7deg)} to {transform:rotate(7deg)}}
+.gt-giua {align-self:center;padding-top:44px}
+.gt-duoi {position:relative;display:grid;justify-items:center;gap:2px;width:100%;padding:0 10px 8px;pointer-events:none}
+.gt-noi-loi {max-width:360px;padding:7px 14px;border-radius:16px;background:#fff6df;color:#4a1206;font-size:.92rem;font-weight:700;line-height:1.35}
+.gt-noi-loi[hidden] {display:none}
+.gt-bep {position:relative;width:clamp(104px,28vw,140px);height:clamp(96px,25vw,128px);padding:0;border:0;background:none;cursor:pointer;pointer-events:auto}
+.gt-bep .gt-noi,.gt-bep .gt-banh {position:absolute;left:8%;bottom:20%;width:84%;height:auto;filter:drop-shadow(0 6px 8px #0007)}
+.gt-bep .gt-banh {display:none}
+.gt-bep:active .gt-noi {transform:scale(.96)}
+.gt-lua {position:absolute;inset:auto 0 0;display:flex;justify-content:center;align-items:flex-end;filter:drop-shadow(0 0 14px #ff8a2a)}
+.gt-lua img {width:30%;height:auto;margin:0 -3%;transform-origin:50% 100%;animation:gt-lua .5s ease-in-out infinite alternate}
+.gt-lua img:nth-child(2) {width:38%;animation-delay:-.23s} .gt-lua img:nth-child(3) {animation-delay:-.37s}
+@keyframes gt-lua {from {transform:scale(.9,.82) rotate(-4deg);opacity:.85} to {transform:scale(1.04,1.08) rotate(4deg);opacity:1}}
+.gt-bep.boc .gt-lua {transform-origin:50% 100%;animation:gt-boc 2.2s cubic-bezier(.2,1.2,.4,1)}
+@keyframes gt-boc {12% {transform:scale(1.5,1.7)} 60% {transform:scale(1.25,1.35)}}
+.gt-meo {font-size:.82rem;opacity:.85;text-shadow:0 2px 8px #000}
+.dem-cuoi .gt-duoi,.dem-cuoi .gt-long {display:none}
+.no .gt-bep .gt-noi,.no .gt-bep .gt-lua,.no .gt-meo {display:none}
+.no .gt-bep .gt-banh {display:block}
+@media(max-height:520px) {.gt-duoi,.gt-long {display:none} .gt-giua {padding-top:10px}}
+:root[data-motion=reduce] :is(.gt-canh b,.gt-long,.gt-lua img,.gt-bep.boc .gt-lua) {animation:none}
+@media (prefers-reduced-motion:reduce) {.gt-canh b,.gt-long,.gt-lua img,.gt-bep.boc .gt-lua {animation:none}}
+
+:root[data-canh=it] :is(.gt-canh b,.gt-long,.gt-lua img) {animation:none}

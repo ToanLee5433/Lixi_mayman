@@ -144,6 +144,15 @@ const Gop = (() => {
         const popup = (text, x, y, size, colour = '#fff3c4', key) => { if (key) popups = popups.filter(p => p.key !== key); popups.push({ key, text, x: Math.min(C.W - 40, Math.max(40, x)), y, size, colour, age: 0 }); if (popups.length > 14) popups.shift(); };
         // Hạt bay vẽ bằng lớp chung của trang, nên đổi toạ độ mâm sang toạ độ màn hình
         const at = (x, y) => ({ x: view.left + x * view.k, y: view.top + y * view.k });
+        // Quả to lần đầu trong mâm thì ra mắt giữa bàn; bà con ló đầu vào trầm trồ khi có quả to hay chuỗi dài.
+        const daKhoe = new Set(); let ngoLuc = 0;
+        const dan = (cls, html, ms) => { const el = document.createElement('div'); el.className = cls; el.setAttribute('aria-hidden', 'true'); el.innerHTML = html; $('.gop-giua').append(el); setTimeout(() => el.remove(), ms); };
+        const raMat = tier => dan('gop-ramat', `<i></i><img src="${sprites[tier].file}" alt=""><b>Ra ${C.names[tier]}!</b>`, 1500);
+        function ngo() {
+            const now = performance.now(); if (calm || now - ngoLuc < 5000) return; ngoLuc = now;
+            const ai = ['ba', 'bac', 'chu', 'co', 'di', 'tu', 'na', 'ti'][Math.floor(Math.random() * 8)], loi = ['Ối giời, to thế!', 'Khéo tay ghê!', 'Quả này cúng được cả năm!', 'Xí phần quả này nha!', 'Gộp kiểu này ai chơi lại!', 'Chụp hình cái coi!'][Math.floor(Math.random() * 6)];
+            dan(`gop-ngo${Math.random() < .5 ? ' phai' : ''}`, `<img src="art/3d/n-${ai}-ung.webp?v=tro1" alt=""><q>${loi}</q>`, 2000);
+        }
         const splash = (x, y, kind, o) => { const p = at(x, y); Vfx.burst(p.x, p.y, kind, { scale: Math.max(.7, view.k * .9), ...o }); };
         const bump = () => { const el = $('#gop-score'), now = performance.now(); if (now - (bump.last || 0) > 120) { bump.last = now; Vfx.pop(el, 1.22, 260); } };
         const colours = ['#e5202a', '#9cc54a', '#ff9a2e', '#ff5a48', '#ffc93c', '#7cc267', '#ff5f9e', '#d6dd5c', '#5fbf6a', '#3f9d58', '#fff0c0'];
@@ -200,7 +209,9 @@ const Gop = (() => {
                     if (e.chain >= 3 || e.tier >= 6) { feel('vui'); shake = Math.min(11, 2 + e.chain * 1.2 + e.tier * .5); }
                     if (e.chain >= 4) Vfx.rays(at(C.W / 2, C.LINE + 64), { size: C.W * 1.5 * view.k, life: 1.1, mo: .3 }); if (e.chain === 5) ring('lenbac');
                     if (e.top) { slow = .9; popup('Đại cát!', C.W / 2, C.H / 2, 58); Vfx.celebrate(4, heart); }
-                    else if (e.tier >= 8) { slow = .45; popup(e.tier === 10 ? 'Ra Dê Lộc!' : `Ra ${C.names[e.tier]}!`, C.W / 2, C.H / 2 - 30, 38); if (e.tier === 10) Vfx.celebrate(3, heart); else { ring('lenbac'); splash(e.x, e.y, 'hoa', { n: 26 }); splash(e.x, e.y, 'xu', { n: 12 }); } if (e.tier === 10) ring('be', { delay: .3 }); buzz([30, 40, 60]); }
+                    else if (e.tier >= 8) { slow = .45; if (calm || daKhoe.has(e.tier)) popup(e.tier === 10 ? 'Ra Dê Lộc!' : `Ra ${C.names[e.tier]}!`, C.W / 2, C.H / 2 - 30, 38); if (e.tier === 10) Vfx.celebrate(3, heart); else { ring('lenbac'); splash(e.x, e.y, 'hoa', { n: 26 }); splash(e.x, e.y, 'xu', { n: 12 }); } if (e.tier === 10) ring('be', { delay: .3 }); buzz([30, 40, 60]); }
+                    if (!calm && e.tier >= 7 && !e.top && !daKhoe.has(e.tier)) { daKhoe.add(e.tier); raMat(e.tier); }
+                    if (e.tier >= 6 || e.chain >= 4) ngo();
                     if (e.tier === 4) mark('xoai'); if (e.tier === 7) mark('buoi'); if (e.chain === 5) mark('loc');
                     if (versus) { const n = C.attack(e); if (n) attack(n); }
                     $(`[data-t="${e.tier}"]`)?.classList.add('co');
@@ -216,7 +227,7 @@ const Gop = (() => {
         }
         function eat() {
             if (state !== 'choi' || g.meter < 100 || g.over) return;
-            g.meter = 0; const n = g.goat(); incoming = []; warn(); feel('vui', 2); shake = 8; popup(n ? `Dê ăn ${n} món, no quá!` : 'Mâm sạch, dê ăn không khí', C.W / 2, C.H / 2, 22); ring('be'); ring('vut', { delay: .1 }); for (let i = 0; i < Math.min(8, n); i++) ring('cac', { delay: .35 + i * .07, pitch: .9 + (i % 2) * .2 });
+            g.meter = 0; const n = g.goat(); incoming = []; warn(); feel('vui', 2); shake = 8; popup(n ? `Dê ăn ${n} món, no quá!` : 'Mâm sạch, dê ăn không khí', C.W / 2, C.H / 2 + 60, 22); ring('be'); ring('vut', { delay: .1 }); for (let i = 0; i < Math.min(8, n); i++) ring('cac', { delay: .35 + i * .07, pitch: .9 + (i % 2) * .2 });
         }
 
         function rivalStep() {
@@ -523,6 +534,38 @@ const Gop = (() => {
         $('#g-roi').onclick = () => { leaveTable(); lobby(stage); }; kit.onLeave(leaveTable);
     }
 
+    // Đủ một bộ thì được bức tranh Ngũ Phúc có thầy viết chữ, để lưu và khoe.
+    async function tranhPhuc(stage, moi) {
+        const hop = stage.querySelector('.gop-tranh'); if (!hop) return;
+        hop.hidden = false;
+        const canvas = hop.querySelector('canvas'), c = canvas.getContext('2d'), nut = [...hop.querySelectorAll('button')], W = canvas.width, H = canvas.height;
+        const bo = phuc().sets, cua = store.name ? ` của ${store.name}` : '';
+        nut.forEach(b => { b.disabled = true; });
+        await Promise.all([ChuBut.nap(), document.fonts.load('900 44px "Phudu"', 'NHÀ CÓ PHÚC'), document.fonts.load('700 56px "Charm"', 'Phú Quý Thọ'), document.fonts.load('500 30px "Be Vietnam Pro"', 'Tiền ạ')]).catch(() => {});
+        if (!canvas.isConnected) return;
+        const nen = document.createElement('canvas'), muc = document.createElement('canvas'); nen.width = muc.width = W; nen.height = muc.height = H;
+        const n = nen.getContext('2d'), o = ChuBut.lien(n, W, H, 'dieu'), giua = o.x + o.w / 2;
+        n.save(); n.globalCompositeOperation = 'destination-over'; n.fillStyle = '#fdf0d5'; n.fillRect(0, 0, W, H); n.restore(); // ảnh gửi đi không bị viền đen
+        n.textAlign = 'center'; n.fillStyle = '#ffd77a'; n.font = '900 44px "Phudu", sans-serif'; n.fillText('NHÀ CÓ PHÚC', giua, o.y + 70);
+        cards.forEach(([, chu, loi], i) => {
+            const y = o.y + 452 + i * 94;
+            n.textAlign = 'left'; n.fillStyle = '#ffd45e'; n.font = '700 56px "Charm", cursive'; n.fillText(chu, o.x + 44, y);
+            n.fillStyle = '#fff4da'; n.font = '500 30px "Be Vietnam Pro", sans-serif'; n.fillText(loi, o.x + 214, y - 8, o.w - 240);
+        });
+        n.textAlign = 'center'; n.fillStyle = '#f5cf6b'; n.font = '600 30px "Be Vietnam Pro", sans-serif';
+        n.fillText(`Bộ Ngũ Phúc thứ ${bo}${cua}  ·  Đinh Mùi 2027`, giua, o.y + o.h - 36, o.w - 60);
+        const chong = but => { c.clearRect(0, 0, W, H); c.drawImage(nen, 0, 0); ChuBut.inMuc(c, muc); if (but) ChuBut.veBut(c, but.x, but.y, Math.sin(but.x / 37) * .07, 1, 1.15); };
+        const ngay = !moi || kit.calm();
+        const viet = ChuBut.viet(muc, ChuBut.xep('Ngũ Phúc', { x: o.x + 40, y: o.y + 96, w: o.w - 80, h: 260 }), { ms: 2200, moi: chong, ngay, mau: 'vang' });
+        canvas.onclick = () => viet.ngay();
+        if (!await viet.xong || !canvas.isConnected) return;
+        ChuBut.trien(c, o.x + o.w - 82, o.y + 364, 84, 'Phúc', { nen: '#ffd25a', net: '#8a0410' });
+        canvas.setAttribute('aria-label', `Tranh Ngũ Phúc: ${cards.map(x => x[1]).join(', ')}. Bộ thứ ${bo}${cua}.`);
+        canvas.onclick = null; nut.forEach(b => { b.disabled = false; });
+        nut[0].onclick = () => kit.savePng(canvas, 'ngu-phuc.png');
+        nut[1].onclick = () => Que.khoe(nut[1], canvas, 'ngu-phuc.png', `Nhà mình gom đủ Phú, Quý, Thọ, Khang, Ninh rồi. Cả nhà săn thử coi.`);
+    }
+
     // ---------- Sạp Săn Ngũ Phúc ----------
     function nguphuc(stage) {
         const p = phuc(), left = kit.daysTo('2027-02-06'); // tới mùng 1, khớp ô lịch ngoài trang chủ
@@ -537,6 +580,7 @@ const Gop = (() => {
         const soon = left > 0 ? `Còn ${left} ngày tới Tết.` : 'Năm mới rồi, vẫn mở bao tiếp được.';
         stage.innerHTML = `<div class="gop-phuc">${gift}
             <p class="hoi-lead">Gom đủ Phú, Quý, Thọ, Khang, Ninh để đổi một mâm mới cho trò Gộp quả. Mỗi ngày vào là có một bao, làm việc hôm nay thì thêm bao. ${soon}</p><p class="hoi-lead"><b>${full ? 'Đủ năm chữ rồi, đổi thưởng được ngay.' : `Bạn có ${cards.filter(c => p.have[c[0]] > 0).length}/5 chữ, còn thiếu ${cards.filter(c => !(p.have[c[0]] > 0)).map(c => c[1]).join(', ')}.`}</b></p>
+            ${p.sets ? `<section class="khung gop-tranh" hidden><canvas width="900" height="1200" role="img"></canvas><div class="que-nut"><button type="button" class="btn btn-gold">Lưu ảnh</button><button type="button" class="btn">Khoe cả nhà</button></div></section><button type="button" class="btn gop-xemtranh">Xem tranh Ngũ Phúc của bạn</button>` : ''}
             <div class="gop-the">${cards.map(c => { const n = p.have[c[0]] || 0; return `<figure class="gop-chu ${n ? 'co' : ''}" data-chu="${c[0]}"><b>${c[1]}</b><figcaption>${n ? c[2] : 'Chưa có'}</figcaption>${n > 1 ? `<i>x${n}</i><button class="btn btn-sm" data-tang="${c[0]}">Tặng bạn 1 chữ</button>` : ''}</figure>`; }).join('')}</div>
             <div class="gop-hai"><section class="khung gop-bao">${full ? `<h2>Ngũ Phúc lâm môn!</h2><p>Đủ năm chữ. Đổi lấy <b>${p.sets + 1 < skins.length ? skins[p.sets + 1][1] : '200 hạt dưa'}</b>.</p><button class="btn btn-gold btn-lg" id="g-doi">Đổi thưởng</button>` : ''}
                 <button class="gop-xe" id="g-xe" ${p.tickets ? '' : 'disabled'} aria-label="Mở bao"><img src="art/3d/bao-${p.tickets % 4}.webp?v=gam1" alt=""></button><p id="g-ra" role="status">${p.tickets ? `Còn ${p.tickets} bao. Chạm để xé.` : 'Hết bao. Làm việc hôm nay để có thêm.'}</p><p class="hoi-note">Năm chữ ra đều như nhau. Trùng ba bao liền thì bao sau chắc chắn là chữ còn thiếu.</p></section>
@@ -552,7 +596,9 @@ const Gop = (() => {
             $('#g-xe').classList.add('xe'); kit.sound('tear'); Vfx.burst($('#g-xe'), 'manh', { n: 14, colour: '#e5202a' }); ring('len', { pitch: 2.2, vol: .5 }); await kit.wait(kit.calm() ? 50 : 620); buzz(30);
             nguphuc(stage); const chu = $(`[data-chu=${got.card[0]}]`); chu.classList.add('moi'); Vfx.celebrate(got.fresh ? 3 : 1, chu); $('#g-ra').innerHTML = `<b>${got.fresh ? `Chữ ${got.card[1]} mới tinh!` : `Lại chữ ${got.card[1]}. Đem tặng bạn được đó.`}</b> ${p.tickets ? `Còn ${p.tickets} bao.` : 'Hết bao rồi.'}`; stage.querySelector('.gop-mo')?.replaceWith(); if (p.tickets) { $('#g-ra').insertAdjacentHTML('afterend', '<button class="btn btn-gold gop-mo">Mở tiếp 1 bao</button>'); $('.gop-mo').onclick = () => $('#g-xe').click(); } $('#g-xe').focus({ preventScroll: true });
         };
-        if (full) $('#g-doi').onclick = () => { cards.forEach(c => { p.have[c[0]]--; }); p.sets++; p.dry = 0; const skin = skins[p.sets]; if (skin) store.skin = skin[0]; else kit.earn(200); save(); nguphuc(stage); Vfx.celebrate(4); App.showToast(skin ? `Đã đổi được ${skin[1]}. Vào Gộp quả ngắm thử.` : 'Cộng 200 hạt dưa.', 'success'); };
+        if (full) $('#g-doi').onclick = () => { cards.forEach(c => { p.have[c[0]]--; }); p.sets++; p.dry = 0; const skin = skins[p.sets]; if (skin) store.skin = skin[0]; else kit.earn(200); save(); nguphuc(stage); Vfx.celebrate(4); App.showToast(skin ? `Đã đổi được ${skin[1]}. Vào Gộp quả ngắm thử.` : 'Cộng 200 hạt dưa.', 'success'); moTranh(true); };
+        function moTranh(moi) { const nut = $('.gop-xemtranh'); if (!nut) return; nut.hidden = true; tranhPhuc(stage, moi); $('.gop-tranh').scrollIntoView({ block: 'center', behavior: kit.calm() ? 'auto' : 'smooth' }); }
+        if ($('.gop-xemtranh')) $('.gop-xemtranh').onclick = () => moTranh(false);
         stage.querySelectorAll('[data-mam]').forEach(b => { b.onclick = () => { store.skin = b.dataset.mam; save(); nguphuc(stage); stage.querySelector(`[data-mam=${store.skin}]`).focus({ preventScroll: true }); }; });
         stage.querySelectorAll('[data-tang]').forEach(b => { b.onclick = async () => {
             const id = b.dataset.tang, card = cards.find(c => c[0] === id), number = [...crypto.getRandomValues(new Uint8Array(8))].map(n => (n % 36).toString(36)).join('');

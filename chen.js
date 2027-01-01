@@ -220,7 +220,8 @@ const Chen = (() => {
             stage.querySelectorAll('.cc-chon [data-nv]').forEach(b => { b.disabled = giu.includes(b.dataset.nv); if (seats[t.seat]) b.setAttribute('aria-pressed', String(b.dataset.nv === seats[t.seat].nv)); });
             if (seats[t.seat]) stage.querySelector('.cc-chon .cc-meo').innerHTML = meo(seats[t.seat].nv);
             $('#cc-bat').hidden = !host; $('#cc-bat').disabled = here + opts.them < 2;
-            $('#cc-tinh').textContent = !host ? 'Đợi chủ bàn mở phiên chợ. Trong lúc đó chọn người đi chợ cho ưng nhé.' : here < 2 && !opts.them ? 'Cần ít nhất hai người. Gửi link rủ thêm đi.' : `${here} người thật${opts.them ? `, ${opts.them} họ hàng máy` : ''}.`;
+            const nhat = !host && t.khach && t.S?.het ? C.ranking(t.S).filter(r => r.hang === 0).flatMap(r => r.ghe).map(g => t.seats()[g]?.n).join(' và ') : '';
+            $('#cc-tinh').textContent = !host ? (nhat ? `Phiên vừa rồi đã tan, ${nhat} về nhất. Bạn đi chợ từ phiên sau, đang đợi chủ bàn mở.` : 'Đợi chủ bàn mở phiên chợ. Trong lúc đó chọn người đi chợ cho ưng nhé.') : here < 2 && !opts.them ? 'Cần ít nhất hai người. Gửi link rủ thêm đi.' : `${here} người thật${opts.them ? `, ${opts.them} họ hàng máy` : ''}.`;
         };
         t.onChange = paint; paint();
         const o = $('.cc-qr'); qr(o, link(t));
@@ -628,6 +629,8 @@ const Chen = (() => {
             const o = $('.cc-phien'), gon2 = !go && o.clientWidth >= 120 && matchMedia('(orientation:portrait)').matches; // điện thoại dựng: câu của họ hàng nằm gọn trong ô đếm phiên, không che nút hay chợ
             const q = (gon2 ? o : chip(g))?.querySelector('q'); if (!q || !text) return; root.querySelectorAll('.cc-ghe q,.cc-phien q').forEach(x => { x.hidden = true; }); q.textContent = gon2 ? `${nameOf(g)}: ${text}` : text; q.style.setProperty('--mau', COLOR[g]); q.hidden = false; // mỗi lúc một người nói cho khỏi đè nhau
             clearTimeout(q._t); q._t = setTimeout(() => { q.hidden = true; }, 2400);
+            // Người nhà nói câu của mình bằng đúng giọng ở bàn bài. Tin người thật gõ thì không đọc; lướt nhanh hay mạng chậm thì chỉ hiện chữ.
+            if (!go && !fast && typeof Giong !== 'undefined') Giong.cau('cho_' + shown.p[g].nv, text, { cham: 900 });
         }
         function mood(g, m) { const li = chip(g); if (!li) return; li.dataset.mood = m; li.querySelector('img').src = face(shown.p[g].nv, m); }
         function gain(g, l, from) { // cộng lộc nhặt được vào ván đang diễn

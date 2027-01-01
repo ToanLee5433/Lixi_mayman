@@ -9,10 +9,10 @@
 const AmTep = (() => {
     const kho = typeof document === 'undefined' ? '' : document.documentElement?.dataset?.kho || '';
     const lay = url => fetch(url).then(response => { if (!response.ok) throw new Error('mã ' + response.status); return response.arrayBuffer(); });
-    return async file => {
+    return async (file, tanSo = 32000, kenh = 2) => {
         const bytes = await (kho ? lay(kho + file).catch(() => lay(file)) : lay(file));
         const Ctx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-        return new Promise((resolve, reject) => new Ctx(2, 1, 32000).decodeAudioData(bytes, resolve, reject));
+        return new Promise((resolve, reject) => new Ctx(kenh, 1, tanSo).decodeAudioData(bytes, resolve, reject));
     };
 })();
 

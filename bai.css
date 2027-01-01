@@ -194,3 +194,11 @@
 @media (max-width:340px) {.bai-ket .du:not(.to) {--w:18px}}
 .bai-cho.khach #b-gui,.bai-cho.khach .gop-qr {display:none} .bai-cho.khach.mo-ma #b-gui {display:block} .bai-cho.khach.mo-ma .gop-qr:not([hidden]) {display:flex}
 .ngang .bai-khach[data-n="1"] li :is(b,.diem),.ngang .bai-khach[data-n="3"] li:nth-child(2) :is(b,.diem),.ngang .bai-khach[data-n="5"] li:nth-child(3) :is(b,.diem) {margin-left:14px}
+/* Người về nhất được đội mão: rơi xuống đúng lúc hàng đầu bảng hiện ra. */
+.bai-ket ol li:first-child .mat::before {content:"";position:absolute;z-index:2;left:50%;top:-12px;width:30px;height:18px;margin-left:-15px;background:linear-gradient(#ffe56b,#d98f0e);clip-path:polygon(0 100%,0 15%,26% 55%,50% 0,74% 55%,100% 15%,100% 100%);animation:bai-mien .55s .45s cubic-bezier(.2,1.5,.4,1) backwards}
+@keyframes bai-mien {from {opacity:0;transform:translateY(-22px) rotate(-30deg) scale(1.9)}}
+.bai-ket ol li:first-child {background:linear-gradient(90deg,#ffe08a66,#ffe08a1a)}
+/* Con dấu lá phạt và vòng quay xe (bai.js: don, quayXe). */
+.bai-khach .mat.reo,.bai-khach .bo .mat.reo {filter:none}
+.bai-don {position:fixed;z-index:9;left:0;top:0;min-width:96px;padding:6px 16px 10px;border:5px solid #ffe08a;border-radius:22px;background:radial-gradient(circle at 50% 30%,#ef3b3f,#8a0812);color:#fff;font:900 3.6rem/1 var(--serif);text-align:center;white-space:nowrap;pointer-events:none;box-shadow:0 10px 24px #2a010266;text-shadow:0 3px 0 #5a0408}
+.bai-don.quay {min-width:0;width:130px;height:130px;padding:0;border-radius:50%;font-size:6rem;line-height:116px}

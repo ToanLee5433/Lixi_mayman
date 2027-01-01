@@ -356,12 +356,11 @@ const Hoi = (() => {
     }
 
     // ---------- Lô tô ----------
-    function vietVoice() { try { return speechSynthesis.getVoices().find(v => /^vi/i.test(v.lang)); } catch { return null; } }
     function loto() {
         const rivals = ['Bà Năm', 'Chú Tư', 'Bé Na'];
         let mode = 'play', grid, bots, bag, called, marked, live = false, timer, speed = 4200, winner = null, ruot = 0; // ruot: số ruột chọn trước khi rao
         const so = store.lt = { van: 0, thang: 0, chuoi: 0, nhanh: 0, ...store.lt };
-        cleanup.push(() => { clearTimeout(timer); try { speechSynthesis.cancel(); } catch { /* Không có giọng đọc. */ } });
+        cleanup.push(() => { clearTimeout(timer); Giong.ngung(); });
         stage.innerHTML = `<div class="hoi-table hoi-loto">
             <div class="khung hoi-caller">
                 <div class="hoi-ball" id="hoi-ball" aria-live="polite"></div>
@@ -373,16 +372,14 @@ const Hoi = (() => {
             <div class="khung hoi-paper"><div id="hoi-sheet"></div><div id="hoi-sheet-tools"></div>
                 ${segmented('mode', 'Cách chơi', [['play', 'Dò vé'], ['call', 'Rao cho cả nhà']], 'play')}
                 <div class="hoi-options"><label class="hoi-check"><input type="checkbox" id="hoi-fast"> Rao nhanh</label><label class="hoi-check" id="hoi-voice-row"><input type="checkbox" id="hoi-voice" checked> Đọc thành tiếng</label></div></div></div>`;
-        const voiceRow = () => { $('#hoi-voice-row').hidden = !vietVoice(); };
+        const voiceRow = () => { $('#hoi-voice-row').hidden = !(Giong.coThu('loto', 'Số một!') || Giong.giongViet().v); };
         voiceRow();
         try { speechSynthesis.addEventListener('voiceschanged', voiceRow); cleanup.push(() => speechSynthesis.removeEventListener('voiceschanged', voiceRow)); } catch { /* Không hỗ trợ. */ }
-        function speak(text) {
-            const voice = vietVoice();
-            if (!voice || !$('#hoi-voice').checked) return;
-            speechSynthesis.cancel(); Nhac.hush(.4, 3.5);
-            const line = new SpeechSynthesisUtterance(text);
-            line.voice = voice; line.lang = voice.lang; line.rate = speed < 3500 ? 1.15 : 1;
-            speechSynthesis.speak(line);
+        // Câu rao và số thu sẵn bằng giọng người rao; chưa có thì giọng của máy.
+        function speak(ds) {
+            if (!$('#hoi-voice').checked || !Sound.on) return;
+            Nhac.hush(.4, 3.5);
+            if (!Giong.cau('loto', ds, { nghi: .2, vua: speed / 1000 - .15, cham: 1500 })) Giong.noi(ds.join(' '), { cao: 1, nhanh: speed < 3500 ? 1.15 : 1 });
         }
         function drawSheet() {
             $('.hoi-caller #hoi-kinh')?.remove();
@@ -463,7 +460,7 @@ const Hoi = (() => {
             $('#hoi-ball').textContent = n; $('#hoi-ball').classList.remove('pop'); void $('#hoi-ball').offsetWidth; $('#hoi-ball').classList.add('pop'); Vfx.ring($('#hoi-ball'), { size: 230, life: .5, mo: .6, wait: .2 }); Vfx.burst($('#hoi-ball'), 'nhu', { n: 8, power: 260 });
             $('#hoi-verse').innerHTML = `<span class="ve-rao">${verse[0]}<br>${verse[1]}<br></span><b>Số ${D.spell(n)}!</b>`;
             $('#hoi-recent').innerHTML = [...called].slice(-7, -1).reverse().map(x => `<span>${x}</span>`).join('');
-            sound('xucxac', { vol: .7 }); sound('bop', { delay: .2, pitch: 1.1 }); note(3 + n % 6, { delay: .22, vol: .8 }); speak((speed < 3500 ? '' : verse.join(' ') + ' ') + 'Số ' + D.spell(n));
+            sound('xucxac', { vol: .7 }); sound('bop', { delay: .2, pitch: 1.1 }); note(3 + n % 6, { delay: .22, vol: .8 }); speak([...(speed < 3500 ? [] : [verse.join(' ')]), `Số ${D.spell(n)}!`]);
             if (mode === 'call') { const spot = $$('.hoi-ninety span')[n - 1]; spot.classList.add('on'); Vfx.pop(spot, 1.5); }
             else {
                 if (n === ruot) {
@@ -490,7 +487,7 @@ const Hoi = (() => {
             const hangTrung = `<span class="hang-trung">Hàng trúng: ${trung.map(x => x === cuoi ? `<b>${x}</b>` : x).join(' · ')}</span>`;
             if (name === 'Bạn') {
                 $('#hoi-kinh').classList.remove('goi'); $$(`[data-cell^="${row}-"]`).forEach((b, i) => later(() => { b.classList.add('win'); Vfx.pop(b, 1.3); note(4 + i * 2); Vfx.burst(b, 'sao', { n: 7 }); }, beat(i * 110))); later(() => Vfx.celebrate(3, $('.hoi-ticket')), beat(620));
-                $('#hoi-verse').innerHTML = `<b>Kinh! Bạn thắng sau ${called.size} số, lộc ${thuong} hạt dưa.</b>${hangTrung}`; speak('Kinh! Có người kinh rồi bà con ơi!');
+                $('#hoi-verse').innerHTML = `<b>Kinh! Bạn thắng sau ${called.size} số, lộc ${thuong} hạt dưa.</b>${hangTrung}`; speak(['Kinh! Có người kinh rồi bà con ơi!']);
             } else {
                 $('#hoi-verse').innerHTML = `<b>${name} hô Kinh mất rồi!</b>${hangTrung}${D.pick(['Chậm một nhịp thôi. Ván sau gỡ.', 'Nghi có buff nhưng không có bằng chứng.', 'Ngồi cạnh người may, hy vọng lây chút vía.'])}`; sound('thua');
             }
@@ -883,6 +880,7 @@ const Hoi = (() => {
             const altar = $('.hoi-altar'), vuaDu = tray.length === 5 && !altar.classList.contains('mam-du');
             altar.classList.toggle('mam-du', tray.length === 5);
             if (vuaDu) later(() => altar.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' }), 120);
+            if (tray.length === 5) document.dispatchEvent(new CustomEvent('hoi:mam', { detail: { vung: khach ? 'nam' : region, qua: [...tray] } }));
             if (khach) { chamDon(); return; }
             if (tray.length < 5) { $('#hoi-judge').innerHTML = `<p>Đã bày ${tray.length}/5 quả.${tray.length > 1 ? ' Chạm 2 quả để đổi chỗ.' : ''}</p>`; return; }
             const [title, text] = D.judgeTray(region, tray); seal('nguqua');
@@ -1031,12 +1029,15 @@ const Hoi = (() => {
 
     // ---------- Lịch Tết ----------
     function lich() {
+        const HINH = ['ca', 'neu', 'banhchung', 'mam', 'lixi', 'hoadao', 'non', 'hoamai', 'denlong']; // mỗi mốc một món, theo thứ tự D.calendar
+        const moiViec = D.calendar.flatMap((item, i) => item.tasks.map((_, j) => `${i}-${j}`));
         const nextUp = D.calendar.find(item => daysTo(item.date) >= 0);
         const day = date => new Date(date + 'T12:00Z').toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'numeric', timeZone: 'UTC' });
         const distance = date => { const n = daysTo(date); return n > 1 ? `còn ${n} ngày` : n === 1 ? 'ngày mai' : n === 0 ? 'hôm nay' : 'đã qua'; };
         const years = chosen => Array.from({ length: 81 }, (_, i) => 2018 - i).map(y => `<option value="${y}" ${y === chosen ? 'selected' : ''}>${y} (${D.yearName(y)})</option>`).join('');
         stage.innerHTML = `<div class="khung hoi-count"><div><h2 id="hoi-count-title">Tới giao thừa Đinh Mùi</h2><p>0 giờ thứ Bảy 6/2/2027. Năm nay không có ngày 30 Tết, tháng Chạp chỉ tới 29.</p></div><div class="hoi-clock" id="hoi-clock" role="timer"></div></div>
-            <div class="hoi-table hoi-cal"><section class="khung"><h2>Từ tiễn Táo quân tới rằm</h2><ol class="hoi-days">${D.calendar.map((item, i) => `<li class="${daysTo(item.date) < 0 ? 'past' : item === nextUp ? 'next' : ''}"><div class="hoi-date"><b>${item.lunar}</b><span>${day(item.date)}</span><i>${distance(item.date)}</i></div><div><h3>${item.title}</h3><p>${item.body}</p>${item.tasks.map((task, j) => `<label class="hoi-check"><input type="checkbox" data-task="${i}-${j}" ${store.tasks.includes(i + '-' + j) ? 'checked' : ''}> ${task}</label>`).join('')}</div></li>`).join('')}</ol><button class="btn" id="hoi-ics">Thêm vào lịch trên máy</button></section>
+            <div class="hoi-table hoi-cal"><section class="khung"><h2>Từ tiễn Táo quân tới rằm</h2>
+            <div class="lich-san" id="lich-san" role="status"><p>Nhà mình sắm sửa <b></b> việc</p><div aria-hidden="true"><i></i></div><span></span></div><ol class="hoi-days">${D.calendar.map((item, i) => `<li class="${daysTo(item.date) < 0 ? 'past' : item === nextUp ? 'next' : ''}"><div class="hoi-date"><img class="lich-hinh" src="art/3d/h-${HINH[i]}.webp?v=tro7" width="72" height="72" alt="" loading="lazy"><b>${item.lunar}</b><span>${day(item.date)}</span><i>${distance(item.date)}</i></div><div><h3>${item.title}</h3><p>${item.body}</p>${item.tasks.map((task, j) => `<label class="hoi-check"><input type="checkbox" data-task="${i}-${j}" ${store.tasks.includes(i + '-' + j) ? 'checked' : ''}> ${task}</label>`).join('')}</div></li>`).join('')}</ol><button class="btn" id="hoi-ics">Thêm vào lịch trên máy</button></section>
             <div class="hoi-side"><section class="khung"><h2>Ai xông đất nhà mình?</h2><p>Theo quan niệm tam hợp, lục hợp và xung tuổi. Xem cho vui, người vui vẻ tử tế thì tuổi nào cũng đáng mời.</p><label class="hoi-field">Năm sinh gia chủ<select class="input-field" id="hoi-host">${years(1975)}</select></label><label class="hoi-field">Năm sinh khách<select class="input-field" id="hoi-guest">${years(1990)}</select></label><button class="btn btn-gold btn-block" id="hoi-match">Xem hợp không</button><div id="hoi-foot" role="status"></div></section>
             <section class="khung"><h2>Nên và kiêng</h2><dl class="hoi-customs">${D.customs.map(([kind, title, text]) => `<div class="${kind === 'Nên' ? 'do' : 'dont'}"><dt><i>${kind}</i> ${title}</dt><dd>${text}</dd></div>`).join('')}</dl><p class="hoi-note">Tục lệ khác nhau theo vùng và theo nhà. Hỏi ông bà mình là chuẩn nhất.</p></section></div></div>`;
         let was = Infinity, shown = [];
@@ -1048,7 +1049,21 @@ const Hoi = (() => {
         }
         clock(); if (was !== Infinity) every(clock, 1000);
         seal('lich');
-        $$('[data-task]').forEach(box => { box.onchange = () => { store.tasks = store.tasks.filter(t => t !== box.dataset.task); if (box.checked) { store.tasks.push(box.dataset.task); sound('dung'); Vfx.burst(box, 'hoa', { n: 9, power: 330 }); } save(); }; });
+        // Thanh sẵn sàng và con dấu "Xong" cho mốc nào làm đủ việc.
+        function sanSang() {
+            const n = moiViec.filter(t => store.tasks.includes(t)).length, phan = n / moiViec.length, hop = $('#lich-san');
+            hop.querySelector('b').textContent = `${n}/${moiViec.length}`;
+            hop.querySelector('i').style.transform = `scaleX(${phan})`;
+            hop.querySelector('span').textContent = !n ? 'Việc nào xong thì tick, coi nhà mình tới đâu rồi.' : n === moiViec.length ? 'Xong hết! Tết này nhà mình nhất xóm.' : phan >= .5 ? 'Quá nửa rồi, đem mứt ra nếm trước được.' : 'Khởi động tốt, làm tiếp nào.';
+            $$('.hoi-days > li').forEach((li, i) => { const viec = D.calendar[i].tasks; li.classList.toggle('lich-du', viec.length > 0 && viec.every((_, j) => store.tasks.includes(`${i}-${j}`))); });
+        }
+        $$('[data-task]').forEach(box => { box.onchange = () => {
+            const li = box.closest('li'), truoc = li.classList.contains('lich-du');
+            store.tasks = store.tasks.filter(t => t !== box.dataset.task); if (box.checked) { store.tasks.push(box.dataset.task); sound('dung'); Vfx.burst(box, 'hoa', { n: 9, power: 330 }); } save();
+            sanSang();
+            if (!truoc && li.classList.contains('lich-du')) { sound('win'); Vfx.celebrate(2, li.querySelector('.lich-hinh')); }
+        }; });
+        sanSang();
         $('#hoi-match').onclick = () => {
             const host = Number($('#hoi-host').value), guest = Number($('#hoi-guest').value), r = D.firstFoot(host, guest);
             $('#hoi-foot').innerHTML = `<h3>${r.title}</h3><p>${r.body}</p><p class="hoi-note">Gia chủ ${r.host}, khách ${r.guest}. ${r.reasons.join(' ')} Ai sinh tháng 1 hoặc tháng 2 có thể vẫn thuộc năm âm lịch trước.</p>`; if (r.score >= 60) { sound('win'); Vfx.burst($('#hoi-foot h3'), 'tim', { n: 12 }); Vfx.burst($('#hoi-foot h3'), 'hoa', { n: 20 }); } else sound('ankhach');
@@ -1252,3 +1267,36 @@ const Hoi = (() => {
     document.addEventListener('DOMContentLoaded', init);
     return { open, add, kit, ten: titleOf, quan: (box, net) => oanquan(box, net) };
 })();
+
+// Hâm sẵn chữ. Mỗi cỡ chữ và độ đậm, lần đầu dùng tới trình duyệt phải chuẩn bị riêng; một trò có hơn chục kiểu nên
+// dồn hết vào lúc mở thì máy yếu khựng nửa giây tới một giây. Ở đây làm dần từng kiểu một lúc máy rảnh và khách đang không chạm gì.
+{
+    const V = 'Be Vietnam Pro', P = 'Phudu', rong = innerWidth >= 1000;
+    // [phông, độ đậm, cỡ px, giãn chữ px]: các kiểu mà từ hai trò trở lên cùng dùng
+    const kieu = [[P, 900, 17.6], [V, 400, 16], [V, 600, 14.72], ...(rong ? [[P, 900, 35.2, .176], [P, 900, 24.8, .124], [V, 400, 14.08], [P, 900, 48, .24]]
+        : [[P, 900, 19.2, .096], [V, 600, 15.2], [V, 600, 14.08], [V, 700, 14.72], [V, 600, 16], [P, 900, 28.8, .144], [V, 400, 15.2]]),
+        [V, 400, 17.28], [V, 700, 14.4], [V, 600, 17.28], [V, 600, 13.76], [V, 400, 14.4], [V, 700, 12.8], [V, 400, 14.72], [V, 700, 13.76],
+        [V, 600, 15.68], [P, 900, 17.6, .088], [V, 400, 19.2], [V, 400, 14.88], [V, 700, 12.16], [V, 400, 13.44], [V, 600, 12.8]];
+    const CHU = 'aăâbcdđeêghiklmnoôơpqrstuưvxy àáảãạ ằắẳẵặ ầấẩẫậ èéẻẽẹ ềếểễệ ìíỉĩị òóỏõọ ồốổỗộ ờớởỡợ ùúủũụ ừứửữự ỳýỷỹỵ ABCDĐEGHIKLMNOPQRSTUVXY 0123456789 .,:!?';
+    const ranh = window.requestIdleCallback ? f => requestIdleCallback(f) : f => setTimeout(f, 120);
+    const MANH = CHU.match(/.{1,9}/gu); // mỗi lát chỉ vài chữ, để không lát nào đủ dài thành một cú khựng
+    let cham = 0, hop = null, manh = 0, nghi = 60;
+    const ban = () => { cham = performance.now(); }, su = ['pointerdown', 'pointermove', 'scroll', 'keydown', 'touchmove'];
+    const buoc = () => {
+        if (!kieu.length) { hop?.remove(); su.forEach(t => removeEventListener(t, ban, true)); return; }
+        // Chỉ làm khi đang ở trang chủ: vòng quay, bốc bao, cào hay trò nào đang chạy đều phải được trọn máy
+        if (document.hidden || performance.now() - cham < 900 || !document.querySelector('#screen-home.active') || document.querySelector('dialog[open]')) { setTimeout(() => ranh(buoc), 700); return; }
+        const [ho, dam, co, gian = 0] = kieu[0], phong = `${dam} ${co}px "${ho}"`;
+        if (!document.fonts.check(phong, 'aạ')) { kieu.shift(); manh = 0; } else { // phông chưa tải thì bỏ qua, không tải thêm chỉ để hâm
+            if (!hop) { hop = document.createElement('div'); hop.setAttribute('aria-hidden', 'true'); hop.style.cssText = 'position:fixed;left:-999px;top:0;width:300px;height:10px;visibility:hidden;pointer-events:none;contain:strict'; document.body.append(hop); }
+            const p = document.createElement('p'); p.style.cssText = `font:${phong};letter-spacing:${gian || 'normal'}${gian ? 'px' : ''}`; p.textContent = MANH[manh]; hop.replaceChildren(p);
+            const t = performance.now(); void p.offsetWidth;
+            nghi = Math.min(400, 40 + (performance.now() - t) * 4); // máy càng yếu càng nghỉ lâu giữa hai lát
+            if (++manh >= MANH.length) { manh = 0; kieu.shift(); }
+        }
+        setTimeout(() => ranh(buoc), nghi);
+    };
+    su.forEach(t => addEventListener(t, ban, { capture: true, passive: true }));
+    const bat = () => setTimeout(() => ranh(buoc), 1500);
+    if (document.readyState === 'complete') bat(); else addEventListener('load', bat);
+}
