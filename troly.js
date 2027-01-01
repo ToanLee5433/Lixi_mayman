@@ -73,10 +73,11 @@ const TroLy = (() => {
         const toi = ++dangDoc, het = () => { if (toi === dangDoc) trangThai('cho'); };
         trangThai('noi', text.length * 110 + 4000); // phòng khi máy không báo đọc xong
         // Chuyện cười, câu đố đã thu sẵn thì Dê kể bằng giọng thu, có nhịp trước câu chốt.
-        if (Giong.cau('de', text, { luon: true, cham: 4000, moi: () => de?.phatAm(), xong: het })) return;
+        const nhip = typeof tocDoc === 'number' ? tocDoc : 1; // người dùng bảo Dê nói chậm lại hay nhanh lên
+        if (Giong.cau('de', text, { nhip, luon: true, cham: 4000, moi: () => de?.phatAm(), xong: het })) return;
         // Giọng đọc trên mạng thì chữ đi qua hãng trình duyệt: lời có số hay thư riêng thì chỉ dùng giọng trong máy.
         const rieng = AiMay.riengTu(text);
-        if (Giong.noi(text, { cao: 1.15, nhanh: 1.04, rieng, tu: () => de?.phatAm(), xong: het })) return;
+        if (Giong.noi(text, { cao: 1.15, nhanh: 1.04 * nhip, rieng, tu: () => de?.phatAm(), xong: het })) return;
         const { v, coDs } = Giong.giongViet();
         if (!bao && synth && coDs && !v) { bao = true; ghiChu('Máy này chưa có giọng đọc tiếng Việt nên Dê chỉ nhép miệng và viết chữ.'); }
         trangThai('noi', lau);

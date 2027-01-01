@@ -41,10 +41,10 @@ const Giong = (() => {
 
     /**
      * Đọc lần lượt các câu thu sẵn của một bộ. Trả false nếu bộ chưa có đủ các câu này (để nơi gọi tự lo).
-     * nghi: giây nghỉ giữa hai câu. vua: tổng số giây được phép, dài hơn thì đọc nhanh lên chút.
+     * nhip: tốc độ người nghe chọn (1 là thường). nghi: giây nghỉ giữa hai câu. vua: tổng số giây được phép, dài hơn thì đọc nhanh lên chút.
      * moi(i): gọi khi bắt đầu câu thứ i. xong(): gọi khi hết (đọc xong, đang tắt tiếng hay tải hỏng), không gọi nếu bị cắt ngang.
      */
-    function cau(bo, ds, { nghi = .28, vua = 0, to = 1.4, cham = 900, luon = false, moi, xong } = {}) {
+    function cau(bo, ds, { nghi = .28, vua = 0, nhip = 1, to = 1.4, cham = 900, luon = false, moi, xong } = {}) {
         ds = [].concat(ds);
         if (!ds.every(c => coThu(bo, c))) return false;
         if (!nghe(luon)) { if (xong) setTimeout(xong); return true; }
@@ -57,7 +57,8 @@ const Giong = (() => {
             if (toi !== luot) return;
             if (!bufs.every(Boolean) || performance.now() - luc > cham || !nghe(luon)) return xong?.();
             const ctx = Sound.ctx, dai = bufs.reduce((s, b) => s + b.duration, 0) + nghi * (bufs.length - 1);
-            const toc = vua && dai > vua ? Math.min(1.14, dai / vua) : 1;
+            // nhip: người nghe chỉnh đọc nhanh chậm; giữ trong khoảng hẹp để giọng không méo.
+            const toc = (vua && dai > vua ? Math.min(1.14, dai / vua) : 1) * Math.min(1.2, Math.max(.85, nhip));
             let at = ctx.currentTime + .02;
             bufs.forEach((buffer, i) => {
                 const src = ctx.createBufferSource(), gain = ctx.createGain();

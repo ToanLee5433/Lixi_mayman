@@ -1,4 +1,4 @@
-// Giọng nhân vật của "Nổ Như Pháo". Câu đọc sẵn (tools/giong/phao.py), mỗi giọng một tệp nhỏ, chỉ tải khi người đó ngồi mâm.
+// Giọng nhân vật của "Nổ Như Pháo". Câu đọc sẵn (tools/giong/tao.py), mỗi giọng một tệp nhỏ, chỉ tải khi người đó ngồi mâm.
 // Một câu có thể ghép từ vài đoạn: ["Ít nhất,", "Ba con", "cua nha!"].
 const PhaoGiong = (() => {
     const vai = new Set(['ti', 'na', 'hai', 'tu', 'ba', 'bac', 'chu', 'co']); // mỗi người một giọng (tools/giong/vai.json)
