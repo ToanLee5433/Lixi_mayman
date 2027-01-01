@@ -1,6 +1,6 @@
 # Đưa Sói Về Ăn Tết lên web
 
-Chỉ làm khi người dùng đã chơi thử và ưng. Nhánh `claude/ma-soi` đã gộp `origin/main` ở `16cd545` (1/1/2027).
+Chỉ làm khi người dùng đã chơi thử và ưng. Nhánh `claude/ma-soi` đã gộp `origin/main` ở `45551f5` (2/1/2027).
 
 Ngày 1/1 người dùng chơi bản đầu và chưa ưng (cân bằng kém, ít vai, vào là chơi luôn). Bản 24 vai có màn chọn vai được làm sau đó; chờ người dùng chơi thử lại. Máy chủ làng phải được đưa lên cùng bản `soi-core.js` mới, vì lệnh `khai` và các vai mới chạy ở máy chủ.
 
@@ -34,6 +34,11 @@ Ngày 1/1 người dùng chơi bản đầu và chưa ưng (cân bằng kém, í
 
 `art/giong/soi.mp3` và `soi-giong-moc.js` là một cặp (đang là `?v=2`), đã nằm trong nhánh, không phải thu lại. Nếu thu lại thì đẩy lên `claude/giong-ma-soi` cho GitHub thu, và tăng số `?v=` của cả hai.
 
+**Còn thiếu giọng cho bản 24 vai, thu sau khi người dùng ưng lời:**
+
+- Ông từ: hai câu kết ván `het_ho` và `het_dia` (đang chỉ hiện chữ, xem `loiTin` trong `soi.js`). Thêm vào `tools/giong/soi-loi.json` rồi thu.
+- Dê: ba câu chỉ đường của trò Sói. Không thu thì `tests/giong.cjs` (nằm trong `npm test`) báo đỏ. Chạy `node tools/giong/loi-co-san.cjs`, đẩy lên một nhánh `claude/giong-*`, tải gói `giong` về rồi commit.
+
 ## Quay lại bản cũ
 
 Quay lại bản Hosting trước đó. Máy chủ làng, luật mới và máy chủ AI để nguyên cũng không sao.
@@ -47,6 +52,8 @@ Sau khi nối Dê Lộc và bộ đếm: `troly`, `dem`, `soi-core`, `ai-may`, `
 Đợt hoàn thiện sau đó: chơi trọn ván ở 390×844 và 360×640 không lỗi; sửa máy quay kẹt sau khi phân xử, thẻ vai thiếu ở màn hết ván, thêm bong bóng lời nói; các bài nhẹ và đóng gói 681 tệp vẫn qua. Độ mượt đo bằng Chrome làm chậm ×4 và ×6 trên máy đang bận nên số dao động; ban đêm và lúc bàn phần lớn khung dưới 36 ms.
 
 Chưa chạy `npm test` đầy đủ, `test:lui`, `test:rooms`.
+
+Bản 24 vai (2/1), sau khi gộp `45551f5`: `soi-core`, `local-tools`, `troly`, `am`, `hoi-logic`, `an-core`, `chay-core`, `ai-may`, `chu` qua; `giong` đỏ vì ba câu Dê nói ở trên; `dem` không chạy được khi chưa đặt `CHROMIUM_PATH`. Máy chủ phòng `tests/soi-may-chu.cjs` và chơi trọn ván ở 390×844, 360×640 qua trước khi gộp.
 
 ## Chưa làm
 

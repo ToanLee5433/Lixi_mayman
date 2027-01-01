@@ -38,7 +38,7 @@
         },
         {
             ten: 'Coi chừng dép bay',
-            loi: 'Mẹ hô “Ăn dép nè!” thì nhìn vòng đỏ: đổi sang làn khác hoặc nhảy lên. Né được thêm 25 điểm, trúng thì mẹ đếm.',
+            loi: 'Chỉ khi bạn vấp, mẹ mới ném dép. Nhìn vòng đỏ rồi đổi làn hoặc nhảy lên: né được thì mẹ tha luôn, thêm 25 điểm.',
             hinh: v => duong(v) + v.hinh('art/3d/n-me-gat.webp?v=me1', 24, 66, 34) + v.o('<svg viewBox="0 0 40 24" aria-hidden="true"><ellipse cx="20" cy="12" rx="17" ry="9" fill="none" stroke="#ff3b30" stroke-width="3"/></svg>', 50, 46, 30, 18) + de(v, 50, 74) + v.mui('M54 72 Q72 70 78 76') + v.chu('Ăn dép nè!', 50, 20, 'do')
         },
         {

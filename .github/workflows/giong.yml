@@ -1,0 +1,97 @@
+# Tạo tệp tiếng nói bằng VieNeu-TTS v3 Turbo (Apache 2.0) trên máy của GitHub, miễn phí với kho công khai.
+# Chỉ chạy khi sửa tools/giong trên nhánh claude/tieng-* hay claude/giong-*. Không đụng tới Firebase, không cần khoá.
+# Mỗi (bộ, vai) một máy cho nhanh; việc "ghep" gom lại thành gói "giong" để tải về rồi commit.
+name: Tạo tiếng nói
+on:
+  push:
+    branches: ['claude/tieng-**', 'claude/giong-**']
+    paths: ['tools/giong/**', '.github/workflows/giong.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tao:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        viec: ['bai:ti phao:ti', 'bai:na phao:na', 'bai:hai phao:hai', 'bai:tu phao:tu', 'bai:ba phao:ba', 'bai:bac phao:bac', 'bai:chu phao:chu', 'bai:co phao:co', 'bai:di', 'loto', 've', 'de:0/3', 'de:1/3', 'de:2/3', 'me mau:me mau:me_b', 'mau:ba_b', 'bai:ti_b phao:ti_b', 'bai:na_b phao:na_b', 'bai:hai_b phao:hai_b', 'bai:tu_b phao:tu_b', 'cho']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/huggingface
+            nghe-lai
+          key: giong-vieneu-3.9.2-v1
+      - name: Cài công cụ
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          pip install -q vieneu==3.9.2 sherpa-onnx soundfile librosa
+      - name: Tải máy nghe lại
+        run: |
+          d=sherpa-onnx-zipformer-vi-int8-2025-04-20
+          if [ ! -d "nghe-lai/$d" ]; then
+            mkdir -p nghe-lai
+            curl -sSL "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/$d.tar.bz2" | tar xj -C nghe-lai
+          fi
+          echo "NGHE_LAI=$PWD/nghe-lai/$d" >> "$GITHUB_ENV"
+      - name: Tạo tiếng
+        env:
+          VIEC: ${{ matrix.viec }}
+        run: |
+          rm -rf art/giong && mkdir -p art/giong
+          PYTHONPATH=tools/giong python tools/giong/tao.py $VIEC
+          mkdir -p phan/art phan/moc
+          cp -r art/giong phan/art/
+          if [ -d ra/mau ]; then cp -r ra/mau phan/; fi
+          if [ -d ra/moc ]; then cp ra/moc/*.json phan/moc/; fi
+          if [ -d ra/thi ]; then cp -r ra/thi phan/; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phan-${{ strategy.job-index }}
+          path: phan
+          retention-days: 3
+  ghep:
+    needs: tao
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          pip install -q soundfile librosa numpy sherpa-onnx
+          d=sherpa-onnx-zipformer-vi-int8-2025-04-20
+          mkdir -p nghe-lai && curl -sSL "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/$d.tar.bz2" | tar xj -C nghe-lai
+          echo "NGHE_LAI=$PWD/nghe-lai/$d" >> "$GITHUB_ENV"
+          git fetch -q --depth=1 origin 0c5ddd957f2fb9eeae5498d90c931cc84726f98f
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: phan-*
+          path: phan
+          merge-multiple: true
+      - name: Ghép mốc và làm mẫu nghe trước, sau
+        run: |
+          export PYTHONPATH=tools/giong
+          python tools/giong/so.py luu
+          rm -rf art/giong && cp -r phan/art/giong art/giong
+          mkdir -p ra/moc ra/mau && cp phan/moc/*.json ra/moc/
+          if [ -d phan/mau ]; then cp phan/mau/*.mp3 ra/mau/; fi
+          if [ -d phan/thi ]; then cp -r phan/thi ra/; fi
+          python tools/giong/tao.py ghep
+          python tools/giong/so.py so
+          mkdir -p ra/tep/art && cp -r art/giong ra/tep/art/
+          cp bai-giong-moc.js phao-giong-moc.js giong-co.js ra/tep/
+          rm -rf ra/moc ra/thi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: giong
+          path: ra
+          retention-days: 14

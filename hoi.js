@@ -356,12 +356,11 @@ const Hoi = (() => {
     }
 
     // ---------- Lô tô ----------
-    function vietVoice() { try { return speechSynthesis.getVoices().find(v => /^vi/i.test(v.lang)); } catch { return null; } }
     function loto() {
         const rivals = ['Bà Năm', 'Chú Tư', 'Bé Na'];
         let mode = 'play', grid, bots, bag, called, marked, live = false, timer, speed = 4200, winner = null, ruot = 0; // ruot: số ruột chọn trước khi rao
         const so = store.lt = { van: 0, thang: 0, chuoi: 0, nhanh: 0, ...store.lt };
-        cleanup.push(() => { clearTimeout(timer); try { speechSynthesis.cancel(); } catch { /* Không có giọng đọc. */ } });
+        cleanup.push(() => { clearTimeout(timer); Giong.ngung(); });
         stage.innerHTML = `<div class="hoi-table hoi-loto">
             <div class="khung hoi-caller">
                 <div class="hoi-ball" id="hoi-ball" aria-live="polite"></div>
@@ -373,16 +372,14 @@ const Hoi = (() => {
             <div class="khung hoi-paper"><div id="hoi-sheet"></div><div id="hoi-sheet-tools"></div>
                 ${segmented('mode', 'Cách chơi', [['play', 'Dò vé'], ['call', 'Rao cho cả nhà']], 'play')}
                 <div class="hoi-options"><label class="hoi-check"><input type="checkbox" id="hoi-fast"> Rao nhanh</label><label class="hoi-check" id="hoi-voice-row"><input type="checkbox" id="hoi-voice" checked> Đọc thành tiếng</label></div></div></div>`;
-        const voiceRow = () => { $('#hoi-voice-row').hidden = !vietVoice(); };
+        const voiceRow = () => { $('#hoi-voice-row').hidden = !(Giong.coThu('loto', 'Số một!') || Giong.giongViet().v); };
         voiceRow();
         try { speechSynthesis.addEventListener('voiceschanged', voiceRow); cleanup.push(() => speechSynthesis.removeEventListener('voiceschanged', voiceRow)); } catch { /* Không hỗ trợ. */ }
-        function speak(text) {
-            const voice = vietVoice();
-            if (!voice || !$('#hoi-voice').checked) return;
-            speechSynthesis.cancel(); Nhac.hush(.4, 3.5);
-            const line = new SpeechSynthesisUtterance(text);
-            line.voice = voice; line.lang = voice.lang; line.rate = speed < 3500 ? 1.15 : 1;
-            speechSynthesis.speak(line);
+        // Câu rao và số thu sẵn bằng giọng người rao; chưa có thì giọng của máy.
+        function speak(ds) {
+            if (!$('#hoi-voice').checked || !Sound.on) return;
+            Nhac.hush(.4, 3.5);
+            if (!Giong.cau('loto', ds, { nghi: .2, vua: speed / 1000 - .15, cham: 1500 })) Giong.noi(ds.join(' '), { cao: 1, nhanh: speed < 3500 ? 1.15 : 1 });
         }
         function drawSheet() {
             $('.hoi-caller #hoi-kinh')?.remove();
@@ -463,7 +460,7 @@ const Hoi = (() => {
             $('#hoi-ball').textContent = n; $('#hoi-ball').classList.remove('pop'); void $('#hoi-ball').offsetWidth; $('#hoi-ball').classList.add('pop'); Vfx.ring($('#hoi-ball'), { size: 230, life: .5, mo: .6, wait: .2 }); Vfx.burst($('#hoi-ball'), 'nhu', { n: 8, power: 260 });
             $('#hoi-verse').innerHTML = `<span class="ve-rao">${verse[0]}<br>${verse[1]}<br></span><b>Số ${D.spell(n)}!</b>`;
             $('#hoi-recent').innerHTML = [...called].slice(-7, -1).reverse().map(x => `<span>${x}</span>`).join('');
-            sound('xucxac', { vol: .7 }); sound('bop', { delay: .2, pitch: 1.1 }); note(3 + n % 6, { delay: .22, vol: .8 }); speak((speed < 3500 ? '' : verse.join(' ') + ' ') + 'Số ' + D.spell(n));
+            sound('xucxac', { vol: .7 }); sound('bop', { delay: .2, pitch: 1.1 }); note(3 + n % 6, { delay: .22, vol: .8 }); speak([...(speed < 3500 ? [] : [verse.join(' ')]), `Số ${D.spell(n)}!`]);
             if (mode === 'call') { const spot = $$('.hoi-ninety span')[n - 1]; spot.classList.add('on'); Vfx.pop(spot, 1.5); }
             else {
                 if (n === ruot) {
@@ -490,7 +487,7 @@ const Hoi = (() => {
             const hangTrung = `<span class="hang-trung">Hàng trúng: ${trung.map(x => x === cuoi ? `<b>${x}</b>` : x).join(' · ')}</span>`;
             if (name === 'Bạn') {
                 $('#hoi-kinh').classList.remove('goi'); $$(`[data-cell^="${row}-"]`).forEach((b, i) => later(() => { b.classList.add('win'); Vfx.pop(b, 1.3); note(4 + i * 2); Vfx.burst(b, 'sao', { n: 7 }); }, beat(i * 110))); later(() => Vfx.celebrate(3, $('.hoi-ticket')), beat(620));
-                $('#hoi-verse').innerHTML = `<b>Kinh! Bạn thắng sau ${called.size} số, lộc ${thuong} hạt dưa.</b>${hangTrung}`; speak('Kinh! Có người kinh rồi bà con ơi!');
+                $('#hoi-verse').innerHTML = `<b>Kinh! Bạn thắng sau ${called.size} số, lộc ${thuong} hạt dưa.</b>${hangTrung}`; speak(['Kinh! Có người kinh rồi bà con ơi!']);
             } else {
                 $('#hoi-verse').innerHTML = `<b>${name} hô Kinh mất rồi!</b>${hangTrung}${D.pick(['Chậm một nhịp thôi. Ván sau gỡ.', 'Nghi có buff nhưng không có bằng chứng.', 'Ngồi cạnh người may, hy vọng lây chút vía.'])}`; sound('thua');
             }
@@ -1270,3 +1267,36 @@ const Hoi = (() => {
     document.addEventListener('DOMContentLoaded', init);
     return { open, add, kit, ten: titleOf, quan: (box, net) => oanquan(box, net) };
 })();
+
+// Hâm sẵn chữ. Mỗi cỡ chữ và độ đậm, lần đầu dùng tới trình duyệt phải chuẩn bị riêng; một trò có hơn chục kiểu nên
+// dồn hết vào lúc mở thì máy yếu khựng nửa giây tới một giây. Ở đây làm dần từng kiểu một lúc máy rảnh và khách đang không chạm gì.
+{
+    const V = 'Be Vietnam Pro', P = 'Phudu', rong = innerWidth >= 1000;
+    // [phông, độ đậm, cỡ px, giãn chữ px]: các kiểu mà từ hai trò trở lên cùng dùng
+    const kieu = [[P, 900, 17.6], [V, 400, 16], [V, 600, 14.72], ...(rong ? [[P, 900, 35.2, .176], [P, 900, 24.8, .124], [V, 400, 14.08], [P, 900, 48, .24]]
+        : [[P, 900, 19.2, .096], [V, 600, 15.2], [V, 600, 14.08], [V, 700, 14.72], [V, 600, 16], [P, 900, 28.8, .144], [V, 400, 15.2]]),
+        [V, 400, 17.28], [V, 700, 14.4], [V, 600, 17.28], [V, 600, 13.76], [V, 400, 14.4], [V, 700, 12.8], [V, 400, 14.72], [V, 700, 13.76],
+        [V, 600, 15.68], [P, 900, 17.6, .088], [V, 400, 19.2], [V, 400, 14.88], [V, 700, 12.16], [V, 400, 13.44], [V, 600, 12.8]];
+    const CHU = 'aăâbcdđeêghiklmnoôơpqrstuưvxy àáảãạ ằắẳẵặ ầấẩẫậ èéẻẽẹ ềếểễệ ìíỉĩị òóỏõọ ồốổỗộ ờớởỡợ ùúủũụ ừứửữự ỳýỷỹỵ ABCDĐEGHIKLMNOPQRSTUVXY 0123456789 .,:!?';
+    const ranh = window.requestIdleCallback ? f => requestIdleCallback(f) : f => setTimeout(f, 120);
+    const MANH = CHU.match(/.{1,9}/gu); // mỗi lát chỉ vài chữ, để không lát nào đủ dài thành một cú khựng
+    let cham = 0, hop = null, manh = 0, nghi = 60;
+    const ban = () => { cham = performance.now(); }, su = ['pointerdown', 'pointermove', 'scroll', 'keydown', 'touchmove'];
+    const buoc = () => {
+        if (!kieu.length) { hop?.remove(); su.forEach(t => removeEventListener(t, ban, true)); return; }
+        // Đang chơi, đang chạm hay trang bị che thì nhường, lát nữa thử lại
+        if (document.hidden || performance.now() - cham < 900 || document.querySelector('#screen-hoi.active')) { setTimeout(() => ranh(buoc), 700); return; }
+        const [ho, dam, co, gian = 0] = kieu[0], phong = `${dam} ${co}px "${ho}"`;
+        if (!document.fonts.check(phong, 'aạ')) { kieu.shift(); manh = 0; } else { // phông chưa tải thì bỏ qua, không tải thêm chỉ để hâm
+            if (!hop) { hop = document.createElement('div'); hop.setAttribute('aria-hidden', 'true'); hop.style.cssText = 'position:fixed;left:-999px;top:0;width:300px;height:10px;visibility:hidden;pointer-events:none;contain:strict'; document.body.append(hop); }
+            const p = document.createElement('p'); p.style.cssText = `font:${phong};letter-spacing:${gian || 'normal'}${gian ? 'px' : ''}`; p.textContent = MANH[manh]; hop.replaceChildren(p);
+            const t = performance.now(); void p.offsetWidth;
+            nghi = Math.min(400, 40 + (performance.now() - t) * 4); // máy càng yếu càng nghỉ lâu giữa hai lát
+            if (++manh >= MANH.length) { manh = 0; kieu.shift(); }
+        }
+        setTimeout(() => ranh(buoc), nghi);
+    };
+    su.forEach(t => addEventListener(t, ban, { capture: true, passive: true }));
+    const bat = () => setTimeout(() => ranh(buoc), 1500);
+    if (document.readyState === 'complete') bat(); else addEventListener('load', bat);
+}

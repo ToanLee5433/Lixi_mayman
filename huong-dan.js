@@ -13,7 +13,7 @@ const HuongDan = (() => {
         soi: ['Sói Về Ăn Tết', 'art/3d/soi-bia.webp?v=2', 'hd-soi.js?v=2'],
         oanquan: ['Ô ăn quan', 'art/3d/i-banquan.webp?v=tro7', 'hd-quan.js?v=hd2'],
         duxuan: ['Du xuân rước lộc', 'art/3d/xuan-bia.webp?v=xuan3', 'hd-xuan.js?v=hd1'],
-        dechay: ['Mẹ đếm tới ba!', 'art/3d/chay-bia.webp?v=me1', 'hd-chay.js?v=me1'],
+        dechay: ['Mẹ đếm tới ba!', 'art/3d/chay-bia.webp?v=me1', 'hd-chay.js?v=dep1'],
         vedoan: ['Vẽ đoán Tết', 'art/3d/ve-bia.webp?v=ve1', 'hd-vedoan.js?v=hd2'],
         doantranh: ['Đoán tranh', 'art/3d/dau-vui.webp?v=net1', 'hd-vedoan.js?v=hd2'],
         tamsao: ['Tam sao thất bản', 'art/3d/dau-soc.webp?v=net1', 'hd-vedoan.js?v=hd2'],

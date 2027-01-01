@@ -73,28 +73,24 @@ const TroLy = (() => {
     // ---------- Giọng đọc ----------
     const synth = window.speechSynthesis;
     let dangDoc = 0, moKhoa = false;
-    const giongViet = () => { const ds = synth?.getVoices() || []; const vi = ds.filter(v => /^vi([-_]|$)/i.test(v.lang)); return { v: vi.find(v => v.localService) || vi[0], coDs: ds.length > 0 }; };
-    function ngungDoc() { dangDoc++; synth?.cancel(); if (trang === 'noi') trangThai('cho'); }
+    function ngungDoc() { dangDoc++; Giong.ngung(); if (trang === 'noi') trangThai('cho'); }
     // iPhone chỉ cho đọc sau một lần chạm, nên mở khoá ngay lúc người dùng bấm.
     function moGiong() { if (moKhoa || !synth || !voiceOn) return; moKhoa = true; try { synth.speak(new SpeechSynthesisUtterance('')); } catch { /* máy không có giọng */ } }
     function docTo(text) {
         ngungDoc();
-        const lau = Math.min(9000, 600 + text.length * 55), { v, coDs } = giongViet();
-        // Giọng đọc trên mạng thì chữ đi qua hãng trình duyệt: lời có số hay thư riêng thì thôi đọc.
-        const doc_ = voiceOn && synth && (v ? v.localService || !AiMay.riengTu(text) : !coDs);
-        if (!doc_) {
-            if (voiceOn && !bao && synth && coDs && !v) { bao = true; ghiChu('Máy này chưa có giọng đọc tiếng Việt nên Dê chỉ nhép miệng và viết chữ.'); }
-            return trangThai('noi', lau);
-        }
-        const toi = ++dangDoc, cau = text.replace(/\n+/g, '. ').match(/[^.!?…]+[.!?…]*/g) || [text];
-        trangThai('noi', cau.join('').length * 110 + 2500); // phòng khi máy không báo đọc xong
-        cau.forEach((c, i) => {
-            const u = new SpeechSynthesisUtterance(c.trim());
-            u.lang = 'vi-VN'; if (v) u.voice = v; u.rate = 1.08 * tocDoc; u.pitch = 1.35;
-            u.onboundary = () => de?.phatAm();
-            u.onend = u.onerror = () => { if (toi === dangDoc && i === cau.length - 1) trangThai('cho'); };
-            synth.speak(u);
-        });
+        const lau = Math.min(9000, 600 + text.length * 55);
+        if (!voiceOn) return trangThai('noi', lau);
+        const toi = ++dangDoc, het = () => { if (toi === dangDoc) trangThai('cho'); };
+        trangThai('noi', text.length * 110 + 4000); // phòng khi máy không báo đọc xong
+        // Chuyện cười, câu đố đã thu sẵn thì Dê kể bằng giọng thu, có nhịp trước câu chốt.
+        const nhip = typeof tocDoc === 'number' ? tocDoc : 1; // người dùng bảo Dê nói chậm lại hay nhanh lên
+        if (Giong.cau('de', text, { nhip, luon: true, cham: 4000, moi: () => de?.phatAm(), xong: het })) return;
+        // Giọng đọc trên mạng thì chữ đi qua hãng trình duyệt: lời có số hay thư riêng thì chỉ dùng giọng trong máy.
+        const rieng = AiMay.riengTu(text);
+        if (Giong.noi(text, { cao: 1.15, nhanh: 1.04 * nhip, rieng, tu: () => de?.phatAm(), xong: het })) return;
+        const { v, coDs } = Giong.giongViet();
+        if (!bao && synth && coDs && !v) { bao = true; ghiChu('Máy này chưa có giọng đọc tiếng Việt nên Dê chỉ nhép miệng và viết chữ.'); }
+        trangThai('noi', lau);
     }
 
     // ---------- Khung ----------
@@ -231,7 +227,8 @@ const TroLy = (() => {
                 : 'Bạn đang dở màn này đó. Vẫn qua ' + v.ten + ' chứ?',
             [button('Đi luôn', 'btn btn-sm btn-red', lam), button('Thôi', 'btn btn-sm', () => { pending = null; noi('Ừ thì thôi, Dê ngồi đây gặm mứt chờ.'); })]);
     }
-    function docNgoai(text) { const { v, coDs } = giongViet(); if (!synth || (!v && coDs)) return; const u = new SpeechSynthesisUtterance(text); u.lang = 'vi-VN'; if (v) u.voice = v; u.pitch = 1.35; synth.speak(u); }
+    // Gọi lúc khung Dê vừa đóng: sự kiện đóng tới trễ và cắt tiếng đang đọc, nên đợi nó qua rồi mới nói.
+    function docNgoai(text) { setTimeout(() => { if (!Giong.cau('de', text, { luon: true, cham: 4000 })) Giong.noi(text, { cao: 1.15 }); }, 60); }
 
     // Viên nhỏ sau khi Dê đã mở giúp: xem cách chơi hoặc gọi Dê tiếp.
     let vien, hetVien = 0;
