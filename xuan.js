@@ -42,7 +42,7 @@ const Xuan = (() => {
     const vatLay = { ongtre: 1, tuimuoi: 2, cuonchu: 4, canhloc: 8 };
 
     let canhMo = null, van = null;
-    const taiCanh = bao => canhMo ||= import('./xuan-canh.js?v=cd7').then(async m => ({ m, kho: await m.tai(bao, nho.cg) })).catch(e => { canhMo = null; throw e; });
+    const taiCanh = bao => canhMo ||= import('./xuan-canh.js?v=cd8').then(async m => ({ m, kho: await m.tai(bao, nho.cg) })).catch(e => { canhMo = null; throw e; });
 
     /** three.js cần WebGL 2; máy không có thì khỏi tải cảnh 3D. */
     let coGL2 = null; const coGL = () => { if (coGL2 === null) try { const g = document.createElement('canvas').getContext('webgl2'); coGL2 = !!g; g?.getExtension('WEBGL_lose_context')?.loseContext(); } catch { coGL2 = false; } return coGL2; };
@@ -70,7 +70,7 @@ const Xuan = (() => {
         return api;
     }
 
-    let leMo = null; const taiLe = () => leMo ||= import('./xuan-chua-le.js?v=cd7').catch(e => { leMo = null; throw e; });
+    let leMo = null; const taiLe = () => leMo ||= import('./xuan-chua-le.js?v=cd8').catch(e => { leMo = null; throw e; });
 
     function choi(o = {}) { // o: { ban, tiep, lua: {lua, ten}, boc: chỉ ra đình bốc số rồi về, chua: chỉ vào chùa lễ rồi về }
         if (o.boc && !coGL()) return bocPhang(); van?.dong(true);
@@ -86,7 +86,7 @@ const Xuan = (() => {
         document.body.append(nen); document.body.classList.add('gop-dang-choi');
         const $ = s => nen.querySelector(`[data-c=${s}]`), ve = nen.querySelector('canvas'), viec = $('viec');
         let nutChe = null, doiAo = null, tuChonAo = false, banLuc = 0, timBan = null, timLuc = 0, conLuc = -9, tayChu = null, canh = null, dongRoi = false, khung = 0, truoc = 0, t = 0, dan = null, cam = null, buoc = '', nga = 'tay', lua = null, che = false, tb = 16, chat = 1, demKhung = 0, sangXong = false, bungLuc = 0, daThuong = 0, dangViec = false, tatRoi = false, ban = o.ban || null, guiCu = '', guiLuc = 0, loiNoi = 0, lanNoi = 0, dai = 0, songSang = null, ngung = false, chuongLan = 0;
-        const p = { x: 0, z: 84, y: 0, ti: 1, h: Math.PI, v: 0, tay: 'longden', dang: '', deo: new Set(), lua: 0, bung: 0 }, phim = new Set(), S = { nhang: 0, tho: false, xuan: 0, phao: false, sucsac: null, nhip: false, keo: null, ong: null, the: null, bao: null, tui: null, may: null, anToi: false, ba: '', tu: null, cuon: null, hoa: [], vit: null, trau: null, mua: false, lan: null, chua: null, nhin: null, nhinDuoc: false }, daThap = new Set(), khachNoi = {};
+        const p = { x: 0, z: 84, y: 0, ti: 1, h: Math.PI, v: 0, tay: 'longden', dang: '', deo: new Set(), lua: 0, bung: 0 }, phim = new Set(), S = { nhang: 0, tho: false, xuan: 0, phao: false, sucsac: null, nhip: false, keo: null, ong: null, the: null, bao: null, tui: null, may: null, anToi: false, ba: '', tu: null, cuon: null, hoa: [], vit: null, trau: null, mua: false, lan: null, chua: null, nhin: null, nhinDuoc: false, cham: null }, daThap = new Set(), khachNoi = {};
         const kq = { nhip: 0, chu: '', loc: '', que: null, hoiGi: 0, chuc: 0, hoa: 0, ky: [], doan: 0 }, theo = [], vet = []; let chuoi = 0, chuoiLuc = 0, chamDoan = 0;
         const cho = ms => new Promise(r => setTimeout(r, ms)), het = () => { if (dongRoi) throw new Error('dong'); };
         const kichThuoc = new ResizeObserver(() => canh?.co()); kichThuoc.observe(ve);
@@ -381,7 +381,7 @@ const Xuan = (() => {
         }
 
         // ---------- Điều khiển ----------
-        let nam = null, xem = null; ve.addEventListener('pointerdown', e => { if (!S.chua || !S.nhinDuoc) return; xem = { id: e.pointerId, x: e.clientX, y: e.clientY }; try { ve.setPointerCapture(e.pointerId); } catch { /* vẫn nhìn được */ } }); ve.addEventListener('pointermove', e => { if (!xem || xem.id !== e.pointerId || !S.nhin) return; S.nhin = [Math.max(-1.25, Math.min(1.25, S.nhin[0] + (e.clientX - xem.x) * .005)), Math.max(-.3, Math.min(.35, S.nhin[1] + (e.clientY - xem.y) * .002))]; xem.x = e.clientX; xem.y = e.clientY; }); for (const s of ['pointerup', 'pointercancel']) ve.addEventListener(s, () => { xem = null; });
+        let nam = null, xem = null; ve.addEventListener('pointerdown', e => { if (!S.chua || !S.nhinDuoc) return; xem = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }; try { ve.setPointerCapture(e.pointerId); } catch { /* vẫn nhìn được */ } }); ve.addEventListener('pointermove', e => { if (!xem || xem.id !== e.pointerId || !S.nhin) return; const gh = S.chua?.ngoai ? 3.14 : 1.25; S.nhin = [Math.max(-gh, Math.min(gh, S.nhin[0] + (e.clientX - xem.x) * .005)), Math.max(-.3, Math.min(.35, S.nhin[1] + (e.clientY - xem.y) * .002))]; xem.x = e.clientX; xem.y = e.clientY; }); for (const s of ['pointerup', 'pointercancel']) ve.addEventListener(s, e => { if (s === 'pointerup' && xem?.id === e.pointerId && S.cham && Math.hypot(e.clientX - xem.x0, e.clientY - xem.y0) < 12) { const k = ve.getBoundingClientRect(); S.cham(e.clientX - k.left, e.clientY - k.top); } xem = null; });
         ve.onpointerdown = e => { if (dangViec || nam) return; nam = { id: e.pointerId, x: e.clientX, y: e.clientY, luc: performance.now(), keo: false }; try { ve.setPointerCapture(e.pointerId); } catch { /* vẫn đi được */ } };
         ve.onpointermove = e => { if (!nam || nam.id !== e.pointerId || dangViec) return; const x = e.clientX - nam.x, y = e.clientY - nam.y, l = Math.hypot(x, y); if (e.pointerType === 'mouse' && e.buttons === 2) { canh.xoayMay(-e.movementX * .006); return; } if (!nam.keo && l < 10) return; nam.keo = true; const k = Math.min(1, l / 56); cam = { x: x / l * k, y: -y / l * k }; const c = $('can'); c.hidden = false; const r = nen.getBoundingClientRect(); c.style.transform = `translate(${nam.x - r.left}px,${nam.y - r.top}px)`; c.firstChild.style.transform = `translate(${x / l * k * 40}px,${y / l * k * 40}px)`; };
         const nha2 = e => { if (!nam || nam.id !== e.pointerId) return; const q = nam; nam = null; cam = null; $('can').hidden = true; if (!q.keo && e.type === 'pointerup' && performance.now() - q.luc < 350 && !dangViec) { const r = ve.getBoundingClientRect(), d = canh.cham(e.clientX - r.left, e.clientY - r.top); if (d && Math.hypot(d.x - p.x, d.z - p.z) < 45) { const [x, z] = C.giu(d.x, d.z); dan = C.loi(p, { x, z }); canh.phun(x, .2, z, 8, { m: ['#ffd263'], luc: 1, len: 1, co: .1, song: .5 }); } } }; ve.onpointerup = ve.onpointercancel = nha2; ve.oncontextmenu = e => e.preventDefault();

@@ -47,7 +47,7 @@ export async function diLe(m) {
     const mayH = (ex, ey, ez, nx, ny, nz, f = 56) => { S.may = { e: [ex, ey, ZH + ez], n: [nx, ny, ZH + nz], f, xa: 0 }; };
     const dungH = (x, z, h = PI) => { p.x = x; p.z = ZH + z; p.h = h; };
     async function moQuanThe(hoiNao) {
-        const mo = await doi(import('./xuan-hoi-canh.js?v=cd7')); ZH = mo.ZH; quanThe = canh.hoi(mo.dungHoi);
+        const mo = await doi(import('./xuan-hoi-canh.js?v=cd8')); ZH = mo.ZH; quanThe = canh.hoi(mo.dungHoi);
         c.ngoai = true; c.dem = false; c.hoi = hoiNao; c.san = () => []; S.anToi = false; p.y = 0; p.v = 0; p.dang = ''; p.tay = ''; p.ti = .9;
     }
     /** Đi bộ theo các điểm, máy quay theo sau lưng. */
@@ -58,35 +58,43 @@ export async function diLe(m) {
         p.v = 0;
     }
     const chang = async (ten, chu, nut) => { const $v = bang(ten, chu, `<button class="btn btn-gold btn-block" data-v="g">${nut}</button>`); await bam($v('g')); an(); };
-    /** Ngày thường: qua tam quan ngoại, đi vòng đường hồ, vào cổng bên của tam quan nội tới trước chùa Phật. */
+    /** Đi dạo tự do quanh chùa (sơ đồ chạm để đi). Đang đứng ở cảnh ngoài trời. */
+    async function dao(batDau, xong) {
+        const mo = await doi(import('./xuan-keo-dao.js?v=cd8')); het();
+        await mo.daoChua(m, { dungH, mayH, bang, doi, het, ZH }, { batDau, xong }); an();
+    }
+    /** Ngày thường: qua tam quan ngoại, đi vòng đường hồ, qua cổng đá bên tam quan nội tới trước chùa Phật. */
     async function diVao() {
         await toi(true); await moQuanThe(null);
         dungH(0, 40); mayH(0, 5.5, 50, 0, 2.6, 31, 54); canh.catMay(); await toi(false);
-        await chang('Tam quan chùa Keo', 'Chùa Keo ở xã Vũ Tiên, tỉnh Hưng Yên. Qua tam quan ngoại là hồ nước trước chùa.', 'Đi qua tam quan');
+        const $t = bang('Tam quan chùa Keo', 'Chùa Keo ở xã Vũ Tiên, tỉnh Hưng Yên. Qua tam quan ngoại là hồ nước trước chùa.', '<button class="btn btn-gold btn-block" data-v="g">Đi vào lễ</button><button class="btn btn-block xuan-dao" data-v="dao">Đi dạo quanh chùa trước</button>');
+        const chon = await doi(new Promise(r => { $t('g').onclick = () => r(false); $t('dao').onclick = () => r(true); })); het(); an();
+        if (chon) { await dao('cong', 'Vào lễ Phật'); await toi(true); c.ngoai = false; c.san = null; c.hoi = hoi?.id || null; return; }
         await di([[0, 40], [0, 29]], 2200, 2.5, 6);
-        mayH(8.5, 6.2, 19.5, -.5, 1.2, 30, 58);
-        await chang('Đường quanh hồ', 'Người đi lễ theo đường đá vòng qua hồ rồi mới tới tam quan nội.', 'Đi quanh hồ');
-        await di([[0, 29], [22, 28.6], [22, 3], [6.1, 2.6]], 7000, 5.6, 8.5, true);
-        mayH(5.9, 5.8, 14.5, 5.3, 1, 0, 56);
-        await chang('Tam quan nội', 'Đôi cánh cửa giữa chạm rồng đóng lại, người đi lễ vào bằng cổng bên.', 'Vào cổng bên');
-        await di([[6.1, 2.6], [6.1, -2], [.6, -7], [0, -15]], 3600, 4.4, 6.5);
+        mayH(9, 7, 37, -2, 0, 12, 58);
+        await chang('Đường quanh hồ', 'Chùa có hồ bao ba mặt. Người đi lễ theo đường gạch vòng quanh đầu hồ rồi mới tới tam quan nội.', 'Đi quanh hồ');
+        await di([[0, 28.6], [43.4, 28.6], [43.4, 2.2], [16, 2.2]], 8500, 5.6, 8.5, true);
+        mayH(8, 5.6, 16, 10, 1.4, -1, 58);
+        await chang('Tam quan nội', 'Đôi cánh cửa giữa chạm rồng đóng lại, người đi lễ vào bằng cổng đá bên.', 'Vào cổng bên');
+        await di([[16, 2.2], [16, -2.8], [14.3, -16.4], [0, -16.4]], 4200, 4.4, 6.5);
         await toi(true); c.ngoai = false; c.san = null; c.hoi = hoi?.id || null;
     }
     /** Lễ Phật xong: sang đền Thánh ở phía sau rồi ra gác chuông. */
     async function sangDen() {
         await toi(true); const truoc = c.hoi; await moQuanThe(null);
-        dungH(11.6, -18); mayH(11.6, 4.8, -10.5, 11.6, .8, -21, 58); canh.catMay(); await toi(false);
-        await di([[11.6, -18], [11.6, -40.6], [0, -41.2]], 4800);
+        dungH(10.2, -17.6); mayH(10.2, 4.8, -10, 10.2, .8, -22, 58); canh.catMay(); await toi(false);
+        await di([[10.2, -17.6], [10.2, -23], [9.4, -33], [9.4, -40.9], [0, -40.9]], 5200, 3.9, 6);
         dungH(-.6, -43.4); mayH(0, 2.5, -39.2, 0, 1.0, -46.6, 64);
         await chang('Đền Thánh', 'Sau chùa Phật là đền thờ Thiền sư Dương Không Lộ: Giá Roi, Thiêu Hương, Phụ Quốc rồi Thượng Điện. Lễ Thánh thì chắp tay vái.', 'Chắp tay vái');
         p.dang = 'vai'; for (let i = 0; i < 3; i++) { keu('cac', { vol: .3, pitch: .8 }); await cho(800 * nhanh + 100); } p.dang = '';
         mayH(4.4, 2.35, -46.8, 5.3, 1.3, -49.9, 60);
         await chang('Thiêu Hương', 'Hai đầu hiên có đôi ngựa gỗ, một hồng một bạch. Trong cùng là Thượng Điện, cung cấm, thường đóng cửa.', 'Ra gác chuông');
-        await toi(true); dungH(2, -40.2); mayH(-5.5, 5.2, -40.2, 5.5, .8, -40.6, 58); canh.catMay(); await toi(false);
-        await di([[2, -40.2], [11.6, -40.8], [11.6, -68.5], [2.2, -70.6]], 5600, 5.4, 7.5);
-        dungH(2.2, -70.6, PI + .4); mayH(12.5, 8.2, -59.5, 0, 3.9, -75.5, 58);
-        const $g = bang('Gác chuông', 'Ba tầng, mười hai mái. Tầng một treo khánh đá, tầng hai treo chuông đồng lớn, trên cùng là chuông nhỏ.', '<div class="cap-nut"><button class="btn" data-v="c">Nghe chuông</button><button class="btn btn-gold" data-v="g">Lễ xong</button></div>');
-        $g('c').onclick = () => keu('chuong', { vol: .8, pitch: .75 }); await bam($g('g')); an();
+        await toi(true); dungH(2, -40.9); mayH(-5.5, 5.2, -40.4, 5.5, .8, -40.9, 58); canh.catMay(); await toi(false);
+        await di([[2, -40.9], [9.4, -40.9], [9.4, -68.3], [2.2, -68.6]], 5600, 4.6, 6.5);
+        dungH(2.2, -68.6, PI + .4); mayH(10.6, 7.5, -57, 0, 3.8, -72.5, 58);
+        const $g = bang('Gác chuông', 'Ba tầng, mười hai mái. Tầng một treo khánh đá, tầng hai treo chuông đồng lớn, trên cùng là chuông nhỏ.', '<div class="cap-nut"><button class="btn" data-v="c">Nghe chuông</button><button class="btn btn-gold" data-v="g">Lễ xong</button></div><button class="text-button xuan-dao" data-v="dao">Đi dạo quanh chùa</button>');
+        $g('c').onclick = () => keu('chuong', { vol: .8, pitch: .75 }); const chon = await doi(new Promise(r => { $g('g').onclick = () => r(false); $g('dao').onclick = () => r(true); })); het(); an();
+        if (chon) await dao('gacchuong', 'Lễ xong');
         await toi(true); c.ngoai = false; c.san = null; c.hoi = truoc;
     }
     async function sanHoi() {

@@ -254,6 +254,8 @@ export function dungCanh(canvas, khoDau, { nhe = false, giu = false, chiChua = f
         nganTu(n, ra = .34, dx = 0, dy = 0) { const [x, y] = n ? nganO(n) : [0, 1.207], s = Math.sin(C.TU.quay), c = Math.cos(C.TU.quay), a = x + dx; return [C.TU.x + a * c + ra * s, y + dy, C.TU.z - a * s + ra * c]; },
         danhChuong() { chuongV = .9; chayV = 1; }, xoaSang() { du.fill(0); suaSang = true; nhaSang.clear(); },
         chieu(x, y, z) { v3.set(x, y, z).project(cam); return [(v3.x + 1) / 2 * canvas.clientWidth, (1 - v3.y) / 2 * canvas.clientHeight, v3.z < 1]; },
+        /** Điểm [x, z] trên mặt đất dưới ngón tay (px, py trong khung hình); null nếu chạm lên trời. */
+        chamDat(px, py) { v3.set(px / canvas.clientWidth * 2 - 1, 1 - py / canvas.clientHeight * 2, .5).unproject(cam).sub(cam.position); const t = -cam.position.y / v3.y; return t > 0 && Number.isFinite(t) ? [cam.position.x + v3.x * t, cam.position.z + v3.z * t] : null; },
         /** Điểm trên mặt đất dưới ngón tay. */
         cham(px, py) { v3.set(px / canvas.clientWidth * 2 - 1, 1 - py / canvas.clientHeight * 2, .5).unproject(cam).sub(cam.position); if (v3.y > -.02) return null; const k = -cam.position.y / v3.y; return { x: cam.position.x + v3.x * k, z: cam.position.z + v3.z * k }; },
         get huongMay() { return mq.h; }, xoayMay(d) { mq.tay = Math.max(-2.6, Math.min(2.6, (mq.tay || 0) + d)); mq.tayLuc = 2.5; }, catMay() { mq.moi = true; },
