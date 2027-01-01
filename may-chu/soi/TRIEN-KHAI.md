@@ -2,6 +2,8 @@
 
 Chỉ làm khi người dùng đã chơi thử và ưng. Nhánh `claude/ma-soi` đã gộp `origin/main` ở `16cd545` (1/1/2027).
 
+Ngày 1/1 người dùng chơi bản đầu và chưa ưng (cân bằng kém, ít vai, vào là chơi luôn). Bản 24 vai có màn chọn vai được làm sau đó; chờ người dùng chơi thử lại. Máy chủ làng phải được đưa lên cùng bản `soi-core.js` mới, vì lệnh `khai` và các vai mới chạy ở máy chủ.
+
 ## Thứ tự
 
 1. **Gộp vào main.** Nếu main đã đi tiếp thì gộp lại; các tệp hay vướng là `index.html`, `cho.js`, `package.json`, `tools/prepare-hosting.cjs`. Hai tệp sau trên main có chỗ xuống dòng chỉ bằng CR, nên lấy bản của main rồi chèn lại phần của Sói: một lệnh `node tests/soi-core.cjs` trong `npm test`, và hai dòng tệp Sói trong danh sách đóng gói.
@@ -49,3 +51,4 @@ Chưa chạy `npm test` đầy đủ, `test:lui`, `test:rooms`.
 ## Chưa làm
 
 - Chưa đo và nghe trên điện thoại thật.
+- Số cân bằng đo bằng người máy chơi với người máy, chưa có ván người thật nào kiểm lại.

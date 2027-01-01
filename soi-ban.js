@@ -7,7 +7,7 @@ const SoiBan = (() => {
     const mayChu = () => { try { const x = tren && localStorage.getItem('lixi-soi-may'); if (x) return x; } catch { /* bỏ qua */ } return tren ? `http://${location.hostname}:8787` : 'https://lixi-masoi.lixi-may-man.workers.dev'; };
     const LOI = {
         khong: 'Không thấy làng này. Kiểm tra lại mã giúp mình nhé.', co: 'Mã này có người dùng rồi.', day: 'Làng đã đủ 16 người. Rủ nhau mở làng khác nhé.',
-        ten: 'Cho xin cái tên để cả làng còn gọi.', ve: 'Phiên đăng nhập hết hạn. Tải lại trang rồi vào lại nhé.', noikhac: 'Bạn vừa mở làng này ở một thẻ khác. Thẻ này dừng lại.',
+        ten: 'Cho xin cái tên để cả làng còn gọi.', vai: 'Bộ vai chưa chơi được với số người này. Chủ làng chỉnh lại nhé.', ve: 'Phiên đăng nhập hết hạn. Tải lại trang rồi vào lại nhé.', noikhac: 'Bạn vừa mở làng này ở một thẻ khác. Thẻ này dừng lại.',
         chu: 'Chỉ chủ làng làm được việc này.', it: 'Cần ít nhất 5 người mới chơi được. Rủ thêm nhé.', mang: 'Chưa nối được máy chủ làng. Kiểm tra mạng rồi thử lại nhé.'
     };
 
@@ -111,68 +111,76 @@ const SoiBan = (() => {
     const TEN_MAY = ['Cô Út', 'Chú Ba', 'Bác Cả', 'Bà Nội', 'Dì Sáu', 'Anh Hai', 'Chị Tư', 'Tí', 'Na', 'Ông Năm', 'Cậu Mười'];
     const NOI_BAN = {
         nghi: ['Tui thấy {ten} im quá nha.', '{ten} nói gì nghe lạ lạ.', 'Đêm qua tui nghe tiếng động phía {ten}.', 'Cứ để ý {ten} giùm tui.', '{ten} cười hơi nhiều đó.'],
+        quẻ: ['Thầy bói chỉ rồi kìa, còn nghĩ gì nữa với {ten}.', 'Nghe {ai} nói vậy, tui ngó {ten} à nha.'],
+        phieu: ['Hôm qua {ten} bỏ phiếu lạ lắm.', 'Ai để ý {ten} bỏ phiếu cho ai hông?'],
+        doi: ['Hai người cùng xưng một vai, phải có người xạo!', 'Một trong hai đứa đó là sói, chắc luôn.'],
         do: ['Oan quá, tui chỉ gói bánh thôi!', 'Ai đời sói mà đi phụ rửa lá dong hả?', 'Nghĩ lại đi bà con ơi.'],
-        boi: ['Tui gieo quẻ rồi, {ten} là sói đó!'],
-        chung: ['Chưa biết nghi ai hết trơn.', 'Nói đi mọi người, im là đáng ngờ.', 'Mứt gừng ngon ghê, mà thôi, bàn tiếp.']
+        chung: ['Chưa biết nghi ai hết trơn.', 'Nói đi mọi người, im là đáng ngờ.', 'Mứt gừng ngon ghê, mà thôi, bàn tiếp.', 'Có ai soi được gì chưa?']
     };
-    function lang(ten, mat, n = 7) {
+    /** Làng tập: n người, bộ vai theo cfg; bà con máy suy luận bằng SoiMay, chỉ biết đúng phần của mình. */
+    function lang(ten, mat, n = 8, cfg = {}) {
         const C = SoiCore, t = khung(); t.local = true; t.ma = 'TAPCHOI';
-        let S = C.taoPhong('TAPCHO', Date.now()), hen = [], dong = false, chang = '';
+        let S = C.taoPhong('TAPCHO', Date.now()), hen = [], dong = false, chang = '', daKhai = 0;
         const u = i => i ? 'may' + i : 'ban';
         C.vao(S, 'ban', ten, mat);
         TEN_MAY.slice().sort(() => Math.random() - .5).slice(0, n - 1).forEach((x, k) => C.vao(S, u(k + 1), x, k + 1));
-        S.cfg.nhanh = false; S.cfg.che = 'moi'; S.cfg.tapChoi = true;
+        C.lam(S, 'ban', { t: 'cfg', che: 'moi', ...cfg }, Date.now());
+        const nhanh = !!S.cfg.nhanh;
+        S.cfg.tapChoi = true;
+        let dau = [];
         const phat = () => { if (!dong) t.nhan(C.xem(S, 'ban', Date.now())); };
         const sau = (ms, fn) => hen.push(setTimeout(() => { if (!dong) fn(); }, ms));
         const lam = (i, m) => { const kq = C.lam(S, u(i), m, Date.now()); if (kq.ok) phat(); return kq; };
         const boc = a => a[Math.floor(Math.random() * a.length)];
-        // Bà con máy nghĩ đơn giản mà có lý: sói đánh người không phải sói, thầy bói tin quẻ mình, ai bị chỉ nhiều thì bị nghi thêm.
+        const nghi = i => SoiMay.lam(C.xem(S, u(i), Date.now()), dau[i] ||= SoiMay.taoDau());
+        // Câu nói đi theo lý do thật của người máy: có hai người cùng xưng, có quẻ, hay chỉ là linh cảm.
+        const noi = (i, x) => {
+            const v = S.van, boi = v.khai.filter(c => c.vai === 'boi' && c.x === x && c.kq && c.g !== i).at(-1);
+            const doi = v.khai.filter(c => c.vai === 'boi').length > 1 && new Set(v.khai.filter(c => c.vai === 'boi').map(c => c.g)).size > 1;
+            const loai = boi && Math.random() < .7 ? 'quẻ' : doi && Math.random() < .4 ? 'doi' : v.log.some(l => l.k === 'bo') && Math.random() < .25 ? 'phieu' : Math.random() < .75 ? 'nghi' : 'chung';
+            return boc(NOI_BAN[loai]).replace('{ten}', S.ghe[x]?.n || 'ai đó').replace('{ai}', boi ? S.ghe[boi.g].n : '');
+        };
+        // Một lượt của người máy. Ban ngày thì rải ra cho giống người thật: nhận vai, chỉ tay, nói, rồi mới sẵn sàng.
+        function luot(i, tre) {
+            sau(tre, () => {
+                const v = S.van; if (!v || v.pha === 'het') return;
+                const viec = nghi(i);
+                for (const a of viec) {
+                    if (v.pha === 'ban' && a.t === 'san') { sau(6000 + Math.random() * 9000, () => lam(i, a)); continue; }
+                    lam(i, a);
+                    if (a.t === 'nghi' && a.x >= 0 && Math.random() < .5) sau(700 + Math.random() * 1500, () => lam(i, { t: 'chat', s: noi(i, a.x) }));
+                    if (a.t === 'san' && v.pha === 'bien') break;
+                }
+            });
+        }
         function mayChoi() {
             const v = S.van; if (!v || v.pha === 'het') return;
-            const song = Object.keys(v.p).map(Number).filter(i => v.p[i].song);
-            const biet = i => { const p = v.p[i], ds = []; for (const g of p.ghi) if (g.k === 'boi' && g.soi && v.p[g.x]?.song) ds.push(g.x); return ds; };
-            const khac = i => song.filter(k => k !== i && !(C.laSoi(v.p[i].vai) && C.laSoi(v.p[k].vai)));
-            const nghiNhat = i => { const boi = biet(i); if (boi.length) return boi[0]; const dem = {}; for (const [k, x] of Object.entries(v.nghi || {})) dem[x] = (dem[x] || 0) + 1; for (const k of song) if (v.p[k].nghi >= 0 && Number(k) !== i) dem[v.p[k].nghi] = (dem[v.p[k].nghi] || 0) + 1; const xep = Object.entries(dem).map(([x, c]) => [Number(x), c + Math.random()]).filter(([x]) => khac(i).includes(x)).sort((a, b) => b[1] - a[1]); return xep.length && Math.random() < .7 ? xep[0][0] : boc(khac(i)); };
             for (let i = 1; i < n; i++) {
                 const p = v.p[i]; if (!p) continue;
-                if (v.pha === 'chia') sau(600 + Math.random() * 2500, () => lam(i, { t: 'san' }));
-                else if (v.pha === 'dem' || v.pha === 'dem2') {
-                    if (!p.song) continue;
-                    sau(1500 + Math.random() * 6000, () => {
-                        const me = C.xem(S, u(i), Date.now()).me; if (!me?.duoc?.length) return;
-                        if (me.viec === 'can' && me.bayChon) { const theo = Object.values(me.bayChon)[0]; if (theo !== undefined) return lam(i, { t: 'chon', x: theo }); }
-                        if (me.viec === 'doi') { const a = boc(me.duoc); return lam(i, { t: 'chon', x: a, y: boc(me.duoc.filter(k => k !== a)) }); }
-                        if (me.viec === 'thuoc') return lam(i, me.can >= 0 && Math.random() < .6 ? { t: 'chon', cuu: true } : { t: 'chon', x: -1 });
-                        lam(i, { t: 'chon', x: boc(me.duoc) });
-                    });
-                } else if (v.pha === 'sang') { if (!p.song && v.so.includes(i)) sau(2500, () => lam(i, { t: 'so', x: boc(khac(i)) })); }
-                else if (v.pha === 'ban') {
-                    if (!p.song) continue;
-                    const noi = 2000 + Math.random() * 16000;
-                    sau(noi, () => {
-                        const boi = biet(i), x = nghiNhat(i); if (x === undefined) return;
-                        const loai = boi.length && p.vai === 'boi' ? 'boi' : Math.random() < .65 ? 'nghi' : 'chung';
-                        if (loai !== 'chung') lam(i, { t: 'nghi', x });
-                        if (Math.random() < .55 || loai === 'boi') lam(i, { t: 'chat', s: boc(NOI_BAN[loai]).replace('{ten}', S.ghe[x].n) });
-                    });
-                    sau(noi + 5000 + Math.random() * 8000, () => lam(i, { t: 'san' }));
-                } else if (v.pha === 'bo') {
-                    if (!p.song) continue;
-                    sau(1500 + Math.random() * 6000, () => lam(i, { t: 'bo', x: p.nghi >= 0 && v.p[p.nghi]?.song && Math.random() < .75 ? p.nghi : nghiNhat(i) }));
-                } else if (v.pha === 'bien' && v.bi === i) sau(1500, () => { lam(i, { t: 'chat', s: boc(NOI_BAN.do) }); sau(3500, () => lam(i, { t: 'san' })); });
-                else if (v.pha === 'phan' && p.song && i !== v.bi) sau(1000 + Math.random() * 4000, () => lam(i, { t: 'phan', duoi: C.laSoi(p.vai) ? !C.laSoi(v.p[v.bi].vai) : biet(i).includes(v.bi) || Math.random() < .65 }));
-                else if (v.pha === 'phao' && v.cho[0] === i) sau(2500, () => lam(i, { t: 'chon', x: boc(khac(i)) }));
+                if (v.pha === 'chia') luot(i, 600 + Math.random() * 2500);
+                else if (v.pha === 'dem' || v.pha === 'dem2') luot(i, 1500 + Math.random() * 6000);
+                else if (v.pha === 'sang') { if (!p.song) luot(i, 2500); }
+                else if (v.pha === 'ban') luot(i, 2500 + Math.random() * 17000);
+                else if (v.pha === 'bo') luot(i, 1500 + Math.random() * 7000);
+                else if (v.pha === 'bien') { if (v.bi === i) sau(1500, () => { lam(i, { t: 'chat', s: boc(NOI_BAN.do) }); luot(i, 1800); sau(5000, () => lam(i, { t: 'san' })); }); }
+                else if (v.pha === 'phan') { if (p.song && i !== v.bi) luot(i, 1200 + Math.random() * 4000); }
+                else if (v.pha === 'phao') { if (v.cho[0] === i) luot(i, 2500); }
             }
         }
         // Đồng hồ làng tập: tới hạn thì chuyển chặng; chặng mới thì bà con máy nghĩ việc mới.
         const nhip = setInterval(() => {
             if (dong) return;
-            if (S.van) S.cfg.nhanh = !S.van.p[0]?.song; // mình đã về trời thì làng tập đi nhanh tới hồi kết
+            if (S.van) S.cfg.nhanh = nhanh || !S.van.p[0]?.song; // mình đã về trời thì làng tập đi nhanh tới hồi kết
             if (S.van && C.den(S, Date.now())) phat();
             const moi = S.van ? S.soVan + ':' + S.van.d + S.van.pha + S.van.tu : '';
-            if (moi !== chang) { chang = moi; hen.forEach(clearTimeout); hen = []; mayChoi(); }
+            if (moi !== chang) { chang = moi; daKhai = S.van?.khai.length || 0; hen.forEach(clearTimeout); hen = []; mayChoi(); }
+            // Có người vừa xưng vai hay tố ai: người bị nhắc tới đáp lại liền.
+            else if (S.van?.pha === 'ban' && S.van.khai.length > daKhai) {
+                for (const c of S.van.khai.slice(daKhai)) for (let i = 1; i < n; i++) if (S.van.p[i]?.song && c.g !== i && (c.x === i || c.vai === S.van.p[i].vai && c.vai !== 'dan')) luot(i, 2000 + Math.random() * 3000);
+                daKhai = S.van.khai.length;
+            }
         }, 250);
-        t.gui = m => { if (m.t === 'thoai') return false; if (m.t === 'bat') { S.van = null; S.cfg.nhanh = false; } const kq = C.lam(S, 'ban', m, Date.now()); if (!kq.ok) t.onTu?.('', m); else phat(); return true; };
+        t.gui = m => { if (m.t === 'thoai') return false; if (m.t === 'bat') { S.van = null; S.cfg.nhanh = nhanh; dau = []; } const kq = C.lam(S, 'ban', m, Date.now()); if (!kq.ok) t.onTu?.('', m); else phat(); return true; };
         t.dong = () => { dong = true; clearInterval(nhip); hen.forEach(clearTimeout); };
         t.mail = null; t.connected = true;
         t.gui({ t: 'bat' });

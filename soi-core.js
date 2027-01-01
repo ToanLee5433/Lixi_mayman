@@ -3,22 +3,37 @@
 // Trạng thái thật (S) chỉ nằm ở máy chủ. Mỗi người chỉ nhận phần của mình qua xem(S, người).
 const SoiCore = (() => {
     const TOI_DA = 16, IT_NHAT = 5;
-    // phe: lang (bà con), soi, rieng (thắng một mình). lenh: việc làm ban đêm.
+    // phe: lang (bà con), soi, rieng (phe thứ ba). muc: vai dễ hay khó (1 ai cũng chơi được, 3 cần tính). dem2: việc làm ở lượt đêm thứ hai.
+    // hai: đêm chọn hai người. diem: ước lượng vai đó nghiêng cán cân về làng (dương) hay sói (âm), chỉ để gợi ý cách sửa bộ vai.
     const VAI = {
-        dan: { ten: 'Bà Con', phe: 'lang' },
-        soi: { ten: 'Sói', phe: 'soi' },
-        non: { ten: 'Sói Đội Nón', phe: 'soi' },
-        boi: { ten: 'Thầy Bói', phe: 'lang' },
-        neu: { ten: 'Chú Dựng Nêu', phe: 'lang' },
-        lang: { ten: 'Bà Lang', phe: 'lang' },
-        phao: { ten: 'Anh Đốt Pháo', phe: 'lang' },
-        mai: { ten: 'Bà Mối', phe: 'lang' },
-        tho: { ten: 'Cụ Thượng Thọ', phe: 'lang' },
-        truong: { ten: 'Trưởng Thôn', phe: 'lang' },
-        bom: { ten: 'Thằng Bờm', phe: 'rieng' }
+        dan: { ten: 'Bà Con', phe: 'lang', muc: 1, diem: 1 },
+        boi: { ten: 'Thầy Bói', phe: 'lang', muc: 1, diem: 7 },
+        neu: { ten: 'Chú Dựng Nêu', phe: 'lang', muc: 1, diem: 4 },
+        phao: { ten: 'Anh Đốt Pháo', phe: 'lang', muc: 1, diem: 3 },
+        lang: { ten: 'Bà Lang', phe: 'lang', muc: 2, diem: 5, dem2: 1 },
+        hang: { ten: 'Bác Hàng Xóm', phe: 'lang', muc: 1, diem: 4 },
+        mut: { ten: 'Cô Hàng Mứt', phe: 'lang', muc: 2, diem: 4, hai: 1 },
+        canh: { ten: 'Bác Canh Bánh', phe: 'lang', muc: 2, diem: 4 },
+        ruou: { ten: 'Thím Nấu Rượu', phe: 'lang', muc: 2, diem: 3 },
+        tuan: { ten: 'Anh Tuần Đinh', phe: 'lang', muc: 2, diem: 3 },
+        tho: { ten: 'Cụ Thượng Thọ', phe: 'lang', muc: 1, diem: 3 },
+        truong: { ten: 'Trưởng Thôn', phe: 'lang', muc: 2, diem: 2 },
+        mai: { ten: 'Bà Mối', phe: 'lang', muc: 2, diem: -2, hai: 1 },
+        soi: { ten: 'Sói', phe: 'soi', muc: 1, diem: -6 },
+        non: { ten: 'Sói Đội Nón', phe: 'soi', muc: 1, diem: -8 },
+        nha: { ten: 'Sói Mạch Nha', phe: 'soi', muc: 2, diem: -7, dem2: 1 },
+        trao: { ten: 'Sói Tráo Bao', phe: 'soi', muc: 2, diem: -8, dem2: 1 },
+        con: { ten: 'Sói Con', phe: 'soi', muc: 2, diem: -8 },
+        tai: { ten: 'Sói Tai Thính', phe: 'soi', muc: 3, diem: -8, dem2: 1 },
+        bom: { ten: 'Thằng Bờm', phe: 'rieng', muc: 1, diem: -1 },
+        no: { ten: 'Chủ Nợ Cuối Năm', phe: 'rieng', muc: 2, diem: -2 },
+        khach: { ten: 'Khách Ở Đậu', phe: 'rieng', muc: 1, diem: 0 },
+        ho: { ten: 'Hồ Ly Tinh', phe: 'rieng', muc: 3, diem: -6 },
+        dia: { ten: 'Ông Địa', phe: 'rieng', muc: 3, diem: -4 }
     };
-    const DAC_BIET = ['boi', 'neu', 'phao', 'lang', 'bom', 'mai', 'non', 'tho', 'truong'];
+    const DAC_BIET = Object.keys(VAI).filter(v => v !== 'dan' && v !== 'soi'); // mỗi vai đặc biệt tối đa một người
     const laSoi = vai => VAI[vai]?.phe === 'soi';
+    const uocLuong = bai => bai.reduce((t, v) => t + (VAI[v]?.diem || 0), 0);
 
     // Giây của từng chặng. Đêm dài đúng bằng nhau dù ai bấm nhanh hay chậm, để không ai đoán được gì qua nhịp.
     const GIO = { chia: 30, dem: 30, dem2: 16, sang: 14, sangYen: 9, bo: 45, bien: 25, phan: 15, xu: 9, phao: 16 };
@@ -26,20 +41,51 @@ const SoiCore = (() => {
     const giayBan = (song, nhanh) => nhanh ? 25 : Math.min(150, 45 + song * 9);
 
     const soSoi = n => n <= 6 ? 1 : n <= 10 ? 2 : n <= 13 ? 3 : 4;
-    /** Bộ vai cho n người. che: 'quen' (tự chọn theo số người), 'moi' (ít vai cho người mới), 'loan' (nhiều vai), 'tuy' (chủ làng tự chọn). */
-    function boVai(n, che = 'quen', tuy = null) {
-        let soi = soSoi(n), rieng = [];
-        if (che === 'moi') rieng = ['boi', 'neu'];
-        else if (che === 'loan') rieng = ['boi', 'neu', 'lang', 'phao', 'bom', 'mai', 'tho', 'truong', 'non'];
-        else if (che === 'tuy' && tuy) { soi = tuy.soi || soi; rieng = DAC_BIET.filter(v => tuy[v]); }
-        else rieng = [['boi', 5], ['neu', 5], ['phao', 6], ['lang', 8], ['bom', 9], ['mai', 10], ['non', 10], ['tho', 11], ['truong', 12]].filter(([, tu]) => n >= tu).map(([v]) => v);
-        soi = Math.max(1, Math.min(soi, Math.floor((n - 1) / 2)));
-        const bai = [];
-        if (rieng.includes('non') && soi >= 1) { bai.push('non'); soi--; }
-        while (soi-- > 0) bai.push('soi');
-        for (const v of rieng) if (v !== 'non' && bai.length < n) bai.push(v);
+    /*BO_VAI*/
+    // Bộ vai chọn sẵn cho từng cỡ làng, đã cho máy chơi thử để cân (tools/can-bang-soi.cjs). Số đầu là tổng số sói.
+    const BO = {
+        moi: { 5: '1 boi non tho', 6: '1 boi non', 7: '2 boi phao hang', 8: '2 boi phao', 9: '3 boi neu phao', 10: '2 boi non', 11: '3 boi phao tho hang', 12: '4 boi neu phao tho', 13: '4 boi neu phao', 14: '4 boi phao tho hang', 15: '5 boi neu phao tho', 16: '4 boi neu phao' },
+        quen: { 5: ['1 boi bom tai'], 6: ['1 non boi mai'], 7: ['2 boi phao hang'], 8: ['2 boi lang bom tai'], 9: ['3 boi neu lang phao bom nha'], 10: ['3 non boi neu mai hang bom truong'], 11: ['3 non boi lang phao mut nha'], 12: ['4 non boi neu lang canh truong no'], 13: ['3 non nha boi lang phao hang bom'], 14: ['5 non nha boi neu lang phao mut'], 15: ['4 non trao boi neu lang ruou tuan hang no'], 16: ['5 non nha con boi neu lang phao mut tho'] },
+        loan: { 5: ['1 mai khach tuan'], 6: ['1 mut bom khach'], 7: ['2 hang canh no dia phao'], 8: ['2 non boi neu dia nha mai'], 9: ['2 con hang ruou tuan no'], 10: ['2 nha canh lang ho mut'], 11: ['3 trao con boi neu mut hang dia tai'], 12: ['3 nha tai boi lang canh ruou ho khach'], 13: ['3 non con boi neu lang mut tuan mai no dia'], 14: ['4 non nha trao boi neu lang canh hang phao ho bom mut'], 15: ['5 tai nha boi neu lang mut ruou truong dia non'], 16: ['4 non nha trao con boi neu lang mut canh hang tuan dia khach'] }
+    };
+    // Số đo của chính các bộ trên: [phần trăm làng thắng, phần trăm sói thắng] qua 120 ván người máy chơi.
+    const BO_SO = {
+        moi: { 5: [52, 48], 6: [55, 45], 7: [53, 48], 8: [52, 48], 9: [50, 50], 10: [53, 48], 11: [57, 43], 12: [48, 53], 13: [51, 49], 14: [54, 46], 15: [49, 51], 16: [54, 46] },
+        quen: { 5: [56, 44], 6: [52, 46], 7: [53, 48], 8: [55, 45], 9: [50, 50], 10: [53, 47], 11: [49, 51], 12: [54, 46], 13: [53, 48], 14: [53, 47], 15: [51, 49], 16: [50, 50] },
+        loan: { 5: [46, 45], 6: [54, 46], 7: [37, 32], 8: [39, 33], 9: [49, 51], 10: [43, 34], 11: [46, 33], 12: [37, 36], 13: [47, 38], 14: [42, 33], 15: [38, 36], 16: [45, 34] }
+    };
+    /*HET_BO_VAI*/
+    function tachBo(chuoi, n) {
+        const [soi, ...vai] = chuoi.split(' '), bai = vai.filter(v => VAI[v]);
+        let thuong = Number(soi) - bai.filter(laSoi).length;
+        while (thuong-- > 0) bai.unshift('soi');
         while (bai.length < n) bai.push('dan');
         return bai;
+    }
+    /** Bộ vai chủ làng tự chọn: tuy = { soi: số sói thường, <vai>: 1, ... }. Còn lại là Bà Con. */
+    function baiTuy(n, tuy) {
+        const bai = [];
+        for (let i = 0; i < Math.max(0, Math.min(5, tuy.soi | 0)); i++) bai.push('soi');
+        for (const v of DAC_BIET) if (tuy[v]) bai.push(v);
+        while (bai.length < n) bai.push('dan');
+        return bai;
+    }
+    /** Bộ vai này chơi được không. Trả về '' hoặc lý do. */
+    function loiBo(bai, n) {
+        const soi = bai.filter(laSoi).length;
+        if (bai.length > n) return `Nhiều vai hơn số người. Bớt ${bai.length - n} vai nhé.`;
+        if (!soi) return 'Làng chưa có sói nào.';
+        if (bai.includes('ho') && n < 9) return `${VAI.ho.ten} cần làng từ 9 người.`;
+        if (soi * 2 >= n) return 'Sói đông bằng nửa làng là thắng ngay từ đầu. Bớt sói nhé.';
+        return '';
+    }
+    /** Bộ vai cho n người. che: 'quen', 'moi' (ít vai cho người mới), 'loan' (nhiều vai), 'tuy' (chủ làng tự chọn). */
+    function boVai(n, che = 'quen', tuy = null, lan = 0) {
+        if (che === 'tuy' && tuy) return baiTuy(n, tuy);
+        const m = Math.max(IT_NHAT, Math.min(TOI_DA, n));
+        if (che === 'moi') return tachBo(BO.moi[m], n);
+        const ds = (BO[che] || BO.quen)[m];
+        return tachBo(ds[lan % ds.length], n);
     }
 
     // ---------- Phòng ----------
@@ -106,11 +152,15 @@ const SoiCore = (() => {
     function batDau(S, now, rnd) {
         const ai = S.ghe.map((g, i) => g && !g.off ? i : -1).filter(i => i >= 0);
         if (ai.length < IT_NHAT) return { ok: false, loi: 'it' };
+        const bai = boVai(ai.length, S.cfg.che, S.cfg.tuy, S.soVan);
+        if (loiBo(bai, ai.length)) return { ok: false, loi: 'vai' };
         S.ghe.forEach((g, i) => { if (g?.off) S.ghe[i] = null; });
-        const bai = boVai(ai.length, S.cfg.che, S.cfg.tuy), chia = tron(bai.slice(), rnd);
+        const chia = tron(bai.slice(), rnd);
         S.soVan++; S.chat = [];
-        S.van = { d: 0, pha: 'chia', tu: now, het: 0, hat: rnd(), bai, p: {}, doi: null, neuTruoc: -1, thuoc: { cuu: 1, doc: 1 }, soiChon: -1, bo: {}, phan: {}, bi: -1, san: {}, tin: [], cho: [], sau: '', thang: null, so: [], log: [] };
-        ai.forEach((i, k) => { S.van.p[i] = { vai: chia[k], song: true, lat: false, chon: -1, chon2: -1, ghi: [], nghi: -1, so: 1, thien: false, doan: [], banh: 0, ra: null, mang: chia[k] === 'tho' ? 1 : 0, truong: false, diemMat: 0, duocTin: 0, biNghi: 0 }; });
+        S.van = { d: 0, pha: 'chia', tu: now, het: 0, hat: rnd(), bai, p: {}, doi: null, neuTruoc: -1, ruouTruoc: -1, camTruoc: -1, cam: -1, hai: 0, doiLan: {}, moi: {}, khai: [], thuoc: { cuu: 1, doc: 1 }, soiChon: -1, soiChon2: -1, bo: {}, phan: {}, bi: -1, san: {}, tin: [], cho: [], sau: '', thang: null, so: [], log: [] };
+        ai.forEach((i, k) => { const vai = chia[k]; S.van.p[i] = { vai, song: true, lat: false, chon: -1, chon2: -1, ghi: [], nghi: -1, so: 1, thien: false, doan: [], banh: 0, ra: null, mang: vai === 'tho' || vai === 'khach' ? 1 : 0, dan: vai === 'tuan' ? 1 : 0, muc: -1, truong: false, diemMat: 0, duocTin: 0, biNghi: 0 }; });
+        const v = S.van;
+        for (const i of ai) if (v.p[i].vai === 'no') { const con = ai.filter(k => k !== i && VAI[v.p[k].vai].phe === 'lang' && v.p[k].vai !== 'truong'); if (con.length) v.p[i].muc = con[Math.floor(rnd() * con.length)]; else v.p[i].songThang = true; }
         chang(S, 'chia', gio(S).chia, now);
         baoTin(S, 'mo', { n: ai.length, soi: bai.filter(laSoi).length });
         return { ok: true };
@@ -118,47 +168,56 @@ const SoiCore = (() => {
 
     // Đêm: mọi người cùng chọn một người, việc chọn ấy nghĩa là gì tuỳ vai. Màn hình và thời gian như nhau.
     function batDem(S, now) {
-        const v = S.van; v.d++; v.soiChon = -1; v.bo = {}; v.phan = {}; v.bi = -1; v.nghi = {};
-        for (const i of nguoiVan(S)) { const p = v.p[i]; p.chon = -1; p.chon2 = -1; }
+        const v = S.van; v.d++; v.soiChon = -1; v.soiChon2 = -1; v.cam = -1; v.bo = {}; v.phan = {}; v.bi = -1; v.nghi = {};
+        for (const i of nguoiVan(S)) { const p = v.p[i]; p.chon = -1; p.chon2 = -1; p.chonDem = -1; p.chonDem2 = -1; p.cuu = false; }
         chang(S, 'dem', gio(S).dem, now);
         baoTin(S, 'dem');
     }
+    const HAI = ['doi', 'mut'];
     const viecDem = (S, i) => { // việc của ghế i trong chặng hiện tại
         const v = S.van, p = v.p[i];
         if (!p?.song) return null;
         if (v.pha === 'dem') {
             if (laSoi(p.vai)) return 'can';
-            if (p.vai === 'boi') return 'boi';
-            if (p.vai === 'neu') return 'neu';
+            if (['boi', 'mut', 'neu', 'canh', 'ruou', 'dia'].includes(p.vai)) return p.vai;
+            if (p.vai === 'tuan') return v.d >= 2 && p.dan ? 'tuan' : 'nghi';
+            if (p.vai === 'ho') return v.d % 3 === 0 ? 'ho' : 'nghi';
             if (p.vai === 'mai' && v.d === 1 && !v.doi) return 'doi';
             return 'nghi';
         }
-        if (v.pha === 'dem2') return p.vai === 'lang' ? 'thuoc' : 'tin';
+        if (v.pha === 'dem2') return p.vai === 'lang' ? 'thuoc' : VAI[p.vai].dem2 ? p.vai : 'tin';
         return null;
     };
+    const coDem2 = S => S.van.bai.some(x => VAI[x].dem2); // chặng thứ hai luôn có khi làng có vai cần, kể cả họ đã rời làng
     /** Ai được chọn ai trong đêm. */
     function chonDuoc(S, i, x) {
         const v = S.van, q = v.p[x], viec = viecDem(S, i);
         if (!q?.song) return false;
-        if (viec === 'can') return !laSoi(q.vai);
-        if (viec === 'boi' || viec === 'nghi' || viec === 'tin') return x !== i;
-        if (viec === 'neu') return x !== v.neuTruoc;
-        if (viec === 'doi' || viec === 'thuoc') return true;
-        return false;
+        switch (viec) {
+            case 'can': case 'trao': case 'tai': return !laSoi(q.vai);
+            case 'nha': return !laSoi(q.vai) && x !== v.camTruoc;
+            case 'boi': case 'nghi': case 'tin': case 'mut': case 'canh': case 'ho': return x !== i;
+            case 'ruou': return x !== i && x !== v.ruouTruoc;
+            case 'dia': return x !== i && !v.doiLan[x];
+            case 'neu': return x !== v.neuTruoc;
+            case 'doi': case 'thuoc': case 'tuan': return true;
+            default: return false;
+        }
     }
-    function chotSoi(S, rnd) { // cả bầy chọn ai nhiều nhất; bằng phiếu thì bốc thăm; không ai chọn thì sói đi bừa để làng khỏi đứng im
+    function chotSoi(S, rnd, tru = -1) { // cả bầy chọn ai nhiều nhất; bằng phiếu thì bốc thăm; không ai chọn thì sói đi bừa để làng khỏi đứng im
         const v = S.van, dem = {};
         const bay = conSong(S).filter(i => laSoi(v.p[i].vai));
         if (!bay.length) return -1;
-        for (const i of bay) { const x = v.p[i].chon; if (x >= 0 && v.p[x]?.song && !laSoi(v.p[x].vai)) dem[x] = (dem[x] || 0) + 1; }
+        for (const i of bay) { const x = v.p[i].chon; if (x >= 0 && x !== tru && v.p[x]?.song && !laSoi(v.p[x].vai)) dem[x] = (dem[x] || 0) + 1; }
         let nhat = Object.keys(dem).map(Number);
         if (nhat.length) { const cao = Math.max(...nhat.map(x => dem[x])); nhat = nhat.filter(x => dem[x] === cao); }
-        else nhat = conSong(S).filter(i => !laSoi(v.p[i].vai));
+        else nhat = conSong(S).filter(i => i !== tru && !laSoi(v.p[i].vai));
         return nhat.length ? nhat[Math.floor(rnd() * nhat.length)] : -1;
     }
     function hetDem1(S, now, rnd) {
         const v = S.van;
         v.soiChon = v.d === 1 && S.cfg.yen ? -1 : chotSoi(S, rnd);
+        v.soiChon2 = v.hai === v.d && v.soiChon >= 0 ? chotSoi(S, rnd, v.soiChon) : -1;
         for (const i of conSong(S)) {
             const p = v.p[i];
             if (viecDem(S, i) === 'nghi' && p.chon >= 0 && laSoi(v.p[p.chon]?.vai)) p.diemMat++;
@@ -169,50 +228,115 @@ const SoiCore = (() => {
             if (a >= 0 && b >= 0 && a !== b) v.doi = [a, b];
             else { const hai = tron(conSong(S).slice(), rnd).slice(0, 2); if (a >= 0) { hai[0] = a; if (hai[1] === a) hai[1] = conSong(S).find(x => x !== a); } v.doi = hai; }
         }
-        if (coVai(S, 'lang')) { // chặng Bà Lang luôn có khi làng có vai này, kể cả bà đã rời làng hay hết thuốc
-            for (const i of conSong(S)) { const p = v.p[i]; if (p.vai !== 'lang') { p.chonDem = p.chon; p.chon = -1; } else p.chonDem = -1; if (p.vai === 'lang') p.chon = -1; }
-            chang(S, 'dem2', gio(S).dem2, now);
-            const lang = conSong(S).find(i => v.p[i].vai === 'lang');
-            if (lang !== undefined && v.soiChon >= 0 && v.thuoc.cuu) v.p[lang].ghi.push({ d: v.d, k: 'can', x: v.soiChon });
-            baoTin(S, 'lang');
-        } else { for (const i of conSong(S)) v.p[i].chonDem = v.p[i].chon; hetDem(S, now, rnd); }
+        for (const i of nguoiVan(S)) { const p = v.p[i]; p.chonDem = p.chon; p.chonDem2 = p.chon2; }
+        if (!coDem2(S)) return hetDem(S, now, rnd);
+        for (const i of nguoiVan(S)) { v.p[i].chon = -1; v.p[i].chon2 = -1; }
+        chang(S, 'dem2', gio(S).dem2, now);
+        const lang = conSong(S).find(i => v.p[i].vai === 'lang');
+        if (lang !== undefined && v.soiChon >= 0 && v.thuoc.cuu) v.p[lang].ghi.push({ d: v.d, k: 'can', x: v.soiChon });
+        baoTin(S, 'lang');
     }
     function hetDem(S, now, rnd) {
-        const v = S.van, song = conSong(S), chet = [];
-        const chonCua = i => v.p[i].chonDem ?? -1;
-        const neu = song.find(i => v.p[i].vai === 'neu');
-        let dung = -1;
-        if (neu !== undefined) { dung = chonCua(neu); if (dung >= 0 && dung === v.neuTruoc) dung = -1; }
-        v.neuTruoc = dung;
-        const lang = song.find(i => v.p[i].vai === 'lang');
+        const v = S.van, song = conSong(S), chet = [], hai = v.pha === 'dem2';
+        const ai = vai => song.find(i => v.p[i].vai === vai);
+        const chon = i => v.p[i].chonDem ?? -1, chon2 = i => v.p[i].chonDem2 ?? -1, sau = i => hai ? v.p[i].chon : -1;
+        // Thím Nấu Rượu chuốc ai thì người đó mất lượt đêm nay.
+        const thim = ai('ruou');
+        let say = thim === undefined ? -1 : chon(thim);
+        if (say === thim || say === v.ruouTruoc || !v.p[say]?.song) say = -1;
+        v.ruouTruoc = say;
+        const tinh = vai => { const i = ai(vai); return i === say ? undefined : i; }; // còn tỉnh để làm việc
+        const ghe = {}, qua = (nha, i) => { if (nha >= 0 && i !== undefined && i !== nha) (ghe[nha] ||= new Set()).add(i); };
+        if (thim !== undefined && say >= 0) qua(say, thim);
+
+        const trao = tinh('trao'), vuOan = trao === undefined ? -1 : sau(trao);
+        if (vuOan >= 0) qua(vuOan, trao);
+        const raSoi = y => y === vuOan || (laSoi(v.p[y].vai) && v.p[y].vai !== 'non'); // thầy bói, cô mứt, bác hàng xóm chỉ thấy được chừng này
+
+        const neu = tinh('neu');
+        let dung = neu === undefined ? -1 : chon(neu);
+        if (dung >= 0 && dung === v.neuTruoc) dung = -1;
+        v.neuTruoc = dung; qua(dung, neu);
+
+        const lang = tinh('lang');
         let cuu = false, doc = -1;
-        if (lang !== undefined && v.pha === 'dem2') {
+        if (lang !== undefined && hai) {
             const p = v.p[lang];
-            if (p.cuu && v.thuoc.cuu && v.soiChon >= 0) { cuu = true; v.thuoc.cuu = 0; }
-            else if (p.chon >= 0 && v.thuoc.doc && v.p[p.chon]?.song && p.chon !== lang) { doc = p.chon; v.thuoc.doc = 0; }
+            if (p.cuu && v.thuoc.cuu && v.soiChon >= 0) { cuu = true; v.thuoc.cuu = 0; qua(v.soiChon, lang); }
+            else if (p.chon >= 0 && v.thuoc.doc && v.p[p.chon]?.song && p.chon !== lang) { doc = p.chon; v.thuoc.doc = 0; qua(doc, lang); }
         }
-        const x = v.soiChon;
-        let cuDo = false;
-        if (x >= 0 && x !== dung && !cuu) { if (v.p[x].mang > 0) { v.p[x].mang = 0; cuDo = true; } else chet.push([x, 'soi']); }
+
+        // Một đòn vào nhà ai: nêu giữ được, Cụ và Khách đỡ được một lần.
+        const cu = new Set();
+        const don = (x, cach) => {
+            if (x < 0 || x === dung || chet.some(c => c[0] === x)) return;
+            if (v.p[x].mang > 0) { v.p[x].mang = 0; cu.add(x); return; }
+            chet.push([x, cach]);
+        };
+        const tinhTao = song.filter(i => laSoi(v.p[i].vai) && i !== say), daDi = new Set();
+        for (const x of [v.soiChon, v.soiChon2]) {
+            if (x < 0) continue;
+            const ranh = tinhTao.filter(i => !daDi.has(i)), theo = ranh.filter(i => chon(i) === x);
+            const di = theo.length ? theo : ranh.length ? ranh : tinhTao;
+            if (!di.length) continue; // cả bầy say thì khỏi đi săn
+            const soi = di[Math.floor(rnd() * di.length)]; daDi.add(soi); qua(x, soi);
+            if (cuu && x === v.soiChon) continue;
+            don(x, 'soi');
+        }
+        const ho = tinh('ho');
+        let moi = -1;
+        if (ho !== undefined && v.d % 3 === 0) { moi = chon(ho); if (moi >= 0 && moi !== ho && v.p[moi]?.song) { qua(moi, ho); don(moi, 'ho'); } else moi = -1; }
+        const tuan = tinh('tuan');
+        let ban = -1;
+        if (tuan !== undefined && v.d >= 2 && v.p[tuan].dan) { ban = chon(tuan); if (ban >= 0 && ban !== tuan && v.p[ban]?.song) { v.p[tuan].dan = 0; qua(ban, tuan); don(ban, 'tuan'); } else ban = -1; }
         if (doc >= 0 && !chet.some(c => c[0] === doc)) chet.push([doc, 'thuoc']);
+
+        const nha = tinh('nha'), kep = nha === undefined ? -1 : sau(nha);
+        if (kep >= 0 && kep !== v.camTruoc && v.p[kep]?.song && !laSoi(v.p[kep].vai)) { v.cam = kep; qua(kep, nha); } else v.cam = -1;
+        v.camTruoc = v.cam;
+        const tai = tinh('tai'), nghe = tai === undefined ? -1 : sau(tai);
+        if (nghe >= 0) qua(nghe, tai);
+        const dia = tinh('dia'), moiLan = [];
+        if (dia !== undefined) for (const y of [chon(dia)]) if (y >= 0 && y !== dia && v.p[y]?.song && !v.doiLan[y]) { v.doiLan[y] = true; moiLan.push(y); qua(y, dia); }
+        const mai = ai('mai');
+        if (v.d === 1 && v.doi && mai !== undefined && mai !== say) for (const y of v.doi) qua(y, mai);
+        const boi = tinh('boi'), soiAi = boi === undefined ? -1 : chon(boi); qua(soiAi, boi);
+        const mut = tinh('mut');
+        let cap = null;
+        if (mut !== undefined) { const a = chon(mut), b = chon2(mut); if (a >= 0 && b >= 0 && a !== b) { cap = [a, b]; qua(a, mut); qua(b, mut); } }
+        const canh = tinh('canh'), trong = canh === undefined ? -1 : chon(canh);
+
+        const phe = y => y === vuOan ? 'soi' : v.p[y].vai === 'non' ? 'lang' : VAI[v.p[y].vai].phe === 'rieng' ? 'r' + y : VAI[v.p[y].vai].phe;
+        const vong = song.slice().sort((a, b) => a - b), canhHai = i => { const k = vong.indexOf(i), t = vong[(k + vong.length - 1) % vong.length], p = vong[(k + 1) % vong.length]; return [...new Set([t, p])].filter(y => y !== i); };
         // Mỗi người còn sống nhận đúng một lá thư đêm, để nhìn ai cũng như ai.
         for (const i of song) {
             const p = v.p[i];
             let thu = { d: v.d, k: 'mo', c: Math.floor(rnd() * 24) };
-            if (p.vai === 'boi') { const y = chonCua(i); if (y >= 0) thu = { d: v.d, k: 'boi', x: y, soi: v.p[y].vai === 'soi' }; }
-            else if (laSoi(p.vai)) thu = { d: v.d, k: 'soi', x };
+            if (i === say) thu = { d: v.d, k: 'say' };
+            else if (p.vai === 'boi') { if (soiAi >= 0) thu = { d: v.d, k: 'boi', x: soiAi, soi: raSoi(soiAi) }; }
+            else if (p.vai === 'mut') { if (cap) thu = { d: v.d, k: 'mut', x: cap[0], y: cap[1], cung: phe(cap[0]) === phe(cap[1]) }; }
+            else if (p.vai === 'hang') thu = { d: v.d, k: 'hang', n: canhHai(i).filter(raSoi).length, ai: canhHai(i) };
+            else if (p.vai === 'canh') { if (trong >= 0) thu = { d: v.d, k: 'canh', x: trong, ai: [...(ghe[trong] || [])].filter(k => k !== i).sort((a, b) => a - b) }; }
+            else if (p.vai === 'tai') thu = nghe >= 0 ? { d: v.d, k: 'tai', x: nghe, vai: v.p[nghe].vai, can: v.soiChon } : { d: v.d, k: 'soi', x: v.soiChon, x2: v.soiChon2 };
+            else if (laSoi(p.vai)) thu = { d: v.d, k: 'soi', x: v.soiChon, x2: v.soiChon2 };
             else if (p.vai === 'neu' && dung >= 0) thu = { d: v.d, k: 'neu', x: dung };
-            else if (p.vai === 'tho' && cuDo) thu = { d: v.d, k: 'cu' };
-            else if (p.vai === 'lang') thu = { d: v.d, k: 'thuoc', cuu: cuu ? x : -1, doc };
+            else if (cu.has(i)) thu = { d: v.d, k: 'cu' };
+            else if (p.vai === 'lang') thu = { d: v.d, k: 'thuoc', cuu: cuu ? v.soiChon : -1, doc };
+            else if (p.vai === 'ruou' && say >= 0) thu = { d: v.d, k: 'ruou', x: say };
+            else if (p.vai === 'ho' && moi >= 0) thu = { d: v.d, k: 'ho', x: moi };
+            else if (p.vai === 'tuan' && ban >= 0) thu = { d: v.d, k: 'tuan', x: ban };
+            else if (p.vai === 'dia' && moiLan.length) thu = { d: v.d, k: 'dia', ai: moiLan };
             if (v.doi && v.d === 1 && v.doi.includes(i)) p.ghi.push({ d: v.d, k: 'doi', x: v.doi.find(y => y !== i) });
+            if (p.vai === 'no' && v.d === 1 && p.muc >= 0) p.ghi.push({ d: v.d, k: 'no', x: p.muc });
+            if (moiLan.includes(i)) p.ghi.push({ d: v.d, k: 'lan', n: Object.keys(v.doiLan).length });
             p.ghi.push(thu);
-            p.cuu = false;
         }
         const ra = loaiNguoi(S, chet), ds = ra.map(c => c[0]).sort((a, b) => a - b); // xếp theo ghế, thứ tự không mách ai chết vì gì
+        if (v.cam >= 0 && !v.p[v.cam].song) v.cam = -1;
         v.so = ds.slice(); // những người được viết sớ để lại
-        v.log.push({ d: v.d, k: 'dem', ra: ds, can: x, dung, cuu, doc });
+        v.log.push({ d: v.d, k: 'dem', ra: ds, can: v.soiChon, can2: v.soiChon2, dung, cuu, doc, say, kep: v.cam, moi });
         chang(S, 'sang', ra.length ? gio(S).sang : gio(S).sangYen, now);
-        baoTin(S, ra.length ? 'sang' : 'yen', { ra: ds });
+        baoTin(S, ra.length ? 'sang' : 'yen', { ra: ds, ...(v.cam >= 0 ? { cam: v.cam } : {}) });
         if (!v.sau) v.sau = 'ban';
     }
     /** Cho rời làng, kéo theo người thương. Trả về danh sách [ghế, cách] thật sự rời. */
@@ -224,6 +348,14 @@ const SoiCore = (() => {
             p.song = false; p.ra = { d: v.d, cach }; ra.push([i, cach]);
             if (S.cfg.latBai) p.lat = true;
             if (p.vai === 'phao') v.cho.push(i);
+            if (p.vai === 'con') v.hai = v.d + 1; // đêm sau cả bầy nổi điên, tha hai người
+            for (const k of nguoiVan(S)) {
+                const q = v.p[k];
+                if (q.vai !== 'no' || q.muc !== i) continue;
+                q.muc = -1;
+                if (cach === 'bo' && q.song) { q.thangRieng = true; q.lat = true; q.doiDuoc = true; }
+                else if (q.song) { q.songThang = true; q.ghi.push({ d: v.d, k: 'matno', x: i }); } // mất con nợ: ráng sống tới Tết là được
+            }
             if (v.doi?.includes(i)) { const y = v.doi.find(k => k !== i); if (v.p[y]?.song) hang.push([y, 'doi']); }
         }
         return ra;
@@ -231,16 +363,23 @@ const SoiCore = (() => {
 
     function thangChua(S) {
         const v = S.van, song = conSong(S), soi = song.filter(i => laSoi(v.p[i].vai)).length;
+        const ho = song.find(i => v.p[i].vai === 'ho'), dia = song.find(i => v.p[i].vai === 'dia');
         // Đôi uyên ương khác phe còn đúng hai đứa thì hai đứa thắng.
-        if (v.doi && song.length <= 2 && v.doi.every(i => v.p[i].song) && laSoi(v.p[v.doi[0]].vai) !== laSoi(v.p[v.doi[1]].vai)) return 'doi';
+        if (v.doi && song.length <= 2 && v.doi.every(i => v.p[i].song) && VAI[v.p[v.doi[0]].vai].phe !== VAI[v.p[v.doi[1]].vai].phe) return 'doi';
+        if (dia !== undefined && song.length > 1 && song.every(i => i === dia || v.doiLan[i])) return 'dia';
+        if (ho !== undefined) return song.length <= 2 ? 'ho' : ''; // còn hồ ly thì chưa phe nào được tính là thắng
         if (!soi) return 'lang';
         if (soi >= song.length - soi) return 'soi';
         return '';
     }
     function ketThuc(S, phe, now) {
         const v = S.van;
-        const ai = nguoiVan(S).filter(i => phe === 'doi' ? v.doi.includes(i) : VAI[v.p[i].vai].phe === phe);
-        for (const i of nguoiVan(S)) v.p[i].lat = true;
+        const ai = nguoiVan(S).filter(i => phe === 'doi' ? v.doi.includes(i) : phe === 'ho' || phe === 'dia' ? v.p[i].vai === phe : VAI[v.p[i].vai].phe === phe);
+        for (const i of nguoiVan(S)) {
+            const p = v.p[i];
+            if (p.song && (p.vai === 'khach' || p.songThang)) p.thangRieng = true;
+            p.lat = true;
+        }
         v.thang = { phe, ai, giai: traoGiai(S) };
         chang(S, 'het', 0, now); v.het = 0;
         baoTin(S, 'het', { phe });
@@ -297,7 +436,9 @@ const SoiCore = (() => {
         chang(S, 'xu', gio(S).xu, now); v.sau = 'dem';
         const bom = p.vai === 'bom';
         if (bom) { p.thangRieng = true; p.lat = true; }
-        baoTin(S, 'duoi', { ra: ra.map(c => c[0]), bom });
+        const no = nguoiVan(S).find(k => v.p[k].doiDuoc);
+        if (no !== undefined) v.p[no].doiDuoc = false;
+        baoTin(S, 'duoi', { ra: ra.map(c => c[0]), bom, ...(no !== undefined ? { no } : {}) });
     }
     function hetPhan(S, now) {
         const v = S.van, phieu = Object.values(v.phan), d = phieu.filter(x => x).length;
@@ -325,7 +466,19 @@ const SoiCore = (() => {
 
     // ---------- Người chơi làm gì ----------
     const sanDu = (S, ds) => ds.every(i => S.van.san[i] || S.ghe[i]?.off);
+    /** Câu nhận vai hiện trong chuyện làng. */
+    function cauKhai(S, c) {
+        const ten = i => nhoNhat(S, i);
+        let chu = `Tui là ${VAI[c.vai].ten}.`;
+        if (c.x >= 0 && c.vai === 'boi') chu += ` Soi ${ten(c.x)}: ${c.kq ? 'SÓI' : 'không phải sói'}.`;
+        else if (c.x >= 0 && c.vai === 'mut' && c.y >= 0) chu += ` ${ten(c.x)} với ${ten(c.y)}: ${c.kq ? 'cùng phe' : 'khác phe'}.`;
+        else if (c.vai === 'hang' && c.kq !== null) chu += ` Đêm qua ${c.kq ? `có ${Number(c.kq)} sói` : 'không có sói'} ngồi cạnh tui.`;
+        else if (c.x >= 0 && c.vai === 'canh') chu += c.y >= 0 ? ` Đêm qua ${ten(c.y)} ghé nhà ${ten(c.x)}.` : ` Đêm qua không ai ghé nhà ${ten(c.x)}.`;
+        else if (c.x >= 0) chu += ` Tui nghi ${ten(c.x)}.`;
+        return chu;
+    }
     function ghiChat(S, k, i, chu) {
+        if (S.moPhong) return null;
         const t = { id: ++S.soTin, k, g: i, n: nhoNhat(S, i), s: chu, d: S.van?.d || 0 };
         S.chat.push(t); if (S.chat.length > 90) S.chat.shift();
         return t;
@@ -339,7 +492,7 @@ const SoiCore = (() => {
         if (!p) return ''; // khách vào giữa ván chỉ xem
         if (!p.song) return 'tao';
         if (v.pha === 'dem' || v.pha === 'dem2') return ''; // đêm chỉ dùng câu bấm sẵn
-        return v.pha === 'chia' ? '' : 'lang';
+        return v.pha === 'chia' || v.cam === i ? '' : 'lang';
     }
     const docDuoc = (S, i, k) => {
         const v = S.van, p = v?.p[i];
@@ -369,7 +522,7 @@ const SoiCore = (() => {
             if (!chuLang || dangChoi(S)) return ko('chu');
             const c = S.cfg;
             if (['quen', 'moi', 'loan', 'tuy'].includes(m.che)) c.che = m.che;
-            if (m.tuy && typeof m.tuy === 'object') { c.tuy = {}; for (const k of DAC_BIET) if (m.tuy[k]) c.tuy[k] = 1; if (Number.isInteger(m.tuy.soi)) c.tuy.soi = Math.max(1, Math.min(5, m.tuy.soi)); }
+            if (m.tuy && typeof m.tuy === 'object') { c.tuy = {}; for (const k of DAC_BIET) if (m.tuy[k]) c.tuy[k] = 1; c.tuy.soi = Number.isInteger(m.tuy.soi) ? Math.max(0, Math.min(5, m.tuy.soi)) : 1; }
             for (const k of ['latBai', 'yen', 'xuNhanh', 'nhanh']) if (typeof m[k] === 'boolean') c[k] = m[k];
             return ok();
         }
@@ -391,7 +544,7 @@ const SoiCore = (() => {
             if (pha === 'phao') { if (v.cho[0] !== i || !(x === -1 || v.p[x]?.song)) return ko('pha'); p.chon = x; v.het = Math.min(v.het, now + 1200); return ok(); }
             const viec = viecDem(S, i);
             if (!viec) return ko('pha');
-            if (viec === 'doi') {
+            if (HAI.includes(viec)) {
                 const y = Number.isInteger(m.y) ? m.y : -1;
                 if (x >= 0 && !chonDuoc(S, i, x) || y >= 0 && (!chonDuoc(S, i, y) || y === x)) return ko('chon');
                 p.chon = x; p.chon2 = y; return ok();
@@ -402,9 +555,22 @@ const SoiCore = (() => {
             p.chon = x; return ok();
         }
         if (m.t === 'nghi') { // chỉ tay giữa làng, ai cũng thấy
-            if (pha !== 'ban' || !p.song || !(x === -1 || v.p[x]?.song && x !== i)) return ko('pha');
+            if (pha !== 'ban' || !p.song || v.cam === i || !(x === -1 || v.p[x]?.song && x !== i)) return ko('pha');
             if (x >= 0 && p.nghi !== x) v.p[x].biNghi++;
             p.nghi = x; return ok();
+        }
+        if (m.t === 'khai') { // nhận vai trước cả làng, thật giả tuỳ người
+            if (!['ban', 'bo', 'bien', 'phan'].includes(pha) || !p.song || v.cam === i) return ko('pha');
+            if (!VAI[m.vai]) return ko('chon');
+            const ghe = k => Number.isInteger(k) && v.p[k] && k !== i ? k : -1;
+            const c = { d: v.d, g: i, vai: m.vai, x: ghe(m.x), y: ghe(m.y), kq: typeof m.kq === 'boolean' ? m.kq : Number.isInteger(m.kq) ? Math.max(0, Math.min(2, m.kq)) : null };
+            const cu = v.khai.findIndex(k => k.d === c.d && k.g === i);
+            if (cu >= 0 && JSON.stringify(v.khai[cu]) === JSON.stringify(c)) return ok();
+            if (cu >= 0 && (p.soKhai = (p.soKhai || 0) + 1) > 12) return ko('nhieu'); // đổi lời hoài thì thôi
+            if (cu >= 0) v.khai.splice(cu, 1);
+            v.khai.push(c); if (v.khai.length > 60) v.khai.shift();
+            const t = ghiChat(S, 'lang', i, cauKhai(S, c));
+            return { ok: true, chat: t };
         }
         if (m.t === 'bo') {
             if (pha !== 'bo' || !(x === -1 || v.p[x]?.song && x !== i)) return ko('pha');
@@ -460,10 +626,19 @@ const SoiCore = (() => {
         if (v.pha === 'phan') o.daPhan = Object.keys(v.phan).map(Number);
         if (v.pha === 'xu') o.phan = v.phan;
         if (v.pha === 'phao') o.phaoAi = v.cho[0];
+        if (v.cam >= 0 && !['dem', 'dem2'].includes(v.pha)) o.cam = v.cam;
+        o.khai = v.khai;
+        // Sổ làng: chỉ những gì cả làng đã thấy tận mắt.
+        o.soLang = v.log.map(l => l.k === 'dem' ? { d: l.d, k: 'dem', ra: l.ra } : { d: l.d, k: 'bo', bo: l.bo, bi: l.bi });
         if (v.pha === 'het') Object.assign(o, { thang: v.thang, nhatKy: v.log, doi: v.doi, banh: nguoiVan(S).reduce((t, k) => t + v.p[k].banh, 0) });
         if (p) {
             const me = { vai: p.vai, song: p.song, ghi: p.ghi, chon: p.chon, chon2: p.chon2, viec: viecDem(S, i), kenh: kenhDuoc(S, i), cuu: !!p.cuu };
-            if (me.viec) me.duoc = ghe.map((_, k) => k).filter(k => chonDuoc(S, i, k));
+            if (me.viec) { me.duoc = ghe.map((_, k) => k).filter(k => chonDuoc(S, i, k)); if (HAI.includes(me.viec)) me.hai = true; }
+            if (p.vai === 'no') { me.muc = p.muc; me.songThang = !!p.songThang; }
+            if (p.vai === 'dia') me.lan = Object.keys(v.doiLan).map(Number);
+            if (v.doiLan[i]) me.trongLan = true;
+            if (p.vai === 'tuan') me.dan = p.dan;
+            if (laSoi(p.vai) && v.hai === v.d) me.doiCan = true;
             if (laSoi(p.vai)) {
                 me.bay = nguoiVan(S).filter(k => laSoi(v.p[k].vai));
                 if (v.pha === 'dem' && p.song) me.bayChon = Object.fromEntries(me.bay.filter(k => v.p[k].song && v.p[k].chon >= 0).map(k => [k, v.p[k].chon]));
@@ -474,13 +649,13 @@ const SoiCore = (() => {
             if (!p.song) {
                 Object.assign(me, { so: p.so, thien: p.thien, doan: p.doan, banh: p.banh, vietSo: v.pha === 'sang' && v.so.includes(i) && !p.daSo && !p.thien });
                 me.banhChung = nguoiVan(S).reduce((t, k) => t + (v.p[k].song ? 0 : v.p[k].banh), 0);
-                if (thien) me.dem = { soiChon: v.soiChon, chon: Object.fromEntries(conSong(S).filter(k => v.p[k].chon >= 0 && (laSoi(v.p[k].vai) || ['boi', 'neu', 'lang', 'mai'].includes(v.p[k].vai))).map(k => [k, v.p[k].chon])), doi: v.doi };
+                if (thien) me.dem = { soiChon: v.soiChon, chon: Object.fromEntries(conSong(S).filter(k => v.p[k].chon >= 0 && v.p[k].vai !== 'dan').map(k => [k, v.p[k].chon])), doi: v.doi };
             }
             o.me = me;
         }
         return o;
     }
 
-    return { TOI_DA, IT_NHAT, VAI, DAC_BIET, GIO, CAU_DEM, laSoi, boVai, soSoi, taoPhong, vao, roi, rot, lam, den, han, xem, gheCua, sach };
+    return { TOI_DA, IT_NHAT, VAI, DAC_BIET, BO, BO_SO, GIO, CAU_DEM, laSoi, boVai, baiTuy, loiBo, uocLuong, soSoi, cauKhai, taoPhong, vao, roi, rot, lam, den, han, xem, gheCua, sach };
 })();
 if (typeof module !== 'undefined') module.exports = SoiCore;

@@ -37,7 +37,7 @@ mo = '''
 const chang = document.getElementById('sanh');
 Soi.sanh(chang);
 const tap = chang.querySelector('[data-s=tap]');
-tap.classList.add('btn-gold', 'btn-lg'); tap.textContent = 'Vào làng chơi ngay';
+tap.classList.add('btn-gold', 'btn-lg'); tap.textContent = 'Chọn vai rồi chơi';
 '''
 them = '''
 body{min-height:100dvh;margin:0;padding:12px 12px 28px}
@@ -49,14 +49,18 @@ body{min-height:100dvh;margin:0;padding:12px 12px 28px}
 #bao{position:fixed;left:50%;top:64px;z-index:200;transform:translateX(-50%);width:max-content;max-width:90vw;padding:8px 16px;border-radius:99px;background:#fff6e6;color:#3a0d0a;font-weight:700;font-size:.9rem;box-shadow:0 8px 20px #0008}
 #bao[hidden]{display:none}
 '''
-js = '\n'.join([gia] + [doc(p) for p in ['soi-core.js', 'soi-ban.js', 'soi-giong-moc.js', 'soi-am.js', 'soi-san.js']] + [soi, mo])
+lap = thay(doc('soi-lap.js'), "const anh = v => `art/2d/soi/vai-${v}.webp?v=2`;", "const anh = v => TAI.anh['vai-' + v] || '';")
+# Luồng đo cán cân gói thành một blob: luật, người máy và phần nhận việc.
+tho = '\n'.join([doc('soi-core.js'), doc('soi-may.js'), thay(doc('soi-tho.js'), "importScripts('soi-core.js?v=3', 'soi-may.js?v=1');", '')])
+mo_tho = f"try {{ SoiLap.tho = URL.createObjectURL(new Blob([{json.dumps(tho)}], {{ type: 'text/javascript' }})); }} catch {{ /* đo ngay trên trang */ }}"
+js = '\n'.join([gia] + [doc(p) for p in ['soi-core.js', 'soi-may.js', 'soi-ban.js', 'soi-giong-moc.js', 'soi-am.js', 'soi-san.js']] + [lap, mo_tho, soi, mo])
 tai = {'anh': anh, 'giong': uri('art/giong/soi.mp3', 'audio/mpeg')}
 html = f'''<!doctype html>
 <html lang="vi">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sói Về Ăn Tết, chơi thử</title>
-<meta name="claude:search" content="Bản chơi thử của Sói Về Ăn Tết, trò Ma Sói bản Tết Việt Nam: chơi tập với bà con máy ngay trên điện thoại. Có ông từ dẫn chuyện bằng giọng đọc, mười một vai, cảnh làng đêm ba mươi vẽ động, sói khổng lồ, pháo, gõ mõ, tơ hồng và cá chép đưa Táo về trời.">
+<meta name="claude:search" content="Bản chơi thử của Sói Về Ăn Tết, trò Ma Sói bản Tết Việt Nam: chơi tập với bà con máy ngay trên điện thoại. Chọn vai trước ván với cán cân ba phe, hai mươi bốn vai, có ông từ dẫn chuyện bằng giọng đọc, cảnh làng đêm ba mươi vẽ động, sói khổng lồ, pháo, gõ mõ, tơ hồng và cá chép đưa Táo về trời.">
 <style>{css}{them}</style>
 <body>
 <header class="soi-thu"><h1>Sói Về Ăn Tết</h1><p>Bản chơi thử với bà con máy. Bật tiếng lên nghe ông từ dẫn chuyện.</p></header>

@@ -11,6 +11,7 @@ Ma Sói bản Tết, 5 đến 16 người, mỗi người một điện thoại.
 | `soi-ban.js` | Chỗ nối WebSocket và làng tập với bà con máy. |
 | `soi.js`, `soi.css` | Sảnh, phòng chờ, màn chơi. |
 | `hd-soi.js` | Cách chơi bằng hình. |
+| `soi-lap.js`, `soi-may.js`, `soi-tho.js` | Màn thiết lập làng, người máy, và luồng đo cán cân. |
 | `soi-san.js` | Sân khấu canvas: vòng người, máy quay, và các cảnh diễn (rời làng, sói, pháo, mõ, tơ hồng). |
 | `soi-am.js` | Trống, mõ, gà, sói hú, nhạc nền tự tổng hợp và phát giọng ông từ. |
 | `tools/art2d/soi*.mjs` | Vẽ mặt, thẻ vai, cảnh (`art/2d/soi/*.webp`). |
@@ -23,19 +24,22 @@ Ma Sói bản Tết, 5 đến 16 người, mỗi người một điện thoại.
 
 ## Vai
 
-| Vai | Phe | Việc |
-| --- | --- | --- |
-| Bà Con | làng | không có phép |
-| Sói | sói | cả bầy chọn một người mỗi đêm |
-| Sói Đội Nón | sói | Thầy Bói soi thấy như bà con |
-| Thầy Bói | làng | soi một người mỗi đêm |
-| Chú Dựng Nêu | làng | giữ một nhà, không hai đêm liền một nhà |
-| Bà Lang | làng | một lần cứu, một lần thuốc ngủ |
-| Anh Đốt Pháo | làng | rời làng thì kéo theo một người |
-| Bà Mối | làng | đêm đầu se duyên hai người |
-| Cụ Thượng Thọ | làng | chịu được lần cắn đầu |
-| Trưởng Thôn | làng | gõ mõ lộ thẻ, phiếu tính đôi |
-| Thằng Bờm | riêng | bị bỏ phiếu đuổi thì thắng riêng, ván đi tiếp |
+24 vai, chữ và luật lấy theo `VAI` trong `soi-core.js`.
+
+| Phe | Vai và việc |
+| --- | --- |
+| Làng | Bà Con (không có phép) · Thầy Bói (soi một người) · Chú Dựng Nêu (giữ một nhà, không hai đêm liền) · Bà Lang (một lần cứu, một lần thuốc ngủ) · Anh Đốt Pháo (rời làng thì kéo theo một người) · Bà Mối (đêm đầu se duyên) · Cụ Thượng Thọ (chịu lần cắn đầu) · Trưởng Thôn (gõ mõ, phiếu tính đôi) · Cô Hàng Mứt (hai người cùng hay khác phe) · Bác Hàng Xóm (đếm sói ngồi sát) · Bác Canh Bánh (biết ai ghé một nhà) · Thím Nấu Rượu (làm một người mất lượt) · Anh Tuần Đinh (một gậy, từ đêm hai) |
+| Sói | Sói · Sói Đội Nón (soi ra như bà con) · Sói Mạch Nha (dán miệng một người hôm sau) · Sói Tráo Bao (làm bà con soi ra sói) · Sói Con (rời làng thì đêm sau bầy tha hai) · Sói Tai Thính (biết đúng vai một người) |
+| Thứ ba | Thằng Bờm (bị đuổi thì thắng riêng) · Chủ Nợ Cuối Năm (đuổi trúng con nợ thì thắng riêng) · Khách Ở Đậu (còn trong làng lúc tàn cuộc thì thắng) · Hồ Ly Tinh (cứ ba đêm tha một người, làng từ 9 người) · Ông Địa (mỗi đêm rủ một người, đủ cả làng thì thắng) |
+
+Ban ngày ai cũng được "Nhận vai" (nói thật hoặc xạo), lời khai và lá phiếu ghi vào Sổ làng.
+
+## Cân bộ vai
+
+- `soi-may.js` là người máy suy luận: chỉ đọc `C.xem` của chính nó, dùng cho làng tập và để đo.
+- `tools/can-bang-soi.cjs` cân 36 bộ chọn sẵn (5 đến 16 người, ba chế độ) rồi `--ghi` chép vào `BO` và `BO_SO` trong `soi-core.js`. Số đo từng bộ nằm ở `tools/can-bang-soi.json` (120 ván mỗi bộ). Đổi luật hay đổi người máy thì đo lại.
+- Màn thiết lập (`soi-lap.js`) hiện số đo sẵn cho bộ chọn sẵn, bộ tự chọn thì đo ngay trên máy (`soi-tho.js`).
+- Giới hạn: đây là số người máy chơi với người máy. Người thật phối hợp, nói dối và nghe giọng khác hẳn, nên chỉ nên đọc là gợi ý và chỉnh lại sau khi có người chơi thật.
 
 ## Quản trò không để lộ gì
 

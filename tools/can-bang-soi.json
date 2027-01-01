@@ -1,0 +1,326 @@
+{
+ "quen7": {
+  "che": "quen",
+  "n": 7,
+  "bo": "2 boi phao hang",
+  "lang": 53,
+  "soi": 48,
+  "ba": -1,
+  "van": 120
+ },
+ "quen6": {
+  "che": "quen",
+  "n": 6,
+  "bo": "1 non boi mai",
+  "lang": 52,
+  "soi": 46,
+  "ba": 2,
+  "van": 120
+ },
+ "quen10": {
+  "che": "quen",
+  "n": 10,
+  "bo": "3 non boi neu mai hang bom truong",
+  "lang": 53,
+  "soi": 47,
+  "ba": 0,
+  "van": 120
+ },
+ "quen9": {
+  "che": "quen",
+  "n": 9,
+  "bo": "3 boi neu lang phao bom nha",
+  "lang": 50,
+  "soi": 50,
+  "ba": 0,
+  "van": 120
+ },
+ "quen11": {
+  "che": "quen",
+  "n": 11,
+  "bo": "3 non boi lang phao mut nha",
+  "lang": 49,
+  "soi": 51,
+  "ba": 0,
+  "van": 120
+ },
+ "quen12": {
+  "che": "quen",
+  "n": 12,
+  "bo": "4 non boi neu lang canh truong no",
+  "lang": 54,
+  "soi": 46,
+  "ba": 0,
+  "van": 120
+ },
+ "quen13": {
+  "che": "quen",
+  "n": 13,
+  "bo": "3 non nha boi lang phao hang bom",
+  "lang": 53,
+  "soi": 48,
+  "ba": -1,
+  "van": 120
+ },
+ "quen14": {
+  "che": "quen",
+  "n": 14,
+  "bo": "5 non nha boi neu lang phao mut",
+  "lang": 53,
+  "soi": 47,
+  "ba": 0,
+  "van": 120
+ },
+ "quen15": {
+  "che": "quen",
+  "n": 15,
+  "bo": "4 non trao boi neu lang ruou tuan hang no",
+  "lang": 51,
+  "soi": 49,
+  "ba": 0,
+  "van": 120
+ },
+ "quen5": {
+  "che": "quen",
+  "n": 5,
+  "bo": "1 boi bom tai",
+  "lang": 56,
+  "soi": 44,
+  "ba": 0,
+  "van": 120
+ },
+ "moi5": {
+  "che": "moi",
+  "n": 5,
+  "bo": "1 boi non tho",
+  "lang": 52,
+  "soi": 48,
+  "ba": 0,
+  "van": 120
+ },
+ "moi7": {
+  "che": "moi",
+  "n": 7,
+  "bo": "2 boi phao hang",
+  "lang": 53,
+  "soi": 48,
+  "ba": -1,
+  "van": 120
+ },
+ "moi6": {
+  "che": "moi",
+  "n": 6,
+  "bo": "1 boi non",
+  "lang": 55,
+  "soi": 45,
+  "ba": 0,
+  "van": 120
+ },
+ "moi8": {
+  "che": "moi",
+  "n": 8,
+  "bo": "2 boi phao",
+  "lang": 52,
+  "soi": 48,
+  "ba": 0,
+  "van": 120
+ },
+ "moi10": {
+  "che": "moi",
+  "n": 10,
+  "bo": "2 boi non",
+  "lang": 53,
+  "soi": 48,
+  "ba": -1,
+  "van": 120
+ },
+ "quen8": {
+  "che": "quen",
+  "n": 8,
+  "bo": "2 boi lang bom tai",
+  "lang": 55,
+  "soi": 45,
+  "ba": 0,
+  "van": 120
+ },
+ "moi11": {
+  "che": "moi",
+  "n": 11,
+  "bo": "3 boi phao tho hang",
+  "lang": 57,
+  "soi": 43,
+  "ba": 0,
+  "van": 120
+ },
+ "moi9": {
+  "che": "moi",
+  "n": 9,
+  "bo": "3 boi neu phao",
+  "lang": 50,
+  "soi": 50,
+  "ba": 0,
+  "van": 120
+ },
+ "moi13": {
+  "che": "moi",
+  "n": 13,
+  "bo": "4 boi neu phao",
+  "lang": 51,
+  "soi": 49,
+  "ba": 0,
+  "van": 120
+ },
+ "moi15": {
+  "che": "moi",
+  "n": 15,
+  "bo": "5 boi neu phao tho",
+  "lang": 49,
+  "soi": 51,
+  "ba": 0,
+  "van": 120
+ },
+ "moi16": {
+  "che": "moi",
+  "n": 16,
+  "bo": "4 boi neu phao",
+  "lang": 54,
+  "soi": 46,
+  "ba": 0,
+  "van": 120
+ },
+ "moi14": {
+  "che": "moi",
+  "n": 14,
+  "bo": "4 boi phao tho hang",
+  "lang": 54,
+  "soi": 46,
+  "ba": 0,
+  "van": 120
+ },
+ "quen16": {
+  "che": "quen",
+  "n": 16,
+  "bo": "5 non nha con boi neu lang phao mut tho",
+  "lang": 50,
+  "soi": 50,
+  "ba": 0,
+  "van": 120
+ },
+ "loan6": {
+  "che": "loan",
+  "n": 6,
+  "bo": "1 mut bom khach",
+  "lang": 54,
+  "soi": 46,
+  "ba": 0,
+  "van": 120
+ },
+ "loan5": {
+  "che": "loan",
+  "n": 5,
+  "bo": "1 mai khach tuan",
+  "lang": 46,
+  "soi": 45,
+  "ba": 9,
+  "van": 120
+ },
+ "loan9": {
+  "che": "loan",
+  "n": 9,
+  "bo": "2 con hang ruou tuan no",
+  "lang": 49,
+  "soi": 51,
+  "ba": 0,
+  "van": 120
+ },
+ "loan7": {
+  "che": "loan",
+  "n": 7,
+  "bo": "2 hang canh no dia phao",
+  "lang": 37,
+  "soi": 32,
+  "ba": 31,
+  "van": 120
+ },
+ "moi12": {
+  "che": "moi",
+  "n": 12,
+  "bo": "4 boi neu phao tho",
+  "lang": 48,
+  "soi": 53,
+  "ba": -1,
+  "van": 120
+ },
+ "loan11": {
+  "che": "loan",
+  "n": 11,
+  "bo": "3 trao con boi neu mut hang dia tai",
+  "lang": 46,
+  "soi": 33,
+  "ba": 21,
+  "van": 120
+ },
+ "loan13": {
+  "che": "loan",
+  "n": 13,
+  "bo": "3 non con boi neu lang mut tuan mai no dia",
+  "lang": 47,
+  "soi": 38,
+  "ba": 15,
+  "van": 120
+ },
+ "loan10": {
+  "che": "loan",
+  "n": 10,
+  "bo": "2 nha canh lang ho mut",
+  "lang": 43,
+  "soi": 34,
+  "ba": 23,
+  "van": 120
+ },
+ "loan14": {
+  "che": "loan",
+  "n": 14,
+  "bo": "4 non nha trao boi neu lang canh hang phao ho bom mut",
+  "lang": 42,
+  "soi": 33,
+  "ba": 25,
+  "van": 120
+ },
+ "loan16": {
+  "che": "loan",
+  "n": 16,
+  "bo": "4 non nha trao con boi neu lang mut canh hang tuan dia khach",
+  "lang": 45,
+  "soi": 34,
+  "ba": 21,
+  "van": 120
+ },
+ "loan12": {
+  "che": "loan",
+  "n": 12,
+  "bo": "3 nha tai boi lang canh ruou ho khach",
+  "lang": 37,
+  "soi": 36,
+  "ba": 27,
+  "van": 120
+ },
+ "loan8": {
+  "che": "loan",
+  "n": 8,
+  "bo": "2 non boi neu dia nha mai",
+  "lang": 39,
+  "soi": 33,
+  "ba": 28,
+  "van": 120
+ },
+ "loan15": {
+  "che": "loan",
+  "n": 15,
+  "bo": "5 tai nha boi neu lang mut ruou truong dia non",
+  "lang": 38,
+  "soi": 36,
+  "ba": 26,
+  "van": 120
+ }
+}

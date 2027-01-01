@@ -9,6 +9,11 @@
 
     const buoc = [
         {
+            ten: 'Chọn vai trước ván',
+            loi: 'Chọn số người và bộ vai. Thanh cán cân cho biết phe nào đang lợi, do người máy chơi thử. Ngại chọn thì lấy "Làng mới", hoặc bấm "Tự cân giúp tôi".',
+            hinh: v => hinhVai(v, 'dan', 22, 34, 28) + hinhVai(v, 'hang', 50, 34, 28) + hinhVai(v, 'nha', 78, 34, 28) + v.chu('Làng 52%   Sói 48%', 50, 60, 'vang vua') + v.nut('Tự cân giúp tôi', 50, 82, 58)
+        },
+        {
             ten: 'Sói lẻn vào làng ăn Tết',
             loi: 'Trong sân đình có vài người là Sói đội lốt bà con. Làng thắng khi đuổi hết Sói. Sói thắng khi đông bằng số người còn lại. Chơi từ 5 đến 16 người, mỗi người một điện thoại.',
             hinh: v => hinhVai(v, 'dan', 22, 36, 34) + v.chu('Bà con', 22, 62, 'vang') + hinhVai(v, 'soi', 76, 36, 34) + v.chu('Sói', 76, 62, 'do')
@@ -20,7 +25,7 @@
             hinh: v => hinhVai(v, 'boi', 50, 36, 46) + v.chu('Thầy Bói', 50, 62, 'vang vua') + v.nut('Giữ để xem thẻ', 50, 80, 58) + v.tay(72, 84)
         },
         {
-            ten: 'Đêm: ai cũng chạm một người',
+            ten: 'Đêm: ai cũng chạm',
             loi: 'Sói chọn người tha về hang, Thầy Bói soi, Chú Dựng Nêu giữ nhà. Bà con thường cũng chạm người mình nghi, nên nhìn tay không đoán được ai làm gì. Đêm không nói chuyện.',
             hinh: v => ['ti', 'ba', 'co', 'chu'].map((nv, i) => v.hinh(mat(nv), 17 + i * 22, 34, 18) + v.tay(20 + i * 22, 50)).join('')
                 + v.chu('Ai cũng bấm, ai cũng rung như nhau', 50, 74, 'nhan') + v.chu('Đêm dài đúng bằng nhau', 50, 89, 'vang')
@@ -30,6 +35,11 @@
             loi: 'Quản trò báo đêm qua ai vắng nhà. Cả làng cãi nhau bằng miệng, bằng mic hoặc nhắn tin, chạm vào ai để chỉ tay cho cả làng thấy.',
             hinh: v => v.chu('“Đêm qua sói mò tới…”', 50, 10, 'nhan') + v.hinh(mat('hai'), 22, 40, 26) + v.hinh(mat('di'), 76, 40, 26)
                 + v.chu('“Tui thề tui gói bánh!”', 50, 64, 'vang') + v.nut('Bỏ phiếu thôi', 50, 85, 52)
+        },
+        {
+            ten: 'Nhận vai trước làng',
+            loi: 'Ban ngày bấm "Nhận vai" để nói mình là ai và thấy gì. Nói thật hay xạo tuỳ bạn. Mọi lời khai và lá phiếu được ghi vào Sổ làng để soi lại.',
+            hinh: v => hinhVai(v, 'boi', 28, 36, 32) + v.chu('“Tui soi Dì Hai: SÓI!”', 62, 30, 'nhan') + hinhVai(v, 'soi', 72, 54, 26) + v.nut('Sổ làng', 50, 84, 40)
         },
         {
             ten: 'Bỏ phiếu rồi phân trần',
@@ -52,12 +62,27 @@
             m('Bà Mối', 'Đêm đầu se duyên hai người. Một người rời làng thì người kia đi theo.', v => the(v, 'mai', 'Se duyên', 50, 40)),
             m('Cụ Thượng Thọ', 'Sói cắn lần đầu không sao.', v => the(v, 'tho', 'Sống dai', 50, 40)),
             m('Trưởng Thôn', 'Ban ngày gõ mõ lộ thẻ, từ đó lá phiếu tính đôi.', v => the(v, 'truong', '×2 phiếu', 50, 40)),
+            m('Cô Hàng Mứt', 'Đêm chọn hai người, biết họ cùng phe hay khác phe.', v => the(v, 'mut', 'So hai người', 50, 40)),
+            m('Bác Hàng Xóm', 'Sáng nào cũng biết có mấy sói ngồi sát hai bên mình.', v => the(v, 'hang', 'Ngó hai bên', 50, 40)),
+            m('Bác Canh Bánh', 'Thức canh một nhà, biết ai ghé qua đó.', v => the(v, 'canh', 'Canh nhà', 50, 40)),
+            m('Thím Nấu Rượu', 'Mời một người say, họ mất lượt đêm đó.', v => the(v, 'ruou', 'Say mèm', 50, 40)),
+            m('Anh Tuần Đinh', 'Từ đêm thứ hai, vung gậy đúng một lần.', v => the(v, 'tuan', 'Một gậy', 50, 40)),
             m('Bà Con', 'Không có phép gì ngoài cái miệng và con mắt tinh.', v => the(v, 'dan', 'Nghe kỹ', 50, 40))
         ] },
-        { ten: 'Phe sói và kẻ lạc loài', muc: [
+        { ten: 'Phe sói', muc: [
             m('Sói', 'Đêm cùng bầy chọn một người. Ban ngày làm bộ hiền.', v => the(v, 'soi', 'Cắn', 50, 40)),
             m('Sói Đội Nón', 'Là Sói nhưng Thầy Bói soi chỉ thấy bà con.', v => the(v, 'non', 'Ẩn', 50, 40)),
-            m('Thằng Bờm', 'Bị làng bỏ phiếu đuổi thì thắng riêng. Ván vẫn đi tiếp.', v => the(v, 'bom', 'Đuổi tui đi', 50, 40))
+            m('Sói Mạch Nha', 'Dán miệng một người: hôm sau họ không nói được.', v => the(v, 'nha', 'Dán miệng', 50, 40)),
+            m('Sói Tráo Bao', 'Làm một người bà con soi ra như sói trong đêm đó.', v => the(v, 'trao', 'Tráo bao', 50, 40)),
+            m('Sói Con', 'Sói Con rời làng thì đêm sau bầy tha hai người.', v => the(v, 'con', 'Đừng đụng', 50, 40)),
+            m('Sói Tai Thính', 'Mỗi đêm nghe lén ra đúng vai của một người.', v => the(v, 'tai', 'Nghe lén', 50, 40))
+        ] },
+        { ten: 'Phe thứ ba', muc: [
+            m('Thằng Bờm', 'Bị làng bỏ phiếu đuổi thì thắng riêng. Ván vẫn đi tiếp.', v => the(v, 'bom', 'Đuổi tui đi', 50, 40)),
+            m('Chủ Nợ Cuối Năm', 'Dắt được làng đuổi đúng con nợ là thắng riêng.', v => the(v, 'no', 'Đòi nợ', 50, 40)),
+            m('Khách Ở Đậu', 'Còn ở trong làng lúc tàn cuộc là thắng. Đỡ được một đòn đêm.', v => the(v, 'khach', 'Sống dai', 50, 40)),
+            m('Hồ Ly Tinh', 'Cứ ba đêm tha một người. Thắng khi còn lại tối đa hai người.', v => the(v, 'ho', 'Đơn độc', 50, 40)),
+            m('Ông Địa', 'Mỗi đêm rủ một người vào đội lân. Rủ đủ cả làng là thắng.', v => the(v, 'dia', 'Múa lân', 50, 40))
         ] },
         { ten: 'Luật làng', muc: [
             m('Đêm đầu', 'Chủ làng có thể bật "đêm đầu chưa ai bị tha" để ai cũng được chơi ít nhất một ngày.', v => v.chu('Đêm 1: bình yên', 50, 50, 'vang vua')),
