@@ -7,7 +7,7 @@ const KE = [ // [tên, x, y, z, lời kể, máy đứng cách bao xa]
     ['A Di Đà tiếp dẫn', 0, 2.2, -12.0, 'Pho Phật A Di Đà đứng ngay trước bệ Tam Bảo, một tay buông xuống đón người về cõi lành, một tay đặt ngang thân.', 4.6, 2.2],
     ['Phổ Hiền', -1.9, 2.7, -12.9, 'Bồ Tát Phổ Hiền chắp tay ngồi đài sen trên lưng voi trắng, ở bên trái ban Tam Bảo nhìn từ ngoài vào. Voi tượng cho sức bền làm trọn hạnh lành.', 4.2, 2.75],
     ['Văn Thù', 1.9, 2.7, -12.9, 'Bồ Tát Văn Thù chắp tay ngồi trên lưng sư tử xanh, ở bên phải ban Tam Bảo nhìn từ ngoài vào. Sư tử tượng cho trí tuệ không sợ hãi.', 4.2, 2.75],
-    ['Quan Âm Chuẩn Đề', 0, 3.15, -13.9, 'Bồ Tát Chuẩn Đề nhiều tay ngồi đài sen ở lớp giữa ban Tam Bảo, trước ba pho Tam Thế. Đôi tay trước ngực chắp lại, đôi tay trong lòng kết ấn, các tay kia xoè sang hai bên.', 5.2, 3.6],
+    ['Quan Âm nhiều tay', 0, 3.15, -13.9, 'Pho Quan Âm nhiều tay ngồi đài sen ở lớp giữa ban Tam Bảo, trước ba pho Tam Thế. Đôi tay trước ngực chắp lại, đôi tay trong lòng kết ấn, các tay kia xoè sang hai bên.', 5.2, 3.6],
     ['Tam Thế', 1.5, 4.3, -15.2, 'Ba pho Tam Thế ngự đài sen ở bậc cao nhất của Tam bảo, tượng trưng cho chư Phật quá khứ, hiện tại và vị lai. Hai tay kết ấn thiền định.', 5.6, 3.85],
     ['Thích Ca sơ sinh', 3.35, 1.9, -11.4, 'Tượng Phật lúc mới sinh đứng giữa vòng chín rồng, một tay chỉ trời, một tay chỉ đất. Nhiều chùa miền Bắc đặt ở bậc thấp, gần người đi lễ nhất.', 4.2],
     ['Chuông gia trì', -2.3, 1.05, -10.35, 'Tiếng chuông mở đầu, kết thúc khóa lễ và báo từng lạy, để cả điện cùng cúi một nhịp.', 3.6],
@@ -47,7 +47,7 @@ export async function diLe(m) {
     const mayH = (ex, ey, ez, nx, ny, nz, f = 56) => { S.may = { e: [ex, ey, ZH + ez], n: [nx, ny, ZH + nz], f, xa: 0 }; };
     const dungH = (x, z, h = PI) => { p.x = x; p.z = ZH + z; p.h = h; };
     async function moQuanThe(hoiNao) {
-        const mo = await doi(import('./xuan-hoi-canh.js?v=cd8')); ZH = mo.ZH; quanThe = canh.hoi(mo.dungHoi);
+        const mo = await doi(import('./xuan-hoi-canh.js?v=cd12')); ZH = mo.ZH; quanThe = canh.hoi(mo.dungHoi);
         c.ngoai = true; c.dem = false; c.hoi = hoiNao; c.san = () => []; S.anToi = false; p.y = 0; p.v = 0; p.dang = ''; p.tay = ''; p.ti = .9;
     }
     /** Đi bộ theo các điểm, máy quay theo sau lưng. */
@@ -60,7 +60,7 @@ export async function diLe(m) {
     const chang = async (ten, chu, nut) => { const $v = bang(ten, chu, `<button class="btn btn-gold btn-block" data-v="g">${nut}</button>`); await bam($v('g')); an(); };
     /** Đi dạo tự do quanh chùa (sơ đồ chạm để đi). Đang đứng ở cảnh ngoài trời. */
     async function dao(batDau, xong) {
-        const mo = await doi(import('./xuan-keo-dao.js?v=cd8')); het();
+        const mo = await doi(import('./xuan-keo-dao.js?v=cd12')); het();
         await mo.daoChua(m, { dungH, mayH, bang, doi, het, ZH }, { batDau, xong }); an();
     }
     /** Ngày thường: qua tam quan ngoại, đi vòng đường hồ, qua cổng đá bên tam quan nội tới trước chùa Phật. */

@@ -1,6 +1,6 @@
 // Đi dạo tự do quanh chùa Keo: sơ đồ chạm để đi, "Chỗ kế tiếp", chạm xuống đất thì đi tới, kéo để nhìn quanh.
 // Dùng cảnh ngoài trời đã dựng (xuan-hoi-canh.js); chỗ đi tới và đường đi lấy ở xuan-keo-so-do.js.
-import { HO, NHA, NOI, NUT, duongDi, duongToi } from './xuan-keo-so-do.js?v=cd8';
+import { HO, NHA, NOI, NUT, duongDi, duongToi } from './xuan-keo-so-do.js?v=cd12';
 
 const PI = Math.PI;
 // Tên ngắn đặt trên sơ đồ và trên nút, theo đúng thứ tự NOI

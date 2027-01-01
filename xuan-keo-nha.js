@@ -4,8 +4,8 @@
 // Phần dựng giản lược: chạm khắc, vì kèo chi tiết, đồ thờ; nhà Tổ, nhà Mẫu, nhà Tứ Ân và vườn tháp chỉ ước theo ảnh trên cao.
 // Nội dung thắp hương theo biển đỏ chụp tại chùa 12/2025 (ảnh che mất một phần chữ).
 import * as T from './three.js?v=188';
-import { tho, hop, tien, tru, cau, ong, cung } from './xuan-chua.js?v=cd7';
-import { HO } from './xuan-keo-so-do.js?v=cd8';
+import { tho, hop, tien, tru, cau, ong, cung } from './xuan-chua.js?v=cd11';
+import { HO } from './xuan-keo-so-do.js?v=cd12';
 
 const PI = Math.PI;
 const GO = '#6a4a34', GO_DAM = '#3e2a1e', GO_BAC = '#85705c', DA_ = '#a29d92', DA_DAM = '#77736a', NGOI = '#9c4a2c', NGOI_CU = '#7d3f2a', NOC = '#8d877a', VOI = '#cfc7b6';
