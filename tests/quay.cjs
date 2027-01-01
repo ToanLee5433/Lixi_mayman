@@ -97,6 +97,8 @@ const headers = Object.fromEntries(config.map(h => [h.key.toLowerCase(), h.value
                     assert.ok(cam.x >= card.x + card.width || cam.y >= card.y + card.height || cam.y + cam.height <= card.y, 'khung camera đè thẻ cào ' + JSON.stringify({ cam, card }));
                     assert.equal(await page.evaluate(() => Quay.rec), null);
                 }
+                // Đợi thẻ phóng xong mới đo: đo giữa chừng thì nét cào chỉ trúng một góc thẻ.
+                await page.evaluate(() => Promise.all(document.getElementById('scratch-overlay').getAnimations({ subtree: true }).filter(a => a.effect.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => {}))));
                 const box = await page.locator('#scratchCanvas').boundingBox();
                 await page.mouse.move(box.x + box.width * .2, box.y + box.height * .2);
                 await page.mouse.down();

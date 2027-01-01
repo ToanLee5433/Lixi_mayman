@@ -54,10 +54,10 @@
         $('#xc-ten').value = nho.ten;
 
         const baiTho = () => trongSo(nho.chu)?.slice(2) || thoCuaTa;
-        function veNen() {
-            const n = nen.getContext('2d'); khung = ChuBut.lien(n, W, H, nho.giay);
-            ChuBut.diem(n, nho.tranh, khung, nho.giay === 'then' || nho.giay === 'dieu');
-        }
+        let nenCu = '';
+        const veGiay = () => { nenCu = ''; khung = ChuBut.lien(nen.getContext('2d'), W, H, nho.giay); };
+        const veTranh = () => { ChuBut.diem(nen.getContext('2d'), nho.tranh, khung, nho.giay === 'then' || nho.giay === 'dieu'); nenCu = nho.giay + nho.tranh; };
+        function veNen() { if (nenCu !== nho.giay + nho.tranh) { veGiay(); veTranh(); } } // đổi chữ thì giấy cũ dùng lại
         const khungChu = () => ({ x: khung.x + 34, y: khung.y + 78, w: khung.w - 68, h: 546 }); // chừa triện đầu liễn
         function netNho() {
             const giua = khung.x + khung.w / 2, ds = [];
@@ -216,9 +216,11 @@
         }
         let hen; $('#xc-ten').oninput = ev => { nho.ten = ev.target.value.trim(); clearTimeout(hen); hen = setTimeout(() => treo(false), 280); };
         kit.onLeave(() => { song = false; clearTimeout(hen); dung(); phuDong?.(); cuaBan?.huy(); });
-        veNen(); chong();
         $('#hoi-say').textContent = 'Thầy đang mài mực, đợi thầy một chút…';
-        Promise.all([ChuBut.nap(), document.fonts.load('900 28px "Phudu"', 'HỘI XUÂN NGHÊNH TỰ BÚT'), document.fonts.load('700 20px "Be Vietnam Pro"', 'Xuân ộ')]).catch(() => {}).then(() => { if (!canvas.isConnected) return; lop = true; treo(true); });
+        // Màn hiện ra trước, rồi mới trải giấy và vẽ tranh, mỗi thứ một nhịp để máy yếu khỏi đứng hình
+        const nhip = viec => new Promise(xong => requestAnimationFrame(() => setTimeout(() => { if (song) viec(); xong(); })));
+        const traiGiay = nhip(veGiay).then(() => nhip(veTranh)).then(() => nhip(chong));
+        Promise.all([traiGiay, ChuBut.nap(), document.fonts.load('900 28px "Phudu"', 'HỘI XUÂN NGHÊNH TỰ BÚT'), document.fonts.load('700 20px "Be Vietnam Pro"', 'Xuân ộ')]).catch(() => {}).then(() => { if (!canvas.isConnected) return; lop = true; treo(true); });
     }
 
     Hoi.add('xinchu', 'Xin chữ ông đồ', view);

@@ -428,6 +428,7 @@ const Wheel = {
         this.canvas.style.transform = '';
         this.prizes = prizes;
         this.lamps();
+        this.kim().hidden = true;
         this.draw();
         document.fonts?.load('900 40px "Phudu"', 'Quà 10K').then(() => { if (!this.spinning && this.prizes === prizes) this.draw(); });
     },
@@ -437,6 +438,30 @@ const Wheel = {
         const box = document.createElement('div'); box.className = 'dial-den'; box.setAttribute('aria-hidden', 'true');
         box.innerHTML = [0, 1].map(odd => '<svg viewBox="-100 -100 200 200">' + Array.from({ length: 12 }, (_, i) => { const a = (i * 2 + odd + .5) / 24 * Math.PI * 2, x = (Math.cos(a) * 93.2).toFixed(2), y = (Math.sin(a) * 93.2).toFixed(2); return `<circle cx="${x}" cy="${y}" r="5.2" fill="#ffcf5a" opacity=".32"/><circle cx="${x}" cy="${y}" r="2.300" fill="#fffbe2"/>`; }).join('') + '</svg>').join('');
         stage.querySelector('.dial-khung').after(box);
+    },
+    // Ô giữa vòng báo kim đang chỉ giải nào, để lúc chậm dần ai cũng đọc được mà hồi hộp
+    kim() {
+        const stage = document.getElementById('wheel-stage'); let box = stage.querySelector('.dial-chi');
+        if (!box) { box = document.createElement('div'); box.className = 'dial-chi'; box.setAttribute('aria-hidden', 'true'); box.innerHTML = '<small></small><b></b>'; stage.append(box); }
+        return box;
+    },
+    chi(index, trung = false) {
+        const box = this.kim(), chu = box.lastElementChild, ten = this.label(this.prizes[index], index), co = ten.length > 6 ? '.72em' : '';
+        // Gọi liên tục lúc vòng đang quay: chỉ đụng tới thứ thật sự đổi, và thay chữ tại chỗ để trang khỏi tính lại kiểu dáng
+        const ghi = (o, t) => { if (!o.firstChild) o.append(t); else if (o.firstChild.data !== t) o.firstChild.data = t; };
+        if (box.hidden) box.hidden = false;
+        if (box.classList.contains('trung') !== trung) box.classList.toggle('trung', trung);
+        ghi(box.firstElementChild, trung ? 'Trúng' : 'Đang chỉ'); ghi(chu, ten);
+        if (chu.style.fontSize !== co) chu.style.fontSize = co;
+    },
+    // Dừng rồi thì làm tối các ô khác, viền sáng ô trúng
+    sang(index) {
+        this.draw();
+        const c = this.canvas.getContext('2d'), arc = Math.PI * 2 / this.prizes.length, a = index * arc - Math.PI / 2;
+        c.save(); c.translate(460, 460);
+        c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 430, a + arc / 2, a - arc / 2 + Math.PI * 2); c.closePath(); c.fillStyle = '#1f010399'; c.fill();
+        c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 421, a - arc / 2, a + arc / 2); c.closePath(); c.lineWidth = 16; c.strokeStyle = '#fff3b0'; c.stroke();
+        c.restore();
     },
     label(p, i) {
         if (p.value === -1) return '+1 lượt';
@@ -490,19 +515,22 @@ const Wheel = {
     spin(finish, index, stopped) {
         if (this.spinning) return;
         this.spinning = true;
-        const n = this.prizes.length, end = 7 - index / n, transform = 'rotate(' + end + 'turn)';
+        // Dừng ở chỗ bất kỳ trong ô đã trúng, có khi sát vạch. Giải chốt sẵn rồi, chỗ dừng không đổi tỉ lệ.
+        const n = this.prizes.length, end = 7 - (index + (Math.random() - .5) * .76) / n, transform = 'rotate(' + end + 'turn)';
         const el = this.canvas, stage = document.getElementById('wheel-stage'), pin = stage.querySelector('.dial-pin'), calm = App.lite || !el.animate;
         const done = () => {
             el.style.transform = transform;
             stage.classList.remove('dang-quay'); pin.style.rotate = '';
+            this.chi(index, true); this.sang(index);
             stopped?.();
             if (!calm) {
                 stage.classList.add('trung');
                 Sound.play('dung'); Motion.buzz([20, 30, 40]);
                 Vfx.ring(stage, { size: stage.offsetWidth * 1.15 }); Vfx.burst(stage, 'sao', { n: 26, power: stage.offsetWidth * 1.3 });
                 Vfx.burst(pin, 'nhu', { n: 18 }); Vfx.shake(stage, 5, 260);
+                Vfx.chua(this.kim()); Vfx.pop(this.kim(), 1.35, 520);
             }
-            setTimeout(() => { this.spinning = false; stage.classList.remove('trung'); finish(); }, calm ? 140 : 950);
+            setTimeout(() => { this.spinning = false; stage.classList.remove('trung'); finish(); }, calm ? 500 : 1500);
         };
         if (calm) return done();
         stage.classList.remove('trung'); stage.classList.add('dang-quay');
@@ -513,16 +541,20 @@ const Wheel = {
             { transform }
         ], { duration: 5600 });
         Sound.play('vut', { vol: 1.1 }); Sound.play('len', { delay: .15, vol: .5 });
-        let last = 0, kick = 0, before = performance.now(), slow = false;
+        const duoi = r => ((Math.round(-r * n) % n) + n) % n; // ô đang nằm dưới kim khi vòng đã quay r vòng
+        this.chi(0);
+        let last = 0, dang = 0, luc = 0, kick = 0, before = performance.now(), slow = false;
         const watch = now => {
             if (!this.spinning || spin.playState === 'finished') return;
-            const m = new DOMMatrix(getComputedStyle(el).transform), turn = ((Math.atan2(m.b, m.a) / Math.PI / 2 + 1 - .5 / n) % 1 + 1) % 1, peg = Math.floor(turn * n);
+            const m = new DOMMatrix(getComputedStyle(el).transform), goc = Math.atan2(m.b, m.a) / Math.PI / 2, turn = ((goc + 1 - .5 / n) % 1 + 1) % 1, peg = Math.floor(turn * n);
             const t = (spin.currentTime || 0) / 5600, dt = Math.min(.05, (now - before) / 1000); before = now;
             if (peg !== last) {
                 last = peg; kick = -15 - 9 * Math.min(1, t * 1.3);
                 Sound.play('nac', { pitch: .82 + t * .5, vol: .6 + t * .7 }); if (t > .5) Motion.buzz(7);
                 if (t > .06 && t < .55) Vfx.burst(pin, 'tia', { n: 2, angle: Math.PI * .75, spread: 1, power: 420 });
             }
+            // Lúc quay nhanh chữ đổi cũng không ai kịp đọc, nên tối đa tám lần mỗi giây
+            if (last !== dang && now - luc > 120) { dang = last; luc = now; this.chi(duoi(goc)); }
             kick *= Math.exp(-dt * 16); pin.style.rotate = kick.toFixed(1) + 'deg';
             if (!slow && t > .62) { slow = true; stage.classList.add('hoi-hop'); Sound.play('tim', { vol: .8 }); Sound.play('tim', { delay: .8 }); Sound.play('tim', { delay: 1.5, vol: 1.1 }); }
             requestAnimationFrame(watch);
@@ -572,7 +604,8 @@ const ScratchCard = {
     initCanvas() {
         this.canvas = document.getElementById('scratchCanvas');
         this.ctx = this.canvas.getContext('2d', { alpha: true });
-        this.revealed = false;
+        this.revealed = false; this.nhip = 0;
+        document.querySelector('.scratch-stage').classList.remove('sap-ra');
         document.getElementById('scratch-prize-text').textContent = this.prize.name;
 
         const W = 320, H = 200;
@@ -646,27 +679,31 @@ const ScratchCard = {
     checkReveal(force = false) {
         if (this.revealed || !this.ctx) return;
         const now = performance.now();
-        if (!force && now - (this.lastSample || 0) < 65) return;
+        clearTimeout(this.choDo);
+        // Đo thưa cho nhẹ máy, nhưng nét cuối cùng vẫn phải được đo: dừng tay ngay lúc vừa đủ thì vé vẫn mở
+        if (!force && now - (this.lastSample || 0) < 65) { this.choDo = setTimeout(() => this.checkReveal(), 70); return; }
         this.lastSample = now;
         // Sample only the center zone (x:60-260, y:20-140) where the prize text is displayed.
-        // Reveal as soon as 35% of that zone is scratched — so the number is "nearly visible".
+        // Cào quá nửa vùng này mới mở hết: trước đó số chỉ ló dần, tim đập nhanh dần.
         const d = this.ctx.getImageData(60, 20, 200, 120).data;
         let t = 0, c = 0;
         for (let i = 3; i < d.length; i += 4) { t++; if (d[i] < 128) c++; }
-        if (force || c / t > 0.35) {
-            this.revealed = true;
+        const muc = c / t, stage = document.querySelector('.scratch-stage');
+        if (!force && muc > .2 && !this.nhip) { this.nhip = 1; Sound.play('tim', { vol: .7 }); stage.classList.add('sap-ra'); }
+        if (!force && muc > .4 && this.nhip === 1) { this.nhip = 2; Sound.play('tim'); Sound.play('tim', { delay: .42, vol: 1.2 }); Motion.buzz([20, 60, 30]); }
+        if (force || muc > .55) {
+            this.revealed = true; stage.classList.remove('sap-ra');
             Quay.reveal(PrizeLook.label(this.prize), App.currentPlayer + ' cào được');
-            const stage = document.querySelector('.scratch-stage');
             if (App.lite) this.ctx.clearRect(0, 0, 320, 200); // xoá nốt lớp bạc còn lại
             else this.canvas.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-out' }).onfinish = () => { this.canvas.style.opacity = 0; };
             Sound.play('dung'); Sound.play('xe', { vol: .6 });
             Vfx.burst(stage, 'nhu', { n: 34, power: 460, colour: '#c9cedb' }); Vfx.burst(stage, 'sao', { n: 20, power: 380 }); Vfx.ring(stage, { size: 420 });
-            Vfx.pop(document.getElementById('scratch-prize-text'), 1.3, 520);
+            Vfx.chua(document.getElementById('scratch-prize-text')); Vfx.pop(document.getElementById('scratch-prize-text'), 1.3, 520);
             const fr = this.freshRoom;
             setTimeout(() => {
                 document.getElementById('scratch-overlay').classList.remove('active');
                 App.handlePrizeWon(this.prize, fr, false, { auto: true });
-            }, 900);
+            }, 1200);
         }
     },
     reset() {
