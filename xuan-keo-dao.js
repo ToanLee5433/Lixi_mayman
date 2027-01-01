@@ -34,7 +34,7 @@ export async function daoChua(m, g, { batDau = 'cong', xong = 'Xong' } = {}) {
         const xa = thap ? 4.4 : ria ? 5 : 7, cao = thap ? 2.05 : ria ? 7.4 : 4.2;
         let ex = x - Math.sin(h) * xa, ez = z - Math.cos(h) * xa;
         if (Math.abs(x) < 11 && z < -19 && z > -76) ex = Math.max(-10.3, Math.min(10.3, ex)); // trong sân không chui vào mái hành lang
-        mayH(ex, cao, ez, x + Math.sin(h) * 3, thap ? 1.1 : .9, z + Math.cos(h) * 3, 60);
+        mayH(ex, cao, ez, x + Math.sin(h) * 1.5, thap ? 1.1 : .9, z + Math.cos(h) * 1.5, 60);
     };
 
     /** Chỗ có tên gần (x, z) nhất, để bảng nói đúng nơi đang đứng sau khi chạm đi tự do. */
@@ -81,8 +81,10 @@ export async function daoChua(m, g, { batDau = 'cong', xong = 'Xong' } = {}) {
             const dt = Math.min(.1, (n - di.luc) / 1000); di.luc = n; di.s = Math.min(di.L, di.s + di.toc * dt);
             let q = di.s, k = 0; while (k < di.d.length - 1 && q > di.d[k]) q -= di.d[k++];
             const [ax, az] = di.duong[k], [bx, bz] = di.duong[k + 1], u = Math.min(1, q / di.d[k]), x = ax + (bx - ax) * u, z = az + (bz - az) * u, huong = Math.atan2(bx - ax, bz - az);
-            if (di.h == null) di.h = huong; else { const lech = Math.atan2(Math.sin(huong - di.h), Math.cos(huong - di.h)); di.h += lech * Math.min(1, dt * 5); }
-            dungH(x, z, huong); p.v = 3; theo(x, z, di.h);
+            let quay = false; // đi ngược hướng máy đang nhìn thì cắt cảnh, lia qua là mất dê nửa giây
+            if (di.h == null) { di.h = huong; const mm = S.may; if (mm) { const a = Math.atan2(mm.n[0] - mm.e[0], mm.n[2] - mm.e[2]) - huong; quay = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) > 1.7; } } else { const lech = Math.atan2(Math.sin(huong - di.h), Math.cos(huong - di.h)); di.h += lech * Math.min(1, dt * 5); }
+            dungH(x, z, huong); p.v = 3; theo(x, z, di.h); S.may.em = 4 + Math.min(1, di.s / 6) * 8; // rồi bám sát: khung dọc hẹp, chậm là dê lọt ra ngoài
+            if (quay) canh.catMay();
             if (di.s >= di.L) { const toi = di.n; p.v = 0; di = null; if (toi != null) toiNoi(); else i = ganNoi(x, z); bangXem(); }
         }
         khung = requestAnimationFrame(lap);
@@ -94,7 +96,8 @@ export async function daoChua(m, g, { batDau = 'cong', xong = 'Xong' } = {}) {
         const tx = diem[0], tz = diem[1] - ZH; if (Math.abs(tx) > 50 || tz < -110 || tz > 58) return;
         buoc(duongToi(...o(), tx, tz), null, 'chỗ vừa chạm');
     };
+    S.chua.xuyen = true; // vật chắn trước dê thì nhìn xuyên qua; chỉ bật lúc dạo và lúc đi, góc lễ giữ nguyên cảnh
     toiNoi(); bangXem(); lap();
     try { await doi(xongLoi); het(); }
-    finally { het_ = true; cancelAnimationFrame(khung); so.remove(); S.cham = null; S.nhinDuoc = false; S.nhin = null; p.v = 0; }
+    finally { het_ = true; cancelAnimationFrame(khung); so.remove(); S.cham = null; if (S.chua) S.chua.xuyen = false; S.nhinDuoc = false; S.nhin = null; p.v = 0; }
 }

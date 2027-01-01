@@ -27,7 +27,7 @@ uniform vec3 uDe; // ngang ngực người đi
 #endif
 void main(){
 #ifdef CAT
-if(vW.y>uDe.y-.55){vec3 a=uDe-uCam,f=vW-uCam;float L=length(a),t=dot(f,a)/L;if(t<L-.75&&t>-1.){float q=length(f-a*(t/L)),m=(nh(floor(gl_FragCoord.xy*.5))-.5)*.5;if(q+m<1.25||length(f)+m<2.6)discard;}}
+if(vW.y>uDe.y-.55){vec3 a=uDe-uCam,f=vW-uCam;float L=length(a),t=dot(f,a)/L;if(t<L-.4&&t>-1.){float q=length(f-a*(t/L)),m=(nh(floor(gl_FragCoord.xy*.5))-.5)*.14;if(q+m<1.25||length(f)+m<2.6)discard;}}
 #endif
 float k=floor(vK+.5);vec3 c=vC,N=normalize(vN),V=normalize(uCam-vW);
 vec3 Q=vW-vec3(0.,0.,${ZH}.);float xa=smoothstep(55.,12.,length(uCam-vW));
@@ -69,7 +69,7 @@ if(zz>3.&&zz<30.&&R.z<-.02){float s=(zz-1.5)/-R.z,h=s*R.y,x=p.x+s*R.x+a*.05,ax=a
 if(h<1.5+.55*sin(x*1.7)+.4*sin(x*.63+2.)&&ax<40.)m=1.;
 if(abs(ax-16.)<1.2&&h<3.3){b=vec3(.15,.14,.12);m=1.;}
 if(ax<4.4&&h<2.4){b=vec3(.06,.034,.02);m=1.;}else if(ax<5.4&&h>=2.4&&h<4.4-max(0.,ax-3.)*1.1){b=vec3(.17,.055,.028);m=1.;}
-if(abs(ax-9.6)<.12&&h<12.5){b=vec3(.1,.045,.025);m=1.;}
+if(abs(ax+a*.05-9.6)<.16&&h<12.5){b=vec3(.12,.09,.07);m=.32;}
 if(h>11.1&&h<12.4){if(x>9.7&&x<11.5){b=vec3(.45,.025,.018);m=1.;}else if(x>-9.4&&x<-7.9){b=mix(vec3(.03,.09,.34),vec3(.6,.4,.02),step(.5,fract(x*1.7)));m=1.;}}
 ngay=mix(ngay,b,m*.72*(1.-fr*.35));}
 gl_FragColor=vec4(suong(mix(ngay,dem,uDem),vW),1.);

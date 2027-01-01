@@ -412,16 +412,16 @@ function bienTen({ goc, luoi, rac }) {
     const BIEN = [
         ['CHÙA KEO', 'Thần Quang tự', 5.2, 1.5, 42.6, 0, 2.3, 'go', 1],
         ['Đường quanh hồ', '← Tam quan nội →', -4.6, 1.5, 29.6, 0, 2.3, 'go', 1],
-        ['← Lối vào', 'Tam quan nội', 14.4, 1.5, 2.4, -.25, 2.1, 'go', 1],
-        ['Lối vào →', 'Tam quan nội', -14.4, 1.5, 2.4, .25, 2.1, 'go', 1],
+        ['← Lối vào', 'Tam quan nội', 14.4, 1.5, 3.9, -.25, 2.1, 'go', 1],
+        ['Lối vào →', 'Tam quan nội', -14.4, 1.5, 3.9, .25, 2.1, 'go', 1],
         ['CHÙA ÔNG HỘ', 'Điện thờ Phật ↑', 8.8, 1.5, -3.6, 0, 2.2, 'go', 1],
         ['QUÝ KHÁCH VUI LÒNG THẮP HƯƠNG', 'Ở LƯ CÔNG ĐỒNG NGOÀI SÂN', -3.9, 1.25, -17.9, 0, 2.6, 'do', 1],
-        ['ĐỀN THÁNH ↑', 'Gác chuông · Nhà Tổ', 10.2, 1.5, -24.6, 0, 2.1, 'go', 1],
+        ['ĐỀN THÁNH ↑', 'Gác chuông · Nhà Tổ', 7.9, 1.5, -24.6, 0, 1.8, 'go', 1],
         ['NƠI SẮP LỄ', '', -11.25, 1.35, -29, PI / 2, 1.5, 'do', 0],
-        ['ĐỀN THÁNH', 'Thiền sư Không Lộ', 7.9, 1.5, -40.4, 0, 2.1, 'go', 1],
-        ['GÁC CHUÔNG ↑', 'Nhà Tổ, Phủ Mẫu', 9.4, 1.5, -57.5, 0, 2.1, 'go', 1],
+        ['ĐỀN THÁNH', 'Thiền sư Không Lộ', 7.4, 1.5, -38.6, 0, 1.9, 'go', 1],
+        ['GÁC CHUÔNG ↑', 'Nhà Tổ, Phủ Mẫu', 7.5, 1.5, -57.5, 0, 1.8, 'go', 1],
         ['NHÀ TỔ - PHỦ MẪU', 'NHÀ TỨ ÂN', 1.9, 1.5, -71.2, 0, 1.6, 'xanh', 0],
-        ['LỐI XUỐNG', 'NHÀ TỔ, NHÀ MẪU', 11.6, 1.3, -79.6, 0, 1.9, 'do', 1],
+        ['LỐI XUỐNG', 'NHÀ TỔ, NHÀ MẪU', 12.6, 1.3, -79.6, 0, 1.8, 'do', 1],
         ['NHÀ TỔ', '← Tứ Ân · Phủ Mẫu →', 4.6, 1.5, -95.4, 0, 2.2, 'go', 1]
     ];
     const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 1024; const c = cv.getContext('2d'), O = [512, 128];

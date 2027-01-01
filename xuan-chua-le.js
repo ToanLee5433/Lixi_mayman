@@ -53,9 +53,9 @@ export async function diLe(m) {
     /** Đi bộ theo các điểm, máy quay theo sau lưng. */
     async function di(duong, ms, cao = 4.8, xa = 7.5, ho = false) {
         const d = duong.slice(1).map((b, i) => Math.hypot(b[0] - duong[i][0], b[1] - duong[i][1])), L = d.reduce((a, b) => a + b, 0);
-        p.v = 3;
-        await chay(ms, u => { let q = u * L, i = 0; while (i < d.length - 1 && q > d[i]) q -= d[i++]; const [ax, az] = duong[i], [bx, bz] = duong[i + 1], k = Math.min(1, q / d[i]), hx = (bx - ax) / d[i], hz = (bz - az) / d[i], x = ax + (bx - ax) * k, z = az + (bz - az) * k; dungH(x, z, Math.atan2(hx, hz)); let ex = x - hx * xa, ez = z - hz * xa; if (ho) { const vx = -x, vz = 15.7 - z, l = Math.hypot(vx, vz) || 1; ex = x + vx / l * xa; ez = z + vz / l * xa; } if (z < 0) ex = Math.max(-10.5, Math.min(10.5, ex)); mayH(ex, cao, ez, x + hx * (ho ? 1.2 : 3), .8, z + hz * (ho ? 1.2 : 3), 58); });
-        p.v = 0;
+        p.v = 3; S.chua.xuyen = true;
+        await chay(ms, u => { let q = u * L, i = 0; while (i < d.length - 1 && q > d[i]) q -= d[i++]; const [ax, az] = duong[i], [bx, bz] = duong[i + 1], k = Math.min(1, q / d[i]), hx = (bx - ax) / d[i], hz = (bz - az) / d[i], x = ax + (bx - ax) * k, z = az + (bz - az) * k; dungH(x, z, Math.atan2(hx, hz)); let ex = x - hx * xa, ez = z - hz * xa; if (ho) { const vx = -x, vz = 15.7 - z, l = Math.hypot(vx, vz) || 1; ex = x + vx / l * xa; ez = z + vz / l * xa; } if (z < 0) ex = Math.max(-10.5, Math.min(10.5, ex)); mayH(ex, cao, ez, x + hx * (ho ? 1.2 : 1.8), .8, z + hz * (ho ? 1.2 : 1.8), 58); S.may.em = 4 + Math.min(1, u * 6) * 8; });
+        p.v = 0; if (S.chua) S.chua.xuyen = false;
     }
     const chang = async (ten, chu, nut) => { const $v = bang(ten, chu, `<button class="btn btn-gold btn-block" data-v="g">${nut}</button>`); await bam($v('g')); an(); };
     /** Đi dạo tự do quanh chùa (sơ đồ chạm để đi). Đang đứng ở cảnh ngoài trời. */
