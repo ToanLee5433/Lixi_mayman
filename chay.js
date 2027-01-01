@@ -110,7 +110,7 @@ const Chay = (() => {
             else if (e.k === 'khien') { rung(.6); keu('manh'); hien('Nón đỡ giùm một cú'); canh.phun(X, Y, Z, 26, { mau: ['#e0b04a', '#fff'], luc: 6 }); }
             else if (e.k === 'va') { rung(1); keu('loi'); hien('Té rồi, dậy chạy tiếp!', 'xau'); rungMay([60, 40, 60]); canh.phun(X, Y, Z, 20, { mau: ['#fff', '#ff8a4a'], luc: 5 }); }
             else if (e.k === 'depnem') { keu('vut', { pitch: .7 }); meNoi('Ăn dép nè!', { lop: 'nem', lau: 1200 }); rungMay(20); }
-            else if (e.k === 'depne') { keu('dung', { vol: .6 }); hien('Né dép! +25', 'suyt'); canh.phun(e.l * C.LAN, .2, Z, 10, { mau: ['#ffc414', '#d9b89a'], luc: 3, len: 1, co: .3, song: .4 }); }
+            else if (e.k === 'depne') { keu('dung', { vol: .6 }); hien('Né dép, mẹ tha! +25', 'suyt'); canh.phun(e.l * C.LAN, .2, Z, 10, { mau: ['#ffc414', '#d9b89a'], luc: 3, len: 1, co: .3, song: .4 }); }
             else if (e.k === 'deptrung') { rung(.8); keu('loi'); hien('Trúng dép!', 'xau'); rungMay([40, 40, 40]); canh.phun(X, Y, Z, 16, { mau: ['#ffc414', '#fff'], luc: 5 }); demMuc = 0; }
             else if (e.k === 'khu') { hien(C.khu[e.n % 3], 'to'); keu('chieng'); }
             else if (e.k === 'chet') { rung(1.3); keu('thua'); rungMay([90, 50, 140]); if (!dua) meNoi('BA!', { lop: 'ba', lau: 1450, doc: 'Ba!' }); demMuc = 0; canh.phun(X, Y, Z, 34, { mau: ['#fff', '#ffd263', '#ff5a3a'], luc: 7 }); hetLuc = t; che = 'nga'; nhac('', 0); setTimeout(() => { if (!dongRoi && che === 'nga') tongKet(); }, 1500); }
