@@ -122,7 +122,7 @@ export class Lang extends DurableObject {
             return;
         }
         if (m.t === 'roi') {
-            C.roi(this.S, the.u);
+            C.roi(this.S, the.u, now);
             ws.serializeAttachment({ ...the, u: '' });
             ws.close(1000, 'roi');
             await this.luu();
@@ -141,7 +141,7 @@ export class Lang extends DurableObject {
         if (!this.S || !the?.u) return;
         ws.serializeAttachment({ ...the, u: '' });
         if (this.oCua(the.u).length) return;
-        C.rot(this.S, the.u);
+        C.rot(this.S, the.u, Date.now());
         if (!this.conAi() && this.S.van && this.S.van.pha !== 'het') this.S.van.tam = true;
         await this.luu();
         this.phat();

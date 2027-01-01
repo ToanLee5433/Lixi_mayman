@@ -162,4 +162,19 @@ const lam = (S, i, m) => C.lam(S, 'u' + i, m, S.van.tu, seeded(3));
     assert.ok(lam(S, 2, { t: 'thien' }).ok); assert.equal(C.xem(S, 'u2', 0).ghe[0].vai, 'soi');
     assert.equal(C.xem(S, 'u3', 0).ghe[0].vai, undefined);
 }
+{ // Người đang được mời phân trần mà đã rớt thì cả làng khỏi đợi hết giờ; đêm thì giữ nguyên giờ.
+    const S = vanDinhSan(['soi', 'dan', 'dan', 'dan', 'dan', 'dan']);
+    const het = S.van.het; C.rot(S, 'u2', S.van.tu); assert.equal(S.van.het, het, 'đêm không được ngắn đi');
+    C.vao(S, 'u2', '', 0); lam(S, 0, { t: 'chon', x: 5 }); qua(S); qua(S); qua(S);
+    assert.equal(S.van.pha, 'bo');
+    for (const i of [0, 1, 3, 4]) assert.ok(lam(S, i, { t: 'bo', x: 2 }).ok);
+    C.rot(S, 'u2', S.van.tu); assert.ok(S.van.het - S.van.tu <= 4000, 'ai còn nối cũng bỏ phiếu rồi thì không đợi người rớt');
+    qua(S); assert.equal(S.van.pha, 'bien'); assert.ok(S.van.het - S.van.tu <= 8000);
+}
+{ // Ông từ không đọc một câu hai lần liền: mỗi loại câu đi vòng lần lượt.
+    const S = vanDinhSan(['soi', 'dan', 'dan', 'dan', 'dan', 'dan', 'dan', 'dan']), dem = [];
+    let cu = 0;
+    for (let k = 0; k < 60 && S.van.pha !== 'het'; k++) { for (const t of S.van.tin) if (t.id > cu) { cu = t.id; if (t.k === 'dem') dem.push(t.loi); } qua(S); }
+    assert.ok(dem.length > 1); dem.slice(1).forEach((x, i) => assert.equal(x - dem[i], 1));
+}
 console.log('soi-core: OK', JSON.stringify(thang));

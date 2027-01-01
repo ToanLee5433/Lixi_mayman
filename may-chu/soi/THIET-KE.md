@@ -52,6 +52,7 @@ Ma Sói bản Tết, 5 đến 16 người, mỗi người một điện thoại.
 - Máy rung và tiếng quản trò như nhau ở mọi máy. Lời đọc không có tên người.
 - Sáng ra ai cũng có đúng một lá thư đêm.
 - Máy chủ chỉ gửi khi phần người đó thấy có đổi, nên không ai đoán được nhịp bấm của người khác.
+- Đang chờ đúng một người (phân trần, đốt pháo) mà họ đã rớt thì chỉ chừa 8 giây; ai còn nối cũng làm xong việc ban ngày thì không đợi người rớt. Đêm giữ nguyên giờ.
 
 ## Rời làng vẫn vui
 

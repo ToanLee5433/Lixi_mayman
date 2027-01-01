@@ -70,13 +70,27 @@ const SoiCore = (() => {
         chonChu(S);
         return { ok: true, i };
     }
-    function roi(S, u) {
+    function roi(S, u, now) {
         const i = gheCua(S, u); if (i < 0) return;
         if (dangChoi(S) && trongVan(S, i)) { S.ghe[i].off = true; S.ghe[i].v = 0; } // đang dở ván thì giữ ghế để vào lại
         else S.ghe[i] = null;
         chonChu(S);
+        xetLai(S, now);
     }
-    function rot(S, u) { const i = gheCua(S, u); if (i < 0) return; S.ghe[i].off = true; S.ghe[i].v = 0; chonChu(S); }
+    function rot(S, u, now) { const i = gheCua(S, u); if (i < 0) return; S.ghe[i].off = true; S.ghe[i].v = 0; chonChu(S); xetLai(S, now); }
+    /** Người đang được chờ đã rớt mạng thì cả làng khỏi ngồi đợi hết giờ. Đêm thì giữ nguyên giờ, để không ai đoán được gì. */
+    function xetLai(S, now) {
+        const v = S.van;
+        if (!v || v.pha === 'het' || now === undefined) return;
+        const con = k => !S.ghe[k]?.off, rut = ms => { v.het = Math.min(v.het, now + ms); };
+        if (v.pha === 'bien' || v.pha === 'phao') { if (!con(v.pha === 'bien' ? v.bi : v.cho[0])) rut(8000); return; } // chừa vài giây cho người ta vào lại
+        const song = conSong(S).filter(con);
+        if (!song.length) return;
+        if (v.pha === 'chia' && sanDu(S, conSong(S))) rut(1500);
+        else if (v.pha === 'ban' && song.filter(k => v.san[k]).length >= Math.ceil(song.length * .66)) rut(1500);
+        else if (v.pha === 'bo' && song.every(k => k in v.bo)) rut(4000);
+        else if (v.pha === 'phan' && song.every(k => k === v.bi || k in v.phan)) rut(2500);
+    }
 
     // ---------- Ván ----------
     const nguoiVan = S => Object.keys(S.van.p).map(Number);
@@ -84,7 +98,8 @@ const SoiCore = (() => {
     const coVai = (S, vai) => S.van.bai.includes(vai);
     function tron(a, rnd) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
     const nhoNhat = (S, i) => S.ghe[i]?.n || 'Người chơi';
-    function baoTin(S, k, them = {}) { const t = { id: ++S.soTin, k, d: S.van.d, loi: Math.floor(S.van.hat * 997 + S.soTin) % 997, ...them }; S.van.tin.push(t); if (S.van.tin.length > 40) S.van.tin.shift(); return t; }
+    // loi: ông từ đọc câu thứ mấy của loại này. Mỗi loại đi vòng lần lượt (bắt đầu tuỳ ván), nên không đọc một câu hai lần liền.
+    function baoTin(S, k, them = {}) { const lan = S.van.lan ||= {}, t = { id: ++S.soTin, k, d: S.van.d, loi: Math.floor(S.van.hat * 12) + (lan[k] = (lan[k] || 0) + 1), ...them }; S.van.tin.push(t); if (S.van.tin.length > 40) S.van.tin.shift(); return t; }
     function chang(S, pha, giay, now) { const v = S.van; v.pha = pha; v.tu = now; v.het = now + giay * 1000; v.san = {}; }
     const gio = S => S.cfg.nhanh ? NHANH : GIO;
 
@@ -303,6 +318,7 @@ const SoiCore = (() => {
         else if (v.pha === 'bien') { v.phan = {}; chang(S, 'phan', gio(S).phan, now); baoTin(S, 'phan', { ai: v.bi }); }
         else if (v.pha === 'phan') hetPhan(S, now);
         else if (v.pha === 'phao') { const i = v.cho.shift(), y = v.p[i].chon; const ra = y >= 0 && v.p[y]?.song ? loaiNguoi(S, [[y, 'phao']]) : []; baoTin(S, ra.length ? 'no' : 'xit', { ai: i, ra: ra.map(c => c[0]) }); if (ra.length) { chang(S, 'xu', gio(S).xu, now); if (!v.sau) v.sau = 'dem'; } else diTiep(S, now); }
+        xetLai(S, now);
         return true;
     }
     const han = S => S.van && S.van.pha !== 'het' ? S.van.het : 0;
