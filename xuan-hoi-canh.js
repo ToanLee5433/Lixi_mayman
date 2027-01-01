@@ -179,7 +179,7 @@ export function dungHoi(uCam, uT, { nhe = false } = {}) {
     mai(nha, 0, 6.2, GZ, 4.6, 4.8, 1.75, '#743020', .45);
     // khánh đá 1,2 × 0,6 m ở tầng một; chuông lớn tầng hai; chuông nhỏ trên cùng
     nha.them(ong([[-.75, 2.0, GZ + 1.35], [.75, 2.0, GZ + 1.35]], .06, 5), '#5a2c18', 1); nha.them(tien([[0, 0], [.42, .02], [.3, .3], [.06, .42], [0, .42]], 12), '#6a7068', 0, { p: [0, 1.35, GZ + 1.35], s: [1, 1, .14] }); for (const x of [-.25, .25]) nha.them(ong([[x, 1.6, GZ + 1.35], [x, 2.0, GZ + 1.35]], .012, 3), '#3a2a1a', 0);
-    nha.them(tien([[.42, 0], [.38, .25], [.34, .7], [.24, 1.05], [.08, 1.2], [0, 1.2]], 14), '#8a6a2a', 2, { p: [0, 3.35, GZ + 1.3] }); nha.them(tien([[.22, 0], [.18, .4], [.06, .6], [0, .6]], 10), '#8a6a2a', 2, { p: [0, 5.25, GZ] });
+    nha.them(tien([[.42, 0], [.38, .25], [.34, .7], [.24, 1.05], [.08, 1.2], [0, 1.2]], 14), '#8a6a2a', 2, { p: [0, 3.35, GZ + 1.3] }); for (const x of [-.42, .42]) { nha.them(tien([[.22, 0], [.18, .4], [.06, .6], [0, .6]], 10), '#8a6a2a', 2, { p: [x, 5.25, GZ + 1.1] }); nha.them(ong([[x, 5.85, GZ + 1.1], [x, 6.15, GZ + 1.1]], .02, 3), '#3a2a1a', 0); } // hai chuông nhỏ tầng trên
     luoi(nha);
     // hành lang đông và tây, mỗi dãy 33 gian, ôm lấy chùa và đền
     { const h = tho(); for (const s of [-1, 1]) { for (let i = 0; i <= 33; i++) { const z = -.6 - i * 2.17; for (const x of [13.2, 15]) { h.them(tru(.11, .1, 1.9, 6), '#5a2c18', 1, { p: [s * x, 0, z] }); } } h.them(hop(.2, 1.9, 71.6), '#b8956a', 0, { p: [s * 15.15, .95, -36.4] }); }
