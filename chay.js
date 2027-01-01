@@ -24,7 +24,7 @@ const Chay = (() => {
 
     // ---------- Màn chơi phủ kín ----------
     let van = null, canhMo = null;
-    const taiCanh = bao => canhMo ||= import('./chay-canh.js?v=may3').then(async m => ({ m, kho: await m.tai(bao) })).catch(error => { canhMo = null; throw error; });
+    const taiCanh = bao => canhMo ||= import('./chay-canh.js?v=sua1').then(async m => ({ m, kho: await m.tai(bao) })).catch(error => { canhMo = null; throw error; });
     function choi(o = {}) { // o: {kieu: 'dai'|'ngay'|'ho'|'ban', doi, ban, r, seed, moc, xong}
         van?.dong(true);
         const nen = document.createElement('div'); nen.className = 'chay-san'; nen.setAttribute('role', 'dialog'); nen.setAttribute('aria-modal', 'true'); nen.setAttribute('aria-label', 'Dê chạy Tết');
@@ -46,7 +46,7 @@ const Chay = (() => {
 
         // ---------- Tủ áo, chờ xuất phát ----------
         function tuAo() {
-            che = 'sanh'; const h = $('tu'); h.hidden = false; let i = Math.max(0, ao.findIndex(a => a[0] === nho.ao));
+            che = 'sanh'; nen.classList.add('o-tu'); const h = $('tu'); h.hidden = false; let i = Math.max(0, ao.findIndex(a => a[0] === nho.ao));
             const ve2 = () => {
                 const a = ao[i], co = nho.co.includes(a[0]), du = kit.seeds >= a[4]; canh.thayDe(a[2], a[3]);
                 h.innerHTML = `<div class="chay-ao"><button class="gop-nho" data-a="-1" aria-label="Áo trước">‹</button><div><b>${a[1]}</b><span>${co ? (nho.ao === a[0] ? 'Đang mặc' : 'Đã có trong tủ') : `${a[4]} hạt dưa, bạn có ${vn(kit.seeds)}`}</span></div><button class="gop-nho" data-a="1" aria-label="Áo sau">›</button></div>
@@ -54,7 +54,7 @@ const Chay = (() => {
                 h.querySelectorAll('[data-a]').forEach(b => { b.onclick = () => {
                     const k = b.dataset.a; if (k === '1' || k === '-1') { i = (i + Number(k) + ao.length) % ao.length; if (nho.co.includes(ao[i][0])) { nho.ao = ao[i][0]; luu(); } keu('vut', { vol: .5 }); ve2(); h.querySelector(`[data-a="${k}"]`)?.focus(); return; }
                     if (k === 'mua') { kit.earn(-a[4]); nho.co.push(a[0]); nho.ao = a[0]; luu(); keu('win'); try { Vfx.celebrate(2, h.querySelector('.chay-ao')); } catch { /* không có hiệu ứng */ } ve2(); return; }
-                    if (k === 'cu') canh.thayDe(aoNay()[2], aoNay()[3]); h.hidden = true; xuatPhat();
+                    if (k === 'cu') canh.thayDe(aoNay()[2], aoNay()[3]); h.hidden = true; nen.classList.remove('o-tu'); xuatPhat();
                 }; });
                 h.querySelector('.btn-gold')?.focus({ preventScroll: true });
             }; ve2();
@@ -143,7 +143,7 @@ const Chay = (() => {
             const ghi = () => { if (tongKet.xong) return; tongKet.xong = true; if (ngay) { const n = homNay(); n.luot++; n.cao = Math.max(n.cao, diem); } else nho.ky = Math.max(nho.ky, diem); luu(); kit.earn(Math.min(150, g.xu * .6 + met / 40)); };
             const con = ngay ? 3 - homNay().luot - (tongKet.xong ? 0 : 1) : 1;
             bangKet(`<div class="chay-tom"><img src="art/3d/n-ba-gat.webp?v=tro1" alt=""><p>“${esc(cau)}”</p></div><p class="gop-chuc">${esc(C.chucCua(met))}</p><h2 class="gop-to" data-k="so">${vn(diem)}</h2><p class="gop-cau">${dong}</p><p class="gop-so"><span>Quãng đường <b>${vn(met)} m</b></span><span>Xu nhặt <b>${g.xu}</b></span><span>Né sát <b>${g.suyt}</b></span></p>
-                <div class="gop-nut">${cuu ? '<button class="btn btn-red" data-k="cuu">Hối lộ Bà Nội 50 hạt dưa, chạy tiếp</button>' : ''}${con > 0 ? `<button class="btn btn-gold btn-lg" data-k="lai">${ngay ? `Thử lại (còn ${con} lượt)` : 'Chạy lại'}</button>` : '<p>Hết ba lượt hôm nay. Mai có đường mới.</p>'}<button class="btn" data-k="khoe">Thách bạn bè</button><button class="text-button" data-k="ao">Tủ áo của dê</button><button class="text-button" data-k="ra">Về sạp</button></div>`, q => {
+                <div class="gop-nut">${cuu ? '<button class="btn btn-red" data-k="cuu">Hối lộ Bà Nội 50 hạt dưa, chạy tiếp</button>' : ''}${con > 0 ? `<button class="btn btn-gold btn-lg" data-k="lai">${ngay ? `Thử lại (còn ${con} lượt)` : 'Chạy lại'}</button>` : '<p>Hết ba lượt hôm nay. Mai có đường mới.</p>'}<button class="btn" data-k="khoe">Thách bạn bè</button><div class="chay-phu"><button class="text-button" data-k="ao">Tủ áo của dê</button><button class="text-button" data-k="ra">Về sạp</button></div></div>`, q => {
                 if (moiKy && diem > 200) { try { Vfx.celebrate(vuot || kyCu ? 3 : 2, q('so')); } catch { /* không có hiệu ứng */ } } try { Vfx.count(q('so'), 0, diem); } catch { /* giữ số có sẵn */ }
                 if (cuu) q('cuu').onclick = () => { kit.earn(-50); $('ket').hidden = true; g.cuu(); che = 'choi'; truoc = performance.now(); nhac('gay'); mucNhac = -1; keu('be'); hien('Bà nhận rồi, chạy lẹ!'); ve.focus({ preventScroll: true }); };
                 if (con > 0) q('lai').onclick = () => { ghi(); lai(); }; q('ra').onclick = () => { ghi(); dong2(); }; q('ao').onclick = () => { ghi(); lai(true); };
@@ -224,7 +224,7 @@ const Chay = (() => {
     const bia = '<img class="chay-bia" src="art/3d/chay-bia.webp?v=chay1" width="960" height="720" alt="Dê Lộc chạy giữa phố đèn lồng, Bà Nội đuổi theo sau">';
     function sanh(stage) {
         if (ban) { choBan(stage); return; } const n = homNay(), con = Math.max(0, 3 - n.luot), th = moi?.k === 'thach' ? moi : null, mo = Math.min(C.doiThu.length - 1, nho.thang.length);
-        stage.innerHTML = `<div class="gop-sanh"><section class="gop-chinh">${bia}<div>${th ? `<h2>${esc(th.ten)} thách bạn</h2><p>Mốc phải vượt là <b>${vn(th.moc)} điểm</b>${th.ngay === kit.today() ? ' ở Đường hôm nay' : ''}. Im lặng là thua.</p><button class="btn btn-gold btn-lg" data-s="thach">Nhận kèo</button>` : `<h2>Chạy đi, họ hàng tới!</h2><p>Bà Nội cầm dép đuổi theo hỏi bao giờ cưới. Lách xe chở đào, nhảy qua bánh chưng, trượt dưới băng rôn, nhặt xu dọc phố Tết.</p><button class="btn btn-gold btn-lg" data-s="dai">${nho.ky ? 'Chọn áo rồi chạy' : 'Chạy ngay'}</button><p class="gop-kyluc">${nho.ky ? `Kỷ lục của bạn ${vn(nho.ky)} điểm` : 'Chưa có kỷ lục. Chạy thử một vòng đi.'}</p>`}</div></section>
+        stage.innerHTML = `<div class="gop-sanh"><section class="gop-chinh">${bia}<div>${th ? `<h2>${esc(th.ten)} thách bạn</h2><p>Mốc phải vượt là <b>${vn(th.moc)} điểm</b>${th.ngay === kit.today() ? ' ở Đường hôm nay' : ''}. Im lặng là thua.</p><button class="btn btn-gold btn-lg" data-s="thach">Nhận kèo</button>` : `<h2>Chạy đi, họ hàng tới!</h2><button class="btn btn-gold btn-lg" data-s="dai">${nho.ky ? 'Chọn áo rồi chạy' : 'Chạy ngay'}</button><p>Bà Nội cầm dép đuổi theo hỏi bao giờ cưới. Lách xe chở đào, nhảy qua bánh chưng, trượt dưới băng rôn, nhặt xu dọc phố Tết.</p><p class="gop-kyluc">${nho.ky ? `Kỷ lục của bạn ${vn(nho.ky)} điểm` : 'Chưa có kỷ lục. Chạy thử một vòng đi.'}</p>`}</div></section>
             <section class="khung"><h2>Đường hôm nay</h2><p>Hôm nay ai vào cũng chạy đúng con đường này, cùng xe, cùng xu. So điểm mới công bằng.</p><p class="gop-kyluc">${n.cao ? `Cao nhất hôm nay ${vn(n.cao)}. ` : ''}Còn ${con} lượt.</p><button class="btn btn-gold btn-block" data-s="ngay" ${con ? '' : 'disabled'}>${con ? 'Vào đường hôm nay' : 'Mai có đường mới'}</button></section>
             <section class="khung"><h2>Đua với họ hàng</h2><p>Một nghìn mét. Vấp thì đứng dậy chạy tiếp, ai về trước thì thắng.</p><div class="gop-ho">${C.doiThu.map((d, i) => `<button data-ho="${d.id}" ${i > mo ? 'disabled' : ''}><img src="art/3d/n-${d.id}-${nho.thang.includes(d.id) ? 'ung' : 'hoi'}.webp?v=tro1" alt="" loading="lazy"><b>${d.name}</b><span>${i > mo ? `Thắng ${C.doiThu[i - 1].name} trước` : nho.thang.includes(d.id) ? 'Đã thắng' : ['Vừa chạy vừa livestream', 'Bụng to, chạy bền', 'Ngày nào cũng đi bộ', 'Trùm cuối'][i]}</span></button>`).join('')}</div></section>
             <section class="khung chay-truc"><h2>Đua với người thật</h2><p>Mỗi người một điện thoại, tối đa tám dê trên một con đường. Nhặt được câu hỏi thì ném vô mặt đứa đang dẫn đầu.</p>${B.khungBan({ ten: () => nho.ten })}</section></div>`;
