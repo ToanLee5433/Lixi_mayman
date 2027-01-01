@@ -1,0 +1,16 @@
+{
+  "ti":  {"giong": "Quốc Tuấn",  "cao": 1.32, "nhanh": 1.08, "ta": "Cu Tí, thằng nhỏ lanh chanh"},
+  "na":  {"giong": "Trúc Ly",    "cao": 1.12, "nhanh": 1.04, "ta": "Bé Na, nhỏ nhẹ mà lém"},
+  "hai": {"giong": "Hải Đăng",   "cao": 1.0,  "nhanh": 1.05, "ta": "Anh Hai, thanh niên"},
+  "tu":  {"giong": "Kim Thanh",  "cao": 1.0,  "nhanh": 1.1,  "ta": "Chị Tư, giọng Nam"},
+  "ba":  {"giong": "Ngọc Trân",  "cao": 0.88, "nhanh": 0.92, "ta": "Bà Nội, chậm và trầm"},
+  "bac": {"giong": "Phạm Tuyên", "cao": 0.96, "nhanh": 0.98, "ta": "Bác Cả, trầm điềm đạm"},
+  "chu": {"giong": "Minh Đức",   "cao": 1.0,  "nhanh": 1.08, "ta": "Chú Ba, vui tính"},
+  "co":  {"giong": "Quỳnh Anh",  "cao": 1.02, "nhanh": 1.04, "ta": "Cô Út"},
+  "di":  {"giong": "Mỹ Duyên",   "cao": 0.94, "nhanh": 1.06, "ta": "Dì Sáu, giọng Nam"},
+  "mc":  {"giong": "Đức Trí",    "cao": 1.0,  "nhanh": 1.16, "ta": "Người rao lô tô, giọng Nam kể chuyện"},
+  "de":  {"giong": "Thanh Bình", "cao": 1.16, "nhanh": 1.03, "ta": "Dê Lộc, trẻ và nhí nhảnh"},
+  "quan": {"giong": "Thiền Tâm Đức", "cao": 0.94, "nhanh": 1.0, "ta": "Để dành: quản trò Ma Sói, ông từ"},
+  "su":  {"giong": "Thiền Tâm Đức",  "cao": 1.0,  "nhanh": 0.95, "ta": "Để dành: thầy, sư ở chùa"},
+  "me":  {"giong": "Ngọc Huyền", "cao": 1.0,  "nhanh": 1.08, "ta": "Để dành: mẹ trong game chạy trốn mẹ"}
+}
