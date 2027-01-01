@@ -101,7 +101,7 @@ const Dem = (() => {
     let tai;
     const moSoLieu = () => (tai ||= Promise.all(['link', 'script'].map(ten => new Promise((xong, hongTai) => {
         const the = document.createElement(ten);
-        if (ten === 'link') { the.rel = 'stylesheet'; the.href = 'so-lieu.css?v=khach1'; } else the.src = 'so-lieu.js?v=me1';
+        if (ten === 'link') { the.rel = 'stylesheet'; the.href = 'so-lieu.css?v=khach1'; } else the.src = 'so-lieu.js?v=vn1';
         the.onload = xong; the.onerror = hongTai; document.head.append(the);
     })))).then(() => window.SoLieu.open(), () => { tai = null; App.showToast('Chưa mở được số liệu. Kiểm tra mạng rồi thử lại.', 'error'); });
     const tuDiaChi = () => { if (location.hash === '#so-lieu') moSoLieu(); };

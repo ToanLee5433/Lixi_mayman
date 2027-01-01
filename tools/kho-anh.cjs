@@ -1,10 +1,10 @@
-// Hình và phông chữ của trang đặt ở GitHub Pages của chính kho mã này (.github/workflows/kho-anh.yml),
+// Hình, phông chữ và ba bài nhạc nền của trang đặt ở GitHub Pages của chính kho mã này (.github/workflows/kho-anh.yml),
 // để mỗi khách mới chỉ lấy khoảng một phần ba dung lượng từ Firebase Hosting. Mã nguồn vẫn viết đường dẫn
 // thường 'art/…'; lúc đóng gói mới viết lại. Hosting vẫn giữ đủ hình nên kho hỏng thì trang tự quay về (mau.js, sw.js).
 const fs = require('node:fs');
 const path = require('node:path');
 const KHO = 'https://toanhang543303.me/Lixi_mayman/';
-const trongKho = file => /^art\/(?:3d|anh)\/.+\.webp$|^art\/am\/[\w-]+\.mp3$|^art\/giong\/(?:c\/)?[\w-]+\.mp3$|^art\/3d\/(?:chay|duxuan|de-noi)\.bin$|^art\/ve\/nao\.bin$|^art\/fonts\/.+\.woff2$/.test(file);
+const trongKho = file => /^art\/(?:3d|anh)\/.+\.webp$|^art\/am\/[\w-]+\.mp3$|^art\/giong\/(?:c\/)?[\w-]+\.mp3$|^art\/3d\/(?:chay|duxuan|de-noi)\.bin$|^art\/ve\/nao\.bin$|^art\/fonts\/.+\.woff2$|^music[123]\.mp3$/.test(file);
 
 // Hình nền đầu trang và phông tiêu đề được tải trước để trang hiện nhanh, nên ở lại cùng tên miền.
 const oLai = /art\/(?:3d\/nen(?:-\w+)?\.webp|fonts\/phudu-latin-900-)/;

@@ -236,11 +236,49 @@ async function checkBonusAndProvider(owner, player) {
     console.log("OK: Google-only gate and 10-turn bonus cap.");
 }
 
+// The write that settles the waiting ticket may also take the next slot, and nothing more.
+async function checkSettleAndReserve(owner, player, peer) {
+    const code = newCode(), game = room(player, code), other = room(peer, code);
+    const ticket = (who, change = {}) => ({ id: requestId(), uid: who.uid, playerName: who.name, at: serverTimestamp(), ...change });
+    // The largest room the form can make: twelve prizes, a scheduled opening and a time limit.
+    await setDoc(room(owner, code), { ...configuration(owner, code, 12), openAt: serverTimestamp() });
+    await join(player, code);
+    await join(peer, code);
+    await reserve(player, code);
+    const waiting = await read(other);
+    const result = settlement(waiting);
+    const wrong = settlement(waiting, (indexOfPrize(waiting) + 1) % 12);
+    await deny(updateDoc(other, { ...wrong, pending: ticket(peer) }), "wrong prize with the next ticket");
+    await deny(updateDoc(other, { ...result, pending: ticket(player) }), "take a slot for someone else");
+    await deny(updateDoc(other, { ...result, pending: ticket(peer, { at: new Date(0) }) }), "forged time in the same write");
+    await deny(updateDoc(game, { ...result, pending: ticket(player) }), "go past the turn limit in the same write");
+    await deny(updateDoc(other, { pending: ticket(peer) }), "replace the ticket without settling it");
+    await updateDoc(other, { ...result, pending: ticket(peer) });
+    const next = await read(game);
+    assert.deepEqual(next.events, result.events);
+    assert.equal(next.pending.uid, peer.uid);
+    await updateDoc(other, settlement(await read(other)));
+    assert.equal((await read(game)).events.length, 2);
+
+    // Closing the room still settles the waiting ticket but hands out no new one.
+    const shut = newCode();
+    await setDoc(room(owner, shut), configuration(owner, shut));
+    await join(player, shut);
+    await join(peer, shut);
+    await reserve(player, shut);
+    await updateDoc(room(owner, shut), { isOpen: false });
+    const last = await read(room(peer, shut));
+    await deny(updateDoc(room(peer, shut), { ...settlement(last), pending: ticket(peer) }), "new ticket in a closed room");
+    await updateDoc(room(peer, shut), settlement(last));
+    console.log("OK: settle and take the next slot in one write, within the same limits.");
+}
+
 async function main() {
     const owner = await client("Chủ", true), player = await client("Linh"), peer = await client("An");
     await checkAdmissionsAndIntegrity(owner, player, peer);
     await checkOfflineAndRace(owner, player, peer);
     await checkBonusAndProvider(owner, player);
+    await checkSettleAndReserve(owner, player, peer);
 }
 
 main().catch(error => { console.error(error); process.exitCode = 1; })

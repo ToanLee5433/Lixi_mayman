@@ -103,33 +103,36 @@ const Moi = (() => {
         const { luot, ma } = the, con = () => the?.luot === luot;
         try {
             await RoomService.connect(); if (!auth.currentUser) await auth.signInAnonymously(); if (!con()) return;
-            const nha = await RoomService.hold(); if (!con()) return nha();
-            tat = () => { nha(); tat = null; }; // đóng thẻ là nhả chỗ nối, kể cả khi bàn không còn
-            const o = TRO[the.k], ref = db.ref(o.goc + '/' + ma);
+            // Đọc bằng REST: khách còn đang cầm thẻ thì chưa chiếm chỗ nào trong 100 chỗ nối, bàn kín chỗ vẫn xem được ai đang ngồi.
+            const o = TRO[the.k], doc = phan => RoomService.rest(o.goc + '/' + ma + '/' + phan);
             // Bàn bài, mâm pháo, sạp chợ ghi ghế chủ ở ô `lai`; bàn khác thì ghế nhỏ số nhất là chủ.
-            const [tao, loai, lai] = await Promise.all([ref.child('tao').get(), ref.child(o.goc === 'baiBan' ? 'luat/g' : 'tro').get(), ref.child('lai').get().then(s => s.val(), () => null)]);
+            const bai = o.goc === 'baiBan';
+            const [tao, loai, lai, dau] = await Promise.all([doc('tao'), doc(bai ? 'luat/g' : 'tro'), doc('lai').catch(() => null), doc('ghe').catch(() => null)]);
             if (!con() || the.dang) return;
-            if (!tao.val()) return het('Bàn này đã dọn, hoặc link bị cụt mất chữ. Bạn mở bàn khác rồi rủ lại cả nhóm nhé.');
+            if (!tao) return het('Bàn này đã dọn, hoặc link bị cụt mất chữ. Bạn mở bàn khác rồi rủ lại cả nhóm nhé.');
             // Link cũ có thể ghi sai trò, hoặc chủ bàn vừa đổi trò: tin theo dữ liệu của bàn.
-            const that = Object.keys(TRO).find(k => TRO[k].goc === o.goc && (k === loai.val() || TRO[k].ma === loai.val()));
-            if (that && (that !== the.k || o.goc === 'baiBan')) { const ten = $('moi-ten').value; the.biet = true; if (that !== the.k) diaChi('?' + new URLSearchParams({ hoi: that, ban: ma })); the.k = that; ve(); if (ten) $('moi-ten').value = ten; }
-            const ghe = ref.child('ghe'), nghe = snap => {
+            const that = Object.keys(TRO).find(k => TRO[k].goc === o.goc && (k === loai || TRO[k].ma === loai));
+            if (that && (that !== the.k || bai)) { const ten = $('moi-ten').value; the.biet = true; if (that !== the.k) diaChi('?' + new URLSearchParams({ hoi: that, ban: ma })); the.k = that; ve(); if (ten) $('moi-ten').value = ten; }
+            const nghe = all => {
                 if (!con() || !$('moi-ngoi')) return;
-                const all = snap.val() || {}, chu = all[lai ?? Math.min(...Object.keys(all).map(Number))];
+                all ||= {};
+                const chu = all[lai ?? Math.min(...Object.keys(all).filter(i => all[i]).map(Number))];
                 if (chu?.n && chu.u !== auth.currentUser?.uid) $('moi-ai').textContent = 'Bạn được mời vào ' + (TRO[the.k].loai || 'bàn') + ' của ' + String(chu.n).slice(0, 20);
                 nguoi(Object.values(all).filter(s => s?.n && s.on !== false && s.u !== auth.currentUser?.uid).map(s => String(s.n).slice(0, 20)), TRO[the.k]);
             };
-            ghe.on('value', nghe, () => {});
-            // Đang cầm thẻ mà chủ bàn đổi giữa Tiến lên và Lá Cuối: thẻ đổi theo ngay.
-            const tro = o.goc === 'baiBan' ? ref.child('luat/g') : null, doi = snap => {
-                const moi = snap.val(); if (!con() || the.dang || moi === the.k || TRO[moi]?.goc !== 'baiBan') return;
-                const ten = $('moi-ten').value; the.k = moi; ve(); $('moi-ten').value = ten; $('moi-ghi').textContent = `Chủ bàn vừa đổi sang ${TRO[moi].ten}.`; diaChi('?' + new URLSearchParams({ hoi: moi, ban: ma }));
-                ghe.once('value').then(nghe, () => {});
-            };
-            tro?.on('value', doi, () => {});
-            tat = () => { ghe.off('value', nghe); tro?.off('value', doi); nha(); tat = null; };
+            nghe(dau);
+            // Ba giây xem lại một lần: ai mới ngồi vào, chủ bàn có vừa đổi giữa Tiến lên và Lá Cuối không.
+            const xemLai = setInterval(async () => {
+                if (!con()) return clearInterval(xemLai);
+                if (document.hidden || the.dang) return;
+                const [ghe, moi] = await Promise.all([doc('ghe'), bai ? doc('luat/g') : null]).catch(() => []);
+                if (!con() || the.dang || ghe === undefined) return;
+                if (bai && moi !== the.k && TRO[moi]?.goc === 'baiBan') { const ten = $('moi-ten').value; the.k = moi; ve(); $('moi-ten').value = ten; $('moi-ghi').textContent = `Chủ bàn vừa đổi sang ${TRO[moi].ten}.`; diaChi('?' + new URLSearchParams({ hoi: moi, ban: ma })); }
+                nghe(ghe);
+            }, 3000);
+            tat = () => { clearInterval(xemLai); tat = null; };
         } catch (error) {
-            if (con() && !the.dang && /permission/i.test(error?.code || error?.message || '')) het('Bàn này mở đã hơn một ngày nên đóng rồi. Bạn mở bàn mới nhé.');
+            if (con() && !the.dang && /permission|rest-401/i.test(error?.code || error?.message || '')) het('Bàn này mở đã hơn một ngày nên đóng rồi. Bạn mở bàn mới nhé.');
             // Mạng chập chờn thì thôi, khách vẫn điền tên được; bấm vào sẽ báo rõ.
         }
     }
@@ -158,11 +161,10 @@ const Moi = (() => {
     /** Khách tự dán mã bàn 6 chữ mà không nói trò nào: hỏi hết các nơi giữ bàn. */
     async function timBan(ma) {
         await RoomService.connect(); if (!auth.currentUser) await auth.signInAnonymously();
-        const nha = await RoomService.hold();
-        // Bàn chen chợ chỉ đọc được từng phần, nên hỏi đúng ô giờ mở.
-        const thay = await Promise.all(['baiBan', 'hoiBan', 'choiBan', 'phaoBan'].map(goc => db.ref(goc + '/' + ma).get().then(s => s.val(), () => null)));
-        const cho = await db.ref('chenBan/' + ma + '/tao').get().then(s => s.val(), () => null);
-        nha();
+        // Hỏi bằng REST để tìm bàn không cần chỗ nối. Bàn chen chợ chỉ đọc được từng phần, nên hỏi đúng ô giờ mở.
+        const hoi = duong => RoomService.rest(duong).catch(() => null);
+        const thay = await Promise.all(['baiBan', 'hoiBan', 'choiBan', 'phaoBan'].map(goc => hoi(goc + '/' + ma)));
+        const cho = await hoi('chenBan/' + ma + '/tao');
         if (thay[0]?.tao) return thay[0].luat?.g || 'tienlen';
         if (thay[1]?.tao) return 'gopqua';
         if (cho) return 'chencho';

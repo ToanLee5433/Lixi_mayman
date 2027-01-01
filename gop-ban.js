@@ -67,7 +67,7 @@ const GopBan = (() => {
                 ref.on('value', listen); online.on('value', back);
             },
             async join() {
-                const [made, seen] = await Promise.all(['tao', 'ghe'].map(p => ref.child(p).get()));
+                const [made, seen] = await Promise.all(['tao', 'ghe'].map(p => ref.child(p).get())).catch(error => { if (denied(error)) throw new Error('Bàn này mở đã hơn một ngày nên đóng rồi. Mở bàn mới nhé.'); throw error; });
                 if (!made.val()) throw new Error('Không thấy bàn này. Kiểm tra lại mã giúp mình nhé.');
                 await sit(seen); ref.on('value', listen); online.on('value', back);
             },

@@ -20,7 +20,7 @@ const sum = list => list.reduce((n, [, bytes]) => n + bytes, 0);
     });
     const kho = `http://127.0.0.1:${await listen(khoServer)}/kho/`;
     const csp = JSON.parse(fs.readFileSync(path.join(root, 'firebase.json'))).hosting.headers.flatMap(set => set.headers).find(h => h.key === 'Content-Security-Policy').value;
-    assert.equal(csp.split(KHO).length - 1, 3, 'CSP cho phép kho ở img, font và connect');
+    assert.equal(csp.split(KHO).length - 1, 4, 'CSP cho phép kho ở img, font, connect và nhạc');
     const nhaServer = http.createServer((req, res) => {
         const file = decodeURIComponent(new URL(req.url, 'http://x').pathname).slice(1) || 'index.html', full = path.join(root, file);
         if (!fs.existsSync(full) || !types[path.extname(file)]) { res.writeHead(404); return res.end(); }
@@ -60,13 +60,18 @@ const sum = list => list.reduce((n, [, bytes]) => n + bytes, 0);
         assert.deepEqual(state.broken, []); assert.ok(state.shown >= 5 && state.fromKho > 5); assert.equal(state.back, 'kho'); assert.ok(state.fonts >= 4); assert.equal(state.failed, 0);
         assert.deepEqual(left.map(([file]) => file).sort(), ['art/3d/nen-doc.webp', 'art/fonts/phudu-latin-900-normal.woff2'], 'chỉ hình nền và phông tiêu đề ở lại');
         console.log(`khách mới: ${Math.round(sum(khoHits) / 1024)} KB hình và phông từ kho, ${Math.round(sum(left) / 1024)} KB từ Firebase`);
-        assert.ok(sum(khoHits) > 10 * sum(left)); assert.deepEqual(errors, []); await context.close();
+        assert.ok(sum(khoHits) > 10 * sum(left));
+        await page.evaluate(() => App.playMusic(true)); await page.waitForFunction(() => document.getElementById('bgMusic').currentTime > 0, null, { timeout: 15000 });
+        assert.equal(await page.evaluate(() => document.getElementById('bgMusic').currentSrc), kho + 'music1.mp3', 'nhạc nền lấy từ kho');
+        assert.deepEqual(errors, []); await context.close();
     }
     // 2. Kho trả lỗi: mọi hình đổi sang Firebase, kể cả hình nền trong CSS và phông.
     {
         gone = true; const { context, page, errors } = await visit(), state = await look(page);
         assert.deepEqual(state.broken, []); assert.equal(state.fromKho, 0); assert.equal(state.back, 'nha');
         assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('image')].map(i => i.getAttribute('href') || i.dataset.href).filter(h => h.startsWith('http'))), [], 'hình trong SVG cũng đổi'); assert.ok(state.fonts >= 4);
+        await page.evaluate(() => App.playMusic(true)); await page.waitForFunction(() => document.getElementById('bgMusic').currentTime > 0, null, { timeout: 15000 });
+        assert.equal(await page.evaluate(() => document.getElementById('bgMusic').currentSrc), url + 'music1.mp3', 'kho hỏng thì nhạc quay về Firebase');
         await page.locator('#tab-choi').click(); await page.waitForTimeout(600);
         // Hình vừa được dựng thì đang tải là thường: cho vài giây, hết giờ mà còn hỏng mới là lỗi
         let hong; for (let i = 0; i < 40 && (hong = (await look(page)).broken).length; i++) await page.waitForTimeout(100);

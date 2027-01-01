@@ -121,9 +121,11 @@ const ChoiBan = (() => {
         const $ = s => hop.querySelector(`[data-b=${s}]`);
         const vao = async (nut, lam) => {
             const ten = tenSach($('ten').value); if (!ten) { App.showToast('Cho xin cái tên để cả bàn còn gọi.', 'error'); $('ten').focus(); return; }
-            giu.luuTen(ten); const cu = nut.textContent; nut.disabled = true; nut.textContent = 'Đang kê bàn…';
+            if (hop.dataset.dangVao) { App.showToast('Đang vào bàn rồi, đợi một chút nha.'); return; }
+            hop.dataset.dangVao = '1'; giu.luuTen(ten); const cu = nut.textContent; nut.disabled = true; nut.textContent = 'Đang kê bàn…';
             try { const ban = await lam(ten); if (!hop.isConnected) { ban.roi(); return; } giu.vao(ban); }
             catch (error) { App.showToast(/[À-ỹ]/.test(error.message) ? error.message : 'Chưa vào được bàn. Kiểm tra mạng rồi thử lại nhé.', 'error'); nut.disabled = false; nut.textContent = cu; }
+            finally { delete hop.dataset.dangVao; }
         };
         $('mo').onclick = e => vao(e.currentTarget, ten => moBan(giu.tro, ten));
         $('vao').onsubmit = e => { e.preventDefault(); const ma = sach($('ma').value); if (!dung(ma)) { App.showToast('Mã bàn gồm 6 chữ cái.', 'error'); return; } vao(e.target.querySelector('button'), ten => vaoBan(ma, giu.tro, ten)); };

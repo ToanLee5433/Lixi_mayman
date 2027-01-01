@@ -274,12 +274,13 @@ Dự án `lixi-may-man` dùng Spark, không liên kết Cloud Billing. Không c�
 
 ### Kho hình trên GitHub Pages
 
-Hình (`art/3d`, `art/anh`) và phông chữ được trang lấy từ GitHub Pages của kho mã này để nhẹ phần Firebase Hosting. Đo trên trang thật ngày 29/12/2026 bằng Chrome với bộ nhớ đệm trống: khách mới trên điện thoại lấy khoảng 538 KB từ Firebase thay vì 1.088 KB, nên 10 GB mỗi tháng đủ khoảng 18.500 khách mới thay vì khoảng 9.200. GitHub Pages có [mức mềm 100 GB mỗi tháng](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits).
+Hình (`art/3d`, `art/anh`), phông chữ và ba bài nhạc nền được trang lấy từ GitHub Pages của kho mã này để nhẹ phần Firebase Hosting. Đo trên trang thật ngày 29/12/2026 bằng Chrome với bộ nhớ đệm trống: khách mới trên điện thoại lấy khoảng 538 KB từ Firebase thay vì 1.088 KB, nên 10 GB mỗi tháng đủ khoảng 18.500 khách mới thay vì khoảng 9.200. Đến 1/1/2027 trang đã nặng hơn: khách mới lấy khoảng 0,92 MB từ Firebase và 0,59 MB từ kho (chừng 11.000 khách mới mỗi tháng), còn mỗi bài nhạc gần 4 MB nên được chuyển sang kho. GitHub Pages có [mức mềm 100 GB mỗi tháng](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits).
 
 - Kho dùng tên miền riêng `toanhang543303.me` của chủ kho (GitHub chuyển `toanlee5433.github.io` về đó), cần bật **Enforce HTTPS**. Tên miền hết hạn 23/11/2027: nhớ gia hạn, hoặc đổi `KHO` và CSP trước ngày đó để người khác mua lại không đưa được hình vào trang.
 - Bật một lần: Settings > Pages > Source: **GitHub Actions**. `.github/workflows/kho-anh.yml` tự đưa hình lên mỗi khi hình trên `main` đổi; chưa bật Pages thì việc này tự bỏ qua.
 - Mã nguồn vẫn viết `art/…`. `firebase deploy` chạy `tools/prepare-hosting.cjs --kho`: so từng tệp trên kho với mã nguồn, đủ và đúng hết mới viết lại đường dẫn (`tools/kho-anh.cjs`), không thì in `KHO HÌNH CHƯA SẴN SÀNG` và để hình ở Firebase như cũ. Đổi hình thì đẩy lên `main`, chờ việc **Kho hình** xong rồi mới deploy.
-- Hosting vẫn giữ đủ hình. Kho hỏng thì `mau.js` đổi cả trang về hình trên Firebase, `sw.js` cũng vậy. Hình nền đầu trang, phông tiêu đề và mọi mã trang luôn ở Firebase.
+- Lần đầu thêm nhạc vào kho (và mỗi lần đổi hình hay nhạc) phải chờ việc **Kho hình** chạy xong rồi mới deploy, không thì cả hình lẫn nhạc ở lại Firebase.
+- Hosting vẫn giữ đủ hình và nhạc. Kho hỏng thì `mau.js` đổi cả trang về hình trên Firebase, `sw.js` cũng vậy. Hình nền đầu trang, phông tiêu đề và mọi mã trang luôn ở Firebase.
 - Hình vẽ lên canvas gọi cùng tên miền để còn xuất được ảnh; khi `sw.js` đã chạy thì chính nó lấy từ kho.
 - `node tests/kho-anh.cjs` (trong `npm run test:lui`) thử khách mới, kho hỏng và mất mạng.
 
@@ -294,7 +295,7 @@ Mở <https://lixi-may-man.web.app/#so-lieu>, hoặc Thông tin của bạn, Xem
 - Quy tắc máy chủ chỉ cho cộng đúng một vào ô của hôm nay, không cho sửa số cũ hay xoá. Tên ô phải nằm trong danh sách, và mỗi ngày chỉ có 100 ngăn lỗi, nên không ai nhồi được dữ liệu rác. Kẻ cố ý vẫn có thể gửi nhiều lần để làm số hôm đó tăng, nên coi đây là số tham khảo.
 - Phải phát hành `database.rules.json` trước hoặc cùng lúc với Hosting. Thiếu quy tắc thì trang vẫn chạy bình thường, chỉ là không đếm.
 - `dem.js` gửi thẳng, không kèm mã App Check. Nếu sau này bật bắt buộc App Check cho Realtime Database thì phải thêm mã đó, nếu không trang ngừng đếm.
-- Mức mỗi khách lần đầu (0,54 MB khi có kho hình, 1,09 MB khi không) nằm trong `so-lieu.js`; đo lại khi trang nặng lên.
+- Mức mỗi khách lần đầu (0,92 MB khi có kho hình, 1,51 MB khi không, chưa kể nhạc) nằm trong `so-lieu.js`; đo lại khi trang nặng lên.
 - Thêm phần mới thì thêm tên ô vào `MUC` trong `dem.js`, vào quy tắc `thongKe` trong `database.rules.json` và tên tiếng Việt vào `TEN` trong `so-lieu.js`. `tests/dem.cjs` báo hỏng nếu ba nơi lệch nhau.
 
 ### Dê Lộc

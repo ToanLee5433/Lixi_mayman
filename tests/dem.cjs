@@ -72,7 +72,7 @@ const nay = Math.floor((Date.now() + 25200000) / 86400000);
     for (const [width, height] of [[320, 568], [390, 844], [1280, 800]]) {
         const { context, page, errors } = await open({ width, height, stats: { ngay, loi }, hash: '#so-lieu' });
         await page.locator('.sl-cot').first().waitFor(); assert.equal(await page.locator('.sl-cot').count(), 30);
-        const dauThang = nay - new Date(nay * 86400000).getUTCDate() + 1, gb = Object.entries(ngay).reduce((a, [d, x]) => a + (Number(d.slice(1)) >= dauThang ? x.moi : 0), 0) * 1.09 / 1000;
+        const dauThang = nay - new Date(nay * 86400000).getUTCDate() + 1, gb = Object.entries(ngay).reduce((a, [d, x]) => a + (Number(d.slice(1)) >= dauThang ? x.moi : 0), 0) * 1.51 / 1000;
         assert.match(await page.locator('#sl-than').textContent(), new RegExp('Khoảng ' + gb.toLocaleString('vi-VN', { maximumFractionDigits: gb < 1 ? 2 : 1 }) + ' trên 10 GB'), 'ước tính theo mức đo trên trang thật');
         const total = Array.from({ length: 30 }, (_, i) => ngay['d' + (nay - i)].nguoi).reduce((a, b) => a + b);
         assert.equal(await page.locator('.sl-o b').first().textContent(), total.toLocaleString('vi-VN')); assert.equal(await page.locator('.sl-hero strong').textContent(), ngay['d' + nay].nguoi.toLocaleString('vi-VN'));
