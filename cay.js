@@ -98,7 +98,7 @@ const CayChuc = {
             </fieldset>
             <p class="gui-loi" id="cay-loi-tao" role="alert"></p>
             <p class="cay-tom" id="cay-tom">Treo được tối đa ${this.MAX} lời chúc. Đúng giao thừa thì nở cho cả nhà đọc.</p>
-            <button type="submit" class="btn btn-red btn-lg btn-block" id="cay-trong">Trồng cây</button>
+            <div class="gui-chot"><button type="submit" class="btn btn-red btn-lg btn-block" id="cay-trong">Trồng cây</button></div>
             <p class="gui-nho">Trước giờ nở, cả nhà chỉ thấy phong bao và tên, không ai đọc trộm được, kể cả bạn. Tới giờ thì ai có link đều đọc được.</p>
             <details class="gui-cu" id="cay-cu" hidden><summary></summary><ul></ul></details>
         </form>`);
@@ -374,6 +374,14 @@ const CayChuc = {
             form.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
         }));
         if (full) buttons.push(Gui.button('Chiếu lên TV', 'btn', () => this.full()));
+        // Cây nở rồi thì giữ lại cả cây lẫn lời chúc trong một tấm ảnh.
+        if (open && state.tags.length) {
+            const keep = Gui.button('Lưu thiệp cả nhà', 'btn', () => Khoe.luu({
+                dau: Gui.clean(state.tree.house, 30), tren: state.tags.length + ' lời chúc đầu năm', cay: (this.HOA[state.tree.flower] || this.HOA.mai).cay,
+                ds: this.people().map(p => ({ ten: Gui.clean(p.name, 24), loi: Gui.clean(p.text, 140) }))
+            }, keep));
+            buttons.push(keep);
+        }
         if (owner && !state.tree.bloomed && this.left() > 0) buttons.push(Gui.button('Cho nở ngay', 'btn', async () => {
             if (!await App.ask('Cho cây nở ngay bây giờ? Mọi lời chúc sẽ đọc được và không khoá lại được nữa.', 'Nở ngay')) return;
             try { await this.openNow(state.id); }

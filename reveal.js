@@ -95,8 +95,10 @@ const Reveal = {
         this.measure(opts.from);
         this.fitAmount();
         const font = '900 40px "Phudu"', label = PrizeLook.label(prize);
-        if (document.fonts && !document.fonts.check(font, label)) document.fonts.load(font, label).then(() => { if (run === this.run) this.fitAmount(); }, () => { });
+        if (document.fonts && !document.fonts.check(font, label)) document.fonts.load(font, label).then(() => { if (run === this.run && !this.veiled) this.fitAmount(); }, () => { });
         if (opts.still) { Quay.clear(document.getElementById('quay-reveal')); this.finish(true); return; }
+        // Bốc bao thì giấu giải cho tới lúc số dừng. Vòng quay và vé cào đã thấy giải rồi nên hiện luôn.
+        if (!opts.auto && !Motion.reduced && this.levels().length > 1) this.veil();
         this.render(); this.born = performance.now();
         Sound.play('vut', { vol: .9 });
         const slot = document.getElementById('quay-reveal');
@@ -117,14 +119,47 @@ const Reveal = {
             }
         });
     },
+    // ---- Hồi hộp: thiệp rút lên còn che số, rồi số nhảy qua các mức của phòng và chậm dần ----
+    levels() { return [...new Set((this.opts.muc || []).filter(v => v > 0))].sort((a, b) => a - b); },
+    veil() {
+        this.veiled = this.el.card.className;
+        this.el.card.className = 'thiep tint-giay dang-do';
+        const box = this.el.card.querySelector('.thiep-so');
+        box.style.whiteSpace = 'nowrap'; box.style.fontSize = this.w * .15 + 'px';
+        box.firstElementChild.textContent = '? ? ?';
+    },
+    unveil() {
+        if (!this.veiled) return;
+        this.el.card.className = this.veiled; this.veiled = null;
+        this.el.card.querySelector('.thiep-so span').textContent = PrizeLook.label(this.prize);
+        this.fitAmount();
+    },
+    async roll(live) {
+        const muc = this.levels(), labels = muc.map(v => v.toLocaleString('vi-VN') + ' ₫');
+        const box = this.el.card.querySelector('.thiep-so'), text = box.firstElementChild;
+        box.style.fontSize = Math.min(this.w * .15, this.w * 1.35 / Math.max(...labels.map(l => l.length))) + 'px';
+        // Chạy lần lượt từ thấp lên cao rồi vòng lại, nhịp thưa dần, dừng đúng giải đã có.
+        const gaps = [70, 70, 75, 80, 90, 105, 125, 150, 185, 230, 290], dich = Math.max(0, muc.indexOf(PrizeLook.money(this.prize)));
+        const n = muc.length, dau = ((dich - gaps.length) % n + n) % n;
+        for (let k = 0; k < gaps.length; k++) {
+            text.textContent = labels[(dau + k) % n];
+            Sound.play('nac', { pitch: .85 + k * .07, vol: .6 + k * .04 }); if (k > 5) Motion.buzz(8);
+            if (k === 7) Sound.play('tim', { vol: .9 });
+            await Motion.wait(gaps[k]);
+            if (!live()) return;
+        }
+        this.unveil();
+    },
     // Phần chỉ ghi, không đo. Gọi trước khi bật màn kết quả thì trình duyệt chỉ phải dàn trang một lần, máy yếu không khựng.
     dress(prize, opts) {
         Bao.hoa(); this.run++; this.dressed = prize;
         this.opts = opts; this.prize = prize; this.kind = PrizeLook.kind(prize);
-        this.p = 0; this.drag = null; this.busy = false; this.opened = false; this.ready = false; this.early = null; this.born = 0;
-        this.el.card.className = 'thiep tint-' + PrizeLook.tint(prize);
-        this.el.card.innerHTML = this.cardHTML(prize, opts.player, opts.thu);
-        this.screen.classList.remove('is-open', 'is-big', 'is-waiting');
+        // Có các mức của phòng thì lớn nhỏ tính theo phòng, không theo con số cứng.
+        if (opts.bac && PrizeLook.money(prize)) this.kind = opts.bac >= 3 ? 'big' : 'money';
+        this.p = 0; this.drag = null; this.busy = false; this.opened = false; this.ready = false; this.early = null; this.born = 0; this.veiled = null;
+        this.el.card.className = 'thiep tint-' + PrizeLook.tint(prize) + (opts.bac === 4 ? ' dinh-phong' : '');
+        this.el.card.innerHTML = this.cardHTML(prize, opts.player, opts.thu, opts.bac);
+        this.screen.classList.remove('is-open', 'is-big', 'is-waiting', 'is-opening');
         this.screen.classList.add('is-sealed');
         this.rays(); this.light(0);
         document.body.classList.add('reveal-lock');
@@ -157,13 +192,14 @@ const Reveal = {
         this.glow.style.opacity = (k * .8).toFixed(2); this.glow.style.scale = (.45 + k * .55).toFixed(2);
     },
     // Bậc ăn mừng: 1 chúc may mắn, 2 có lộc, 3 trúng lớn, 4 giải cao nhất
-    level() { const n = PrizeLook.money(this.prize); return this.kind === 'luck' ? 1 : n >= 500000 ? 4 : this.kind === 'big' ? 3 : 2; },
+    level() { const n = PrizeLook.money(this.prize); return this.kind === 'luck' ? 1 : this.opts.bac ? this.opts.bac : n >= 500000 ? 4 : this.kind === 'big' ? 3 : 2; },
 
-    cardHTML(prize, player, thu) {
+    cardHTML(prize, player, thu, bac) {
         const esc = t => { const d = document.createElement('div'); d.textContent = t; return d.innerHTML; };
         return '<svg class="thiep-hoa" viewBox="0 0 200 200" aria-hidden="true">' + this.guilloche() + '</svg>' +
             '<img class="thiep-de" src="art/3d/dau-vui.webp?v=gam1" width="300" height="267" alt="">' +
             '<div class="thiep-chu"><p class="thiep-gui' + ([...String(player || '')].length > 12 ? ' dai' : '') + '">Gửi ' + esc(player || 'bạn') + '</p>' +
+            (bac === 4 ? '<p class="thiep-dinh">★ Lộc to nhất phòng</p>' : '') +
             '<p class="thiep-so" id="result-prize"><span>' + esc(PrizeLook.label(prize)) + '</span></p>' +
             // Ảnh chụp riêng tấm thiệp lúc chơi thử cũng phải thấy ngay đó không phải tiền thật
             (thu ? '<p class="thiep-xuan thu">Tiền chơi thử</p>' : '<p class="thiep-xuan">Xuân ' + this.lunarYear(new Date()) + '</p>') + '</div>' +
@@ -298,7 +334,7 @@ const Reveal = {
         if (!this.ready || this.busy || this.opened) return;
         this.busy = true; this.drag = null;
         Quay.start();
-        this.screen.classList.remove('is-waiting');
+        this.screen.classList.remove('is-waiting'); this.screen.classList.add('is-opening');
         const run = this.run, start = { ...this.s }, live = () => run === this.run, calm = Motion.reduced;
         this.screen.classList.remove('is-held');
         if (start.flap < 0.98) {
@@ -317,12 +353,21 @@ const Reveal = {
         Sound.play('paper'); Sound.play('vut');
         const mouth = this.el.bao.getBoundingClientRect(), at = { x: mouth.left + mouth.width / 2, y: mouth.top + mouth.height * 0.2 };
         const level = this.level(), money = PrizeLook.money(this.prize), text = this.el.card.querySelector('.thiep-so').firstElementChild;
-        if (money && !calm) text.textContent = '0 ₫';
-        Motion.wait(this.opts.auto ? 180 : 60).then(() => {
-            if (!live()) return;
+        const rolling = !!this.veiled;
+        const mung = () => {
             Vfx.celebrate(level, at); Motion.buzz(level >= 3 ? [30, 40, 30, 40, 80, 40, 120] : 25);
             if (level >= 3) Vfx.shake(this.scene, 12, 620);
             if (this.kind === 'luck') Sound.play('be', { delay: .35, vol: .8 });
+        };
+        // Đang giấu giải thì mừng đúng lúc số dừng, không nổ trước kẻo lộ.
+        const stopped = rolling ? this.roll(live).then(() => {
+            if (!live()) return;
+            mung(); Vfx.pop(text.parentNode, level >= 3 ? 1.32 : 1.16); if (money) Sound.play('xu');
+        }) : null;
+        if (money && !calm && !rolling) text.textContent = '0 ₫';
+        if (!rolling) Motion.wait(this.opts.auto ? 180 : 60).then(() => {
+            if (!live()) return;
+            mung();
             if (money && !calm) Vfx.count(text, 0, money, { ms: level >= 3 ? 1500 : 850, show: n => (Math.round(n / 1000) * 1000).toLocaleString('vi-VN') + ' ₫', tick: i => Sound.play('nac', { pitch: 1 + i * .05, vol: .7 }) })
                 .then(() => { if (!live()) return; text.textContent = PrizeLook.label(this.prize); Vfx.pop(text.parentNode, level >= 3 ? 1.32 : 1.16); Sound.play('xu'); });
         });
@@ -331,13 +376,15 @@ const Reveal = {
             this.s.flap = 1; this.s.rise = start.rise + (1 - start.rise) * v;
             this.s.settle = Math.min(1, Math.max(0, start.settle + (1 - start.settle) * v)); this.render(); this.light(.85 + .15 * v);
         });
+        await stopped;
         if (!live()) return;
         this.finish(false);
     },
     finish(still) {
+        this.unveil();
         this.s = { flap: 1, rise: 1, settle: 1, enter: 1 }; this.p = 0;
         this.busy = false; this.opened = true; this.render();
-        this.screen.classList.remove('is-sealed', 'is-held'); this.screen.classList.add('is-open');
+        this.screen.classList.remove('is-sealed', 'is-held', 'is-opening'); this.screen.classList.add('is-open');
         this.screen.classList.toggle('is-big', this.kind === 'big');
         this.light(still ? 0 : this.kind === 'luck' ? .25 : this.kind === 'big' ? 1 : .6);
         document.body.classList.remove('reveal-lock');

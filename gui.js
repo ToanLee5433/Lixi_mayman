@@ -9,6 +9,7 @@ const Gui = {
     FROM: Date.UTC(2026, 0, 1) / 60000,
     TO: Date.UTC(2030, 0, 1) / 60000,
     chips: ['10.000đ', '20.000đ', '50.000đ', '100.000đ', '200.000đ', 'Một cái ôm'],
+    lucky: [['39.000đ', 'thần tài'], ['68.000đ', 'lộc phát'], ['86.000đ', 'phát lộc']],
     wishes: {
         bao: [
             'Năm mới phát tài, ăn gì cũng ngon mà không lên cân!',
@@ -117,13 +118,14 @@ const Gui = {
                 <p class="gui-doc" id="gui-doc" aria-live="polite" hidden></p>
                 <label><span id="gui-loc-nhan">Lộc trong bao</span><input class="input-field" id="gui-loc" maxlength="40" placeholder="50k, hoặc một chầu trà sữa"></label>
                 <div class="gui-chips" role="group" aria-label="Chọn nhanh">${this.chips.map(c => `<button type="button" data-chip="${c}">${c}</button>`).join('')}</div>
+                <div class="gui-chips gui-so-dep" role="group" aria-label="Số đẹp lấy hên">${this.lucky.map(([c, y]) => `<button type="button" data-chip="${c}">${c}<small>${y}</small></button>`).join('')}</div>
                 <label>Lời nhắn<textarea class="input-field" id="gui-m" rows="3" maxlength="160"></textarea></label>
                 <button type="button" class="text-button" id="gui-idea">Đổi câu khác</button>
                 <p class="gui-mo">Ai có link đều đọc được lời nhắn, nên đừng ghi số tài khoản hay mật khẩu.</p>
-                <details class="gui-them" id="gui-them"><summary><b>Màu bao, giờ bóc, thử thách</b><small id="gui-tom"></small></summary><div>
-                <fieldset id="gui-mau"><legend>Chọn mẫu bao</legend>
+                <fieldset id="gui-mau"><legend>Màu bao</legend>
                     <div class="gui-mau">${this.looks.map(([id, label]) => `<button type="button" data-look="${id}"><i></i>${label}</button>`).join('')}</div>
                 </fieldset>
+                <details class="gui-them" id="gui-them"><summary><b>Giờ bóc, thử thách</b><small id="gui-tom"></small></summary><div>
                 <fieldset id="gui-luc"><legend>Bao giờ bóc được</legend>
                     <div class="gui-chips"><button type="button" data-when="">Bóc được ngay</button><button type="button" data-when="giaothua">Đúng giao thừa</button><button type="button" data-when="chon">Chọn giờ</button></div>
                     <label id="gui-gio-khung" hidden>Ngày giờ mở bao<input class="input-field" type="datetime-local" id="gui-gio" min="2026-12-01T00:00" max="2029-12-31T23:59"></label>
@@ -142,7 +144,9 @@ const Gui = {
                 <div class="gui-chot"><button type="submit" class="btn btn-red btn-lg btn-block" id="gui-gui">Gửi bao đi</button></div>
                 <button type="button" class="text-button" id="gui-thu">Xem thử người nhận thấy gì</button>
                 <div class="gui-link" id="gui-link" hidden>
+                    <p class="gui-xong" id="gui-xong" hidden></p>
                     <label>Link của bạn, dán vào Zalo hay Messenger<input class="input-field" id="gui-url" readonly></label>
+                    <button type="button" class="btn btn-gold btn-block" id="gui-chia" hidden>Gửi qua Zalo, Messenger</button>
                     <button type="button" class="btn btn-gold btn-block" id="gui-chep">Sao chép link</button>
                     <button type="button" class="btn btn-block" id="gui-qr">Mã QR để người bên cạnh quét</button>
                     <div class="gui-qr" id="gui-qr-hinh" hidden></div>
@@ -167,6 +171,12 @@ const Gui = {
         this.el('gui-thu').onclick = () => { const data = this.read(); if (data) this.show(data, true); };
         this.el('gui-qr').onclick = () => this.qr(this.el('gui-url').value);
         this.el('gui-chep').onclick = () => this.copy(this.el('gui-url').value, 'Đã chép link. Dán vô Zalo là xong!');
+        // Máy có bảng chia sẻ thì nút gửi là nút chính, chép link lùi xuống nút thường.
+        if (navigator.share) {
+            this.el('gui-chia').hidden = false;
+            this.el('gui-chia').onclick = () => this.share(this.shareText, this.el('gui-url').value);
+            this.el('gui-chep').classList.remove('btn-gold');
+        }
         this.built = true;
     },
     suggest() { const list = this.wishes[this.tab]; this.el('gui-m').value = list[this.idea % list.length]; },
@@ -182,7 +192,7 @@ const Gui = {
         this.el('gui-doc').textContent = 'Đơn sẽ đọc là: ' + (xin || 'bạn') + ' xin lộc ' + (cho || 'người nhận');
         this.el('gui-do').hidden = this.gate !== 'do';
         const chon = css => this.el('gui-form').querySelector(css)?.textContent.trim();
-        this.el('gui-tom').textContent = [chon('[data-look][aria-pressed=true]'), chon('[data-when][aria-pressed=true]'), chon('[data-gate][aria-pressed=true]')].join(', ');
+        this.el('gui-tom').textContent = [chon('[data-when][aria-pressed=true]'), chon('[data-gate][aria-pressed=true]')].join(', ');
         this.el('gui-gio-khung').hidden = this.when !== 'chon';
     },
     setTab(tab) {
@@ -227,14 +237,21 @@ const Gui = {
         // Chỉ nhớ tên khi gửi thật: xem thử trên máy dùng chung khỏi điền nhầm người cho lần sau.
         try { preferences.setItem('lixi-gui-ten', data.g); } catch { }
         const url = this.link(data);
-        this.el('gui-url').value = url;
-        this.el('gui-link').hidden = false;
+        this.ready(data, url, data.t === 'xin' ? 'Đơn viết xong rồi, gửi đi thôi!' : 'Bao gói xong rồi, gửi đi thôi!');
         this.remember(data);
         Sound.play('flip');
-        const text = data.t === 'xin'
-            ? (data.n ? data.n + ' ơi, ' : '') + data.g + ' gửi lời xin lộc đầu năm 🧧'
-            : (data.n ? data.n + ' ơi, ' : '') + data.g + ' gửi bạn một bao lì xì 🧧';
-        if (!await this.share(text, url)) this.el('gui-link').scrollIntoView({ block: 'center' });
+        // Đưa tới chỗ link trước khi mở bảng chia sẻ: đóng bảng lại vẫn thấy link ngay đó.
+        this.el('gui-link').scrollIntoView({ block: 'center' });
+        Vfx.burst(this.el('gui-xong'), 'nhu', { n: 14, power: 320 });
+        await this.share(this.shareText, url);
+    },
+    ready(data, url, title) {
+        const who = (data.n ? data.n + ' ơi, ' : '') + data.g;
+        this.shareText = who + (data.t === 'xin' ? ' gửi lời xin lộc đầu năm 🧧' : ' gửi bạn một bao lì xì 🧧');
+        this.el('gui-url').value = url;
+        this.el('gui-xong').textContent = title;
+        this.el('gui-xong').hidden = !title;
+        this.el('gui-link').hidden = false;
     },
     // true nếu bảng chia sẻ của máy đã lo xong (kể cả khi người dùng đóng lại).
     async share(text, url) {
@@ -262,7 +279,7 @@ const Gui = {
             const item = document.createElement('li'), text = document.createElement('span');
             text.textContent = (data.t === 'xin' ? 'Xin ' : 'Gửi ') + (data.n || 'chưa đề tên') + (data.s || data.q ? ' · ' + this.money(data) : '') + (data.o ? ' · mở lúc ' + this.whenText(data.o) : '');
             item.append(text,
-                this.button('Chép link', 'text-button', () => { this.el('gui-url').value = this.link(data); this.el('gui-link').hidden = false; this.copy(this.link(data), 'Đã chép link.'); }),
+                this.button('Chép link', 'text-button', () => { this.ready(data, this.link(data), ''); this.copy(this.link(data), 'Đã chép link.'); }),
                 this.button('Xem', 'text-button', () => this.show(data, true)));
             return item;
         }));
@@ -432,22 +449,31 @@ const Gui = {
         const alive = () => run === this.run && root.classList.contains('active');
         this.el('nhan-duoi').replaceChildren();
         this.el('nhan-bao').disabled = true;
-        const seal = root.querySelector('.bao-seal') || scene;
+        // Thiệp ló ra còn che số, hé từng chữ cho hồi hộp.
+        const amount = root.querySelector('.nhan-thiep b'), shown = this.money(this.data);
+        if (!Motion.reduced) amount.textContent = Khoe.che(shown);
+        if (!await this.xe(scene, alive)) return;
+        await Khoe.mo(amount, shown, alive);
+        if (!alive()) return;
+        const rect = scene.getBoundingClientRect(), money = this.data.s;
+        Vfx.celebrate(money >= 500000 ? 4 : money >= 100000 ? 3 : 2, { x: rect.left + rect.width / 2, y: rect.top + rect.height * .4 });
+        Vfx.pop(amount, 1.25, 520);
+        Quay.reveal(shown, 'Bao từ ' + this.data.g);
+        this.after();
+    },
+    // Xé niêm, lật nắp, rút thiệp. Trả về false nếu giữa chừng người ta đã rời màn.
+    async xe(scene, alive) {
+        const seal = scene.querySelector('.bao-seal') || scene;
         Sound.play('tear'); Sound.play('cac', { vol: 1.3 }); Motion.buzz([30, 40, 60]); Vfx.burst(seal, 'manh', { n: 14, colour: '#e9b23c' }); Vfx.burst(seal, 'nhu', { n: 14, power: 380 }); Vfx.ring(seal, { size: 190, life: .4 });
         scene.classList.add('mo-nap');
         await Motion.wait(420);
-        if (!alive()) return;
-        root.querySelector('.bao-flap').classList.add('is-back');
+        if (!alive()) return false;
+        scene.querySelector('.bao-flap').classList.add('is-back');
         scene.classList.add('rut');
         Sound.play('paper'); Sound.play('len', { vol: .5 }); Vfx.glow(scene, { size: 460, life: 1 });
         scene.scrollIntoView({ block: 'nearest' });
         await Motion.wait(650);
-        if (!alive()) return;
-        const rect = scene.getBoundingClientRect(), money = this.data.s;
-        Vfx.celebrate(money >= 500000 ? 4 : money >= 100000 ? 3 : 2, { x: rect.left + rect.width / 2, y: rect.top + rect.height * .4 });
-        Vfx.pop(root.querySelector('.nhan-thiep b'), 1.25, 520);
-        Quay.reveal(this.money(this.data), 'Bao từ ' + this.data.g);
-        this.after();
+        return alive();
     },
     button(label, style, action) {
         const button = document.createElement('button');
@@ -471,10 +497,10 @@ const Gui = {
         if (this.preview) parts.push(this.button('Ổn rồi, quay lại gửi', 'btn btn-gold btn-lg btn-block', () => App.showScreen('screen-gui')));
         else {
             const thanks = 'Nhận được bao của ' + data.g + ' rồi nha, cảm ơn nhiều! 🧧' + (this.reply ? ' Chúc lại: ' + this.reply : '');
-            parts.push(
-                this.button('Gửi lại một bao', 'btn btn-gold btn-lg btn-block', () => this.open('bao', { n: data.g, g: data.n, loc: '' })),
-                this.button('Báo cảm ơn', 'btn btn-block', async () => { if (!await this.share(thanks)) this.copy(thanks, 'Đã chép lời cảm ơn, dán gửi lại nha.'); })
-            );
+            const pair = this.node('<div class="gui-hai"></div>');
+            const keep = this.button('Lưu thiệp', 'btn', () => Khoe.luu({ dau: 'Lộc đầu năm', tren: (data.n || 'Mình') + ' nhận lộc', to: this.money(data), duoi: 'từ ' + data.g, loi: data.m }, keep));
+            pair.append(keep, this.button('Báo cảm ơn', 'btn', async () => { if (!await this.share(thanks)) this.copy(thanks, 'Đã chép lời cảm ơn, dán gửi lại nha.'); }));
+            parts.push(this.button('Gửi lại một bao', 'btn btn-gold btn-lg btn-block', () => this.open('bao', { n: data.g, g: data.n, loc: '' })), pair);
             const logged = this.logged(data.i);
             const log = this.button(logged ? 'Đã ghi vô Sổ lộc' : 'Ghi vô Sổ lộc', 'btn btn-block', () => this.record(log));
             log.disabled = logged;

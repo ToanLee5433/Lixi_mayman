@@ -15,9 +15,19 @@
 .giat-xem.co-phan .giat-lam {order:-1}
 .giat-lam {display:grid;gap:10px;text-align:center}
 .giat-lam .gui-form {text-align:left}
-.giat-trung {display:grid;gap:2px;padding:18px 14px;border:2px solid #f2b94b;border-radius:22px;background:linear-gradient(160deg,#c4101b,#7d060f);color:#fff3d6}
-.giat-trung span {font-weight:700}
-.giat-trung b {font-family:Phudu,sans-serif;font-size:clamp(2.4rem,12vw,3.8rem);line-height:1.15;color:#ffd97a}
+.giat-trung {display:grid;gap:10px}
+.giat-canh {--rong:min(44vw,180px,24vh);margin-top:0}
+.giat-canh.rut {margin-bottom:calc(var(--rong) * -.34)}
+.giat-canh .nhan-bao {animation:giat-bay .45s cubic-bezier(.25,1.35,.45,1)}
+.giat-canh.yen *,.giat-canh.yen {transition:none!important;animation:none!important}
+.giat-khen {position:relative;z-index:2;justify-self:center;padding:6px 16px;border-radius:99px;background:#fff6e6;color:var(--ink);font-weight:700;text-wrap:balance}
+@keyframes giat-bay {from {opacity:0;translate:0 60px;scale:.7}}
+.giat-phong {display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-block:4px}
+.giat-phong i {width:18px;height:25px;border:1.5px solid #e3ad4e;border-radius:4px;background:radial-gradient(circle at 50% 42%,#ffd263 0 3.5px,transparent 4.5px),linear-gradient(165deg,#ef2a33,#8d0710);transition:opacity .4s,transform .4s}
+.giat-phong i.mat {opacity:.25;transform:scale(.82)}
+.giat-phong.it i:not(.mat) {animation:giat-goi 1s ease-in-out infinite}
+@keyframes giat-goi {50% {transform:translateY(-4px) rotate(6deg)}}
+@media(prefers-reduced-motion:reduce) {.giat-canh .nhan-bao,.giat-phong i {animation:none!important;transition:none!important}}
 .giat-bang {display:grid;gap:8px;list-style:none;margin:0;padding:0}
 .giat-bang li {display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 14px;border-radius:16px;background:#fff6e6;color:var(--ink)}
 .giat-bang .vua-vao {animation:giat-vao .55s cubic-bezier(.25,1.35,.45,1)}
