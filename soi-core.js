@@ -40,7 +40,8 @@ const SoiCore = (() => {
     // Sức của hai vai phe ba giành cả ván, chỉnh theo số đo (tools/do-vai-soi.cjs đổi được để so sánh).
     // hoCach: mấy đêm hồ ly tha một người. hoSoi: thầy bói soi trúng hồ ly thì nó mất mạng.
     // diaDoi: đội lân phải từng rủ được chừng này phần làng thì Ông Địa mới thắng.
-    const SUC = { hoCach: 3, hoSoi: true, diaDoi: .5 };
+    // mutCach: Cô Bán Mứt... mấy đêm được so một lần. khachDo: Khách Ở Đậu đỡ được mấy đòn.
+    const SUC = { hoCach: 3, hoSoi: true, diaDoi: .5, mutCach: 1, khachDo: 1 };
     const doiCanLan = n => Math.ceil(n * SUC.diaDoi);
     const NHANH = { chia: 14, dem: 16, dem2: 10, sang: 9, sangYen: 6, bo: 30, bien: 10, phan: 10, xu: 7, phao: 10 };
     const giayBan = (song, nhanh) => nhanh ? 25 : Math.min(150, 45 + song * 9);
@@ -163,7 +164,7 @@ const SoiCore = (() => {
         const chia = tron(bai.slice(), rnd);
         S.soVan++; S.chat = [];
         S.van = { d: 0, pha: 'chia', tu: now, het: 0, hat: rnd(), bai, p: {}, doi: null, neuTruoc: -1, ruouTruoc: -1, camTruoc: -1, cam: -1, hai: 0, doiLan: {}, moi: {}, khai: [], thuoc: { cuu: 1, doc: 1 }, soiChon: -1, soiChon2: -1, bo: {}, phan: {}, bi: -1, san: {}, tin: [], cho: [], sau: '', thang: null, so: [], log: [] };
-        ai.forEach((i, k) => { const vai = chia[k]; S.van.p[i] = { vai, song: true, lat: false, chon: -1, chon2: -1, ghi: [], nghi: -1, so: 1, thien: false, doan: [], banh: 0, ra: null, mang: vai === 'tho' || vai === 'khach' ? 1 : 0, dan: vai === 'tuan' ? 1 : 0, muc: -1, truong: false, diemMat: 0, duocTin: 0, biNghi: 0 }; });
+        ai.forEach((i, k) => { const vai = chia[k]; S.van.p[i] = { vai, song: true, lat: false, chon: -1, chon2: -1, ghi: [], nghi: -1, so: 1, thien: false, doan: [], banh: 0, ra: null, mang: vai === 'tho' ? 1 : vai === 'khach' ? SUC.khachDo : 0, dan: vai === 'tuan' ? 1 : 0, muc: -1, truong: false, diemMat: 0, duocTin: 0, biNghi: 0 }; });
         const v = S.van;
         for (const i of ai) if (v.p[i].vai === 'no') { const con = ai.filter(k => k !== i && VAI[v.p[k].vai].phe === 'lang' && v.p[k].vai !== 'truong'); if (con.length) v.p[i].muc = con[Math.floor(rnd() * con.length)]; else v.p[i].songThang = true; }
         chang(S, 'chia', gio(S).chia, now);
@@ -184,7 +185,8 @@ const SoiCore = (() => {
         if (!p?.song) return null;
         if (v.pha === 'dem') {
             if (laSoi(p.vai)) return 'can';
-            if (['boi', 'mut', 'neu', 'canh', 'ruou', 'dia'].includes(p.vai)) return p.vai;
+            if (p.vai === 'mut') return (v.d - 1) % SUC.mutCach === 0 ? 'mut' : 'nghi';
+            if (['boi', 'neu', 'canh', 'ruou', 'dia'].includes(p.vai)) return p.vai;
             if (p.vai === 'tuan') return v.d >= 2 && p.dan ? 'tuan' : 'nghi';
             if (p.vai === 'ho') return v.d % SUC.hoCach === 0 ? 'ho' : 'nghi';
             if (p.vai === 'mai' && v.d === 1 && !v.doi) return 'doi';
@@ -308,7 +310,7 @@ const SoiCore = (() => {
         const boi = tinh('boi'), soiAi = boi === undefined ? -1 : chon(boi); qua(soiAi, boi);
         const loHo = SUC.hoSoi && soiAi >= 0 && v.p[soiAi]?.vai === 'ho'; // hồ ly bị soi trúng thì lòi đuôi, nêu hay sức dai cũng không đỡ
         if (loHo && !chet.some(c => c[0] === soiAi)) chet.push([soiAi, 'boi']);
-        const mut = tinh('mut');
+        const mut = (v.d - 1) % SUC.mutCach === 0 ? tinh('mut') : undefined;
         let cap = null;
         if (mut !== undefined) { const a = chon(mut), b = chon2(mut); if (a >= 0 && b >= 0 && a !== b) { cap = [a, b]; qua(a, mut); qua(b, mut); } }
         const canh = tinh('canh'), trong = canh === undefined ? -1 : chon(canh);

@@ -146,7 +146,7 @@ const SoiBan = (() => {
                 const v = S.van; if (!v || v.pha === 'het') return;
                 const viec = nghi(i);
                 for (const a of viec) {
-                    if (v.pha === 'ban' && a.t === 'san') { sau(6000 + Math.random() * 9000, () => lam(i, a)); continue; }
+                    if (v.pha === 'ban' && a.t === 'san') { sau((6000 + Math.random() * 9000) * (v.p[0]?.song ? 1 : .3), () => lam(i, a)); continue; }
                     lam(i, a);
                     if (a.t === 'nghi' && a.x >= 0 && Math.random() < .5) sau(700 + Math.random() * 1500, () => lam(i, { t: 'chat', s: noi(i, a.x) }));
                     if (a.t === 'san' && v.pha === 'bien') break;
@@ -155,22 +155,47 @@ const SoiBan = (() => {
         }
         function mayChoi() {
             const v = S.van; if (!v || v.pha === 'het') return;
+            const gap = v.p[0]?.song ? 1 : .35; // mình đã về trời thì bà con máy làm lẹ, khỏi bắt ngồi coi lâu
             for (let i = 1; i < n; i++) {
                 const p = v.p[i]; if (!p) continue;
                 if (v.pha === 'chia') luot(i, 600 + Math.random() * 2500);
-                else if (v.pha === 'dem' || v.pha === 'dem2') luot(i, 1500 + Math.random() * 6000);
+                else if (v.pha === 'dem' || v.pha === 'dem2') luot(i, 700 + Math.random() * 2800);
                 else if (v.pha === 'sang') { if (!p.song) luot(i, 2500); }
-                else if (v.pha === 'ban') luot(i, 2500 + Math.random() * 17000);
-                else if (v.pha === 'bo') luot(i, 1500 + Math.random() * 7000);
-                else if (v.pha === 'bien') { if (v.bi === i) sau(1500, () => { lam(i, { t: 'chat', s: boc(NOI_BAN.do) }); luot(i, 1800); sau(5000, () => lam(i, { t: 'san' })); }); }
-                else if (v.pha === 'phan') { if (p.song && i !== v.bi) luot(i, 1200 + Math.random() * 4000); }
+                else if (v.pha === 'ban') luot(i, (2500 + Math.random() * 17000) * gap);
+                else if (v.pha === 'bo') luot(i, (1500 + Math.random() * 7000) * gap);
+                else if (v.pha === 'bien') { if (v.bi === i) sau(1500, () => { lam(i, { t: 'chat', s: boc(NOI_BAN.do) }); luot(i, 1800 * gap); sau(5000 * gap, () => lam(i, { t: 'san' })); }); }
+                else if (v.pha === 'phan') { if (p.song && i !== v.bi) luot(i, (1200 + Math.random() * 4000) * gap); }
                 else if (v.pha === 'phao') { if (v.cho[0] === i) luot(i, 2500); }
             }
+        }
+        // Đã về trời mà không muốn ngồi coi: bà con máy chơi nốt trong chớp mắt, ra thẳng màn tàn cuộc.
+        t.tua = () => {
+            if (dong || !S.van || S.van.pha === 'het' || S.van.p[0]?.song) return;
+            hen.forEach(clearTimeout); hen = [];
+            let now = Date.now();
+            for (let k = 0; S.van.pha !== 'het' && k < 300; k++) {
+                const pha = S.van.pha;
+                if (pha !== 'chia' && pha !== 'xu') for (let i = 1; i < n; i++) for (const a of nghi(i)) { if (!(a.t === 'san' && pha === 'ban')) C.lam(S, u(i), a, now); }
+                if (S.van.pha !== pha) continue;
+                now = Math.max(now, S.van.het); C.den(S, now);
+            }
+            phat();
+        };
+        // Đêm ở làng tập khỏi ngồi đủ giờ: chỉ có một người thật nên chẳng lộ gì cho ai. Chọn xong thì chừa vài giây để đổi ý.
+        let chonLuc = 0;
+        function rutDem() {
+            const v = S.van; if (!v || (v.pha !== 'dem' && v.pha !== 'dem2')) return;
+            const me = C.xem(S, 'ban', Date.now()).me, dai = v.pha === 'dem';
+            const xong = chonLuc > v.tu ? Math.max(v.tu + (dai ? 6000 : 4500), chonLuc + (dai ? 3000 : 2500))
+                : !me.song || !me.duoc?.length ? v.tu + (dai ? 6000 : 4500)
+                    : me.viec === 'nghi' || me.viec === 'tin' ? v.tu + (dai ? 12000 : 6000) : Infinity;
+            if (Date.now() >= xong - 3000 && xong < v.het) { v.het = xong; phat(); }
         }
         // Đồng hồ làng tập: tới hạn thì chuyển chặng; chặng mới thì bà con máy nghĩ việc mới.
         const nhip = setInterval(() => {
             if (dong) return;
             if (S.van) S.cfg.nhanh = nhanh || !S.van.p[0]?.song; // mình đã về trời thì làng tập đi nhanh tới hồi kết
+            rutDem();
             if (S.van && C.den(S, Date.now())) phat();
             const moi = S.van ? S.soVan + ':' + S.van.d + S.van.pha + S.van.tu : '';
             if (moi !== chang) { chang = moi; daKhai = S.van?.khai.length || 0; hen.forEach(clearTimeout); hen = []; mayChoi(); }
@@ -180,7 +205,7 @@ const SoiBan = (() => {
                 daKhai = S.van.khai.length;
             }
         }, 250);
-        t.gui = m => { if (m.t === 'thoai') return false; if (m.t === 'bat') { S.van = null; S.cfg.nhanh = nhanh; dau = []; } const kq = C.lam(S, 'ban', m, Date.now()); if (!kq.ok) t.onTu?.('', m); else phat(); return true; };
+        t.gui = m => { if (m.t === 'thoai') return false; if (m.t === 'bat') { S.van = null; S.cfg.nhanh = nhanh; dau = []; } const kq = C.lam(S, 'ban', m, Date.now()); if (kq.ok && m.t === 'chon') chonLuc = Date.now(); if (!kq.ok) t.onTu?.('', m); else phat(); return true; };
         t.dong = () => { dong = true; clearInterval(nhip); hen.forEach(clearTimeout); };
         t.mail = null; t.connected = true;
         t.gui({ t: 'bat' });

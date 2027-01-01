@@ -14,19 +14,28 @@ const SoiLap = (() => {
         const n = bai.length, khoa = bai.slice().sort().join();
         for (const che of ['quen', 'moi', 'loan']) {
             const so = C.BO_SO?.[che]?.[n];
-            if (so && C.boVai(n, che).slice().sort().join() === khoa) return { lang: so[0], soi: so[1], ba: Math.max(0, 100 - so[0] - so[1]), van: 120, xong: true };
+            if (so && C.boVai(n, che).slice().sort().join() === khoa) return { lang: so[0], soi: so[1], ba: Math.max(0, 100 - so[0] - so[1]), van: so[2] || 120, rieng: so[3], xong: true };
         }
         return null;
     }
     /** Lời khuyên bằng tiếng người từ con số đo được. */
     function loiKhuyen(r, bai) {
         const co = new Set(bai), ten = v => C.VAI[v].ten, soSoi = bai.filter(C.laSoi).length;
-        if (r.ba > 35) { const ai = ['ho', 'dia', 'mai'].find(v => co.has(v)); return `Phe thứ ba dễ thắng quá${ai ? `, thử bỏ ${ten(ai)}` : ''}.`; }
+        if (r.ba > 25) { const ai = ['ho', 'dia', 'mai'].find(v => co.has(v)); return `Phe thứ ba dễ thắng quá${ai ? `, thử bỏ ${ten(ai)}` : ''}.`; }
         const lech = r.lang - r.soi;
         if (Math.abs(lech) <= 16) return 'Cân rồi: phe nào cũng có cửa thắng.';
         if (lech > 0) { const bot = ['boi', 'canh', 'hang', 'lang', 'neu'].find(v => co.has(v)); return `Phe Làng đang lợi${Math.abs(lech) > 45 ? ' nhiều' : ''}. Thử thêm một Sói${bot ? ` hoặc bớt ${ten(bot)}` : ''}.`; }
         const them = ['boi', 'neu', 'lang', 'hang', 'phao'].find(v => !co.has(v));
         return `Phe Sói đang lợi${Math.abs(lech) > 45 ? ' nhiều' : ''}. ${soSoi > 1 ? 'Thử bớt một Sói' : 'Thử thêm người giúp làng'}${them ? `${soSoi > 1 ? ' hoặc thêm ' : ': '}${ten(them)}` : ''}.`;
+    }
+
+    /** Nói rõ vai phe ba nào giành được cả ván, vai nào chỉ thắng kèm (không tính vào cột Phe ba). */
+    function noiPheBa(r, bai) {
+        const ba = bai.filter(v => C.VAI[v].phe === 'rieng'), kem = ba.filter(v => v !== 'ho' && v !== 'dia');
+        if (!ba.length) return bai.includes('mai') ? 'Không có vai phe ba, cột Phe ba chỉ tính đôi uyên ương khác phe.' : 'Bộ này không có vai phe thứ ba.';
+        if (!kem.length) return '';
+        const ds = kem.map(v => C.VAI[v].ten + (r?.rieng ? ` ${r.rieng[v] || 0}%` : '')).join(', ');
+        return `${kem.length === ba.length ? 'Phe ba ở bộ này chỉ thắng kèm' : 'Thắng kèm'}: ${ds}${r?.rieng ? ' số ván' : ''}.`;
     }
 
     /**
@@ -45,6 +54,7 @@ const SoiLap = (() => {
                     <div class="soi-can-thanh" aria-hidden="true"><i class="l"></i><i class="b"></i><i class="s"></i></div>
                     <p class="soi-can-so"><span class="l">Làng <b></b></span><span class="b">Phe ba <b></b></span><span class="s">Sói <b></b></span></p>
                     <p class="soi-can-loi" data-m="loi"></p>
+                    <p class="soi-can-ba" data-m="ba"></p>
                     <div class="soi-can-duoi"><small data-m="do"></small><button type="button" data-l="can">Tự cân giúp tôi</button></div>
                 </section>
                 <div class="soi-che" role="group" aria-label="Bộ vai chọn sẵn">${CHE.map(([k, t]) => `<button type="button" data-che="${k}">${t}</button>`).join('')}</div>
@@ -87,8 +97,8 @@ const SoiLap = (() => {
             can.classList.toggle('dang-do', !!dangDo);
             if (r) {
                 for (const [lop, x] of [['l', r.lang], ['b', r.ba], ['s', r.soi]]) { can.querySelector(`.soi-can-thanh .${lop}`).style.flexGrow = x; can.querySelector(`.soi-can-so .${lop} b`).textContent = x + '%'; }
-                can.querySelector('.soi-can-so .b').hidden = !r.ba;
                 $('loi').textContent = loiKhuyen(r, bai());
+                $('ba').textContent = noiPheBa(r, bai());
             }
         }
         const dungTho = () => { tho?.terminate(); tho = null; dungDan?.(); dungDan = null; };
@@ -100,7 +110,7 @@ const SoiLap = (() => {
             const doTaiCho = () => {
                 if (dong || id !== lan || doi || !viec) return;
                 doi = true; tho?.terminate(); tho = null;
-                if (viec.lenh === 'do') dungDan = SoiMay.thuDan(viec.bai, viec.soVan, (ket, xong) => { if (!dong && id === lan) khiCo({ ...SoiMay.tiLe(ket), xong }); }, 3);
+                if (viec.lenh === 'do') dungDan = SoiMay.thuDan(viec.bai, viec.bai.length > 12 ? 100 : viec.soVan, (ket, xong) => { if (!dong && id === lan) khiCo({ ...SoiMay.tiLe(ket), xong }); }, 3);
                 else setTimeout(() => { if (!dong && id === lan) khiCo({ ...SoiMay.canTu(viec.bai, { soVan: 30, hetGio: 7000 }), xong: true }); }, 60);
             };
             try { tho = new Worker(SoiLap.tho); } catch { tho = null; }
@@ -110,9 +120,11 @@ const SoiLap = (() => {
         function doCan() {
             clearTimeout(henDo); dungTho(); lan++;
             ketQua = null;
+            $('ba').textContent = '';
             if (loiBai()) { $('do').textContent = ''; $('loi').textContent = loiBai(); $('can').classList.add('dang-do'); return; }
+            $('ba').textContent = noiPheBa(null, bai());
             const san = daDo(bai());
-            if (san) { ketQua = san; veCan(san); $('do').textContent = 'Đo sẵn: người máy đã chơi thử 120 ván.'; return; }
+            if (san) { ketQua = san; veCan(san); $('do').textContent = `Đo sẵn: người máy đã chơi thử ${san.van} ván.`; return; }
             $('can').classList.add('dang-do'); $('do').textContent = 'Người máy đang chơi thử…'; $('loi').textContent = 'Chờ chút để đo cán cân nhé.';
             henDo = setTimeout(() => {
                 const gui = moTho(m => { ketQua = m; veCan(m, !m.xong && m.van < 40); $('do').textContent = m.xong ? `Người máy đã chơi thử ${m.van} ván.` : `Đã chơi thử ${m.van} ván…`; if (m.xong) dungTho(); });
@@ -190,5 +202,5 @@ const SoiLap = (() => {
         return { dong: () => dongMan(false), doiN: doiNguoi };
     }
 
-    return { mo, dem, daDo, loiKhuyen, tho: 'soi-tho.js?v=1' };
+    return { mo, dem, daDo, loiKhuyen, tho: 'soi-tho.js?v=2' };
 })();

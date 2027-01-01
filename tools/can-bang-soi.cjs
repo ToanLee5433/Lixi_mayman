@@ -3,13 +3,14 @@
 //   node tools/can-bang-soi.cjs --ghi                          chép bộ vai và số đo từ tệp đó vào soi-core.js
 const fs = require('node:fs');
 const path = require('node:path');
-const { Worker, isMainThread, parentPort } = require('node:worker_threads');
+const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
 const C = require('../soi-core.js');
 const M = require('../soi-may.js');
 
 const KET = path.join(__dirname, 'can-bang-soi.json');
 const LOI = path.join(__dirname, '..', 'soi-core.js');
-const SOVAN = 120;   // số ván đo mỗi bộ
+const SOTIM = 150;   // số ván khi dò bộ vai
+const SOVAN = workerData?.van || Number(process.argv.find(a => a.startsWith('--van='))?.slice(6)) || 500; // số ván đo lại bộ được chọn
 const NGHIENG = 4;   // làng được phép nhỉnh hơn sói chừng này: người thật phối hợp sói tốt hơn máy
 
 const dacSoi = v => C.laSoi(v) && v !== 'soi';
@@ -29,10 +30,10 @@ function can(che, n) {
         // Làng mới, làng quen luôn có Thầy Bói. Sói Tráo Bao chỉ có nghĩa khi làng có người đi dò phe.
         if (!loan && !vai.includes('boi')) return nho[khoa] = null;
         if (vai.includes('trao') && !vai.some(v => v === 'boi' || v === 'mut' || v === 'hang')) return nho[khoa] = null;
-        const k = M.tiLe(M.thu(bai, SOVAN, 5)), ba = 100 - k.lang - k.soi;
+        const k = M.tiLe(M.thu(bai, SOTIM, 5)), ba = k.ba;
         const coBa = vai.some(v => v === 'ho' || v === 'dia');
         const diem = Math.abs(k.lang - k.soi - NGHIENG)
-            + (coBa ? Math.max(0, 10 - ba) + Math.max(0, ba - 26) : ba)
+            + (coBa ? Math.max(0, 10 - ba) + Math.max(0, ba - 20) : ba)
             + Math.abs(s - C.soSoi(n)) * 4
             + (coBaDau() && !vai.some(v => C.VAI[v].phe === 'rieng') ? 8 : 0)
             + (loan ? Math.max(0, Math.round(n * .45) - vai.length) * 3 : 0);
@@ -53,7 +54,7 @@ function can(che, n) {
             for (const v of THEM_LANG) if (!co.has(v)) ung.push([tot.s, [...tot.vai, v]]);
             for (const v of tot.vai.filter(dacSoi)) ung.push([tot.s, tot.vai.filter(x => x !== v)]);
         }
-        if (tot.ba > 26) for (const v of tot.vai.filter(x => C.VAI[x].phe === 'rieng' || x === 'mai')) ung.push([tot.s, tot.vai.filter(x => x !== v)]);
+        if (tot.ba > 20) for (const v of tot.vai.filter(x => C.VAI[x].phe === 'rieng' || x === 'mai')) ung.push([tot.s, tot.vai.filter(x => x !== v)]);
         ung.sort(() => Math.random() - .5);
         let hon = false;
         for (const [s, vai] of ung.slice(0, 5)) {
@@ -62,7 +63,8 @@ function can(che, n) {
         }
         if (!hon && vong > 2) break;
     }
-    return { che, n, bo: [tot.s, ...tot.vai].join(' '), lang: tot.lang, soi: tot.soi, ba: tot.ba, van: SOVAN };
+    const cuoi = M.tiLe(M.thu(baiCua(tot.s, tot.vai, n), SOVAN, 11));
+    return { che, n, bo: [tot.s, ...tot.vai].join(' '), lang: cuoi.lang, soi: cuoi.soi, ba: cuoi.ba, rieng: cuoi.rieng, van: cuoi.van };
 }
 
 if (!isMainThread) {
@@ -73,7 +75,7 @@ if (!isMainThread) {
     for (const che of ['quen', 'loan']) for (const n in C.BO[che]) bo[che][n] = [...C.BO[che][n]];
     for (const r of Object.values(ket)) {
         if (r.che === 'moi') bo.moi[r.n] = r.bo; else bo[r.che][r.n][0] = r.bo;
-        so[r.che][r.n] = [r.lang, r.soi];
+        so[r.che][r.n] = [r.lang, r.soi, r.van, r.rieng || {}];
     }
     const dong = o => '{ ' + Object.entries(o).map(([k, v]) => `${k}: ${JSON.stringify(v).replace(/"/g, "'").replace(/,/g, ', ')}`).join(', ') + ' }';
     let s = fs.readFileSync(LOI, 'utf8');
@@ -81,7 +83,7 @@ if (!isMainThread) {
     const khoi = ['/*BO_VAI*/',
         '    // Bộ vai chọn sẵn cho từng cỡ làng, đã cho máy chơi thử để cân (tools/can-bang-soi.cjs). Số đầu là tổng số sói.',
         '    const BO = {', `        moi: ${dong(bo.moi)},`, `        quen: ${dong(bo.quen)},`, `        loan: ${dong(bo.loan)}`, '    };',
-        '    // Số đo của chính các bộ trên: [phần trăm làng thắng, phần trăm sói thắng] qua ' + SOVAN + ' ván người máy chơi.',
+        '    // Số đo của chính các bộ trên: [% làng thắng, % sói thắng, số ván người máy chơi, % ván mỗi vai thắng kèm đạt ý nguyện].',
         '    const BO_SO = {', `        moi: ${dong(so.moi)},`, `        quen: ${dong(so.quen)},`, `        loan: ${dong(so.loan)}`, '    };',
         '    /*HET_BO_VAI*/'].join(nl);
     const dau = s.indexOf('/*BO_VAI*/'), cuoi = s.indexOf('/*HET_BO_VAI*/') + '/*HET_BO_VAI*/'.length;
@@ -99,7 +101,7 @@ if (!isMainThread) {
     try { ket = JSON.parse(fs.readFileSync(KET, 'utf8')); } catch { /* Lần đo đầu. */ }
     let con = viec.length;
     for (let i = 0; i < luong; i++) {
-        const w = new Worker(__filename);
+        const w = new Worker(__filename, { workerData: { van: SOVAN } });
         const tiep = () => { const v = viec.shift(); if (v) w.postMessage(v); else w.terminate(); };
         w.on('message', r => {
             ket[r.che + r.n] = r;

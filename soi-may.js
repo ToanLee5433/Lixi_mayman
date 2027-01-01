@@ -66,6 +66,8 @@ const SoiMay = (() => {
         const me = o.me; if (!me || o.pha === 'cho' || o.pha === 'het') return [];
         const pha = o.pha, ra = [];
         if (pha === 'chia') return me.song ? [{ t: 'san' }] : [];
+        // Đêm mà không có việc thì khỏi nghĩ: đỡ máy yếu khi đo cán cân.
+        if ((pha === 'dem' || pha === 'dem2') && (!me.song || !me.duoc?.length)) return [];
         const t = doc(o, dau, rnd), { toi, song, ngo, biet } = t;
         const khac = song.filter(k => k !== toi), bay = me.bay || [], toiSoi = soi(me.vai);
         const la = khac.filter(k => !toiSoi || !bay.includes(k)); // không phải đồng bọn
@@ -75,7 +77,6 @@ const SoiMay = (() => {
         const chonDuoc = ds => ds.filter(k => me.duoc?.includes(k));
 
         if (pha === 'dem' || pha === 'dem2') {
-            if (!me.song || !me.duoc?.length) return [];
             const d = me.duoc, v = me.viec;
             let x, y;
             if (v === 'can') {
@@ -219,8 +220,8 @@ const SoiMay = (() => {
         return () => { dung = true; };
     }
     // ---------- Tự cân: thử đổi từng chút (thêm bớt sói, thêm bớt một vai) cho tới khi hai phe ngang sức ----------
-    const tiLe = k => { const lang = k.phe.lang / k.van * 100, soi = k.phe.soi / k.van * 100; return { lang: Math.round(lang), soi: Math.round(soi), ba: Math.max(0, 100 - Math.round(lang) - Math.round(soi)), van: k.van }; };
-    const lech = r => Math.abs(r.lang - r.soi - 4) + Math.max(0, r.ba - 25);
+    const tiLe = k => { const lang = k.phe.lang / k.van * 100, soi = k.phe.soi / k.van * 100; return { lang: Math.round(lang), soi: Math.round(soi), ba: Math.max(0, 100 - Math.round(lang) - Math.round(soi)), van: k.van, rieng: Object.fromEntries(Object.entries(k.rieng || {}).map(([v, x]) => [v, Math.round(x / k.van * 100)])) }; };
+    const lech = r => Math.abs(r.lang - r.soi - 4) + Math.max(0, r.ba - 20);
     function canTu(bai, { soVan = 70, vong = 6, khiThu, hetGio = 20000 } = {}) {
         const n = bai.length, t0 = Date.now(), nho = {};
         const doi = (b, bo, them) => { const m = b.slice(); const i = m.indexOf(bo); if (i < 0) return null; m[i] = them; return m; };

@@ -57,6 +57,7 @@ Ban ngày ai cũng được "Nhận vai" (nói thật hoặc xạo), lời khai 
 - Sáng ra ai cũng có đúng một lá thư đêm.
 - Máy chủ chỉ gửi khi phần người đó thấy có đổi, nên không ai đoán được nhịp bấm của người khác.
 - Đang chờ đúng một người (phân trần, đốt pháo) mà họ đã rớt thì chỉ chừa 8 giây; ai còn nối cũng làm xong việc ban ngày thì không đợi người rớt. Đêm giữ nguyên giờ.
+- Riêng làng tập (một người thật chơi với máy) thì không có gì để lộ: màn đêm nói thẳng việc của vai, bỏ hàng câu thì thầm che, và đêm sang sớm vài giây sau khi mình chọn xong (`rutDem` trong `soi-ban.js`).
 
 ## Rời làng vẫn vui
 

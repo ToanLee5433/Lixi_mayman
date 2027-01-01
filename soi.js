@@ -178,6 +178,16 @@ const Soi = (() => {
         // Máy có thể biết nhiều hơn (vai mình, bầy mình) nhưng sân đình chỉ vẽ thẻ đã lật cho cả làng: liếc qua vai không đoán được gì.
         const lo = i => { const g = ghe(i); return !!g?.vai && (g.lat || v.pha === 'het' || !!v.me?.thien); };
         const haiNguoi = () => v.pha === 'dem' && (v.bai.includes('mut') || v.d === 1 && v.bai.includes('mai')); // làng có vai chọn hai thì ai cũng chạm hai, khỏi lộ
+        /** Việc đêm nay của mình, nói rõ: đang chọn ai, bầy chọn ai. */
+        function viecDemNay(me) {
+            const chon = dangChon().map(i => `<b>${esc(ten(i))}</b>`).join(' và ');
+            let dem;
+            if (me.viec === 'thuoc') dem = `${me.can >= 0 ? `Sói đang nhắm <b>${esc(ten(me.can))}</b>. ${me.thuoc.cuu ? 'Chạm người đó để cứu. ' : ''}` : ''}${me.thuoc.doc ? 'Chạm người khác để cho thuốc ngủ. ' : ''}Chạm chính bạn để giữ thuốc.<br>${me.cuu ? `Đang cứu <b>${esc(ten(me.can))}</b>.` : me.chon >= 0 && me.chon !== v.toi ? `Đang cho <b>${esc(ten(me.chon))}</b> uống thuốc ngủ.` : 'Đang giữ thuốc.'}`;
+            else dem = `${DEM_VIEC[me.viec] || DEM_VIEC.nghi}${chon ? `<br>Bạn đang chọn ${chon}.` : ''}`;
+            const bayChon = Object.entries(me.bayChon || {}).filter(([k]) => Number(k) !== v.toi);
+            if (bayChon.length) dem += `<br>${bayChon.map(([k, x]) => `${esc(ten(Number(k)))} chọn <b>${esc(ten(x))}</b>`).join(', ')}.`;
+            return dem;
+        }
         const dangChon = () => { const me = v.me; if (chonTam) return chonTam; if (me.viec === 'thuoc') return me.cuu ? [me.can] : me.chon >= 0 ? [me.chon] : []; return [me.chon, me.hai ? me.chon2 : -1].filter(x => x >= 0); };
         const thu = g => {
             switch (g.k) {
@@ -534,7 +544,7 @@ const Soi = (() => {
         };
         const hanhTao = () => {
             const me = toi();
-            return `<div class="soi-hang"><button type="button" class="btn soi-banh" data-a="banh">Gói bánh · ${me.banhChung || 0}</button>${me.thien ? '' : `<button type="button" class="btn" data-a="thien">Mở thiên nhãn</button>`}</div>`;
+            return `<div class="soi-hang"><button type="button" class="btn soi-banh" data-a="banh">Gói bánh · ${me.banhChung || 0}</button>${me.thien ? '' : `<button type="button" class="btn" data-a="thien">Mở thiên nhãn</button>`}</div>${ban.local ? '<button type="button" class="btn btn-gold btn-block" data-a="tua">Tua tới hết ván</button>' : ''}`;
         };
         /** Chữ và nút của chặng đang chơi (người và cảnh đã nằm trên sân khấu). */
         function veChang() {
@@ -554,7 +564,8 @@ const Soi = (() => {
             const song = me.song, tao = !song;
             let tren = tao ? taoThe() : '', hanh = tao ? hanhTao() : '', loi = '';
             if (p === 'dem' || p === 'dem2') {
-                if (song) { tren = dauDe(haiNguoi() ? 'Chạm hai người' : 'Chạm một người'); hanh = `<div class="soi-cau" role="group" aria-label="Câu thì thầm"><p>Thì thầm (ai cũng có, để khỏi lộ)</p>${C.CAU_DEM.map((c, k) => `<button type="button" data-cau="${k}">${c}</button>`).join('')}</div>`; loi = `Chạm ${haiNguoi() ? 'hai người' : 'một người'} trong sân. Giữ nút xem thẻ để biết chạm làm gì.`; }
+                if (song && ban.local) { tren = dauDe(haiNguoi() ? 'Chạm hai người' : 'Chạm một người'); loi = viecDemNay(me); } // chơi với máy thì chẳng ai nhìn trộm: nói thẳng việc, khỏi thì thầm che
+                else if (song) { tren = dauDe(haiNguoi() ? 'Chạm hai người' : 'Chạm một người'); hanh = `<div class="soi-cau" role="group" aria-label="Câu thì thầm"><p>Thì thầm (ai cũng có, để khỏi lộ)</p>${C.CAU_DEM.map((c, k) => `<button type="button" data-cau="${k}">${c}</button>`).join('')}</div>`; loi = `Chạm ${haiNguoi() ? 'hai người' : 'một người'} trong sân. Giữ nút xem thẻ để biết chạm làm gì.`; }
                 else loi = me.dem ? (me.dem.soiChon >= 0 ? `Sói đã nhắm ${esc(ten(me.dem.soiChon))}.` : 'Chấm màu là người này đang được ai chọn.') : 'Chạm để đánh dấu người bạn đoán là sói.';
             } else if (p === 'sang') {
                 if (me.vietSo) { tren = dauDe('Viết lá sớ để lại', 'Bạn nghi ai?') + tren; loi = 'Chạm một người để tâu lên trời. Chỉ một lần.'; }
@@ -567,7 +578,7 @@ const Soi = (() => {
                 if (duocBo) { hanh = `<button type="button" class="btn ${minh === -1 ? 'btn-gold' : ''} btn-block" data-a="hoa" aria-pressed="${minh === -1}">Không đuổi ai${dem_[-1] ? ` (${dem_[-1].length})` : ''}</button>`; loi = song ? 'Chạm vào người bạn muốn đuổi. Đổi ý được tới khi hết giờ.' : 'Bạn còn đúng một lá phiếu sớ. Dùng lúc nào tuỳ bạn.'; }
             } else if (p === 'bien') {
                 const toiBi = v.bi === v.toi;
-                loi = toiBi ? 'Tới lượt bạn phân trần. Nói bằng mic hoặc nhắn vào chuyện làng.' : `Nghe ${esc(ten(v.bi))} phân trần.`;
+                loi = toiBi ? (ban.local ? 'Tới lượt bạn phân trần. Gõ vào Chuyện làng hay bấm Nhận vai, rồi bấm Nói xong.' : 'Tới lượt bạn phân trần. Nói bằng mic hoặc nhắn vào chuyện làng.') : `Nghe ${esc(ten(v.bi))} phân trần.`;
                 if (song) hanh = toiBi ? `<div class="soi-hang soi-ban-nut">${v.cam === v.toi ? '' : '<button type="button" class="btn" data-a="khai">Nhận vai</button>'}<button type="button" class="btn btn-gold" data-a="san">Nói xong</button></div>` : '<button type="button" class="btn btn-block" data-a="chat">Hỏi một câu</button>';
             } else if (p === 'phan') {
                 loi = `${v.daPhan?.length || 0} người đã bỏ`;
@@ -656,15 +667,7 @@ const Soi = (() => {
                 + (me.trongLan ? '<p class="thuong">Bạn đang trong đội lân của Ông Địa.</p>' : '')
                 + (me.doiCan ? '<p class="bay">Bầy nổi điên: đêm nay tha được hai nhà.</p>' : '');
             const dem_ = v.pha === 'dem' || v.pha === 'dem2';
-            let dem = '';
-            if (dem_ && me.song) {
-                const chon = dangChon().map(i => `<b>${esc(ten(i))}</b>`).join(' và ');
-                if (me.viec === 'thuoc') dem = `${me.can >= 0 ? `Sói đang nhắm <b>${esc(ten(me.can))}</b>. ${me.thuoc.cuu ? 'Chạm người đó để cứu. ' : ''}` : ''}${me.thuoc.doc ? 'Chạm người khác để cho thuốc ngủ. ' : ''}Chạm chính bạn để giữ thuốc.<br>${me.cuu ? `Đang cứu <b>${esc(ten(me.can))}</b>.` : me.chon >= 0 && me.chon !== v.toi ? `Đang cho <b>${esc(ten(me.chon))}</b> uống thuốc ngủ.` : 'Đang giữ thuốc.'}`;
-                else dem = `${DEM_VIEC[me.viec] || DEM_VIEC.nghi}${chon ? `<br>Bạn đang chọn ${chon}.` : ''}`;
-                const bayChon = Object.entries(me.bayChon || {}).filter(([k]) => Number(k) !== v.toi);
-                if (bayChon.length) dem += `<br>${bayChon.map(([k, x]) => `${esc(ten(Number(k)))} chọn <b>${esc(ten(x))}</b>`).join(', ')}.`;
-                dem = `<p class="viec"><b>Đêm nay:</b> ${dem}</p>`;
-            }
+            const dem = dem_ && me.song ? `<p class="viec"><b>Đêm nay:</b> ${viecDemNay(me)}</p>` : '';
             const soiNoi = me.bay ? v.chat.filter(t => t.k === 'soi').slice(-2).map(t => `<li><b>${esc(t.n)}</b>: ${esc(t.s)}</li>`).join('') : '';
             const moNhac = me.vai === 'truong' && me.song && !ghe(v.toi).truong && (v.pha === 'ban' || v.pha === 'bo') ? '<p class="bay">Gõ mõ lộ thẻ: đóng thẻ rồi giữ lên mặt mình một giây.</p>' : '';
             const thuDs = me.ghi.slice(-3).reverse().map(g => `<li>${thu(g)}</li>`).join('');
@@ -764,6 +767,7 @@ const Soi = (() => {
             if (a === 'hoa') return void ban.gui({ t: 'bo', x: -1 });
             if (a === 'thoi') return void ban.gui({ t: 'chon', x: -1 });
             if (a === 'thien') { if (await App.ask('Mở thiên nhãn là thấy hết vai và chuyện ban đêm, đổi lại mất lá phiếu sớ. Mở hả?', 'Mở')) ban.gui({ t: 'thien' }); return; }
+            if (a === 'tua') { am('mo'); return void ban.tua?.(); }
             if (a === 'banh') { am('mo'); bam.classList.remove('nay'); void bam.offsetWidth; bam.classList.add('nay'); banhCho++; return; }
         });
         $('go').onsubmit = e => { e.preventDefault(); const o = e.target.querySelector('input'), s = o.value.trim(); if (!s) return; if (ban.gui({ t: 'chat', s })) o.value = ''; };
@@ -795,7 +799,8 @@ const Soi = (() => {
             if (tinCu === null) { tinCu = tinMoi.at(-1)?.id || 0; if (tinMoi.length) hienLoi(loiTin(tinMoi.at(-1))); }
             else for (const t of tinMoi) if (t.id > tinCu) { tinCu = t.id; moiTin.push(t); }
             if (v.pha === 'cho') { tinCu = 0; hienLoi(v.toi === v.chu ? 'Rủ đủ người rồi mình bắt đầu. Đông càng vui.' : 'Ngồi xích lại, đợi chủ làng bắt đầu.'); if (cuV && cuV.pha !== 'cho') { tua(''); dangDien.clear(); } }
-            for (const t of moiTin) keChuyen(t); // giữ người vừa rời làng lại ghế trước khi vẽ trạng thái mới
+            // Tua một lèo thì chỉ kể chuyện chót, khỏi đọc lại cả mấy đêm.
+            for (const t of moiTin.length > 6 && v.pha === 'het' ? moiTin.slice(-1) : moiTin) keChuyen(t); // giữ người vừa rời làng lại ghế trước khi vẽ trạng thái mới
             veTat();
             if (doiChang) canhTroi(chuaDien);
             dienPhieu(cuV); gio(); chuaDien = false;
