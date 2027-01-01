@@ -18,6 +18,8 @@ DOC = {
     'Khuya lắm rồi. Đừng nhìn sang nhà bên nhé.': 'Khuya lắm rồi... Đừng nhìn sang nhà bên nhé.',
     'Sáng rồi. Đếm đi đếm lại vẫn đủ người. Lạ thật đấy.': 'Sáng rồi. Đếm đi, đếm lại... vẫn đủ người. Lạ thật đấy.',
     'Gà gáy ba hồi. Có chiếu trải sẵn mà người chẳng thấy đâu.': 'Gà gáy ba hồi. Có chiếu trải sẵn... mà người chẳng thấy đâu.',
+    'Hồ ly lừa được cả làng lẫn bầy sói.': 'Hồ ly lừa được cả làng... lẫn bầy sói.',
+    'Cả làng nhập đội lân cả rồi. Ông Địa cười ha hả.': 'Cả làng nhập đội lân cả rồi... Ông Địa cười ha hả.',
 }
 yeu = []
 

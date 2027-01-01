@@ -27,6 +27,23 @@ jobs:
         run: |
           PYTHONPATH=tools/giong python tools/giong/soi.py
           mkdir -p ra/tep/art/giong && cp art/giong/soi.mp3 ra/tep/art/giong/ && cp soi-giong-moc.js ra/tep/
+      - name: Thu câu Dê còn thiếu tệp (không thu lại câu đã có)
+        run: |
+          PYTHONPATH=tools/giong python - <<'PY'
+          import json, os, shutil, tao
+          moi = []
+          for cau in [c for ds in tao.loi_le('de').values() for c in ds]:
+              tep = f'art/giong/c/{tao.ma(cau)}.mp3'
+              if not os.path.exists(tep):
+                  tao.ghi_mp3(tao.noi(cau, 'de')[0], tep, 40)
+                  moi.append(tep)
+          tao.bang_co()
+          for tep in moi + ['giong-co.js']:
+              os.makedirs(os.path.dirname('ra/tep/' + tep), exist_ok=True)
+              shutil.copyfile(tep, 'ra/tep/' + tep)
+          print('thu mới', len(moi), 'câu Dê')
+          print('Câu máy nghe lại chưa chắc:', json.dumps(tao.BAO_CAO, ensure_ascii=False))
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: giong-soi
