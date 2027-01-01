@@ -702,8 +702,8 @@ def than_dung():
                 return V3(x, y, (p[2] if z is None else max(p[2], z + cao)) + .007 * math.sin(u * 3 * PI) ** 2)
 
             L.tam(diem_, 7, 22, AO, .62, day=.006)
-            for u in (0, 1):
-                vang([diem_(u, v) + V3(0, 0, .004) for v in np.linspace(0, 1, 16)])
+            for u, vao in ((0, .2), (1, -.2)):                  # mép vải bản rộng, liền thân vạt
+                L.tam(lambda a, v, u=u, vao=vao: diem_(u + vao * a, v) + V3(0, 0, .007), 3, 22, AO, .74, day=.004)
 
         vat(((-.12, 2.33), (-.2, 2.17), (-.215, 1.96), (-.16, 1.76), (-.03, 1.61), (.14, 1.54), (.27, 1.57)), (.11, .15))
         vat(((.12, 2.33), (.19, 2.15), (.22, 1.95), (.26, 1.8), (.31, 1.68)), (.1, .12))
@@ -760,17 +760,28 @@ def than_dung():
         ong_ao([(.31, 2.17, -.02), (.43, 1.98, .0), (.49, 1.7, .035), (.47, 1.46, .1)], (.08, .11, .125, .125), (.08, .095, .105, .11))
         ong_ao([(.48, 1.47, .09), (.39, 1.4, .23), (.27, 1.412, .285)], (.095, .068, .042), (.09, .058, .034), .68, 14)
 
+        def rui_phai(u, v):                                  # tay áo rộng bên buông: từ bắp tay rủ dài quá gối
+            tren = V3(-.34, 2.02, -.05) * (1 - u) + V3(-.545, 1.42, .04) * u
+            duoi = V3(-.37, .86, -.06) * (1 - u) + V3(-.6, .6, .0) * u
+            p = tren * (1 - v) + duoi * v
+            song = math.sin(u * 3.4 * PI + v * 2.1)
+            return p + V3(-.05 * math.sin(PI * v) * u, 0, .03 * song * min(1, v * 2.5))
+
+        L.tam(rui_phai, 18, 18, AO, .55, day=.012, w_ham=lambda u, v: .48 + .16 * max(0, math.sin(u * 3.4 * PI + v * 2.1)))
+        for canh_ in (lambda a, b: rui_phai(b, 1 - .06 * a), lambda a, b: rui_phai(1 - .09 * a, b)):     # gấu và mép ngoài
+            L.tam(lambda a, b, f=canh_: f(a, b) + V3(0, 0, .008), 3, 18, AO, .76, day=.006)
+
         def rui(u, v):                                       # ống áo rộng rủ dài từ cẳng tay trái
             tren = V3(.55, 1.55, .04) * (1 - u) + V3(.29, 1.38, .262) * u
-            duoi = V3(.52, .36, -.01) * (1 - u) + V3(.31, .52, .22) * u
+            duoi = V3(.6, .34, -.01) * (1 - u) + V3(.32, .5, .22) * u
             p = tren * (1 - v) + duoi * v
             song = math.sin(u * 3.2 * PI + v * 1.7)
             return p + V3(.018 * math.sin(PI * v) * (1 - u), -.075 * math.sin(PI * u) * (1 - .4 * v) * (v < .2), .034 * song * min(1, v * 2.2))
 
         L.tam(rui, 20, 16, AO, .55, day=.012, w_ham=lambda u, v: .48 + .16 * max(0, math.sin(u * 3.2 * PI + v * 1.7)))
-        vang([rui(u, 1) for u in np.linspace(0, 1, 18)], .01)
-        vang([rui(0, v) for v in np.linspace(0, 1, 12)], .008)
-        vang([rui(1, v) for v in np.linspace(0, 1, 12)], .008)
+        for canh_ in (lambda a, b: rui(b, 1 - .06 * a), lambda a, b: rui(.09 * a, b)):
+            L.tam(lambda a, b, f=canh_: f(a, b) + V3(0, 0, .008), 3, 18, AO, .76, day=.006)
+        vang([rui(1, v) for v in np.linspace(0, 1, 12)], .006)
 
     return [(N, 12500, 2800), (tuong_cd.Luoi(ve_ao), True, False),
             tuong_cd.tay_luoi((-.472, 1.16, .114), (0, -1, .08), (0, .05, 1), co=.14, ben=-1, k=2.05, w=.62),    # tay buông, lòng hướng ra

@@ -285,7 +285,7 @@ def _khoi(L, lat, ngang, mau, w, canh):
     L.them(np.concatenate(V), np.concatenate(N), t, mau, w)
 
 
-def ban_tay_luoi(L, goc, huong, phap, co=.3, ben=1, k=1.0, mau=None, an=False, w=.62):
+def ban_tay_luoi(L, goc, huong, phap, co=.3, ben=1, k=1.0, mau=None, an=False, w=.62, chap=False):
     """Một bàn tay liền khối, ngón thuôn tách rõ: cổ tay ở goc, ngón theo huong, lòng quay về phap, ben là phía
     ngón cái, co ngón chừng co, an là ấn ngón cái chạm ngón trỏ thành vòng."""
     mau = mau or T.DA
@@ -294,18 +294,19 @@ def ban_tay_luoi(L, goc, huong, phap, co=.3, ben=1, k=1.0, mau=None, an=False, w
     n = dv(n - h * (n @ h))
     b = dv(np.cross(h, n))
     P = lambda dh, db=0.0, dn=0.0: g + (h * dh + b * (db * ben) + n * dn) * k
-    canh = 10 if L.gan else 5
-    so = 9 if L.gan else 5
+    canh = (14 if chap else 10) if L.gan else 6
+    so = 11 if L.gan else 5
 
     def theo(diem, r, day=.86, muot=4):
         d = np.array(T.duong([tuple(p) for p in diem], muot if L.gan else 2), float)
         rr = np.interp(np.linspace(0, 1, len(d)), np.linspace(0, 1, len(r)), r) * k
-        _khoi(L, [(p, q, q * day) for p, q in zip(d, rr)], b, mau, w, canh if L.gan else 5)
+        to = rr.max() > .0045 * k                                    # ống mảnh là đường khe, tô sẫm
+        _khoi(L, [(p, q, q * day) for p, q in zip(d, rr)], b, mau if to else KHE_TAY, w if to else .3, canh if L.gan else 5)
 
     # lòng và mu bàn tay: cổ tay tròn, xoè rộng dần tới chân ngón, dày hơn ở gò ngón cái
-    xs = np.linspace(-.018, .082, so)                          # cổ tay vừa ngậm vào đầu cẳng tay
+    xs = np.linspace(-.03 if chap else -.018, .082, so)         # cổ tay vừa ngậm vào đầu cẳng tay
     _khoi(L, [(P(x, .003 * math.sin(PI * min(1, max(0, x / .08)))),
-               np.interp(x, (-.045, -.01, .03, .065, .082), (.0245, .026, .039, .045, .043)) * k,
+               np.interp(x, (-.045, -.01, .03, .065, .082), (.025, .027, .039, .044, .042)) * k,
                np.interp(x, (-.045, -.01, .03, .065, .082), (.0215, .0205, .0205, .0155, .012)) * k) for x in xs], b, mau, w, canh + 2 if L.gan else 6)
     for thu, (off, dai_, r0) in enumerate(((.0325, .086, .0118), (.0108, .096, .0122), (-.0108, .09, .0117), (-.0315, .072, .0104))):
         if an and thu == 0:
@@ -315,17 +316,24 @@ def ban_tay_luoi(L, goc, huong, phap, co=.3, ben=1, k=1.0, mau=None, an=False, w
                   P(.082 + dai_ * (1 - co * .18), off * 1.08, co * dai_ * .7)], (r0, r0 * .92, r0 * .82, r0 * .66))
     if an:
         theo([P(.005, .022), P(.046, .054, .02), P(.08, .058, .046), P(.097, .05, .056)], (.0175, .0128, .0105, .008))
+    elif chap:          # chắp tay: ngón cái tách ra phía mu bàn tay cho nhìn thấy, hai ngón cái hai bên
+        theo([P(.0, .022, -.004), P(.032, .036, -.022), P(.066, .034, -.031), P(.094, .024, -.028)], (.0175, .0135, .0112, .008))
+        for db in (.0217, 0, -.021):                              # khe giữa các ngón trên mu bàn tay
+            theo([P(.07, db, -.0125), P(.11, db * 1.04, -.0105), P(.142, db * 1.07, -.0092)], (.0019, .0017, .001), day=1.0)
     else:
         theo([P(.0, .02), P(.04, .047, .008), P(.072, .051, .012 + co * .02), P(.1, .047, .014 + co * .045)], (.018, .0132, .0112, .0078))
+
+
+KHE_TAY = (96, 52, 30, 1)
 
 
 def tay_luoi(goc, huong, phap, **kw):
     return (Luoi(lambda L: ban_tay_luoi(L, goc, huong, phap, **kw)), True, False)
 
 
-def _ban(goc, huong, phap, co, ben, k, an=False, so=700):
+def _ban(goc, huong, phap, co, ben, k, an=False, so=700, chap=False):
     def ve(L):
-        ban_tay_luoi(L, goc, huong, phap, co, ben, k, an=an)
+        ban_tay_luoi(L, goc, huong, phap, co, ben, k, an=an, chap=chap)
         g, h = np.array(goc, float), dv(huong)
         u = dv(np.cross(h, phap))
         v = np.cross(h, u)
@@ -338,7 +346,7 @@ def ao_chap(L, s, DA, AO, VIEN, lot=None):
     """Một bên tay chắp: bắp tay trong áo, cẳng tay, ống áo rộng rủ viền vàng, dải lụa; lot là màu lòng ống áo."""
     vai, khuyu, co_tay = np.array((s * .3, 1.03, -.04)), np.array((s * .45, .68, .08)), np.array((s * .05, .86, .36))
     L.ong([vai, (s * .43, .87, -.01), khuyu], [.105, .095, .085], AO, .34, canh=14)
-    L.ong([khuyu, (khuyu + co_tay) / 2 + (0, -.005, .02), co_tay], [.062, .048, .037], DA, .52)
+    L.ong([khuyu, (khuyu + co_tay) / 2 + (0, -.005, .02), co_tay], [.062, .048, .037], DA, .52, canh=16)
     # ống áo rộng rủ dưới cẳng tay: mép trên bám cẳng tay, mép dưới tròn, viền vàng hai lớp
     tren = noi([(s * .46, .78, .03), (s * .44, .71, .14), (s * .3, .755, .25), (s * .12, .83, .35)])
     duoi = noi([(s * .5, .72, -.02), (s * .52, .52, .13), (s * .39, .41, .25), (s * .24, .45, .31), (s * .15, .62, .34), (s * .11, .8, .36)])
@@ -395,7 +403,7 @@ def cd_tay():
             else:
                 ra.append(_ban(w, h, (0, -.1, 1), .42 if kieu == 'an' else .16, -s, 1.5, an=kieu == 'an'))
         # đôi tay chắp: to, đầu ngón chạm tới cằm
-        ra.append(_ban((s * .041, .865, .372), (-s * .12, 1, .045), (-s, 0, .1), .02, -s, 2.05))
+        ra.append(_ban((s * .037, .865, .372), (-s * .075, 1, .045), (-s, 0, .06), .02, -s, 2.0, chap=True))
     return ra
 
 
@@ -407,7 +415,7 @@ def tay_bt():
 
     ra = [(Luoi(ve), True, False)]
     for s in (-1, 1):
-        ra.append(tay_luoi((s * .036, .872, .372), (-s * .11, 1, .045), (-s, 0, .1), co=.02, ben=-s, k=1.75, mau=T.NGA_MAT, w=.5))
+        ra.append(tay_luoi((s * .032, .872, .372), (-s * .07, 1, .045), (-s, 0, .06), co=.02, ben=-s, k=1.75, mau=T.NGA_MAT, w=.5, chap=True))
     return ra
 
 
@@ -484,7 +492,7 @@ def _mat_nga(da=None, so=(13000, 1800), phong=None, toc=False, mat=None, mai=Fal
             L.ong(may, [.0018, .0040, .0012], m.get('may') or NAU_MAY, canh=5, muot=1)
             for (v, t), mau in ((trang, TRANG_MAT), (den, LONG_DEN)):
                 L.them(v, np.tile((s * .12, 0, 1.0), (len(v), 1)), t, mau)
-            L.ong(tren, [.0014, .0036, .0014], DEN_TOC, canh=5, muot=1)
+            L.ong(tren, [q * m.get('mi', 1.0) for q in (.0014, .0036, .0014)], DEN_TOC, canh=5, muot=1)
             L.ong(duoi, [.0007, .0012, .0006], MI_DUOI, canh=4, muot=1)
             for v, t in (mtr, mdu):
                 L.them(v, np.tile((s * .15, 0, 1.0), (len(v), 1)), t, SON_MOI)

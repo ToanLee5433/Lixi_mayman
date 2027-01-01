@@ -269,9 +269,9 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
             // đứng trước bệ: Phật A Di Đà tiếp dẫn
             dat('dai_sen', 0, .74, -12.3, .42); dat('than_dung', 0, .74, -12.3, .8); dat('dau_phat', 0, .74 + 2.42 * .8 - 1.3 * .68, -12.3, .68);   // đầu nhỏ hơn thân cho đúng dáng người đứng
             // ban Đức Ông: pho chính, hai quan hầu ngồi lui sau
-            dat('than_duc_ong', -6.15, 1.31, -5.72, .82); dat('quan_hau_1', -6.84, 1.31, -5.93, .6); dat('quan_hau_2', -5.46, 1.31, -5.93, .6);
+            dat('than_duc_ong', -6.15, 1.455, -5.72, .82); dat('quan_hau_1', -6.84, 1.31, -5.93, .6); dat('quan_hau_2', -5.46, 1.31, -5.93, .6);
             // ban Đức Thánh Hiền: pho chính, hai chú tiểu đứng hầu
-            dat('than_thanh_hien', 6.15, 1.31, -5.72, .84); dat('tieu_dong', 5.4, 1.31, -5.86, .74); dat('tieu_dong', 6.9, 1.31, -5.86, .74);
+            dat('than_thanh_hien', 6.15, 1.455, -5.72, .84); dat('tieu_dong', 5.4, 1.31, -5.86, .74); dat('tieu_dong', 6.9, 1.31, -5.86, .74);
         }).catch(e => { console.warn(e); const t = tho(), cu = vao; vao = t; for (const x of cho) tuong(x, 2.72, -15.35, k); luoi(t); vao = cu; }); }
     // bệ gỗ sơn son dưới pho đứng
     H(.7, .74, .5, 0, .37, -12.3, '#6a100d', 1); H(.76, .04, .56, 0, .72, -12.3, '#c9972f', 2);
@@ -309,6 +309,8 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
         const x = s * 6.15; H(2.1, 1.25, .95, x, .62, z, SON, 1); H(2.2, .09, 1.05, x, 1.27, z, VANG, 2); tam(mCham, 1.8, .82, x, .62, z + .487);
         H(1.35, 2.2, .14, x, 2.45, z - .5, SONDAM, 1); H(1.55, .2, .2, x, 3.62, z - .48, VANG, 2); for (const d of [-1, 1]) H(.12, 2.2, .18, x + d * .72, 2.45, z - .48, VANG, 2);
         tam(mCham, 1.5, .42, x, 3.95, z - .38);
+        // bệ gỗ đỏ thấp kê pho chính: mặt bệ, hai chân, nẹp trước
+        H(1.04, .075, .68, x, 1.425, z - .1, SON, 1); H(1.06, .02, .02, x, 1.43, z + .245, '#8f150f', 1); for (const d of [-1, 1]) H(.13, .08, .62, x + d * .4, 1.35, z - .1, SON, 1);
         for (const d of [-1, 1]) { denSen(x + d * .9, 1.31, z + .4, 3, d === s * -1 ? 3.4 : 0); }
         mamQua(x - s * .42, 1.31, z + .42, .62); Ti([[0, 0], [.1, 0], [.15, .12], [.13, .18], [0, .17]], x + s * .42, 1.31, z + .42, DONG, 2, 14); for (const d of [-.05, 0, .05]) { On([[x + s * .42 + d * .5, 1.48, z + .42], [x + s * .42 + d, 1.82, z + .42]], .007, '#b8341a', 0, 4); } nhang.push([x + s * .42, 1.84, z + .42]);
     }
