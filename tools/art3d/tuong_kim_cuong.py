@@ -1,4 +1,5 @@
 # Hai pho Kim Cương đứng cầm đại đao ở chùa Hộ (chùa Keo), nặn theo ảnh kim-cuong-thang-01 và -02 (không gắn tên riêng vì chưa có nguồn).
+# Lệch nguồn: chuakeo.com.vn/chua-phat.html viết mỗi Hộ pháp có hai Kim Cương (bốn pho), ảnh trong điện chỉ thấy mỗi bên một pho; dựng theo ảnh.
 # kim_cuong_1: đao ở tay TRÁI của tượng (bên phải người xem), tay kia chống hông, mũ chỏm lửa, ngực giáp vảy vàng.
 # kim_cuong_2: đao ở tay PHẢI của tượng (bên trái người xem), tay kia đặt ở đai, mũ chỏm nhọn sẫm, áo bào đỏ phủ ngực.
 # Toạ độ đọc thẳng từ điểm ảnh: x = (px - tâm) * k, y = (chân - py) * k.
@@ -44,11 +45,27 @@ def ky_lan(K, p):
         K.xoan(p + np.array((dx_, dy_, .004)), (0, 0, 1), (1 if i % 2 else -1, .3, 0), .032, .011, VANG_CU, chieu=1 if i % 2 else -1)
 
 
+def _ria_dam(net):
+    """Nét mặt pho bên trái: mày đậm, ria rậm đen hơn pho bên phải."""
+    ra = []
+    for lop, G, mau in net:
+        day = 1.0
+        if lop == 3 and G.shape[0] == 5:                    # mày
+            day = 1.28
+        if lop == 5 and callable(mau):                      # ria
+            day, mau = 1.9, tuong_ho_phap_net._lom((48, 36, 30, 1), .3)
+        if day != 1.0:
+            giua = G[len(G) // 2]
+            G = giua + (G - giua) * day
+        ra.append((lop, G, mau))
+    return ra
+
+
 def dau(K, S, so, eye_y):
     kc1 = so == 1
-    mat_ = dict(da=DA_DA, tai=None, ria=None, so_mat=10000 if S.muc > .8 else 700, net=tuong_ho_phap_net.kim_cuong(), lao=H.son_cu,
+    mat_ = dict(da=DA_DA, tai=None, ria=None, so_mat=10000 if S.muc > .8 else 700, net=tuong_ho_phap_net.kim_cuong() if kc1 else _ria_dam(tuong_ho_phap_net.kim_cuong()), lao=H.son_cu,
                 mat_x=.062, mat_rong=.033, dai=1.38, ham=1.3, ma=1.3, rong=1.08, mui=1.16, mieng=1.25, cam=1.14, vuong=.9, go_ma=.8,
-                rau=(96, 80, 68, 0), rau_rong=.070 if kc1 else .082, rau_y=-.200, rau_day=-.400 if kc1 else -.340, rau_nhon=.80)
+                rau=(96, 80, 68, 0) if kc1 else (46, 36, 32, 0), rau_rong=.070 if kc1 else .098, rau_y=-.200, rau_day=-.400 if kc1 else -.340, rau_nhon=.80)
     v, n, c, t = tuong_mat.dau(**mat_)
     S.them_san(v * np.array((1.18, 1.045, 1.09)) + np.array((0, eye_y - .0125, .06)), n, c, t)
     M = Khuon(K.muc)
@@ -338,16 +355,17 @@ def than(K, S, so):
         giua = khuyu + (het - khuyu) * .55
         K.xoan(giua + np.array((0, 0, .074)), (0, 0, 1), d, .036, .011, VANG, chieu=s, so=14, canh=5, muot=1)
         hoa(K, tuple((vai + khuyu) / 2 + np.array((s * .05, 0, .09))), .058, huong=(s * .55, 0, .83))
-        for goc_, dai_, rong_, lui in ((.30, .25, .105, -.08), (-.35, .30, .120, -.05), (-1.05, .25, .095, -.07)):   # lưỡi lửa chạm ở khuỷu
-            e = dv(np.array((s * math.cos(goc_), math.sin(goc_), 0.0)))
-            b = np.array((-e[1], e[0], 0.0))
-            goc0 = khuyu + np.array((s * .05, 0, lui))
-            ds = [goc0, goc0 + e * dai_ * .36 + b * .030, goc0 + e * dai_ * .70 - b * .022, goc0 + e * dai_ + b * .026]
-            K.dai_lua([tuple(x) for x in ds], (rong_ * .75, rong_, rong_ * .62, .006), SON_SAM, vien=VANG, r_vien=.0095, nv=22, day=.032)
-            for lech, r_ in ((0.0, .009), (rong_ * .20, .006), (-rong_ * .20, .006)):               # gân
-                K.ong([tuple(ds[0] + np.array((0, 0, .030))), tuple(ds[1] + b * lech + np.array((0, 0, .034))),
-                       tuple(ds[2] + b * lech * .6 + np.array((0, 0, .030))), tuple(ds[3] * .25 + ds[2] * .75 + np.array((0, 0, .022)))],
-                      [r_, r_, r_ * .7, .001], VANG_CU, canh=5, muot=4)
+        g0 = math.atan2(w[2], u[2])                          # hướng quay ra trước của ống tay
+        for lech_, dai_, rong_ in ((-1.35, .80, .052), (-.45, 1.0, .066), (.50, .88, .060), (1.40, .70, .048), (2.35, .60, .044)):
+            ds, ngoai = [], []
+            for q_, xoan_ in ((0.0, 0.0), (.30, .22), (.62, -.16), (1.0, .30)):     # gốc ở cửa tay, ngọn lượn về khuỷu
+                tam = (het - d * .075) * (1 - q_ * dai_) + khuyu * (q_ * dai_)
+                ra_ = u * math.cos(g0 + lech_ + xoan_) + w * math.sin(g0 + lech_ + xoan_)
+                ds.append(tuple(tam + ra_ * (.066 + .036 * q_ * dai_ + .010 * (1 - q_))))
+                ngoai.append(ra_)
+            giua = tuple(ngoai[1])
+            K.dai_lua(ds, (rong_, rong_ * .92, rong_ * .60, .004), SON_SAM, huong=giua, vien=VANG, r_vien=.0068, nv=20, day=.016)
+            K.ong([tuple(np.array(x_) + n_ * .016) for x_, n_ in zip(ds, ngoai)], [.0062, .0058, .0042, .001], VANG_CU, canh=5, muot=4)
 
     def nam_dam(tam, s):
         """Nắm tay chống hông: bốn ngón gập hàng đốt ra trước, ngón cái đè lên trên."""
@@ -366,15 +384,15 @@ def than(K, S, so):
         nam_dam(np.array(co_tay, float) + d * .055, s)
 
     if kc1:
-        yh = (chan - 428) * k                               # bàn tay cầm đao ngang ngực, dưới giáp vai
+        yh = (chan - 408) * k                               # bàn tay cầm đao ngang vai dưới
         canh_tay((-.42, 2.10, 0), q(48, 455, .02), q(108, 500, .20), -1)
         tay_hong(q(108, 500, .20), q(48, 455, .02), -1)
-        canh_tay((.42, 2.10, 0), (.79, 1.53, -.03), (q(366, 0)[0] - .112, yh - .078, .232), 1)
-        dai_dao(K, q(366, 0)[0], .25, yh, q(366, 300)[1], q(366, 30)[1], 1, S)
+        canh_tay((.42, 2.10, 0), (.83, 1.58, -.03), (q(366, 0)[0] - .062, yh - .078, .252), 1)
+        dai_dao(K, q(366, 0)[0] + .05, .27, yh, q(366, 300)[1], q(366, 30)[1], 1, S)
     else:
-        yh = (chan - 422) * k
-        canh_tay((-.42, 2.10, 0), (-.79, 1.48, -.03), (q(146, 0)[0] + .112, yh - .078, .252), -1)
-        dai_dao(K, q(146, 0)[0], .27, yh, q(148, 258)[1], q(158, 62)[1], -1, S)
+        yh = (chan - 400) * k
+        canh_tay((-.42, 2.10, 0), (-.83, 1.55, -.03), (q(146, 0)[0] + .062, yh - .078, .272), -1)
+        dai_dao(K, q(146, 0)[0] - .05, .29, yh, q(148, 258)[1], q(158, 62)[1], -1, S)
         canh_tay((.42, 2.10, 0), q(390, 415, .02), q(340, 448, .21), 1)
         tay_hong(q(340, 448, .21), q(390, 415, .02), 1)
 
@@ -398,7 +416,7 @@ def dung(so, muc=1.0):
         K.gon_xa(bo=.125, thay=.30, ti_le=.72)       # bản xa: khoảng 8 nghìn đỉnh
         S.gon_xa(bo=.0, thay=.0, ti_le=.6)
     v, n, c, t = H.loang_son(*lao_hoa(*K.xong(), manh=.82), do_=.085)
-    do_ = (c[:, 0] > 120) & (c[:, 1] < 60)              # son pho này trầm hơn, ngả nâu theo năm tháng
+    do_ = (c[:, 0] > 40) & (c[:, 1] < c[:, 0] * .36) & (c[:, 2] < c[:, 0] * .36)    # mọi đỉnh son đỏ, kể cả chỗ loang tối
     c[do_, :3] *= np.array((.80, .86, .90))
     c[do_ & (c[:, 3] == 1), 3] = 0                          # son cũ đã xỉn, không bóng như nhựa
     song_ = np.sin(np.arctan2(v[:, 0], v[:, 2]) * 11 + 1.2 * np.sin(np.arctan2(v[:, 0], v[:, 2]) * 3))
