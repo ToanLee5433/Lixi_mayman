@@ -70,7 +70,7 @@ class Khuon(Luoi):
         self.I.append(np.asarray(t, np.int64) + self.nv)
         self.nv += len(v)
 
-    def gon(self, ti_le=.5, bo_nho=0.0, tu=80):
+    def gon(self, ti_le=.5, bo_nho=0.0, tu=80, nguyen=()):
         """Giảm ti_le số mặt từng mảnh một màu; mảnh nhỏ hơn bo_nho thì bỏ (bản xa)."""
         import fast_simplification
         from scipy.spatial import cKDTree
@@ -80,7 +80,7 @@ class Khuon(Luoi):
             cu += len(v)
             if bo_nho and np.linalg.norm(np.ptp(v, axis=0)) < bo_nho:
                 continue
-            if len(t) >= tu and np.ptp(c, axis=0).max() <= .5:
+            if i not in nguyen and len(t) >= tu and np.ptp(c, axis=0).max() <= .5:
                 q, tr = fast_simplification.simplify(v.astype(np.float32), t.astype(np.int32), ti_le, agg=3)
                 if len(tr) >= 4:
                     j = cKDTree(v).query(q)[1]

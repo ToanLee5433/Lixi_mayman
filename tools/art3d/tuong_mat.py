@@ -132,7 +132,13 @@ def dau(**kw):
         for s in (-1, 1):
             E = tuong.tai_phat(goc_, s)
             ev, en, ec, et = E.luoi(1500 if p.get('so_mat', 12000) > 4000 else 400)
-            ev = (ev - np.array((s * .17, 1.5, -.03), np.float32)) * np.array((k_, k_ * p['tai_dai'], k_), np.float32) + np.array((s * .146 * r, -.018, -.022), np.float32)
+            ev = (ev - np.array((s * .17, 1.5, -.03), np.float32)) * np.array((k_, k_ * p['tai_dai'], k_), np.float32) + np.array((s * p.get('tai_x', .146) * r, -.018, -.022), np.float32)
+            ap = p.get('tai_ap', 1.0)
+            if ap != 1.0:
+                goc_x = s * p.get('tai_x', .146) * r
+                ev[:, 0] = goc_x + (ev[:, 0] - goc_x) * ap
+                en = en * np.array((1 / ap, 1, 1), np.float32)
+                en /= np.linalg.norm(en, axis=1)[:, None] + 1e-9
             t = np.concatenate([t, et + len(v)])
             v, n, c = np.concatenate([v, ev]), np.concatenate([n, en]), np.concatenate([c, ec.astype(np.float32)])
 
