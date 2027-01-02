@@ -458,6 +458,11 @@ def _mat_nga(da=None, so=(13000, 1800), phong=None, toc=False, mat=None, mai=Fal
     D.tron = m['tron']
     D.thay = {T.DA: da, T.AO: da, T.TOC: DEN_TOC, T.MAT: da, T.MOI: da}
     T.dau_phat(D, False)
+    if m.get('ma'):                    # hai má đầy, cười thì gò má nhô
+        for s_ in (-1, 1):
+            z_ = D.truoc(s_ * .088, 1.478)
+            if z_ is not None:
+                D.cau((s_ * .088, 1.478, z_ - .052 + m['ma']), (.056, .048, .056), da, .055)
     if toc:
         D.phu.append((_toc_den(mai), 2600, 480))
     mo, cong, rm = m['mo'], m['cong'], m['mieng']
@@ -503,7 +508,7 @@ def _mat_nga(da=None, so=(13000, 1800), phong=None, toc=False, mat=None, mai=Fal
     def ve(L):
         for s in (-1, 1):
             may, trang, den, tren, duoi, mtr, mdu, khe = net[s]
-            L.ong(may, [.0018, .0040, .0012], m.get('may') or NAU_MAY, canh=5, muot=1)
+            L.ong(may, [q * m.get('may_day', 1.0) for q in (.0018, .0040, .0012)], m.get('may') or NAU_MAY, canh=5, muot=1)
             for (v, t), mau in ((trang, TRANG_MAT), (den, LONG_DEN)):
                 L.them(v, np.tile((s * .12, 0, 1.0), (len(v), 1)), t, mau)
             L.ong(tren, [q * m.get('mi', 1.0) for q in (.0014, .0036, .0014)], DEN_TOC, canh=5, muot=1)

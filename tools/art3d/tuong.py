@@ -1,5 +1,5 @@
 # Tượng và đồ thờ chùa Keo: nặn bằng trường khoảng cách (numpy + scikit-image), gói cùng khuôn với duxuan.bin.
-#   python tuong.py [tên ...]          dựng và gói art/3d/chua-tuong.bin và bản thưa chua-tuong-nhe.bin (chạy được mọi lúc, không cần Blender)
+#   python tuong.py [tên ...]          dựng và gói art/3d/chua-tuong.bin, chua-ban-ben.bin và bản thưa -nhe.bin (chạy được mọi lúc, không cần Blender)
 # Tài liệu đối chiếu: docs của ảnh chùa Keo (Giác Ngộ, 03/2025) và sơ đồ di vật trên chuakeo.com.vn.
 # Toạ độ: y hướng lên, tượng nhìn về +z, đơn vị bằng nửa chiều cao pho Tam Thế ngồi.
 import gzip, json, math, os, sys
@@ -1075,6 +1075,7 @@ CHUA_DUNG = {'dau_tang', 'dau_mu'}      # đầu chưa dựng lên cảnh nào t
 
 
 if __name__ == '__main__':
+    BAN_BEN = {'than_duc_ong', 'quan_hau_1', 'quan_hau_2', 'quan_sau_1', 'quan_sau_2', 'quan_sau_3', 'than_thanh_hien', 'tieu_dong'}
     chon = sys.argv[1:] or list(MAU)
     nho = os.path.join(os.environ.get('TUONG_NHO') or os.path.join(os.path.dirname(__file__), '.tuong'))
     os.makedirs(nho, exist_ok=True)
@@ -1111,5 +1112,7 @@ if __name__ == '__main__':
             cac.append((ten, [(k, z[k + '|v'], z[k + '|n'], z[k + '|c'], z[k + '|t']) for k in ('gan', 'xa')]))
     # máy yếu chỉ tải bản thưa, khỏi kéo cả lưới dày
     cac = [x for x in cac if x[0] not in CHUA_DUNG]
-    goi(cac=[(ten, manh[:1]) for ten, manh in cac], dich=os.path.join(GOC, 'art', '3d', 'chua-tuong.bin'))
-    goi(cac=[(ten, manh[1:]) for ten, manh in cac], dich=os.path.join(GOC, 'art', '3d', 'chua-tuong-nhe.bin'))
+    # mỗi khu một gói, cảnh tải lần lượt: Tam Bảo, rồi ban Đức Ông và Đức Thánh Hiền
+    for tep, ds in (('chua-tuong', [x for x in cac if x[0] not in BAN_BEN]), ('chua-ban-ben', [x for x in cac if x[0] in BAN_BEN])):
+        goi(cac=[(ten, manh[:1]) for ten, manh in ds], dich=os.path.join(GOC, 'art', '3d', tep + '.bin'))
+        goi(cac=[(ten, manh[1:]) for ten, manh in ds], dich=os.path.join(GOC, 'art', '3d', tep + '-nhe.bin'))
