@@ -1,0 +1,78 @@
+# Ma Sói: đối chiếu với luật gốc (tra ngày 3/1/2027)
+
+Đọc được tới đâu ghi tới đó. Chỗ nào không mở được nguồn thì ghi rõ, không điền theo trí nhớ.
+
+## Nguồn
+
+| Ký hiệu | Nguồn | Mức tin cậy |
+| --- | --- | --- |
+| UW | [Ultimate Werewolf, luật bản cơ bản](https://rulespal.com/ultimate-werewolf/rulebook) và [bản Extreme](https://rulespal.com/ultimate-werewolf-extreme/rulebook) | Bản chép lại của bên thứ ba, không phải PDF của Bézier |
+| UW-UE | [Ultimate Edition](https://rulespal.com/ultimate-werewolf-ultimate-edition/rulebook) (thẻ vai, điểm cân bằng, thứ tự gọi đêm) | Phần sau là bản tóm tắt, cần coi là gợi ý |
+| TC | [Thiên Hắc / Miller's Hollow, bản Best Of](https://rulespal.com/werewolves-miller-hollow-best-of/rulebook), [bản Village](https://rulespal.com/werewolves-miller-hollow-village/rulebook), [Board Game Arena](https://en.doc.boardgamearena.com/Gamehelpwerewolves), [UltraBoardGames](https://ultraboardgames.com/the-werewolves-of-millers-hollow/game-rules.php) | Bản chép lại |
+| VN | [Điện máy Xanh](https://www.dienmayxanh.com/kinh-nghiem-hay/cach-choi-ma-soi-chi-tiet-luat-choi-co-ban-1590906), [Shopee](https://shopee.vn/blog/cach-choi-ma-soi/), [Viettel Store](https://viettelstore.vn/tin-tuc/cach-choi-ma-soi) | Bài hướng dẫn phổ biến, các bài lệch nhau vài chỗ |
+| WV | Wolvesville: [Fool](https://wolvesville.fandom.com/wiki/Fool), [Headhunter](https://wolvesville.fandom.com/wiki/Headhunter) | Wiki từ chối cho đọc trang, chỉ đọc được đoạn trích của bộ tìm kiếm |
+| ToS | Town of Salem: [Jester](https://townofsalem.wiki.gg/wiki/Jester_(ToS2)), [Executioner](https://townofsalem.wiki.gg/wiki/Executioner_(ToS2)), [hướng dẫn Steam về Jester](https://steamcommunity.com/sharedfiles/filedetails/?id=1969285075), [danh sách vai](https://www.gamepur.com/guides/all-town-of-salem-roles-explained) | Wiki đọc được là bản 2; luật bản 1 chỉ qua đoạn trích và diễn đàn |
+| Feign | [wiki Feign](https://feign.fandom.com/wiki/Neutrals) | Chỉ có đoạn trích: trung lập kiểu sát nhân phải thắng một mình |
+| Among Us | Bản chính không có vai trung lập; Jester chỉ có trong [bản mod](https://thunderstore.io/c/among-us/p/ICYSTUDIOS/JesterUs/) | Không thấy nguồn chính thức nói có vai trung lập |
+
+## Phe thứ ba: có thắng một mình không
+
+| Game | Vai | Thắng thế nào | Ván có dừng, phe khác thua không |
+| --- | --- | --- | --- |
+| UW | Tanner (Chán đời) | Bị loại | Thẻ ghi "When the tanner wins, all other teams lose". Một mục hỏi đáp của bên thứ ba lại nói ván đi tiếp, trái với thẻ, nên theo thẻ |
+| UW | Chupacabra, Lone Wolf | Sống cuối cùng (Lone Wolf: còn nhiều nhất một người không phải sói) | Bản cơ bản: vai độc lập thắng thì mọi người khác thua |
+| UW | Cult Leader | Ai còn sống cũng là tín đồ | Nguồn không ghi phe khác ra sao |
+| TC | Thổi sáo | Mỗi đêm mê hoặc 2 người; ai còn lại đều đã mê | Thắng tất cả |
+| TC | Sói Trắng | Người sống duy nhất | Một mình |
+| TC | Thiên thần | Bị loại ngay ngày hay đêm đầu | Một mình, ván dừng ngay |
+| TC, VN | Cặp đôi khác phe | Còn đúng hai người | Hai người thắng chung |
+| WV | Fool, Solo Killer | Bị treo cổ; sống cuối cùng | Một mình; thắng của Fool đè lên Headhunter |
+| WV | Headhunter | Mục tiêu bị treo cổ | Một mình. Mục tiêu chết đêm thì chuyển sang thắng cùng phe ác |
+| ToS | Jester, Executioner, Survivor | Bị treo; mục tiêu bị treo; sống sót | **Không một mình**: ván đi tiếp, họ thắng kèm với phe thắng cuối |
+| ToS | Serial Killer, Arsonist | Sống cuối cùng | Một mình |
+
+Kết luận: đúng như người chơi mong ở Ultimate Werewolf, Thiên Hắc và cách chơi ở Việt Nam. Ngoại lệ có thật là Town of Salem (ba vai thắng kèm) và Cặp đôi (hai người thắng chung). Bản của mình chọn: **vai thứ ba đạt điều kiện là ván dừng ngay, một mình vai đó thắng, Làng và Sói đều thua.**
+
+## 24 vai hiện có so với vai gốc
+
+| Vai của mình | Vai gốc | Nhận xét | Xử lý |
+| --- | --- | --- | --- |
+| Bà Con | Dân làng | Đúng | Giữ |
+| Thầy Bói | Tiên tri | Đúng. Riêng chuyện soi trúng Hồ Ly làm nó chết là tự nghĩ | Bỏ chuyện Hồ Ly |
+| Chú Dựng Nêu | Bảo vệ (UW, VN) | Đúng: không giữ một người hai đêm liền | Giữ |
+| Anh Đốt Pháo | Thợ săn | Đúng | Giữ |
+| Bà Lang | Phù thủy (TC) | Lệch: TC cho dùng cả hai bình trong một đêm, mình chỉ cho một | Sửa |
+| Bà Mối | Cupid | Thiếu: TC cấm hai người yêu nhau bỏ phiếu cho nhau | Thêm |
+| Cụ Thượng Thọ | Già làng (TC) | Lệch: chỉ chịu được sói cắn; làng treo, thuốc độc hay thợ săn làm cụ mất thì cả làng mất phép. Mình thiếu vế phạt và cho đỡ cả gậy tuần đinh | Sửa |
+| Trưởng Thôn | Mayor (UW, ToS) | Đúng kiểu Mayor tự lộ. Không phải Cảnh sát trưởng do làng bầu | Giữ |
+| Cô Hàng Mứt | Thám tử soi hai người | Biến thể, chưa mở được văn bản gốc | Giữ |
+| Bác Hàng Xóm | Người Nuôi Gấu (TC) | Biến thể (báo riêng, có số) | Giữ |
+| Bác Canh Bánh | Lookout (ToS) | Đúng | Giữ |
+| Thím Nấu Rượu | Escort, chặn vai (ToS) | Đúng | Giữ |
+| Anh Tuần Đinh | Vigilante (ToS) | Biến thể: một phát, không tự dằn vặt | Giữ |
+| Sói | Ma sói | Đúng | Giữ |
+| Sói Đội Nón | Sói ẩn (tiên tri thấy là dân) | Biến thể hay gặp, chưa mở được văn bản gốc | Giữ |
+| Sói Mạch Nha | Blackmailer (ToS) | Đúng: cấm nói, vẫn được bỏ phiếu | Giữ |
+| Sói Tráo Bao | Framer (ToS) | Đúng | Giữ |
+| Sói Con | Wolf Cub (UW) | Đúng | Giữ |
+| Sói Tai Thính | Consigliere (ToS) | Đúng | Giữ |
+| Thằng Bờm | Chán đời / Fool | **Sai**: ván đi tiếp, chỉ "thắng riêng" | Bị treo là ván dừng, Bờm thắng một mình |
+| Chủ Nợ Cuối Năm | Headhunter / Executioner | **Sai**: ván đi tiếp; mất con nợ thì thắng bằng cách sống sót | Đuổi đúng con nợ là ván dừng, thắng một mình. Con nợ chết cách khác thì hoá Thằng Bờm (luật ToS) |
+| Khách Ở Đậu | Survivor (ToS) | **Trái** "thắng một mình": chỉ thắng kèm. Đỡ đòn ở làng đông là tự nghĩ | Bỏ, thay bằng Sói Trắng |
+| Hồ Ly Tinh | Sát nhân đơn độc | **Tự nghĩ**: ba đêm mới giết, bị soi là chết | Theo Serial Killer: đêm nào cũng giết, sói cắn không chết, sống cuối thì thắng |
+| Ông Địa | Thổi sáo (TC, VN) | **Lệch**: rủ 1 người, thêm điều kiện nửa làng | Theo Thổi sáo: mê 2 người mỗi đêm, họ nhận ra nhau, ai còn lại cũng mê là thắng |
+
+## Khi hai điều kiện thắng đến cùng lúc
+
+1. Lúc bỏ phiếu: Thằng Bờm bị đuổi, hoặc con nợ của Chủ Nợ bị đuổi, thì ván dừng ngay, trước cả tràng pháo hay người yêu đi theo (theo WV, thắng do bị treo đè lên các thắng khác). Chủ Nợ phải còn sống sau cú đuổi.
+2. Rồi tới: Cặp đôi khác phe còn đúng hai người; Ông Địa mê hết; Hồ Ly còn tối đa hai người; Sói Trắng là sói duy nhất và còn nhiều nhất một người khác.
+3. Còn Hồ Ly sống thì Làng và Sói chưa thắng (ToS: phải trừ hết kẻ giết độc lập).
+4. Cuối cùng mới xét Làng (hết sói) và Sói (sói đông bằng phần còn lại). Không còn ai sống thì tính cho Sói (UW Extreme).
+
+## Những điểm khác đã đối chiếu
+
+- Hoà phiếu: TC Best Of bỏ lại một lần giữa những người hoà, vẫn hoà thì không ai đi. Mình đang không bỏ lại. Sẽ thêm.
+- Người chết: TC, UW và VN đều cấm người chết nói hay tác động vào ván. "Phiếu sớ" và "viết sớ để lại" của Táo là tự nghĩ, sẽ để thành luật nhà, mặc định tắt.
+- Số sói: VN 8 đến 11 người 2 sói, 12 trở lên 3 đến 4; TC khuyên không quá một phần tư. Bảng của mình (5-6: 1, 7-10: 2, 11-13: 3, 14-16: 4) nằm trong khoảng này.
+- Thứ tự đêm TC: Cupid, Tiên tri, Bầy sói (Sói Trắng cách đêm), Phù thủy, Thổi sáo, người bị mê. Mình cho mọi người chọn cùng lúc rồi xử theo thứ tự cố định để không lộ vai qua nhịp; kết quả giống thứ tự trên.
+- Đêm đầu bình yên và biểu quyết tha/đuổi sau phần biện hộ là tuỳ chọn hợp lệ (VN cũng cho biện hộ khoảng một phút).
