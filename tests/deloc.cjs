@@ -71,4 +71,18 @@ assert.match(noi.answer('thêm câu nữa', now).text, /chúc/i);
 assert.match(say('làm nem rán cho 6 người thì cần gì').text, /600 g thịt nạc vai/);
 assert.match(say('ý nghĩa của việc mừng tuổi là gì').text, /^Mừng tuổi là mừng/);
 assert.match(say('kiếm câu chúc lầy cho đứa bạn mê ngủ nướng').text, /ngủ|dậy|gối|hạ nêu|mơ/);
+// Chúc sếp cho vui, bánh chưng chay, và khúc đọc thành tiếng.
+assert.match(say('chúc vui cho sếp mà không bị đuổi việc').text, /^Chúc sếp/);
+assert.doesNotMatch(say('chúc sếp năm mới vui vẻ').text, /bê phụ|ăn ké|giao việc gì|phong bì thưởng|ý đó hay lắm/);
+assert.match(say('bánh chưng không có thịt thì gói sao').text, /^Bánh chưng chay cho 10 cái: 2 kg gạo nếp, 800 g đậu xanh/);
+assert.match(say('cách gói 5 cái bánh chưng chay').text, /cho 5 cái: 1 kg gạo nếp, 400 g/);
+assert.match(say('cách gói bánh chưng').text, /thịt ba chỉ/);
+assert.doesNotMatch(say('bánh chưng chay nấu nồi áp suất được không').text, /2 kg gạo nếp/);
+const TuLieu = require('../tu-lieu-tet.js');
+const moi = TuLieu.khuc(), tatCa = new Set(Object.values(moi).flat());
+assert.ok([...tatCa].every(c => c.length >= 20 && c.length <= 220), 'khúc đọc dài vừa phải');
+for (const chu of [TuLieu.TICH.neu.chu, TuLieu.TICH.lixi.nghia, TuLieu.XEO.sep[0], TuLieu.nau('nemran'), TuLieu.nau('thitkho', 10), TuLieu.nau('chungchay', 5)])
+    assert.ok(TuLieu.manh(chu).every(c => tatCa.has(c)), 'mọi khúc của lời trên màn đều có trong danh sách thu');
+assert.equal(TuLieu.manh(TuLieu.TICH.neu.chu).join(' '), TuLieu.TICH.neu.chu);
+assert.equal(TuLieu.manh('Một câu Dê tự nghĩ ra.'), null);
 console.log('Dê Lộc tests passed.');

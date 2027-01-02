@@ -2,7 +2,7 @@
 
 - Vai và giọng: tools/giong/vai.json (giọng có sẵn của VieNeu, chỉnh cao thấp, nhanh chậm cho hợp tuổi).
 - Lời: loi.json (bàn bài), phao-loi.json (Nổ Như Pháo), loto-loi.json và ve-loi.json (sinh bằng loi-co-san.cjs),
-  de-loi.json (chuyện cười, câu đố). Thêm nhân vật hay câu mới chỉ cần sửa các tệp này.
+  de-loi.json (chuyện cười, câu đố), tet-loi.json (sự tích, công thức, lời chúc, sinh từ tu-lieu-tet.js). Thêm nhân vật hay câu mới chỉ cần sửa các tệp này.
 - doc.json: cách ĐỌC một câu khi khác chữ hiện trên màn. Dấu "|" là một nhịp nghỉ (trước câu chốt, giữa hai vế).
 Trò khác (Ma Sói, đi chùa...) muốn có giọng: thêm một vai vào vai.json, một tệp <bộ>-loi.json dạng {"loại": ["câu", ...]},
 rồi khai trong LE_TUNG_CAU bên dưới; trên trang gọi Giong.cau('<bộ>', chữ) (xem giong.js)."""
@@ -16,9 +16,9 @@ GOC = os.path.join(DAY, '..', '..')
 NHIP = .38  # một nhịp nghỉ "|"
 doc_json = lambda ten: json.load(open(os.path.join(DAY, ten), encoding='utf-8'))
 VAI = doc_json('vai.json')
-DOC = doc_json('doc.json')
+DOC = {**doc_json('tet-doc.json'), **doc_json('doc.json')}  # tet-doc.json sinh bằng loi-co-san.cjs: số và đơn vị đọc thành chữ
 # Bộ lẻ từng câu một tệp (tải khi cần): tên bộ -> vai đọc.
-LE_TUNG_CAU = {'loto': 'mc', 've': 'de', 'de': 'de', 'me': 'me',
+LE_TUNG_CAU = {'loto': 'mc', 've': 'de', 'de': 'de', 'tet': 'de', 'me': 'me',
                **{'cho_' + t: t for t in ('ba', 'bac', 'chu', 'co', 'ti', 'na', 'hai', 'tu')}}  # câu người nhà nói ở Chen Chợ
 # Vai thu cả hai giọng (vai.json "<tên>" và "<tên>_b"), lúc ghép giữ giọng đo ra rõ chữ hơn. Muốn tự quyết thì
 # thêm "chon": "A" hoặc "B" vào vai đó trong vai.json rồi đẩy lên để thu lại.

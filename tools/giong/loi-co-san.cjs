@@ -48,6 +48,29 @@ function cho() {
     return Object.fromEntries(Object.entries(q).map(([ten, bo]) => [ten, [...new Set(Object.values(bo).flat())]]));
 }
 
+// Sự tích, công thức, lời chúc của Dê (tu-lieu-tet.js), cắt sẵn theo câu.
+const tet = () => require('../../tu-lieu-tet.js').khuc();
+
+// Giọng máy học đọc số và đơn vị bằng chữ: "1,7 kg" -> "một ký bảy". Chữ trên màn giữ nguyên.
+const CHU_SO = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín'];
+function so(n) {
+    if (n < 10) return CHU_SO[n];
+    if (n < 100) {
+        const c = Math.floor(n / 10), d = n % 10;
+        return (c === 1 ? 'mười' : CHU_SO[c] + ' mươi') + (d === 0 ? '' : d === 5 ? ' lăm' : d === 1 && c > 1 ? ' mốt' : ' ' + CHU_SO[d]);
+    }
+    if (n < 1000) return CHU_SO[Math.floor(n / 100)] + ' trăm' + (n % 100 === 0 ? '' : n % 100 < 10 ? ' lẻ ' + CHU_SO[n % 10] : ' ' + so(n % 100));
+    return so(Math.floor(n / 1000)) + ' nghìn' + (n % 1000 ? (n % 1000 < 100 ? ' không trăm ' : ' ') + so(n % 1000) : '');
+}
+const DON_VI = { kg: 'ký', g: 'gam', ml: 'mi li lít' };
+const docSo = chu => chu.replace(/(\d+)(?:,(\d))?(?: (kg|ml|g)(?![\p{L}]))?/gu, (_, n, le, dv) => {
+    const ten = dv ? ' ' + DON_VI[dv] : '';
+    if (!le) return so(+n) + ten;
+    if (le === '5') return +n ? so(+n) + ten + ' rưỡi' : 'nửa' + ten;
+    return dv ? so(+n) + ten + ' ' + so(+le) : so(+n) + ' phẩy ' + so(+le);
+});
+const tetDoc = () => Object.fromEntries(Object.values(tet()).flat().map(c => [c, docSo(c)]).filter(([c, d]) => c !== d));
+
 const ghi = (ten, data) => fs.writeFileSync(path.join(__dirname, ten), JSON.stringify(data, null, 1) + '\n');
-if (require.main === module) { ghi('loto-loi.json', loto()); ghi('ve-loi.json', ve()); ghi('me-loi.json', me()); ghi('de-loi.json', de()); ghi('cho-loi.json', cho()); console.log('Đã ghi loto-loi.json, ve-loi.json, me-loi.json, de-loi.json, cho-loi.json'); }
-module.exports = { loto, ve, me, de, cho };
+if (require.main === module) { ghi('loto-loi.json', loto()); ghi('ve-loi.json', ve()); ghi('me-loi.json', me()); ghi('de-loi.json', de()); ghi('cho-loi.json', cho()); ghi('tet-loi.json', tet()); ghi('tet-doc.json', tetDoc()); console.log('Đã ghi loto-loi.json, ve-loi.json, me-loi.json, de-loi.json, cho-loi.json, tet-loi.json, tet-doc.json'); }
+module.exports = { loto, ve, me, de, cho, tet, tetDoc };

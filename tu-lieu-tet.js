@@ -4,7 +4,7 @@
 //   cây nêu: Nguyễn Đổng Chi, Kho tàng truyện cổ tích Việt Nam (bản chép ở voh.com.vn/song-dep/cay-neu-463986.html)
 //   Táo quân: baoquocte.vn "Sự tích ông Công ông Táo gắn liền huyền tích hai ông một bà"
 //   bánh chưng: Lĩnh Nam chích quái, truyện bánh chưng. Dưa hấu: Lĩnh Nam chích quái, truyện Mai An Tiêm. Lì xì: truyện dân gian gốc Trung Hoa.
-//   định lượng: vnexpress.net, dienmayxanh.com, hoatieu.vn, hellobacsi.com (bài công thức từng món)
+//   định lượng: vnexpress.net, dienmayxanh.com, hoatieu.vn, hellobacsi.com (bài công thức từng món), tinhthuc.com.vn (bánh chưng chay)
 const TuLieuTet = (() => {
     const fold = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'd').toLowerCase()
         .replace(/[^a-z0-9]+/g, ' ').trim();
@@ -40,6 +40,12 @@ const TuLieuTet = (() => {
 
     // so: lượng cho đúng `nen` người (hoặc cái). Đổi số người thì nhân lên.
     const NAU = {
+        chungchay: {
+            ten: /\b(banh chung chay)\b/, mon: 'Bánh chưng chay', nen: 10, theo: 'cái',
+            so: [[2, 'kg', 'gạo nếp'], [800, 'g', 'đậu xanh đã cà vỏ'], [80, 'g', 'nấm hương khô'], [50, 'g', 'mộc nhĩ khô'], [3, '', 'thìa canh dầu ăn'], [60, '', 'lá dong']], them: 'lạt, hành khô, nước tương, muối, tiêu, đường',
+            cach: 'Nếp và đậu ngâm rồi để ráo, đậu đồ chín. Nấm hương, mộc nhĩ ngâm nở, thái nhỏ, phi hành rồi xào với nước tương và tiêu cho dậy mùi. Xếp lá, đổ nếp, đậu, nhân nấm, đậu, nếp rồi gói chặt, buộc lạt. Luộc 8 tới 10 tiếng, cạn thì châm nước sôi. Vớt ra rửa lá, ép cho ráo.',
+            meo: 'Không có mỡ nên nhớ trộn dầu ăn vào đậu cho nhân béo. Ép vài tiếng rồi cất tủ lạnh thì ăn được chừng một tuần.'
+        },
         nemran: {
             ten: /\b(nem ran|cha gio)\b/, mon: 'Nem rán', nen: 6, theo: 'người',
             so: [[600, 'g', 'thịt nạc vai xay'], [200, 'g', 'tôm nõn'], [5, 'g', 'mộc nhĩ khô'], [3, 'g', 'nấm hương khô'], [1, '', 'nắm miến'], [1, '', 'củ hành tây'], [1, '', 'củ cà rốt nhỏ'], [2, '', 'quả trứng']], them: 'bánh đa nem, hành lá, rau mùi, dầu ăn, nước mắm, tiêu',
@@ -140,6 +146,11 @@ const TuLieuTet = (() => {
             'Chúc bạn vạn sự như ý, riêng giờ tới thì làm ơn như giờ hẹn, đừng như ý.',
             'Chúc bạn sáng nào đường cũng thông thoáng, để hết luôn lý do kẹt xe mà xài.',
             'Chúc bạn đầu năm tới sớm một lần cho cả nhà ngỡ ngàng, coi như quà Tết.'],
+        sep: ['Chúc sếp năm mới lộc về đầy két, đầy tới mức phải gọi cả phòng ra bê phụ, rồi chia luôn cho tụi em.',
+            'Chúc sếp khoẻ re cả năm, họp ngắn dần đều, còn phong bì thưởng thì mỗi năm một dày.',
+            'Chúc sếp vạn sự như ý, nhất là cái ý tăng lương cho tụi em, ý đó hay lắm sếp ơi.',
+            'Chúc sếp năm Dê ăn nên làm ra, sếp lo phần ăn nên, tụi em xin lo phần ăn ké.',
+            'Chúc sếp một năm thảnh thơi, chiều thứ Sáu nào cũng quên mất mình định giao việc gì.'],
         ngu: ['Chúc bạn năm mới ngủ ngon như mọi khi, và có thêm một lần dậy trước trưa cho cả nhà mừng.',
             'Chúc bạn đi chúc Tết kịp giờ, nghĩa là trước khi người ta hạ nêu.',
             'Chúc bạn giấc nào cũng mơ thấy lì xì, mở mắt ra thì nhớ đó là mơ.',
@@ -159,11 +170,15 @@ const TuLieuTet = (() => {
     // Đọc chữ có dấu để khỏi lẫn "hài" với "hai", "ế" với "e" (em viết tắt).
     const DUA = /(^|\s)(xéo|cà khịa|troll|chọc|bá đạo|lầy|châm chọc|hài|hài hước|vui vui|vui nhộn|đùa)(?![a-zà-ỹ])|\b(ca khia|troll|ba dao|lay loi|hai huoc|vui vui)\b/;
     const E_AM = /(^|\s)ế(?![a-zà-ỹ])/;
+    // Chúc sếp thì chỉ cần xin "vui", "hóm"; "vui vẻ" là lời chúc thường.
+    const SEP_VUI = /(^|\s)(vui(?!\s+vẻ)|hài|hài hước|hóm|dí dỏm|đùa|lầy|xéo)(?![a-zà-ỹ])|\b(hai huoc|di dom|vui vui|vui nhon)\b/;
     function tatXeo(cau, plain) {
         const chu = String(cau).normalize('NFC');
-        if (dai(plain) || !/\b(chuc|cau chuc|loi chuc)\b/.test(plain) || !DUA.test(chu.toLowerCase())) return '';
-        // Gửi người lớn thì không đùa ở đây, có tên riêng thì để AI viết cho đúng người.
-        if (/\b(ong|ba noi|ba ngoai|bo me|ba me|me minh|bo minh|thay|co giao|sep|bac)\b/.test(plain) || /\s(?!Tết|Dê|Tet|De )\p{Lu}\p{Ll}+/u.test(chu)) return '';
+        if (dai(plain) || !/\b(chuc|cau chuc|loi chuc)\b/.test(plain)) return '';
+        // Gửi người lớn trong nhà và thầy cô thì không đùa ở đây, có tên riêng thì để AI viết cho đúng người.
+        if (/\b(ong|ba noi|ba ngoai|bo me|ba me|me minh|bo minh|thay|co giao|bac)\b/.test(plain) || /\s(?!Tết|Dê|Tet|De )\p{Lu}\p{Ll}+/u.test(chu)) return '';
+        if (/\bsep\b/.test(plain)) return SEP_VUI.test(chu.toLowerCase()) ? 'sep' : '';
+        if (!DUA.test(chu.toLowerCase())) return '';
         const tat = E_AM.test(chu.toLowerCase()) ? ['e'] : TAT.find(([, re]) => re.test(plain));
         if (tat) return tat[0];
         return /\b(ban|dam ban|hoi ban|nhom|lop)\b/.test(plain) && !/\b(me|ghien|hay|suot ngay) \w+/.test(plain) ? 'ban' : '';
@@ -172,8 +187,14 @@ const TuLieuTet = (() => {
     const dai = plain => plain.split(' ').length > 20;
     // "Câu khác", "thêm câu nữa đi": chỉ gồm mấy chữ xin thêm, không kèm chuyện gì mới.
     const xinThem = plain => /\b(them|khac|nua)\b/.test(plain) && plain.split(' ').every(w => /^(de|oi|cho|xin|them|mot|1|cau|khac|nua|di|nha|nhe|doi)$/.test(w));
+    const CHAY = /\b(chay|khong (co |can |dung |bo |an )?thit)\b/g;
+    /** Món được nhắc tới. Bánh chưng không thịt là món riêng. */
+    const monNhac = plain => /\bbanh chung\b/.test(plain) && plain.search(CHAY) >= 0 ? 'chungchay' : Object.keys(NAU).find(id => id !== 'chungchay' && NAU[id].ten.test(plain)) || '';
     /** Món đang hỏi cách làm, hay '' nếu không phải câu hỏi nấu. */
-    const monHoi = plain => (!dai(plain) && HOI_NAU.test(plain) && !NAU_KHAC.test(plain) && Object.keys(NAU).find(id => NAU[id].ten.test(plain))) || '';
+    function monHoi(plain) {
+        const id = !dai(plain) && HOI_NAU.test(plain) ? monNhac(plain) : '';
+        return id && !NAU_KHAC.test(id === 'chungchay' ? plain.replace(CHAY, ' ') : plain) ? id : '';
+    }
     /** Tích đang hỏi. Câu hỏi riêng một chi tiết (cá chép, mâm cúng…) thì để AI trả lời kèm tư liệu. */
     const tichHoi = plain => (!dai(plain) && HOI_TICH.test(plain) && !KHAC.test(plain) && !/\b(cung (gi|ngay|luc)|ngay nao|khi nao|bao gio|con (quy|yeu) \w+ (gi|nao))\b/.test(plain) &&
         Object.keys(TICH).find(id => TICH[id].ten.test(plain) && (!TICH[id].chat || TICH[id].chat.test(plain)))) || '';
@@ -201,10 +222,37 @@ const TuLieuTet = (() => {
     function tuLieu(cau) {
         const plain = fold(cau), ra = [];
         for (const t of Object.values(TICH)) if (ra.length < 2 && t.ten.test(plain) && (!t.chat || t.chat.test(plain))) ra.push(t.chu);
-        const mon = Object.keys(NAU).find(id => NAU[id].ten.test(plain));
+        const mon = monNhac(plain);
         if (mon && (HOI_NAU.test(plain) || /\b(nguoi an|bao nhieu)\b/.test(plain))) ra.push(nau(mon).replace(/\n/g, ' '));
         return ra.join(' ');
     }
-    return { TICH, NAU, XEO, traLoi, tuLieu, nau, monHoi, tichHoi };
+    // ---------- Giọng Dê ----------
+    // Lời dài cắt theo câu: mỗi khúc một tệp tiếng, mạng chậm vẫn nghe được câu đầu sớm. Khúc cụt quá thì gộp với khúc trước.
+    const DAN_NAU = 'Nguyên liệu Dê ghi sẵn trên màn rồi nha. Cách làm nè.';
+    function cat(text) {
+        const cau = (text.match(/[^.!?…]+(?:[.!?…]+(?=\s|$)|$)/g) || []).flatMap(c => c.length > 180 ? c.split(/, (?=thêm )/) : [c]).map(c => c.trim()).filter(Boolean);
+        return cau.reduce((ra, c) => { if (ra.length && (c.length < 30 || ra[ra.length - 1].length < 30)) ra[ra.length - 1] += ' ' + c; else ra.push(c); return ra; }, []);
+    }
+    const duoi = m => '\n' + m.cach + '\nMẹo: ' + m.meo;
+    /** Các khúc cần đọc cho một lời cố định, hay null nếu chữ này không nằm trong tư liệu.
+     *  Công thức đổi số người thì phần nguyên liệu chỉ để đọc trên màn, Dê đọc cách làm. */
+    function manh(text) {
+        if (Object.values(TICH).some(t => [t.chu, t.ngan, t.nghia].includes(text))) return cat(text);
+        if (Object.values(XEO).some(ds => ds.includes(text))) return [text];
+        const id = Object.keys(NAU).find(k => text.endsWith(duoi(NAU[k])));
+        if (!id) return null;
+        const dau = text.split('\n')[0];
+        return [...dau === nau(id).split('\n')[0] ? cat(dau) : [DAN_NAU], ...cat(NAU[id].cach), ...cat('Mẹo: ' + NAU[id].meo)];
+    }
+    /** Mọi khúc phải thu, gom theo loại (tools/giong/loi-co-san.cjs). */
+    function khuc() {
+        const gom = ds => [...new Set(ds.flatMap(manh))];
+        return {
+            truyen: gom(Object.values(TICH).flatMap(t => [t.chu, t.ngan, t.nghia].filter(Boolean))),
+            nau: [...new Set([DAN_NAU, ...gom(Object.keys(NAU).map(id => nau(id)))])],
+            chuc: gom(Object.values(XEO).flat())
+        };
+    }
+    return { TICH, NAU, XEO, traLoi, tuLieu, nau, monHoi, tichHoi, manh, khuc };
 })();
 if (typeof module !== 'undefined') module.exports = TuLieuTet;

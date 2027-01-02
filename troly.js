@@ -85,6 +85,9 @@ const TroLy = (() => {
         // Chuyện cười, câu đố đã thu sẵn thì Dê kể bằng giọng thu, có nhịp trước câu chốt.
         const nhip = typeof tocDoc === 'number' ? tocDoc : 1; // người dùng bảo Dê nói chậm lại hay nhanh lên
         if (Giong.cau('de', text, { nhip, luon: true, cham: 4000, moi: () => de?.phatAm(), xong: het })) return;
+        // Sự tích, công thức, lời chúc trong tư liệu: giọng Dê thu theo từng câu.
+        const manh = typeof TuLieuTet !== 'undefined' && TuLieuTet.manh(text);
+        if (manh && Giong.cau('tet', manh, { dan: true, nhip, luon: true, cham: 4000, moi: () => de?.phatAm(), xong: het })) return;
         // Giọng đọc trên mạng thì chữ đi qua hãng trình duyệt: lời có số hay thư riêng thì chỉ dùng giọng trong máy.
         const rieng = AiMay.riengTu(text);
         if (Giong.noi(text, { cao: 1.15, nhanh: 1.04 * nhip, rieng, tu: () => de?.phatAm(), xong: het })) return;

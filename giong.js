@@ -44,10 +44,11 @@ const Giong = (() => {
      * nhip: tốc độ người nghe chọn (1 là thường). nghi: giây nghỉ giữa hai câu. vua: tổng số giây được phép, dài hơn thì đọc nhanh lên chút.
      * moi(i): gọi khi bắt đầu câu thứ i. xong(): gọi khi hết (đọc xong, đang tắt tiếng hay tải hỏng), không gọi nếu bị cắt ngang.
      */
-    function cau(bo, ds, { nghi = .28, vua = 0, nhip = 1, to = 1.4, cham = 900, luon = false, moi, xong } = {}) {
+    function cau(bo, ds, { nghi = .28, vua = 0, nhip = 1, to = 1.4, cham = 900, luon = false, dan = false, moi, xong } = {}) {
         ds = [].concat(ds);
         if (!ds.every(c => coThu(bo, c))) return false;
         if (!nghe(luon)) { if (xong) setTimeout(xong); return true; }
+        if (dan) { noiDan(ds, { nghi, nhip, to, cham, luon, moi, xong }); return true; }
         const toi = ++luot, luc = performance.now();
         dangPhat.forEach(s => { try { s.stop(); } catch { /* Đã đọc xong. */ } });
         dangPhat.clear();
@@ -72,6 +73,33 @@ const Giong = (() => {
             });
         });
         return true;
+    }
+
+    /** Lời dài nhiều khúc: có khúc đầu là đọc ngay, hai khúc kế tải sẵn trong lúc đọc; bị cắt ngang thì không tải tiếp. */
+    function noiDan(ds, { nghi, nhip, to, cham, luon, moi, xong }) {
+        ngung();
+        const toi = luot, luc = performance.now(), toc = Math.min(1.2, Math.max(.85, nhip));
+        const doc = i => {
+            const cho = tai(url(ds[i]));
+            ds.slice(i + 1, i + 3).forEach(c => tai(url(c)));
+            cho.then(buffer => {
+                if (toi !== luot) return;
+                if (!buffer || !nghe(luon) || (i === 0 && performance.now() - luc > cham)) return xong?.();
+                const ctx = Sound.ctx, src = ctx.createBufferSource(), gain = ctx.createGain();
+                src.buffer = buffer; src.playbackRate.value = toc; gain.gain.value = to;
+                src.connect(gain).connect(Sound.out);
+                dangPhat.add(src);
+                src.onended = () => {
+                    dangPhat.delete(src);
+                    if (toi !== luot) return;
+                    if (i === ds.length - 1) return xong?.();
+                    setTimeout(() => { if (toi === luot) doc(i + 1); }, nghi * 1000);
+                };
+                src.start();
+                moi?.(i);
+            });
+        };
+        doc(0);
     }
 
     // ---------- Giọng đọc của máy ----------
