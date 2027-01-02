@@ -284,7 +284,7 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
     // Tượng nặn tải theo gói từng khu: bản nhẹ hiện ngay, máy khoẻ thay bản đẹp sau, lần lượt để khỏi tranh đường truyền
     let hang = Promise.resolve();
     const napTuong = (goiTen, xep) => {
-        const lay = (duoi, khuc) => taiGoi(null, `art/3d/${goiTen}${duoi}.bin?v=cd21`).then(kho => {
+        const lay = (duoi, khuc) => taiGoi(null, `art/3d/${goiTen}${duoi}.bin?v=cd22`).then(kho => {
             const cac = [];
             xep((ten, x, y, z, co, ngang = 1) => { for (const q of kho[ten] || []) if (q.n === khuc) { const m = new T.Mesh(q.g, matTuong); m.position.set(x, y, z); m.scale.set(co * ngang, co, co * ngang); trong.add(m); cac.push(m); } });
             return cac;

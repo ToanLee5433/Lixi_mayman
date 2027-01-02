@@ -564,6 +564,18 @@ def than_thanh_hien():
     ao = _than_thanh_hien_ao(da)
 
     def moc(L):                      # nẹp cổ, mép cà sa, móc và dải cài ở vai
+        if not L.gan:                # bản nhẹ: tam giác to làm màu đỏ loang vào ngực, phủ một mảng da cắt đúng theo cổ áo
+            hang = []
+            for y in np.linspace(.785, 1.225, 12):
+                w = .128 * min(1.0, max(0.0, (y - .76) / .44)) + .004
+                d = []
+                for x in np.linspace(-w, w, 9):
+                    z = ao.truoc(x, y)
+                    d.append((x, y, (z if z is not None else mat_truoc(x, y)) + .009))
+                hang.append(d)
+            v = np.array(hang, np.float32).reshape(-1, 3)
+            t = [q for i in range(11) for j in range(8) for a in (i * 9 + j,) for q in ((a, a + 1, a + 10), (a, a + 10, a + 9))]
+            L.them(v, np.tile((0, .1, 1.0), (len(v), 1)), np.array(t), DA_PHAI)
         for co in ao.nep_co:
             L.ong([V3(x, y, z + .012) for x, y, z in co], .013, DO_SAM, .6, canh=8, muot=1)
         L.ong([V3(x, y + .006, z + .014) for x, y, z in ao.mep], .0105, T.VIEN, .84, canh=8, muot=1)
