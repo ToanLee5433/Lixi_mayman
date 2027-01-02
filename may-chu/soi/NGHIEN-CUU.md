@@ -139,33 +139,22 @@ Thím Nấu Rượu, theo vai Escort chặn lượt của Town of Salem (các tr
 - Say chỉ chặn việc làm ban đêm. Không tắt phép bị động (Cụ chịu một lần cắn, Đốt Pháo, Trưởng Thôn phiếu đôi), không cấm nói và bỏ phiếu.
 - Say thì không tốn bình thuốc hay gậy. Một sói say thì cả bầy vẫn đi săn; say hết bầy thì đêm đó không ai bị cắn.
 
-## Đang dở (cập nhật 03/01/2027, nhánh claude/ma-soi-chuan)
+## Đang dở (cập nhật 03/01/2027, sau đợt 3)
 
-Đã xong, đã đẩy:
-- Luật 24 vai theo danh sách đã chốt, người máy, bài thử (`node tests/soi-core.cjs`, `node tests/soi-kin.cjs`).
-- Màn chơi, thiết lập làng, hướng dẫn hình, thẻ vai, giọng ông từ theo luật mới.
-- Nhịp thong thả (cfg.nhip: thong/vua/nhanh), thanh bước, bảng đêm qua, kiểm phiếu, công bố Tha/Đuổi; làng tập chờ người chơi bấm đi tiếp ở buổi sáng và lúc công bố.
-- Trang chơi thử đã cập nhật (`python tools/art2d/dong-goi.py <tệp ra>`).
+Đã xong, nhánh claude/ma-soi-chuan, trang chơi thử đã cập nhật, chưa đưa lên web:
+
+- Luật 24 vai, thẻ vai, màn chơi, nhịp thong thả, kiểm phiếu, màn thắng từng phe, kể lại cả ván.
+- Đợt 3: cảnh dùng phép (huy hiệu vai bay tới nhà được chọn; làng nhiều máy chỉ hiện trong thẻ kín), thêm củi nồi bánh ban đêm (chỉ lộ tổng), Táo đoán người bị đuổi (giải Táo tiên tri, Người giữ lửa), thư đêm bày luôn ở màn sáng khi chơi với máy, đánh dấu đồng bọn sói ở làng tập.
+- Đã tự chơi ba ván ở 390px (Bà Con, Sói, Anh Kẹo Kéo), không có lỗi trang.
+
+Cân bằng (người máy, chỉ là ước lượng; người thật chơi rồi mới chỉnh tiếp, đừng đuổi theo từng phần trăm):
+
+- Bộ "Làng quen": bảng 1500 ván mỗi cỡ làng. Dân / Sói / khác (%): 5: 43/39/18, 6: 55/45, 7: 47/53, 8: 43/33/24, 9: 38/36/26, 11: 31/34/35, 12: 43/44/13, 13: 44/27/29, 14: 35/28/37, 15: 43/30/27, 16: 34/32/35. Làng 10 sửa sau đó: 45/41/14 (400 ván).
+- Bộ "Làng loạn" mới cân sơ bộ (200-250 ván): 6: 55/46, 8: 48/21/31, 9: 31/42/28, 11: 56/27/17, 12: 61/24/15, 13: 31/34/35, 14: 27/30/43, 15: 38/31/31, 16: 42/28/30.
+- Bộ "Làng mới" Làng thắng khoảng 78%. BO_SO để trống nên màn chọn vai tự đo bằng người máy.
 
 Còn lại:
-1. Cân tỉ lệ bộ "Làng quen" (người máy, 1500 ván mỗi cỡ làng, hạt 23). Phe ba thắng một mình, cột "Khác" là phe ba hay đôi uyên ương.
 
-   | Người | Làng | Sói | Khác |
-   |---|---|---|---|
-   | 5 | 43 | 39 | đôi 18 |
-   | 6 | 55 | 45 | |
-   | 7 | 47 | 53 | |
-   | 8 | 43 | 33 | Bờm 24 |
-   | 9 | 38 | 36 | Bờm 26 |
-   | 10 | 56 | 33 | Mất Gà 11 |
-   | 11 | 31 | 34 | Mất Gà 11, Ăn Mảnh 23 |
-   | 12 | 43 | 44 | Mất Gà 12 |
-   | 13 | 44 | 27 | Mất Gà 10, Ăn Mảnh 18 |
-   | 14 | 35 | 28 | Mất Gà 12, Ăn Mảnh 23 |
-   | 15 | 43 | 30 | Mất Gà 10, Ăn Mảnh 16 |
-   | 16 | 34 | 32 | Mất Gà 9, Ăn Mảnh 26 |
-
-   Đích là mỗi phe ba 10-20%: còn lệch ở Bờm (8, 9 người) và Ăn Mảnh (11, 14, 16). Người máy chỉ là ước lượng, cần người thật chơi. Bộ "Làng loạn" chưa cân lại (Kẹo Kéo, Hồ Ly 40-50%). Bộ "Làng mới" Làng thắng ~78%. BO_SO vẫn trống nên màn chọn vai tự đo bằng người máy.
-2. Đợt 3: cảnh riêng từng vai, cảnh thắng riêng từng phe, kể lại ván (ai làm gì đêm nào, bước ngoặt), việc cho người đã bị loại, người máy nói lý do nghi ngờ.
-3. Cập nhật THIET-KE.md (còn ghi luật cũ). Thử trên điện thoại thật.
-4. Chưa triển khai. Khi triển khai: máy chủ (may-chu/soi) trước, web sau.
+1. Chơi thử trên điện thoại thật và cho người thật chơi.
+2. THIET-KE.md còn tả bộ vai cũ, cần viết lại theo 24 vai.
+3. Khi người dùng ưng: triển khai máy chủ làng (`npx wrangler deploy -c may-chu/soi/wrangler.toml`) trước, web sau.
