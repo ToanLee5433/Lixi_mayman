@@ -8,7 +8,7 @@ const BaiGiong = (() => {
     const kho = new Map(), vua = {};
     let ban = 0, muc = 0, xong = 0, dang = null;
     const tai = who => {
-        if (!kho.has(who)) kho.set(who, AmTep(`art/giong/bai-${who}.mp3?v=vn1`, 24000, 1).catch(() => { kho.delete(who); return null; }));
+        if (!kho.has(who)) { const goi = AmGoi(`art/giong/bai-${who}.mp3?v=vn1`); kho.set(who, goi); goi.xong.catch(() => kho.delete(who)); }
         return kho.get(who);
     };
     const nghe = () => { try { return Sound.on && Sound.init() && Sound.ctx; } catch { return false; } };
@@ -22,12 +22,12 @@ const BaiGiong = (() => {
             if (w < 3 && (now < xong + 300 && w <= muc || w < 2 && now - ban < 6000 || w === 0 && Math.random() > .18)) return null;
             let i = Math.floor(Math.random() * lines.length); if (i === vua[loai]) i = (i + 1) % lines.length; vua[loai] = i;
             const [at, dur] = BaiGiongMoc.moc[who][loai][i], start = now; ban = now; muc = w; xong = now + dur * 1000;
-            tai(who).then(buffer => {
-                const late = (performance.now() - start) / 1000; if (!buffer || late > .9 || !nghe()) return; // tải chậm quá thì thôi, nói trễ còn kỳ hơn
-                const ctx = Sound.ctx, src = ctx.createBufferSource(), gain = ctx.createGain(), side = ctx.createStereoPanner?.(); src.buffer = buffer; gain.gain.value = 1.5;
+            tai(who).cau(at, dur).catch(() => null).then(cau => {
+                const late = (performance.now() - start) / 1000; if (!cau || late > .9 || !nghe()) return; // tải chậm quá thì thôi, nói trễ còn kỳ hơn
+                const ctx = Sound.ctx, src = ctx.createBufferSource(), gain = ctx.createGain(), side = ctx.createStereoPanner?.(); src.buffer = cau.buffer; gain.gain.value = 1.5;
                 if (w >= 3 && dang) try { dang.stop(); } catch { /* Đã nói xong. */ }
                 if (side) { side.pan.value = pan; src.connect(gain).connect(side).connect(Sound.out); } else src.connect(gain).connect(Sound.out);
-                src.start(ctx.currentTime + Math.max(0, -late), at, dur); dang = src; src.onended = () => { if (dang === src) dang = null; };
+                src.start(ctx.currentTime + Math.max(0, -late), cau.tu, dur); dang = src; src.onended = () => { if (dang === src) dang = null; };
             });
             return lines[i];
         },

@@ -16,6 +16,57 @@ const AmTep = (() => {
     };
 })();
 
+/**
+ * Gói nhiều câu nói trong một tệp mp3 (24 kHz, một kênh, tools/giong). Gói về tới đâu thì câu nằm tới đó dùng được ngay,
+ * và chỉ giải mã đúng câu cần nói: mạng chậm khỏi đợi cả gói, máy yếu khỏi giữ hai phút tiếng trong bộ nhớ.
+ * cau(at, dur) trả { buffer, tu }: tiếng của câu và giây bắt đầu trong buffer.
+ */
+const AmGoi = file => {
+    const MAU = 576, TAN = 24000, LECH = 1681; // mẫu mỗi khung; khung thông tin đầu tệp và độ trễ bộ giải mã, đo ra cố định
+    const KBIT = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160];
+    const kho = document.documentElement.dataset.kho || '', khung = [], cho = new Set(), giu = new Map();
+    let u = new Uint8Array(0), dai = 0, doc = -1, het = false, la = false, hong = null, ca = null;
+    const giai = bytes => new Promise((ok, loi) => new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, TAN).decodeAudioData(bytes, ok, loi));
+    // Dò chỗ bắt đầu từng khung mp3 trong phần đã về. Tệp không đúng kiểu thì la = true: đợi đủ rồi giải cả gói như cũ.
+    function dem() {
+        if (doc < 0) { if (dai < 10) return; doc = u[0] === 0x49 && u[1] === 0x44 ? 10 + ((u[6] & 127) << 21 | (u[7] & 127) << 14 | (u[8] & 127) << 7 | u[9] & 127) : 0; }
+        while (!la && doc + 4 <= dai) {
+            const kbit = KBIT[u[doc + 2] >> 4];
+            if (u[doc] !== 0xff || (u[doc + 1] & 0xfe) !== 0xf2 || (u[doc + 2] >> 2 & 3) !== 1 || !kbit) { la = khung.length < 3; break; }
+            const sau = doc + Math.floor(72000 * kbit / TAN) + (u[doc + 2] >> 1 & 1);
+            if (sau > dai) break;
+            khung.push(doc); doc = sau;
+        }
+    }
+    const bao = () => { dem(); cho.forEach(f => f()); };
+    const nhan = doan => {
+        if (dai + doan.length > u.length) { const moi = new Uint8Array(Math.max(dai + doan.length, u.length * 2)); moi.set(u.subarray(0, dai)); u = moi; }
+        u.set(doan, dai); dai += doan.length;
+    };
+    async function tai(url) {
+        const res = await fetch(url, { priority: 'low' }); if (!res.ok) throw new Error('mã ' + res.status); // hình và luật chơi về trước
+        u = new Uint8Array(Number(res.headers.get('content-length')) || 1 << 18); dai = 0; khung.length = 0; doc = -1; la = false;
+        if (!res.body?.getReader) { nhan(new Uint8Array(await res.arrayBuffer())); return; }
+        for (const r = res.body.getReader(); ;) { const { done, value } = await r.read(); if (done) return; nhan(value); bao(); }
+    }
+    const xong = (kho ? tai(kho + file).catch(() => tai(file)) : tai(file)).then(() => { het = true; bao(); }, error => { hong = error; cho.forEach(f => f()); throw error; });
+    xong.catch(() => { /* Nơi gọi cau() nhận lỗi. */ });
+    const caGoi = async (at) => { await xong; return { buffer: await (ca ||= giai(u.slice(0, dai).buffer)), tu: at }; };
+    async function lay(at, dur) {
+        const mau = Math.round(at * TAN) + LECH, dau = Math.max(1, Math.floor(mau / MAU) - 4), cuoi = Math.ceil((mau + dur * TAN) / MAU) + 2; // bốn khung trước để bộ giải mã kịp vào đà
+        await new Promise((ok, loi) => { const f = () => { if (hong) loi(hong); else if (la || het || khung.length > cuoi) ok(); else return; cho.delete(f); }; cho.add(f); f(); });
+        if (la || khung.length <= dau) return caGoi(at);
+        try { return { buffer: await giai(u.slice(khung[dau], khung[cuoi] ?? dai).buffer), tu: (mau - dau * MAU) / TAN }; } catch { return caGoi(at); }
+    }
+    return {
+        xong,
+        cau(at, dur) {
+            if (!giu.has(at)) { giu.set(at, lay(at, dur)); giu.get(at).catch(() => giu.delete(at)); if (giu.size > 24) giu.delete(giu.keys().next().value); }
+            return giu.get(at);
+        }
+    };
+};
+
 const Sound = (() => {
     // Vị trí từng tiếng trong hai gói art/am/cham.mp3 và le.mp3: [gói, [bắt đầu, dài], ...], và tần số thật của các nhạc cụ.
     // Hai dòng dưới do tools/am/tieng.py ghi, đừng sửa tay.
