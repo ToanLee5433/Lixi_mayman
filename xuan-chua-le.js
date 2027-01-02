@@ -212,15 +212,15 @@ export async function diLe(m) {
         // Đợi khung hình đầu của chùa vẽ xong mới bỏ màn chờ, khỏi thấy màn đen.
         await doi(new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); m.moCanh(); await toi(false);
         keu('chuong', { vol: .45, pitch: .6 });
-        dung(.15, 7.4); may(1.15, 2.75, 10.5, 0, 1.15, 5.9, 56, .15); canh.catMay(); p.dang = '';
+        dung(-1.1, 6.1, 1.99); may(1.15, 2.75, 10.9, 0, 1.15, 5.9, 60, .15); canh.catMay(); p.dang = '';   // Dê đứng bên lư hương, quay vào lư: không che lư và bát hương
         await le.chuanBi(); mamLe = await le.samLe(); an();
         await le.thapHuong(buocHuong => {
             if (buocHuong === 'cham') { p.dang = 'giu'; canh.phun(0, 1.75, Z0 + 5.72, 8, { m: ['#ffd263', '#ff9a4a'], luc: .4, len: .7, co: .04, song: .8, nang: .5 }); }
             if (buocHuong === 'vai') { p.dang = 'vai'; setTimeout(() => { p.dang = 'giu'; }, 700 * nhanh + 150); }
-            if (buocHuong === 'cam') { p.v = 1.6; chay(700, (u, e) => dung(.15 - .15 * e, 7.4 - .8 * e)).then(() => { p.v = 0; p.dang = ''; c.nen = true; keu('giay', { vol: .6 }); canh.phun(0, 1.75, Z0 + 5.72, 14, { m: ['#ffd263', '#ff9a4a'], luc: .6, len: .9, co: .05, song: .9, nang: .5 }); }).catch(() => {}); }
+            if (buocHuong === 'cam') { p.v = 1.6; chay(700, (u, e) => dung(-1.1 + .15 * e, 6.1 - .2 * e, 1.99)).then(() => { p.v = 0; p.dang = ''; c.nen = true; keu('giay', { vol: .6 }); canh.phun(0, 1.75, Z0 + 5.72, 14, { m: ['#ffd263', '#ff9a4a'], luc: .6, len: .9, co: .05, song: .9, nang: .5 }); }).catch(() => {}); }
         });
         let $v;
-        an(); p.v = 2.4; may(3.0, 2.8, 9.4, 0, 1.6, 1.5, 58, .15); await chay(1600, (u, e) => dung(1.7 * Math.sin(Math.PI * e), 6.6 - 4.35 * e)); p.v = 0;
+        an(); p.v = 2.4; may(3.0, 2.8, 9.4, 0, 1.6, 1.5, 58, .15); await chay(1600, (u, e) => dung(-.95 * (1 - e) - .55 * Math.sin(Math.PI * e), 5.9 - 3.65 * e)); p.v = 0;
         may(1.5, 2.7, 8.8, 0, 1.75, 0, 58, .15);
         $v = bang('Trước cửa Tam bảo', 'Nhiều chùa mời khách để dép ngoài thềm, ngả nón và nói khẽ.', '<button class="btn btn-gold btn-block" data-v="g">Bỏ dép, ngả nón</button>');
         await bam($v('g')); c.dep = true; keu('dap', { vol: .5, pitch: 1.2 }); p.dang = 'vai';
