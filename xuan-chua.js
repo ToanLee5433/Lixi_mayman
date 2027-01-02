@@ -314,9 +314,6 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
     }).catch(e => console.warn(e));
     // bệ gỗ sơn son dưới pho đứng
     H(.7, .74, .5, 0, .37, -12.3, '#6a100d', 1); H(.76, .04, .56, 0, .72, -12.3, '#c9972f', 2);
-    // Thích Ca sơ sinh đứng giữa vòng chín rồng
-    { const X = 3.35, y = 1.05, z = -11.4; H(.9, y - .07, .7, X, (y - .07) / 2, z, LACSON, 1); H(1.0, .06, .8, X, y - .04, z, CHIVANG, 2); Tr(.3, .26, .14, X, y, z, SON, 1); Ti([[0, 0], [.1, 0], [.085, .18], [.105, .36], [.06, .46], [0, .47]], X, y + .14, z, '#ffc95e', 2, 12); Ca(.095, .11, .095, X, y + .7, z, '#ffc95e', 2); On([[X + .08, y + .54, z], [X + .15, y + .7, z + .02], [X + .14, y + .87, z + .02]], .024, '#ffc95e', 2); On([[X - .08, y + .54, z], [X - .15, y + .38, z + .03], [X - .15, y + .24, z + .04]], .024, '#ffc95e', 2);
-        On(cung(30, t => { const a = -PI * .06 + t * PI * 1.12; return [X + Math.cos(a) * .52, y + .34 + Math.sin(a) * .74, z - .08]; }), t => .02 + .016 * Math.sin(t * PI), VANG, 2); for (let i = 0; i < 9; i++) { const a = i / 8 * PI; Ca(.062, .062, .06, X + Math.cos(a) * .53, y + .34 + Math.sin(a) * .755, z - .06, '#ffd47a', 2); Ca(.02, .02, .02, X + Math.cos(a) * .53, y + .34 + Math.sin(a) * .755, z + .005, '#d8301c', 3); } }
     // Đèn hoa sen trên các tầng, thắp lần lượt từ ngoài vào
     const denSen = (x, y, z, dot, r = 0) => { Tr(.035, .05, .16, x, y, z, DONG, 2, 8); for (let i = 0; i < 7; i++) { const a = i / 7 * PI * 2; Ca(.032, .085, .018, x + Math.sin(a) * .07, y + .21, z + Math.cos(a) * .07, '#ff8ab0', 7, [Math.cos(a) * .6, a, 0], 8); } lua(x, y + .27, z, .34, dot, r); };
     [[2.42, 1.6, -12.76, 4], [1.32, 1.6, -12.78, 5], [.62, 1.6, -12.8, 6]].forEach(([x, y, z, dot]) => { for (const s of [-1, 1]) denSen(s * x, y, z, dot, s * x > 0 && x > 2 ? 2.6 : 0); });
