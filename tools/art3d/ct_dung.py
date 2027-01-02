@@ -31,11 +31,17 @@ class Xa:
         return self.p.luoi(False)
 
 
+def goc_khoi(o):
+    while hasattr(o, 'khoi'):
+        o = o.khoi
+    return o
+
+
 def dung(ham):
     """Như tuong.py: trả {'gan': (v, n, c, t), 'xa': ...}."""
     khoi = ham()
     # áo, mũ, mây (lưới dựng tay) không được mất ở bản thưa, nếu không nhìn xa tượng thành trần
-    khoi = list(khoi) + [(Xa(k[0]), False, True) for k in khoi if not k[2] and isinstance(getattr(k[0], 'khoi', k[0]), Luoi)]
+    khoi = list(khoi) + [(Xa(k[0]), False, True) for k in khoi if not k[2] and isinstance(goc_khoi(k[0]), Luoi)]
     khoi = [q for k in khoi for q in [k] + [(p, gan, xa, *k[3:4]) for p, gan, xa in getattr(k[0], 'phu', [])]]
     ra = {}
     for khuc, j in (('gan', 1), ('xa', 2)):

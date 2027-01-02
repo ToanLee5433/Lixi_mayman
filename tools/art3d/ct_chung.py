@@ -145,7 +145,7 @@ MAT_MAC_DINH = dict(
     da=(212, 178, 136, 1), moi=MOI_SON, may=MAY_SON, trong_mat=(236, 226, 206, 1),
     rong=1.0, dai=1.0, ham=1.0, ma=1.0, go_ma=1.0, hoc=0.0, mui=1.0, mieng=1.0, cuoi=.5, mo_mat=.5,
     may_day=1.0, may_cong=1.0, nhan=0.0, gay=0.0, co=1.0, ve_trong=True, cam=1.0,
-    toc=None, tai={}, nep_co=0, lan=.0036, so=1.0, chom=0.0, mat_cuoi=False, ve_nhan=False, ran=(), min_=.91, co_day=((0, 1.47, -.03), (0, 1.16, -.05)),
+    toc=None, tai={}, nep_co=0, lan=.0036, so=1.0, chom=0.0, mat_cuoi=False, ve_nhan=False, ran=(), min_=.91, day_moi=1.0, thai_duong=0.0, giu_bong=.4, co_day=((0, 1.47, -.03), (0, 1.16, -.05)),
 )
 
 
@@ -216,8 +216,8 @@ def _net_mat(N, p, Y):
     w, q = .056 * p['mieng'], .015 * p['cuoi']
     u = lambda x: min(abs(x) / w, 1.0)
     giua = lambda x: Y(1.4130 + q * u(x) ** 2)
-    moi_tren = lambda x: giua(x) + .0010 + .0096 * (1 - u(x) ** 2) ** .8 * (1 - .24 * math.exp(-(u(x) / .17) ** 2))
-    moi_duoi = lambda x: giua(x) - .0010 - .0108 * max(0.0, 1 - u(x) ** 2) ** .8
+    moi_tren = lambda x: giua(x) + .0010 + .0096 * p['day_moi'] * (1 - u(x) ** 2) ** .8 * (1 - .24 * math.exp(-(u(x) / .17) ** 2))
+    moi_duoi = lambda x: giua(x) - .0010 - .0108 * p['day_moi'] * max(0.0, 1 - u(x) ** 2) ** .8
     mang.append((luoi_mang(moi_tren, lambda x: giua(x) + .0008, -w, w, .0030, .0040, nu=23), MOI))
     mang.append((luoi_mang(lambda x: giua(x) - .0008, moi_duoi, -w * .94, w * .94, .0030, .0055, nu=23), MOI))
     net.append(([bam(x, giua(x), .0045) for x in np.linspace(-w * 1.06, w * 1.06, 15)], [.0010, .0022, .0010], KHE_MOI, 1.0))
@@ -246,14 +246,21 @@ def _net_mat(N, p, Y):
             L.tam(ham, 17 if mau != MAY else 23, 5, mau, day=.0022)
         for xm, ym, rr, tren, duoi, mau, nang in dia:
             n = 30 if L.gan else 8
+            vong = 5 if L.gan else 1
             V = [bam(xm, min(max(ym, duoi(xm)), tren(xm)), nang + .0008)]
-            for k in range(n):
-                x = xm + rr * math.cos(2 * PI * k / n)
-                y = min(max(ym + rr * math.sin(2 * PI * k / n), duoi(x)), tren(x))
-                V.append(bam(x, y, nang))
+            for j in range(1, vong + 1):
+                for k in range(n):
+                    x = xm + rr * j / vong * math.cos(2 * PI * k / n)
+                    y = min(max(ym + rr * j / vong * math.sin(2 * PI * k / n), duoi(x)), tren(x))
+                    V.append(bam(x, y, nang + .0008 * (1 - j / vong)))
             V = np.array(V)
             Nn = np.tile((0., 0., 1.), (len(V), 1))
-            L.them(V, Nn, [(0, 1 + k, 1 + (k + 1) % n) for k in range(n)], mau, .45)
+            tg = [(0, 1 + k, 1 + (k + 1) % n) for k in range(n)]
+            for j in range(vong - 1):
+                for k in range(n):
+                    a0, a1 = 1 + j * n + k, 1 + j * n + (k + 1) % n
+                    tg += [(a0, a0 + n, a1 + n), (a0, a1 + n, a1)]
+            L.them(V, Nn, tg, mau, .45)
         for d in net:
             if not L.gan and d[2] not in (MAY, DEN, KHE_MOI):          # bản xa: chỉ giữ mày, viền mí, khe môi
                 continue
@@ -275,7 +282,7 @@ def dau(**kw):
     DA, MOI, MAY = p['da'], p['moi'], p['may']
     r, d, g = p['rong'], p['dai'], p['gay']
     N = khoi((-.30, 1.10, -.28), (.30, 1.90, .30), p['lan'], min_=p['min_'], kim=.10, mau_nen=DA)
-    da_sang(N, DA)
+    da_sang(N, DA, p['giu_bong'])
     Y = lambda y: 1.60 + (y - 1.60) * d
     # sọ và mặt
     N.cau((0, Y(1.640), -.012), (.183 * r, .190 * p['so'], .196), DA, .03)
@@ -291,6 +298,9 @@ def dau(**kw):
         for s in (-1, 1):
             N.cau((s * .140 * r, Y(1.458), .134), (.022 * g, .046, .042), DA, .055, cat=True)
             N.cau((s * .200 * r, Y(1.622), .072), (.026 * g, .048, .050), DA, .04, cat=True)
+    if p['thai_duong']:                                    # thái dương hóp
+        for s in (-1, 1):
+            N.cau((s * .182 * r, Y(1.612), .082), (.022 * p['thai_duong'], .046, .050), DA, .045, cat=True)
     for s in (-1, 1):
         N.cau((s * .106 * r, Y(1.540), -.030), (.052, .088, .078), DA, .04)                          # nền tai, cho tai áp sát đầu
         N.cau((s * .074 * r, Y(1.492), .140), (.040 * p['ma'], .026, .030), DA, .02 + .012 * p['cuoi'])     # gò cười
