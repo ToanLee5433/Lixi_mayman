@@ -526,17 +526,48 @@ const Soi = (() => {
                 return `<h3>Ngày ${d}</h3>${x.mat ? `<p>${x.mat.length ? `Đêm trước vắng ${x.mat.map(t).join(', ')}.` : 'Đêm trước cả làng bình yên.'}</p>` : ''}${x.khai.length ? `<ul class="soi-so">${x.khai.map(c => `<li style="--m:${MAU[c.g]}">${t(c.g)}: ${esc(C.cauKhai({ ghe: v.ghe }, c))}</li>`).join('')}</ul>` : ''}${x.bo ? `<ul class="soi-so">${Object.entries(phieu).sort((a, b) => b[1].length - a[1].length).map(([y, ai]) => `<li>${Number(y) < 0 ? 'Không đuổi' : `Đuổi ${t(Number(y))}`}: ${ai.map(i => esc(ten(i))).join(', ')}</li>`).join('') || '<li>Không ai bỏ phiếu.</li>'}</ul>` : ''}${x.bo?.phan && Object.keys(x.bo.phan).length ? `<p>Phân xử ${t(x.bo.bi)}: ${Object.entries(x.bo.phan).map(([g, y]) => `${esc(ten(Number(g)))} ${y ? 'đuổi' : 'tha'}`).join(', ')}.</p>` : ''}`;
             }).join('');
         }
+        // Kể lại cả ván: ai làm gì đêm nào, ban ngày làng quyết ra sao, và chỗ nào xoay cờ.
+        function keLai() {
+            const t = i => `<b>${esc(ten(i))}</b>`, cua = vai => { const i = v.ghe.findIndex(g => g?.vai === vai && g.choi); return i < 0 ? '' : `${C.VAI[vai].ten} ${t(i)}`; };
+            const soiLa = i => C.laSoi(ghe(i)?.vai), chuChot = i => ['boi', 'lang', 'phao', 'neu'].includes(ghe(i)?.vai);
+            let xoay = false;
+            return v.nhatKy.map(l => {
+                if (l.k === 'dem') {
+                    const d = [];
+                    if (l.say >= 0) d.push(`${cua('ruou')} chuốc say ${t(l.say)}.`);
+                    if (l.dung >= 0) d.push(`${cua('neu')} dựng nêu trước nhà ${t(l.dung)}.`);
+                    d.push(l.can >= 0 ? `Bầy sói nhắm ${t(l.can)}${l.can2 >= 0 ? ` và ${t(l.can2)}` : ''}.` : 'Bầy sói chưa ra tay.');
+                    if (l.cuu) d.push(`${cua('lang')} cứu ${t(l.can)}.`);
+                    if (l.doc >= 0) d.push(`${cua('lang')} cho ${t(l.doc)} uống thuốc ngủ.`);
+                    if (l.boi >= 0) d.push(`${cua('boi')} soi ${t(l.boi)}: ${l.boiSoi ? 'ra sói' : 'không phải sói'}.`);
+                    if (l.oan >= 0) d.push(`${cua('trao')} vu oan ${t(l.oan)}.`);
+                    if (l.kep >= 0) d.push(`${cua('nha')} dán miệng ${t(l.kep)}.`);
+                    if (l.tai >= 0) d.push(`${cua('tai')} nghe lén ${t(l.tai)}.`);
+                    if (l.canh >= 0) d.push(`${cua('canh')} canh nhà ${t(l.canh)}.`);
+                    if (l.mut) d.push(`${cua('mut')} dò ${t(l.mut[0])} với ${t(l.mut[1])}.`);
+                    if (l.moi >= 0) d.push(`${cua('ho')} mò tới ${t(l.moi)}.`);
+                    if (l.trang >= 0) d.push(`${cua('trang')} lẻn cắn ${t(l.trang)}.`);
+                    if (l.tuan >= 0) d.push(`${cua('tuan')} vung gậy vào ${t(l.tuan)}.`);
+                    if (l.dia?.length) d.push(`${cua('dia')} mê thêm ${l.dia.map(t).join(' và ')}.`);
+                    return `<li class="dem"><h4>Đêm ${l.d}</h4><ul>${d.filter(Boolean).map(x => `<li>${x}</li>`).join('')}</ul><p>${l.ra.length ? `Sáng ra vắng ${l.ra.map(i => `${t(i)} (${C.VAI[ghe(i).vai].ten})`).join(', ')}.` : 'Sáng ra không ai vắng nhà.'}</p></li>`;
+                }
+                const bo = Object.entries(l.bo).filter(([, x]) => x === l.bi).map(([g]) => t(Number(g)));
+                const duoi = l.bi >= 0 && (l.phan ? Object.values(l.phan).filter(Boolean).length > Object.values(l.phan).length / 2 : ghe(l.bi)?.song === false);
+                let nhan = '';
+                if (duoi && !xoay && (soiLa(l.bi) || chuChot(l.bi))) { xoay = true; nhan = `<em class="xoay">Bước ngoặt: ${soiLa(l.bi) ? 'làng bắt trúng sói' : 'làng tự bỏ mất người giỏi'}</em>`; }
+                return `<li class="ngay"><h4>Ngày ${l.d}</h4><p>${l.bi < 0 ? 'Phiếu không ngã ngũ.' : `${bo.join(', ')} đưa ${t(l.bi)} ra phân xử. ${duoi ? `Làng đuổi, hoá ra là <b>${C.VAI[ghe(l.bi).vai].ten}</b>.` : 'Làng tha.'}`}</p>${nhan}</li>`;
+            }).join('');
+        }
         function bangGiai() {
             const t = v.thang;
-            const nk = v.nhatKy.map(l => l.k === 'dem' ? `<li><b>Đêm ${l.d}</b> ${l.can >= 0 ? `Sói nhắm ${esc(ten(l.can))}${l.can2 >= 0 ? ` và ${esc(ten(l.can2))}` : ''}.` : 'Sói chưa ra tay.'} ${l.say >= 0 ? `${esc(ten(l.say))} bị chuốc say.` : ''} ${l.dung >= 0 ? `Nêu dựng trước nhà ${esc(ten(l.dung))}.` : ''} ${l.cuu ? 'Bà Lang cứu.' : ''} ${l.doc >= 0 ? `Thuốc ngủ cho ${esc(ten(l.doc))}.` : ''} ${l.moi >= 0 ? `Hồ ly mò tới ${esc(ten(l.moi))}.` : ''} ${l.kep >= 0 ? `${esc(ten(l.kep))} dính mạch nha.` : ''} ${l.ra.length ? `Rời làng: ${l.ra.map(i => esc(ten(i))).join(', ')}.` : 'Không ai rời làng.'}</li>` : `<li><b>Ngày ${l.d}</b> ${l.bi >= 0 ? `${esc(ten(l.bi))} bị đưa ra phân xử.` : 'Phiếu không ngã ngũ.'}</li>`).join('');
             const vai = v.ghe.map((g, i) => g?.vai && g.choi ? `<li><img src="${anhVai(g.vai)}" alt=""><span>${esc(g.n)}<small>${C.VAI[g.vai].ten}</small></span></li>` : '').join('');
-            return `<ul class="soi-giai">${t.giai.map(g => `<li><b>${GIAI[g.ten][0]}</b><span>${g.ai.map(i => esc(ten(i))).join(', ')} · ${g.diem} ${GIAI[g.ten][1]}</span></li>`).join('')}${v.banh ? `<li><b>Nồi bánh trên trời</b><span>Các Táo gói được ${v.banh} cái</span></li>` : ''}</ul><h3>Ai là ai</h3><ul class="soi-ai">${vai}</ul><h3>Chuyện đã xảy ra</h3><ol class="soi-nhatky">${nk}</ol>`;
+            return `<ul class="soi-giai">${t.giai.map(g => `<li><b>${GIAI[g.ten][0]}</b><span>${g.ai.map(i => esc(ten(i))).join(', ')} · ${g.diem} ${GIAI[g.ten][1]}</span></li>`).join('')}${v.banh ? `<li><b>Nồi bánh trên trời</b><span>Các Táo gói được ${v.banh} cái</span></li>` : ''}</ul><h3>Ai là ai</h3><ul class="soi-ai">${vai}</ul><h3>Chuyện đã xảy ra</h3><ol class="soi-nhatky soi-kelai">${keLai()}</ol>`;
         }
         function bang(loai) {
             bangMo = loai;
             $('bang').hidden = !loai;
             if (!loai) { xemVai = ''; return; }
-            $('bangten').textContent = { giai: 'Giải và nhật ký làng', qr: `Mã làng ${ban.ma}`, khai: 'Nhận vai', so: 'Sổ làng' }[loai] || 'Bộ vai';
+            $('bangten').textContent = { giai: 'Kể lại cả ván', qr: `Mã làng ${ban.ma}`, khai: 'Nhận vai', so: 'Sổ làng' }[loai] || 'Bộ vai';
             if (loai === 'qr') { ve('bangnd', '<div class="gop-qr"></div><p>Giơ cho người bên cạnh quét.</p>'); const h = $('bangnd').querySelector('.gop-qr'); if (!h.childElementCount) ChoiBan.qr(h, ChoiBan.link({ hoi: 'soi', ban: ban.ma })); }
             else ve('bangnd', loai === 'giai' ? bangGiai() : loai === 'khai' ? bangKhai() : loai === 'so' ? bangSo() : bangBoVai());
         }
@@ -593,8 +624,10 @@ const Soi = (() => {
                 const t = v.thang, toiThang = t.ai.includes(v.toi);
                 const tieu = { lang: 'Làng thắng, sạch bóng sói!', soi: 'Bầy sói thắng!', doi: 'Đôi uyên ương thắng!', ho: 'Hồ Ly Tinh thắng!', dia: 'Anh Kẹo Kéo thắng!', bom: 'Thằng Bờm thắng!', no: 'Bà Mất Gà thắng!', trang: 'Sói Ăn Mảnh thắng!' }[t.phe];
                 const laGi = me ? `Bạn là ${C.VAI[me.vai].ten}. ` : '';
-                ve('tren', `<div class="soi-thang ${t.phe}"><h2>${tieu}</h2><p>${toiThang ? laGi + 'Ván này bạn thắng, nhận bao lì xì tinh thần!' : me ? laGi + 'Ván này bạn thua, ván sau phục thù nha.' : ''}${['lang', 'soi'].includes(t.phe) || !t.ai.length ? '' : ` Người thắng: ${t.ai.map(i => esc(ten(i))).join(' và ')}.`}</p></div>`);
-                ve('hanh', `<button type="button" class="btn btn-block" data-a="giai">Giải và nhật ký làng</button>${v.chu === v.toi ? `<div class="soi-hang"><button type="button" class="btn" data-a="dung">Đổi bộ vai</button><button type="button" class="btn btn-gold" data-a="bat">Chơi ván nữa</button></div>` : ''}`);
+                const CANH_THANG = { lang: 'Cả làng quây bên nồi bánh, sói hết đường về.', soi: 'Bầy sói ngồi vào mâm cỗ, sân đình vắng tanh.', doi: 'Hai người nắm tay nhau đón giao thừa.', ho: 'Chỉ còn bóng hồ ly cười dưới trăng.', dia: 'Cả làng lắc lư theo tiếng loa kẹo kéo.', bom: 'Thằng Bờm lăn ra cười, đúng ý nó rồi.', no: 'Bà Mất Gà hả dạ, chửi thêm một bài cho sướng miệng.', trang: 'Một mình một mâm, không chia ai miếng nào.' };
+                const mat_ = t.ai.filter(i => ghe(i)?.vai).map((i, k) => `<figure style="--k:${k}"><img src="${anhVai(ghe(i).vai)}" alt=""><figcaption>${esc(ten(i))}</figcaption></figure>`).join('');
+                ve('tren', `<div class="soi-thang ${t.phe}"><h2>${tieu}</h2><p class="canh">${CANH_THANG[t.phe] || ''}</p><div class="soi-thang-mat${t.ai.length < 3 ? ' to' : ''}">${mat_}</div><p>${toiThang ? laGi + 'Ván này bạn thắng, nhận bao lì xì tinh thần!' : me ? laGi + 'Ván này bạn thua, ván sau phục thù nha.' : ''}</p></div>`);
+                ve('hanh', `<button type="button" class="btn btn-block" data-a="giai">Kể lại cả ván và trao giải</button>${v.chu === v.toi ? `<div class="soi-hang"><button type="button" class="btn" data-a="dung">Đổi bộ vai</button><button type="button" class="btn btn-gold" data-a="bat">Chơi ván nữa</button></div>` : ''}`);
                 return nhac(v.chu === v.toi ? '' : `Chờ ${esc(ten(v.chu))} mở ván mới.`);
             }
             if (!me) { ve('tren', ''); ve('hanh', ''); return nhac('Làng đang dở ván. Ván sau bạn vào chơi chung.'); }

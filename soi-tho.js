@@ -1,5 +1,5 @@
 // Người máy chơi thử ở luồng riêng (Web Worker) để đo cán cân bộ vai mà màn hình không khựng.
-importScripts('soi-core.js?v=9', 'soi-may.js?v=5');
+importScripts('soi-core.js?v=10', 'soi-may.js?v=5');
 onmessage = e => {
     const { id, lenh, bai, soVan } = e.data;
     if (lenh === 'do') {

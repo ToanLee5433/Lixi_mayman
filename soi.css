@@ -382,3 +382,17 @@ html.soi-khoa {overflow:hidden}
 @keyframes soi-dong-dau {from {opacity:0;transform:rotate(-5deg) scale(2.4)}}
 @media (prefers-reduced-motion:reduce) {.soi-bao,.soi-bao *,.soi-buocdi li {animation:none !important}}
 .soi-lap .soi-nhip {grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px}
+/* Màn thắng: mặt người thắng, và kể lại cả ván */
+.soi-thang .canh {font-size:.9rem;opacity:.95}
+.soi-thang-mat {display:flex;flex-wrap:wrap;justify-content:center;gap:2px 6px;margin:6px 0}
+.soi-thang-mat figure {margin:0;width:48px;animation:soi-vao-dong .4s ease both;animation-delay:calc(var(--k) * .18s + .3s)}
+.soi-thang-mat img {width:40px;height:40px;border:2px solid #ffd66b;border-radius:50%;background:#fff6e4}
+.soi-thang-mat.to figure {width:90px} .soi-thang-mat.to img {width:76px;height:76px}
+.soi-thang-mat figcaption {overflow:hidden;font-size:.74rem;font-weight:700;white-space:nowrap;text-overflow:ellipsis}
+.soi-kelai {padding:0;list-style:none}
+.soi-kelai > li {margin-top:10px;padding:8px 12px;border-radius:12px;background:#5a2a6a14}
+.soi-kelai > li.ngay {background:#ffb23c2e}
+.soi-kelai h4 {margin:0 0 2px;color:#8a1020;font:900 .95rem var(--serif)}
+.soi-kelai ul {margin:0;padding-left:16px} .soi-kelai p {margin:3px 0 0}
+.soi-kelai .xoay {display:inline-block;margin-top:4px;padding:1px 10px;border-radius:99px;background:#a8121c;color:#fff1cf;font-style:normal;font-weight:800;font-size:.8rem}
+@media (prefers-reduced-motion:reduce) {.soi-thang-mat figure {animation:none}}

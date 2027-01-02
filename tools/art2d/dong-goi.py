@@ -51,7 +51,7 @@ body{min-height:100dvh;margin:0;padding:12px 12px 28px}
 '''
 lap = thay(doc('soi-lap.js'), "const anh = v => `art/2d/soi/vai-${v}.webp?v=3`;", "const anh = v => TAI.anh['vai-' + v] || '';")
 # Luồng đo cán cân gói thành một blob: luật, người máy và phần nhận việc.
-tho = '\n'.join([doc('soi-core.js'), doc('soi-may.js'), thay(doc('soi-tho.js'), "importScripts('soi-core.js?v=9', 'soi-may.js?v=5');", '')])
+tho = '\n'.join([doc('soi-core.js'), doc('soi-may.js'), thay(doc('soi-tho.js'), "importScripts('soi-core.js?v=10', 'soi-may.js?v=5');", '')])
 mo_tho = f"try {{ SoiLap.tho = URL.createObjectURL(new Blob([{json.dumps(tho)}], {{ type: 'text/javascript' }})); }} catch {{ /* đo ngay trên trang */ }}"
 js = '\n'.join([gia] + [doc(p) for p in ['soi-core.js', 'soi-may.js', 'soi-ban.js', 'soi-giong-moc.js', 'soi-am.js', 'soi-san.js']] + [lap, mo_tho, soi, mo])
 tai = {'anh': anh, 'giong': uri('art/giong/soi.mp3', 'audio/mpeg')}

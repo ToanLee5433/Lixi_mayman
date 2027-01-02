@@ -361,7 +361,7 @@ const SoiCore = (() => {
         for (const i of xom) if (v.p[i].song) { const ke = canhHai(i); v.p[i].ghi.push({ d: v.d, k: 'hang', n: ke.filter(raSoi).length, ai: ke }); }
         if (v.cam >= 0 && !v.p[v.cam].song) v.cam = -1;
         v.so = S.cfg.soTao ? ds.slice() : []; // những người được viết sớ để lại (luật nhà, mặc định tắt)
-        v.log.push({ d: v.d, k: 'dem', ra: ds, can: v.soiChon, can2: v.soiChon2, dung, cuu, doc, say, kep: v.cam, moi });
+        v.log.push({ d: v.d, k: 'dem', ra: ds, can: v.soiChon, can2: v.soiChon2, dung, cuu, doc, say, kep: v.cam, moi, boi: soiAi, boiSoi: soiAi >= 0 && raSoi(soiAi), mut: cap, canh: trong, tai: nghe, trang: anSoi, tuan: ban, dia: moiLan, oan: vuOan }); // chỉ lộ lúc tàn cuộc
         chang(S, 'sang', ra.length ? gio(S).sang : gio(S).sangYen, now);
         baoTin(S, ra.length ? 'sang' : 'yen', { ra: ds, ...(v.cam >= 0 ? { cam: v.cam } : {}) });
         if (!v.sau) v.sau = 'ban';
