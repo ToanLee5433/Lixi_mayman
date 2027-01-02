@@ -874,8 +874,8 @@ def tam_dau_rong(gan):
 def co_rong(ben, y, goc, gan):
     """Cổ rồng uốn từ sau gáy vòng xuống, ôm góc khám rồi nhập vào thân chạm ở sườn; khoang sáng tối làm vảy."""
     A, zf = float(noi_suy(RONG, y)), float(noi_suy(TRUOC, y))
-    duong_ = [(goc[0], goc[1] - .020, goc[2] - .030), (ben * (A - .078), y - .112, zf + .028), (ben * (A - .040), y - .166, zf + .026),
-              (ben * (A + .016), y - .120, zf - .006), (ben * (A * .97 + .016), y - .036, .222), (ben * (A * .97 + .004), y + .006, .165)]
+    duong_ = [(goc[0], goc[1] - .018, goc[2] - .030), (ben * (A - .066), y - .084, zf + .028), (ben * (A - .036), y - .122, zf + .020),
+              (ben * (A - .002), y - .112, zf - .010), (ben * (A * .97 + .018), y - .052, .220), (ben * (A * .97 + .004), y + .006, .165)]
     P = np.array(duong(duong_, 4 if gan else 1), dtype=float)
     canh = 7 if gan else 4
     R = np.interp(np.linspace(0, 1, len(P)), np.linspace(0, 1, 6), (.028, .031, .030, .030, .027, .016))
@@ -887,7 +887,7 @@ def co_rong(ben, y, goc, gan):
     m = Manh()
     m.ong(P, R, mau.reshape(-1, 4), canh=canh)
     if gan:                                                                 # kỳ lưng nhọn phía ngoài khúc uốn
-        tam = np.array((ben * (A - .040), y - .085, zf))
+        tam = np.array((ben * (A - .038), y - .060, zf))
         for i in range(2, len(P) - 4, 2):
             ra = P[i] - tam
             ra[2] = .0
