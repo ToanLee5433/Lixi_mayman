@@ -101,7 +101,7 @@ export const SO = {
     mungtet: 'Tục "mùng Một Tết cha, mùng Hai Tết mẹ, mùng Ba Tết thầy": mùng Một chúc bên nội, mùng Hai về bên ngoại, mùng Ba thăm thầy cô.'
 };
 // Nghe ra mục đang nhắc khi trang không gửi kèm mã (bản cũ, hay câu nói tiếp).
-const NHAC = [[/tien len|chat heo|tlmn/, 'tienlen'], [/la cuoi|uno/, 'lacuoi'], [/chen cho/, 'chencho'], [/no nhu phao|noi xao/, 'phao'], [/du xuan|ruoc loc/, 'duxuan'], [/de chay|me dem|tron me/, 'dechay'],
+const NHAC = [[/tien len|chat heo|tlmn/, 'tienlen'], [/la cuoi|uno|\bla (ho hang|ngu nuong|quay xe|khach toi|doi gio)\b/, 'lacuoi'], [/chen cho/, 'chencho'], [/no nhu phao|noi xao/, 'phao'], [/du xuan|ruoc loc/, 'duxuan'], [/de chay|me dem|tron me/, 'dechay'],
     [/ve doan|tam sao|thi ve/, 'vedoan'], [/gop qua/, 'gopqua'], [/ngu phuc/, 'nguphuc'], [/bau cua/, 'baucua'], [/lo to\b|loto/, 'loto'], [/an quan/, 'oanquan'], [/do vui/, 'dovui'], [/ngu qua/, 'nguqua'],
     [/ong (tao|cong)\b/, 'ongtao'], [/\b(mung|mong) (1|2|3|mot|hai|ba)\b/, 'mungtet'],
     [/ong do|xin chu/, 'xinchu'], [/phao hoa/, 'phaohoa'], [/gieo que|xin que/, 'que'], [/tao phong|mo phong/, 'taophong'], [/vao phong|ma phong|nhap ma/, 'vaophong'], [/bao giat/, 'giat'], [/gui bao|gui li xi/, 'guibao'],
@@ -141,14 +141,14 @@ const TRO_LY = 'Bạn là Dê Lộc, chú dê trợ lý của web Tết "Lì Xì
     '"lenh" chỉ điền khi người dùng muốn mở, chơi, làm hay hỏi đúng mục đó, hoặc kêu chán; chuyện trò, hỏi kiến thức, tâm sự thì để "". Không đọc mã ra trong traLoi. Mã: ' + Object.entries(LENH).map(([id, ten]) => maGon(id, ten)).join(', ') + '. ' +
     'JSON đúng thứ tự: {"khanCap": true nếu có dấu hiệu muốn tự hại, tự tử hay đang bị bạo hành, còn lại false, "traLoi": chuỗi, "lenh": "" hoặc mã}.';
 // Mấy đoạn dặn dưới đây chỉ cần khi câu hỏi đụng tới, và sổ ngày Tết cũng vậy: đỡ tốn hạn mức cho mọi câu khác.
-const BUON = /\b(buon|khoc|chia tay|that tinh|chan doi|chan nan|co don|tui than|ap luc|lo lang|lo qua|so qua|met moi|met qua|stress|that nghiep|mat viec|thi truot|thi rot|truot phong van|qua doi|mat roi|bi om|om nang|khong rep|ko rep|k rep|bo roi|khong ve (que |nha )?duoc|cai nhau|chay tui|het tien|no nan)\b/;
+const BUON = /\b(buon|khoc|chia tay|that tinh|chan doi|chan nan|co don|tui than|ap luc|lo lang|lo qua|so qua|met moi|met qua|stress|that nghiep|mat viec|thi truot|thi rot|truot phong van|qua doi|mat roi|bi om|om nang|bi benh|nam vien|nhap vien|khong rep|ko rep|k rep|bo roi|khong ve (que |nha )?duoc|cai nhau|chay tui|het tien|no nan)\b/;
 // Có phép tính thì bắt mô hình tính ra miệng trước rồi mới kết luận, và bớt ngẫu hứng: nó hay đoán sai đáp số.
 const SO_CHU = '(\\d+|mot|hai|ba|bon|nam|sau|bay|tam|chin|muoi|tram|nghin|trieu)';
 const TOAN = new RegExp('\\d ?[-+*x:/] ?\\d|' + SO_CHU + ' (cong|tru|nhan|chia)\\b|\\b(cong|tru|nhan|chia) (cho |voi )?' + SO_CHU + '\\b|\\d.*\\b(bang may|bao nhieu|may phan|con may)\\b|\\bchia \\d|\\b(bai toan|phep tinh)\\b');
 const cauVua = tin => khongDau(tin.filter(m => m.vai === 'user').slice(-2).map(m => m.chu).join(' '));
 export const laToan = tin => TOAN.test(cauVua(tin));
 const DAN_THEM = [
-    [BUON, 'Người này đang buồn hay bực. Câu đầu nhắc lại đúng chuyện họ vừa kể và nói ra cảm xúc đó, chưa khuyên. Câu sau hỏi một câu để họ kể thêm, hoặc gợi một việc nhỏ hợp đúng chuyện đó. Không đùa, không chúc vui, không nói "đừng buồn", không khuyên chung chung kiểu dọn dẹp, nghe nhạc, không rủ chơi; lenh để "", trừ khi họ tự xin chơi. '],
+    [BUON, 'Người này đang buồn hay bực. Nói như một người bạn đang ngồi nghe. Câu đầu đáp đúng chuyện cụ thể họ vừa kể, bằng lời của mình, đừng mở bằng "Bạn đang thấy". Câu sau hỏi thăm đúng chuyện đó, hoặc gợi một việc nhỏ làm được ngay. Không đùa, không chúc vui, không nói "đừng buồn", không khuyên chung chung kiểu dọn dẹp, nghe nhạc, không rủ chơi; lenh để "", trừ khi họ tự xin chơi. '],
     [TOAN, 'Gặp phép tính thì nói phép tính trước, ví dụ "mười trừ bốn còn sáu", rồi mới kết luận. '],
     [/\b(ke|chuyen|truyen|co tich|su tich|cong thuc|cach lam|cach nau|mon|xeo|ca khia|troll)\b/, 'Nếu được nhờ kể chuyện hay sự tích: 6 đến 8 câu ngắn, có mở, có thắt, có kết, nhân vật có tên; sự tích thì kể tới đoạn kết; xin ngắn thì 4 câu vẫn đủ kết. Chuyện cười thì dựng tình huống rồi chốt một câu bất ngờ. Công thức thì đủ nguyên liệu kèm lượng, các bước theo thứ tự, một mẹo nhỏ. Chúc xéo thì có một hình ảnh cụ thể buồn cười, không chê ngoại hình. Những loại này được dài tới 150 chữ. '],
     [/\b(chuc|tho|viet|cau doi|ngan|chuyen|ke)\b/, 'Làm đúng yêu cầu: giới hạn số chữ thì đếm; thơ 4 câu là 4 dòng ngăn bằng \\n, có vần; xin ngắn hơn thì còn chừng một nửa; nhờ viết lời chúc thì chỉ trả đúng một lời chúc, không mày tao. '],

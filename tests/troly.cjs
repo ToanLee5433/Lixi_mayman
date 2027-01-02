@@ -56,6 +56,9 @@ for (const [id, v] of Object.entries(VIEC)) {
     }
 }
 // Danh sách mã AI được đề nghị phải nằm trong danh sách trang làm được
+// Hỏi một lá bài thì không trả nguyên bài cách chơi.
+for (const cau of ['trong lá cuối, lá họ hàng là lá gì', 'lá họ hàng là gì', 'lá quay xe trong lá cuối là gì']) assert.equal(hieu(cau), null, cau);
+assert.equal(hieu('cách chơi lá cuối')?.loai, 'chi');
 import('../may-chu/worker.mjs').then(({ LENH, khaySan, catKhay, GOI_Y }) => {
     for (const id of Object.keys(LENH)) assert.ok(VIEC[id], 'máy chủ đề nghị mã lạ: ' + id);
     for (let i = 0; i < 5; i++) catKhay(GOI_Y[0], { traLoi: 'c' + i });

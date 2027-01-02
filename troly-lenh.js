@@ -151,6 +151,8 @@ const TroLyLenh = (() => {
         const ma = /\b(vao phong|ma phong|nhap ma)\b/.test(plain) ? (plain.match(/\d[\d ]{4,}\d/) || [''])[0].replace(/ /g, '') : '';
         if (ma.length === 6 || ma.length === 7) return { loai: 'mo', id: 'vaophong', ma };
 
+        // "Lá họ hàng là lá gì" hỏi một lá bài, không phải cách chơi cả trò hay Đấu trí họ hàng: để Dê trả lời đúng lá đó.
+        if (/\bla (ho hang|ngu nuong|quay xe|khach toi|doi gio)\b/.test(plain)) return null;
         if (!coTen) return null;
         const [ten, id, cau, , rest] = coTen;
         // Hỏi cách chơi: cho phép vài chữ thừa
