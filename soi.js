@@ -330,7 +330,7 @@ const Soi = (() => {
             }
             else if (t.k === 'sang') { am('ga'); tua('Trời sáng rồi', '', 1.6); lichRa(ra, 'dem'); }
             else if (t.k === 'yen') { am('ga'); tua('Cả làng bình yên', 'Đêm qua không ai phải đi', 3); dienCanh(async () => { await S.cho(1.2); am('len'); S.mung(); }); }
-            else if (t.k === 'duoi') { am('chieng'); lichRa(ra, ra.length > 1 ? 'phao-doi' : 'phao', t.bom); }
+            else if (t.k === 'duoi') { am('chieng'); lichRa(ra, ra.length > 1 ? 'phao-doi' : 'phao', t.bom || t.anVa); }
             else if (t.k === 'no') { tua('Đì đoàng!', '', 1.6); lichRa(ra, ra.length > 1 ? 'phao-doi' : 'phao'); }
             else if (t.k === 'xit') { am('thoi'); tua('Pháo xịt', 'Không ai bị kéo theo', 2.6); dienCanh(async () => { const s = st(t.ai); if (s) S.khoiBung(s, 12); await S.cho(.8); }); }
             else if (t.k === 'lai') { am('chieng'); am('trong', .3); tua('Hoà phiếu!', 'Bỏ lại một lần', 2.4); }
@@ -370,7 +370,7 @@ const Soi = (() => {
             const ai = t.ai !== undefined ? esc(ten(t.ai)) : '';
             const ra = (t.ra || []).map(i => `<b>${esc(ten(i))}</b>`).join(' và ');
             const khoaCau = t.k === 'mo' ? 'mo' : t.k === 'het' ? 'het_' + t.phe : t.bom ? 'bom' : t.k;
-            const cau = cauLoi(khoaCau, t.loi) || LOI_DU[khoaCau] || '';
+            const cau = t.anVa && t.k === 'het' ? 'Bà Mất Gà ăn vạ thành công. Cả làng mắc bẫy.' : cauLoi(khoaCau, t.loi) || LOI_DU[khoaCau] || '';
             const them = { sang: ra ? ` Vắng ${ra}.` : '', duoi: ra ? ` (${ra})` : '', bien: ` <b>${ai}</b>, nói đi.`, phan: ` <b>${ai}</b>.`, go: ` <b>${ai}</b>.`, phao: ` (<b>${ai}</b>)`, no: ra ? ` ${ra} đi theo.` : '' }[t.k] || '';
             if (t.k === 'so') return `${cau} <b>${ai}</b> để lại: “Coi chừng <b>${esc(ten(t.x))}</b>”.`;
             if (t.k === 'mo') return `${cau} Làng có ${t.n} người, trong đó ${t.soi} sói.`;
@@ -408,7 +408,7 @@ const Soi = (() => {
             hienLoi(loiTin(t));
             hangDoc = hangDoc.filter(([l]) => !LOI_NHAC.test(l));
             // Câu mở màn chỉ kể ở ván đầu của làng; làng chọn đi nhanh thì khỏi kể.
-            if (!(t.k === 'mo' && (v.soVan > 1 || v.cfg.nhanh))) doc(loai, t.loi);
+            if (!(t.k === 'mo' && (v.soVan > 1 || v.cfg.nhanh) || t.anVa && t.k === 'het')) doc(loai, t.loi);
             if (t.k === 'mo') doc('chia', 0);
             if (['dem', 'sang', 'yen', 'bo', 'het'].includes(t.k)) rung(t.k === 'dem' ? [60, 80, 60] : [120]); // ai cũng rung như nhau
             dienTin(t);

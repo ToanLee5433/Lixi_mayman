@@ -271,7 +271,7 @@ const duoiNguoi = (S, x, ai) => { toiBo(S); for (const i of ai) lam(S, i, { t: '
     assert.notEqual(S.van.pha, 'het', 'bà không bỏ phiếu thì không tính'); assert.equal(S.van.p[1].hoaBom, true);
     S = moiVan(); lam(S, 0, { t: 'chon', x: 2 }); qua(S);
     assert.equal(S.van.p[1].hoaBom, true); assert.ok(S.van.p[1].ghi.some(g => g.k === 'matno'));
-    S.van.d = 2; duoiNguoi(S, 1, [0, 3, 4]); assert.equal(S.van.thang.phe, 'bom'); assert.deepEqual(S.van.thang.ai, [1]);
+    S.van.d = 2; duoiNguoi(S, 1, [0, 3, 4]); assert.equal(S.van.thang.phe, 'no', 'ăn vạ thành công vẫn là Bà Mất Gà thắng'); assert.deepEqual(S.van.thang.ai, [1]);
 }
 { // Có phiên phân trần thì tính lá "đuổi" cuối cùng của bà.
     for (const duoi of [true, false]) {

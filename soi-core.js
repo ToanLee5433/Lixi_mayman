@@ -50,7 +50,7 @@ const SoiCore = (() => {
     // Bộ vai chọn sẵn cho từng cỡ làng, đã cho máy chơi thử để cân (tools/can-bang-soi.cjs). Số đầu là tổng số sói.
     const BO = {
         moi: { 5: '1 boi phao', 6: '1 boi neu', 7: '2 boi neu lang phao', 8: '2 boi neu phao hang', 9: '2 boi neu phao', 10: '2 boi neu lang phao', 11: '2 boi neu phao tho', 12: '3 boi neu lang phao tho', 13: '3 boi neu phao tho', 14: '3 boi neu lang phao tho', 15: '3 boi neu lang phao tho hang', 16: '3 boi neu lang phao tho truong' },
-        quen: { 5: ['1 neu phao'], 6: ['2 boi neu lang'], 7: ['2 boi neu'], 8: ['2 boi neu lang bom'], 9: ['2 boi lang phao non bom'], 10: ['2 boi neu lang phao mai no'], 11: ['2 boi neu lang phao truong non bom'], 12: ['3 boi neu lang phao mai tho truong no'], 13: ['3 boi neu lang phao mai tho non no trang'], 14: ['3 boi neu lang phao mai tho truong con no trang'], 15: ['3 boi neu lang phao mai tho ruou hang non no trang'], 16: ['3 boi neu lang phao mai tho truong tuan nha con no trang'] },
+        quen: { 5: ['1 neu mai'], 6: ['2 boi truong lang'], 7: ['2 trao con boi neu'], 8: ['2 boi canh lang bom'], 9: ['2 boi lang phao non bom tuan'], 10: ['2 nha boi neu lang mut no'], 11: ['2 boi hang lang phao non bom tho no'], 12: ['3 boi neu lang phao mai hang truong no'], 13: ['3 boi lang phao mai ruou non no trang'], 14: ['3 con boi neu lang hang mai tuan truong non no trang'], 15: ['3 boi truong lang mut mai tuan ruou hang non no trang'], 16: ['3 boi neu lang phao truong ruou tuan non con no trang'] },
         loan: { 5: ['1 mai tuan'], 6: ['1 mut neu'], 7: ['2 boi canh phao bom'], 8: ['2 boi mut canh non bom'], 9: ['2 boi con ruou tuan bom'], 10: ['2 canh tuan boi non dia'], 11: ['3 trao boi neu hang mut trang'], 12: ['3 nha tai boi neu lang canh ruou dia'], 13: ['3 non con boi neu mut ruou mai no dia'], 14: ['3 tai nha boi lang phao neu hang mut bom trang'], 15: ['3 tai boi neu lang mut ruou truong trang dia no'], 16: ['3 non nha trao boi neu lang mut hang tuan canh bom ho'] }
     };
     // Số đo của chính các bộ trên: [% làng thắng, % sói thắng, số ván người máy chơi, % ván mỗi phe thứ ba thắng]. Trống là chưa đo.
@@ -476,8 +476,10 @@ const SoiCore = (() => {
         const no = nguoiVan(S).find(k => v.p[k].doiDuoc);
         if (bom) p.lat = true;
         if (no !== undefined) { v.p[no].doiDuoc = false; v.p[no].lat = true; }
-        baoTin(S, 'duoi', { ra: ra.map(c => c[0]), bom, ...(no !== undefined ? { no } : {}) });
-        if (bom) ketThuc(S, 'bom', now, [i]); else if (no !== undefined) ketThuc(S, 'no', now, [no]);
+        // Bà Mất Gà ăn vạ thành công vẫn là Bà Mất Gà thắng, không phải Thằng Bờm.
+        const anVa = bom && p.vai === 'no';
+        baoTin(S, 'duoi', { ra: ra.map(c => c[0]), bom: bom && !anVa, ...(anVa ? { anVa } : {}), ...(no !== undefined ? { no } : {}) });
+        if (bom) { ketThuc(S, anVa ? 'no' : 'bom', now, [i]); if (anVa) v.tin.at(-1).anVa = true; } else if (no !== undefined) ketThuc(S, 'no', now, [no]);
     }
     function hetPhan(S, now) {
         const v = S.van, phieu = Object.values(v.phan), d = phieu.filter(x => x).length;
