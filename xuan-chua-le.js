@@ -2,7 +2,7 @@
 // Các tờ thao tác bằng tay ở xuan-le-nghi.js.
 // Web không nhận tiền, không xin xỏ được mất; web không hỏi và không lưu điều người chơi khấn. Cảnh ở xuan-chua.js.
 import { nghiLe, KHAN, ngayKhan, choDung } from './xuan-le-nghi.js?v=ln5';
-import { DIEM, leDen } from './xuan-le-diem.js?v=cd21';
+import { DIEM, leDen } from './xuan-le-diem.js?v=cd22';
 
 const Z0 = -300, PI = Math.PI;
 
@@ -11,13 +11,16 @@ const KE = [ // [tên, x, y, z, lời kể, máy đứng cách bao xa]
     ['A Di Đà tiếp dẫn', 0, 2.2, -12.0, 'Pho Phật A Di Đà đứng ngay trước bệ Tam Bảo, một tay buông xuống đón người về cõi lành, một tay đặt ngang thân.', 4.6, 2.2],
     ['Phổ Hiền', -1.9, 2.7, -12.9, 'Bồ Tát Phổ Hiền chắp tay ngồi đài sen trên lưng voi trắng, ở bên trái ban Tam Bảo nhìn từ ngoài vào. Voi tượng cho sức bền làm trọn hạnh lành.', 4.2, 2.75],
     ['Văn Thù', 1.9, 2.7, -12.9, 'Bồ Tát Văn Thù chắp tay ngồi trên lưng sư tử xanh, ở bên phải ban Tam Bảo nhìn từ ngoài vào. Sư tử tượng cho trí tuệ không sợ hãi.', 4.2, 2.75],
-    ['Quan Âm nhiều tay', 0, 3.15, -13.9, 'Pho Quan Âm nhiều tay ngồi đài sen ở lớp giữa ban Tam Bảo, trước ba pho Tam Thế. Đôi tay trước ngực chắp lại, đôi tay trong lòng kết ấn, các tay kia xoè sang hai bên.', 5.2, 3.6],
-    ['Tam Thế', 1.5, 4.3, -15.2, 'Ba pho Tam Thế ngự đài sen ở bậc cao nhất của Tam bảo, tượng trưng cho chư Phật quá khứ, hiện tại và vị lai. Hai tay kết ấn thiền định.', 5.6, 3.85],
+    ['Quan Âm nhiều tay', 0, 3.31, -13.9, 'Pho Quan Âm nhiều tay ngồi đài sen ở lớp giữa ban Tam Bảo, trước ba pho Tam Thế. Đôi tay trước ngực chắp lại, đôi tay trong lòng kết ấn, các tay kia xoè sang hai bên.', 5.2, 3.76],
+    ['Tam Thế', 1.5, 4.54, -15.2, 'Ba pho Tam Thế ngự đài sen ở bậc cao nhất của Tam bảo, tượng trưng cho chư Phật quá khứ, hiện tại và vị lai. Hai tay kết ấn thiền định.', 5.6, 4.09],
     ['Thích Ca sơ sinh', 3.35, 1.9, -11.4, 'Tượng Phật lúc mới sinh đứng giữa vòng chín rồng, một tay chỉ trời, một tay chỉ đất. Nhiều chùa miền Bắc đặt ở bậc thấp, gần người đi lễ nhất.', 4.2],
     ['Chuông gia trì', -2.3, 1.05, -10.35, 'Tiếng chuông mở đầu, kết thúc khóa lễ và báo từng lạy, để cả điện cùng cúi một nhịp.', 3.6],
     ['Mõ', 1.7, .95, -10.08, 'Mõ giữ nhịp tụng kinh. Mõ tạc hình cá vì cá không bao giờ nhắm mắt, nhắc người tu chớ lơ là.', 3.6],
     ['Hương vòng', 1.9, 4.45, -8.9, 'Vòng hương lớn treo cao, cháy chậm suốt ngày đêm, bên dưới thả một dải giấy cầu an.', 4],
-    ['Đức Thánh Hiền', 6.15, 2.5, -5.6, 'Ban Đức Thánh Hiền, thường được hiểu là ngài A Nan, người học trò nghe nhiều nhớ lâu nhất của Phật.', 4.6],
+    ['Hộ pháp Khuyến Thiện', 4.2, 1.5, -7.6, 'Ông Thiện, vị Hộ pháp khuyến điều lành: mặt sáng, hiền, tay giơ viên ngọc, ngồi trên mình lân.', 4.2, 1.6, 1.2],
+    ['Hộ pháp Trừng Ác', -4.2, 1.5, -7.6, 'Ông Ác, vị Hộ pháp răn điều dữ: mặt đỏ, mắt mở to, tay giữ cán binh khí, ngồi trên mình lân.', 4.2, 1.6, 1.2],
+    ['Đức Thánh Hiền', 6.15, 1.45, -5.6, 'Ban Đức Thánh Hiền, thường được hiểu là ngài A Nan, người học trò nghe nhiều nhớ lâu nhất của Phật.', 4.6, 2.35, 1.1],
+    ['Đức Ông', -6.15, 1.45, -5.6, 'Ban Đức Ông, vị coi giữ đất đai, cửa chùa. Pho giữa râu bạc, mũ đỏ, hai vị quan đội mũ cánh chuồn ngồi hầu hai bên, ba vị nữa ngồi trên bậc cao phía sau.', 4.6, 2.35, 1.12],
     ['Hòm công đức', -2.05, 1.0, -11.0, 'Hòm tiền dầu nhang góp vào việc giữ gìn chùa. Công đức tùy tâm, không phải cứ nhiều tiền là nhiều phúc. Ở đây chỉ là tượng trưng.', 3.4]
 ];
 
@@ -69,7 +72,7 @@ export async function diLe(m) {
     const mayH = (ex, ey, ez, nx, ny, nz, f = 56) => { S.may = { e: [ex, ey, ZH + ez], n: [nx, ny, ZH + nz], f, xa: 0 }; };
     const dungH = (x, z, h = PI) => { p.x = x; p.z = ZH + z; p.h = h; };
     async function moQuanThe(hoiNao) {
-        const mo = await doi(import('./xuan-hoi-canh.js?v=cd21')); ZH = mo.ZH; quanThe = canh.hoi(mo.dungHoi); await doi(quanThe.san);
+        const mo = await doi(import('./xuan-hoi-canh.js?v=cd22')); ZH = mo.ZH; quanThe = canh.hoi(mo.dungHoi); await doi(quanThe.san);
         c.ngoai = true; c.dem = false; c.hoi = hoiNao; c.san = () => []; S.anToi = false; p.y = 0; p.v = 0; p.dang = ''; p.tay = ''; p.ti = .9;
     }
     /** Vẽ xong khung hình đầu của cảnh mới thì màn chờ mới mờ đi. */
@@ -87,7 +90,7 @@ export async function diLe(m) {
     const chang = async (ten, chu, nut) => { const $v = bang(ten, chu, `<button class="btn btn-gold btn-block" data-v="g">${nut}</button>`); await bam($v('g')); an(); };
     /** Đi dạo tự do quanh chùa (sơ đồ chạm để đi). Đang đứng ở cảnh ngoài trời. */
     async function dao(batDau, xong) {
-        const mo = await doi(import('./xuan-keo-dao.js?v=cd21')); het();
+        const mo = await doi(import('./xuan-keo-dao.js?v=cd22')); het();
         await mo.daoChua(m, { dungH, mayH, bang, doi, het, ZH }, { batDau, xong }); an();
     }
     /** Ngày thường: qua tam quan ngoại, đi vòng đường hồ, qua cổng đá bên tam quan nội tới trước chùa Phật. */
@@ -270,7 +273,7 @@ export async function diLe(m) {
         toanCanh(); S.nhinDuoc = true; S.nhin = [0, 0]; banLe = DIEM.chinhDien;
         $v = bang('Đợi một tuần hương', 'Hương đang cháy. Kéo để nhìn quanh, chạm chấm vàng để nghe chuyện, không cần vội.', `<div class="ln-tuan" aria-hidden="true"><i></i></div><div class="cap-nut"><button class="btn" data-v="ke">Chỗ kế tiếp</button><button class="btn btn-gold" data-v="g">Xin hạ lễ</button></div>`, false);
         diem = document.createElement('div'); diem.className = 'xuan-diem'; diem.innerHTML = KE.map((k, i) => `<button data-k="${i}">${k[0]}</button>`).join(''); nen.append(diem);
-        const nut = [...diem.children]; let dangKe = -1; $v('ke').onclick = () => nut[(dangKe + 1) % nut.length].onclick(); nut.forEach((b, i) => { b.onclick = () => { dangKe = i; const [ten, x, y, z, loi, xa, ny = y - .15] = KE[i], h = Math.atan2(-x * .8, 5 - z * .18); S.nhin = [0, 0]; may(x + Math.sin(h) * xa * .75, Math.max(2.1, Math.min(3.4, ny + .45)), Math.min(-1.2, z + Math.cos(h) * xa), x, ny, z, 48); nen.querySelector('.xuan-le h2').textContent = ten; nen.querySelector('.xuan-le [data-v=loi]').textContent = loi; nut.forEach(q => q.classList.toggle('chon', q === b)); keu(ten === 'Chuông gia trì' ? 'chuong' : ten === 'Mõ' ? 'cac' : 'giay', { vol: .7 }); if (ten === 'Chuông gia trì') c.chuong++; }; });
+        const nut = [...diem.children]; let dangKe = -1; $v('ke').onclick = () => nut[(dangKe + 1) % nut.length].onclick(); nut.forEach((b, i) => { b.onclick = () => { dangKe = i; const [ten, x, y, z, loi, xa, ny = y - .15, rong = 0] = KE[i], h = Math.atan2(-x * .8, 5 - z * .18), ex = x + Math.sin(h) * xa * .75, ey = Math.max(2.1, Math.min(3.4, ny + .45)), ez = Math.min(-1.2, z + Math.cos(h) * xa); let goc = 48; if (rong) goc = Math.min(68, Math.max(48, 360 / Math.PI * Math.atan(rong / Math.hypot(ex - x, ey - ny, ez - z) / (nen.clientWidth / nen.clientHeight)))); S.nhin = [0, 0]; may(ex, ey, ez, x, ny, z, goc); nen.querySelector('.xuan-le h2').textContent = ten; nen.querySelector('.xuan-le [data-v=loi]').textContent = loi; nut.forEach(q => q.classList.toggle('chon', q === b)); keu(ten === 'Chuông gia trì' ? 'chuong' : ten === 'Mõ' ? 'cac' : 'giay', { vol: .7 }); if (ten === 'Chuông gia trì') c.chuong++; }; });
         const dat = () => { if (!diem?.isConnected || m.dongRoi()) return; const day = nen.querySelector('.xuan-le')?.getBoundingClientRect(), W = nen.clientWidth, dung2 = [];
             nut.forEach((b, i) => { const [, x, y, z] = KE[i], [sx, sy, truoc] = canh.chieu(x, y, Z0 + z); let an2 = !truoc || sx < 40 || sx > W - 40 || sy < 70 || (day && sx > day.left - 30 && sx < day.right + 30 && sy > day.top - 24); if (!an2) { let yy = sy; for (let k = 0; k < 4 && dung2.some(([a, d]) => Math.abs(a - sx) < 46 && Math.abs(d - yy) < 46); k++) yy += 46; an2 = dung2.some(([a, d]) => Math.abs(a - sx) < 46 && Math.abs(d - yy) < 46); if (!an2) { dung2.push([sx, yy]); b.style.transform = `translate(${Math.round(sx)}px,${Math.round(yy)}px) translate(-50%,-50%)`; } } b.hidden = an2; });
             requestAnimationFrame(dat); }; dat();

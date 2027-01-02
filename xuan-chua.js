@@ -3,7 +3,7 @@
 import * as T from './three.js?v=188';
 import { tai as taiGoi } from './chay-canh.js?v=viec1';
 
-export const LU = [0, 0, 5.6], HOM = [2.05, 0, -11.0];
+export const LU = [0, 0, 5.6], HOM = [2.05, 0, -11.0], HP = [4.2, 0, -7.6];
 export const Z0 = -300; // cửa chùa nằm ở z = Z0, đi vào là z giảm dần, bàn Phật ở Z0 - 15
 const PI = Math.PI;
 
@@ -91,7 +91,7 @@ sang(vW,N,V,k==2.?34.:k==1.?52.:12.,d,s);
 #endif
 
 float ngoai=smoothstep(-.02,.1,vW.z-(${Z0}.));
-float ao=mix(.52,1.,max(smoothstep(-.05,.85,vW.y),step(.5,N.y)))*mix(1.,.5,smoothstep(4.4,6.8,vW.y));
+float ao=mix(.52,1.,max(smoothstep(-.05,.85,vW.y),smoothstep(.2,.85,N.y)))*mix(1.,.5,smoothstep(4.4,6.8,vW.y));
 vec3 nen=mix(vec3(.110,.066,.050)+vec3(.100,.066,.052)*(N.y*.5+.5),vec3(.052,.060,.130)+vec3(.04,.045,.09)*(N.y*.5+.5),ngoai)*(.85+uSang*.85);
 vec3 cua=mix(vec3(.15,.11,.10),vec3(.10,.09,.13),ngoai)*max(dot(N,normalize(vec3(.22,.35,.9))),0.)*(.75+uSang*.55);
 vec3 o=c*(nen+cua+d*(.62+.45*uSang))*ao;
@@ -137,6 +137,14 @@ function anh(w, h, ve) { const c = document.createElement('canvas'); c.width = w
 const CHU = 'Phudu,"Be Vietnam Pro",sans-serif';
 function khung(c, w, h, vien = 16) { c.fillStyle = '#e8b040'; c.fillRect(0, 0, w, h); c.fillStyle = '#5a0a0a'; c.fillRect(vien * .55, vien * .55, w - vien * 1.1, h - vien * 1.1); c.fillStyle = '#f0c050'; c.fillRect(vien, vien, w - vien * 2, h - vien * 2); c.fillStyle = '#86100c'; c.fillRect(vien + 5, vien + 5, w - vien * 2 - 10, h - vien * 2 - 10); }
 /** Ván sơn son chạm hoa dây thếp vàng, chỗ của câu đối. */
+const hoanhPhi = () => anh(1280, 240, (c, w, h) => {
+    const o = (x, rong) => { c.fillStyle = '#7c110b'; c.fillRect(x, 22, rong, h - 44); c.strokeStyle = '#d89a34'; c.lineWidth = 6; c.strokeRect(x + 3, 25, rong - 6, h - 50); };
+    c.fillStyle = '#4a0a07'; c.fillRect(0, 0, w, h); c.strokeStyle = '#e0a838'; c.lineWidth = 12; c.strokeRect(6, 6, w - 12, h - 12);
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '600 150px "Noto Serif CJK TC","Noto Serif TC","Songti TC",SimSun,"MS Mincho",serif';
+    let x = 26; o(x, 62); x += 72;
+    for (const chu of '光燈月日') { o(x, 220); c.fillStyle = '#f2c35a'; c.fillText(chu, x + 110, h / 2 + 6); x += 230; if (x < w - 230) { o(x, 62); x += 72; } }
+    o(x, w - 26 - x);
+});
 const vanCham = () => anh(160, 960, (c, w, h) => { khung(c, w, h, 14); c.strokeStyle = '#e0a838'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); for (let y = 60; y <= h - 60; y += 6) c.lineTo(w / 2 + Math.sin(y / 46) * 30, y); c.stroke(); for (let i = 0; i < 9; i++) { const y = 100 + i * 95, d = i % 2 ? 1 : -1, x = w / 2 + Math.sin(y / 46) * 30; c.fillStyle = '#f0c050'; for (let j = 0; j < 6; j++) { const a = j / 6 * PI * 2; c.beginPath(); c.ellipse(x + Math.cos(a) * 17, y + Math.sin(a) * 17, 12, 7, a, 0, 7); c.fill(); } c.fillStyle = '#86100c'; c.beginPath(); c.arc(x, y, 7, 0, 7); c.fill(); c.beginPath(); c.moveTo(x, y + 30); c.quadraticCurveTo(x + d * 44, y + 36, x + d * 30, y + 62); c.stroke(); } });
 /** Chạm lộng: dây lá, hoa sen vàng trên nền son. */
 const chamTro = (w = 1024, h = 512) => anh(w, h, c => {
@@ -226,7 +234,8 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
         const t = tho(); t.them(dai(xs.map(x => [x, 5.35]), xs.map(x => [x, duoi(x)])), '#ffffff', 0); const m = luoi(t, mCham); m.position.z = -11.06;
         On(xs.map(x => [x, duoi(x), -11.03]), .045, VANG, 2); On(xs.map(x => [x, 5.36, -11.03]), .055, VANG, 2);
         for (const s of [-1, 1]) for (let k = 0; k < 3; k++) Ca(.09, .16, .06, s * (2.5 - k * .02), 2.28 - k * .27, -11, VANG, 2); }
-    tam(mCham, 3.9, .73, 0, 5.62, -10.7);
+    // Hoành phi 日月燈光 (Nhật Nguyệt Đăng Quang, đọc từ phải sang) theo ảnh Tam Bảo chùa Keo, VietnamPlus 01.11.2022
+    tam(coAnh(hoanhPhi()), 3.9, .73, 0, 5.62, -10.7);
 
     // ----- Bàn thờ ba tầng -----
     // Bệ sơn son, gờ chỉ vàng; mặt trước bậc ngoài là hai ván chạm rồng, các bậc trên là dải chạm hẹp
@@ -234,6 +243,16 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
     const bac = (w, h, d, z) => { H(w, h, d, 0, h / 2, z, LACSON, 1); H(w + .08, .05, d + .08, 0, h, z, CHIVANG, 2); H(w + .04, .06, d + .04, 0, h - .13, z, LACSON, 1); H(w + .06, .025, d + .06, 0, h - .18, z, CHIVANG, 2); H(w + .06, .08, d + .06, 0, .05, z, CHIVANG, 2); };
     bac(5.0, 1.55, 1.0, -13.2); bac(4.6, 2.3, 1.1, -14.3); bac(4.2, 2.75, 1.4, -15.7);
     for (const s of [-1, 1]) tam(mRong, 2.36, 1.14, s * 1.22, .72, -12.688);
+    // Ba pho Tam Thế và pho Chuẩn Đề ngồi trên bệ lục giác riêng, sơn son gờ vàng (ảnh Tam Bảo chùa Keo, Giác Ngộ 07.03.2025)
+    const beSau = (x, y, z, r, h) => {
+        const mat = (r0, r1, cao, yy, m, k) => vao.them(tru(r0, r1, cao, 6), m, k, { p: [x, yy, z], r: [0, PI / 6, 0] });
+        mat(r * 1.02, r * 1.1, .05, y + .025, CHIVANG, 2); mat(r * .9, r * .9, h - .08, y + h / 2, LACSON, 1); mat(r * 1.1, r, .045, y + h - .022, CHIVANG, 2);
+        const mz = z + r * .9 * .866 + .004, my = y + h / 2;
+        On(cung(16, t => [x + Math.cos(t * PI * 2) * .075, my + Math.sin(t * PI * 2) * h * .2, mz]), .008, VANG, 2, 4);
+        for (const s of [-1, 1]) On(cung(8, t => [x + s * (.1 + t * (r * .4 - .1)), my + Math.sin(t * PI * 2) * h * .13, mz]), .007, VANG, 2, 4);
+    };
+    for (const x of [-1.5, 0, 1.5]) beSau(x, 2.75, -15.35, .56, .24);
+    beSau(0, 2.3, -14.3, .6, .18);
     for (const [w, y, z] of [[4.5, 1.86, -13.738], [4.1, 2.47, -14.988]]) for (const s of [-1, 1]) tam(mRong, w / 2 - .06, .34, s * w / 4, y, z);
 
     // ----- Tượng: dáng ngồi thiền trên đài sen, vàng son, đặt cao và trang nghiêm -----
@@ -257,18 +276,42 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
         else { E(.265, .2, .262, 0, dau + .15, -.045, '#b8781e', 2, undefined, 20); E(.12, .11, .12, 0, dau + .34, -.05, '#b8781e', 2); E(.04, .05, .04, 0, dau + .47, -.05, '#ffd47a', 2); if (!nhe) for (let j = 0; j < 3; j++) for (let i = 0, n = 18 - j * 4; i < n; i++) { const a = (i + j * .5) / n * PI * 2, b = .3 + j * .34; if (Math.cos(a) > .5 && j === 0) continue; E(.036, .036, .036, Math.sin(a) * Math.cos(b) * .265, dau + .15 + Math.sin(b) * .2, Math.cos(a) * Math.cos(b) * .26 - .045, '#c8882a', 2, undefined, 7); } }
     }
     // Bậc cao nhất: ba pho Tam Thế, khối nặn theo ảnh chùa Keo (tools/art3d/tuong.py), tải sau; không tải được thì dùng tượng đơn giản
+    // Tượng nặn tải theo gói từng khu: bản nhẹ hiện ngay, máy khoẻ thay bản đẹp sau, lần lượt để khỏi tranh đường truyền
+    let hang = Promise.resolve();
+    const napTuong = (goiTen, xep) => {
+        const lay = (duoi, khuc) => taiGoi(null, `art/3d/${goiTen}${duoi}.bin?v=cd22`).then(kho => {
+            const cac = [];
+            xep((ten, x, y, z, co, ngang = 1) => { for (const q of kho[ten] || []) if (q.n === khuc) { const m = new T.Mesh(q.g, matTuong); m.position.set(x, y, z); m.scale.set(co * ngang, co, co * ngang); trong.add(m); cac.push(m); } });
+            return cac;
+        });
+        return lay('-nhe', 'xa').then(tam => { if (!nhe) hang = hang.then(() => lay('', 'gan')).then(() => { trong.remove(...tam); }).catch(e => console.warn(e)); });
+    };
     { const k = .9, cho = [-1.5, 0, 1.5];
-        taiGoi(null, `art/3d/chua-tuong${nhe ? '-nhe' : ''}.bin?v=cd19`).then(kho => {
-            const dat = (ten, x, y, z, co, ngang = 1) => { const m = new T.Mesh(kho[ten].find(q => q.n === (nhe ? 'xa' : 'gan')).g, matTuong); m.position.set(x, y, z); m.scale.set(co * ngang, co, co * ngang); trong.add(m); };
+        napTuong('chua-tuong', dat => {
             const ngoi = (x, day, z, co, than, ngang = 1) => { dat('dai_sen', x, day + .56 * co, z, co, ngang); for (const ten of than) dat(ten, x, day + .56 * co, z, co); };
-            for (const x of cho) ngoi(x, 2.72, -15.35, k, ['than_ngoi', 'dau_phat']);
+            for (const x of cho) ngoi(x, 2.96, -15.35, k, ['than_ngoi', 'dau_phat']);
             // lớp giữa, trước ba pho Tam Thế: Quan Âm Chuẩn Đề mười hai tay
-            ngoi(0, 2.3, -14.3, .86, ['than_cd', 'dau_cd', 'cd_tay'], 1.2);
+            ngoi(0, 2.46, -14.3, .86, ['than_cd', 'dau_cd', 'cd_tay'], 1.2);
             // hai góc trước: Phổ Hiền cưỡi voi trắng bên trái người xem, Văn Thù cưỡi sư tử xanh bên phải
             for (const [x, con, mu] of [[-1.9, 'voi', 'dau_ph'], [1.9, 'su_tu', 'dau_vt']]) { dat(con, x, 1.57, -13.2, .6); ngoi(x, 1.57 + .7 * .6, -13.25, .62, ['than_cd', mu, 'tay_bt']); }
             // đứng trước bệ: Phật A Di Đà tiếp dẫn
-            dat('dai_sen', 0, .74, -12.3, .42); dat('than_dung', 0, .74, -12.3, .8); dat('dau_phat', 0, .74 + 1.12 * .8, -12.3, .8);
-        }).catch(e => { console.warn(e); const t = tho(), cu = vao; vao = t; for (const x of cho) tuong(x, 2.72, -15.35, k); luoi(t); vao = cu; }); }
+            dat('dai_sen', 0, .74, -12.3, .42); dat('than_dung', 0, .74, -12.3, .8); dat('dau_phat', 0, .74 + 2.42 * .8 - 1.3 * .68, -12.3, .68);   // đầu nhỏ hơn thân cho đúng dáng người đứng
+        }).catch(e => { console.warn(e); const t = tho(), cu = vao; vao = t; for (const x of cho) tuong(x, 2.96, -15.35, k); luoi(t); vao = cu; }); }
+    // bệ gỗ kê sau hàng trên của ban Đức Ông
+    H(1.9, .07, .18, -6.15, 2.43, -5.98, SON, 1); H(1.9, .012, .02, -6.15, 2.44, -5.885, VANG, 2);
+    napTuong('chua-ban-ben', dat => {
+            // ban Đức Ông: pho chính, hai quan hầu ngồi lui sau
+            dat('than_duc_ong', -6.15, 1.51, -5.72, .82); dat('quan_hau_1', -6.84, 1.31, -5.93, .6); dat('quan_hau_2', -5.46, 1.31, -5.93, .6);
+            dat('quan_sau_1', -6.74, 2.46, -5.97, .5); dat('quan_sau_2', -6.15, 2.6, -5.99, .48); dat('quan_sau_3', -5.56, 2.46, -5.97, .5);
+            // ban Đức Thánh Hiền: pho chính, hai chú tiểu đứng hầu
+            dat('than_thanh_hien', 6.15, 1.51, -5.72, .84); dat('tieu_dong', 5.4, 1.31, -5.86, .74); dat('tieu_dong', 6.9, 1.31, -5.86, .74);
+    }).catch(e => console.warn(e));
+    // Hai pho Hộ pháp ở lớp chùa Hộ, trước Tam Bảo: ông Thiện bên phải người xem, ông Ác bên trái (theo lệ chung),
+    // hai đầu lân quay vào lối giữa. Khối nặn của luồng Hộ pháp (tuong_ho_phap.py), tải sau.
+    for (const s of [-1, 1]) { H(2.1, .34, 1.15, s * HP[0], .17, HP[2], '#6a100d', 1); H(2.18, .05, 1.23, s * HP[0], .345, HP[2], '#c9972f', 2); }
+    napTuong('chua-ho-phap', dat => {
+        for (const [ten, s] of [['ho_phap_ac', -1], ['ho_phap_thien', 1]]) dat(ten, s * HP[0], .37, HP[2], .9);
+    }).catch(e => console.warn(e));
     // bệ gỗ sơn son dưới pho đứng
     H(.7, .74, .5, 0, .37, -12.3, '#6a100d', 1); H(.76, .04, .56, 0, .72, -12.3, '#c9972f', 2);
     // Thích Ca sơ sinh đứng giữa vòng chín rồng
@@ -277,7 +320,7 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
     // Đèn hoa sen trên các tầng, thắp lần lượt từ ngoài vào
     const denSen = (x, y, z, dot, r = 0) => { Tr(.035, .05, .16, x, y, z, DONG, 2, 8); for (let i = 0; i < 7; i++) { const a = i / 7 * PI * 2; Ca(.032, .085, .018, x + Math.sin(a) * .07, y + .21, z + Math.cos(a) * .07, '#ff8ab0', 7, [Math.cos(a) * .6, a, 0], 8); } lua(x, y + .27, z, .34, dot, r); };
     [[2.42, 1.6, -12.76, 4], [1.32, 1.6, -12.78, 5], [.62, 1.6, -12.8, 6]].forEach(([x, y, z, dot]) => { for (const s of [-1, 1]) denSen(s * x, y, z, dot, s * x > 0 && x > 2 ? 2.6 : 0); });
-    for (const s of [-1, 1]) { denSen(s * 1.05, 2.35, -13.9, 7, 3.2); denSen(s * .88, 2.8, -15.1, 8, 3.2); denSen(s * 2.0, 2.8, -15.2, 8); }
+    for (const s of [-1, 1]) { denSen(s * 1.05, 2.35, -13.9, 7, 3.2); denSen(s * .75, 2.8, -15.1, 8, 3.2); denSen(s * 2.0, 2.8, -15.05, 8); }
     for (const s of [-1, 1]) { // lọ hoa đại và mâm quả hai đầu tầng
         // hai lọ lớn men trắng xanh đặt dưới chân bệ như ảnh
         Ti([[0, 0], [.17, 0], [.27, .28], [.21, .56], [.12, .68], [.19, .8], [0, .8]], s * 1.92, 0, -12.3, '#2a5ab0', 1, 14);
@@ -301,22 +344,36 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
     for (const s of [-1, 1]) { Ti([[0, 0], [.3, 0], [.1, .16], [.06, 1.3], [.13, 1.42], [.05, 1.5], [.16, 1.66], [0, 1.66]], s * 2.15, 0, -11.75, DONG, 2, 14); Tr(.055, .055, .38, s * 2.15, 1.66, -11.75, '#d8241c', 1, 10); lua(s * 2.15, 2.16, -11.75, .6, 1, 6.2); }
 
     // ----- Ban Đức Thánh Hiền ở gian trước (chùa Keo thờ ở chùa Hộ) -----
-    function banBen(s, ao, vienMu, rau, z) {
+    // bát hương sứ men trắng vẽ lam: chân đế, bầu phình, miệng loe, tro và chân nhang
+    const batHuong = (x, y, z) => {
+        const SU = '#e9e4d6', LAMSU = '#2c4f8f';
+        Ti([[0, 0], [.085, 0], [.09, .02], [.07, .04], [.075, .055], [.125, .09], [.145, .14], [.13, .19], [.122, .2], [.14, .22], [.138, .235], [.12, .232], [0, .232]], x, y, z, SU, 1, 24);
+        for (const [r, h] of [[.144, .125], [.137, .168], [.089, .018]]) Ti([[r, 0], [r + .004, .007], [r, .014]], x, y + h, z, LAMSU, 1, 24);
+        for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2; Ca(.018, .014, .008, x + Math.sin(a) * .148, y + .146, z + Math.cos(a) * .148, LAMSU, 1, [0, a, 0], 8); }
+        Tr(.115, .118, .012, x, y + .234, z, '#9a9288', 0, 20);
+        for (const [dx, dz, h] of [[-.045, .01, .34], [0, -.02, .38], [.05, .015, .33], [.01, .045, .31], [-.01, -.05, .29]]) { On([[x + dx * .6, y + .23, z + dz * .6], [x + dx, y + .23 + h, z + dz]], .0055, '#b8341a', 0, 4); Ca(.008, .014, .008, x + dx, y + .235 + h, z + dz, '#ffb050', 3, undefined, 6); }
+    };
+    // đĩa quả trên đế cao: nải chuối đỡ dưới, bưởi giữa, cam quýt chung quanh
+    const bayQua = (x, y, z) => {
+        Ti([[0, 0], [.075, 0], [.08, .015], [.035, .04], [.035, .085], [.17, .105], [.19, .128], [.175, .125], [0, .115]], x, y, z, DONG, 2, 24);
+        for (let i = 0; i < 9; i++) { const a = -1.25 + i * .31, rx = Math.sin(a), rz = Math.cos(a) * .55;
+            On([[x + rx * .07, y + .14, z + rz * .07], [x + rx * .15, y + .155, z + rz * .15], [x + rx * .175, y + .215, z + rz * .175]], t => .024 - .012 * t, '#e9b72c', 1, 7); Ca(.008, .012, .008, x + rx * .176, y + .225, z + rz * .176, '#4a3a10', 0, undefined, 6); }
+        Ca(.098, .092, .098, x, y + .215, z - .015, '#9cae2c', 1, undefined, 18); Tr(.008, .01, .025, x, y + .312, z - .015, '#5a4a14', 0, 6);
+        for (const [dx, dy, dz, m] of [[-.095, .19, .05, '#e8760e'], [.095, .19, .05, '#e8760e'], [-.035, .175, .095, '#f09012'], [.045, .178, .095, '#d8580c'], [0, .17, -.11, '#e8760e']]) { Ca(.043, .04, .043, x + dx, y + dy, z + dz, m, 1, undefined, 12); Ca(.02, .006, .01, x + dx + .01, y + dy + .04, z + dz, '#2f6a22', 0, [0, dx * 9, .3], 8); }
+    };
+
+    function banBen(s, z) {
         const x = s * 6.15; H(2.1, 1.25, .95, x, .62, z, SON, 1); H(2.2, .09, 1.05, x, 1.27, z, VANG, 2); tam(mCham, 1.8, .82, x, .62, z + .487);
         H(1.35, 2.2, .14, x, 2.45, z - .5, SONDAM, 1); H(1.55, .2, .2, x, 3.62, z - .48, VANG, 2); for (const d of [-1, 1]) H(.12, 2.2, .18, x + d * .72, 2.45, z - .48, VANG, 2);
-        const Y = 1.32;
-        Ti([[0, 0], [.46, 0], [.42, .14], [.27, .34], [.31, .62], [.34, .82], [.2, .93], [.08, 1.0], [0, 1.0]], x, Y, z - .12, ao, 1, 18, [1, 1, .72]);
-        for (const d of [-1, 1]) { On([[x + d * .28, Y + .84, z - .1], [x + d * .45, Y + .52, z + .02], [x + d * .07, Y + .5, z + .2]], t => .12 - .04 * t, ao, 1); Ca(.07, .06, .07, x + d * .05, Y + .52, z + .24, '#e8b088', 0); }
-        Ca(.17, .2, .16, x, Y + 1.14, z - .08, '#e8b088', 0, undefined, 18); for (const d of [-1, 1]) { On([[x + d * .03, Y + 1.17, z + .078], [x + d * .1, Y + 1.165, z + .065]], .012, '#2a1408'); Ca(.035, .08, .04, x + d * .175, Y + 1.12, z - .09, '#e8b088', 0); }
-        On([[x - .04, Y + 1.065, z + .07], [x, Y + 1.052, z + .08], [x + .04, Y + 1.065, z + .07]], .011, '#a8401c', 1);
-        if (rau) for (const d of [-.06, 0, .06]) On([[x + d, Y + 1.02, z + .06], [x + d * 1.4, Y + .86, z + .14], [x + d * .8, Y + .7, z + .17]], t => .035 - .03 * t, '#241c1a', 0);
-        Tr(.18, .15, .2, x, Y + 1.27, z - .09, vienMu, 1, 16); H(.62, .07, .05, x, Y + 1.38, z - .14, vienMu, 1); Tr(.19, .19, .05, x, Y + 1.27, z - .09, VANG, 2, 18); Ca(.035, .035, .02, x, Y + 1.37, z + .075, '#d8301c', 3);
-        On([[x - .24, Y + .82, z + .13], [x, Y + .66, z + .18], [x + .24, Y + .82, z + .13]], .03, VANG, 2);
         tam(mCham, 1.5, .42, x, 3.95, z - .38);
-        for (const d of [-1, 1]) { denSen(x + d * .8, 1.31, z + .24, 3, d === s * -1 ? 3.4 : 0); }
-        mamQua(x - s * .38, 1.31, z + .26, .8); Ti([[0, 0], [.1, 0], [.15, .12], [.13, .18], [0, .17]], x + s * .36, 1.31, z + .28, DONG, 2, 14); for (const d of [-.05, 0, .05]) { On([[x + s * .36 + d * .5, 1.48, z + .28], [x + s * .36 + d, 1.82, z + .28]], .007, '#b8341a', 0, 4); } nhang.push([x + s * .36, 1.84, z + .28]);
+        // bệ gỗ đỏ kê pho chính: mặt bệ dày có gờ chỉ trên dưới, hai chân
+        H(1.16, .07, .72, x, 1.465, z - .07, SON, 1); H(1.2, .022, .74, x, 1.502, z - .07, '#a81c12', 1); H(1.19, .02, .73, x, 1.426, z - .07, '#7a100a', 1); H(1.17, .008, .02, x, 1.47, z + .292, VANG, 2); for (const d of [-1, 1]) H(.16, .11, .66, x + d * .46, 1.365, z - .07, SON, 1);
+        for (const d of [-1, 1]) { denSen(x + d * .9, 1.31, z + .4, 3, d === s * -1 ? 3.4 : 0); }
+        bayQua(x - s * .42, 1.31, z + .42); batHuong(x + s * .42, 1.31, z + .42);
+        nhang.push([x + s * .42, 1.89, z + .42]);
     }
-    banBen(1, '#c87a14', '#8f150f', false, -5.6);
+    // bên trái người lễ là ban Đức Ông, bên phải là ban Đức Thánh Hiền
+    banBen(-1, -5.6); banBen(1, -5.6);
 
     // ----- Hòm công đức hai bên trước hương án (chùa Keo ghi "Hòm tiền dầu nhang"), chỉ là tượng trưng -----
     const chuHom = coAnh(anh(512, 300, (c, w, h) => { khung(c, w, h, 16); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#ffd86a'; c.font = `900 76px ${CHU}`; c.fillText('HÒM TIỀN', w / 2, h * .36, w - 60); c.fillText('DẦU NHANG', w / 2, h * .67, w - 60); }));

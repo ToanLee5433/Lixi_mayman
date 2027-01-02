@@ -2,7 +2,7 @@
 // Toạ độ theo gốc quần thể; mô hình tính bằng mét, còn cảnh 1 đơn vị = 1/0,7 m.
 // Mỗi cụm được gộp thành một khối và dùng chung chất liệu với nhà cửa, để máy yếu chỉ thêm vài lượt vẽ.
 import * as T from './three.js?v=188';
-import { napKho, dungDenThanh } from './xuan-den-thanh.js?v=cd21';
+import { napKho, dungDenThanh } from './xuan-den-thanh.js?v=cd22';
 
 const TI_LE = .72, SAN = .3;   // SAN: mặt nền các toà
 
