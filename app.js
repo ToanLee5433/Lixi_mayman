@@ -906,6 +906,8 @@ const App = {
         on('btn-copy-code', () => this.copyRoomCode());
         on('btn-show-qr', () => this.showQRCode());
         on('btn-share-room', () => this.shareRoom());
+        on('btn-them-bao', () => this.themBao());
+        on('result-ca-nha', () => this.xemCaNha());
         on('btn-share-native', () => this.shareRoom());
         on('btn-qr-close', () => { document.getElementById('qr-modal').classList.remove('active'); });
         on('dtab-btn-players', () => this.switchTab('tab-players', $('dtab-btn-players')));
@@ -1066,6 +1068,8 @@ const App = {
         this._joinTip = name ? 'Bạn đang chơi với tài khoản ' + name + '.' : 'Bạn có thể vào phòng với tư cách khách.';
         if (!this._joinFail) document.getElementById('join-help').textContent = this._joinTip;
     },
+    /** Lượt chủ phòng còn nợ người trúng: tiền, hay quà ("Chúc may mắn" thì không). */
+    laQua(entry) { return entry.value > 0 || (entry.prizeValue === 0 && !/^chúc may mắn/i.test(String(entry.prizeName).normalize('NFC'))); },
     /** Tên các giải trên thẻ trả thưởng. Giải toàn là tiền thì số đã in bên cạnh, khỏi in hai lần. */
     prizeNames(list) {
         const chiLaTien = h => h.value > 0 && String(h.prizeName).replace(/\D/g, '') === String(h.value);
@@ -1583,6 +1587,10 @@ const App = {
             requireApproval: document.getElementById('host-approval').checked,
             googleOnly: document.getElementById('host-google').checked
         };
+        // Số bao muốn tung: hết bao là hết. Xoá trống thì ai vào cũng bốc được. Mỗi giải trúng một lần thì số giải đã là số bao.
+        const soBao = Math.floor(Number(document.getElementById('pn-so-nguoi').value) || 0);
+        if (soBao > 400) return this.showToast('Mỗi phòng tung tối đa 400 bao.', 'error');
+        if (soBao > 0 && !removePrizeOnWin) room.limit = soBao;
         if (!navigator.onLine) return this.showToast('Cần có mạng để tạo phòng.', 'error');
         this.showToast('Đang tạo phòng...');
         const btn = document.getElementById('btn-create-room');
@@ -1641,14 +1649,15 @@ const App = {
         if (!r.fair) this.processPendingDraws(r);
         const pl = r.players || [], h = r.history || [];
         Giai.tinPhong(r);
-        const version = [r.name, r.isOpen, r.createdAtMs, r.openAtMs, pl.length, h.length, JSON.stringify(r.admissions), r.maxTurns, r.mode, r.greeting, r.timerHours, r.removePrizeOnWin, JSON.stringify(r.prizes)].join('|');
+        const version = [r.name, r.isOpen, r.createdAtMs, r.openAtMs, pl.length, h.length, JSON.stringify(r.admissions), r.maxTurns, r.mode, r.greeting, r.timerHours, r.removePrizeOnWin, r.limit, JSON.stringify(r.prizes)].join('|');
         if (version === this._dashboardVersion) return;
         this._dashboardVersion = version;
         document.getElementById('dashboard-room-name').textContent = r.name;
         document.getElementById('room-guard').textContent = [
             r.requireApproval && 'Chủ phòng duyệt người chơi',
             r.googleOnly && 'Chỉ nhận tài khoản Google',
-            r.removePrizeOnWin && ('Còn ' + r.prizes.length + ' giải')
+            r.removePrizeOnWin && ('Còn ' + r.prizes.length + ' giải'),
+            [...this.nghiNgo(r).values()].some(t => t.startsWith('Trùng tên')) && '⚠ Có hai lượt trùng tên, xem mục Nhận thưởng trước khi trao'
         ].filter(Boolean).join('  ·  ');
         // Host notification: new player joined
         if (this._lastPlayerCount >= 0 && pl.length > this._lastPlayerCount) {
@@ -1670,7 +1679,10 @@ const App = {
         // Check expiry
         void this.closeExpired(r);
         document.getElementById('stat-players').textContent = pl.length;
-        document.getElementById('stat-played').textContent = h.length;
+        const bao = document.getElementById('stat-played');
+        bao.textContent = r.limit ? h.length + '/' + r.limit : h.length;
+        bao.nextElementSibling.textContent = r.limit ? 'Bao đã bốc' : 'Đã chơi';
+        document.getElementById('btn-them-bao').hidden = !r.limit || r.limit >= 400;
         document.getElementById('stat-total').textContent = this.formatMoney(h.reduce((s, x) => s + (x.value > 0 ? x.value : 0), 0));
         const ptb = document.getElementById('players-tbody'), pe = document.getElementById('players-empty');
         if (!pl.length) { ptb.innerHTML = ''; pe.style.display = 'block'; }
@@ -1706,6 +1718,24 @@ const App = {
         this.populateSettings(r);
         this.renderLeaderboard(r);
         this.renderBankInfos(r);
+    },
+    /** Ai có vẻ bốc hai lần: hai lượt cùng tên, hay hai người dùng máy giống hệt nhau (mở ẩn danh trên một máy).
+     *  Chỉ là lời nhắc cho chủ phòng: cả nhà xài máy cùng loại cũng là chuyện thường. Trả về Map uid → lời nhắc. */
+    nghiNgo(r) {
+        const may = new Map((r.players || []).map(p => [p.uid, p.may])), nhom = new Map(), nhac = new Map();
+        for (const x of r.history || []) {
+            for (const khoa of ['t:' + x.playerName.trim().toLocaleLowerCase('vi'), may.get(x.uid) && 'm:' + may.get(x.uid)]) {
+                if (khoa) nhom.set(khoa, (nhom.get(khoa) || new Map()).set(x.uid, x.playerName));
+            }
+        }
+        for (const [khoa, ai] of nhom) {
+            if (ai.size < 2) continue;
+            for (const uid of ai.keys()) {
+                const khac = [...ai].filter(([id]) => id !== uid).map(([id, ten]) => ten + ' (#' + id.slice(-6) + ')').join(', ');
+                nhac.set(uid, (khoa[0] === 't' ? 'Trùng tên với ' : 'Cùng loại máy với ') + khac);
+            }
+        }
+        return nhac;
     },
     playerLabel(name, uid) {
         return this.esc(name) + ' ' + this.playerTag(name, uid);
@@ -1807,6 +1837,40 @@ const App = {
         catch (e) { this.showToast(e.message || 'Không đổi được trạng thái phòng.', 'error'); }
     },
     // Hộp hỏi lại theo giao diện của trang, thay cho confirm() của trình duyệt
+    // Phòng đặt số bao thì nói luôn còn mấy bao, để ai nấy bốc cho lẹ.
+    conBao(room) { const con = room.limit - room.history.length; return room.limit && con > 0 ? ' · phòng còn <strong>' + con + '</strong> bao' : ''; },
+    /** Cả nhà bốc được gì, ai may nhất. `het`: người tới muộn, hết bao rồi. */
+    caNha(room, het = false) {
+        document.querySelector('dialog.ca-nha')?.close();
+        const ai = new Map();
+        for (const x of room.history || []) {
+            const o = ai.get(x.uid) || ai.set(x.uid, { ten: x.playerName, tien: 0, qua: [] }).get(x.uid);
+            o.tien += x.value || 0; if (x.prizeValue === 0 && this.laQua(x)) o.qua.push(x.prizeName);
+        }
+        const hang = [...ai].sort(([, a], [, b]) => b.tien - a.tien || b.qua.length - a.qua.length), dinh = hang[0]?.[1].tien || 0;
+        const box = document.createElement('dialog');
+        box.className = 'festival-dialog ca-nha';
+        box.innerHTML = '<h2></h2><p></p><ol></ol><form method="dialog"><button class="btn btn-gold btn-block">Đóng</button></form>';
+        box.querySelector('h2').textContent = het ? 'Hết bao mất rồi!' : 'Cả nhà bốc được';
+        box.querySelector('p').textContent = (room.limit ? 'Đã bốc ' + room.history.length + '/' + room.limit + ' bao' : 'Đã bốc ' + room.history.length + ' bao')
+            + (het ? '. Hẹn bạn đợt lì xì sau nha, còn giờ xem ai may nhất:' : '');
+        const toi = this.currentUser?.uid;
+        box.querySelector('ol').replaceChildren(...hang.map(([uid, o]) => {
+            const li = document.createElement('li'), ten = document.createElement('span'), duoc = document.createElement('b');
+            ten.textContent = o.ten + (uid === toi ? ' (bạn)' : '');
+            if (dinh && o.tien === dinh) { li.className = 'nhat'; ten.append(Object.assign(document.createElement('small'), { textContent: 'May nhất' })); }
+            duoc.textContent = [o.tien ? this.formatMoney(o.tien) : '', ...o.qua].filter(Boolean).join(' + ') || 'Lời chúc';
+            li.append(ten, duoc); return li;
+        }));
+        box.addEventListener('close', () => { box.remove(); if (het) this.showScreen('screen-home'); });
+        document.body.append(box); box.showModal();
+    },
+    async xemCaNha() {
+        const nut = document.getElementById('result-ca-nha'); nut.disabled = true;
+        const room = await Storage.getRoom(this.currentRoom.code);
+        nut.disabled = false;
+        if (room) this.caNha(room); else this.showToast('Chưa đọc được phòng. Kiểm tra mạng rồi bấm lại.', 'error');
+    },
     ask(message, yes) {
         const box = document.createElement('dialog');
         box.className = 'festival-dialog hoi-lai';
@@ -1867,11 +1931,19 @@ const App = {
         } else { const note = document.createElement('p'); note.className = 'text-muted'; note.style.wordBreak = 'break-all'; note.textContent = 'Chưa vẽ được mã QR. Gửi link này cho cả nhà: ' + this.getRoomURL(); container.append(note); }
         document.getElementById('qr-modal').classList.add('active'); Sound.play('click');
     },
+    async themBao() {
+        const { code, limit } = this.currentRoom || {};
+        const moi = Math.min(400, limit + 5);
+        if (!limit || !await this.ask('Tung thêm ' + (moi - limit) + ' bao? Phòng sẽ có ' + moi + ' bao và không giảm lại được.', 'Thêm bao')) return;
+        try { await Fair.addBags(code, moi); this.showToast('Đã thêm, phòng có ' + moi + ' bao.', 'success'); Sound.play('xu'); }
+        catch { this.showToast('Chưa thêm được. Kiểm tra mạng rồi thử lại.', 'error'); }
+    },
     async shareRoom() {
         if (!this.currentRoom) return;
         const url = this.getRoomURL();
         const text = '\ud83e\udde7 Tham gia phòng Lì Xì "' + this.currentRoom.name + '"! Mã: ' + this.currentRoom.code
-            + (window.HenGio.pending(this.currentRoom) ? '. Mở bao lúc ' + window.HenGio.when(this.currentRoom.openAtMs) : '');
+            + (window.HenGio.pending(this.currentRoom) ? '. Mở bao lúc ' + window.HenGio.when(this.currentRoom.openAtMs) : '')
+            + (this.currentRoom.limit ? '. Tung ' + this.currentRoom.limit + ' bao, ai nhanh thì được!' : '');
         if (navigator.share) { try { await navigator.share({ title: 'Lì Xì May Mắn', text, url }); } catch (e) { } }
         else try { await navigator.clipboard.writeText(text + '\n' + url); this.showToast('Đã chép link. Dán vào nhóm Zalo cho cả nhà.'); }
         catch { this.showQRCode(); } // trình duyệt không cho chép thì đưa mã QR
@@ -1948,10 +2020,11 @@ const App = {
             const row = map.get(x.uid) || { name: x.playerName, total: 0, count: 0 };
             row.total += Math.max(0, Number(x.value) || 0);
             row.count++;
+            if (x.prizeValue === 0 && this.laQua(x)) row.qua = [...(row.qua || []), x.prizeName];
             map.set(x.uid, row);
         });
         const sorted = [...map].sort((a, b) => b[1].total - a[1].total);
-                ll.innerHTML = sorted.map(([uid, d], i) => '<div class="leaderboard-item' + (i < 3 ? ' top-' + (i + 1) : '') + '"><span class="lb-rank">' + (i + 1) + '</span><span class="lb-name">' + this.playerLabel(d.name, uid) + '</span><span class="lb-value">' + this.formatMoney(d.total) + ' (' + d.count + ' lượt)</span></div>').join('');
+                ll.innerHTML = sorted.map(([uid, d], i) => '<div class="leaderboard-item' + (i < 3 ? ' top-' + (i + 1) : '') + '"><span class="lb-rank">' + (i + 1) + '</span><span class="lb-name">' + this.playerLabel(d.name, uid) + '</span><span class="lb-value">' + [d.total || !d.qua ? this.formatMoney(d.total) : '', this.esc((d.qua || []).join(', '))].filter(Boolean).join(' + ') + ' (' + d.count + ' lượt)</span></div>').join('');
     },
     renderBankInfos(r) {
         const viewer = document.getElementById('bank-info-viewer');
@@ -1960,13 +2033,13 @@ const App = {
         const byUid = new Map(infos.filter(info => info.uid).map(info => [info.uid, info]));
         const awards = new Map();
         for (const entry of r?.history || []) {
-            if (!(entry.value > 0) || !entry.uid) continue;
+            if (!this.laQua(entry) || !entry.uid) continue;
             if (!awards.has(entry.uid)) awards.set(entry.uid, []);
             awards.get(entry.uid).push(entry);
         }
         // Đã trúng chưa phải đã trao: chỉ tính đã trao phần chủ phòng đã đánh dấu (phòng cũ 6 số không có dấu nên không hiện).
         const tien = document.getElementById('stat-tien');
-        if (tien && !(tien.hidden = !(r?.fair && awards.size))) {
+        if (tien && !(tien.hidden = !(r?.fair && [...awards.values()].some(list => list.some(entry => entry.value > 0))))) {
             let daTrao = 0, conLai = 0;
             for (const [uid, list] of awards) {
                 const dau = byUid.get(uid);
@@ -1980,12 +2053,13 @@ const App = {
         // Phòng 7 số có dấu "đã trao"; phòng cũ 6 số chỉ biết ai đã gửi thông tin.
         const fair = !!r?.fair;
         // Trúng thêm sau khi đã trao (phòng nhiều lượt) thì phần đó vẫn còn phải trao.
-        const later = uid => awards.get(uid).filter(entry => !byUid.get(uid).time || entry.time > byUid.get(uid).time).reduce((sum, entry) => sum + entry.value, 0);
-        const waiting = winners.filter(uid => fair ? !byUid.get(uid)?.paid || (byUid.get(uid).time && later(uid)) : !byUid.has(uid)).length;
+        const sau = uid => awards.get(uid).filter(entry => !byUid.get(uid).time || entry.time > byUid.get(uid).time);
+        const later = uid => sau(uid).reduce((sum, entry) => sum + entry.value, 0);
+        const waiting = winners.filter(uid => fair ? !byUid.get(uid)?.paid || (byUid.get(uid).time && sau(uid).length) : !byUid.has(uid)).length;
         const tabBtn = document.getElementById('dtab-btn-payment');
         tabBtn.innerHTML = 'Nhận thưởng' + (waiting ? ' <span class="payment-badge">' + waiting + '</span>' : '');
         if (!winners.length && !infos.length) {
-            viewer.innerHTML = '<div class="payment-empty"><p>Chưa có người trúng giải tiền mặt</p></div>';
+            viewer.innerHTML = '<div class="payment-empty"><p>Chưa có ai trúng tiền hay quà</p></div>';
             return;
         }
 
@@ -2005,16 +2079,17 @@ const App = {
                 </div>
             </div>`;
 
+        const nhac = this.nghiNgo(r);
         const cardsHtml = winners.map(uid => {
             const info = byUid.get(uid);
             const playerPrizes = awards.get(uid);
             const playerName = playerPrizes[0].playerName;
             const totalValue = playerPrizes.reduce((s, h) => s + (h.value || 0), 0);
             const prizeNames = this.esc(this.prizeNames(playerPrizes));
-            const mark = fair ? `<button class="btn btn-sm btn-outline btn-block" data-trao="${this.escAttr(uid)}">${info ? 'Đã trao, xoá số tài khoản' : 'Đánh dấu đã trao'}</button>` : '';
+            const mark = fair ? `${nhac.has(uid) ? `<p class="nghi-ngo">⚠ ${this.esc(nhac.get(uid))}. Nếu nghi một người bốc hai lần thì hỏi lại trước khi trao.</p>` : ''}<button class="btn btn-sm btn-outline btn-block" data-trao="${this.escAttr(uid)}">${info ? 'Đã trao, xoá số tài khoản' : 'Đánh dấu đã trao'}</button>` : '';
 
             if (info?.paid) {
-                const more = info.time ? later(uid) : 0;
+                const more = info.time ? sau(uid).length : 0, moreMoney = more ? later(uid) : 0;
                 const when = info.time ? new Date(info.time).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
                 // Trúng thêm thì vẫn là thẻ đang chờ, để "Còn phải trao" dẫn tới được.
                 return `<div class="payment-card payment-card-done${more ? '' : ' da-trao'}" data-uid="${this.escAttr(uid)}">
@@ -2024,9 +2099,9 @@ const App = {
                     </div>
                     <div class="payment-card-prizes">
                         <span class="prize-tag">${prizeNames}</span>
-                        <span class="prize-value">${this.formatMoney(totalValue)}</span>
+                        <span class="prize-value">${totalValue ? this.formatMoney(totalValue) : 'Quà'}</span>
                     </div>
-                    ${more ? `<p>Người này trúng thêm <b>${this.formatMoney(more)}</b> sau lúc bạn đánh dấu.</p><button class="btn btn-sm btn-outline btn-block" data-trao="${this.escAttr(uid)}">Đã trao thêm phần này</button>` : ''}
+                    ${more ? `<p>Người này trúng thêm <b>${moreMoney ? this.formatMoney(moreMoney) : this.esc(sau(uid).map(e => e.prizeName).join(', '))}</b> sau lúc bạn đánh dấu.</p><button class="btn btn-sm btn-outline btn-block" data-trao="${this.escAttr(uid)}">Đã trao thêm phần này</button>` : ''}
                     <div class="payment-card-note">${when ? 'Bạn đánh dấu lúc ' + when + '. ' : ''}Phòng không còn giữ số tài khoản của người này.</div>
                     <button class="text-button" data-bo-trao="${this.escAttr(uid)}">Bấm nhầm, bỏ dấu</button>
                 </div>`;
@@ -2041,7 +2116,7 @@ const App = {
                     </div>
                     <div class="payment-card-prizes">
                         <span class="prize-tag">${prizeNames}</span>
-                        <span class="prize-value">${this.formatMoney(totalValue)}</span>
+                        <span class="prize-value">${totalValue ? this.formatMoney(totalValue) : 'Quà'}</span>
                     </div>
                     <div class="payment-card-note">Chưa gửi thông tin nhận. Có thể họ muốn nhận tận tay.</div>
                     ${mark}
@@ -2057,7 +2132,7 @@ const App = {
                 </div>
                 <div class="payment-card-prizes">
                     <span class="prize-tag">${prizeNames}</span>
-                    <span class="prize-value">${this.formatMoney(totalValue)}</span>
+                    <span class="prize-value">${totalValue ? this.formatMoney(totalValue) : 'Quà'}</span>
                 </div>
                 <div class="payment-card-body">
                     <div class="payment-row">
@@ -2242,7 +2317,7 @@ const App = {
         if (!r) return;
         const locked = !!r.fair || r.players.length > 0;
         const save = document.getElementById('btn-save-settings');
-        save.disabled = locked; save.textContent = r.fair ? 'Đã khóa từ khi tạo phòng' : locked ? 'Đã khóa khi có người chơi' : 'Lưu thay đổi';
+        save.disabled = locked; save.textContent = r.fair ? 'Giải đã chốt từ lúc tạo' : locked ? 'Đã khóa khi có người chơi' : 'Lưu thay đổi';
         if (this._settingsDirty && !locked) return;
         const nameInput = document.getElementById('settings-room-name');
         const turnsInput = document.getElementById('settings-max-turns');
@@ -2382,12 +2457,12 @@ const App = {
                 restore = true;
             }
         }
-        const spent = !room.preview && room.pending?.uid !== uid && (!this.getPlayerTurnStatus(room).remaining || !room.prizes.length || !room.isOpen || this.isRoomExpired(room) || room.events?.length >= 400);
+        const spent = !room.preview && room.pending?.uid !== uid && (!this.getPlayerTurnStatus(room).remaining || !room.prizes.length || !room.isOpen || this.isRoomExpired(room) || Fair.full(room));
         if ((restore || spent) && last) {
             this.handlePrizeWon({ name: last.prizeName, value: last.prizeValue ?? last.value, extraTurnGranted: last.extraTurnGranted }, room, true);
             return;
         }
-        if (spent) { this.showScreen('screen-home'); this.showToast(room.events?.length >= 400 ? 'Phòng đã đạt giới hạn 400 lượt.' : 'Phòng đã đóng hoặc hết giải thưởng.'); return; }
+        if (spent) { this.showScreen('screen-home'); if (room.limit && Fair.full(room)) { this.showScreen('screen-home'); void this.caNha(room, true); return; } this.showToast(Fair.full(room) ? 'Phòng đã đạt giới hạn 400 lượt.' : 'Phòng đã đóng hoặc hết giải thưởng.'); return; }
         if (!room.preview && window.HenGio.pending(room)) { window.HenGio.wait(room); return; }
         if (room.mode === 'wheel') this.startWheelGame();
         else if (room.mode === 'scratch') this.startScratchGame();
@@ -2439,6 +2514,7 @@ const App = {
         } catch (e) {
             window.Dem?.hong('boc', e);
             if (!room.fair && !String(e.message || '').startsWith('Đang chờ chủ phòng')) this.clearDrawRequest(request.key);
+            if (/^Hết bao/.test(e.message)) void Storage.getRoom(room.code).then(moi => moi && this.caNha(moi, true));
             if (/permission.?denied/i.test(e.code || e.message)) throw new Error('Lượt chưa hợp lệ. Kiểm tra quyền chơi, thời hạn và số lượt còn lại.');
             throw e;
         } finally { clearTimeout(pending); }
@@ -2448,7 +2524,7 @@ const App = {
     startWheelGame() {
         document.getElementById('wheel-player-name').textContent = this.currentPlayer;
         const turns = this.getPlayerTurnStatus(this.currentRoom);
-        document.getElementById('wheel-turns-left').innerHTML = 'Bạn còn <strong>' + turns.remaining + '</strong> lượt';
+        document.getElementById('wheel-turns-left').innerHTML = 'Bạn còn <strong>' + turns.remaining + '</strong> lượt' + this.conBao(this.currentRoom);
         document.getElementById('spinBtn').disabled = false; document.getElementById('wheelCenterBtn').style.pointerEvents = 'auto';
         Wheel.init(this.currentRoom.prizes); Quay.offer(document.getElementById('quay-wheel'), 'vong'); this.showScreen('screen-game-wheel');
     },
@@ -2475,7 +2551,7 @@ const App = {
     startEnvelopeGame() {
         document.getElementById('envelope-player-name').textContent = this.currentPlayer;
         const turns = this.getPlayerTurnStatus(this.currentRoom);
-        document.getElementById('envelope-turns-left').innerHTML = 'Bạn còn <strong>' + turns.remaining + '</strong> lượt';
+        document.getElementById('envelope-turns-left').innerHTML = 'Bạn còn <strong>' + turns.remaining + '</strong> lượt' + this.conBao(this.currentRoom);
         this.renderEnvelopes(); this.showScreen('screen-game-envelope');
     },
     renderEnvelopes() {
@@ -2510,7 +2586,7 @@ const App = {
         ScratchCard.reset();
         document.getElementById('scratch-player-name').textContent = this.currentPlayer;
         const turns = this.getPlayerTurnStatus(this.currentRoom);
-        document.getElementById('scratch-turns-left').innerHTML = 'Bạn còn <strong>' + turns.remaining + '</strong> lượt';
+        document.getElementById('scratch-turns-left').innerHTML = 'Bạn còn <strong>' + turns.remaining + '</strong> lượt' + this.conBao(this.currentRoom);
         this.showScreen('screen-game-scratch');
         ScratchCard.revealed = false;
         ScratchCard.renderGrid();
@@ -2535,7 +2611,8 @@ const App = {
         else { title('Có lộc rồi nè!'); message('Bao mỏng hay dày, vui là được, ' + this.currentPlayer + ' nhỉ.'); }
         const tl = this.getPlayerTurnStatus(r).remaining, btn = $('btn-play-again');
         const noPrizes = r.removePrizeOnWin && (!r.prizes || r.prizes.length === 0);
-        if (tl > 0 && !noPrizes && r.isOpen && !this.isRoomExpired(r) && !(r.events?.length >= 400)) { btn.style.display = 'inline-flex'; btn.textContent = 'Chơi tiếp (còn ' + tl + ' lượt)'; } else btn.style.display = 'none';
+        if (tl > 0 && !noPrizes && r.isOpen && !this.isRoomExpired(r) && !Fair.full(r)) { btn.style.display = 'inline-flex'; btn.textContent = 'Chơi tiếp (còn ' + tl + ' lượt)'; } else btn.style.display = 'none';
+        $('result-ca-nha').hidden = !(r.fair && !r.preview);
         $('result-code').textContent = r.preview ? 'Chơi thử · Không có giá trị nhận thưởng' : 'Mã người chơi #' + this.currentUser.uid.slice(-6);
         $('btn-share-result').hidden = !!r.preview;
         $('btn-result-create').hidden = !r.preview;
@@ -2546,7 +2623,7 @@ const App = {
             $('result-message').textContent = 'Thích rồi thì mở phòng cho cả nhà cùng bốc.';
             btn.textContent = 'Chơi thử lại';
         } else if (r.fair && prize.value === 0 && !luck) {
-            $('result-message').textContent = 'Quà phi tiền mặt · Không có tiền thưởng.';
+            $('result-message').textContent = 'Quà của bạn đó, nhớ đòi chủ phòng nha!';
         }
         const greetEl = $('result-greeting');
         if (r.greeting) { greetEl.textContent = r.greeting; greetEl.style.display = 'block'; } else { greetEl.style.display = 'none'; }
@@ -2624,7 +2701,7 @@ const App = {
         const line = document.getElementById('result-trao'), co = !!room && !room.preview && value > 0;
         line.hidden = !co;
         line.dataset.co = co ? '1' : '';
-        line.textContent = co ? 'Bạn trúng ' + this.formatMoney(value) + ' · Chờ chủ phòng trao' : '';
+        line.textContent = co ? 'Bạn trúng ' + this.formatMoney(value) + '\u00a0· Chờ\u00a0chủ\u00a0phòng\u00a0trao' : '';
     },
     // Phòng nhiều lượt: trúng thêm sau lúc chủ phòng đánh dấu đã trao thì phần đó vẫn chưa trao (giống thẻ
     // "Trúng thêm" bên chủ phòng). Người chơi không ghi đè được dấu, nên chỉ còn cách đưa mã cho chủ phòng.

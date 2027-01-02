@@ -68,7 +68,7 @@ service cloud.firestore {
       function validRoom(r) {
         return r.keys().hasOnly(['code','ownerId','name','mode','googleOnly','requireApproval',
           'maxTurns','timerHours','greeting','removePrizeOnWin','isOpen','createdAt',
-          'prizes','remaining','events','pending','counts','openAt'])
+          'prizes','remaining','events','pending','counts','openAt','limit'])
           && validOpenAt(r)
           && code.matches('^[1-9][0-9]{6}$') && r.code == code && owner(r)
           && provider() in ['password','google.com']
@@ -94,6 +94,7 @@ service cloud.firestore {
           && t.playerName == entrant(uid).name
           && t.at == request.time && t.id is string && t.id.matches('^[0-9a-f]{32}$')
           && !(t.id in a.ids) && a.ids.size() < now.maxTurns + a.bonus
+          && now.events.size() < now.get('limit', 400)
           && !owner(now) && open(now) && started(now) && eligible(now) && entrant(uid).approved == true;
       }
       function reserve(r, next) {
@@ -136,6 +137,8 @@ service cloud.firestore {
       }
       function update(r,next) {
         return (owner(r) && next.diff(r).affectedKeys().hasOnly(['isOpen']) && next.isOpen is bool)
+          // "Số bao" can only grow, so a guest never loses one that was announced.
+          || (owner(r) && next.diff(r).affectedKeys().hasOnly(['limit']) && next.limit is int && next.limit > r.limit && next.limit <= 400)
           // The host may open a scheduled room early, never push it back.
           || (owner(r) && next.diff(r).affectedKeys().hasOnly(['openAt']) && !started(r) && next.openAt == request.time)
           || (r.pending == null ? reserve(r,next) : finish(r,next));
@@ -146,7 +149,8 @@ service cloud.firestore {
 
       match /entrants/{uid} {
         function validEntry(r,p) {
-          return !owner(r) && open(r) && eligible(r) && p.keys().hasOnly(['uid','name','joinedAt','approved'])
+          return !owner(r) && open(r) && eligible(r) && p.keys().hasOnly(['uid','name','joinedAt','approved','may'])
+            && (!('may' in p) || label(p.may,16))
             && p.uid == uid && label(p.name,20) && p.joinedAt == request.time
             && p.approved == !r.requireApproval;
         }
@@ -173,7 +177,7 @@ service cloud.firestore {
         // The host's "handed over" mark. It replaces the whole document, so the account number
         // and QR image are gone in the same write, and it has no room for any bank detail.
         function paidMark(p) {
-          return account(room(),uid).won == true && p.keys().hasOnly(['uid','playerName','paid','at'])
+          return account(room(),uid).ids.size() > 0 && p.keys().hasOnly(['uid','playerName','paid','at'])
             && p.uid == uid && p.playerName == entrant(uid).name && p.paid == true && p.at == request.time;
         }
         function marked() { return resource != null && 'paid' in resource.data; }

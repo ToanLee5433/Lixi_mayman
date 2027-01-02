@@ -7,7 +7,7 @@
     "test:cai": "node tools/prepare-hosting.cjs && node tests/cai.cjs",
     "test:hosting": "node tests/verify-hosting.cjs && node tests/ai-browser.cjs --released",
     "test:browser": "node tests/ai-browser.cjs",
-    "test:rooms": "node tests/security-emulator.cjs && node tests/fair-emulator.cjs && node tests/burst-emulator.cjs && node tests/gop-emulator.cjs && node tests/choi-emulator.cjs && node tests/bai-emulator.cjs && node tests/thoai-emulator.cjs && node tests/chen-emulator.cjs && node tests/hen-gio-emulator.cjs && node tests/giat-emulator.cjs && node tests/cay-emulator.cjs && node tests/dem-emulator.cjs && node tests/phao-emulator.cjs && node tests/cho-ngoi-emulator.cjs"
+    "test:rooms": "node tests/security-emulator.cjs && node tests/fair-emulator.cjs && node tests/bao-emulator.cjs && node tests/burst-emulator.cjs && node tests/gop-emulator.cjs && node tests/choi-emulator.cjs && node tests/bai-emulator.cjs && node tests/thoai-emulator.cjs && node tests/chen-emulator.cjs && node tests/hen-gio-emulator.cjs && node tests/giat-emulator.cjs && node tests/cay-emulator.cjs && node tests/dem-emulator.cjs && node tests/phao-emulator.cjs && node tests/cho-ngoi-emulator.cjs"
   },
   "dependencies": {
     "@firebase/app": "0.15.0",

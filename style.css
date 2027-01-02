@@ -684,3 +684,13 @@ body[data-screen=screen-game-scratch] {--nen-1:#d9467a;--nen-2:#8c1d4b;--nen-3:#
 @media (max-width:560px) {
     .gop-nha-nut .btn,.gui-nha .gui-nha-nut .btn,.gt-nut .btn {flex:1 1 100%}
 }
+
+/* Bảng cả nhà bốc được gì. */
+.ca-nha {width:min(420px,calc(100% - 32px));text-align:center}
+.ca-nha h2 {font:900 1.6rem/1.2 var(--serif);color:var(--deep)}
+.ca-nha p {margin:6px 0 10px;font-size:.95rem;line-height:1.5;text-wrap:balance}
+.ca-nha ol {max-height:46vh;overflow:auto;margin:0 0 14px;padding:0;list-style:none;text-align:left}
+.ca-nha li {display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:6px 10px;border-top:1px solid #e9d3ac;overflow-wrap:anywhere}
+.ca-nha li b {text-align:right;color:var(--deep)}
+.ca-nha li.nhat {border-radius:12px;background:#ffe9ad}
+.ca-nha small {display:block;font-size:.875rem;font-weight:700;color:#8a4b00}

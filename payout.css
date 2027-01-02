@@ -103,3 +103,6 @@
 .ma-chuyen-luot legend { padding: 0 6px; font-weight: 700; }
 .ma-chuyen-luot label { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: .94rem; white-space: nowrap; }
 .ma-chuyen-luot input { width: 22px; height: 22px; accent-color: var(--accent); }
+
+/* Nhắc riêng chủ phòng khi có người có vẻ bốc hai lần. */
+.nghi-ngo {margin:8px 0;padding:8px 10px;border-radius:10px;background:#fff0c2;color:#6b3a00;font-size:.875rem;line-height:1.5;text-align:left}

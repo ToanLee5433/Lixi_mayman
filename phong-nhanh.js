@@ -31,14 +31,14 @@ window.PhongNhanh = (() => {
         // Chủ phòng cần biết mình sẽ tốn chừng nào trước khi bấm tạo.
         const tong = tien.reduce((sum, p) => sum + p.value, 0), tb = Math.round(tien.reduce((sum, p) => sum + p.value * p.weight, 0) / 100);
         const quy = $('pn-quy'), loai = $('host-remove-prize').checked, turns = $('host-max-turns').value || 1;
-        const nguoi = Math.min(500, Math.max(0, Math.floor(Number($('pn-so-nguoi').value) || 0)));
-        $('pn-nguoi').hidden = !tien.length || loai;
-        quy.hidden = !tien.length || loai;
-        quy.textContent = 'Chỉ là ước tính vì giải trúng lặp lại được.';
-        // Giải lặp lại được thì không có trần, chỉ ước được theo số người dự kiến. Con số này nằm ngay trên nút tạo.
+        const bao = Math.min(400, Math.max(0, Math.floor(Number($('pn-so-nguoi').value) || 0)));
+        $('pn-nguoi').hidden = loai;
+        quy.hidden = loai;
+        quy.textContent = bao ? `Ai nhanh thì được, hết bao là hết. Tốn nhiều nhất ${App.formatMoney(top * bao)}. Xoá số đi nếu không muốn giới hạn.` : 'Không giới hạn số bao: ai vào cũng bốc được.';
+        // Đặt số bao thì biết luôn trần chi. Con số này nằm ngay trên nút tạo.
         $('pn-tom').textContent = !tien.length ? `${MODES[App.selectedMode]} · không tốn tiền`
             : loai ? `Quỹ ${App.formatMoney(tong)} · ${prizes.length} bao`
-                : nguoi ? `${nguoi} người chơi: tốn khoảng ${App.formatMoney(Math.round(tb * nguoi * turns / 1000) * 1000)}` : 'To nhất ' + App.formatMoney(top);
+                : bao ? `${bao} bao: tốn khoảng ${App.formatMoney(Math.round(tb * bao / 1000) * 1000)}` : 'To nhất ' + App.formatMoney(top);
         const timer = $('host-timer'), approval = $('host-approval').checked, google = $('host-google').checked;
         $('pn-mac-dinh').textContent = [turns + ' lượt mỗi người',
             Number(timer.value) ? 'mở ' + timer.selectedOptions[0].textContent : 'không giới hạn giờ',

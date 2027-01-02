@@ -9,6 +9,16 @@ const Fair = {
     entry(code, uid) { return this.room(code).collection('entrants').doc(uid); },
     payout(code, uid) { return this.room(code).collection('payouts').doc(uid); },
     now() { return firebase.firestore.FieldValue.serverTimestamp(); },
+    // Phòng đặt số bao thì hết bao là hết; phòng nào cũng dừng ở 400 lượt.
+    full(room) { return (room.events?.length || 0) >= Math.min(400, room.limit || 400); },
+    addBags(code, limit) { return this.online(this.room(code).update({ limit })); },
+    // Dấu máy đã băm theo từng phòng, chỉ chủ phòng đọc được: để nhắc khi hai người có vẻ dùng chung một máy.
+    async mark(code) {
+        const may = [code, navigator.userAgent, screen.width, screen.height, devicePixelRatio, navigator.language,
+            Intl.DateTimeFormat().resolvedOptions().timeZone, navigator.hardwareConcurrency].join('|');
+        const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(may));
+        return [...new Uint8Array(digest, 0, 6)].map(b => b.toString(16).padStart(2, '0')).join('');
+    },
     async create(room) {
         await window.loadFairDb();
         const ownerId = auth.currentUser?.uid;
@@ -108,6 +118,7 @@ const Fair = {
         await window.loadFairDb();
         const uid = auth.currentUser.uid;
         const ref = this.entry(code, uid);
+        const may = await this.mark(code);
         let p = (await this.read(ref)).data();
         if (!p) {
             // The room is private before admission. Try the automatic entry first,
@@ -115,7 +126,7 @@ const Fair = {
             for (const approved of [true, false]) {
                 try {
                     // Mất mạng thì Firestore xếp hàng chờ mãi; quá 12 giây thì báo để người chơi bấm lại.
-                    await this.online(ref.set({ uid, name, joinedAt: this.now(), approved }));
+                    await this.online(ref.set({ uid, name, joinedAt: this.now(), approved, may }));
                     p = { uid, name, approved };
                     break;
                 } catch (e) {
@@ -266,7 +277,7 @@ const Fair = {
                     }
                     // Chốt lượt đang chờ (kết quả đã cố định) và giữ luôn chỗ cho mình.
                     const next = { ...data, ...changes }, account = next.counts[uid];
-                    if (chain && next.isOpen && next.remaining.length && next.events.length < 400
+                    if (chain && next.isOpen && next.remaining.length && !this.full(next)
                         && (account?.ids.length || 0) < next.maxTurns + (account?.bonus || 0)) {
                         queued++;
                         if (await yielded()) continue;
@@ -282,8 +293,8 @@ const Fair = {
                     } else patience = Math.max(100, since + helpAfter - Date.now());
                     continue;
                 }
-                if (!data.isOpen || !data.remaining.length || data.events.length >= 400) {
-                    throw new Error('Phòng đã khóa, hết giải hoặc đạt giới hạn 400 lượt.');
+                if (!data.isOpen || !data.remaining.length || this.full(data)) {
+                    throw new Error(data.limit && this.full(data) ? 'Hết bao mất rồi. Hẹn bạn đợt lì xì sau nha!' : 'Phòng đã khóa, hết giải hoặc đạt giới hạn 400 lượt.');
                 }
                 if (queued && await yielded()) continue;
                 const sent = await commit({ pending: ticket() });
