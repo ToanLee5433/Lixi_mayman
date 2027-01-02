@@ -14,6 +14,8 @@ const Lich = require('../lich-core.js'), XuanHoi = require('../xuan-le-hoi.js');
     assert.equal(hom('2027-03-22'), 'Ngày rằm');
     assert.deepEqual(le.LE_VAT.filter(v => !v.chay).map(v => v.id), ['ga', 'ma', 'tien']);
     assert.ok(le.LE_VAT.filter(v => !v.chay).every(v => v.vi));
+    // ở đền Thánh không nói bàn Phật, không hẹn công đức (bước đó đã qua ở chùa)
+    for (const v of le.LE_VAT.filter(v => !v.chay)) assert.ok(v.viDen && !/Phật|lát nữa/.test(v.viDen), v.id);
     assert.deepEqual(le.LE_VAT.filter(v => v.canh !== undefined).map(v => v.canh), [0, 1, 2]);
     assert.match(le.nhacKhay(['hoa']), /hương/);
     assert.match(le.nhacKhay(['huong', 'hoa']), /đủ/);
