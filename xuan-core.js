@@ -69,8 +69,8 @@ const XuanCore = (() => {
     }
 
     // ---------- Các chặng ----------
-    const cho = { muoi: { x: 5.2, z: -20.8 }, nhang: { x: 0, z: -47.6 }, chuong: { x: 6.8, z: -54.8 }, chu: { x: -6.6, z: -47.4 }, loc: { x: -5.4, z: -58 }, que: { x: 3.1, z: -13.6 }, lua: { x: -2.7, z: -14.2 }, xong: { x: 0, z: 91.5 }, tho: { x: 0, z: 94.6 }, ba: { x: 1.9, z: 88 } };
-    const buoc = ['sucsac', 'muoi', 'cuavao', 'nhang', 'chuong', 'chu', 'loc', 'cuara', 'que', 'lua', 've', 'xong', 'tho', 'chuc', 'het'];
+    const cho = { muoi: { x: 5.2, z: -20.8 }, nhang: { x: 0, z: -47.6 }, lephat: { x: 0, z: -63.3 }, chuong: { x: 6.8, z: -54.8 }, chu: { x: -6.6, z: -47.4 }, loc: { x: -5.4, z: -58 }, que: { x: 3.1, z: -13.6 }, lua: { x: -2.7, z: -14.2 }, xong: { x: 0, z: 91.5 }, tho: { x: 0, z: 94.6 }, ba: { x: 1.9, z: 88 } };
+    const buoc = ['sucsac', 'muoi', 'cuavao', 'nhang', 'lephat', 'chuong', 'chu', 'loc', 'cuara', 'que', 'lua', 've', 'xong', 'tho', 'chuc', 'het'];
     /** Chỗ cần tới của từng chặng, tuỳ ngả đường đã chọn lúc ra khỏi nhà. */
     function toi(b, nga) {
         if (b === 'sucsac') { const p = diem(nga, .46); return { x: p.x, z: p.z }; }
