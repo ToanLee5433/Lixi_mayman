@@ -9,7 +9,6 @@ const KE = [ // [tên, x, y, z, lời kể, máy đứng cách bao xa]
     ['Văn Thù', 1.9, 2.7, -12.9, 'Bồ Tát Văn Thù chắp tay ngồi trên lưng sư tử xanh, ở bên phải ban Tam Bảo nhìn từ ngoài vào. Sư tử tượng cho trí tuệ không sợ hãi.', 4.2, 2.75],
     ['Quan Âm nhiều tay', 0, 3.31, -13.9, 'Pho Quan Âm nhiều tay ngồi đài sen ở lớp giữa ban Tam Bảo, trước ba pho Tam Thế. Đôi tay trước ngực chắp lại, đôi tay trong lòng kết ấn, các tay kia xoè sang hai bên.', 5.2, 3.76],
     ['Tam Thế', 1.5, 4.54, -15.2, 'Ba pho Tam Thế ngự đài sen ở bậc cao nhất của Tam bảo, tượng trưng cho chư Phật quá khứ, hiện tại và vị lai. Hai tay kết ấn thiền định.', 5.6, 4.09],
-    ['Thích Ca sơ sinh', 3.35, 1.9, -11.4, 'Tượng Phật lúc mới sinh đứng giữa vòng chín rồng, một tay chỉ trời, một tay chỉ đất. Nhiều chùa miền Bắc đặt ở bậc thấp, gần người đi lễ nhất.', 4.2],
     ['Chuông gia trì', -2.3, 1.05, -10.35, 'Tiếng chuông mở đầu, kết thúc khóa lễ và báo từng lạy, để cả điện cùng cúi một nhịp.', 3.6],
     ['Mõ', 1.7, .95, -10.08, 'Mõ giữ nhịp tụng kinh. Mõ tạc hình cá vì cá không bao giờ nhắm mắt, nhắc người tu chớ lơ là.', 3.6],
     ['Hương vòng', 1.9, 4.45, -8.9, 'Vòng hương lớn treo cao, cháy chậm suốt ngày đêm, bên dưới thả một dải giấy cầu an.', 4],
