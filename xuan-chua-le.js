@@ -78,7 +78,10 @@ export async function diLe(m) {
     async function di(duong, ms, cao = 4.8, xa = 7.5, ho = false) {
         const d = duong.slice(1).map((b, i) => Math.hypot(b[0] - duong[i][0], b[1] - duong[i][1])), L = d.reduce((a, b) => a + b, 0);
         p.v = 3; S.chua.xuyen = true;
-        await chay(ms, u => { let q = u * L, i = 0; while (i < d.length - 1 && q > d[i]) q -= d[i++]; const [ax, az] = duong[i], [bx, bz] = duong[i + 1], k = Math.min(1, q / d[i]), hx = (bx - ax) / d[i], hz = (bz - az) / d[i], x = ax + (bx - ax) * k, z = az + (bz - az) * k; dungH(x, z, Math.atan2(hx, hz)); let ex = x - hx * xa, ez = z - hz * xa; if (ho) { const vx = -x, vz = 15.7 - z, l = Math.hypot(vx, vz) || 1; ex = x + vx / l * xa; ez = z + vz / l * xa; } if (z < 0) ex = Math.max(-10.5, Math.min(10.5, ex)); mayH(ex, cao, ez, x + hx * (ho ? 1.2 : 1.8), .8, z + hz * (ho ? 1.2 : 1.8), 58); S.may.em = 4 + Math.min(1, u * 6) * 8; });
+        // máy quay lấy hướng trung bình một quãng trước sau: tới khúc rẽ thì lượn theo, không lao qua đầu người đi
+        const tren = q => { q = Math.max(0, Math.min(L, q)); let i = 0; while (i < d.length - 1 && q > d[i]) q -= d[i++]; const k = d[i] ? Math.min(1, q / d[i]) : 0; return [duong[i][0] + (duong[i + 1][0] - duong[i][0]) * k, duong[i][1] + (duong[i + 1][1] - duong[i][1]) * k]; };
+        await chay(ms, u => { let q = u * L, i = 0; while (i < d.length - 1 && q > d[i]) q -= d[i++]; const [ax, az] = duong[i], [bx, bz] = duong[i + 1], k = Math.min(1, q / d[i]), hx = (bx - ax) / d[i], hz = (bz - az) / d[i], x = ax + (bx - ax) * k, z = az + (bz - az) * k; dungH(x, z, Math.atan2(hx, hz)); const [a0, a1] = tren(u * L - 3.5), [b0, b1] = tren(u * L + 3.5), l0 = Math.hypot(b0 - a0, b1 - a1) || 1, mx = (b0 - a0) / l0, mz = (b1 - a1) / l0; let ex = x - mx * xa, ez = z - mz * xa; if (ho) { const vx = -x, vz = 15.7 - z, l = Math.hypot(vx, vz) || 1; ex = x + vx / l * xa; ez = z + vz / l * xa; } if (z < 0) ex += (Math.max(-10.5, Math.min(10.5, ex)) - ex) * mz * mz;   // chỉ né hành lang khi đi dọc; đi ngang mà ép thì máy đứng ngay trên đầu
+            mayH(ex, cao, ez, x + mx * (ho ? 1.2 : 1.8), .8, z + mz * (ho ? 1.2 : 1.8), 58); S.may.em = 4 + Math.min(1, u * 6) * 8; });
         p.v = 0; if (S.chua) S.chua.xuyen = false;
     }
     const chang = async (ten, chu, nut) => { const $v = bang(ten, chu, `<button class="btn btn-gold btn-block" data-v="g">${nut}</button>`); await bam($v('g')); an(); };
@@ -108,10 +111,10 @@ export async function diLe(m) {
         await toi(true); const truoc = c.hoi; await moQuanThe(null);
         dungH(11.6, -18); mayH(11.6, 4.8, -10.5, 11.6, .8, -21, 58); canh.catMay(); await toi(false);
         await di([[11.6, -18], [11.6, -40.6], [0, -41.2]], 4800);
-        dungH(-.6, -43.4); mayH(0, 2.5, -39.2, 0, 1.0, -46.6, 64); banLe = DIEM.giaRoi;
+        await toi(true); dungH(-.6, -43.4); mayH(0, 2.5, -39.2, 0, 1.0, -46.6, 64); banLe = DIEM.giaRoi; canh.catMay(); await toi(false);   // mờ rồi mới vào trong toà, máy không lao xuyên mái
         await chang('Đền Thánh', 'Sau chùa Phật là đền thờ Thiền sư Dương Không Lộ. Tượng gỗ trầm trong cung cấm đóng quanh năm; khách không vào Thượng Điện mà bái trước pho tượng đồng ở hiên sau toà Phụ Quốc, trước cửa cung cấm.', 'Sắm lễ dâng Thánh');
         const mamDen = await le.samLe(); an();
-        const ban = leDen(quanThe.goc), nhinBan = () => mayH(...DIEM.giaRoi.may), nhinDen = () => mayH(0, 2.5, -39.2, 0, 1.0, -46.6, 64);
+        const ban = leDen(quanThe.goc), nhinBan = () => { mayH(...DIEM.giaRoi.may); canh.catMay(); }, nhinDen = () => { mayH(0, 2.5, -39.2, 0, 1.0, -46.6, 64); canh.catMay(); };   // chuyển thẳng: lia dần thì máy đâm qua bức hoành phi
         try {
             nhinBan();
             await le.datLe(mamDen, 'Đặt lễ ở đền', 'Đặt lên nhang án toà Giá Roi, dâng bằng hai tay.', async v => { p.dang = 'giu'; await chay(800, u => ban.dat(v.id, u)); keu('dap', { vol: .35, pitch: 1.5 }); p.dang = ''; });
