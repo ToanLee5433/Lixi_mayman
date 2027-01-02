@@ -21,6 +21,8 @@ for (const che of ['moi', 'quen', 'loan']) for (let n = C.IT_NHAT; n <= C.TOI_DA
     const bai = C.boVai(n, che, null, lan); bo++;
     for (let k = 0; k < soVan; k++) assert.ok(M.van(bai, n * 1000 + lan * 100 + k, { latBai: k % 2 === 0 }));
 }
+// Vai không có trong bộ chọn sẵn (Hồ Ly Tinh) vẫn phải được soát.
+for (const n of [9, 13]) { const bai = C.baiTuy(n, { soi: 2, ho: 1, boi: 1, neu: 1, lang: 1, canh: 1 }); bo++; for (let k = 0; k < soVan; k++) assert.ok(M.van(bai, 900 + n * 10 + k, { latBai: k % 2 === 0 })); }
 const tatCa = Object.keys(C.VAI).length;
-assert.ok(vaiNguoi.size >= tatCa - 1, `mới soát ${vaiNguoi.size}/${tatCa} vai: ` + Object.keys(C.VAI).filter(x => !vaiNguoi.has(x)));
+assert.ok(vaiNguoi.size >= tatCa, `mới soát ${vaiNguoi.size}/${tatCa} vai: ` + Object.keys(C.VAI).filter(x => !vaiNguoi.has(x)));
 console.log(`soi-kin: OK, ${bo} bộ, ${soat} lần soát, ${vaiNguoi.size}/${tatCa} vai nhìn, ${vaiDoi.size} vai bị đổi`, JSON.stringify(pha));
