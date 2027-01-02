@@ -39,7 +39,7 @@ const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', webp:
             const day = await page.evaluate(() => Math.min(innerHeight, ...[...document.querySelectorAll('.site-header nav')].map(n => n.getBoundingClientRect().top).filter(t => t > innerHeight / 2)));
             assert.ok((await page.locator('#btn-create-room').boundingBox()).y + 50 <= day, 'nút Tạo phòng phải thấy ngay');
         }
-        assert.match(await page.textContent('#pn-tom'), /10 người chơi: tốn khoảng [\d.]+ ₫/);
+        assert.match(await page.textContent('#pn-tom'), /10 bao: tốn khoảng [\d.]+ ₫/);
         await shot('mac-dinh');
 
         // Chọn mức và kiểu bốc rồi bấm tạo, phần còn lại để mặc định

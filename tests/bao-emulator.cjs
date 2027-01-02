@@ -134,17 +134,26 @@ async function run() {
     await deny(setDoc(payout(owner, code, b), mark(b)), "mark for someone who never drew");
     ok('Quà không phải tiền cũng đánh dấu đã trao được, người chưa bốc thì không');
 
-    // Đầy nhất: 12 giải, hẹn giờ, đặt số bao. Luật có trần số phép tính nên phải thử đúng cỡ này.
-    code = newCode();
-    await setDoc(room(owner, code), { ...configuration(owner, code, 12), openAt: serverTimestamp(), limit: 400, removePrizeOnWin: true, maxTurns: 10 });
-    await join2(a, code, { may: "0123456789ab" }); await join2(b, code);
-    await reserve(a, code);
-    const full = await read(room(a, code));
-    await updateDoc(room(b, code), { ...settlement(full), pending: { id: requestId(), uid: b.uid, playerName: b.name, at: serverTimestamp() } });
-    const chained = await read(room(b, code));
-    await updateDoc(room(b, code), settlement(chained));
-    assert.equal((await read(room(owner, code))).events.length, 2);
-    ok('12 giải, hẹn giờ, đặt số bao: tạo, bốc và ghi gộp đều chạy');
+    // Đầy nhất: 12 giải, hẹn giờ, đặt số bao. Luật có trần số phép tính và giải nằm càng sau càng tốn,
+    // nên bốc gộp nhiều lượt, đi qua cả những giải cuối, ở cả phòng giải lặp lại và phòng trúng là bỏ giải.
+    for (const removePrizeOnWin of [false, true]) {
+        code = newCode(); const players = [a, b, c, d];
+        await setDoc(room(owner, code), { ...configuration(owner, code, 12), openAt: serverTimestamp(), limit: 400, removePrizeOnWin, maxTurns: 10 });
+        for (const who of players) await join2(who, code, { may: "0123456789ab" });
+        await reserve(a, code);
+        const seen = new Set(), draws = removePrizeOnWin ? 11 : 38;
+        for (let k = 1; k <= draws; k++) {
+            const who = players[k % 4], now = await read(room(who, code)); seen.add(indexOfPrize(now));
+            await updateDoc(room(who, code), { ...settlement(now), pending: { id: requestId(), uid: who.uid, playerName: who.name, at: serverTimestamp() } });
+        }
+        const last = await read(room(d, code)); await updateDoc(room(d, code), settlement(last));
+        assert.equal((await read(room(owner, code))).events.length, draws + 1);
+        if (!removePrizeOnWin) assert(Math.max(...seen) >= 10, 'chưa bốc trúng giải cuối, chạy lại');
+        await deny(updateDoc(room(a, code), { isOpen: false }), "guest closes the room");
+        await deny(updateDoc(room(owner, code), { limit: 400, isOpen: false, name: "Khác" }), "host edits other fields");
+        await updateDoc(room(owner, code), { isOpen: false });
+    }
+    ok('Phòng đầy nhất: bốc gộp liên tiếp đều chạy, khách không đụng được quyền chủ phòng');
 
     code = newCode();
     await setDoc(room(owner, code), configuration(owner, code));
