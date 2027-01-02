@@ -258,7 +258,7 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
     }
     // Bậc cao nhất: ba pho Tam Thế, khối nặn theo ảnh chùa Keo (tools/art3d/tuong.py), tải sau; không tải được thì dùng tượng đơn giản
     { const k = .9, cho = [-1.5, 0, 1.5];
-        taiGoi(null, `art/3d/chua-tuong${nhe ? '-nhe' : ''}.bin?v=cd17`).then(kho => {
+        taiGoi(null, `art/3d/chua-tuong${nhe ? '-nhe' : ''}.bin?v=cd18`).then(kho => {
             const dat = (ten, x, y, z, co, ngang = 1) => { if (!kho[ten]) return; const m = new T.Mesh(kho[ten].find(q => q.n === (nhe ? 'xa' : 'gan')).g, matTuong); m.position.set(x, y, z); m.scale.set(co * ngang, co, co * ngang); trong.add(m); };
             const ngoi = (x, day, z, co, than, ngang = 1) => { dat('dai_sen', x, day + .56 * co, z, co, ngang); for (const ten of than) dat(ten, x, day + .56 * co, z, co); };
             for (const x of cho) ngoi(x, 2.72, -15.35, k, ['than_ngoi', 'dau_phat']);
@@ -270,6 +270,7 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
             dat('dai_sen', 0, .74, -12.3, .42); dat('than_dung', 0, .74, -12.3, .8); dat('dau_phat', 0, .74 + 2.42 * .8 - 1.3 * .68, -12.3, .68);   // đầu nhỏ hơn thân cho đúng dáng người đứng
             // ban Đức Ông: pho chính, hai quan hầu ngồi lui sau
             dat('than_duc_ong', -6.15, 1.51, -5.72, .82); dat('quan_hau_1', -6.84, 1.31, -5.93, .6); dat('quan_hau_2', -5.46, 1.31, -5.93, .6);
+            H(1.9, .07, .18, -6.15, 2.43, -5.98, SON, 1); H(1.9, .012, .02, -6.15, 2.44, -5.885, VANG, 2); dat('quan_sau_1', -6.74, 2.46, -5.97, .5); dat('quan_sau_2', -6.15, 2.6, -5.99, .48); dat('quan_sau_3', -5.56, 2.46, -5.97, .5);
             // ban Đức Thánh Hiền: pho chính, hai chú tiểu đứng hầu
             dat('than_thanh_hien', 6.15, 1.51, -5.72, .84); dat('tieu_dong', 5.4, 1.31, -5.86, .74); dat('tieu_dong', 6.9, 1.31, -5.86, .74);
         }).catch(e => { console.warn(e); const t = tho(), cu = vao; vao = t; for (const x of cho) tuong(x, 2.72, -15.35, k); luoi(t); vao = cu; }); }
@@ -309,8 +310,8 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
         const x = s * 6.15; H(2.1, 1.25, .95, x, .62, z, SON, 1); H(2.2, .09, 1.05, x, 1.27, z, VANG, 2); tam(mCham, 1.8, .82, x, .62, z + .487);
         H(1.35, 2.2, .14, x, 2.45, z - .5, SONDAM, 1); H(1.55, .2, .2, x, 3.62, z - .48, VANG, 2); for (const d of [-1, 1]) H(.12, 2.2, .18, x + d * .72, 2.45, z - .48, VANG, 2);
         tam(mCham, 1.5, .42, x, 3.95, z - .38);
-        // bệ gỗ đỏ sẫm kê pho chính: mặt bệ hai nẹp vàng trước, hai chân cao cho thấy khoảng hở dưới bệ
-        H(1.16, .09, .72, x, 1.465, z - .07, '#5e0e0a', 1); for (const y of [1.427, 1.505]) H(1.17, .014, .02, x, y, z + .292, VANG, 2); for (const d of [-1, 1]) H(.15, .11, .66, x + d * .46, 1.365, z - .07, '#3c0906', 1);
+        // bệ gỗ đỏ kê pho chính: mặt bệ dày có gờ chỉ trên dưới, hai chân
+        H(1.16, .07, .72, x, 1.465, z - .07, SON, 1); H(1.2, .022, .74, x, 1.502, z - .07, '#a81c12', 1); H(1.19, .02, .73, x, 1.426, z - .07, '#7a100a', 1); H(1.17, .008, .02, x, 1.47, z + .292, VANG, 2); for (const d of [-1, 1]) H(.16, .11, .66, x + d * .46, 1.365, z - .07, SON, 1);
         for (const d of [-1, 1]) { denSen(x + d * .9, 1.31, z + .4, 3, d === s * -1 ? 3.4 : 0); }
         mamQua(x - s * .42, 1.31, z + .42, .62); Ti([[0, 0], [.1, 0], [.15, .12], [.13, .18], [0, .17]], x + s * .42, 1.31, z + .42, DONG, 2, 14); for (const d of [-.05, 0, .05]) { On([[x + s * .42 + d * .5, 1.48, z + .42], [x + s * .42 + d, 1.82, z + .42]], .007, '#b8341a', 0, 4); } nhang.push([x + s * .42, 1.84, z + .42]);
     }
