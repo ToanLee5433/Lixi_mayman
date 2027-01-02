@@ -52,9 +52,20 @@ const AmGoi = file => {
     const xong = (kho ? tai(kho + file).catch(() => tai(file)) : tai(file)).then(() => { het = true; bao(); }, error => { hong = error; cho.forEach(f => f()); throw error; });
     xong.catch(() => { /* Nơi gọi cau() nhận lỗi. */ });
     const caGoi = async (at) => { await xong; return { buffer: await (ca ||= giai(u.slice(0, dai).buffer)), tu: at }; };
+    // Câu còn nằm xa phần đã về: xin thẳng đúng khúc đó (khoảng 10 KB). Mọi khung trong gói dài bằng nhau nên tính ra chỗ được.
+    async function xinKhuc(dau, cuoi) {
+        const dai1 = khung[2] - khung[1], tu = khung[1] + (dau - 1) * dai1, den = tu + (cuoi - dau) * dai1 - 1;
+        const res = await fetch((kho || '') + file, { headers: { Range: `bytes=${tu}-${den}` }, priority: 'high' });
+        if (res.status !== 206) { res.body?.cancel().catch(() => { /* Máy chủ gửi cả gói thì thôi. */ }); throw new Error('không chia khúc'); }
+        const b = new Uint8Array(await res.arrayBuffer()); if (b[0] !== 0xff || (b[1] & 0xfe) !== 0xf2) throw new Error('lệch khúc');
+        return giai(b.buffer);
+    }
     async function lay(at, dur) {
         const mau = Math.round(at * TAN) + LECH, dau = Math.max(1, Math.floor(mau / MAU) - 4), cuoi = Math.ceil((mau + dur * TAN) / MAU) + 2; // bốn khung trước để bộ giải mã kịp vào đà
-        await new Promise((ok, loi) => { const f = () => { if (hong) loi(hong); else if (la || het || khung.length > cuoi) ok(); else return; cho.delete(f); }; cho.add(f); f(); });
+        const veToi = n => new Promise((ok, loi) => { const f = () => { if (hong) loi(hong); else if (la || het || khung.length > n) ok(); else return; cho.delete(f); }; cho.add(f); f(); });
+        await veToi(3);
+        if (!la && !het && cuoi - khung.length > 120) try { return { buffer: await Promise.any([xinKhuc(dau, cuoi), veToi(cuoi).then(() => { if (la || khung.length <= cuoi) throw 0; return giai(u.slice(khung[dau], khung[cuoi]).buffer); })]), tu: (mau - dau * MAU) / TAN }; } catch { /* Đợi gói về như thường. */ }
+        await veToi(cuoi);
         if (la || khung.length <= dau) return caGoi(at);
         try { return { buffer: await giai(u.slice(khung[dau], khung[cuoi] ?? dai).buffer), tu: (mau - dau * MAU) / TAN }; } catch { return caGoi(at); }
     }

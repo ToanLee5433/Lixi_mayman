@@ -12,9 +12,10 @@ const laHinh = url => /^\/art\/(?:3d|anh|fonts|am|giong)\/.+\.(?:webp|woff2|mp3)
 const veNha = dia => new URL(KHO_ANH && dia.startsWith(KHO_ANH) ? dia.slice(KHO_ANH.length) : dia, self.location.href);
 async function lay(request, url) {
     if (KHO_ANH && laHinh(url)) {
-        const response = await fetch(KHO_ANH + url.pathname.slice(1) + url.search, { credentials: 'omit', priority: url.pathname.startsWith('/art/giong/') ? 'low' : 'auto' }).catch(() => null);
+        const khuc = request.headers.get('range'); // xin một khúc của gói tiếng
+        const response = await fetch(KHO_ANH + url.pathname.slice(1) + url.search, { ...(khuc && { headers: { Range: khuc } }), credentials: 'omit', priority: url.pathname.startsWith('/art/giong/') ? 'low' : 'auto' }).catch(() => null);
         if (response?.ok) return response;
-        return fetch(url.href); // kho hỏng thì lấy bản trên Firebase
+        return fetch(khuc ? request : url.href); // kho hỏng thì lấy bản trên Firebase
     }
     return fetch(request);
 }
