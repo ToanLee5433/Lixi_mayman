@@ -1,10 +1,10 @@
 // Đi dạo tự do quanh chùa Keo: sơ đồ chạm để đi, "Chỗ kế tiếp", chạm xuống đất thì đi tới, kéo để nhìn quanh.
 // Dùng cảnh ngoài trời đã dựng (xuan-hoi-canh.js); chỗ đi tới và đường đi lấy ở xuan-keo-so-do.js.
-import { HO, NHA, NOI, NUT, duongDi, duongToi } from './xuan-keo-so-do.js?v=cd18';
+import { HO, NHA, NOI, NUT, duongDi, duongToi, caoNen } from './xuan-keo-so-do.js?v=sd1';
 
 const PI = Math.PI;
 // Tên ngắn đặt trên sơ đồ và trên nút, theo đúng thứ tự NOI
-const NGAN = { cong: 'Cổng ngoài', ho: 'Hồ trước', tqnoi: 'Tam quan nội', ongho: 'Chùa Ông Hộ', vuondai: 'Điện Phật', denthanh: 'Đền Thánh', gacchuong: 'Gác chuông', vuonthap: 'Vườn tháp', nhato: 'Nhà Tổ, Mẫu' };
+const NGAN = { cong: 'Cổng ngoài', ho: 'Hồ trước', tqnoi: 'Tam quan nội', ongho: 'Chùa Ông Hộ', ongmuong: 'Ống muống', vuondai: 'Điện Phật', denthanh: 'Đền Thánh', gacchuong: 'Gác chuông', vuonthap: 'Vườn tháp', nhato: 'Nhà Tổ, Mẫu' };
 
 /** Sơ đồ nhìn từ trên xuống, Bắc ở trên: x của cảnh là ngang, z là dọc. */
 function veSoDo(o, dang) {
@@ -14,7 +14,7 @@ function veSoDo(o, dang) {
     const loi = 'cong boN dN dB boB gd gdT sdB ongho'.split(' ').map(k => NUT[k].join(',')).join(' ');
     const loiT = 'boN tN tB boB gt gtT stB ongho'.split(' ').map(k => NUT[k].join(',')).join(' ');
     const moc = NOI.map((q, i) => { const [x, z] = q.stand; return `<g class="moc${q.id === dang ? ' dang' : ''}" data-noi="${i}" role="button" tabindex="0" aria-label="Đi tới ${q.ten}"><circle class="cham" cx="${x}" cy="${z}" r="7.5"/><circle class="dau" cx="${x}" cy="${z}" r="4.6"/><text x="${x}" y="${z + 1.9}">${i + 1}</text></g>`; }).join('');
-    return `<svg viewBox="-47 -111 94 160" role="group" aria-label="Sơ đồ chùa Keo, phía trên là hướng Bắc">${ho}<polyline class="loi" points="${loi}"/><polyline class="loi" points="${loiT}"/>${nha}<text class="chu" x="0" y="17">Hồ trước chùa</text><text class="chu" x="29.5" y="-40" transform="rotate(-90 29.5 -40)">Hồ Đông</text><text class="chu" x="-29.5" y="-40" transform="rotate(-90 -29.5 -40)">Hồ Tây</text><text class="chu" x="38" y="-102">Bắc ↑</text>${moc}<circle class="ban" cx="${o[0]}" cy="${o[1]}" r="6.2"/></svg>`;
+    return `<svg viewBox="-47 -111 94 160" role="group" aria-label="Sơ đồ chùa Keo, phía trên là hướng Bắc">${ho}<polyline class="loi" points="${loi}"/><polyline class="loi" points="${loiT}"/>${nha}<text class="chu" x="0" y="17">Hồ trước chùa</text><text class="chu" x="27.6" y="-40" transform="rotate(-90 27.6 -40)">Hồ Đông</text><text class="chu" x="-28.2" y="-40" transform="rotate(-90 -28.2 -40)">Hồ Tây</text><text class="chu" x="38" y="-102">Bắc ↑</text>${moc}<circle class="ban" cx="${o[0]}" cy="${o[1]}" r="6.2"/></svg>`;
 }
 
 /**
@@ -30,10 +30,15 @@ export async function daoChua(m, g, { batDau = 'cong', xong = 'Xong' } = {}) {
 
     /** Máy đứng sau lưng người đi; qua cổng và cửa thì hạ thấp để khỏi đâm vào mái, đi men hồ thì nâng cao qua tán cây và cổng đá. */
     const theo = (x, z, h) => {
-        const thap = (Math.abs(x) < 7 && z > 25 && z < 38) || (Math.abs(Math.abs(x) - 10.2) < 2 && z > -25 && z < -15), ria = !thap && Math.abs(x) > 12.5 && z < 12;
+        // Trong chùa Ông Hộ, ống muống: máy đứng sát sau lưng, dưới mái, để dê không bị vách che.
+        if (Math.abs(x) < 9 && z < -20.5 && z > -33.4) {
+            const ria = z < -26.9 ? 1.9 : 8.2, ex = Math.max(-ria, Math.min(ria, x - Math.sin(h) * 3.3)), ez = z - Math.cos(h) * 3.3;
+            mayH(ex, 2.5, ez, x + Math.sin(h) * 1.2, .75, z + Math.cos(h) * 1.2, 68); return;
+        }
+        const thap = (Math.abs(x) < 7 && z > 25 && z < 38) || (Math.abs(Math.abs(x) - 9.9) < 2 && z > -25 && z < -15), ria = !thap && Math.abs(x) > 12.5 && z < 12;
         const xa = thap ? 4.4 : ria ? 5 : 7, cao = thap ? 2.05 : ria ? 7.4 : 4.2;
         let ex = x - Math.sin(h) * xa, ez = z - Math.cos(h) * xa;
-        if (Math.abs(x) < 11 && z < -19 && z > -76) ex = Math.max(-10.3, Math.min(10.3, ex)); // trong sân không chui vào mái hành lang
+        if (Math.abs(x) < 11 && z < -19 && z > -76) ex = Math.max(-10, Math.min(10, ex)); // trong sân không chui vào mái hành lang
         mayH(ex, cao, ez, x + Math.sin(h) * 1.5, thap ? 1.1 : .9, z + Math.cos(h) * 1.5, 60);
     };
 
@@ -42,7 +47,7 @@ export async function daoChua(m, g, { batDau = 'cong', xong = 'Xong' } = {}) {
 
     const toiNoi = () => {
         const q = NOI[i], [ex, ey, ez, nx, ny, nz, f = 60] = q.may;
-        dungH(q.stand[0], q.stand[1], Math.atan2(nx - q.stand[0], nz - q.stand[1])); p.v = 0; S.nhin = [0, 0];
+        dungH(q.stand[0], q.stand[1], Math.atan2(nx - q.stand[0], nz - q.stand[1])); p.y = caoNen(...q.stand); p.v = 0; S.nhin = [0, 0];
         mayH(ex, ey, ez, nx, ny, nz, f);
     };
     const bangXem = () => {
@@ -83,7 +88,7 @@ export async function daoChua(m, g, { batDau = 'cong', xong = 'Xong' } = {}) {
             const [ax, az] = di.duong[k], [bx, bz] = di.duong[k + 1], u = Math.min(1, q / di.d[k]), x = ax + (bx - ax) * u, z = az + (bz - az) * u, huong = Math.atan2(bx - ax, bz - az);
             let quay = false; // đi ngược hướng máy đang nhìn thì cắt cảnh, lia qua là mất dê nửa giây
             if (di.h == null) { di.h = huong; const mm = S.may; if (mm) { const a = Math.atan2(mm.n[0] - mm.e[0], mm.n[2] - mm.e[2]) - huong; quay = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) > 1.7; } } else { const lech = Math.atan2(Math.sin(huong - di.h), Math.cos(huong - di.h)); di.h += lech * Math.min(1, dt * 5); }
-            dungH(x, z, huong); p.v = 3; theo(x, z, di.h); S.may.em = 4 + Math.min(1, di.s / 6) * 8; // rồi bám sát: khung dọc hẹp, chậm là dê lọt ra ngoài
+            dungH(x, z, huong); p.y = caoNen(x, z); p.v = 3; theo(x, z, di.h); S.may.em = 4 + Math.min(1, di.s / 6) * 8; // rồi bám sát: khung dọc hẹp, chậm là dê lọt ra ngoài
             if (quay) canh.catMay();
             if (di.s >= di.L) { const toi = di.n; p.v = 0; di = null; if (toi != null) toiNoi(); else i = ganNoi(x, z); bangXem(); }
         }
@@ -99,5 +104,5 @@ export async function daoChua(m, g, { batDau = 'cong', xong = 'Xong' } = {}) {
     S.chua.xuyen = true; // vật chắn trước dê thì nhìn xuyên qua; chỉ bật lúc dạo và lúc đi, góc lễ giữ nguyên cảnh
     toiNoi(); bangXem(); lap();
     try { await doi(xongLoi); het(); }
-    finally { het_ = true; cancelAnimationFrame(khung); so.remove(); S.cham = null; if (S.chua) S.chua.xuyen = false; S.nhinDuoc = false; S.nhin = null; p.v = 0; }
+    finally { het_ = true; cancelAnimationFrame(khung); so.remove(); S.cham = null; if (S.chua) S.chua.xuyen = false; S.nhinDuoc = false; S.nhin = null; p.v = 0; p.y = 0; }
 }
