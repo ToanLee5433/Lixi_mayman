@@ -4,14 +4,15 @@
 import * as T from './three.js?v=188';
 import { napKho, dungDenThanh } from './xuan-den-thanh.js?v=cd22';
 import { tai } from './chay-canh.js?v=viec1';
+import { tho, hop, tien, tru, datTamBao, datBanBen } from './xuan-chua.js?v=cd22';
 
 const TI_LE = .72, SAN = .3;   // SAN: mặt nền các toà
 
 /** Bớt tam giác: dồn các đỉnh cùng màu nằm trong một ô vuông cạnh `o` về một đỉnh. */
 function thua(P, N, C, I, o) {
-    const so = new Map(), moi = new Uint32Array(P.length / 3), dau = [], tong = [], dem = [];
+    const so = new Map(), moi = new Uint32Array(P.length / 3), dau = [], tong = [], dem = [], m = o > .09 ? 6 : 4;   // nhìn xa thì gộp cả sắc độ gần nhau
     for (let i = 0; i < moi.length; i++) {
-        const k = Math.round(P[i * 3] / o) + ',' + Math.round(P[i * 3 + 1] / o) + ',' + Math.round(P[i * 3 + 2] / o) + ',' + (C[i * 4] >> 4) + ',' + (C[i * 4 + 1] >> 4) + ',' + (C[i * 4 + 2] >> 4) + ',' + (N[i * 3] * .36 + N[i * 3 + 1] * .8 + N[i * 3 + 2] * .48 > 0) + (o < .03 ? ',' + (N[i * 3] > .3) + (N[i * 3] < -.3) + (N[i * 3 + 2] > .3) + (N[i * 3 + 2] < -.3) : '');   // hai mặt ngược nhau (vải, ván mỏng) không được dồn làm một, kẻo triệt pháp tuyến thành vệt đen
+        const k = Math.round(P[i * 3] / o) + ',' + Math.round(P[i * 3 + 1] / o) + ',' + Math.round(P[i * 3 + 2] / o) + ',' + (C[i * 4] >> m) + ',' + (C[i * 4 + 1] >> m) + ',' + (C[i * 4 + 2] >> m) + ',' + (N[i * 3] * .36 + N[i * 3 + 1] * .8 + N[i * 3 + 2] * .48 > 0) + (o < .03 ? ',' + (N[i * 3] > .3) + (N[i * 3] < -.3) + (N[i * 3 + 2] > .3) + (N[i * 3 + 2] < -.3) : '');   // hai mặt ngược nhau (vải, ván mỏng) không được dồn làm một, kẻo triệt pháp tuyến thành vệt đen
         let j = so.get(k);
         if (j === undefined) { j = dau.length; so.set(k, j); dau.push(i); tong.push(0, 0, 0, 0, 0, 0); dem.push(0); }
         for (let t = 0; t < 3; t++) { tong[j * 6 + t] += P[i * 3 + t]; tong[j * 6 + 3 + t] += N[i * 3 + t]; }
@@ -28,7 +29,7 @@ function thua(P, N, C, I, o) {
 }
 
 /** Gộp mọi khối cùng chất liệu `cu` trong `nhom` thành khối dùng chất liệu `moi`; tấm chữ giữ riêng. */
-function gop(nhom, cu, moi, rac, muc) {
+function gop(nhom, cu, moi, rac, muc, o_ = [.01, .05]) {
     nhom.updateMatrixWorld(true);
     const ve = [], goc = nhom.matrixWorld.clone().invert(); nhom.traverse(o => { if (o.isMesh && o.material === cu) ve.push(o); });
     if (!ve.length) return nhom;
@@ -47,7 +48,7 @@ function gop(nhom, cu, moi, rac, muc) {
         a += p.count; b += id.length; o.removeFromParent();
     }
     // hai mức chi tiết: đứng gần thì ô dồn đỉnh chừng 2 cm, đứng xa (nhìn qua cửa) thì thô hơn nhiều
-    const hai = [.01, .05].map(o => {
+    const hai = o_.map(o => {
         const [P2, N2, C2, I2] = thua(P, N, C, I, o), g = new T.BufferGeometry();
         g.setAttribute('position', new T.BufferAttribute(P2, 3)); g.setAttribute('normal', new T.BufferAttribute(N2, 3)); g.setAttribute('aC', new T.BufferAttribute(C2, 4)); g.setIndex(new T.BufferAttribute(I2, 1)); g.computeBoundingSphere();
         const khoi = new T.Mesh(g, moi); nhom.add(khoi); rac.push(g); return khoi;
@@ -60,9 +61,11 @@ function gop(nhom, cu, moi, rac, muc) {
  *  Bản nhẹ hiện trước; máy khoẻ tới sát mới tải bản đẹp thay vào. Trả hàm theoMay gọi mỗi khung hình. */
 export async function baySoSinh(goc, { vat, rac, uCam, nhe }) {
     const nhom = new T.Group(); nhom.position.set(0, 1.02, -30.4); nhom.scale.setScalar(.32 * .7); goc.add(nhom);
+    // áo vàng chanh dưới ánh sáng ngoài trời chói như dạ quang: hạ về sắc lụa vàng cũ
+    const diu = g => { const h = g.clone(), a = h.attributes.aC; for (let i = 0; i < a.count; i++) a.setXYZ(i, a.getX(i) * .8, a.getY(i) * .66, a.getZ(i) * .75); rac.push(h); return h; };
     const lay = async (duoi, khuc) => {
         const kho = await tai(null, `art/3d/chua-so-sinh${duoi}.bin?v=cd22`), ds = [];
-        for (const ten in kho) if (ten !== 'so_sinh_than') for (const q of kho[ten]) if (q.n === khuc) { const o = new T.Mesh(q.g, vat); o.frustumCulled = false; nhom.add(o); ds.push(o); }   // so_sinh_than là mình trần lớp dưới, không hiện cùng áo
+        for (const ten in kho) if (ten !== 'so_sinh_than') for (const q of kho[ten]) if (q.n === khuc) { const o = new T.Mesh(ten === 'so_sinh_ao' ? diu(q.g) : q.g, vat); o.frustumCulled = false; nhom.add(o); ds.push(o); }   // so_sinh_than là mình trần lớp dưới, không hiện cùng áo
         return ds;
     };
     const tam = await lay('-nhe', 'xa'), giua = new T.Vector3(); let dep = null;
@@ -70,6 +73,53 @@ export async function baySoSinh(goc, { vat, rac, uCam, nhe }) {
         nhom.updateWorldMatrix(true, false); const o = giua.setFromMatrixPosition(nhom.matrixWorld), xa = Math.hypot(uCam.value.x - o.x, uCam.value.z - o.z);
         nhom.visible = xa < 16;
         if (!nhe && !dep && xa < 3.5) dep = lay('', 'gan').then(() => { nhom.remove(...tam); }).catch(e => console.warn(e));
+    };
+}
+
+/** Điện Phật và chùa Ông Hộ trên bản đồ đi bộ: cùng các pho (bản nhẹ) và cùng chỗ đứng với cảnh trong chùa (xuan-chua.js),
+ *  thu nhỏ cho vừa toà ngoài trời, dồn thưa đỉnh vì chỉ nhìn qua cửa hay đứng ngoài bệ. Trả hàm theoMay gọi mỗi khung hình.
+ *  Chỗ đặt Đức Ông, Thánh Hiền (hai đầu chùa Ông Hộ) và Hộ pháp (hai bên lối sang ống muống) theo lệ chung của chùa Bắc. */
+export async function bayPhat(goc, { vat, rac, uCam }) {
+    const kho = {}; await Promise.all(['chua-tuong', 'chua-ban-ben', 'chua-ho-phap'].map(async ten => { kho[ten] = await tai(null, `art/3d/${ten}-nhe.bin?v=cd22`); }));
+    const tamVat = new T.MeshBasicMaterial(), muc = [], cum = [];
+    const nhom = (x, z, s) => { const g = new T.Group(); g.position.set(x, .22, z); g.scale.setScalar(s); return g; };
+    const dat = (g, bo) => (ten, x, y, z, co, ngang = 1) => { for (const q of kho[bo][ten] || []) if (q.n === 'xa') { const m = new T.Mesh(q.g, tamVat); m.position.set(x, y, z); m.scale.set(co * ngang, co, co * ngang); g.add(m); } };
+    const khoi = (g, ve) => { const t = tho(); ve(t); const h = t.xong(); rac.push(h); g.add(new T.Mesh(h, tamVat)); };
+    const be = (t, w, h, d, x, z, mau = '#7d1410') => { t.them(hop(w, h, d), mau, 1, { p: [x, h / 2, z] }); t.them(hop(w + .08, .06, d + .08), '#a87a28', 2, { p: [x, h - .03, z] }); t.them(hop(w + .03, .03, d + .03), '#a87a28', 2, { p: [x, .06, z] }); };
+    const xong = (g, o, hien) => { goc.add(g); gop(g, tamVat, vat, rac, muc, o); cum.push([g, hien]); };
+    const trongTam = (x, z) => Math.abs(x) < 10 && z < -8 && z > -42, trongHo = (x, z) => Math.abs(x) < 14 && z < -8 && z > -40;
+
+    // Tam bảo: đo theo cảnh trong chùa, thu .46, lưng tầng cao nhất sát vách Bắc điện Phật (z -38)
+    const tam = nhom(0, -38 + .46 * 15.6, .46);
+    datTamBao(dat(tam, 'chua-tuong'));
+    khoi(tam, t => {
+        be(t, 5, 2.96, .9, 0, -15.35); be(t, 4.6, 2.46, .9, 0, -14.3, '#6a100d'); be(t, 5, 1.57, .8, 0, -13.25); be(t, 1, .74, .7, 0, -12.3, '#6a100d');
+        be(t, 3, 1.08, .8, 0, -11.45, '#8f150f');   // hương án, bát hương, đôi chân nến
+        t.them(tien([[0, 0], [.16, 0], [.25, .06], [.27, .2], [.2, .27], [.23, .32], [0, .3]], 12), '#b9883a', 2, { p: [0, 1.08, -11.45] });
+        for (const s of [-1, 1]) { t.them(tru(.05, .09, .42, 8), '#b9883a', 2, { p: [s * .8, 1.08, -11.45] }); t.them(tru(.035, .035, .24, 8), '#c8241c', 1, { p: [s * .8, 1.5, -11.45] }); t.them(tru(.02, .045, .11, 6), '#ffb84a', 3, { p: [s * .8, 1.74, -11.45] }); }
+    });
+    xong(tam, [.075, .17], trongTam);
+
+    // Đức Ông (bên trái người vào) và Đức Thánh Hiền (bên phải) ở hai đầu chùa Ông Hộ
+    const ben = [-1, 1].map(s => nhom(s * 6.2 - s * .6 * 6.15, -26.35 + .6 * 5.72, .6)), d0 = dat(ben[0], 'chua-ban-ben'), d1 = dat(ben[1], 'chua-ban-ben');
+    datBanBen((ten, x, ...con) => (x < 0 ? d0 : d1)(ten, x, ...con));
+    ben.forEach((g, i) => {
+        const x = (i ? 1 : -1) * 6.15;
+        khoi(g, t => { be(t, 2.1, 1.31, .8, x, -5.75, '#6a100d'); be(t, 1, 1.51, .7, x, -5.68); be(t, 2, 2.46, .22, x, -6.05, '#6a100d'); });
+        xong(g, [.05, .11], trongHo);
+    });
+
+    // Hai pho Hộ pháp: ông Ác bên trái, ông Thiện bên phải người vào
+    for (const [ten, s] of [['ho_phap_ac', -1], ['ho_phap_thien', 1]]) {
+        const g = nhom(s * 3.45, -26.25, .6);
+        khoi(g, t => be(t, 2.1, .37, 1.15, 0, 0, '#6a100d')); dat(g, 'chua-ho-phap')(ten, 0, .37, 0, .9);
+        xong(g, [.05, .11], trongHo);
+    }
+    const o = new T.Vector3();
+    return () => {
+        const x = uCam.value.x, z = uCam.value.z - goc.position.z;
+        for (const [g, hien] of cum) g.visible = hien(x, z);
+        for (const [g, gan, xa] of muc) { g.updateWorldMatrix(true, false); o.copy(gan.geometry.boundingSphere.center).applyMatrix4(g.matrixWorld); const sat = Math.hypot(x - o.x, z - (o.z - goc.position.z)) < 4.5; gan.visible = sat; xa.visible = !sat; }   // đo từ giữa khối tượng
     };
 }
 

@@ -52,8 +52,9 @@ export async function daoChua(m, g, { batDau = 'cong', xong = 'Xong' } = {}) {
     };
     const bangXem = () => {
         const q = NOI[i], sau = NOI[(i + 1) % NOI.length];
-        const $v = bang(q.ten, q.loi, `<div class="cap-nut"><button class="btn" data-v="so">Sơ đồ chùa</button><button class="btn btn-gold" data-v="tiep">Tới ${NGAN[sau.id]}</button></div><button class="text-button" data-v="thoi">${xong}</button>`, false);
+        const $v = bang(q.ten, q.loi, `<div class="cap-nut"><button class="btn" data-v="so">Sơ đồ chùa</button><button class="btn btn-gold" data-v="tiep">Tới ${NGAN[sau.id]}</button></div>${g.vaoDien && (q.id === 'ongmuong' || q.id === 'vuondai') ? '<button class="btn btn-block xuan-dao" data-v="vao">Bước vào điện Phật</button>' : ''}<button class="text-button" data-v="thoi">${xong}</button>`, false);
         $v('so').onclick = moSoDo; $v('tiep').onclick = () => diToi((i + 1) % NOI.length); $v('thoi').onclick = () => bao();
+        const vao = $v('vao'); if (vao) vao.onclick = async () => { so.hidden = true; keu('dap', { vol: .35 }); S.cham = null; try { await g.vaoDien(); } catch { return; } if (het_ || m.dongRoi()) return; S.cham = chamDat; S.nhinDuoc = true; S.chua.xuyen = true; toiNoi(); bangXem(); canh.catMay(); };
     };
     const bangDi = ten => {
         const $v = bang(`Đang đi tới ${ten}`, 'Kéo để nhìn quanh. Chạm xuống đất để đổi hướng.', '<div class="cap-nut"><button class="btn" data-v="so">Sơ đồ chùa</button><button class="btn btn-gold" data-v="nhanh">Tới ngay</button></div>', false);
@@ -96,7 +97,7 @@ export async function daoChua(m, g, { batDau = 'cong', xong = 'Xong' } = {}) {
     };
 
     S.nhinDuoc = true; S.nhin = [0, 0];
-    S.cham = (x, y) => {
+    const chamDat = S.cham = (x, y) => {
         const diem = canh.chamDat(x, y); if (!diem) return;
         const tx = diem[0], tz = diem[1] - ZH; if (Math.abs(tx) > 50 || tz < -110 || tz > 58) return;
         buoc(duongToi(...o(), tx, tz), null, 'chỗ vừa chạm');

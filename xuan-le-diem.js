@@ -2,17 +2,20 @@
 import * as T from './three.js?v=188';
 import { tho, hop, tien, tru, cau } from './xuan-chua.js?v=cd22';
 
+// mat: những điểm quanh mặt tượng, xuan.js đẩy khung hình cho mặt nằm trọn phía trên bảng việc. rong: người lễ chỉ nép trong khoảng |x| này (toà hẹp).
 // may: [máy x, y, z, nhìn x, y, z, góc mở]. Chùa Phật tính theo gốc cửa chùa (Z0), đền Thánh theo gốc quần thể (ZH).
 // Ở ngoài trời, xuan.js đẩy khung hình lên cho khỏi bị bảng việc che, nên điểm nhìn đặt cao hơn án khoảng nửa đơn vị.
 export const DIEM = {
     // che: [x0, x1, y0, y1, z0, z1] bao tượng và lễ vật, người đi lễ không được đè lên; tam: [x, z] giữa ban
-    chinhDien: { may: [.35, 3.2, -2.5, -.05, 2.15, -12, 56], che: [-2.6, 3.9, 1.1, 5.6, -15.6, -11.2], tam: [0, -11.4] },
-    ducOng: { may: [-3.96, 2.8, -2.04, -6.15, 2.35, -5.6, 48], che: [-7.2, -5.2, 1.2, 3.8, -6.1, -5.2], tam: [-6.15, -5.6] },
-    thanhHien: { may: [3.96, 2.8, -2.04, 6.15, 2.35, -5.6, 48], che: [5.2, 7.1, 1.2, 3.8, -6.1, -5.2], tam: [6.15, -5.6] },
+    chinhDien: { may: [.35, 3.2, -2.5, -.05, 2.15, -12, 56], che: [-2.6, 3.9, 1.1, 5.6, -15.6, -11.2], tam: [0, -11.4], mat: [[0, 2.5, -12.1], [0, 5.25, -15.35], [-1.5, 5.25, -15.35], [1.5, 5.25, -15.35]] },
+    ducOng: { may: [-3.96, 2.8, -2.04, -6.15, 2.35, -5.6, 48], che: [-7.2, -5.2, 1.2, 3.8, -6.1, -5.2], tam: [-6.15, -5.6], mat: [[-6.15, 2.45, -5.5], [-6.15, 3.15, -5.5]] },
+    thanhHien: { may: [3.96, 2.8, -2.04, 6.15, 2.35, -5.6, 48], che: [5.2, 7.1, 1.2, 3.8, -6.1, -5.2], tam: [6.15, -5.6], mat: [[6.15, 2.45, -5.5], [6.15, 3.15, -5.5]] },
     giaRoi: {
         may: [0, 2.4, -42.9, 0, 1.85, -46.6, 58], che: [-1.1, 1.1, 1.1, 1.75, -46.8, -46.2], tam: [0, -46.6], tu: [0, .6, -44.6],   // tu: chỗ món lễ bay lên từ tay người dâng
         mon: { hoa: [-.66, 1.19, -46.42], xoi: [-.34, 1.19, -46.36], nuoc: [0, 1.19, -46.3], oan: [.34, 1.19, -46.38], qua: [.68, 1.19, -46.44] }
     },
+    // pho tượng đồng ở hiên sau toà Phụ Quốc, trước cửa cung cấm: lễ Đức Thánh tại đây
+    tuongDong: { may: [0, 1.85, -58.6, 0, 1.45, -61, 50], che: [-.5, .5, 1.0, 1.8, -61.3, -60.4], tam: [0, -60.5], rong: 1.75, mat: [[0, 1.35, -60.9], [0, 1.78, -60.9]] },
     congDong: { may: [0, 1.75, -48.75, -.1, 1.2, -52.4, 56], che: [-.7, .7, .7, 2.1, -52.9, -51.9], tam: [0, -52.4] }
 };
 

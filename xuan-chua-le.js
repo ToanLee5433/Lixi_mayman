@@ -1,7 +1,7 @@
 // Buổi lễ: sắm mâm lễ chay, thắp hương ngoài sân, bỏ dép, đẩy cửa, trình Đức Ông, đặt lễ, thắp đèn, khấn, lạy, công đức, đợi tuần hương, hạ lễ; rồi sang đền Thánh.
 // Các tờ thao tác bằng tay ở xuan-le-nghi.js.
 // Web không nhận tiền, không xin xỏ được mất; web không hỏi và không lưu điều người chơi khấn. Cảnh ở xuan-chua.js.
-import { nghiLe, KHAN, ngayKhan, choDung } from './xuan-le-nghi.js?v=ln5';
+import { nghiLe, KHAN, ngayKhan, choDung } from './xuan-le-nghi.js?v=ln6';
 import { DIEM, leDen } from './xuan-le-diem.js?v=cd22';
 
 const Z0 = -300, PI = Math.PI;
@@ -44,18 +44,19 @@ export async function diLe(m) {
     function bang(ten, chu, than = '', boqua = true) {
         const $v = m.moViec(`<h2>${ten}</h2>${chu ? `<p data-v="loi" role="status">${chu}</p>` : ''}${than}${boqua ? `<button class="text-button" data-v="bo">Lễ xong rồi, ${chiChua ? 'về sạp' : 'ra sân'}</button>` : ''}`, 'xuan-le');
         if (boqua) $v('bo').onclick = () => { boQua = true; baoBo(new Error('boqua')); };
-        if (banLe) { neBan(); setTimeout(neBan, 350); }
+        if (banLe) { if (banLe.mat) $v('loi')?.closest('.xuan-le')?.classList.add('tuong'); neBan(); setTimeout(neBan, 350); }
         return $v;
     }
     // Đang lễ ở một ban thì người lễ nép sang bên, nhỏ lại, quay về ban chắp tay; màn hẹp không còn chỗ thì ẩn.
     let banLe = null;
+    S.matTuong = () => banLe?.mat?.map(([x, y, z]) => [x, y, z + (c.ngoai ? ZH : Z0)]);
     function neBan() {
         const b = banLe, viec = nen.querySelector('.xuan-le'); if (!b || !viec || !viec.offsetHeight || !S.may) return;
         const W = nen.clientWidth, H = nen.clientHeight, doc = viec.offsetWidth >= W * .7, f = (H - viec.offsetTop) / H, z0 = c.ngoai ? ZH : Z0;
         // cùng cách đẩy khung hình với xuan.js
         const lx = doc ? 0 : (W - viec.offsetLeft) / 2 / W, ly = !doc ? 0 : c.ngoai ? Math.max(f * .34, f - .22) : Math.max(0, f - .2) * .6;
         const [x0, x1, y0, y1, c0, c1] = b.che, tam = [b.tam[0], b.tam[1] + z0];
-        const cho_ = choDung({ may: S.may, W, H, top: doc ? viec.offsetTop : H - 8, mep: doc ? W : viec.offsetLeft, lx, ly, che: [x0, x1, y0, y1, c0 + z0, c1 + z0], tam });
+        const cho_ = choDung({ may: S.may, W, H, top: doc ? viec.offsetTop : H - 8, mep: doc ? W : viec.offsetLeft, lx, ly: doc ? S.lech?.[1] ?? ly : ly, che: [x0, x1, y0, y1, c0 + z0, c1 + z0], tam, rong: b.rong });
         S.anToi = !cho_; if (!cho_) return;
         p.x = cho_[0]; p.z = cho_[1]; p.h = Math.atan2(tam[0] - p.x, tam[1] - p.z); p.ti = cho_[2]; p.v = 0; p.chap = true;
     }
@@ -87,10 +88,17 @@ export async function diLe(m) {
         p.v = 0; if (S.chua) S.chua.xuyen = false;
     }
     const chang = async (ten, chu, nut) => { const $v = bang(ten, chu, `<button class="btn btn-gold btn-block" data-v="g">${nut}</button>`); await bam($v('g')); an(); };
+    /** Đang dạo ngoài sân mà bước vào điện: mờ sang cảnh trong chùa (đủ ban thờ), ngắm xong thì trở ra. */
+    async function vaoDien() {
+        const san = c.san; await toi(true); c.ngoai = false; c.san = null; S.chua.xuyen = false;
+        dung(-1.5, -6.6); may(0, 2.9, -2.4, 0, 2.6, -14, 60); S.nhinDuoc = true; S.nhin = [0, 0]; canh.catMay(); await toi(false);
+        const $v = bang('Trong điện Phật', 'Chính giữa là ban Tam bảo, hai bên là ban Đức Ông và ban Đức Thánh Hiền. Kéo để nhìn quanh.', '<button class="btn btn-gold btn-block" data-v="g">Trở ra ống muống</button>', false);
+        await bam($v('g')); await toi(true); c.ngoai = true; c.san = san; canh.catMay(); await toi(false);
+    }
     /** Đi dạo tự do quanh chùa (sơ đồ chạm để đi). Đang đứng ở cảnh ngoài trời. */
     async function dao(batDau, xong) {
         const mo = await doi(import('./xuan-keo-dao.js?v=cd22')); het();
-        await mo.daoChua(m, { dungH, mayH, bang, doi, het, ZH }, { batDau, xong }); an();
+        await mo.daoChua(m, { dungH, mayH, bang, doi, het, ZH, vaoDien }, { batDau, xong }); an();
     }
     /** Ngày thường: qua tam quan ngoại, đi vòng đường hồ, qua cổng đá bên tam quan nội tới trước chùa Phật. */
     async function diVao() {
@@ -117,14 +125,16 @@ export async function diLe(m) {
         await toi(true); dungH(-.6, -43.4); mayH(.15, 1.8, -40.1, -.1, 1.25, -46.6, 64); banLe = DIEM.giaRoi; canh.catMay(); await toi(false);   // mờ rồi mới vào trong toà, máy không lao xuyên mái
         await chang('Đền Thánh', 'Sau chùa Phật là đền thờ Thiền sư Dương Không Lộ. Tượng gỗ trầm trong cung cấm đóng quanh năm; khách không vào Thượng Điện mà bái trước pho tượng đồng ở hiên sau toà Phụ Quốc, trước cửa cung cấm.', 'Sắm lễ dâng Thánh');
         const mamDen = await le.samLe(true); an();
-        const ban = leDen(quanThe.goc), nhinBan = () => { mayH(...DIEM.giaRoi.may); canh.catMay(); }, nhinDen = () => { mayH(.15, 1.8, -40.1, -.1, 1.25, -46.6, 64); canh.catMay(); };   // chuyển thẳng: lia dần thì máy đâm qua bức hoành phi
+        const ban = leDen(quanThe.goc), nhinBan = () => { mayH(...DIEM.giaRoi.may); canh.catMay(); };   // chuyển thẳng: lia dần thì máy đâm qua bức hoành phi
         try {
             nhinBan();
             await le.datLe(mamDen, 'Đặt lễ ở đền', 'Đặt lên nhang án toà Giá Roi, dâng bằng hai tay.', async v => { p.dang = 'giu'; await chay(800, u => ban.dat(v.id, u)); keu('dap', { vol: .35, pitch: 1.5 }); p.dang = ''; });
-            nhinDen();
-            await le.khan('Khấn Đức Thánh', KHAN.thanh(ngayNay));
+            // Đặt lễ xong thì vào hiên sau toà Phụ Quốc, lễ trước pho tượng đồng như lời dẫn; hạ lễ lại ra nhang án Giá Roi
+            await toi(true); dungH(-1.1, -59.3); mayH(...DIEM.tuongDong.may); banLe = DIEM.tuongDong; canh.catMay(); await toi(false);
+            await le.khan('Khấn Đức Thánh', KHAN.thanh(ngayNay), 'Đứng trước pho tượng đồng, chắp tay búp sen, đọc thầm. Chỗ “…” xưng tên và nơi ở của mình.');
             await le.lay('Lễ Đức Thánh', 4, 'Theo tục dân gian, lễ Thánh bốn lạy. Chọn cách hợp với sức mình.', le.vi('Dân gian giữ lệ lễ Thánh, lễ người đã khuất bốn lạy; nhiều người chỉ chắp tay vái ba vái. Chùa Keo không công bố quy định nên bạn lễ theo cách nhà mình vẫn làm cũng được.', 'hodongba.vn về vái lạy'), (cach, i) => { p.dang = i < 0 ? '' : cach === 'lay' ? 'lay' : 'vai'; if (i >= 0) { keu('chuong', { vol: .5, pitch: .6 }); setTimeout(() => { p.dang = ''; }, 700 * nhanh + 150); } });
-            nhinBan(); await le.haLe(mamDen, 'Xin hạ lễ ở đền'); p.dang = ''; an();
+            await toi(true); dungH(-.6, -43.4); nhinBan(); banLe = DIEM.giaRoi; await toi(false);
+            await le.haLe(mamDen, 'Xin hạ lễ ở đền'); p.dang = ''; an();
         } finally { ban.don(); }
         await toi(true); dungH(-.55, -51.1, PI); mayH(...DIEM.congDong.may); banLe = DIEM.congDong; canh.catMay(); await toi(false);
         await le.vaiBan('Vái án công đồng', 'Giữa toà Thiêu Hương là án bát hương công đồng. Đi qua ban nào thì vái ban ấy.', null, le.vi('Án công đồng là nơi thắp hương chung cho chư vị thờ trong đền. Chùa Keo không công bố thứ tự lễ, nên web vái theo đúng lối đi từ Giá Roi vào.', 'tục chung; chưa có quy định riêng của chùa Keo'), () => { p.dang = 'vai'; keu('chuong', { vol: .35, pitch: .7 }); setTimeout(() => { p.dang = ''; }, 700 * nhanh + 150); });

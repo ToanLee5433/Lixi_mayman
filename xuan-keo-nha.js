@@ -314,12 +314,24 @@ export function dungKeo({ goc, luoi, nhom, rac, nhe = false, nuoc }) {
         });
         // Ống muống 7 × 9 m, vách gỗ, mỗi bên hai cửa nách ra vườn (gian 1 và 3), có hiên hẹp
         ongMuong(nha, { z: -30.4, w: 4.8, d: 6.3, h: 1.54, hCai: 2.22, nen: .22, cotTrong: 1.05, cuaGian: [0, 2], hien: .7, nhe });
-        // bàn thờ gian giữa ống muống: bệ sơn son đỡ khám Cửu Long (xuan-den-bay.js đặt khám lên mặt bệ, y 1,02),
-        // lưng bệ có tấm vách để đi vòng ra sau không nhìn vào lưng khám (chưa có ảnh lưng), trước là kỷ thấp đặt bát hương
-        nha.them(hop(.74, .73, .56), '#8f150f', 1, { p: [0, .585, -30.4] }); nha.them(hop(.84, .07, .64), '#b8862c', 2, { p: [0, .985, -30.4] }); for (const y of [.33, .84]) nha.them(hop(.77, .035, .59), '#b8862c', 2, { p: [0, y, -30.4] }); nha.them(hop(.4, .26, .01), '#5a0c0a', 1, { p: [0, .59, -30.118] }); nha.them(hop(.44, .02, .015), '#b8862c', 2, { p: [0, .73, -30.116] });
-        nha.them(hop(.46, .58, .04), '#6a100d', 1, { p: [0, 1.31, -30.62] }); nha.them(hop(.54, .05, .06), '#c9972f', 2, { p: [0, 1.62, -30.62] });
-        nha.them(hop(.5, .34, .22), '#6a100d', 1, { p: [0, .39, -29.99] }); nha.them(hop(.56, .04, .26), '#b8862c', 2, { p: [0, .58, -29.99] }); nha.them(tien([[0, 0], [.07, .01], [.11, .11], [0, .13]], 10), '#b9883a', 2, { p: [0, .6, -29.99] });
-        for (const k of [-1, 0, 1]) { nha.them(ong([[k * .025, .7, -29.99], [k * .045, .93, -29.99]], .006, 4), '#7a2418', 1); nha.them(cau(5), '#e87a2a', 3, { p: [k * .045, .935, -29.99], s: [.012, .016, .012] }); }   // ba nén hương
+        // bàn thờ gian giữa ống muống: bệ gỗ sơn son thếp cũ đỡ khám Cửu Long (xuan-den-bay.js đặt khám lên mặt bệ, y 1,02):
+        // chân quỳ, thân thắt, diềm cánh sen dưới mặt bệ; lưng có vách sơn sẫm để đi vòng ra sau không nhìn vào lưng khám (chưa có ảnh lưng)
+        { const Z = -30.4, SON_C = '#6e130f', SON_S = '#3d0907', VANG_C = '#8c682a', vien = (w, h, d, y, m = VANG_C, k = 2, z = Z) => nha.them(hop(w, h, d), m, k, { p: [0, y, z] });
+          vien(.86, .07, .66, .255, SON_S, 1); vien(.8, .03, .6, .305); vien(.68, .5, .5, .57, SON_C, 1); vien(.72, .025, .54, .335); vien(.72, .025, .54, .815);
+          vien(.78, .09, .6, .87, SON_S, 1); vien(.86, .035, .66, .935); vien(.82, .04, .62, .975, SON_C, 1); vien(.84, .012, .64, 1.0);
+          for (const s of [-1, 1]) for (const dz of [-.29, .29]) nha.them(hop(.1, .12, .07), SON_S, 1, { p: [s * .37, .25, Z + dz] });
+          // cánh sen quanh diềm bệ, xen hai sắc thếp
+          for (let i = -6; i <= 6; i++) for (const s of [-1, 1]) { nha.them(cau(6), i % 2 ? VANG_C : '#6f4c1c', 2, { p: [i * .057, .872, Z + s * .305], s: [.03, .045, .012] }); }
+          for (let i = -4; i <= 4; i++) for (const s of [-1, 1]) nha.them(cau(6), i % 2 ? VANG_C : '#6f4c1c', 2, { p: [s * .395, .872, Z + i * .063], s: [.012, .045, .033] });
+          // ô chạm mặt trước: khung thếp, giữa là hoa sen nổi
+          vien(.46, .32, .01, .57, SON_S, 1, Z + .252); for (const y of [.41, .73]) vien(.48, .016, .016, y, VANG_C, 2, Z + .255);
+          for (const x of [-.232, .232]) nha.them(hop(.016, .33, .016), VANG_C, 2, { p: [x, .57, Z + .255] });
+          for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2; nha.them(cau(6), VANG_C, 2, { p: [Math.cos(a) * .055, .57 + Math.sin(a) * .055, Z + .262], s: [.028, .028, .008] }); } nha.them(cau(8), '#a8842f', 2, { p: [0, .57, Z + .266], s: [.028, .028, .012] });
+          // vách lưng sơn sẫm viền thếp; kỷ thấp phía trước đặt bát hương đồng
+          vien(.46, .58, .04, 1.31, '#2a0605', 1, -30.62); vien(.52, .04, .055, 1.62, VANG_C, 2, -30.62); for (const x of [-.245, .245]) nha.them(hop(.03, .6, .055), VANG_C, 2, { p: [x, 1.31, -30.62] });
+          vien(.46, .3, .2, .37, SON_S, 1, -29.99); vien(.54, .035, .26, .54, SON_C, 1, -29.99); vien(.55, .012, .27, .56, VANG_C, 2, -29.99); }
+        nha.them(tien([[0, 0], [.065, .01], [.105, .1], [.085, .115], [0, .11]], 12), '#8a6a34', 2, { p: [0, .566, -29.99] });
+        for (const k of [-1, 0, 1]) { nha.them(ong([[k * .025, .66, -29.99], [k * .045, .9, -29.99]], .005, 4), '#6a1e14', 1); nha.them(cau(5), '#e87a2a', 3, { p: [k * .045, .905, -29.99], s: [.009, .012, .009] }); }   // ba nén hương
         // Điện Phật (Tam bảo) 9 × 6,9 m, mặt trước thông sang ống muống, hai hiên bên 1,2 m
         toa(nha, { z: -35.8, w: 6.3, d: 4.8, gian: 3, h: 1.8, hCai: 2.65, caoMai: 2.15, nen: .22, truoc: false, mau: NGOI_CU, nhe, cotX: [-3.15, -1.05, 1.05, 3.15] });
         for (const s of [-1, 1]) { for (const z of [-33.65, -35.1, -36.55, -38]) cot(nha, s * 3.99, z, 1.62, .11, .22); nha.them(hop(.14, .13, 4.5), GO_DAM, 6, { p: [s * 3.99, 1.86, -35.8] }); nha.them(hop(1.05, .22, 5.1), DA_DAM, 8, { p: [s * 3.75, .11, -35.8] }); }

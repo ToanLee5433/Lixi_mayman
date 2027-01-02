@@ -9,6 +9,25 @@ const PI = Math.PI;
 
 // ---------- Thợ nặn hình: gom mọi khối cùng chất liệu vào một lưới ----------
 const mau = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+/** Chỗ đứng của tượng, dùng chung cho cảnh trong chùa và điện Phật nhìn thấy trên bản đồ đi bộ. dat(tên, x, y, z, cỡ, bè ngang). */
+export function datTamBao(dat) {
+    const ngoi = (x, day, z, co, than, ngang = 1) => { dat('dai_sen', x, day + .56 * co, z, co, ngang); for (const ten of than) dat(ten, x, day + .56 * co, z, co); };
+    for (const x of [-1.5, 0, 1.5]) ngoi(x, 2.96, -15.35, .9, ['than_ngoi', 'dau_phat']);
+    // lớp giữa, trước ba pho Tam Thế: Quan Âm Chuẩn Đề mười hai tay
+    ngoi(0, 2.46, -14.3, .86, ['than_cd', 'dau_cd', 'cd_tay'], 1.2);
+    // hai góc trước: Phổ Hiền cưỡi voi trắng bên trái người xem, Văn Thù cưỡi sư tử xanh bên phải
+    for (const [x, con, mu] of [[-1.9, 'voi', 'dau_ph'], [1.9, 'su_tu', 'dau_vt']]) { dat(con, x, 1.57, -13.2, .6); ngoi(x, 1.57 + .7 * .6, -13.25, .62, ['than_cd', mu, 'tay_bt']); }
+    // đứng trước bệ: Phật A Di Đà tiếp dẫn
+    dat('dai_sen', 0, .74, -12.3, .42); dat('than_dung', 0, .74, -12.3, .8); dat('dau_phat', 0, .74 + 2.42 * .8 - 1.3 * .68, -12.3, .68);   // đầu nhỏ hơn thân cho đúng dáng người đứng
+}
+export function datBanBen(dat) {
+    // ban Đức Ông: pho chính, hai quan hầu ngồi lui sau
+    dat('than_duc_ong', -6.15, 1.51, -5.72, .82); dat('quan_hau_1', -6.84, 1.31, -5.93, .6); dat('quan_hau_2', -5.46, 1.31, -5.93, .6);
+    dat('quan_sau_1', -6.74, 2.46, -5.97, .5); dat('quan_sau_2', -6.15, 2.6, -5.99, .48); dat('quan_sau_3', -5.56, 2.46, -5.97, .5);
+    // ban Đức Thánh Hiền: pho chính, hai chú tiểu đứng hầu
+    dat('than_thanh_hien', 6.15, 1.51, -5.72, .84); dat('tieu_dong', 5.4, 1.31, -5.86, .74); dat('tieu_dong', 6.9, 1.31, -5.86, .74);
+}
+
 export function tho() {
     const P = [], N = [], C = [], U = [], I = [], m4 = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), v = new T.Vector3(), s3 = new T.Vector3(), n3 = new T.Vector3(), t3 = new T.Vector3();
     function them(g, mauHex, k, { p = [0, 0, 0], r = [0, 0, 0], s = [1, 1, 1] } = {}) {
@@ -287,25 +306,10 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
         return lay('-nhe', 'xa').then(tam => { if (!nhe) hang = hang.then(() => lay('', 'gan')).then(() => { trong.remove(...tam); }).catch(e => console.warn(e)); });
     };
     { const k = .9, cho = [-1.5, 0, 1.5];
-        napTuong('chua-tuong', dat => {
-            const ngoi = (x, day, z, co, than, ngang = 1) => { dat('dai_sen', x, day + .56 * co, z, co, ngang); for (const ten of than) dat(ten, x, day + .56 * co, z, co); };
-            for (const x of cho) ngoi(x, 2.96, -15.35, k, ['than_ngoi', 'dau_phat']);
-            // lớp giữa, trước ba pho Tam Thế: Quan Âm Chuẩn Đề mười hai tay
-            ngoi(0, 2.46, -14.3, .86, ['than_cd', 'dau_cd', 'cd_tay'], 1.2);
-            // hai góc trước: Phổ Hiền cưỡi voi trắng bên trái người xem, Văn Thù cưỡi sư tử xanh bên phải
-            for (const [x, con, mu] of [[-1.9, 'voi', 'dau_ph'], [1.9, 'su_tu', 'dau_vt']]) { dat(con, x, 1.57, -13.2, .6); ngoi(x, 1.57 + .7 * .6, -13.25, .62, ['than_cd', mu, 'tay_bt']); }
-            // đứng trước bệ: Phật A Di Đà tiếp dẫn
-            dat('dai_sen', 0, .74, -12.3, .42); dat('than_dung', 0, .74, -12.3, .8); dat('dau_phat', 0, .74 + 2.42 * .8 - 1.3 * .68, -12.3, .68);   // đầu nhỏ hơn thân cho đúng dáng người đứng
-        }).catch(e => { console.warn(e); const t = tho(), cu = vao; vao = t; for (const x of cho) tuong(x, 2.96, -15.35, k); luoi(t); vao = cu; }); }
+        napTuong('chua-tuong', datTamBao).catch(e => { console.warn(e); const t = tho(), cu = vao; vao = t; for (const x of cho) tuong(x, 2.96, -15.35, k); luoi(t); vao = cu; }); }
     // bệ gỗ kê sau hàng trên của ban Đức Ông
     H(1.9, .07, .18, -6.15, 2.43, -5.98, SON, 1); H(1.9, .012, .02, -6.15, 2.44, -5.885, VANG, 2);
-    napTuong('chua-ban-ben', dat => {
-            // ban Đức Ông: pho chính, hai quan hầu ngồi lui sau
-            dat('than_duc_ong', -6.15, 1.51, -5.72, .82); dat('quan_hau_1', -6.84, 1.31, -5.93, .6); dat('quan_hau_2', -5.46, 1.31, -5.93, .6);
-            dat('quan_sau_1', -6.74, 2.46, -5.97, .5); dat('quan_sau_2', -6.15, 2.6, -5.99, .48); dat('quan_sau_3', -5.56, 2.46, -5.97, .5);
-            // ban Đức Thánh Hiền: pho chính, hai chú tiểu đứng hầu
-            dat('than_thanh_hien', 6.15, 1.51, -5.72, .84); dat('tieu_dong', 5.4, 1.31, -5.86, .74); dat('tieu_dong', 6.9, 1.31, -5.86, .74);
-    }).catch(e => console.warn(e));
+    napTuong('chua-ban-ben', datBanBen).catch(e => console.warn(e));
     // Hai pho Hộ pháp ở lớp chùa Hộ, trước Tam Bảo: ông Thiện bên phải người xem, ông Ác bên trái (theo lệ chung),
     // hai đầu lân quay vào lối giữa. Khối nặn của luồng Hộ pháp (tuong_ho_phap.py), tải sau.
     for (const s of [-1, 1]) { H(2.1, .34, 1.15, s * HP[0], .17, HP[2], '#6a100d', 1); H(2.18, .05, 1.23, s * HP[0], .345, HP[2], '#c9972f', 2); }
