@@ -49,12 +49,13 @@ export async function daoChua(m, g, { batDau = 'cong', xong = 'Xong' } = {}) {
         const q = NOI[i], [ex, ey, ez, nx, ny, nz, f = 60] = q.may;
         dungH(q.stand[0], q.stand[1], Math.atan2(nx - q.stand[0], nz - q.stand[1])); p.y = caoNen(...q.stand); p.v = 0; S.nhin = [0, 0];
         mayH(ex, ey, ez, nx, ny, nz, f);
+        S.chua.xuyen = !q.ro; // chỗ đứng đã đặt máy để thấy rõ đồ thờ thì không nhìn xuyên, kẻo bệ khám tan thành chấm
     };
     const bangXem = () => {
         const q = NOI[i], sau = NOI[(i + 1) % NOI.length];
         const $v = bang(q.ten, q.loi, `<div class="cap-nut"><button class="btn" data-v="so">Sơ đồ chùa</button><button class="btn btn-gold" data-v="tiep">Tới ${NGAN[sau.id]}</button></div>${g.vaoDien && (q.id === 'ongmuong' || q.id === 'vuondai') ? '<button class="btn btn-block xuan-dao" data-v="vao">Bước vào điện Phật</button>' : ''}<button class="text-button" data-v="thoi">${xong}</button>`, false);
         $v('so').onclick = moSoDo; $v('tiep').onclick = () => diToi((i + 1) % NOI.length); $v('thoi').onclick = () => bao();
-        const vao = $v('vao'); if (vao) vao.onclick = async () => { so.hidden = true; keu('dap', { vol: .35 }); S.cham = null; try { await g.vaoDien(); } catch { return; } if (het_ || m.dongRoi()) return; S.cham = chamDat; S.nhinDuoc = true; S.chua.xuyen = true; toiNoi(); bangXem(); canh.catMay(); };
+        const vao = $v('vao'); if (vao) vao.onclick = async () => { so.hidden = true; keu('dap', { vol: .35 }); S.cham = null; try { await g.vaoDien(); } catch { return; } if (het_ || m.dongRoi()) return; S.cham = chamDat; S.nhinDuoc = true; toiNoi(); bangXem(); canh.catMay(); };
     };
     const bangDi = ten => {
         const $v = bang(`Đang đi tới ${ten}`, 'Kéo để nhìn quanh. Chạm xuống đất để đổi hướng.', '<div class="cap-nut"><button class="btn" data-v="so">Sơ đồ chùa</button><button class="btn btn-gold" data-v="nhanh">Tới ngay</button></div>', false);
@@ -68,7 +69,7 @@ export async function daoChua(m, g, { batDau = 'cong', xong = 'Xong' } = {}) {
         if (L < (n == null ? 1.5 : .3)) { di = null; if (n != null) { toiNoi(); bangXem(); } return; }
         // đi 7 đơn vị (10 mét) mỗi giây; đường xa thì nhanh hơn để không quá 9 giây
         di = { duong, d, L, s: 0, n, toc: Math.max(7, L / 9) * (calm ? 2 : 1), luc: performance.now(), h: null };
-        S.nhin = [0, 0]; bangDi(ten);
+        S.nhin = [0, 0]; S.chua.xuyen = true; bangDi(ten);
     };
     const diToi = n => { so.hidden = true; keu('dap', { vol: .35 }); const q = NOI[n], nut = Object.keys(NUT).reduce((a, k) => Math.hypot(NUT[k][0] - q.stand[0], NUT[k][1] - q.stand[1]) < Math.hypot(NUT[a][0] - q.stand[0], NUT[a][1] - q.stand[1]) ? k : a); buoc([...duongDi(...o(), nut), ...(q.qua || []), q.stand], n, q.ten); };
 

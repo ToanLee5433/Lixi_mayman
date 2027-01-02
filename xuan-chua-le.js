@@ -120,8 +120,8 @@ export async function diLe(m) {
     /** Lễ Phật xong: sang đền Thánh ở phía sau rồi ra gác chuông. */
     async function sangDen() {
         await toi(true); const truoc = c.hoi; await moQuanThe(null); await doi(quanThe.taiDen());   // đền Thánh: đợi đồ thờ sau màn mờ
-        dungH(9.9, -18); mayH(9.9, 4.8, -10.5, 9.9, .8, -21, 58); canh.catMay(); await toi(false);
-        await di([[9.9, -18], [9.9, -40.6], [0, -41.2]], 4800);
+        dungH(9.9, -21.8); mayH(9.9, 6.4, -16.2, 9.9, .8, -23.6, 58); canh.catMay(); await toi(false);
+        await di([[9.9, -21.8], [9.9, -40.6], [0, -41.2]], 4600, 6.4, 5.6);   // đi từ bên kia cổng gỗ, máy cao để khỏi vướng mái hành lang
         await toi(true); dungH(-.6, -43.4); mayH(.15, 1.8, -40.1, -.1, 1.25, -46.6, 64); banLe = DIEM.giaRoi; canh.catMay(); await toi(false);   // mờ rồi mới vào trong toà, máy không lao xuyên mái
         await chang('Đền Thánh', 'Sau chùa Phật là đền thờ Thiền sư Dương Không Lộ. Tượng gỗ trầm trong cung cấm đóng quanh năm; khách không vào Thượng Điện mà bái trước pho tượng đồng ở hiên sau toà Phụ Quốc, trước cửa cung cấm.', 'Sắm lễ dâng Thánh');
         const mamDen = await le.samLe(true); an();

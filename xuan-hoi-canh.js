@@ -22,7 +22,7 @@ attribute vec3 aO;uniform vec3 uCam,uDe;varying float vMo,vNho; // aO: tâm x, z
 void main(){
 #ifdef CAT
 vMo=0.;vNho=step(.001,aO.z);
-if(vNho>.5){vec3 o=(modelMatrix*vec4(aO.x,aO.z,aO.y,1.)).xyz;vec2 a=uDe.xz-uCam.xz,f=o.xz-uCam.xz;float L=max(length(a),.01),t=dot(f,a)/L;if(t>0.&&t<L-.35&&o.y>mix(uCam.y,uDe.y,t/L)-.9)vMo=1.-smoothstep(1.,1.9,length(f-a*(t/L)));}
+if(vNho>.5){vec3 o=(modelMatrix*vec4(aO.x,aO.z,aO.y,1.)).xyz;vec2 a=uDe.xz-uCam.xz,f=o.xz-uCam.xz;float L=max(length(a),.01),t=dot(f,a)/L;if(t>0.&&t<L-.35&&o.y>mix(uCam.y,uDe.y,t/L)-.9)vMo=1.-smoothstep(.6,1.15,length(f-a*(t/L)));}
 #endif
 vK=aC.a;vC=pow(aC.rgb/255.,vec3(2.2));vec4 w=modelMatrix*vec4(position,1.);vN=normalize(mat3(modelMatrix)*normal);
 if(vK>6.5&&vK<7.5){w.x+=sin(uT*2.1+w.x*1.7+w.y*2.3)*.06;w.z+=cos(uT*1.7+w.x*2.1+w.y)*.09;}vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
@@ -37,10 +37,11 @@ varying float vMo,vNho;
 #endif
 void main(){
 #ifdef CAT
-// Vật nhỏ, mảnh (cột, ngựa, cây) mờ nguyên cả vật; mảng lớn (mái, tường) mờ dần quanh đường nhìn, không khoét lỗ sắc cạnh
+// Vật nhỏ, mảnh (cột, ngựa, cây) mờ nguyên cả vật; mảng lớn (mái, tường) chỉ mở đúng hình nón từ máy tới người đi (rộng dần về phía dê),
+// mở hẳn ở giữa, chỉ viền hẹp là lấm tấm: mở rộng thì cột mái bên đường tan thành đám chấm nhiễu
 float mo=vMo;
-if(vNho<.5&&vW.y>uDe.y-.55){vec3 a=uDe-uCam,f=vW-uCam;float L=length(a),t=dot(f,a)/L;if(t<L-.4&&t>-1.){float q=length(f-a*(t/L));mo=max(1.-smoothstep(.9,1.9,q),1.-smoothstep(2.,3.2,length(f)));}}
-if(mo>0.&&fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))))<mo*.88)discard;
+if(vNho<.5&&vW.y>uDe.y-.55){vec3 a=uDe-uCam,f=vW-uCam;float L=length(a),t=dot(f,a)/L;if(t<L-.4&&t>-1.){float q=length(f-a*(t/L)),r=.25+.75*clamp(t/L,0.,1.);mo=max(1.-smoothstep(r,r+.3,q),1.-smoothstep(1.3,1.8,length(f)));}}
+if(mo>0.&&fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))))<mo*1.01)discard;
 #endif
 float k=floor(vK+.5);vec3 c=vC,N=normalize(vN),V=normalize(uCam-vW);
 vec3 Q=vW-vec3(0.,0.,${ZH}.);float xa=smoothstep(55.,12.,length(uCam-vW));
