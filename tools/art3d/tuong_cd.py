@@ -23,6 +23,8 @@ class Luoi:
         self.gan = bool(gan)
         self.V, self.N, self.C, self.I, self.nv = [], [], [], [], 0
         self.dung(self)
+        if not self.V:                                   # mảnh chỉ có ở bản đẹp hoặc chỉ ở bản nhẹ
+            return np.zeros((0, 3), np.float32), np.zeros((0, 3), np.float32), np.zeros((0, 4), np.uint8), np.zeros((0, 3), np.int64)
         v = np.concatenate(self.V).astype(np.float32)
         n = np.concatenate(self.N).astype(np.float32)
         c = np.concatenate(self.C).astype(np.uint8)
@@ -246,9 +248,38 @@ def than_cd():
     for s in (-1, 1):
         K.ong(duong([(s * .11, .37, .40), (s * .085, .41, .415), (s * .048, .445, .43), (s * .01, .46, .435)]), [.021] * 14 + [.0165] * 14 + [.012] * 15, DA, .004)
     N.min_ = .6
+    N.min_xa, N.agg = 1.4, 3
     for k in (N, K):
         k.nuong = True
-    return [(N, 11000, 2200), (K, 2600, 700)]
+    return [(N, 11000, 3600), (K, 2600, 700)]
+
+
+def than_bt():
+    """Thân Phổ Hiền, Văn Thù ở Keo: sơn thếp vàng cam, mép đỏ sậm, áo trong trắng ngà cổ chữ V, tay chắp (không có
+    đôi tay thiền), một bàn chân ngửa lộ trong lòng."""
+    import tuong_ban
+    N = than_cd()[0][0]
+    N.thay = {T.VIEN: LOT}
+    N.nen_ao = .72
+
+    def yem(L):
+        hang = []
+        for y in np.linspace(.735, 1.19, 12):
+            w = float(np.interp(y, (.735, .76, .9, 1.08, 1.19), (.004, .02, .085, .11, .07)))
+            d = []
+            for x in np.linspace(-w, w, 9):
+                z = N.truoc(x, y)
+                d.append((x, y, (z if z is not None else .19) + .008))
+            hang.append(d)
+        v = np.array(hang, np.float32).reshape(-1, 3)
+        t = [q for i in range(11) for j in range(8) for a in (i * 9 + j,) for q in ((a, a + 1, a + 10), (a, a + 10, a + 9))]
+        L.them(v, np.tile((0, .1, 1.0), (len(v), 1)), np.array(t), (226, 204, 160, 1))
+
+    def chan(L):
+        z = N.truoc(.04, .27)
+        tuong_ban._ban_chan(L, T.NGA_MAT, (.06, .27, (z if z is not None else .4) + .012))
+
+    return [(N, 11000, 3600), (Luoi(yem), True, False), (Luoi(chan), True, False)]
 
 
 # ---------- Tay: đôi chắp, ống áo rủ, bốn đôi xoè sau vai và đặt gối ----------
@@ -345,9 +376,9 @@ def tay_luoi(goc, huong, phap, **kw):
     return (Luoi(lambda L: ban_tay_luoi(L, goc, huong, phap, **kw)), True, False)
 
 
-def _ban(goc, huong, phap, co, ben, k, an=False, so=700, chap=False):
+def _ban(goc, huong, phap, co, ben, k, an=False, so=700, chap=False, beo=1.0):
     def ve(L):
-        ban_tay_luoi(L, goc, huong, phap, co, ben, k, an=an, chap=chap)
+        ban_tay_luoi(L, goc, huong, phap, co, ben, k, an=an, chap=chap, beo=beo)
         g, h = np.array(goc, float), dv(huong)
         u = dv(np.cross(h, phap))
         v = np.cross(h, u)
@@ -360,7 +391,16 @@ def ao_chap(L, s, DA, AO, VIEN, lot=None):
     """Một bên tay chắp: bắp tay trong áo, cẳng tay, ống áo rộng rủ viền vàng, dải lụa; lot là màu lòng ống áo."""
     vai, khuyu, co_tay = np.array((s * .3, 1.03, -.04)), np.array((s * .45, .68, .08)), np.array((s * .05, .86, .36))
     L.ong([vai, (s * .43, .87, -.01), khuyu], [.105, .095, .085], AO, .34, canh=14)
-    L.ong([khuyu, (khuyu + co_tay) / 2 + (0, -.005, .02), co_tay], [.062, .048, .037], DA, .52, canh=16)
+    if lot:                          # ở Keo tay áo phủ tới cổ tay, chỉ bàn tay lộ ra
+        co_ = khuyu + (co_tay - khuyu) * .84
+        L.ong([khuyu, (khuyu + co_) / 2 + (0, -.012, .02), co_], [.082, .07, .056], AO, .34, canh=14)
+        L.ong([co_, co_tay], [.036, .033], DA, .52, canh=12)
+        u_ = dv(co_tay - khuyu)
+        a_ = dv(np.cross(u_, (0, 0, 1.0)))
+        b_ = np.cross(u_, a_)
+        L.ong([co_ + (a_ * math.cos(q) + b_ * math.sin(q)) * .055 for q in np.linspace(0, 2 * PI, 18)], .012, lot, .6, canh=6, muot=2)
+    else:
+        L.ong([khuyu, (khuyu + co_tay) / 2 + (0, -.005, .02), co_tay], [.062, .048, .037], DA, .52, canh=16)
     # ống áo rộng rủ dưới cẳng tay: mép trên bám cẳng tay, mép dưới tròn, viền vàng hai lớp
     tren = noi([(s * .46, .78, .03), (s * .44, .71, .14), (s * .3, .755, .25), (s * .12, .83, .35)])
     duoi = noi([(s * .5, .72, -.02), (s * .52, .52, .13), (s * .39, .41, .25), (s * .24, .45, .31), (s * .15, .62, .34), (s * .11, .8, .36)])
@@ -417,7 +457,7 @@ def cd_tay():
             else:
                 ra.append(_ban(w, h, (0, -.1, 1), .42 if kieu == 'an' else .16, -s, 1.5, an=kieu == 'an'))
         # đôi tay chắp: to, đầu ngón chạm tới cằm
-        ra.append(_ban((s * .037, .865, .372), (-s * .075, 1, .045), (-s, 0, .06), .02, -s, 2.0, chap=True))
+        ra.append(_ban((s * .037, .865, .372), (-s * .075, 1, .045), (-s, 0, .06), .02, -s, 2.0, chap=True, beo=1.3))
     return ra
 
 
@@ -425,11 +465,11 @@ def cd_tay():
 def tay_bt():
     def ve(L):
         for s in (-1, 1):
-            ao_chap(L, s, T.NGA_MAT, T.AO, T.VIEN, lot=LOT)
+            ao_chap(L, s, T.NGA_MAT, (206, 104, 30, 2), (150, 44, 26, 1), lot=LOT)
 
     ra = [(Luoi(ve), True, False)]
     for s in (-1, 1):
-        ra.append(tay_luoi((s * .032, .872, .372), (-s * .07, 1, .045), (-s, 0, .06), co=.02, ben=-s, k=1.75, mau=T.NGA_MAT, w=.5, chap=True))
+        ra.append(tay_luoi((s * .032, .872, .372), (-s * .07, 1, .045), (-s, 0, .06), co=.02, ben=-s, k=1.75, mau=T.NGA_MAT, w=.5, chap=True, beo=1.3))
     return ra
 
 
@@ -464,6 +504,15 @@ def _mat_nga(da=None, so=(13000, 1800), phong=None, toc=False, mat=None, mai=Fal
             z_ = D.truoc(s_ * .088, 1.478)
             if z_ is not None:
                 D.cau((s_ * .088, 1.478, z_ - .052 + m['ma']), (.056, .048, .056), da, .055)
+    if m.get('tron_day'):                # mặt bầu như pho ở Keo: má đầy xuống tận hàm, cằm tròn ngắn, dái tai dài, mí trên có khối
+        for s_ in (-1, 1):
+            D.cau((s_ * .064, 1.398, .064), (.078, .068, .092), da, .055)
+            D.cau((s_ * .083, 1.444, .07), (.067, .076, .09), da, .05)
+            D.ong([(s_ * .174, 1.5, -.004), (s_ * .178, 1.43, .012), (s_ * .167, 1.362, .024)], [.014, .023, .019], da, .008)
+        D.cau((0, 1.358, .114), (.084, .048, .072), da, .045)
+        D.min_xa = 1.1                   # bản máy yếu: mặt mịn, không hằn cạnh
+        for s_ in (-1, 1):
+            D.cau((s_ * .08, 1.565, .172), (.054, .02, .032), da, .016)
     if toc:
         D.phu.append((_toc_den(mai), 2600, 480))
     mo, cong, rm = m['mo'], m['cong'], m['mieng']
@@ -511,10 +560,12 @@ def _mat_nga(da=None, so=(13000, 1800), phong=None, toc=False, mat=None, mai=Fal
     def ve(L):
         for s in (-1, 1):
             may, trang, den, tren, duoi, mtr, mdu, khe = net[s]
+            if m.get('tron_day'):                  # ngấn mí đôi phía trên khối mí
+                L.ong(D.dan([(s * x, y) for x, y in ((.04, 1.566), (.06, 1.5715), (.09, 1.5715), (.122, 1.563))], .0012, 10), [.0008, .0018, .0008], MI_DUOI, canh=4, muot=1)
             L.ong(may, [q * m.get('may_day', 1.0) for q in (.0018, .0040, .0012)], m.get('may') or NAU_MAY, canh=5, muot=1)
-            for (v, t), mau in ((trang, TRANG_MAT), (den, LONG_DEN)):
+            for (v, t), mau in ((trang, m.get('trang') or TRANG_MAT), (den, LONG_DEN)):
                 L.them(v, np.tile((s * .12, 0, 1.0), (len(v), 1)), t, mau)
-            L.ong(tren, [q * m.get('mi', 1.0) for q in (.0014, .0036, .0014)], DEN_TOC, canh=5, muot=1)
+            L.ong(tren, [q * m.get('mi', 1.0) for q in (.0014, .0036, .0014)], m.get('mi_mau') or DEN_TOC, canh=5, muot=1)
             L.ong(duoi, [.0007, .0012, .0006], MI_DUOI, canh=4, muot=1)
             for v, t in (mtr, mdu):
                 L.them(v, np.tile((s * .15, 0, 1.0), (len(v), 1)), t, m.get('moi') or SON_MOI)
@@ -632,12 +683,16 @@ def toc_ben(L):
         L.ong([(s * .153, 1.233, -.004), (s * .159, 1.16, .01)], [.007, .015], T.VIEN, .7, canh=6)
 
 
+# mắt hiền như pho ở Keo: hé nhìn xuống, mí mảnh màu nâu, lòng trắng gần màu da, mày nhẹ
+DIU = {'mi': .6, 'mi_mau': (70, 40, 24, 0), 'trang': (240, 206, 146, 1), 'may': (88, 54, 30, 0), 'may_day': .85}
+
+
 def dau_ph():
-    return _mat_nga(toc=True, mai=True, mat={'phong': (np.array((1.115, 1.13, 1.14), np.float32), PHONG_CD[1]), 'mo': .76, 'cong': 1.0, 'mieng': .84, 'tron': (.99, .9, .82)}) + [(Luoi(mu_ph), True, False)]
+    return _mat_nga(so=(13000, 3400), toc=True, mai=True, mat={'phong': (np.array((1.115, 1.13, 1.14), np.float32), PHONG_CD[1]), 'mo': .66, 'cong': 1.0, 'mieng': .84, 'tron': (.99, .9, .82), 'cuoi': .004, 'tron_day': True, **DIU}) + [(Luoi(mu_ph), True, False)]
 
 
 def dau_vt():
-    return _mat_nga(toc=True, mat={'phong': (np.array((1.03, 1.22, 1.11), np.float32), PHONG_CD[1]), 'mo': 1.1, 'cong': 1.12, 'mieng': .92, 'tron': (.98, 1.0, .9)}) + [(Luoi(mu_vt), True, False)]
+    return _mat_nga(so=(13000, 3400), toc=True, mat={'phong': (np.array((1.03, 1.22, 1.11), np.float32), PHONG_CD[1]), 'mo': .78, 'cong': 1.06, 'mieng': .92, 'tron': (.98, 1.0, .9), 'cuoi': .004, 'tron_day': True, **DIU}) + [(Luoi(mu_vt), True, False)]
 
 
 # ---------- Đầu: mặt nặn, mũ hoa ôm trán, dải mũ rủ hai tai ----------
@@ -732,5 +787,5 @@ def mau(mod):
     global T
     T = mod
     return {'dai_sen': lambda: [(Luoi(dai_sen), True, False)],
-            'than_cd': than_cd, 'cd_tay': cd_tay, 'dau_cd': dau_cd,
+            'than_cd': than_cd, 'than_bt': than_bt, 'cd_tay': cd_tay, 'dau_cd': dau_cd,
             'tay_bt': tay_bt, 'dau_ph': dau_ph, 'dau_vt': dau_vt}

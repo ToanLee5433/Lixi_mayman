@@ -201,15 +201,17 @@ def _ao_quan(phai, trai, mau, hoa=1, yem=True, vat_truoc=True):
             _nep_cong(N, *a, .035, .02, .012, .036, 10)
         _nep_cong(N, s * .50, .50, s * .46, .24, -s * .03, .022, .01, .036, 10)
     if vat_truoc:              # vạt áo trước buông từ đai xuống lòng đùi
-        N.ong([(0, .54, .172), (0, .36, .30), (0, .17, .388), (0, .055, .405)], [.084, .095, .11, .125], mau, .03, det=.22)
+        duong = []
+        for y in np.linspace(.53, .06, 9):
+            z = N.truoc(0, y)
+            duong.append((0, float(y), (z if z is not None else .36) - .014))
+        N.ong(duong, [float(r) for r in np.linspace(.078, .112, 9)], mau, .012, det=.24)
     else:                      # vạt áo rủ ngang lòng: ba nếp võng nối liền hai gối
         for y0, w in ((.31, .24), (.225, .33), (.14, .40)):
             _nep_cong(N, -w, y0, w, y0, .06, .024, .012, .042, 18)
     for s in (-1, 1):                                                                   # nếp xuôi từ gối vào giữa
-        for x0, y0, x1, y1 in (((.48, .27, .14, .11),) if vat_truoc else ((.52, .235, .09, .075), (.46, .305, .13, .17), (.50, .15, .17, .045))):
+        for x0, y0, x1, y1 in (() if vat_truoc else ((.52, .235, .09, .075), (.46, .305, .13, .17), (.50, .15, .17, .045))):
             _nep_cong(N, s * x0, y0, s * x1, y1, .035, .026, .008 if vat_truoc else .01, .04, 16)
-    for s in (-1, 1):
-        _nep_cong(N, s * .09, .50, s * .25, .30, .02, .018, .01, .032, 8)
     duong_vai = lambda x: .985 + .03 * np.cos(x * 22) - .06 * np.abs(x) - .045 * np.exp(-(x / .07) ** 2)
     if yem:                   # mảng vai thêu kim tuyến phủ cả vai và bắp tay, mép lượn
         N.son((-.62, .9, -.34), (.62, 1.255, .3), lambda x, y, z: np.maximum(duong_vai(x) - y, y - 1.232) + 0 * (x + z), AO_YEM)
@@ -243,8 +245,6 @@ def _ao_quan(phai, trai, mau, hoa=1, yem=True, vat_truoc=True):
         if vat_truoc:
             for s in (-1, 1):
                 net(doan([(s * x, y) for x, y in ((.062, .50), (.072, .36), (.088, .22), (.105, .07))]), .006)
-            for y in (.44, .27, .13):
-                net(doan([(x, y - .02 * math.cos(x * 24)) for x in np.linspace(-.062, .062, 9)]), .004, .8)
 
         def xoan(x, y, r, chieu, goc):                              # một cụm mây thêu
             net(doan([(x + math.cos(goc + chieu * t * 4.6) * r * (1 - .72 * t), y + math.sin(goc + chieu * t * 4.6) * r * (1 - .72 * t))
@@ -542,13 +542,14 @@ def _than_thanh_hien_ao(da):
         for x0, y0, x1, y1 in ((.53, .22, .22, .075), (.47, .30, .26, .17)):
             _nep_cong(N, s * x0, y0, s * x1, y1, .03, rong=.024, cao=.01, ranh=.04)
     _nep_cong(N, -.29, 1.0, -.22, .52, .04, rong=.022, cao=.009, ranh=.038)          # nếp áo đỏ bên sườn phải
+    N.ong([(.128, .288, .258), (.185, .298, .25), (.262, .29, .222)], [.017, .038, .052], CA_SA, .012)   # nếp áo phủ gót
     N.khoet((-.72, -.05, -.4), (.72, .012, .6), lambda x, y, z: y - .012 + 0 * (x + z), .006)          # đáy phẳng ngồi trên bệ
     return N
 
 
-def _ban_chan(L, da):
+def _ban_chan(L, da, tai=(.035, .312, .245)):
     """Bàn chân ngửa trong lòng: gót vùi trong áo, năm ngón quay về bên trái người xem, lòng chân hướng lên ra trước."""
-    o, U, Np, W = V3(.035, .312, .245), V3(1, 0, 0), V3(0, .84, .543), V3(0, .543, -.84)
+    o, U, Np, W = V3(*tai), V3(1, 0, 0), V3(0, .84, .543), V3(0, .543, -.84)
     P = lambda u, n, w: o + U * u + Np * n + W * w
     canh = 18 if L.gan else 8
     lat = ((.125, .002, .030, .028), (.085, .0, .040, .030), (.035, -.004, .040, .024), (-.015, .0, .050, .024), (-.055, .002, .055, .022), (-.072, .003, .046, .016))
