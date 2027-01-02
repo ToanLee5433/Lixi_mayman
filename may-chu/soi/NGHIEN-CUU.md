@@ -148,7 +148,24 @@ Thím Nấu Rượu, theo vai Escort chặn lượt của Town of Salem (các tr
 - Trang chơi thử đã cập nhật (`python tools/art2d/dong-goi.py <tệp ra>`).
 
 Còn lại:
-1. Cân tỉ lệ: bộ "Làng quen" đã chỉnh bằng đo nhỏ (150-200 ván). Phe ba 7-38% (cao nhất là làng 11 có Bờm), Làng 36-67%, Sói 14-48%. Bộ "Làng loạn" còn lệch ở 10, 12, 13, 15, 16 (Kẹo Kéo, Hồ Ly 40-50%), chấp nhận được cho bộ loạn nhưng nên đo lại. Bộ "Làng mới" Làng thắng ~78% vì Sói máy yếu. Người máy giờ dè dặt hơn khi bộ có Bờm hay Bà Mất Gà. Đo nặng (`tools/can-bang-soi.cjs`) chờ máy rảnh.
+1. Cân tỉ lệ bộ "Làng quen" (người máy, 1500 ván mỗi cỡ làng, hạt 23). Phe ba thắng một mình, cột "Khác" là phe ba hay đôi uyên ương.
+
+   | Người | Làng | Sói | Khác |
+   |---|---|---|---|
+   | 5 | 43 | 39 | đôi 18 |
+   | 6 | 55 | 45 | |
+   | 7 | 47 | 53 | |
+   | 8 | 43 | 33 | Bờm 24 |
+   | 9 | 38 | 36 | Bờm 26 |
+   | 10 | 56 | 33 | Mất Gà 11 |
+   | 11 | 31 | 34 | Mất Gà 11, Ăn Mảnh 23 |
+   | 12 | 43 | 44 | Mất Gà 12 |
+   | 13 | 44 | 27 | Mất Gà 10, Ăn Mảnh 18 |
+   | 14 | 35 | 28 | Mất Gà 12, Ăn Mảnh 23 |
+   | 15 | 43 | 30 | Mất Gà 10, Ăn Mảnh 16 |
+   | 16 | 34 | 32 | Mất Gà 9, Ăn Mảnh 26 |
+
+   Đích là mỗi phe ba 10-20%: còn lệch ở Bờm (8, 9 người) và Ăn Mảnh (11, 14, 16). Người máy chỉ là ước lượng, cần người thật chơi. Bộ "Làng loạn" chưa cân lại (Kẹo Kéo, Hồ Ly 40-50%). Bộ "Làng mới" Làng thắng ~78%. BO_SO vẫn trống nên màn chọn vai tự đo bằng người máy.
 2. Đợt 3: cảnh riêng từng vai, cảnh thắng riêng từng phe, kể lại ván (ai làm gì đêm nào, bước ngoặt), việc cho người đã bị loại, người máy nói lý do nghi ngờ.
 3. Cập nhật THIET-KE.md (còn ghi luật cũ). Thử trên điện thoại thật.
 4. Chưa triển khai. Khi triển khai: máy chủ (may-chu/soi) trước, web sau.
