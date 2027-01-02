@@ -101,6 +101,31 @@ def dung(gan):
     return goc
 
 
+def _hat(tam, r, mau, ngang, doc_):
+    """Hạt tròn ít mặt (mắt của bản máy yếu)."""
+    vi = np.linspace(-math.pi / 2, math.pi / 2, doc_ + 1)
+    kinh = np.linspace(0, 2 * math.pi, ngang, endpoint=False)
+    n = np.array([(math.cos(a) * math.sin(b), math.sin(a), math.cos(a) * math.cos(b)) for a in vi for b in kinh], np.float32)
+    v = np.array(tam, np.float32) + n * np.array(r, np.float32)
+    t = []
+    for i in range(doc_):
+        for j in range(ngang):
+            a, b = i * ngang + j, i * ngang + (j + 1) % ngang
+            if i:
+                t.append((a, b, b + ngang))
+            if i < doc_ - 1:
+                t.append((a, b + ngang, a + ngang))
+    return v, n, np.tile(np.array(mau, np.uint8), (len(v), 1)), np.array(t, np.int64)
+
+
+def _ghep(manh):
+    g, t = 0, []
+    for v, _, _, i in manh:
+        t.append(i + g)
+        g += len(v)
+    return (*(np.concatenate([m[k] for m in manh]) for k in range(3)), np.concatenate(t))
+
+
 def _em_mau(c, t, lan=2):
     """Trộn màu với đỉnh kề cho ranh sơn và thếp khỏi răng cưa."""
     c = c.astype(np.float32)
@@ -114,18 +139,27 @@ def _em_mau(c, t, lan=2):
 
 
 class DauRong:
-    def __init__(self, doi=None, so=(13000, 2600)):
+    def __init__(self, doi=None, so=(13000, 2500)):
         self.doi, self.so = doi, so
 
     def luoi(self, gan):
         K = dung(gan)
         if self.doi:
             K.thay = self.doi
-        K.agg = 2
+        K.agg = 2 if gan else 5
         v, n, c, t = K.luoi(self.so[0] if gan else self.so[1])
-        return v, n, _em_mau(c, t), t
+        c = _em_mau(c, t)
+        if gan:
+            return v, n, c, t
+        # lưới giảm mặt nuốt mất mắt: đặt lại lòng mắt thếp và con ngươi thành hạt riêng
+        vang, mat = ((self.doi or {}).get(m, m) for m in (VANG, MAT))
+        hat = [(v, n, c, t)]
+        for s in (-1, 1):
+            hat.append(_hat((s * .0265, .035, .055), (.0142, .0142, .0142), vang, 8, 5))
+            hat.append(_hat((s * .030, .0352, .0672), (.0066, .0066, .0048), mat, 6, 4))
+        return _ghep(hat)
 
 
 def mon():
     # dau_rong_nho: bản ít mặt cho đầu vươn trên long đình, mũi thuyền (nhỏ, nhiều cái)
-    return {'dau_rong': DauRong(), 'dau_rong_vang': DauRong(DOI_VANG), 'dau_rong_nho': DauRong(DOI_VANG, (3000, 1400))}
+    return {'dau_rong': DauRong(), 'dau_rong_vang': DauRong(DOI_VANG), 'dau_rong_nho': DauRong(DOI_VANG, (3000, 1200))}
