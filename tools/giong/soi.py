@@ -19,7 +19,8 @@ DOC = {
     'Sáng rồi. Đếm đi đếm lại vẫn đủ người. Lạ thật đấy.': 'Sáng rồi. Đếm đi, đếm lại... vẫn đủ người. Lạ thật đấy.',
     'Gà gáy ba hồi. Có chiếu trải sẵn mà người chẳng thấy đâu.': 'Gà gáy ba hồi. Có chiếu trải sẵn... mà người chẳng thấy đâu.',
     'Hồ ly lừa được cả làng lẫn bầy sói.': 'Hồ ly lừa được cả làng... lẫn bầy sói.',
-    'Cả làng nhập đội lân cả rồi. Ông Địa cười ha hả.': 'Cả làng nhập đội lân cả rồi... Ông Địa cười ha hả.',
+    'Cả làng mê tiếng loa kẹo kéo rồi. Anh Kẹo Kéo hát vang cả sân đình.': 'Cả làng mê tiếng loa kẹo kéo rồi... Anh Kẹo Kéo hát vang cả sân đình.',
+    'Con sói ăn mảnh dọn sạch cả bầy lẫn làng. Một mình một mâm cỗ Tết.': 'Con sói ăn mảnh dọn sạch cả bầy lẫn làng... Một mình một mâm cỗ Tết.',
 }
 yeu = []
 

@@ -22,35 +22,35 @@ const Soi = (() => {
     const napMat = m => ['n-', 'ngu-', 'chop-', 'so-'].forEach(k => napHinh(k + MAT[m % MAT.length]));
     const THE = { // mỗi vai: thắng khi nào, đêm làm gì, mẹo cho người mới
         dan: ['Đuổi hết sói khỏi làng.', 'Đêm chọn người bạn thấy khả nghi (chỉ để tính điểm).', 'Nghe kỹ, hỏi vặn, rồi bỏ phiếu.'],
-        soi: ['Sói đông bằng bà con còn lại.', 'Cùng bầy chọn một người tha về hang.', 'Ban ngày làm bộ hiền, chỉ tay người khác.'],
-        non: ['Sói đông bằng bà con còn lại.', 'Cùng bầy chọn một người tha về hang.', 'Thầy Bói soi bạn chỉ thấy bà con. Cứ tự tin.'],
         boi: ['Đuổi hết sói khỏi làng.', 'Gieo quẻ: chọn một người, biết có phải sói không.', 'Giữ quẻ tới lúc chắc, lộ sớm là sói tha.'],
         neu: ['Đuổi hết sói khỏi làng.', 'Dựng nêu trước nhà một người (cả nhà mình), sói không vào được.', 'Không giữ một nhà hai đêm liền.'],
-        lang: ['Đuổi hết sói khỏi làng.', 'Được biết sói nhắm ai. Cứu một lần, cho thuốc ngủ một lần.', 'Đừng phí thuốc ngay đêm đầu.'],
+        lang: ['Đuổi hết sói khỏi làng.', 'Được biết sói nhắm ai. Một bình cứu, một bình ngủ li bì, cần thì dùng cả hai trong một đêm.', 'Đừng phí bình ngay đêm đầu.'],
         phao: ['Đuổi hết sói khỏi làng.', 'Đêm chọn người bạn thấy khả nghi.', 'Khi rời làng, đốt pháo kéo theo một người.'],
-        mai: ['Đuổi hết sói khỏi làng, hoặc đôi mình ghép sống tới cuối.', 'Đêm đầu se duyên hai người.', 'Một người trong đôi rời làng thì người kia đi theo.'],
-        tho: ['Đuổi hết sói khỏi làng.', 'Đêm chọn người bạn thấy khả nghi.', 'Sói cắn lần đầu không sao đâu.'],
+        mai: ['Đuổi hết sói khỏi làng. Đôi khác phe thì sống làm hai người cuối cùng.', 'Đêm đầu se duyên hai người.', 'Hai người trong đôi sống chết có nhau, và không được bỏ phiếu đuổi nhau.'],
+        tho: ['Đuổi hết sói khỏi làng.', 'Đêm chọn người bạn thấy khả nghi.', 'Sói cắn lần đầu không sao. Làng mà tự tay làm bạn mất thì bà con hết phép.'],
         truong: ['Đuổi hết sói khỏi làng.', 'Đêm chọn người bạn thấy khả nghi.', 'Ban ngày gõ mõ lộ thẻ, lá phiếu tính đôi.'],
-        bom: ['Làng bỏ phiếu đuổi trúng bạn là bạn thắng.', 'Đêm chọn người bạn thấy khả nghi.', 'Làm sao cho người ta nghi, mà đừng lộ liễu quá.'],
-        mut: ['Đuổi hết sói khỏi làng.', 'Đêm chọn hai người, biết họ cùng phe hay khác phe.', 'Đem người bạn tin chắc ra so với người đáng ngờ.'],
-        hang: ['Đuổi hết sói khỏi làng.', 'Sáng ra biết có mấy sói ngồi sát hai bên bạn.', 'Để ý ghế: có người rời làng là hàng xóm đổi.'],
+        mut: ['Đuổi hết sói khỏi làng.', 'Đêm nghe ngóng hai người, biết họ cùng phe hay khác phe.', 'Đem người bạn tin chắc ra so với người đáng ngờ.'],
+        hang: ['Đuổi hết sói khỏi làng.', 'Sáng ra biết trong hai người còn sống ngồi sát bạn có mấy sói.', 'Có người rời làng là hàng xóm đổi, để ý ghế.'],
         canh: ['Đuổi hết sói khỏi làng.', 'Đêm thức canh một nhà, biết ai ghé qua đó.', 'Canh nhà hay bị nhắm: sói tới là lộ.'],
-        ruou: ['Đuổi hết sói khỏi làng.', 'Đêm mời một người say, họ mất lượt. Không mời một người hai đêm liền.', 'Chuốc trúng sói có khi cả làng được ngủ yên.'],
+        ruou: ['Đuổi hết sói khỏi làng.', 'Đêm mời một người say, lượt đêm đó của họ không tính. Không mời một người hai đêm liền.', 'Chuốc trúng sói có khi cả làng được ngủ yên.'],
         tuan: ['Đuổi hết sói khỏi làng.', 'Từ đêm thứ hai, vung gậy đúng một lần.', 'Chắc hãy đánh. Nhầm bà con là làng mất người.'],
+        soi: ['Sói đông bằng bà con còn lại.', 'Cùng bầy chọn một người tha về hang.', 'Ban ngày làm bộ hiền, chỉ tay người khác.'],
+        non: ['Sói đông bằng bà con còn lại.', 'Cùng bầy chọn một người tha về hang.', 'Thầy Bói soi bạn chỉ thấy bà con. Cứ tự tin.'],
         nha: ['Sói đông bằng bà con còn lại.', 'Cùng bầy tha mồi, rồi dán miệng một người: hôm sau họ không nói được.', 'Dán miệng người sắp tố bạn.'],
-        trao: ['Sói đông bằng bà con còn lại.', 'Cùng bầy tha mồi, rồi tráo bao một người: đêm đó ai soi cũng thấy như sói.', 'Tráo người làng đang tin để gây rối.'],
+        trao: ['Sói đông bằng bà con còn lại.', 'Cùng bầy tha mồi, rồi vu oan một người: đêm đó ai soi họ cũng thấy như sói.', 'Vu người làng đang tin để gây rối.'],
         con: ['Sói đông bằng bà con còn lại.', 'Cùng bầy tha mồi. Bạn rời làng thì đêm sau bầy tha hai người.', 'Làng biết vậy nên ngại đụng bạn. Cứ lì.'],
         tai: ['Sói đông bằng bà con còn lại.', 'Cùng bầy tha mồi, rồi nghe lén một người để biết đúng vai của họ.', 'Tìm Thầy Bói, Bà Lang cho bầy.'],
-        no: ['Làng bỏ phiếu đuổi đúng con nợ của bạn, lúc bạn còn trong làng.', 'Xem thẻ để biết con nợ. Đêm chọn người bạn nghi.', 'Dắt làng nghi con nợ, đừng lộ quá.'],
-        khach: ['Còn ở trong làng lúc tàn cuộc, phe nào thắng cũng được.', 'Đêm chọn người bạn thấy khả nghi.', 'Làng từ 11 người thì đỡ được một đòn đêm. Sống dai là thắng.'],
-        ho: ['Sống tới khi làng còn nhiều nhất hai người.', 'Cứ ba đêm (đêm 3, 6, 9) tha đi một người.', 'Thầy Bói soi trúng là bạn lòi đuôi, mất mạng. Sói cũng cắn được. Núp cho khéo.'],
-        dia: ['Đội lân từng rủ được ít nhất nửa làng, và ai còn lại cũng ở trong đội.', 'Mỗi đêm rủ một người vào đội lân.', 'Người được rủ biết mình trong đội, đừng để họ nghi bạn.']
+        bom: ['Làng bỏ phiếu đuổi trúng bạn là ván dừng, một mình bạn thắng.', 'Đêm chọn người bạn thấy khả nghi.', 'Làm sao cho người ta nghi, mà đừng lộ liễu quá.'],
+        no: ['Từ ngày thứ hai, làng đuổi đúng người bạn nghi trộm gà, có cả phiếu của bạn. Ván dừng, một mình bạn thắng.', 'Xem thẻ để biết bạn nghi ai (người đó không hay biết). Đêm chọn người bạn thấy khả nghi.', 'Người đó mất kiểu khác thì bạn quay ra ăn vạ: bị làng đuổi là thắng.'],
+        trang: ['Bạn là con sói duy nhất còn lại, và làng còn nhiều nhất một người khác.', 'Cùng bầy tha mồi. Đêm chẵn (2, 4, 6) được lẻn cắn thêm một con sói.', 'Bầy không biết bạn là Sói Ăn Mảnh. Giấu cho kỹ.'],
+        ho: ['Còn nhiều nhất hai người mà bạn vẫn đứng đó.', 'Đêm nào cũng tha một người.', 'Sói cắn bạn không chết. Thầy Bói soi chỉ thấy như bà con.'],
+        dia: ['Ai còn lại trong làng cũng đã mê tiếng loa của bạn.', 'Mỗi đêm mê thêm hai người.', 'Người bị mê nhận ra nhau, nhưng không biết bạn là ai.']
     };
     const PHE = { lang: 'Phe làng', soi: 'Phe sói', rieng: 'Phe thứ ba' };
-    const thongTinVai = v => { const [thang, viec, meo] = THE[v]; return { phe: PHE[C.VAI[v].phe], thang: thang.toLowerCase(), viec, meo }; };
+    const thongTinVai = v => { const [thang, viec, meo] = THE[v]; return { phe: `${PHE[C.VAI[v].phe]} (như ${C.VAI[v].quen})`, thang: thang.toLowerCase(), viec, meo }; };
     const DEM_VIEC = { can: 'Tha ai về hang đêm nay?', boi: 'Gieo quẻ xem ai là sói', neu: 'Dựng nêu giữ nhà ai?', doi: 'Se duyên: chọn hai người', nghi: 'Bạn nghi ai là sói?', tin: 'Bạn tin ai nhất?', thuoc: 'Cứu, cho thuốc ngủ, hay giữ thuốc?',
-        mut: 'So hai người: cùng phe hay khác phe?', canh: 'Thức canh nhà ai đêm nay?', ruou: 'Mời ai say để họ mất lượt?', tuan: 'Vung gậy vào ai? Chạm chính mình là cất gậy.', ho: 'Đêm nay tha ai?', dia: 'Rủ ai vào đội lân?',
-        nha: 'Dán miệng ai cho ngày mai?', trao: 'Tráo bao của ai để thầy bói soi nhầm?', tai: 'Nghe lén ai để biết vai?' };
+        mut: 'Nghe ngóng hai người: cùng phe hay khác phe?', canh: 'Thức canh nhà ai đêm nay?', ruou: 'Mời ai say để họ mất lượt?', tuan: 'Vung gậy vào ai? Chạm chính mình là cất gậy.', ho: 'Đêm nay tha ai?', dia: 'Đêm nay mê hai người nào?', trang: 'Lẻn cắn con sói nào? Chạm chính mình là thôi.',
+        nha: 'Dán miệng ai cho ngày mai?', trao: 'Vu oan cho ai để thầy bói soi nhầm?', tai: 'Nghe lén ai để biết vai?' };
     const MO = ['Mơ thấy nồi bánh chưng biết nói: “Coi chừng người ngồi bên”.', 'Mơ thấy bà Nội hỏi bao giờ cưới. Tỉnh dậy còn run.', 'Mơ thấy lì xì toàn tờ năm trăm. Đếm chưa xong thì gà gáy.', 'Mơ thấy con mèo nhà hàng xóm đội nón lá.', 'Mơ thấy mình gói bánh mà thiếu lạt.', 'Mơ thấy cây mai nở hoa đúng giao thừa.', 'Mơ thấy sói đi chợ Tết mua mứt dừa.', 'Mơ thấy ông đồ viết tặng chữ “Nghi”.', 'Mơ thấy cả làng múa lân, lân ngáp.', 'Mơ thấy tràng pháo nổ toàn giấy đỏ.', 'Mơ thấy chén chè kho chạy mất.', 'Mơ thấy dê nói tiếng người: “Ngủ tiếp đi”.', 'Mơ thấy trúng bầu cua ba con cua.', 'Mơ thấy đi xông đất nhầm nhà.', 'Mơ thấy dưa hành biến thành dưa hấu.', 'Mơ thấy áo dài mới bị chật.', 'Mơ thấy cả nhà chụp ảnh mà thiếu một người.', 'Mơ thấy cành đào chỉ đường ra đình.', 'Mơ thấy mâm ngũ quả cãi nhau.', 'Mơ thấy tiếng cốc cốc ngoài cổng.', 'Mơ thấy ai đó rửa lá dong lúc nửa đêm.', 'Mơ thấy ông Táo quên mũ.', 'Mơ thấy mình được mừng tuổi hai lần.', 'Mơ thấy con gà trống ngủ quên.'];
     const GIAI = { mat: ['Mắt tinh nhất', 'đêm nghi trúng sói'], tin: ['Được tin nhất', 'lượt đặt niềm tin'], tao: ['Táo tâu trúng', 'con sói đoán đúng'], banh: ['Thợ gói bánh', 'cái bánh gói trên trời'], dien: ['Sói diễn sâu', 'lần bị chỉ tay'] };
 
@@ -177,39 +177,44 @@ const Soi = (() => {
         const songDs = () => v.ghe.map((g, i) => g?.song ? i : -1).filter(i => i >= 0);
         // Máy có thể biết nhiều hơn (vai mình, bầy mình) nhưng sân đình chỉ vẽ thẻ đã lật cho cả làng: liếc qua vai không đoán được gì.
         const lo = i => { const g = ghe(i); return !!g?.vai && (g.lat || v.pha === 'het' || !!v.me?.thien); };
-        const haiNguoi = () => v.pha === 'dem' && (v.bai.includes('mut') || v.d === 1 && v.bai.includes('mai')); // làng có vai chọn hai thì ai cũng chạm hai, khỏi lộ
+        const haiNguoi = () => v.pha === 'dem' ? v.bai.includes('mut') || v.bai.includes('dia') || v.d === 1 && v.bai.includes('mai') : v.pha === 'dem2' && v.bai.includes('lang'); // làng có vai chọn hai thì ai cũng chạm hai, khỏi lộ
         /** Việc đêm nay của mình, nói rõ: đang chọn ai, bầy chọn ai. */
         function viecDemNay(me) {
             const chon = dangChon().map(i => `<b>${esc(ten(i))}</b>`).join(' và ');
             let dem;
-            if (me.viec === 'thuoc') dem = `${me.can >= 0 ? `Sói đang nhắm <b>${esc(ten(me.can))}</b>. ${me.thuoc.cuu ? 'Chạm người đó để cứu. ' : ''}` : ''}${me.thuoc.doc ? 'Chạm người khác để cho thuốc ngủ. ' : ''}Chạm chính bạn để giữ thuốc.<br>${me.cuu ? `Đang cứu <b>${esc(ten(me.can))}</b>.` : me.chon >= 0 && me.chon !== v.toi ? `Đang cho <b>${esc(ten(me.chon))}</b> uống thuốc ngủ.` : 'Đang giữ thuốc.'}`;
+            if (me.viec === 'thuoc') {
+                const dang = [me.cuu ? `Đang cứu <b>${esc(ten(me.can))}</b>.` : '', me.chon >= 0 && me.chon !== v.toi ? `Đang cho <b>${esc(ten(me.chon))}</b> uống thuốc ngủ.` : ''].filter(Boolean).join(' ');
+                dem = `${me.can >= 0 ? `Sói đang nhắm <b>${esc(ten(me.can))}</b>. ${me.thuoc.cuu ? 'Chạm người đó để cứu. ' : ''}` : ''}${me.thuoc.doc ? 'Chạm người khác để cho thuốc ngủ. ' : ''}Chạm chính bạn để cất cả hai bình.<br>${dang || 'Đang giữ thuốc.'}`;
+            }
             else dem = `${DEM_VIEC[me.viec] || DEM_VIEC.nghi}${chon ? `<br>Bạn đang chọn ${chon}.` : ''}`;
             const bayChon = Object.entries(me.bayChon || {}).filter(([k]) => Number(k) !== v.toi);
             if (bayChon.length) dem += `<br>${bayChon.map(([k, x]) => `${esc(ten(Number(k)))} chọn <b>${esc(ten(x))}</b>`).join(', ')}.`;
             return dem;
         }
-        const dangChon = () => { const me = v.me; if (chonTam) return chonTam; if (me.viec === 'thuoc') return me.cuu ? [me.can] : me.chon >= 0 ? [me.chon] : []; return [me.chon, me.hai ? me.chon2 : -1].filter(x => x >= 0); };
+        const dangChon = () => { const me = v.me; if (chonTam) return chonTam; if (me.viec === 'thuoc') return [me.cuu ? me.can : -1, me.chon].filter(x => x >= 0); return [me.chon, me.hai ? me.chon2 : -1].filter(x => x >= 0); };
         const thu = g => {
+            const b = i => `<b>${esc(ten(i))}</b>`;
             switch (g.k) {
-                case 'boi': return g.duoi ? `Quẻ đêm ${g.d}: <b>${esc(ten(g.x))}</b> lòi đuôi chồn! Đúng Hồ Ly Tinh, nó mất mạng ngay trong đêm.` : `Quẻ đêm ${g.d}: <b>${esc(ten(g.x))}</b> ${g.soi ? '<em class="do">là SÓI</em>' : 'không phải sói'}.`;
-                case 'soi': return g.x >= 0 ? `Đêm ${g.d}: bầy sói nhắm <b>${esc(ten(g.x))}</b>${g.x2 >= 0 ? ` và <b>${esc(ten(g.x2))}</b>` : ''}.` : `Đêm ${g.d}: bầy sói chỉ nhận mặt nhau.`;
-                case 'say': return `Đêm ${g.d}: bạn say mèm vì rượu nếp, chẳng làm được gì.`;
-                case 'mut': return `Đêm ${g.d}: <b>${esc(ten(g.x))}</b> và <b>${esc(ten(g.y))}</b> ${g.cung ? '<em>cùng phe</em>' : '<em class="do">khác phe</em>'}.`;
-                case 'hang': return `Sáng ${g.d}: có <b>${g.n}</b> sói ngồi sát bạn (${g.ai.map(k => esc(ten(k))).join(', ')}).`;
-                case 'canh': return `Đêm ${g.d}: ghé nhà <b>${esc(ten(g.x))}</b> ${g.ai.length ? `có ${g.ai.map(k => `<b>${esc(ten(k))}</b>`).join(', ')}` : 'không có ai'}.`;
-                case 'tai': return `Đêm ${g.d}: nghe lén ra <b>${esc(ten(g.x))}</b> là <b>${C.VAI[g.vai].ten}</b>.${g.can >= 0 ? ` Bầy nhắm <b>${esc(ten(g.can))}</b>.` : ''}`;
-                case 'ruou': return `Đêm ${g.d}: bạn mời <b>${esc(ten(g.x))}</b> say mèm.`;
-                case 'ho': return `Đêm ${g.d}: bạn mò tới nhà <b>${esc(ten(g.x))}</b>.`;
-                case 'tuan': return `Đêm ${g.d}: bạn vung gậy vào <b>${esc(ten(g.x))}</b>.`;
-                case 'dia': return `Đêm ${g.d}: bạn rủ ${g.ai.map(k => `<b>${esc(ten(k))}</b>`).join(' và ')} vào đội lân.`;
-                case 'lan': return `Ông Địa rủ bạn vào đội lân. Đội đã có ${g.n} người.`;
-                case 'no': return `Con nợ của bạn là <b>${esc(ten(g.x))}</b>. Làng đuổi người đó là bạn đòi được nợ.`;
-                case 'matno': return `<b>${esc(ten(g.x))}</b> đi mất, hết đòi nợ. Giờ ráng ở lại tới cuối là thắng.`;
-                case 'neu': return `Đêm ${g.d}: bạn dựng nêu trước nhà <b>${esc(ten(g.x))}</b>.`;
-                case 'cu': return 'Đêm qua có kẻ mò tới, bạn đỡ được một đòn. Lần sau thì không đỡ được nữa.';
-                case 'thuoc': return g.cuu >= 0 ? `Đêm ${g.d}: bạn đã cứu <b>${esc(ten(g.cuu))}</b>.` : g.doc >= 0 ? `Đêm ${g.d}: bạn cho <b>${esc(ten(g.doc))}</b> uống thuốc ngủ.` : `Đêm ${g.d}: bạn giữ thuốc.`;
-                case 'can': return `Sói đang nhắm <b>${esc(ten(g.x))}</b>.`;
-                case 'doi': return `Tơ hồng: bạn với <b>${esc(ten(g.x))}</b> thương nhau. Một người rời làng thì người kia đi theo.`;
+                case 'boi': return `Quẻ đêm ${g.d}: ${b(g.x)} ${g.soi ? '<em class="do">là SÓI</em>' : 'không phải sói'}.`;
+                case 'soi': return g.x >= 0 ? `Đêm ${g.d}: bầy sói nhắm ${b(g.x)}${g.x2 >= 0 ? ` và ${b(g.x2)}` : ''}.` : `Đêm ${g.d}: bầy sói chỉ nhận mặt nhau.`;
+                case 'trang': return `Đêm ${g.d}: bạn lẻn cắn mất ${b(g.x)} trong bầy.`;
+                case 'say': return `Đêm ${g.d}: bạn say mèm vì rượu nếp, đêm đó chẳng làm được gì.`;
+                case 'mut': return `Đêm ${g.d}: ${b(g.x)} và ${b(g.y)} ${g.cung ? '<em>cùng phe</em>' : '<em class="do">khác phe</em>'}.`;
+                case 'hang': return `Sáng ${g.d}: ngồi sát bạn là ${g.ai.map(b).join(' và ')}, trong đó ${g.n ? `có <b>${g.n}</b> sói` : 'không có sói'}.`;
+                case 'canh': return `Đêm ${g.d}: ghé nhà ${b(g.x)} ${g.ai.length ? `có ${g.ai.map(b).join(', ')}` : 'không có ai'}.`;
+                case 'tai': return `Đêm ${g.d}: nghe lén ra ${b(g.x)} là <b>${C.VAI[g.vai].ten}</b>.${g.can >= 0 ? ` Bầy nhắm ${b(g.can)}.` : ''}`;
+                case 'ruou': return `Đêm ${g.d}: bạn mời ${b(g.x)} say mèm.`;
+                case 'ho': return g.hut ? `Đêm ${g.d}: sói mò tới nhưng không làm gì được bạn.${g.x >= 0 ? ` Bạn tha ${b(g.x)}.` : ''}` : `Đêm ${g.d}: bạn mò tới nhà ${b(g.x)}.`;
+                case 'tuan': return `Đêm ${g.d}: bạn vung gậy vào ${b(g.x)}.`;
+                case 'dia': return `Đêm ${g.d}: bạn mê thêm ${g.ai.map(b).join(' và ')}.`;
+                case 'lan': { const ban_ = g.ai.filter(i => i !== v.toi); return `Đêm ${g.d}: bạn mê tiếng loa kẹo kéo.${ban_.length ? ` Đang mê cùng bạn: ${ban_.map(b).join(', ')}.` : ''}`; }
+                case 'no': return `Nhà bạn mất con gà cúng, bạn đinh ninh ${b(g.x)} bắt. Từ ngày hai, làng đuổi người đó bằng có cả phiếu của bạn là bạn thắng.`;
+                case 'matno': return g.x >= 0 ? `Hết đòi gà ở ${b(g.x)} được rồi. Giờ bạn ăn vạ: làng đuổi bạn là bạn thắng.` : 'Chẳng biết ai bắt gà. Bạn quay ra ăn vạ: làng đuổi bạn là bạn thắng.';
+                case 'neu': return `Đêm ${g.d}: bạn dựng nêu trước nhà ${b(g.x)}.`;
+                case 'cu': return 'Đêm qua sói mò tới, bạn đỡ được. Lần sau thì không đỡ được nữa.';
+                case 'thuoc': return `Đêm ${g.d}: ${[g.cuu >= 0 ? `bạn cứu ${b(g.cuu)}` : '', g.doc >= 0 ? `bạn cho ${b(g.doc)} uống thuốc ngủ` : ''].filter(Boolean).join(', ') || 'bạn giữ thuốc'}.`;
+                case 'can': return `Sói đang nhắm ${b(g.x)}.`;
+                case 'doi': return `Tơ hồng: bạn với ${b(g.x)} thương nhau. Một người rời làng thì người kia đi theo.`;
                 default: return MO[g.c % MO.length];
             }
         };
@@ -258,7 +263,7 @@ const Soi = (() => {
         /** Trời, đèn đóm, máy quay theo chặng. */
         function canhTroi(ngay = false) {
             const p = v.pha, t = ngay ? 0 : 2.2;
-            const troi = p === 'dem' || p === 'dem2' || p === 'chia' ? [1, 0, 0] : p === 'sang' || p === 'ban' ? [0, 0, 1] : p === 'het' ? (v.thang?.phe === 'lang' ? [0, 0, 1] : v.thang?.phe === 'soi' ? [1, 0, 0] : [0, 1, 0]) : [0, 1, 0];
+            const troi = p === 'dem' || p === 'dem2' || p === 'chia' ? [1, 0, 0] : p === 'sang' || p === 'ban' ? [0, 0, 1] : p === 'het' ? (v.thang?.phe === 'lang' ? [0, 0, 1] : ['soi', 'trang', 'ho'].includes(v.thang?.phe) ? [1, 0, 0] : [0, 1, 0]) : [0, 1, 0];
             const toiMan = { cho: .12, chia: .36, dem: .7, dem2: .76, bo: .16, bien: .5, phan: .55, xu: .2, phao: .5, het: troi[0] ? .45 : 0 }[p] ?? 0;
             S.toiDan(S.troi, { dem: troi[0], chieu: troi[1], ngay: troi[2] }, t);
             S.toiDan(S.anhSang, { toi: toiMan }, t);
@@ -300,7 +305,7 @@ const Soi = (() => {
             if (!ra.length || itDong() || soCanh > 3) return;
             ra.forEach(i => dangDien.add(i));
             dienCanh(async () => {
-                if (bom) { const s = st(ra[0]); if (s) { await S.nhin(s, 1.5, .8); am('thang'); tua('Thằng Bờm!', 'Làng đuổi trúng ý nó rồi', 3); await S.bomMua(s); } }
+                if (bom) { const s = st(ra[0]); if (s) { await S.nhin(s, 1.5, .8); am('thang'); tua(v.ghe[ra[0]]?.vai === 'no' ? 'Bà Mất Gà!' : 'Thằng Bờm!', 'Làng đuổi trúng ý rồi', 3); await S.bomMua(s); } }
                 await S.cho(kieu === 'dem' ? 1 : .2);
                 for (const [k, i] of ra.entries()) {
                     if (k === 1 && kieu === 'phao-doi') { const a = st(ra[0]), b = st(i); if (a && b) { am('chieng'); S.veNha(.8); await S.toHong(a, b, true); } }
@@ -326,6 +331,7 @@ const Soi = (() => {
             else if (t.k === 'duoi') { am('chieng'); lichRa(ra, ra.length > 1 ? 'phao-doi' : 'phao', t.bom); }
             else if (t.k === 'no') { tua('Đì đoàng!', '', 1.6); lichRa(ra, ra.length > 1 ? 'phao-doi' : 'phao'); }
             else if (t.k === 'xit') { am('thoi'); tua('Pháo xịt', 'Không ai bị kéo theo', 2.6); dienCanh(async () => { const s = st(t.ai); if (s) S.khoiBung(s, 12); await S.cho(.8); }); }
+            else if (t.k === 'lai') { am('chieng'); am('trong', .3); tua('Hoà phiếu!', 'Bỏ lại một lần', 2.4); }
             else if (t.k === 'tha' || t.k === 'hoa') { am('len'); tua(t.k === 'tha' ? 'Làng tha' : 'Phiếu không ngã ngũ', t.k === 'tha' ? 'Còn ở lại gói bánh' : 'Hôm nay không đuổi ai', 3); dienCanh(async () => { await S.cho(.4); S.mung(); await S.cho(1); }); }
             else if (t.k === 'go') dienCanh(async () => { const s = st(t.ai); if (!s) return; am('mo', .35); am('mo', .77); am('mo', 1.19); tua(esc(s.ten), 'gõ mõ: Trưởng thôn đây!', 2.6); await S.nhin(s, 1.45, .35); await S.goMo(s); S.veNha(.8); });
             else if (t.k === 'so') dienCanh(async () => { const s = st(t.ai); if (!s) return; am('lat'); am('len', .9); tua('Có sớ từ trên trời', '', 2.4); await S.soXuong(s); });
@@ -335,7 +341,7 @@ const Soi = (() => {
             else if (t.k === 'phao') { am('vut'); tua(esc(ten(t.ai)), 'đang châm pháo…', 2.4); }
             else if (t.k === 'het') dienCanh(async () => {
                 const phe = t.phe;
-                if (phe === 'soi') { am('hu'); am('trong', 1.2); const bong = S.soiTroi(4); S.rung(14); await S.cho(1.2); S.rung(20); am('thang', .2); await bong; }
+                if (phe === 'soi' || phe === 'trang' || phe === 'ho') { am('hu'); am('trong', 1.2); const bong = S.soiTroi(4); S.rung(14); await S.cho(1.2); S.rung(20); am('thang', .2); await bong; }
                 else if (phe === 'lang') { am('thang'); am('no', .8); for (let k = 0; k < 5; k++) { S.phaoHoa(140 + Math.random() * 560, 260 + Math.random() * 220); am('phao', .1, 6); await S.cho(.45); } S.mung(); }
                 else { const doi = v.doi?.map(st).filter(Boolean); am('len'); am('thang', .6); if (doi?.length === 2) await S.toHong(doi[0], doi[1], false, 3); S.mung(); }
             });
@@ -356,15 +362,17 @@ const Soi = (() => {
         }
 
         // ---------- Quản trò: lời dẫn theo từng chuyện ----------
+        // Câu nào chưa thu giọng thì vẫn hiện chữ.
+        const LOI_DU = { lai: 'Hoà phiếu rồi! Bỏ lại một lần, chỉ chọn trong những người đang hoà.', het_ho: 'Hồ ly lừa được cả làng lẫn bầy sói.', het_dia: 'Cả làng mê tiếng loa kẹo kéo rồi.', het_bom: 'Thằng Bờm được toại nguyện, cười khoái chí.', het_no: 'Bà Mất Gà đuổi được kẻ bà nghi, hả dạ lắm.', het_trang: 'Sói Ăn Mảnh dọn sạch cả bầy lẫn làng.' };
         function loiTin(t) {
             const ai = t.ai !== undefined ? esc(ten(t.ai)) : '';
             const ra = (t.ra || []).map(i => `<b>${esc(ten(i))}</b>`).join(' và ');
-            const cau = cauLoi(t.k === 'mo' ? 'mo' : t.k === 'het' ? 'het_' + t.phe : t.bom ? 'bom' : t.k, t.loi)
-                || { het_ho: 'Hồ ly lừa được cả làng lẫn bầy sói.', het_dia: 'Cả làng nhập đội lân cả rồi. Ông Địa cười ha hả.' }['het_' + t.phe] || '';
+            const khoaCau = t.k === 'mo' ? 'mo' : t.k === 'het' ? 'het_' + t.phe : t.bom ? 'bom' : t.k;
+            const cau = cauLoi(khoaCau, t.loi) || LOI_DU[khoaCau] || '';
             const them = { sang: ra ? ` Vắng ${ra}.` : '', duoi: ra ? ` (${ra})` : '', bien: ` <b>${ai}</b>, nói đi.`, phan: ` <b>${ai}</b>.`, go: ` <b>${ai}</b>.`, phao: ` (<b>${ai}</b>)`, no: ra ? ` ${ra} đi theo.` : '' }[t.k] || '';
             if (t.k === 'so') return `${cau} <b>${ai}</b> để lại: “Coi chừng <b>${esc(ten(t.x))}</b>”.`;
             if (t.k === 'mo') return `${cau} Làng có ${t.n} người, trong đó ${t.soi} sói.`;
-            const kem = (t.cam !== undefined ? ` <b>${esc(ten(t.cam))}</b> bị dính mạch nha, hôm nay không nói được.` : '') + (t.no !== undefined ? ` <b>${esc(ten(t.no))}</b> đòi được nợ!` : '');
+            const kem = (t.cam !== undefined ? ` <b>${esc(ten(t.cam))}</b> bị dính mạch nha, hôm nay không nói được.` : '') + (t.no !== undefined ? ` <b>${esc(ten(t.no))}</b> đuổi được đúng kẻ mình nghi bắt gà!` : '') + (t.phep ? ' Cụ mất vì tay làng, tổ tiên giận: từ nay phe làng hết phép.' : '');
             return cau + them + kem;
         }
         // Giọng đọc xếp hàng, miệng ông từ mấp máy theo câu đang đọc.
@@ -419,7 +427,7 @@ const Soi = (() => {
             }
             if (p === 'sang') return me.vietSo ? { bam: song } : me.song ? {} : { bam: !me.thien && song && i !== v.toi, chon: me.doan.includes(i) };
             if (p === 'ban') return me.song ? { bam: song && i !== v.toi, chon: v.nghi?.[v.toi] === i, phieu: chiDem()[i] } : { bam: !me.thien && song && i !== v.toi, chon: me.doan.includes(i), phieu: chiDem()[i] };
-            if (p === 'bo') { const duocBo = me.song || (me.so && !me.thien); return { bam: duocBo && song && i !== v.toi, chon: v.bo?.[v.toi] === i, phieu: demPhieu()[i], nang: true }; }
+            if (p === 'bo') { const duocBo = me.song || (me.so && !me.thien), hop = !v.boLai || v.boLai.includes(i); return { bam: duocBo && song && hop && i !== v.toi && i !== me.thuong, chon: v.bo?.[v.toi] === i, phieu: demPhieu()[i], nang: true, nhan: v.boLai?.includes(i) ? 'đang hoà' : '' }; }
             if (p === 'bien' || p === 'phan') return { phieu: i === v.bi ? demPhieu()[i] : undefined, nang: true };
             if (p === 'phao') return { bam: v.phaoAi === v.toi && song, chon: v.phaoAi === v.toi && me.chon === i };
             if (p === 'xu' && !me.song && !me.thien) return { bam: song && i !== v.toi, chon: me.doan.includes(i) };
@@ -444,7 +452,7 @@ const Soi = (() => {
                 nut.disabled = !o.bam; nut.setAttribute('aria-pressed', String(!!o.chon)); nut.style.setProperty('--m', MAU[i]);
                 const xung = BAN_NGAY.includes(v.pha) && !ra ? v.khai?.filter(c => c.g === i).at(-1) : null;
                 const lat = lo(i) && !dangDien.has(i), nhan = o.nhan || (g.off ? 'rớt mạng' : lat && (ra || v.pha === 'het') ? C.VAI[g.vai].ten : v.cam === i && !ra ? 'dính miệng' : g.truong ? 'Trưởng thôn' : xung ? `xưng ${C.VAI[xung.vai].ten}` : '');
-                const so = o.phieu?.length ? o.phieu.reduce((s, k) => s + (o.nang && ghe(k)?.truong && ghe(k).song ? 2 : 1), 0) : 0;
+                const so = o.phieu?.length ? o.phieu.reduce((s, k) => s + (o.nang && !v.matPhep && ghe(k)?.truong && ghe(k).song ? 2 : 1), 0) : 0;
                 const html = `<span class="mat${dangNoi}"></span>${lat ? `<img class="soi-huy" src="${anhVai(g.vai)}" alt="${C.VAI[g.vai].ten}">` : ''}<span class="soi-bien-ten"><b>${esc(g.n)}${i === v.toi && g.n !== 'Bạn' ? ' (bạn)' : ''}</b>${nhan ? `<small>${esc(nhan)}</small>` : ''}</span>${so ? `<span class="phieu" aria-label="${so} phiếu"><b>${so}</b>${o.phieu.map(k => `<i style="--m:${MAU[k]}"></i>`).join('')}</span>` : ''}`;
                 if (nut.dataset.nd !== html) { nut.dataset.nd = html; nut.innerHTML = html; }
             });
@@ -491,7 +499,7 @@ const Soi = (() => {
         // ---------- Nhận vai trước làng ----------
         let nhap = { vai: '', x: -1, y: -1, kq: null };
         function bangKhai() {
-            const vaiCo = [...new Set(['dan', ...v.bai.filter(x => C.VAI[x].phe !== 'soi')])];
+            const vaiCo = [...new Set(['dan', ...v.bai.filter(x => C.VAI[x].phe !== 'soi' && !C.VAI[x].bay)])];
             const ghe_ = (khoa, chon, bo) => `<div class="soi-chon-ghe">${songDs().filter(i => i !== v.toi && i !== bo).map(i => `<button type="button" data-${khoa}="${i}" aria-pressed="${i === chon}" style="--m:${MAU[i]}">${esc(ten(i))}</button>`).join('')}</div>`;
             const hai = (khoa, ds) => `<div class="soi-chon-ghe">${ds.map(([k, t]) => `<button type="button" data-kq="${k}" aria-pressed="${String(nhap.kq) === k}">${t}</button>`).join('')}</div>`;
             const x = nhap.vai;
@@ -553,11 +561,10 @@ const Soi = (() => {
             if (p === 'cho') return veCho();
             if (p === 'chia') return veChia();
             if (p === 'het') {
-                const t = v.thang, toiThang = t.ai.includes(v.toi) || ghe(v.toi)?.thangRieng;
-                const bom = v.ghe.map((g, i) => g?.thangRieng ? i : -1).filter(i => i >= 0);
-                const tieu = { lang: 'Làng thắng, sạch bóng sói!', soi: 'Bầy sói thắng!', doi: 'Đôi uyên ương thắng!', ho: 'Hồ Ly Tinh thắng!', dia: 'Ông Địa thắng!' }[t.phe];
+                const t = v.thang, toiThang = t.ai.includes(v.toi);
+                const tieu = { lang: 'Làng thắng, sạch bóng sói!', soi: 'Bầy sói thắng!', doi: 'Đôi uyên ương thắng!', ho: 'Hồ Ly Tinh thắng!', dia: 'Anh Kẹo Kéo thắng!', bom: 'Thằng Bờm thắng!', no: 'Bà Mất Gà thắng!', trang: 'Sói Ăn Mảnh thắng!' }[t.phe];
                 const laGi = me ? `Bạn là ${C.VAI[me.vai].ten}. ` : '';
-                ve('tren', `<div class="soi-thang ${t.phe}"><h2>${tieu}</h2><p>${toiThang ? laGi + 'Ván này bạn thắng, nhận bao lì xì tinh thần!' : me ? laGi + 'Ván này bạn thua, ván sau phục thù nha.' : ''}${bom.length ? ` ${bom.map(i => `${C.VAI[ghe(i).vai].ten} ${esc(ten(i))}`).join(', ')} cũng thắng riêng.` : ''}</p></div>`);
+                ve('tren', `<div class="soi-thang ${t.phe}"><h2>${tieu}</h2><p>${toiThang ? laGi + 'Ván này bạn thắng, nhận bao lì xì tinh thần!' : me ? laGi + 'Ván này bạn thua, ván sau phục thù nha.' : ''}${['lang', 'soi'].includes(t.phe) || !t.ai.length ? '' : ` Người thắng: ${t.ai.map(i => esc(ten(i))).join(' và ')}.`}</p></div>`);
                 ve('hanh', `<button type="button" class="btn btn-block" data-a="giai">Giải và nhật ký làng</button>${v.chu === v.toi ? `<div class="soi-hang"><button type="button" class="btn" data-a="dung">Đổi bộ vai</button><button type="button" class="btn btn-gold" data-a="bat">Chơi ván nữa</button></div>` : ''}`);
                 return nhac(v.chu === v.toi ? '' : `Chờ ${esc(ten(v.chu))} mở ván mới.`);
             }
@@ -576,14 +583,15 @@ const Soi = (() => {
                 if (song) { hanh = `<div class="soi-hang soi-ban-nut">${v.cam === v.toi ? '' : '<button type="button" class="btn" data-a="khai">Nhận vai</button>'}<button type="button" class="btn btn-gold" data-a="san" ${sanSang ? 'disabled' : ''}>${sanSang ? 'Đợi cả làng' : 'Bỏ phiếu'} · ${v.san.length}/${can}</button></div>`; const chi = v.nghi?.[v.toi]; loi = v.cam === v.toi ? 'Bạn bị dính mạch nha: không nói, không chỉ, vẫn bỏ phiếu.' : chi >= 0 ? `Bạn đang chỉ <b>${esc(ten(chi))}</b>.` : 'Chạm một người để chỉ tay.'; }
             } else if (p === 'bo') {
                 const dem_ = demPhieu(), minh = v.bo?.[v.toi], duocBo = song || (me.so && !me.thien);
-                if (duocBo) { hanh = `<button type="button" class="btn ${minh === -1 ? 'btn-gold' : ''} btn-block" data-a="hoa" aria-pressed="${minh === -1}">Không đuổi ai${dem_[-1] ? ` (${dem_[-1].length})` : ''}</button>`; loi = minh >= 0 ? `Phiếu của bạn: <b>${esc(ten(minh))}</b>. Còn giờ thì đổi được.` : minh === -1 ? 'Bạn chọn không đuổi ai.' : song ? 'Chạm người bạn muốn đuổi.' : 'Bạn còn đúng một lá phiếu sớ.'; }
+                if (duocBo) { hanh = `<button type="button" class="btn ${minh === -1 ? 'btn-gold' : ''} btn-block" data-a="hoa" aria-pressed="${minh === -1}">Không đuổi ai${dem_[-1] ? ` (${dem_[-1].length})` : ''}</button>`; loi = minh >= 0 ? `Phiếu của bạn: <b>${esc(ten(minh))}</b>. Còn giờ thì đổi được.` : minh === -1 ? 'Bạn chọn không đuổi ai.' : !song ? 'Bạn còn đúng một lá phiếu sớ.' : v.boLai ? 'Hoà phiếu: chọn một trong những người đang hoà.' : 'Chạm người bạn muốn đuổi.'; }
             } else if (p === 'bien') {
                 const toiBi = v.bi === v.toi;
                 loi = toiBi ? (ban.local ? 'Tới lượt bạn phân trần. Gõ vào Chuyện làng hay bấm Nhận vai, rồi bấm Nói xong.' : 'Tới lượt bạn phân trần. Nói bằng mic hoặc nhắn vào chuyện làng.') : `Nghe ${esc(ten(v.bi))} phân trần.`;
                 if (song) hanh = toiBi ? `<div class="soi-hang soi-ban-nut">${v.cam === v.toi ? '' : '<button type="button" class="btn" data-a="khai">Nhận vai</button>'}<button type="button" class="btn btn-gold" data-a="san">Nói xong</button></div>` : '<button type="button" class="btn btn-block" data-a="chat">Hỏi một câu</button>';
             } else if (p === 'phan') {
                 loi = `${v.daPhan?.length || 0} người đã bỏ`;
-                if (song) { hanh = v.bi === v.toi ? '' : `<div class="soi-phan"><button type="button" class="btn" data-phan="0" aria-pressed="${v.phanToi === false}">Tha</button><button type="button" class="btn btn-gold" data-phan="1" aria-pressed="${v.phanToi === true}">Đuổi</button></div>`; if (v.phanToi !== undefined) loi = `Bạn chọn <b>${v.phanToi ? 'Đuổi' : 'Tha'}</b>. ${loi}.`; if (v.bi === v.toi) loi = 'Làng đang quyết số phận bạn.'; }
+                const thuongBi = me.thuong === v.bi;
+                if (song) { hanh = v.bi === v.toi ? '' : `<div class="soi-phan"><button type="button" class="btn" data-phan="0" aria-pressed="${v.phanToi === false}">Tha</button>${thuongBi ? '' : `<button type="button" class="btn btn-gold" data-phan="1" aria-pressed="${v.phanToi === true}">Đuổi</button>`}</div>`; if (v.phanToi !== undefined) loi = `Bạn chọn <b>${v.phanToi ? 'Đuổi' : 'Tha'}</b>. ${loi}.`; if (v.bi === v.toi) loi = 'Làng đang quyết số phận bạn.'; else if (thuongBi && v.phanToi === undefined) loi = 'Người thương của bạn: bạn chỉ có thể tha.'; }
             } else if (p === 'xu') {
                 const phieu = Object.values(v.phan || {}), duoiN = phieu.filter(Boolean).length;
                 loi = phieu.length ? `Đuổi ${duoiN} · Tha ${phieu.length - duoiN}` : '';
@@ -660,19 +668,20 @@ const Soi = (() => {
             const me = toi(); if (!me) return;
             const [thang, demViec, meo] = THE[me.vai], vai = C.VAI[me.vai];
             const bay = me.bay ? `<p class="bay">Bầy sói: ${me.bay.map(i => `<b>${esc(ten(i))}</b>`).join(', ')}</p>` : '';
-            const thuong = me.thuong !== undefined ? `<p class="thuong">Người thương: <b>${esc(ten(me.thuong))}</b></p>` : '';
+            const thuong = me.thuong !== undefined ? `<p class="thuong">Người thương: <b>${esc(ten(me.thuong))}</b> (không bỏ phiếu đuổi nhau được)</p>` : '';
             const thuoc = (me.thuoc ? `<p>Thuốc cứu: ${me.thuoc.cuu ? 'còn' : 'đã dùng'} · Thuốc ngủ: ${me.thuoc.doc ? 'còn' : 'đã dùng'}</p>` : '')
                 + (me.dan !== undefined ? `<p>Gậy tuần đinh: ${me.dan ? 'còn một cú' : 'đã vung'}</p>` : '')
-                + (me.muc >= 0 ? `<p class="thuong">Con nợ: <b>${esc(ten(me.muc))}</b></p>` : me.songThang ? '<p class="thuong">Mất con nợ: sống tới cuối là thắng.</p>' : '')
-                + (me.lanCan ? `<p>Đội lân đã rủ ${me.lan.length}/${me.lanCan} người${me.lan.length ? `: ${me.lan.map(i => esc(ten(i))).join(', ')}` : ''}.</p>` : '')
-                + (me.trongLan ? '<p class="thuong">Bạn đang trong đội lân của Ông Địa.</p>' : '')
+                + (me.muc >= 0 ? `<p class="thuong">Bạn nghi bắt gà: <b>${esc(ten(me.muc))}</b></p>` : me.hoaBom ? '<p class="thuong">Giờ bạn ăn vạ: làng đuổi bạn là bạn thắng.</p>' : '')
+                + (me.conLai !== undefined ? `<p>Đã mê ${me.lan.length} người, còn ${me.conLai} người chưa mê.</p>` : '')
+                + (me.trongLan ? '<p class="thuong">Bạn đang mê tiếng loa của Anh Kẹo Kéo.</p>' : '')
+                + (me.hetPhep ? '<p class="bay">Cụ mất vì tay làng: bạn hết phép.</p>' : '')
                 + (me.doiCan ? '<p class="bay">Bầy nổi điên: đêm nay tha được hai nhà.</p>' : '');
             const dem_ = v.pha === 'dem' || v.pha === 'dem2';
             const dem = dem_ && me.song ? `<p class="viec"><b>Đêm nay:</b> ${viecDemNay(me)}</p>` : '';
             const soiNoi = me.bay ? v.chat.filter(t => t.k === 'soi').slice(-2).map(t => `<li><b>${esc(t.n)}</b>: ${esc(t.s)}</li>`).join('') : '';
             const moNhac = me.vai === 'truong' && me.song && !ghe(v.toi).truong && (v.pha === 'ban' || v.pha === 'bo') ? '<p class="bay">Gõ mõ lộ thẻ: đóng thẻ rồi giữ lên mặt mình một giây.</p>' : '';
             const thuDs = me.ghi.slice(-3).reverse().map(g => `<li>${thu(g)}</li>`).join('');
-            ve('the', `<div class="soi-the-mo phe-${vai.phe}"><span class="soi-bai"><img src="${hinh('the-' + me.vai)}" alt=""><b>${vai.ten}</b></span><div class="soi-the-chu"><p class="phe">${PHE[vai.phe]}</p><p><b>Thắng khi</b> ${esc(thang.toLowerCase())}</p><p><b>Việc của bạn:</b> ${esc(demViec.toLowerCase())}</p>${dem}${dem ? '' : `<p class="meo">${esc(meo)}</p>`}${bay}${soiNoi ? `<ul>${soiNoi}</ul>` : ''}${thuong}${thuoc}${moNhac}${thuDs ? `<h4>Thư đêm</h4><ul>${thuDs}</ul>` : ''}</div></div>`);
+            ve('the', `<div class="soi-the-mo phe-${vai.phe}"><span class="soi-bai"><img src="${hinh('the-' + me.vai)}" alt=""><b>${vai.ten}</b></span><div class="soi-the-chu"><p class="phe">${PHE[vai.phe]} (như ${vai.quen})</p><p><b>Thắng khi</b> ${esc(thang.toLowerCase())}</p><p><b>Việc của bạn:</b> ${esc(demViec.toLowerCase())}</p>${dem}${dem ? '' : `<p class="meo">${esc(meo)}</p>`}${bay}${soiNoi ? `<ul>${soiNoi}</ul>` : ''}${thuong}${thuoc}${moNhac}${thuDs ? `<h4>Thư đêm</h4><ul>${thuDs}</ul>` : ''}</div></div>`);
         }
         let giuThe = false, daXem = -1; // ván mà người này đã lật thẻ của mình
         const moThe = () => { if (!toi() || v.pha === 'cho') return; giuThe = true; daXem = v.soVan; veThe(); $('the').hidden = false; rung(20); am('lat'); };
@@ -701,9 +710,11 @@ const Soi = (() => {
             const khong = () => App.showToast('Đêm nay không chạm được nhà này. Chọn nhà khác nha.');
             const doi2 = () => (cu.includes(g) ? cu.filter(x => x !== g) : [...cu, g].slice(-2));
             if (viec === 'thuoc') {
-                const lenh = g === me.can && me.thuoc.cuu ? { t: 'chon', cuu: true } : g === v.toi ? { t: 'chon', x: -1 } : me.thuoc.doc ? { t: 'chon', x: g } : null;
+                const co = cu.includes(g), cuu = g === me.can && me.thuoc.cuu;
+                const lenh = cuu ? { t: 'chon', cuu: !co } : g === v.toi ? { t: 'chon', cuu: false, x: -1 } : me.thuoc.doc ? { t: 'chon', x: co ? -1 : g } : null;
                 if (!lenh) return khong();
-                chonTam = haiNguoi() ? doi2() : [g]; return void ban.gui(lenh);
+                chonTam = g === v.toi ? [g] : co ? cu.filter(x => x !== g) : [...cu.filter(x => cuu || x === me.can && me.thuoc.cuu), g];
+                return void ban.gui(lenh);
             }
             if (!duoc.includes(g)) return khong();
             if (me.hai) { chonTam = doi2(); return void ban.gui({ t: 'chon', x: chonTam[0] ?? -1, y: chonTam[1] ?? -1 }); }
@@ -767,7 +778,7 @@ const Soi = (() => {
             if (a === 'san') return void ban.gui({ t: 'san' });
             if (a === 'hoa') return void ban.gui({ t: 'bo', x: -1 });
             if (a === 'thoi') return void ban.gui({ t: 'chon', x: -1 });
-            if (a === 'thien') { if (await App.ask('Mở thiên nhãn là thấy hết vai và chuyện ban đêm, đổi lại mất lá phiếu sớ. Mở hả?', 'Mở')) ban.gui({ t: 'thien' }); return; }
+            if (a === 'thien') { if (await App.ask(`Mở thiên nhãn là thấy hết vai và chuyện ban đêm${me.so ? ', đổi lại mất lá phiếu sớ' : ''}. Mở hả?`, 'Mở')) ban.gui({ t: 'thien' }); return; }
             if (a === 'tua') { am('mo'); return void ban.tua?.(); }
             if (a === 'banh') { am('mo'); bam.classList.remove('nay'); void bam.offsetWidth; bam.classList.add('nay'); banhCho++; return; }
         });
