@@ -67,7 +67,8 @@ const SoiMay = (() => {
         const pha = o.pha, ra = [];
         if (pha === 'chia') return me.song ? [{ t: 'san' }] : [];
         // Đêm mà không có việc thì khỏi nghĩ: đỡ máy yếu khi đo cán cân.
-        if ((pha === 'dem' || pha === 'dem2') && (!me.song || !me.duoc?.length)) return [];
+        if ((pha === 'dem' || pha === 'dem2') && me.song && rnd() < .3) ra.push({ t: 'cui', n: 1 + Math.floor(rnd() * 3) }); // thức thì thêm củi nồi bánh
+        if ((pha === 'dem' || pha === 'dem2') && (!me.song || !me.duoc?.length)) return ra;
         const t = doc(o, dau, rnd), { toi, song, ngo, biet } = t;
         const khac = song.filter(k => k !== toi), bay = me.bay || [], toiSoi = soi(me.vai);
         const la = khac.filter(k => !toiSoi || !bay.includes(k)); // không phải đồng bọn
@@ -99,13 +100,13 @@ const SoiMay = (() => {
             else if (v === 'thuoc') {
                 const cuu = me.can >= 0 && (me.can === toi || thayBoi().includes(me.can) || rnd() < .45);
                 const ai = nghiNhat(d.filter(k => k !== toi && k !== me.can), 8);
-                return [{ t: 'chon', cuu, x: me.thuoc.doc && o.d >= 2 && (ngo[ai] || 0) > 48 ? ai : -1 }];
+                return [...ra, { t: 'chon', cuu, x: me.thuoc.doc && o.d >= 2 && (ngo[ai] || 0) > 48 ? ai : -1 }];
             }
             else if (v === 'nha') { const ds = chonDuoc([...new Set(o.khai.map(c => c.g))]); x = ds.length ? boc(ds, rnd) : boc(d, rnd); }
             else if (v === 'trao') x = rnd() < .6 ? nghiNhat(d, 30) : boc(d, rnd);
             else x = nghiNhat(d, 20);
-            if (x === undefined) return [];
-            return [{ t: 'chon', x, ...(y !== undefined ? { y } : {}) }];
+            if (x === undefined) return ra;
+            return [...ra, { t: 'chon', x, ...(y !== undefined ? { y } : {}) }];
         }
 
         if (pha === 'sang') {
@@ -155,7 +156,7 @@ const SoiMay = (() => {
         }
 
         if (pha === 'ban') {
-            if (!me.song) return ra;
+            if (!me.song) { if (rnd() < .6) { const y = nghiNhat(khac, 10); if (y !== undefined) ra.push({ t: 'doanDuoi', x: y }); } return ra; }
             const x = doiGa ? keTrom : nghiNhat(la.filter(k => k !== keTrom));
             if (x !== undefined && o.cam !== toi) ra.push({ t: 'nghi', x });
             if (me.vai === 'truong' && !o.matPhep && o.d >= 2 && rnd() < .5) ra.push({ t: 'go' });

@@ -396,3 +396,48 @@ html.soi-khoa {overflow:hidden}
 .soi-kelai ul {margin:0;padding-left:16px} .soi-kelai p {margin:3px 0 0}
 .soi-kelai .xoay {display:inline-block;margin-top:4px;padding:1px 10px;border-radius:99px;background:#a8121c;color:#fff1cf;font-style:normal;font-weight:800;font-size:.8rem}
 @media (prefers-reduced-motion:reduce) {.soi-thang-mat figure {animation:none}}
+
+/* Nồi bánh đêm và thư riêng buổi sáng */
+.soi-cui {display:block;margin:6px auto 0;min-height:40px;padding:6px 18px;border:1px solid #ffb35c99;border-radius:99px;background:#3a1206d9;color:#ffe2b0;font:700 .88rem/1.2 inherit;font-family:inherit;cursor:pointer;touch-action:manipulation}
+.soi-cui.nay {animation:soi-nay .3s ease}
+.soi-bao .cui {font-size:.86rem;opacity:.85}
+.soi-rieng {margin-top:8px;padding-top:6px;border-top:1px dashed currentColor;text-align:left}
+.soi-rieng>b {display:block;text-align:center;font-size:.86rem}
+.soi-rieng ul {margin:4px 0 0;padding:0;list-style:none}
+.soi-rieng li {display:flex;align-items:center;gap:8px;margin-top:4px;line-height:1.35}
+.soi-rieng li img {flex:none;width:34px;height:34px;border-radius:50%}
+
+/* Cảnh dùng phép */
+.soi-phep {position:absolute;z-index:15;width:0;height:0;pointer-events:none}
+.soi-phep img {position:absolute;width:52px;height:52px;margin:-26px;border-radius:50%;box-shadow:0 0 0 3px var(--mau,#ffcf6a),0 0 22px var(--mau,#ffcf6a);animation:soi-phep-bay 1.9s both}
+.soi-phep b {position:absolute;left:0;top:34px;transform:translateX(-50%);width:max-content;max-width:180px;padding:3px 10px;border-radius:99px;background:#12030ae6;color:#fff6e6;font-size:.8rem;text-align:center;animation:soi-phep-chu 1.9s both}
+.soi-phep .hat,.soi-phep-the .hat {position:absolute;left:0;top:0}
+.soi-phep .hat i,.soi-phep-the .hat i {position:absolute;width:10px;height:10px;margin:-5px;border-radius:50%;background:var(--mau,#ffcf6a);opacity:0;animation:soi-hat 1s ease-out both}
+.soi-phep .hat i {animation-delay:.5s}
+.hat i:nth-child(1) {--g:0deg} .hat i:nth-child(2) {--g:45deg} .hat i:nth-child(3) {--g:90deg} .hat i:nth-child(4) {--g:135deg}
+.hat i:nth-child(5) {--g:180deg} .hat i:nth-child(6) {--g:225deg} .hat i:nth-child(7) {--g:270deg} .hat i:nth-child(8) {--g:315deg}
+.soi-phep.cao,.soi-phep-the.cao {--mau:#ff3b30} .soi-phep.que,.soi-phep-the.que {--mau:#ffc93c} .soi-phep.neu,.soi-phep-the.neu {--mau:#58c26a}
+.soi-phep.tim,.soi-phep-the.tim {--mau:#ff5c8a} .soi-phep.kinh,.soi-phep-the.kinh {--mau:#7fd3ff} .soi-phep.noi,.soi-phep-the.noi {--mau:#f4f4ff}
+.soi-phep.den,.soi-phep-the.den {--mau:#ffe27a} .soi-phep.ruou,.soi-phep-the.ruou {--mau:#e8912d} .soi-phep.gay,.soi-phep-the.gay {--mau:#b9763a}
+.soi-phep.lua,.soi-phep-the.lua {--mau:#ff8a1f} .soi-phep.nhac,.soi-phep-the.nhac {--mau:#c58bff} .soi-phep.nha,.soi-phep-the.nha {--mau:#d99a2b}
+.soi-phep.trao,.soi-phep-the.trao {--mau:#9b7bff} .soi-phep.tai,.soi-phep-the.tai {--mau:#4fd1c5} .soi-phep.la,.soi-phep-the.la {--mau:#6ddc6d} .soi-phep.ngu,.soi-phep-the.ngu {--mau:#8ea8ff}
+/* mỗi loại phép một dáng hạt */
+.cao .hat i,.gay .hat i {width:4px;height:18px;margin:-9px -2px;border-radius:3px}
+.neu .hat i {width:5px;height:16px;margin:-8px -2.5px;border-radius:2px}
+.la .hat i {border-radius:0 90% 0 90%;width:13px;height:13px;margin:-6.5px}
+.que .hat i {background:radial-gradient(circle,#5a2a00 22%,var(--mau) 26%);width:13px;height:13px;margin:-6.5px}
+.kinh .hat i,.tai .hat i,.noi .hat i {background:none;border:2px solid var(--mau);width:13px;height:13px;margin:-6.5px}
+.tim .hat i,.nhac .hat i,.ngu .hat i {background:none;color:var(--mau);width:auto;height:auto;font:900 17px/1 system-ui;font-style:normal}
+.tim .hat i::after {content:'♥'} .nhac .hat i::after {content:'♪'} .ngu .hat i::after {content:'z'}
+.soi-phep.dung img,.soi-phep.dung b {animation:none} .soi-phep.dung .hat {display:none}
+.soi-phep-the {display:flex;align-items:center;justify-content:center;gap:12px;margin:6px 0 2px!important}
+.soi-phep-the .hinh {position:relative;flex:none;width:40px;height:40px}
+.soi-phep-the .hat {left:20px;top:20px}
+.soi-phep-the img {position:relative;width:40px;height:40px;border-radius:50%;box-shadow:0 0 0 2px var(--mau,#ffcf6a),0 0 12px var(--mau,#ffcf6a);animation:soi-lat .4s ease both}
+.soi-phep-the b {text-align:left;line-height:1.3}
+@keyframes soi-phep-bay {0% {transform:translate(var(--dx),var(--dy)) scale(.5);opacity:0} 10% {opacity:1} 32% {transform:translate(0,-14px) scale(1.18)} 42% {transform:translate(0,0) scale(1)} 85% {opacity:1} 100% {transform:translate(0,-8px) scale(.9);opacity:0}}
+@keyframes soi-phep-chu {0%,28% {opacity:0} 40%,85% {opacity:1} 100% {opacity:0}}
+@keyframes soi-hat {0% {transform:rotate(var(--g)) translateY(-14px) scale(.4);opacity:0} 20% {opacity:1} 100% {transform:rotate(var(--g)) translateY(-48px) scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce) {.soi-phep .hat,.soi-phep-the .hat {display:none} .soi-phep img,.soi-phep b {animation:none}}
+/* Đồng bọn sói (chỉ làng tập mới đánh dấu) */
+.soi-ghe.dong-bon::after {content:'Đồng bọn';position:absolute;left:50%;top:-2px;transform:translateX(-50%);padding:1px 7px;border-radius:99px;background:#5b1d8ee6;color:#fff;font-size:.68rem;font-weight:800;white-space:nowrap;pointer-events:none}

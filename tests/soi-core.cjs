@@ -46,7 +46,7 @@ function vanNgauNhien(n, seed, che) {
     const S = lang(n, { che, tuy, latBai: rnd() < .7, yen: rnd() < .5, xuNhanh: rnd() < .3, soTao: rnd() < .4 });
     let now = 1000;
     assert.ok(C.lam(S, 'u0', { t: 'bat' }, now, rnd).ok);
-    const lenh = ['chon', 'chon', 'chon', 'nghi', 'bo', 'bo', 'phan', 'san', 'chat', 'so', 'thien', 'doan', 'banh', 'go', 'mic', 'khai'];
+    const lenh = ['chon', 'chon', 'chon', 'nghi', 'bo', 'bo', 'phan', 'san', 'chat', 'so', 'thien', 'doan', 'banh', 'go', 'mic', 'khai', 'cui', 'doanDuoi'];
     for (let buoc = 0; S.van.pha !== 'het'; buoc++) {
         assert.ok(buoc < 3000, `ván ${n} người hạt ${seed} không kết thúc`);
         for (let k = 0; k < n * 2; k++) {
@@ -272,6 +272,13 @@ const duoiNguoi = (S, x, ai) => { toiBo(S); for (const i of ai) lam(S, i, { t: '
     S = moiVan(); lam(S, 0, { t: 'chon', x: 2 }); qua(S);
     assert.equal(S.van.p[1].hoaBom, true); assert.ok(S.van.p[1].ghi.some(g => g.k === 'matno'));
     S.van.d = 2; duoiNguoi(S, 1, [0, 3, 4]); assert.equal(S.van.thang.phe, 'no', 'ăn vạ thành công vẫn là Bà Mất Gà thắng'); assert.deepEqual(S.van.thang.ai, [1]);
+}
+{ // Nồi bánh đêm chỉ lộ tổng; Táo đoán đúng người bị đuổi thì được tính.
+    const S = vanDinhSan(['soi', 'dan', 'dan', 'dan', 'dan', 'dan'], { xuNhanh: true });
+    S.van.pha = 'dem'; lam(S, 1, { t: 'cui', n: 3 }); lam(S, 2, { t: 'cui', n: 99 });
+    assert.equal(S.van.cuiDem, 8); assert.equal(C.xem(S, 'u0', S.van.tu).cui, 8); assert.equal(C.xem(S, 'u0', S.van.tu).me.cui, undefined);
+    S.van.pha = 'ban'; S.van.p[5].song = false; S.van.p[5].ra = { d: 1, cach: 'bo' }; lam(S, 5, { t: 'doanDuoi', x: 2 }); assert.equal(C.xem(S, 'u5', S.van.tu).me.doanDuoi, 2);
+    duoiNguoi(S, 2, [1, 3, 4]); assert.equal(S.van.p[5].tienTri, 1);
 }
 { // Có phiên phân trần thì tính lá "đuổi" cuối cùng của bà.
     for (const duoi of [true, false]) {

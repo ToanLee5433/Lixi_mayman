@@ -51,8 +51,13 @@ const Soi = (() => {
     const DEM_VIEC = { can: 'Tha ai về hang đêm nay?', boi: 'Gieo quẻ xem ai là sói', neu: 'Dựng nêu giữ nhà ai?', doi: 'Se duyên: chọn hai người', nghi: 'Bạn nghi ai là sói?', tin: 'Bạn tin ai nhất?', thuoc: 'Cứu, cho thuốc ngủ, hay giữ thuốc?',
         mut: 'Nghe ngóng hai người: cùng phe hay khác phe?', canh: 'Thức canh nhà ai đêm nay?', ruou: 'Mời ai say để họ mất lượt?', tuan: 'Vung gậy vào ai? Chạm chính mình là cất gậy.', ho: 'Đêm nay tha ai?', dia: 'Đêm nay mê hai người nào?', trang: 'Lẻn cắn con sói nào? Chạm chính mình là thôi.',
         nha: 'Dán miệng ai cho ngày mai?', trao: 'Vu oan cho ai để thầy bói soi nhầm?', tai: 'Nghe lén ai để biết vai?' };
+    // Cảnh ngắn khi dùng phép: [kiểu hạt bay, câu nói]. cuu, ngu là hai bình thuốc của Bà Lang.
+    const PHEP = { can: ['cao', 'Bầy sói nhắm'], boi: ['que', 'Gieo quẻ'], neu: ['neu', 'Dựng nêu giữ'], doi: ['tim', 'Se tơ hồng cho'], nghi: ['kinh', 'Để mắt tới'], tin: ['tim', 'Đặt niềm tin vào'], mut: ['noi', 'Nghe ngóng'], canh: ['den', 'Thức canh nhà'], ruou: ['ruou', 'Mời rượu'], tuan: ['gay', 'Vung gậy vào'], ho: ['lua', 'Hồ ly tha'], dia: ['nhac', 'Rủ mê'], trang: ['cao', 'Lẻn cắn'], nha: ['nha', 'Dán miệng'], trao: ['trao', 'Vu oan cho'], tai: ['tai', 'Nghe lén'], cuu: ['la', 'Cho thuốc cứu'], ngu: ['ngu', 'Cho thuốc ngủ'] };
+    const hatPhep = '<i></i>'.repeat(8);
+    // Vai hiện kèm mỗi lá thư đêm trong làng tập.
+    const VAI_THU = { boi: 'boi', soi: 'soi', trang: 'trang', say: 'ruou', mut: 'mut', hang: 'hang', canh: 'canh', tai: 'tai', ruou: 'ruou', ho: 'ho', tuan: 'tuan', dia: 'dia', lan: 'dia', no: 'no', matno: 'no', neu: 'neu', cu: 'tho', thuoc: 'lang', can: 'lang', doi: 'mai' };
     const MO = ['Mơ thấy nồi bánh chưng biết nói: “Coi chừng người ngồi bên”.', 'Mơ thấy bà Nội hỏi bao giờ cưới. Tỉnh dậy còn run.', 'Mơ thấy lì xì toàn tờ năm trăm. Đếm chưa xong thì gà gáy.', 'Mơ thấy con mèo nhà hàng xóm đội nón lá.', 'Mơ thấy mình gói bánh mà thiếu lạt.', 'Mơ thấy cây mai nở hoa đúng giao thừa.', 'Mơ thấy sói đi chợ Tết mua mứt dừa.', 'Mơ thấy ông đồ viết tặng chữ “Nghi”.', 'Mơ thấy cả làng múa lân, lân ngáp.', 'Mơ thấy tràng pháo nổ toàn giấy đỏ.', 'Mơ thấy chén chè kho chạy mất.', 'Mơ thấy dê nói tiếng người: “Ngủ tiếp đi”.', 'Mơ thấy trúng bầu cua ba con cua.', 'Mơ thấy đi xông đất nhầm nhà.', 'Mơ thấy dưa hành biến thành dưa hấu.', 'Mơ thấy áo dài mới bị chật.', 'Mơ thấy cả nhà chụp ảnh mà thiếu một người.', 'Mơ thấy cành đào chỉ đường ra đình.', 'Mơ thấy mâm ngũ quả cãi nhau.', 'Mơ thấy tiếng cốc cốc ngoài cổng.', 'Mơ thấy ai đó rửa lá dong lúc nửa đêm.', 'Mơ thấy ông Táo quên mũ.', 'Mơ thấy mình được mừng tuổi hai lần.', 'Mơ thấy con gà trống ngủ quên.'];
-    const GIAI = { mat: ['Mắt tinh nhất', 'đêm nghi trúng sói'], tin: ['Được tin nhất', 'lượt đặt niềm tin'], tao: ['Táo tâu trúng', 'con sói đoán đúng'], banh: ['Thợ gói bánh', 'cái bánh gói trên trời'], dien: ['Sói diễn sâu', 'lần bị chỉ tay'] };
+    const GIAI = { mat: ['Mắt tinh nhất', 'đêm nghi trúng sói'], tin: ['Được tin nhất', 'lượt đặt niềm tin'], tao: ['Táo tâu trúng', 'con sói đoán đúng'], banh: ['Thợ gói bánh', 'cái bánh gói trên trời'], dien: ['Sói diễn sâu', 'lần bị chỉ tay'], tientri: ['Táo tiên tri', 'lần đoán trúng người bị đuổi'], cui: ['Người giữ lửa', 'que củi thêm vào bếp'] };
 
     // ---------- Tiếng: trống, mõ, gà, sói tự tổng hợp (soi-am.js); giọng ông từ chỉ đọc câu không có tên người ----------
     const coTieng = () => { try { return Sound.on; } catch { return true; } };
@@ -248,7 +253,7 @@ const Soi = (() => {
             const dau = Math.max(0, co.indexOf(v.toi)), thuTu = [...co.slice(dau), ...co.slice(0, dau)];
             thuTu.forEach(i => napMat(ghe(i).mat));
             S.ngoi(thuTu.map(i => ({ khoa: i, mat: MAT[ghe(i).mat % MAT.length], ten: ghe(i).n })));
-            const dem_ = demNha(), chon = v.me && v.me.song ? (dem_ ? dangChon() : v.pha === 'ban' ? [v.nghi?.[v.toi] ?? -1] : v.pha === 'bo' ? [v.bo?.[v.toi] ?? -1] : []) : [];
+            const dem_ = demNha(), chon = v.me && v.me.song ? (dem_ ? dangChon() : v.pha === 'ban' ? [v.nghi?.[v.toi] ?? -1] : v.pha === 'bo' ? [v.bo?.[v.toi] ?? -1] : []) : v.me && (v.pha === 'ban' || v.pha === 'bo') ? [v.me.doanDuoi ?? -1] : [];
             const phieu = demPhieu(), nhat = v.pha === 'bo' ? Object.entries(phieu).filter(([x]) => x >= 0).sort((a, b) => b[1].length - a[1].length)[0]?.[0] : undefined;
             for (const i of thuTu) {
                 const g = ghe(i), s = st(i), mat = g.choi && g.song === false && !dangDien.has(i);
@@ -428,7 +433,8 @@ const Soi = (() => {
                 return { bam: !me.thien && song && i !== v.toi, chon: me.doan.includes(i), phieu: me.dem ? Object.entries(me.dem.chon || {}).filter(([, x]) => x === i).map(([k]) => Number(k)) : undefined };
             }
             if (p === 'sang') return me.vietSo ? { bam: song } : me.song ? {} : { bam: !me.thien && song && i !== v.toi, chon: me.doan.includes(i) };
-            if (p === 'ban') return me.song ? { bam: song && i !== v.toi, chon: v.nghi?.[v.toi] === i, phieu: chiDem()[i] } : { bam: !me.thien && song && i !== v.toi, chon: me.doan.includes(i), phieu: chiDem()[i] };
+            if (p === 'ban') return me.song ? { bam: song && i !== v.toi, chon: v.nghi?.[v.toi] === i, phieu: chiDem()[i] } : { bam: song && i !== v.toi, chon: me.doanDuoi === i, phieu: chiDem()[i] };
+            if (p === 'bo' && !me.song && !(me.so && !me.thien)) return { bam: song && i !== v.toi, chon: me.doanDuoi === i, phieu: demPhieu()[i], nang: true }; // Táo đoán người bị đuổi
             if (p === 'bo') { const duocBo = me.song || (me.so && !me.thien), hop = !v.boLai || v.boLai.includes(i); return { bam: duocBo && song && hop && i !== v.toi && i !== me.thuong, chon: v.bo?.[v.toi] === i, phieu: demPhieu()[i], nang: true, nhan: v.boLai?.includes(i) ? 'đang hoà' : '' }; }
             if (p === 'bien' || p === 'phan') return { phieu: i === v.bi ? demPhieu()[i] : undefined, nang: true };
             if (p === 'phao') return { bam: v.phaoAi === v.toi && song, chon: v.phaoAi === v.toi && me.chon === i };
@@ -446,8 +452,8 @@ const Soi = (() => {
                     li = document.createElement('li'); li.innerHTML = '<button type="button" class="soi-ghe"><span class="mat"></span></button>';
                     oLi.set(i, li); ul.append(li);
                 }
-                const nut = li.firstChild, o = oTrang(i), ra = g.choi && g.song === false && !dangDien.has(i);
-                const la = ['soi-ghe', ra ? 'ra' : '', g.off ? 'vang' : '', i === v.toi ? 'minh' : '', o.chon ? 'chon' : ''].filter(Boolean).join(' ');
+                const nut = li.firstChild, o = oTrang(i), ra = g.choi && g.song === false && !dangDien.has(i); const dongBon = !!ban.local && !!v.me?.bay?.includes(i) && i !== v.toi && !ra;
+                const la = ['soi-ghe', ra ? 'ra' : '', g.off ? 'vang' : '', i === v.toi ? 'minh' : '', o.chon ? 'chon' : '', dongBon ? 'dong-bon' : ''].filter(Boolean).join(' ');
                 const dangNoi = nut.querySelector('.mat.dang-noi') ? ' dang-noi' : '';
                 if (nut.dataset.la !== la) { nut.dataset.la = la; nut.className = la; }
                 nut.dataset.g = i; if (o.bam) nut.dataset.ghe = i; else delete nut.dataset.ghe;
@@ -582,22 +588,28 @@ const Soi = (() => {
         const dauDe = (chu, phu = '') => `<div class="soi-dau-de"><b>${chu}</b>${phu ? `<span>${phu}</span>` : ''}</div>`;
         const taoThe = () => {
             const me = toi();
-            return `<div class="soi-tao"><b>Bạn đã lên trời làm Táo</b><span>${me.thien ? 'Bạn thấy hết rồi. Đừng mách người dưới trần nha.' : me.so ? 'Còn một lá phiếu sớ.' : 'Đoán trúng sói thì cuối ván lãnh giải.'}</span></div>`;
+            return `<div class="soi-tao"><b>${me.trung ? 'Bạn đoán trúng người bị đuổi!' : 'Bạn đã lên trời làm Táo'}</b><span>${me.thien ? 'Bạn thấy hết rồi. Đừng mách người dưới trần nha.' : me.so ? 'Còn một lá phiếu sớ.' : 'Đêm đoán sói, ngày đoán ai bị đuổi. Trúng thì cuối ván lãnh giải.'}${me.tienTri ? ` Đã đoán trúng ${me.tienTri} lần.` : ''}</span></div>`;
         };
         const hanhTao = () => {
             const me = toi();
             return `<div class="soi-hang soi-tao-nut"><button type="button" class="btn soi-banh" data-a="banh">Gói bánh · ${me.banhChung || 0}</button>${me.thien ? '' : `<button type="button" class="btn" data-a="thien">Thiên nhãn</button>`}${ban.local ? '<button type="button" class="btn btn-gold" data-a="tua">Tua hết ván</button>' : ''}</div>`;
         };
         // ---------- Bảng công bố: đêm qua, kiểm phiếu, Tha hay Đuổi ----------
+        const nutCui = () => `<button type="button" class="soi-cui" data-a="cui">Thêm củi nồi bánh${v.cui ? ` · ${v.cui}` : ''}</button>`;
         const chip = (i, them = '') => `<span class="soi-chip" style="--m:${MAU[i]}">${esc(ten(i))}${them}</span>`;
         const vangDem = () => (v.soLang || []).findLast(l => l.k === 'dem' && l.d === v.d)?.ra;
         const vaiLo = i => ghe(i)?.vai && (ghe(i).lat || v.pha === 'het') ? C.VAI[ghe(i).vai].ten : '';
+        // Làng tập chỉ có một người thật: thư đêm bày luôn ra sáng, khỏi phải giữ thẻ mới biết.
+        const thuSang = () => {
+            const ds = ban.local ? (v.me?.ghi || []).filter(g => g.d === v.d) : []; if (!ds.length) return '';
+            return `<div class="soi-rieng"><b>Riêng bạn</b><ul>${ds.map(g => `<li><img src="${anhVai(VAI_THU[g.k] || v.me.vai)}" alt=""><span>${thu(g)}</span></li>`).join('')}</ul></div>`;
+        };
         function baoSang() {
             const ra = vangDem(); if (!ra) return '';
-            const thu_ = v.me?.ghi?.some(g => g.d === v.d && g.k !== 'mo');
+            const thu_ = !ban.local && v.me?.ghi?.some(g => g.d === v.d && g.k !== 'mo');
             return `<div class="soi-bao${ra.length ? ' tre' : ''}"><b>Đêm ${v.d} đã qua</b>${ra.length
                 ? `<ul>${ra.map(i => `<li>${chip(i)} đã về trời${vaiLo(i) ? `, vốn là <em>${vaiLo(i)}</em>` : ''}</li>`).join('')}</ul>`
-                : '<p>Cả làng còn đủ, không ai vắng nhà.</p>'}${v.cam >= 0 ? `<p>${chip(v.cam)} bị dính mạch nha, hôm nay không nói được.</p>` : ''}${v.matPhep ? '<p>Phe làng đã hết phép.</p>' : ''}${thu_ ? '<p class="thu">Bạn có thư đêm. Giữ nút xem thẻ để đọc.</p>' : ''}</div>`;
+                : '<p>Cả làng còn đủ, không ai vắng nhà.</p>'}${v.cam >= 0 ? `<p>${chip(v.cam)} bị dính mạch nha, hôm nay không nói được.</p>` : ''}${v.matPhep ? '<p>Phe làng đã hết phép.</p>' : ''}${v.cui ? `<p class="cui">Nồi bánh đêm qua được thêm ${v.cui} que củi.</p>` : ''}${thu_ ? '<p class="thu">Bạn có thư đêm. Giữ nút xem thẻ để đọc.</p>' : ''}${thuSang()}</div>`;
         }
         function kiemPhieu() {
             const l = (v.soLang || []).findLast(x => x.k === 'bo' && x.d === v.d); if (!l) return '';
@@ -634,8 +646,8 @@ const Soi = (() => {
             const song = me.song, tao = !song;
             let tren = tao ? taoThe() : '', hanh = tao ? hanhTao() : '', loi = '';
             if (p === 'dem' || p === 'dem2') {
-                if (song && ban.local) { tren = dauDe(haiNguoi() ? 'Chạm hai người' : 'Chạm một người'); loi = viecDemNay(me); } // chơi với máy thì chẳng ai nhìn trộm: nói thẳng việc, khỏi thì thầm che
-                else if (song) { tren = dauDe(haiNguoi() ? 'Chạm hai người' : 'Chạm một người'); hanh = `<div class="soi-cau" role="group" aria-label="Câu thì thầm"><p>Thì thầm (ai cũng có, để khỏi lộ)</p>${C.CAU_DEM.map((c, k) => `<button type="button" data-cau="${k}">${c}</button>`).join('')}</div>`; loi = 'Giữ nút xem thẻ để biết chạm làm gì.'; }
+                if (song && ban.local) { tren = dauDe(me.hai ? 'Chạm hai người' : 'Chạm một người'); hanh = nutCui(); loi = viecDemNay(me); } // chơi với máy thì chẳng ai nhìn trộm: nói thẳng việc, khỏi thì thầm che
+                else if (song) { tren = dauDe(haiNguoi() ? 'Chạm hai người' : 'Chạm một người'); hanh = `<div class="soi-cau" role="group" aria-label="Câu thì thầm"><p>Thì thầm (ai cũng có, để khỏi lộ)</p>${C.CAU_DEM.map((c, k) => `<button type="button" data-cau="${k}">${c}</button>`).join('')}</div>` + nutCui(); loi = 'Giữ nút xem thẻ để biết chạm làm gì.'; }
                 else loi = me.dem ? (me.dem.soiChon >= 0 ? `Sói đã nhắm ${esc(ten(me.dem.soiChon))}.` : 'Chấm màu là người này đang được ai chọn.') : 'Chạm để đánh dấu người bạn đoán là sói.';
             } else if (p === 'sang') {
                 if (me.vietSo) { tren = dauDe('Viết lá sớ để lại', 'Bạn nghi ai?') + tren; loi = 'Chạm một người để tâu lên trời. Chỉ một lần.'; }
@@ -659,14 +671,15 @@ const Soi = (() => {
                 const thuongBi = me.thuong === v.bi;
                 if (song) { hanh = v.bi === v.toi ? '' : `<div class="soi-phan"><button type="button" class="btn" data-phan="0" aria-pressed="${v.phanToi === false}">Tha</button>${thuongBi ? '' : `<button type="button" class="btn btn-gold" data-phan="1" aria-pressed="${v.phanToi === true}">Đuổi</button>`}</div>`; if (v.phanToi !== undefined) loi = `Bạn chọn <b>${v.phanToi ? 'Đuổi' : 'Tha'}</b>. ${loi}.`; if (v.bi === v.toi) loi = 'Làng đang quyết số phận bạn.'; else if (thuongBi && v.phanToi === undefined) loi = 'Người thương của bạn: bạn chỉ có thể tha.'; }
             } else if (p === 'xu') {
-                const phieu = Object.values(v.phan || {}), duoiN = phieu.filter(Boolean).length;
-                loi = phieu.length ? `Đuổi ${duoiN}, tha ${phieu.length - duoiN}.` : '';
+                
+                loi = ''; // bảng công bố đã đếm phiếu rồi
                 tren = congBo() + (tao ? tren : ''); hanh = nutTiep() + hanh;
             } else if (p === 'phao') {
                 const minh = v.phaoAi === v.toi;
                 loi = minh ? 'Bạn còn một tràng pháo. Chạm vào người bạn muốn kéo theo.' : `${esc(ten(v.phaoAi))} đang châm pháo…`;
                 if (minh) hanh = '<button type="button" class="btn btn-block" data-a="thoi">Thôi, không đốt</button>';
             }
+            if (tao && (p === 'ban' || p === 'bo' && !(me.so && !me.thien))) loi = me.doanDuoi >= 0 ? `Bạn đoán hôm nay làng đuổi <b>${esc(ten(me.doanDuoi))}</b>.` : 'Chạm người bạn đoán hôm nay làng sẽ đuổi.';
             ve('tren', tren); ve('hanh', hanh); nhac(loi);
         }
 
@@ -755,7 +768,7 @@ const Soi = (() => {
                 + (me.hetPhep ? '<p class="bay">Cụ mất vì tay làng: bạn hết phép.</p>' : '')
                 + (me.doiCan ? '<p class="bay">Bầy nổi điên: đêm nay tha được hai nhà.</p>' : '');
             const dem_ = v.pha === 'dem' || v.pha === 'dem2';
-            const dem = dem_ && me.song ? `<p class="viec"><b>Đêm nay:</b> ${viecDemNay(me)}</p>` : '';
+            const dem = dem_ && me.song ? `${phepThe(me)}<p class="viec"><b>Đêm nay:</b> ${viecDemNay(me)}</p>` : '';
             const soiNoi = me.bay ? v.chat.filter(t => t.k === 'soi').slice(-2).map(t => `<li><b>${esc(t.n)}</b>: ${esc(t.s)}</li>`).join('') : '';
             const moNhac = me.vai === 'truong' && me.song && !ghe(v.toi).truong && (v.pha === 'ban' || v.pha === 'bo') ? '<p class="bay">Gõ mõ lộ thẻ: đóng thẻ rồi giữ lên mặt mình một giây.</p>' : '';
             const thuDs = me.ghi.slice(-3).reverse().map(g => `<li>${thu(g)}</li>`).join('');
@@ -782,6 +795,28 @@ const Soi = (() => {
         nen.addEventListener('keydown', phim); nen.addEventListener('keyup', phim);
 
         // ---------- Bấm ----------
+        // Cảnh dùng phép: huy hiệu vai bay từ chỗ mình tới người được chọn. Chỉ làng tập mới diễn giữa sân;
+        // làng nhiều máy thì cảnh nằm trong thẻ kín, ai ngồi cạnh liếc qua cũng không đoán được vai.
+        function dienPhep(kieu, x) {
+            const toiNha = oLi.get(x), nha = oLi.get(v.toi); if (!toiNha || !nha) return;
+            const goc = nen.getBoundingClientRect(), tam = li => { const r = li.getBoundingClientRect(); return [r.left + r.width / 2 - goc.left, r.top + r.height * .42 - goc.top]; };
+            const [x0, y0] = tam(nha), [x1, y1] = tam(toiNha), el = document.createElement('span');
+            el.className = 'soi-phep ' + PHEP[kieu][0] + (itDong() ? ' dung' : '');
+            el.style.cssText = `left:${x1}px;top:${y1}px;--dx:${x0 - x1}px;--dy:${y0 - y1}px`;
+            el.innerHTML = `<span class="hat">${hatPhep}</span><img src="${anhVai(v.me.vai)}" alt=""><b>${PHEP[kieu][1]} ${esc(ten(x))}</b>`;
+            nen.append(el); setTimeout(() => el.remove(), 1900);
+            // Câu chú thích không được lòi khỏi mép màn.
+            const chu = el.querySelector('b'), nua = chu.offsetWidth / 2, du = Math.max(8 + nua - x1, Math.min(0, goc.width - 8 - nua - x1));
+            if (du) chu.style.marginLeft = du + 'px';
+        }
+        function phepThe(me) {
+            const chon = dangChon().filter(x => x >= 0 && x !== v.toi); if (!chon.length) return '';
+            const dong = me.viec === 'thuoc'
+                ? chon.map(x => [me.cuu && x === me.can ? 'cuu' : 'ngu', [x]])
+                : [[me.viec, chon]];
+            return dong.filter(([k]) => PHEP[k]).map(([k, ds]) => `<div class="soi-phep-the ${PHEP[k][0]}"><span class="hinh"><span class="hat">${hatPhep}</span><img src="${anhVai(me.vai)}" alt=""></span><b>${PHEP[k][1]} ${ds.map(x => esc(ten(x))).join(' và ')}</b></div>`).join('');
+        }
+
         // Ban đêm ai chạm cũng thấy y như nhau: một dấu ✓. Chạm để làm gì thì chỉ thẻ kín nói.
         function chamDem(g) {
             const me = toi(), viec = me.viec, duoc = me.duoc || [], cu = dangChon();
@@ -792,11 +827,14 @@ const Soi = (() => {
                 const lenh = cuu ? { t: 'chon', cuu: !co } : g === v.toi ? { t: 'chon', cuu: false, x: -1 } : me.thuoc.doc ? { t: 'chon', x: co ? -1 : g } : null;
                 if (!lenh) return khong();
                 chonTam = g === v.toi ? [g] : co ? cu.filter(x => x !== g) : [...cu.filter(x => cuu || x === me.can && me.thuoc.cuu), g];
+                if (ban.local && !co && g !== v.toi) dienPhep(cuu ? 'cuu' : 'ngu', g);
                 return void ban.gui(lenh);
             }
             if (!duoc.includes(g)) return khong();
-            if (me.hai) { chonTam = doi2(); return void ban.gui({ t: 'chon', x: chonTam[0] ?? -1, y: chonTam[1] ?? -1 }); }
-            chonTam = haiNguoi() ? doi2() : cu[0] === g ? [] : [g];
+            const dien = () => { if (ban.local && PHEP[viec] && g !== v.toi && chonTam.includes(g) && !cu.includes(g)) dienPhep(viec, g); };
+            if (me.hai) { chonTam = doi2(); dien(); return void ban.gui({ t: 'chon', x: chonTam[0] ?? -1, y: chonTam[1] ?? -1 }); }
+            chonTam = !ban.local && haiNguoi() ? doi2() : cu[0] === g ? [] : [g]; // làng tập khỏi phải che: việc chọn một thì chỉ một dấu
+            dien();
             ban.gui({ t: 'chon', x: chonTam.includes(g) ? g : chonTam[0] ?? -1 });
         }
         function moChat(mo) {
@@ -828,6 +866,7 @@ const Soi = (() => {
                     chamDem(g); return veTat();
                 }
                 if (pha === 'phao') return void ban.gui({ t: 'chon', x: g });
+                if (me && !me.song && (pha === 'ban' || pha === 'bo' && !(me.so && !me.thien))) return void ban.gui({ t: 'doanDuoi', x: me.doanDuoi === g ? -1 : g });
                 if (me && !me.song && pha !== 'bo' && pha !== 'sang') return void ban.gui({ t: 'doan', x: g });
                 if (pha === 'sang') return void ban.gui({ t: 'so', x: g });
                 if (pha === 'ban') return void ban.gui({ t: 'nghi', x: v.nghi?.[v.toi] === g ? -1 : g });
@@ -860,10 +899,11 @@ const Soi = (() => {
             if (a === 'thien') { if (await App.ask(`Mở thiên nhãn là thấy hết vai và chuyện ban đêm${me.so ? ', đổi lại mất lá phiếu sớ' : ''}. Mở hả?`, 'Mở')) ban.gui({ t: 'thien' }); return; }
             if (a === 'tua') { am('mo'); return void ban.tua?.(); }
             if (a === 'banh') { am('mo'); bam.classList.remove('nay'); void bam.offsetWidth; bam.classList.add('nay'); banhCho++; return; }
+            if (a === 'cui') { am('mo'); bam.classList.remove('nay'); void bam.offsetWidth; bam.classList.add('nay'); cuiCho++; return; }
         });
         $('go').onsubmit = e => { e.preventDefault(); const o = e.target.querySelector('input'), s = o.value.trim(); if (!s) return; if (ban.gui({ t: 'chat', s })) o.value = ''; };
         // Táo bấm gói bánh liên tục thì gom lại gửi một lần cho đỡ tốn lượt.
-        let banhCho = 0; const goiBanh = setInterval(() => { if (banhCho) { ban.gui({ t: 'banh', n: banhCho }); banhCho = 0; } }, 1500);
+        let banhCho = 0, cuiCho = 0; const goiBanh = setInterval(() => { if (banhCho) { ban.gui({ t: 'banh', n: banhCho }); banhCho = 0; } if (cuiCho && demNha()) ban.gui({ t: 'cui', n: Math.min(5, cuiCho) }); cuiCho = 0; }, 1500);
 
         // ---------- Đồng hồ ----------
         let daNhac = '';

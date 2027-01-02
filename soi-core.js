@@ -170,7 +170,7 @@ const SoiCore = (() => {
         const chia = tron(bai.slice(), rnd);
         S.soVan++; S.chat = [];
         S.van = { d: 0, pha: 'chia', matPhep: false, baoPhep: false, boLai: null, tu: now, het: 0, hat: rnd(), bai, p: {}, doi: null, neuTruoc: -1, ruouTruoc: -1, camTruoc: -1, cam: -1, hai: 0, doiLan: {}, moi: {}, khai: [], thuoc: { cuu: 1, doc: 1 }, soiChon: -1, soiChon2: -1, bo: {}, phan: {}, bi: -1, san: {}, tin: [], cho: [], sau: '', thang: null, so: [], log: [] };
-        ai.forEach((i, k) => { const vai = chia[k]; S.van.p[i] = { vai, song: true, lat: false, chon: -1, chon2: -1, ghi: [], nghi: -1, so: S.cfg.soTao ? 1 : 0, thien: false, doan: [], banh: 0, ra: null, mang: vai === 'tho' ? 1 : 0, hoaBom: false, dan: vai === 'tuan' ? 1 : 0, muc: -1, truong: false, diemMat: 0, duocTin: 0, biNghi: 0 }; });
+        ai.forEach((i, k) => { const vai = chia[k]; S.van.p[i] = { vai, song: true, lat: false, chon: -1, chon2: -1, ghi: [], nghi: -1, so: S.cfg.soTao ? 1 : 0, thien: false, doan: [], banh: 0, ra: null, mang: vai === 'tho' ? 1 : 0, hoaBom: false, dan: vai === 'tuan' ? 1 : 0, muc: -1, truong: false, diemMat: 0, duocTin: 0, biNghi: 0, cui: 0, cuiN: 0, doanDuoi: -1, doanDuoiD: 0, tienTri: 0, trung: 0 }; });
         const v = S.van;
         for (const i of ai) if (v.p[i].vai === 'no') { const con = ai.filter(k => k !== i && VAI[v.p[k].vai].phe === 'lang' && v.p[k].vai !== 'truong'); if (con.length) v.p[i].muc = con[Math.floor(rnd() * con.length)]; else { v.p[i].hoaBom = true; v.p[i].ghi.push({ d: 0, k: 'matno', x: -1 }); } }
         chang(S, 'chia', gio(S).chia, now);
@@ -180,8 +180,8 @@ const SoiCore = (() => {
 
     // Đêm: mọi người cùng chọn một người, việc chọn ấy nghĩa là gì tuỳ vai. Màn hình và thời gian như nhau.
     function batDem(S, now) {
-        const v = S.van; v.d++; v.soiChon = -1; v.soiChon2 = -1; v.cam = -1; v.bo = {}; v.phan = {}; v.bi = -1; v.nghi = {};
-        for (const i of nguoiVan(S)) { const p = v.p[i]; p.chon = -1; p.chon2 = -1; p.chonDem = -1; p.chonDem2 = -1; p.cuu = false; }
+        const v = S.van; v.d++; v.soiChon = -1; v.soiChon2 = -1; v.cam = -1; v.bo = {}; v.phan = {}; v.bi = -1; v.nghi = {}; v.cuiDem = 0;
+        for (const i of nguoiVan(S)) { const p = v.p[i]; p.chon = -1; p.chon2 = -1; p.chonDem = -1; p.chonDem2 = -1; p.cuu = false; p.cuiN = 0; }
         chang(S, 'dem', gio(S).dem, now);
         baoTin(S, 'dem');
     }
@@ -423,6 +423,8 @@ const SoiCore = (() => {
         nhat('tin', () => true, i => v.p[i].duocTin);
         nhat('tao', i => !v.p[i].song, i => v.p[i].doan.filter(x => soi.includes(x)).length);
         nhat('banh', () => true, i => v.p[i].banh);
+        nhat('tientri', () => true, i => v.p[i].tienTri);
+        nhat('cui', () => true, i => v.p[i].cui);
         if (soi.length) { const it = Math.min(...soi.map(i => v.p[i].biNghi)); giai.push({ ten: 'dien', ai: soi.filter(i => v.p[i].biNghi === it).slice(0, 3), diem: it }); }
         return giai;
     }
@@ -468,6 +470,7 @@ const SoiCore = (() => {
         const v = S.van, i = v.bi, p = v.p[i];
         // Chỉ tính từ ngày hai, và chính bà đã bỏ phiếu đuổi người ấy.
         for (const k of nguoiVan(S)) { const q = v.p[k]; if (q.vai === 'no') q.duNo = v.d >= 2 && q.muc === i && (S.cfg.xuNhanh ? v.bo[k] === i : v.phan[k] === true); }
+        for (const k of nguoiVan(S)) { const q = v.p[k]; if (!q.song && q.doanDuoiD === v.d && q.doanDuoi === i) { q.tienTri++; q.trung = v.d; } } // Táo đoán trúng người bị đuổi
         const ra = loaiNguoi(S, [[i, 'bo']]);
         v.so = [];
         chang(S, 'xu', gio(S).xu, now); v.sau = 'dem';
@@ -639,6 +642,8 @@ const SoiCore = (() => {
             return ok();
         }
         if (m.t === 'go') { if (p.vai !== 'truong' || !p.song || p.truong || v.matPhep || (pha !== 'ban' && pha !== 'bo')) return ko('pha'); p.truong = true; p.lat = true; baoTin(S, 'go', { ai: i }); return ok(); }
+        // Nồi bánh đêm: ai còn thức (người sống nào cũng vậy) thêm củi. Chỉ lộ tổng số que, không lộ ai thêm.
+        if (m.t === 'cui') { if (!p.song || (pha !== 'dem' && pha !== 'dem2')) return ko('pha'); const n = Math.max(0, Math.min(20 - p.cuiN, Math.max(1, Math.min(5, m.n | 0)))); p.cuiN += n; p.cui += n; v.cuiDem += n; return ok(); }
         // ----- Táo (người đã rời làng) -----
         if (p.song) return ko('song');
         if (m.t === 'so') { // lá sớ để lại: một lần, ngay sau đêm mình rời làng, trước khi được mở thiên nhãn
@@ -648,6 +653,7 @@ const SoiCore = (() => {
         if (m.t === 'thien') { if (pha === 'sang' && v.so.includes(i) && !p.daSo) return ko('so'); p.thien = true; p.so = 0; delete v.bo[i]; return ok(); }
         if (m.t === 'doan') { if (p.thien) return ko('thien'); if (!v.p[x]) return ko('chon'); const k = p.doan.indexOf(x); if (k >= 0) p.doan.splice(k, 1); else { p.doan.push(x); if (p.doan.length > v.bai.filter(laSoi).length) p.doan.shift(); } return ok(); }
         if (m.t === 'banh') { p.banh = Math.min(999, p.banh + Math.max(1, Math.min(10, m.n | 0))); return ok(); }
+        if (m.t === 'doanDuoi') { if (pha !== 'ban' && pha !== 'bo') return ko('pha'); if (x !== -1 && !v.p[x]?.song) return ko('chon'); p.doanDuoi = x; p.doanDuoiD = v.d; return ok(); }
         return ko('la');
     }
 
@@ -680,6 +686,7 @@ const SoiCore = (() => {
         if (v.cam >= 0 && !['dem', 'dem2'].includes(v.pha)) o.cam = v.cam;
         o.khai = v.khai;
         if (v.matPhep) o.matPhep = true;
+        if (['dem', 'dem2', 'sang'].includes(v.pha) && v.cuiDem) o.cui = v.cuiDem;
         if (v.pha === 'bo' && v.boLai) o.boLai = v.boLai;
         // Sổ làng: chỉ những gì cả làng đã thấy tận mắt.
         o.soLang = v.log.map(l => l.k === 'dem' ? { d: l.d, k: 'dem', ra: l.ra } : { d: l.d, k: 'bo', bo: l.bo, bi: l.bi, ...(l.phan && !(v.pha === 'phan' && l === v.log.at(-1)) ? { phan: l.phan } : {}) });
@@ -702,7 +709,7 @@ const SoiCore = (() => {
             if (v.doi?.includes(i) && (v.d > 1 || v.pha !== 'dem')) me.thuong = v.doi.find(k => k !== i);
             if (v.pha === 'phao' && v.cho[0] === i) me.duoc = conSong(S);
             if (!p.song) {
-                Object.assign(me, { so: p.so, thien: p.thien, doan: p.doan, banh: p.banh, vietSo: v.pha === 'sang' && v.so.includes(i) && !p.daSo && !p.thien });
+                Object.assign(me, { so: p.so, thien: p.thien, doan: p.doan, banh: p.banh, vietSo: v.pha === 'sang' && v.so.includes(i) && !p.daSo && !p.thien, doanDuoi: p.doanDuoiD === v.d ? p.doanDuoi : -1, tienTri: p.tienTri, trung: p.trung === v.d });
                 me.banhChung = nguoiVan(S).reduce((t, k) => t + (v.p[k].song ? 0 : v.p[k].banh), 0);
                 if (thien) me.dem = { soiChon: v.soiChon, chon: Object.fromEntries(conSong(S).filter(k => v.p[k].chon >= 0 && v.p[k].vai !== 'dan').map(k => [k, v.p[k].chon])), doi: v.doi };
             }
