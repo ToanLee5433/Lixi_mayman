@@ -565,6 +565,20 @@ def sam_duoi(c, n):
     return c
 
 
+# thếp vàng đồng đậm: lấy độ sáng cũ (kênh lục) đổi sang thang đồng thau sâu, khe gần đen nâu
+THANG_THEP = ((0, (13, 4, 3)), (7, (20, 6, 3)), (30, (52, 19, 5)), (55, (112, 54, 9)), (80, (176, 104, 18)),
+              (104, (216, 148, 36)), (125, (234, 174, 52)), (160, (244, 200, 84)))
+
+
+def thep_dong(d):
+    v, n, c, t = d
+    c = c.astype(float)
+    g = c[:, 3] == 2
+    vao, ra = zip(*THANG_THEP)
+    c[g, :3] = np.stack([np.interp(c[g, 1], vao, [m[k] for m in ra]) for k in range(3)], 1)
+    return v, n, np.clip(c, 0, 255).astype(np.uint8), t
+
+
 def ra_luoi(v, n, c, t):
     """Quay mặt tam giác theo pháp tuyến, bỏ tam giác suy biến."""
     v, n = v.astype(np.float32), n.astype(np.float32)
@@ -639,6 +653,12 @@ def vo_kham(M, ben, so, min_=True):
     h = M.lay('h', z, y).reshape(mo.shape) * mo * (1 - .45 * smooth(.13, .29, P[:, :, 2]))
     V = P + n * h[:, :, None]
     c = M.mau(z, y)
+    if min_:
+        ngoai_ = 1 - smooth(.12, .55, _lay(M, 'rong', 1.0, z, y))
+        vien_ = smooth(.05, .30, _lay(M, 'rong', 4.5, z, y))
+        k_ = (1 - ngoai_ * (.18 + .36 * vien_))[:, None]
+        g_ = c[:, 3] == 2
+        c[g_, :3] *= k_[g_]
     c[(mo.ravel() < .5), :3] = SON
     c[(mo.ravel() < .5), 3] = 1
     v, nn, cc, t = luoi_chuan(V, c, so, ra)
@@ -714,6 +734,9 @@ def vo_kham_xa(M, ben):
     h = _lay(M, 'h', 11.0, z, y).reshape(mo.shape) * mo * .3
     c = np.empty((len(z), 4))
     c[:] = (106, 13, 13, 1)
+    jj, ii = np.meshgrid(np.arange(len(ys)), np.arange(nt), indexing='ij')
+    o_ = ((jj % 2 == 0) & ((ii + jj // 2) % 2 == 0)).ravel()
+    c[o_, :3] = (54, 5, 7)
     vo = _tam(P + n * h[:, :, None], c, n)
     nen = copy.copy(M)
     nen.h = (_mem(M, 'h', 11.0) * .3).astype(np.float32)
@@ -842,7 +865,7 @@ def luoi_dau_rong(bien, gan):
     vang = c[:, 3] == 2
     lg = tuong.loang(np.asarray(v * 3.1, np.float32))
     nen = THEP + (THEP_SANG - THEP) * np.clip(.78 + .35 * lg + .25 * n[:, 1], 0, 1)[:, None]
-    nen = nen + (THEP_KHE - nen) * np.clip(che * 1.75 - .05, 0, .92)[:, None]
+    nen = nen + (THEP_KHE - nen) * np.clip(che * (2.2 if gan else 1.4) - .05, 0, .94)[:, None]
     c[vang, :3] = nen[vang]
     c[~vang, :3] *= np.clip(1 - .5 * che[~vang], .4, 1)[:, None]
     return ghep([(v, n, np.clip(c, 0, 255).astype(np.uint8), t), net_mat_dau(N, gan)])
@@ -1202,7 +1225,7 @@ def canh_sen(m, goc, r0, y0, r1, y1, rong, mau, gan, day=.026, cong=.03, vien=Fa
     mm = np.array(mau, float)
     if gan and vien:
         for i in (0, 2):
-            m.ong(V[:, i] - ra * .0012, .0042, (*np.clip(mm[:3] * 1.04, 0, 255), 1), canh=3)
+            m.ong(V[:, i] + ra * .0008, .0056, (*np.clip(mm[:3] * 1.25, 0, 255), 1), canh=3)
     for i in (0, 1):
         m.luoi_(V[:, i:i + 2], mm, ra)
     for i, huong in ((0, -ngang), (2, ngang)) if gan else ():
@@ -1492,9 +1515,9 @@ def luoi_chan(gan):
 
 
 # ---------- áo choàng vải kim sa và cổ áo (E0): ở chùa tượng đang khoác, che kín thân ----------
-VAI = (122, 112, 10, 0)
-VAI_KHE = (46, 40, 2, 0)
-SA = (176, 156, 34, 2)
+VAI = (192, 214, 14, 0)          # gấm vàng chanh sáng như ảnh thật
+VAI_KHE = (78, 90, 3, 0)
+SA = (208, 232, 44, 2)
 GAM = (150, 24, 20, 0)
 GAM_VANG = (224, 172, 50, 2)
 HOA = (232, 196, 204, 0)
@@ -1745,7 +1768,7 @@ def dung():
         if gan:
             cac[muc]['rong_net'] = net_rong(truoc, dat_truoc(truoc), gan)
         for ten in [t_ for t_ in ('kham_than', 'kham_mat', 'kham_vien', 'rong_dau', 'rong_net') if t_ in cac[muc]]:
-            cac[muc][ten] = nan_kham(cac[muc][ten])
+            cac[muc][ten] = nan_kham(thep_dong(cac[muc][ten]))
     return cac
 
 
