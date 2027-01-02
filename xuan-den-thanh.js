@@ -1,12 +1,12 @@
 // Đồ thờ khu đền Thánh chùa Keo (Thiền sư Dương Không Lộ), dựng rời để cảnh chùa ghép vào.
 // Khối ở art/3d/den-thanh*.bin (tools/art3d/den/), chữ Hán ở art/den-thanh/*.webp (chép nét theo ảnh).
-// dungDenThanh(U) trả { vat, nhom: { tuongDong, phuQuoc, thieuHuong, giaRoi, nguaHong, nguaBach, longDinh, chapKich, thieuTa, thieuHuu, thuyenRong } },
+// dungDenThanh(U) trả { vat, nhom: { tuongDong, phuQuoc, thieuHuong, giaRoi, nguaHong, nguaBach, longDinh, chapKich, thieuTa, thieuHuu, thuyenRong, bienLon, bienNho } },
 // mỗi cụm gốc ở giữa sàn, mặt trước nhìn +z, đơn vị mét.
 import * as T from './three.js?v=188';
 import { tai } from './chay-canh.js?v=sua1';
 import { vatVS, vatFS } from './xuan-chua.js';
 
-export const napKho = (nhe, goc = '') => tai(null, `${goc}art/3d/den-thanh${nhe ? '-nhe' : ''}.bin?v=den9`);
+export const napKho = (nhe, goc = '') => tai(null, `${goc}art/3d/den-thanh${nhe ? '-nhe' : ''}.bin?v=den11`);
 
 export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
     const FS = vatFS(U.uDenC.value.length / 4), rac = [];
@@ -17,11 +17,11 @@ export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
         for (const p of kho[ten] || []) g.add(new T.Mesh(p.g, vat));
         nhom.add(g); return g;
     };
-    const nhom = { tuongDong: new T.Group(), phuQuoc: new T.Group(), thieuHuong: new T.Group(), giaRoi: new T.Group(), nguaHong: new T.Group(), nguaBach: new T.Group(), longDinh: new T.Group(), chapKich: new T.Group(), thieuTa: new T.Group(), thieuHuu: new T.Group(), thuyenRong: new T.Group() };
+    const nhom = { tuongDong: new T.Group(), phuQuoc: new T.Group(), thieuHuong: new T.Group(), giaRoi: new T.Group(), nguaHong: new T.Group(), nguaBach: new T.Group(), longDinh: new T.Group(), chapKich: new T.Group(), thieuTa: new T.Group(), thieuHuu: new T.Group(), thuyenRong: new T.Group(), bienLon: new T.Group(), bienNho: new T.Group() };
     for (const [k, g] of Object.entries(nhom)) g.name = k;
 
     // Chữ: nét trắng trên nền đen chép theo ảnh, tô lên tấm gỗ son. Tấm tự sáng theo đèn toà (MeshBasic).
-    const anh = ten => new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = `${goc}art/den-thanh/${ten}.webp?v=den9`; });
+    const anh = ten => new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = `${goc}art/den-thanh/${ten}.webp?v=den10`; });
     const toMau = async (ten, nen, muc, vien) => {
         const a = await anh(ten); if (!a) return null;
         const c = document.createElement('canvas'); c.width = a.width; c.height = a.height;
@@ -105,13 +105,15 @@ export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
         const o = new T.Mesh(hinh, m); o.position.set(x, y, z); o.rotation.y = ry; o.name = ten; cha.add(o);
     };
     dat(pq, 'cua_vong', 0, 0, -.86);
-    dat(pq, 'huong_an', 0, 0, 0);
+    // thu về đúng cỡ công bố 2,27 × 1,56 × 1,53 m (mô hình và tranh chạm dựng hơi rộng hơn)
+    const an = new T.Group(); an.scale.set(.958, .987, .952); an.name = 'huong_an_go'; pq.add(an);
+    dat(an, 'huong_an', 0, 0, 0);
     await Promise.all([
         cham(pq, 'cua-vong', 2.72, 1.6, 0, 2.25, -.86),
-        cham(pq, 'cham-da-ca', 2.04, .46, 0, .43, .69, { phong: .05 }),
-        cham(pq, 'cham-da-ca', 2.04, .46, 0, .43, -.69, { phong: .05, ry: Math.PI }),
-        cham(pq, 'cham-da-ca-hong', 1.32, .46, 1.065, .43, 0, { phong: .05, ry: Math.PI / 2 }),
-        cham(pq, 'cham-da-ca-hong', 1.32, .46, -1.065, .43, 0, { phong: .05, ry: -Math.PI / 2 }),
+        cham(an, 'cham-da-ca', 2.04, .46, 0, .43, .69, { phong: .05 }),
+        cham(an, 'cham-da-ca', 2.04, .46, 0, .43, -.69, { phong: .05, ry: Math.PI }),
+        cham(an, 'cham-da-ca-hong', 1.32, .46, 1.065, .43, 0, { phong: .05, ry: Math.PI / 2 }),
+        cham(an, 'cham-da-ca-hong', 1.32, .46, -1.065, .43, 0, { phong: .05, ry: -Math.PI / 2 }),
     ]);
     dat(pq, 'ngai_ao', 0, MA + .07, -.4, { s: 1.16 });
     dat(pq, 'gia_kiem', 0, MA, -.07, { s: .82 });
@@ -124,15 +126,18 @@ export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
     dat(pq, 'lu_huong_lon', .02, MA, .3);
     dat(pq, 'huong_vong', .13, MA + .27, .3, { s: .7 });
     dat(pq, 'dinh_nghe', -.34, MA, .33); dat(pq, 'nghe', -.34, MA, .33);
-    const bien = dat(pq, 'bien_ha', 0, MA, .68);
+    // biển đỏ dựng nghiêng trước án, chữ đúng như ảnh chụp tại chỗ 4/2026
+    const bien = dat(pq, 'bien_ha', 0, 0, .98); bien.rotation.x = -.36;
     const chuBien = (() => {
-        const c = document.createElement('canvas'); c.width = 512; c.height = 180;
-        const x = c.getContext('2d'); x.fillStyle = '#ffd834'; x.textAlign = 'center'; x.textBaseline = 'middle';
-        x.font = '700 42px Arial, sans-serif'; x.fillText('HƯƠNG ÁN CHÙA KEO', 256, 58, 490); x.fillText('BẢO VẬT QUỐC GIA', 256, 122, 490);
-        const t = new T.CanvasTexture(c); t.anisotropy = 4; rac.push(t);
+        const c = document.createElement('canvas'); c.width = 768; c.height = 458;
+        const x = c.getContext('2d'); x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
+        const viet = (d, y, co, rong) => { x.font = `700 ${co}px "Times New Roman", serif`; x.lineWidth = 7; x.strokeStyle = '#6e0c06'; x.strokeText(d, 384, y, rong); x.fillStyle = '#f3c65a'; x.fillText(d, 384, y, rong); };
+        viet('HƯƠNG ÁN', 62, 72, 520); viet('BẢO VẬT QUỐC GIA', 152, 80, 716);
+        viet('Quý khách vui lòng', 300, 66, 690); viet('không chạm vào hiện vật', 386, 66, 736);
+        const t = new T.CanvasTexture(c); t.colorSpace = 'srgb'; t.anisotropy = 4; rac.push(t);
         const m = new T.MeshBasicMaterial({ map: t, transparent: true }); rac.push(m); return m;
     })();
-    const chuB = new T.Mesh(new T.PlaneGeometry(.53, .186), chuBien); chuB.position.set(0, .135, .019); bien.add(chuB);
+    const chuB = new T.Mesh(new T.PlaneGeometry(.8, .477), chuBien); chuB.position.set(0, .245, .016); bien.add(chuB);
     for (const s of [-1, 1]) {
         dat(pq, 'binh_hoa', s * .84, MA, .34, { s: .85 }); dat(pq, 'hoa_vang', s * .84, MA + .39, .34, { s: .9, ry: s });
         dat(pq, 'chan_den', s * .6, MA, .52, { s: .8 });
@@ -149,16 +154,32 @@ export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
         const hinh = new T.CylinderGeometry(.2, .2, 2.34, 24, 1, true, -1.3, 2.6); rac.push(hinh);
         const van = new T.Mesh(hinh, m); van.position.y = 1.6; van.name = ten; g.add(van);
     }));
-    // án son đặt lễ chay trước hương án
-    dat(pq, 'an_son', 0, 0, 1.28, { s: .8 });
+    // án son đặt lễ chay: ngày thường ảnh cho thấy bàn son ở bên trái hương án, trước án chỉ có biển đỏ
+    const ban = new T.Group(); ban.position.set(-1.72, 0, -.05); ban.rotation.y = Math.PI / 2; ban.name = 'ban_le'; pq.add(ban);
+    dat(ban, 'an_son', 0, 0, 0, { s: .8 });
     const ML = .752;
     for (const s of [-1, 1]) {
-        dat(pq, 'hop_le', s * .6, ML, 1.28, { s: .68 });
-        dat(pq, s < 0 ? 'buoi' : 'cam', s * .17, ML, 1.4, { s: .68 });
-        dat(pq, 'hoa_hong', s * .35, ML + .02, 1.23, { s: .48 });
+        dat(ban, 'hop_le', s * .6, ML, 0, { s: .68 });
+        dat(ban, s < 0 ? 'buoi' : 'cam', s * .17, ML, .12, { s: .68 });
+        dat(ban, 'hoa_hong', s * .35, ML + .02, -.05, { s: .48 });
     }
-    dat(pq, 'tao', 0, ML, 1.27, { s: .68 });
-    hom(pq, -1.14, 0, 1.52, { ry: .2, s: .85 }); hom(pq, 1.14, 0, 1.52, { ry: -.2, s: .85 });
+    dat(ban, 'tao', 0, ML, -.01, { s: .68 });
+    hom(pq, -1.5, 0, 1.3, { ry: .25, s: .85 }); hom(pq, 1.5, 0, 1.3, { ry: -.25, s: .85 });
+
+    // ----- Hai biển đại tự toà Giá Roi (gốc giữa cạnh dưới, mặt +z, ngả ra trước cho người dưới nhìn): lớn 李世國師, nhỏ 大法師 -----
+    {
+        const nga = (cum, mon, w, h, m) => {
+            const g = dat(cum, mon, 0, 0, 0); g.rotation.x = .2;
+            const o = new T.Mesh(new T.PlaneGeometry(w, h), m); rac.push(o.geometry); o.position.set(0, mon === 'bien_lon' ? .425 : .255, .002); o.name = 'nen'; g.add(o);
+        };
+        const a = await anh('gam-dai-tu');
+        let nguon = a;
+        if (a && nhe) { nguon = document.createElement('canvas'); nguon.width = a.width >> 1; nguon.height = a.height >> 1; nguon.getContext('2d').drawImage(a, 0, 0, nguon.width, nguon.height); }
+        const map = nguon ? new T.CanvasTexture(nguon) : null; if (map) { map.colorSpace = 'srgb'; map.anisotropy = 4; rac.push(map); }
+        const gam = new T.MeshBasicMaterial(map ? { map, color: '#d8cbb4' } : { color: '#9a6a22' }), tia = new T.MeshBasicMaterial({ color: '#712a45' }); rac.push(gam, tia);
+        nga(nhom.bienLon, 'bien_lon', 2.38, .73, gam);
+        nga(nhom.bienNho, 'bien_nho', 1.0, .33, tia);
+    }
 
     // ----- Đôi ngựa thờ: mỗi con một nhóm, gốc giữa sàn, mặt quay +z; cảnh đặt ở x -4,3 (hồng) và +4,3 (bạch) -----
     for (const [cum, mon] of [[nhom.nguaHong, 'ngua_hong'], [nhom.nguaBach, 'ngua_bach']]) dat(cum, mon);

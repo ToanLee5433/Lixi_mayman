@@ -8,7 +8,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 import nen                      # noqa: E402
 import tuong as T               # noqa: E402
 
-TEP = ['hac', 'do_tho', 'tuong_dong', 'huong_an', 'dau_rong', 'ngua', 'long_dinh', 'thieu_huong', 'nghe']
+TEP = ['hac', 'do_tho', 'tuong_dong', 'huong_an', 'dau_rong', 'ngua', 'long_dinh', 'thieu_huong', 'nghe', 'bien']
 NHO = os.environ.get('DEN_NHO') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '.nho')
 
 # Trần tam giác mỗi cái (bản đẹp, bản nhẹ); món nào hơn thì gộp bớt mặt. Nghìn tam giác.
@@ -20,7 +20,7 @@ TRAN = {
     'dinh_nghe': (3.5, .7), 'cua_vong': (4, .7), 'den_tho': (6, 1), 'cot_cau_doi': (5, .8), 'dau_rong': (8, 1.0), 'dau_rong_vang': (8, .9),
     'dau_rong_nho': (2, .6), 'ngua_hong': (32, 8), 'ngua_bach': (32, 8), 'long_dinh_do': (15, 2.6), 'long_dinh_vang': (15, 2.6),
     'gia_chap_kich': (9, 4), 'chuong_treo': (4.5, 1.2), 'khanh': (4.5, 1.8), 'kham_do': (7, 2.2), 'do_kham': (2.5, .6), 'an_den': (4.5, 1),
-    'bat_su': (2, .6), 'khay_roi': (16, 4.5), 'thuyen_nho': (5, 1.5), 'thuyen_rong': (8, 3), 'kieu_mui': (7, 2), 'hom_dau': (.5, .2),
+    'bat_su': (2, .6), 'khay_roi': (32, 8), 'thuyen_nho': (5, 1.5), 'thuyen_rong': (8, 3), 'kieu_mui': (7, 2), 'hom_dau': (.5, .2), 'bien_lon': (11, 3.5), 'bien_nho': (8, 2.6),
 }
 
 

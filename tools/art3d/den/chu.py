@@ -2,6 +2,7 @@
 #   python chu.py <thư mục ảnh mẫu>
 # Chỉ lấy hình nét chữ (đen trắng), không lấy ảnh: ảnh mẫu có bản quyền nằm ngoài kho mã.
 # Cần trong thư mục ảnh mẫu:
+#   vr-19-gia-roi.jpg  ảnh 360 toà Giá Roi (chuakeo.com.vn), dùng cho hai biển đại tự
 #   ck1.img  chuakeo.com.vn/uploads/images/tòa-giá-roi.jpg
 #   v05.jpg, v17.jpg  ảnh 07 và 35 trong bài VTC News ar851546
 import os, sys
@@ -75,11 +76,77 @@ def luu(ten, m):
     Image.fromarray((np.clip(m, 0, 1) * 255).astype(np.uint8), 'L').save(os.path.join(DICH, ten + '.webp'), lossless=True, quality=100)
 
 
+# ---- hai biển đại tự toà Giá Roi (李世國師 và 大法師) lấy từ ảnh 360 ----
+def _nhin(P, cx, cy, fov, w, h):
+    """Dựng góc nhìn thẳng vào điểm (cx, cy) của ảnh 360 trụ đều, cho biển hết cong."""
+    H, W = P.shape[:2]
+    yaw, pit = (cx / W - .5) * 2 * np.pi, (.5 - cy / H) * np.pi
+    f = w / 2 / np.tan(np.radians(fov) / 2)
+    x, y = np.meshgrid(np.arange(w) - (w - 1) / 2, (h - 1) / 2 - np.arange(h))
+    d = np.stack([x / f, y / f, np.ones_like(x)], -1)
+    d /= np.linalg.norm(d, axis=-1, keepdims=True)
+    Y = d[..., 1] * np.cos(pit) + d[..., 2] * np.sin(pit)
+    Z = -d[..., 1] * np.sin(pit) + d[..., 2] * np.cos(pit)
+    X = d[..., 0] * np.cos(yaw) + Z * np.sin(yaw)
+    Z = -d[..., 0] * np.sin(yaw) + Z * np.cos(yaw)
+    u = (np.arctan2(X, Z) / (2 * np.pi) + .5) * W - .5
+    v = (.5 - np.arcsin(np.clip(Y, -1, 1)) / np.pi) * H - .5
+    return np.stack([ndimage.map_coordinates(P[..., i], [v, u], order=3, mode='wrap') for i in range(3)], -1).clip(0, 255)
+
+
+def _keo(a, tu, w, h):
+    """Kéo thẳng tứ giác phối cảnh (trên trái, trên phải, dưới phải, dưới trái) về khung w x h."""
+    A, b = [], []
+    for (x, y), (u, v) in zip([(0, 0), (w, 0), (w, h), (0, h)], tu):
+        A.append([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.append(u)
+        A.append([0, 0, 0, x, y, 1, -v * x, -v * y]); b.append(v)
+    M = np.append(np.linalg.solve(A, b), 1).reshape(3, 3)
+    x, y = np.meshgrid(np.arange(w) + .5, np.arange(h) + .5)
+    q = M @ np.stack([x.ravel(), y.ravel(), np.ones(w * h)])
+    u, v = q[0] / q[2], q[1] / q[2]
+    o = np.stack([ndimage.map_coordinates(a[..., i], [v, u], order=3).reshape(h, w) for i in range(3)], -1).clip(0, 255)
+    return np.stack([ndimage.median_filter(o[..., i], 3) for i in range(3)], -1)
+
+
+def _don(m, dom, lo):
+    """Bỏ đốm nhỏ hơn dom, lấp lỗ nhỏ hơn lo, làm mềm mép."""
+    m = ndimage.binary_opening(m, iterations=2 if dom > 1000 else 1).astype(float)
+    for dao, nguong in ((False, dom), (True, lo)):
+        nhan, n = ndimage.label((m <= .5) if dao else (m > .5))
+        co = ndimage.sum(np.ones_like(m), nhan, range(1, n + 1))
+        m[np.isin(nhan, np.nonzero(co < nguong)[0] + 1)] = 1 if dao else 0
+    return np.clip((ndimage.gaussian_filter(m, 1.6) - .5) * 3 + .5, 0, 1)
+
+
+def bien_gia_roi():
+    P = np.asarray(Image.open(os.path.join(NGUON, 'vr-19-gia-roi.jpg')).convert('RGB'), float)
+    # biển lớn: chữ xám xanh trên nền gấm vàng
+    a = _keo(_nhin(P, 2010, 450, 74, 1600, 800), [(285, 150), (1355, 185), (1428, 532), (203, 512)], 2352, 800)
+    mx = a.max(-1)
+    m = ((a[..., 0] - a[..., 2]) < 40) & (mx < 222) & (mx > 60)
+    m[:, :184] = False; m[:68] = False; m[716:] = False; m[:, 2280:] = False
+    _luu_co('ly-the-quoc-su', _don(m, 2500, 260), 1176, 400)
+    # biển nhỏ: chữ vàng trên nền đỏ tía. Ảnh nén giữ độ sáng nét hơn sắc màu nên xét độ sáng cộng sắc vàng, trừ nền chỗ sáng chỗ tối
+    a = _keo(_nhin(P, 2002, 782, 20, 1200, 600), [(62, 98), (1140, 98), (1130, 556), (64, 552)], 940, 400)
+    im = Image.fromarray(a.astype(np.uint8)).resize((1880, 800), Image.BICUBIC).filter(ImageFilter.UnsharpMask(6, 120, 2))
+    a = np.asarray(im, float)
+    f = .7 * (a @ np.array((.3, .59, .11))) + .7 * (a[..., 1] - a[..., 2])
+    nen = ndimage.uniform_filter(f, 300)
+    f = f - .6 * (nen - nen.mean())
+    lo, hi = np.percentile(f[156:644, 148:1724], (15, 97))
+    m = f > lo + (hi - lo) * .45
+    m[:156] = False; m[644:] = False; m[:, :148] = False; m[:, 1724:] = False
+    _luu_co('dai-phap-su', _don(m, 900, 120), 940, 400)
+
+
+def _luu_co(ten, m, w, h):
+    luu(ten, np.asarray(Image.fromarray((m * 255).astype(np.uint8)).resize((w, h), Image.LANCZOS), float) / 255)
+
+
 def chinh():
     # ----- toà Giá Roi -----
+    bien_gia_roi()
     g = 'ck1.img'
-    luu('ly-the-quoc-su', xoa_vien(gon(mat_na(nan(g, ((712, 108), (1296, 105), (1290, 284), (718, 288)), 1024, 312), 'xam'), 120), 6, 6, 6, 6))
-    luu('dai-phap-su', xoa_vien(gon(mat_na(nan(g, ((906, 436), (1084, 436), (1084, 500), (906, 500)), 512, 200), 'cau', (12, .7)), 30), 3, 3, 3, 3))
     for ten, tu, w, h, ng in (
             ('cau-linh-dan', ((157, 110), (243, 112), (180, 1085), (96, 1083)), 128, 1440, None),
             ('cau-phap-thu', ((1712, 100), (1792, 101), (1842, 1118), (1760, 1117)), 128, 1440, None),

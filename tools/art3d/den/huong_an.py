@@ -198,7 +198,7 @@ def huong_an(L):
     L.hop((0, .95, 0), (1.94, .14, 1.26), SON_CHAM, 0)
     o = o_hoa(96, 96)
     for s in (-1, 1):
-        for truc, n, nua, mat_ in (('x', 11, .99, .665), ('z', 7, .65, 1.005)):
+        for truc, n, nua, mat_ in (('x', 15, .99, .665), ('z', 11, .65, 1.005)):
             diem = (lambda a, y, them_=0.0: (a, y, s * (mat_ + them_))) if truc == 'x' else (lambda a, y, them_=0.0: (s * (mat_ + them_), y, a))
             cot = np.linspace(-nua, nua, n + 1)
             for a in cot:
@@ -230,21 +230,13 @@ def huong_an(L):
     L.hop((0, MAT - .012, 0), (2.24, .024, 1.53), SON_DAM, .004)
     hx = lambda v: 1.14 + .012 * v * v
     hz = lambda v: .785 + .022 * v * v
+    venh = lambda t, v: 1.388 + .118 * v + .030 * v * t ** 6            # thành miệng loe, bốn góc chỉ hếch nhẹ (ảnh N1: không có cuộn)
+    mep = np.linspace(-1, 1, 11)
     for s in (-1, 1):
-        L.tam(lambda u, v, s=s: (s * (2 * u - 1) * hx(v), 1.388 + .128 * v, s * hz(v)), 12, 6, (100, 30, 24, 1), day=.022, ra=(0, 0, s))
-        L.tam(lambda u, v, s=s: (s * hx(v), 1.388 + .128 * v, -s * (2 * u - 1) * hz(v)), 10, 6, (100, 30, 24, 1), day=.022, ra=(s, 0, 0))
-        L.ong([(-hx(1), 1.516, s * hz(1)), (0, 1.516, s * hz(1)), (hx(1), 1.516, s * hz(1))], [.015, .015, .015], THEM_, canh=8, muot=3)
-        L.ong([(s * hx(1), 1.516, -hz(1)), (s * hx(1), 1.516, 0), (s * hx(1), 1.516, hz(1))], [.015, .015, .015], THEM_, canh=8, muot=3)
-    for sx in (-1, 1):
-        cuon = noi([(1.13, 1.39, 0), (1.17, 1.50, 0), (1.22, 1.60, 0), (1.285, 1.665, 0), (1.34, 1.655, 0), (1.35, 1.605, 0), (1.31, 1.59, 0), (1.29, 1.615, 0)])
-        cong = lambda u, v, sx=sx, cuon=cuon: (sx * float(cuon(v)[0]), float(cuon(v)[1]), (2 * u - 1) * (.80 + .03 * min(1.0, v * 2)))
-        L.tam(cong, 14, 22, (104, 30, 22, 1), day=.034, ra=(sx, 0, 0))
-        for sz in (0, 1):
-            ben = [cong(sz, v) for v in np.linspace(0, 1, 20)]
-            L.ong(ben, [.027] * 20, THEM_, canh=8, muot=2)
-            L.ong([(x, y, z + (.012 if sz else -.012)) for x, y, z in ben], [.009] * 20, BAC_CHAM, canh=5, muot=2)
-        for v in (.45, .8):
-            L.ong([cong(u, v) for u in np.linspace(.08, .92, 9)], [.011] * 9, BAC_CHAM, canh=5, muot=4)
+        L.tam(lambda u, v, s=s: (s * (2 * u - 1) * hx(v), venh(abs(2 * u - 1), v), s * hz(v)), 12, 6, (100, 30, 24, 1), day=.022, ra=(0, 0, s))
+        L.tam(lambda u, v, s=s: (s * hx(v), venh(abs(2 * u - 1), v), -s * (2 * u - 1) * hz(v)), 10, 6, (100, 30, 24, 1), day=.022, ra=(s, 0, 0))
+        L.ong([(t * hx(1), venh(abs(t), 1), s * hz(1)) for t in mep], [.015] * 11, THEM_, canh=8, muot=2)
+        L.ong([(s * hx(1), venh(abs(t), 1), t * hz(1)) for t in mep], [.015] * 11, THEM_, canh=8, muot=2)
 
 
 # ---------- ngai phủ áo mũ ----------
@@ -430,10 +422,10 @@ def dinh_nghe(L):
 
 
 def bien_ha(L):
-    """Biển đề trên hương án (chữ vẽ ở cảnh)."""
-    L.hop((0, .012, 0), (.5, .024, .08), SON_DAM, .005)
-    L.hop((0, .135, 0), (.58, .225, .028), (232, 124, 24, 1), .006)
-    L.hop((0, .135, .0155), (.545, .19, .004), (184, 16, 20, 1), 0)
+    """Biển đỏ dựng nghiêng trước hương án (theo ảnh ngày thường; chữ vàng vẽ ở cảnh): tấm son và hai gạch thếp vàng giữa."""
+    L.hop((0, .245, 0), (.82, .49, .026), (184, 20, 18, 1), .008)
+    for s in (-1, 1):
+        L.ong([(s * .035, .255, .016), (s * .235, .255, .016)], [.0055, .0055], (214, 158, 56, 4), canh=5, muot=1)
 
 
 # ---------- cửa võng ----------
