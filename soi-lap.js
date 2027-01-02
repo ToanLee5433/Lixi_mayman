@@ -1,8 +1,8 @@
 // Thiết lập làng trước khi vào ván: số người, bộ vai ba phe, luật, và thước cán cân đo bằng người máy chơi thử.
 const SoiLap = (() => {
     const C = SoiCore;
-    const anh = v => `art/2d/soi/vai-${v}.webp?v=2`;
-    const LUAT = [['latBai', 'Lật thẻ khi ai rời làng'], ['yen', 'Đêm đầu chưa ai bị tha'], ['xuNhanh', 'Xử nhanh, khỏi phân trần'], ['nhanh', 'Đồng hồ nhanh, ván ngắn']];
+    const anh = v => `art/2d/soi/vai-${v}.webp?v=3`;
+    const LUAT = [['latBai', 'Lật thẻ khi ai rời làng'], ['yen', 'Đêm đầu chưa ai bị tha'], ['xuNhanh', 'Xử nhanh, khỏi phân trần'], ['nhanh', 'Đồng hồ nhanh, ván ngắn'], ['soTao', 'Táo còn một lá phiếu sớ (luật nhà)']];
     const CHE = [['moi', 'Làng mới'], ['quen', 'Làng quen'], ['loan', 'Làng loạn'], ['tuy', 'Tự chọn']];
     const NHOM = [['soi', 'Phe Sói'], ['lang', 'Phe Làng'], ['rieng', 'Phe thứ ba']];
     const MUC = { 1: 'Dễ', 2: 'Vừa', 3: 'Khó' };
@@ -27,7 +27,7 @@ const SoiLap = (() => {
     /** Lời khuyên bằng tiếng người từ con số đo được. */
     function loiKhuyen(r, bai) {
         const co = new Set(bai), ten = v => C.VAI[v].ten, soSoi = bai.filter(C.laSoi).length;
-        if (r.ba > 25) { const ai = ['ho', 'dia', 'mai'].find(v => co.has(v)); return `Phe thứ ba dễ thắng quá${ai ? `, thử bỏ ${ten(ai)}` : ''}.`; }
+        if (r.ba > 25) { const ai = ['bom', 'no', 'ho', 'dia', 'trang', 'mai'].find(v => co.has(v)); return `Phe thứ ba dễ thắng quá${ai ? `, thử bỏ ${ten(ai)}` : ''}.`; }
         const lech = r.lang - r.soi;
         if (Math.abs(lech) <= 6) return 'Phe nào cũng có cửa thắng.';
         const nho = bai.length === 5 ? ' Làng 5 người quá ít nên khó cân hẳn.' : '';
@@ -37,13 +37,12 @@ const SoiLap = (() => {
         return `Phe Sói${muc}. ${soSoi > 1 ? 'Thử bớt một Sói' : 'Thử thêm người giúp làng'}${them ? `${soSoi > 1 ? ' hoặc thêm ' : ': '}${ten(them)}` : ''}.${nho}`;
     }
 
-    /** Nói rõ vai phe ba nào giành được cả ván, vai nào chỉ thắng kèm (không tính vào cột Phe ba). */
+    /** Nói rõ cột Phe ba gồm những ai. */
     function noiPheBa(r, bai) {
-        const ba = bai.filter(v => C.VAI[v].phe === 'rieng'), kem = ba.filter(v => v !== 'ho' && v !== 'dia');
+        const ba = bai.filter(v => C.VAI[v].phe === 'rieng');
         if (!ba.length) return bai.includes('mai') ? 'Không có vai phe ba, cột Phe ba chỉ tính đôi uyên ương khác phe.' : 'Bộ này không có vai phe thứ ba.';
-        if (!kem.length) return '';
-        const ds = kem.map(v => C.VAI[v].ten + (r?.rieng ? ` ${r.rieng[v] || 0}%` : '')).join(', ');
-        return `${kem.length === ba.length ? 'Phe ba ở bộ này chỉ thắng kèm' : 'Thắng kèm'}: ${ds}${r?.rieng ? ' số ván' : ''}.`;
+        const ds = ba.map(v => C.VAI[v].ten + (r?.rieng ? ` ${r.rieng[v] || 0}%` : '')).join(', ');
+        return `Phe ba thắng một mình, ván dừng: ${ds}.`;
     }
 
     /**
@@ -52,7 +51,7 @@ const SoiLap = (() => {
      */
     function mo(opt) {
         let n = opt.n, dong = false, tho = null, dungDan = null, henDo = 0, lan = 0, ketQua = null, theMo = '';
-        const cfg = { che: 'quen', latBai: true, yen: true, xuNhanh: false, nhanh: false, ...opt.cfg };
+        const cfg = { che: 'quen', latBai: true, yen: true, xuNhanh: false, nhanh: false, soTao: false, ...opt.cfg };
         let tuy = cfg.che === 'tuy' && cfg.tuy ? { ...cfg.tuy } : dem(C.boVai(n, cfg.che));
         const nen = document.createElement('div'); nen.className = 'soi-lap'; nen.setAttribute('role', 'dialog'); nen.setAttribute('aria-modal', 'true'); nen.setAttribute('aria-label', 'Thiết lập làng');
         nen.innerHTML = `<div class="soi-lap-khung">
@@ -192,7 +191,7 @@ const SoiLap = (() => {
             if (d.l === 'dong') dongMan();
             else if (d.l === 'gap') gapThe();
             else if (d.l === 'can') tuCan();
-            else if (d.l === 'xong') { const ra = { che: cfg.che, tuy, latBai: cfg.latBai, yen: cfg.yen, xuNhanh: cfg.xuNhanh, nhanh: cfg.nhanh }; dongMan(false); opt.xong(ra, n); }
+            else if (d.l === 'xong') { const ra = { che: cfg.che, tuy, latBai: cfg.latBai, yen: cfg.yen, xuNhanh: cfg.xuNhanh, nhanh: cfg.nhanh, soTao: cfg.soTao }; dongMan(false); opt.xong(ra, n); }
             else if (d.che) doiBo(d.che);
             else if (d.the) moThe(d.the);
             else if (d.bat) bat(d.bat);
@@ -212,5 +211,5 @@ const SoiLap = (() => {
         return { dong: () => dongMan(false), doiN: doiNguoi };
     }
 
-    return { mo, dem, daDo, danhGia, loiKhuyen, tho: 'soi-tho.js?v=4' };
+    return { mo, dem, daDo, danhGia, loiKhuyen, tho: 'soi-tho.js?v=5' };
 })();

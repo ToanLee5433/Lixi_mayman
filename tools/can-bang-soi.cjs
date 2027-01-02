@@ -33,7 +33,7 @@ function can(che, n) {
         if (!loan && !vai.includes('boi')) return nho[khoa] = null;
         if (vai.includes('trao') && !vai.some(v => v === 'boi' || v === 'mut' || v === 'hang')) return nho[khoa] = null;
         const k = M.tiLe(M.thu(bai, SOTIM, 5)), ba = k.ba;
-        const coBa = vai.some(v => v === 'ho' || v === 'dia');
+        const coBa = vai.some(v => C.VAI[v].phe === 'rieng');
         const diem = Math.abs(k.lang - k.soi - NGHIENG)
             + (coBa ? Math.max(0, 10 - ba) + Math.max(0, ba - 20) : ba)
             + Math.abs(s - C.soSoi(n)) * 4

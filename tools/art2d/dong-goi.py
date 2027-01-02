@@ -21,7 +21,7 @@ css = phong('\n'.join(doc(p) for p in ['theme.css', 'style.css', 'hoi.css', 'gop
 css = css.replace('url(art/2d/soi/lop-giua-dem.webp?v=2)', 'url(' + anh['lop-giua-dem'] + ')')
 css = re.sub(r'url\(["\']?art/[^)]*\)', 'none', css)  # hình trang trí của web, bản thử không cần
 
-soi = thay(doc('soi.js'), "const hinh = ten => `art/2d/soi/${ten}.webp?v=2`;", "const hinh = ten => TAI.anh[ten] || '';")
+soi = thay(doc('soi.js'), "const hinh = ten => `art/2d/soi/${ten}.webp?v=3`;", "const hinh = ten => TAI.anh[ten] || '';")
 soi = thay(soi, "SoiAm.nap('art/giong/soi.mp3?v=3')", "SoiAm.nap(TAI.giong)")
 
 gia = '''
@@ -49,9 +49,9 @@ body{min-height:100dvh;margin:0;padding:12px 12px 28px}
 #bao{position:fixed;left:50%;top:64px;z-index:200;transform:translateX(-50%);width:max-content;max-width:90vw;padding:8px 16px;border-radius:99px;background:#fff6e6;color:#3a0d0a;font-weight:700;font-size:.9rem;box-shadow:0 8px 20px #0008}
 #bao[hidden]{display:none}
 '''
-lap = thay(doc('soi-lap.js'), "const anh = v => `art/2d/soi/vai-${v}.webp?v=2`;", "const anh = v => TAI.anh['vai-' + v] || '';")
+lap = thay(doc('soi-lap.js'), "const anh = v => `art/2d/soi/vai-${v}.webp?v=3`;", "const anh = v => TAI.anh['vai-' + v] || '';")
 # Luồng đo cán cân gói thành một blob: luật, người máy và phần nhận việc.
-tho = '\n'.join([doc('soi-core.js'), doc('soi-may.js'), thay(doc('soi-tho.js'), "importScripts('soi-core.js?v=6', 'soi-may.js?v=3');", '')])
+tho = '\n'.join([doc('soi-core.js'), doc('soi-may.js'), thay(doc('soi-tho.js'), "importScripts('soi-core.js?v=7', 'soi-may.js?v=4');", '')])
 mo_tho = f"try {{ SoiLap.tho = URL.createObjectURL(new Blob([{json.dumps(tho)}], {{ type: 'text/javascript' }})); }} catch {{ /* đo ngay trên trang */ }}"
 js = '\n'.join([gia] + [doc(p) for p in ['soi-core.js', 'soi-may.js', 'soi-ban.js', 'soi-giong-moc.js', 'soi-am.js', 'soi-san.js']] + [lap, mo_tho, soi, mo])
 tai = {'anh': anh, 'giong': uri('art/giong/soi.mp3', 'audio/mpeg')}

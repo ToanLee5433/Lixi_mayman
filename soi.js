@@ -10,7 +10,7 @@ const Soi = (() => {
 
     const MAT = ['ti', 'na', 'hai', 'tu', 'ba', 'bac', 'chu', 'co', 'di', 'ong', 'mo', 'duong', 'bi', 'ca', 'thim', 'ut'];
     const MAU = ['#d8261c', '#f3a21b', '#2f8f4e', '#2d7fd0', '#9b4fc4', '#ec6b93', '#16a2a0', '#b5651d', '#e85d24', '#5566d6', '#6a9a1f', '#c2367a', '#1f8a70', '#a8423f', '#7a6ad0', '#c79a12'];
-    const hinh = ten => `art/2d/soi/${ten}.webp?v=2`;
+    const hinh = ten => `art/2d/soi/${ten}.webp?v=3`;
     const anhMat = m => hinh('n-' + MAT[m % MAT.length]);
     const anhVai = v => hinh('vai-' + v);
     // Kho hình cho sân khấu: tải dần, khung hình nào chưa có hình thì bỏ qua hình đó.

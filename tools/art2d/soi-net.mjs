@@ -182,9 +182,9 @@ const DAU_SOI_TO = doiXung([200, 98], [[222, 98, 238, 100, 252, 106], [270, 70, 
 const MOM = doiXung([200, 212], [[214, 214, 226, 228, 240, 236], [262, 246, 284, 246, 306, 250], [298, 260, 292, 264, 284, 268], [292, 278, 298, 290, 300, 300], [284, 300, 272, 304, 262, 310], [250, 338, 228, 358, 200, 364]]);
 
 /** Đầu sói nhìn thẳng, khung 400×400, mắt ở (142,190) và (258,190). bong: chỉ lấy bóng đen với mắt sáng. */
-export function soi({ bong = false, mieng = true, vienSoi } = {}) {
+export function soi({ bong = false, mieng = true, vienSoi, long: mauLong } = {}) {
     const v = vien(vienSoi || { trang: '#b7d4ff', lua: '#ff8a2c', day: 5 });
-    const da = doc([[0, '#6b6f8c'], [.55, '#3d3e58'], [1, '#1d1a2c']]), trong = doc([[0, '#c9c4d4'], [1, '#6e6782']]), tai = doc([[0, '#7d3b52'], [1, '#2a1020']]);
+    const da = doc(mauLong || [[0, '#6b6f8c'], [.55, '#3d3e58'], [1, '#1d1a2c']]), trong = doc([[0, '#c9c4d4'], [1, '#6e6782']]), tai = doc([[0, '#7d3b52'], [1, '#2a1020']]);
     const mat = toa([[0, '#fff6b0'], [.45, '#ffc21a'], [1, '#e2570a']]), quang = toa([[0, '#ffb020', .9], [.4, '#ff8a10', .35], [1, '#ff8a10', 0]]);
     const dau = DAU_SOI;
     const matSoi = x => {

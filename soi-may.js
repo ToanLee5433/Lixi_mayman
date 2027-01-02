@@ -255,6 +255,6 @@ const SoiMay = (() => {
         }
         return tot;
     }
-    return { taoDau, lam, doc, van, thu, thuDan, tiLe, canTu };
+    return { taoDau, lam, doc, van, moi, cong, thu, thuDan, tiLe, canTu };
 })();
 if (typeof module !== 'undefined') module.exports = SoiMay;
