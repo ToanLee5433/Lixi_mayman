@@ -44,7 +44,7 @@ const assert = require('node:assert/strict'), fs = require('node:fs'), vm = requ
     env.AI.run = async (_, body) => { sent = body; return { response: '{"traLoi":"ừ","khanCap":false}' }; };
     await call({ viec: 'de', tin: [{ vai: 'user', chu: 'chơi tiến lên chặt heo bằng chi' }], thamSo: { troLy: true } });
     assert.match(sent.messages[0].content, /^Hôm nay /); assert.match(sent.messages[0].content, /Chặt một lá heo/); assert.doesNotMatch(sent.messages[0].content, /Lá Cuối: tối đa/);
-    const { homNay, loiDo, loiDan, lichGon, luongNhanh } = await import('../may-chu/worker.mjs');
+    const { homNay, loiDo, loiDan, lichGon, luongNhanh, laToan, LENH, SO } = await import('../may-chu/worker.mjs');
     // Luồng đầu đứng im thì xin luồng thứ hai và dùng cái ra chữ trước; luồng kịp thì không xin thêm.
     const chu = (t, ms) => new ReadableStream({ async start(c) { await new Promise(r => setTimeout(r, ms)); try { c.enqueue(new TextEncoder().encode('data: ' + JSON.stringify({ response: t }) + '\n\n')); c.close(); } catch { /* đã bị bỏ */ } } });
     let soLan = 0;
@@ -54,6 +54,17 @@ const assert = require('node:assert/strict'), fs = require('node:fs'), vm = requ
     assert.equal((await luongNhanh(async () => { soLan++; return chu('kịp', 1); }, 200)).dau.value, 'kịp');
     assert.equal(soLan, 1);
     await assert.rejects(luongNhanh(async () => { await new Promise(r => setTimeout(r, 30)); throw new Error('4006 neurons'); }, 10), /4006/);
+    // Phép tính thì dặn nói phép tính trước; chuyện buồn thì dặn nghe trước; xin kể chuyện thì được dài hơn.
+    const hoi = chu => [{ vai: 'user', chu }], luc = Date.parse('2027-01-02T03:00:00Z');
+    for (const c of ['15 nhân 12 bằng mấy', 'mười lăm cộng tám là mấy', 'cái bánh chia 8 phần, ăn 3 phần thì còn mấy phần', 'lì xì 500 nghìn chia cho 4 đứa']) assert.equal(laToan(hoi(c)), true, c);
+    for (const c of ['con tui sinh 2015 là tuổi gì', 'ông mắt kém làm sao cho chữ to', 'cách chơi lá cuối', 'chúc bà một câu']) assert.equal(laToan(hoi(c)), false, c);
+    for (const c of ['ghệ chia tay đúng 29 tết, buồn xỉu', 'tết này không về quê được', 'đi làm cả năm mà bị mất việc']) assert.match(loiDan(hoi(c), null, luc), /đang buồn hay bực/, c);
+    for (const c of ['ông mắt kém làm sao cho chữ to', 'vuốt xuống để trượt hả', 'rót trà mời khách sao cho đúng']) assert.doesNotMatch(loiDan(hoi(c), null, luc), /đang buồn hay bực/, c);
+    assert.match(loiDan(hoi('kể sự tích cây nêu'), null, luc), /dài tới 150 chữ/);
+    assert.doesNotMatch(loiDan(hoi('mở bầu cua'), null, luc), /dài tới 150 chữ/);
+    // Tên trò và luật theo đúng mã trò.
+    assert.equal(LENH.dechay, 'Mẹ đếm tới ba!');
+    assert.match(SO.chencho, /nhiều lộc nhất thắng/);
     // Lời dặn chỉ dài thêm khi cần, và lượt cũ được cắt bớt.
     const u = chu => ({ vai: 'user', chu }), m = chu => ({ vai: 'model', chu });
     const tron = loiDan([u('15 nhân 12 bằng mấy')]);

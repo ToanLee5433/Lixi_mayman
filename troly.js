@@ -340,7 +340,7 @@ const TroLy = (() => {
             if (l.loai === 'goi-y') {
                 vuaNhac = l.ids[0];
                 const loi = l.doan ? 'Dê đoán bạn muốn cái này, bấm là tới liền.' : l.nguoi === 1 ? 'Một mình thì mấy món này vui nè.' : l.nguoi ? 'Có ' + l.nguoi + ' người thì mấy trò này vừa bàn nè.'
-                    : 'Đông người thì Nổ Như Pháo cho rôm rả, hai ba người thì làm ván Tiến lên, một mình thì Dê chạy Tết. Chọn đi bạn!';
+                    : 'Đông người thì Nổ Như Pháo cho rôm rả, hai ba người thì làm ván Tiến lên, một mình thì chạy trốn mẹ trong Mẹ đếm tới ba. Chọn đi bạn!';
                 // Tên trò nằm trên nút, nhớ kèm để câu "cái đầu tiên" còn có nghĩa.
                 ghiLich(loi + ' Gồm: ' + l.ids.map(id => VIEC[id].ten).join(', ') + '.');
                 return noi(loi, l.ids.map(id => button(VIEC[id].ten, 'btn btn-sm', () => moViec(id))));
