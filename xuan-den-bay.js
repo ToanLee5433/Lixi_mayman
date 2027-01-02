@@ -80,7 +80,7 @@ export async function baySoSinh(goc, { vat, rac, uCam, nhe }) {
  *  thu nhỏ cho vừa toà ngoài trời, dồn thưa đỉnh vì chỉ nhìn qua cửa hay đứng ngoài bệ. Trả hàm theoMay gọi mỗi khung hình.
  *  Chỗ đặt Đức Ông, Thánh Hiền (hai đầu chùa Ông Hộ) và Hộ pháp (hai bên lối sang ống muống) theo lệ chung của chùa Bắc. */
 export async function bayPhat(goc, { vat, rac, uCam }) {
-    const kho = {}; await Promise.all(['chua-tuong', 'chua-ban-ben', 'chua-ho-phap'].map(async ten => { kho[ten] = await tai(null, `art/3d/${ten}-nhe.bin?v=cd22`); }));
+    const kho = {}; await Promise.all(['chua-tuong', 'chua-ban-ben', 'chua-ho-phap', 'chua-kim-cuong'].map(async ten => { kho[ten] = await tai(null, `art/3d/${ten}-nhe.bin?v=cd22`); }));
     const tamVat = new T.MeshBasicMaterial(), muc = [], cum = [];
     const nhom = (x, z, s) => { const g = new T.Group(); g.position.set(x, .22, z); g.scale.setScalar(s); return g; };
     const dat = (g, bo) => (ten, x, y, z, co, ngang = 1) => { for (const q of kho[bo][ten] || []) if (q.n === 'xa') { const m = new T.Mesh(q.g, tamVat); m.position.set(x, y, z); m.scale.set(co * ngang, co, co * ngang); g.add(m); } };
@@ -93,7 +93,10 @@ export async function bayPhat(goc, { vat, rac, uCam }) {
     const tam = nhom(0, -38 + .46 * 15.6, .46);
     datTamBao(dat(tam, 'chua-tuong'));
     khoi(tam, t => {
-        be(t, 5, 2.96, .9, 0, -15.35); be(t, 4.6, 2.46, .9, 0, -14.3, '#6a100d'); be(t, 5, 1.57, .8, 0, -13.25); be(t, 1, .74, .7, 0, -12.3, '#6a100d');
+        // bệ theo cảnh trong chùa: ba bệ lục giác của Tam Thế, bệ giật cấp của Chuẩn Đề
+        be(t, 4.2, 2.75, 1.4, 0, -15.7); be(t, 4.6, 2.3, 1.1, 0, -14.3, '#6a100d'); be(t, 5, 1.57, .8, 0, -13.25);
+        for (const x of [-1.5, 0, 1.5]) for (const [r0, r1, h, y, mau, k] of [[.6, .63, .07, 2.75, '#a87a28', 2], [.52, .52, .34, 2.82, '#7d1410', 1], [.64, .58, .06, 3.15, '#a87a28', 2]]) t.them(tru(r0, r1, h, 6), mau, k, { p: [x, y, -15.35], r: [0, Math.PI / 6, 0] });
+        for (const [w, d, h, y, mau, k] of [[1.42, .82, .06, 2.33, '#a87a28', 2], [1.24, .68, .09, 2.405, '#7d1410', 1], [1.34, .76, .04, 2.46, '#a87a28', 2]]) t.them(hop(w, h, d), mau, k, { p: [0, y, -14.3] }); be(t, 1, .74, .7, 0, -12.3, '#6a100d');
         be(t, 3, 1.08, .8, 0, -11.45, '#8f150f');   // hương án, bát hương, đôi chân nến
         t.them(tien([[0, 0], [.16, 0], [.25, .06], [.27, .2], [.2, .27], [.23, .32], [0, .3]], 12), '#b9883a', 2, { p: [0, 1.08, -11.45] });
         for (const s of [-1, 1]) { t.them(tru(.05, .09, .42, 8), '#b9883a', 2, { p: [s * .8, 1.08, -11.45] }); t.them(tru(.035, .035, .24, 8), '#c8241c', 1, { p: [s * .8, 1.5, -11.45] }); t.them(tru(.02, .045, .11, 6), '#ffb84a', 3, { p: [s * .8, 1.74, -11.45] }); }
@@ -109,11 +112,21 @@ export async function bayPhat(goc, { vat, rac, uCam }) {
         xong(g, [.05, .11], trongHo);
     });
 
-    // Hai pho Hộ pháp: ông Ác bên trái, ông Thiện bên phải người vào
-    for (const [ten, s] of [['ho_phap_ac', -1], ['ho_phap_thien', 1]]) {
+    // Hai pho Hộ pháp trong khám trên bệ đá (ông Ác bên trái, ông Thiện bên phải người vào); mỗi bên thêm một pho Kim Cương phía lối giữa
+    for (const [ten, kim, s] of [['ho_phap_ac', 'kim_cuong_2', -1], ['ho_phap_thien', 'kim_cuong_1', 1]]) {
         const g = nhom(s * 3.45, -26.25, .6);
-        khoi(g, t => be(t, 2.1, .37, 1.15, 0, 0, '#6a100d')); dat(g, 'chua-ho-phap')(ten, 0, .37, 0, .9);
+        khoi(g, t => {
+            for (const [rx, rz, h, y, mau] of [[1.1, .68, .07, 0, '#6e6a72'], [1.04, .63, .24, .07, '#8a857c'], [1.1, .68, .06, .31, '#a09ca4']]) t.them(tru(1, 1, h, 20), mau, 0, { p: [0, y, 0], s: [rx, 1, rz] });
+            t.them(hop(2.5, 3.5, .08), '#3d0907', 1, { p: [0, 1.75, -.72] });
+            for (const d of [-1, 1]) { t.them(hop(.16, 3.75, .12), '#8f150f', 1, { p: [d * 1.22, 1.88, .55] }); t.them(hop(.04, 3.75, .02), '#a87a28', 2, { p: [d * 1.22, 1.88, .62] }); }
+            t.them(hop(2.5, .5, .06), '#6a100d', 1, { p: [0, 3.42, .55] }); t.them(hop(2.62, .09, .12), '#a87a28', 2, { p: [0, 3.76, .55] }); t.them(hop(2.5, .035, .06), '#a87a28', 2, { p: [0, 3.14, .57] });
+        });
+        dat(g, 'chua-ho-phap')(ten, 0, .37, 0, .9);
         xong(g, [.05, .11], trongHo);
+        const k = nhom(s * 2.34, -25.65, .6);
+        khoi(k, t => { t.them(tru(.52, .56, .26, 14), '#8a857c', 0); t.them(tru(.57, .57, .05, 14), '#a09ca4', 0, { p: [0, .26, 0] }); });
+        dat(k, 'chua-kim-cuong')(kim, 0, .31, 0, .9);
+        xong(k, [.05, .11], trongHo);
     }
     const o = new T.Vector3();
     return () => {

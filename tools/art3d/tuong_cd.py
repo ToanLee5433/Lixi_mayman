@@ -288,7 +288,7 @@ def _khoi(L, lat, ngang, mau, w, canh, kin=False):
     L.them(np.concatenate(V), np.concatenate(N), t, mau, w)
 
 
-def ban_tay_luoi(L, goc, huong, phap, co=.3, ben=1, k=1.0, mau=None, an=False, w=.62, chap=False, mong=None, om=None):
+def ban_tay_luoi(L, goc, huong, phap, co=.3, ben=1, k=1.0, mau=None, an=False, w=.62, chap=False, mong=None, om=None, beo=1.0):
     """Một bàn tay liền khối, ngón thuôn tách rõ: cổ tay ở goc, ngón theo huong, lòng quay về phap, ben là phía
     ngón cái, co ngón chừng co, an là ấn ngón cái chạm ngón trỏ thành vòng."""
     mau = mau or T.DA
@@ -303,7 +303,8 @@ def ban_tay_luoi(L, goc, huong, phap, co=.3, ben=1, k=1.0, mau=None, an=False, w
     def theo(diem, r, day=.86, muot=4):
         d = np.array(T.duong([tuple(p) for p in diem], muot if L.gan else 2), float)
         rr = np.interp(np.linspace(0, 1, len(d)), np.linspace(0, 1, len(r)), r) * k
-        to = rr.max() > .0045 * k                                    # ống mảnh là đường khe, tô sẫm
+        to = rr.max() > .0045 * k
+        rr = rr * beo                                    # ống mảnh là đường khe, tô sẫm
         _khoi(L, [(p, q, q * day) for p, q in zip(d, rr)], b, mau if to else KHE_TAY, w if to else .3, canh if L.gan else 5, kin=to)
         if mong and to and len(d) > 3:                                # móng sơn đỏ trên lưng đốt cuối
             h_ = dv(d[-1] - d[-3])
@@ -314,7 +315,7 @@ def ban_tay_luoi(L, goc, huong, phap, co=.3, ben=1, k=1.0, mau=None, an=False, w
     xs = np.linspace(-.03 if chap else -.018, .082, so)         # cổ tay vừa ngậm vào đầu cẳng tay
     _khoi(L, [(P(x, .003 * math.sin(PI * min(1, max(0, x / .08)))),
                np.interp(x, (-.045, -.01, .03, .065, .082), (.025, .027, .039, .044, .042)) * k,
-               np.interp(x, (-.045, -.01, .03, .065, .082), (.0215, .0205, .0205, .0155, .012)) * k) for x in xs], b, mau, w, canh + 2 if L.gan else 6)
+               np.interp(x, (-.045, -.01, .03, .065, .082), (.0215, .0205, .0205, .0155, .012)) * k * beo) for x in xs], b, mau, w, canh + 2 if L.gan else 6)
     for thu, (off, dai_, r0) in enumerate(((.0325, .086, .0118), (.0108, .096, .0122), (-.0108, .09, .0117), (-.0315, .072, .0104))):
         if om:              # cầm: ngón đi vòng tròn bán kính om quanh vật nằm phía lòng bàn tay, tâm ở (0,075, om)
             g1 = (.66, .72, .68, .5)[thu] * PI
@@ -494,15 +495,17 @@ def _mat_nga(da=None, so=(13000, 1800), phong=None, toc=False, mat=None, mai=Fal
             return D.dan([(s * x, y) for x, y in ds], lech, 10)
         xd = tam_x - ban * np.cos(np.linspace(0, PI, 25))
         cung_ = lambda x: np.sqrt(np.maximum(0, ban ** 2 - (x - tam_x) ** 2))
+        md = m.get('moi_day', 1.0)
+        dm = lambda v: 1.4034 + (np.asarray(v) - 1.4034) * md
         net[s] = (dan(((.022, cg(1.597)), (.05, cg(1.615)), (.09, cg(1.618)), (.142, cg(1.594))), .001),                  # mày
                   manh(s, np.linspace(.035, .129, 17), mi_tren, mi_duoi, .0036, 9),                                       # lòng trắng
                   manh(s, xd, lambda x: np.minimum(tam_y + cung_(x), mi_tren(x)), lambda x: np.maximum(tam_y - cung_(x), mi_duoi(x)), .0056, 9),
                   dan(list(zip(tren_x, tren_y)), .0060),                                                                   # mí trên
                   dan(list(zip(duoi_x[1:-1], [y - .0006 for y in duoi_y[1:-1]])), .0022),                                  # mí dưới
-                  manh(s, xm * rm, lambda x: np.interp(x / rm, xm, (1.4122, 1.4146, 1.4126, 1.4092, 1.4064, 1.4048)) + nang(x),     # môi trên
+                  manh(s, xm * rm, lambda x: dm(np.interp(x / rm, xm, (1.4122, 1.4146, 1.4126, 1.4092, 1.4064, 1.4048))) + nang(x),     # môi trên
                        lambda x: np.interp(x / rm, xm, (1.4030, 1.4032, 1.4034, 1.4036, 1.4040, 1.4046)) + nang(x), .0012, 7, .0048),
                   manh(s, xm * rm, lambda x: np.interp(x / rm, xm, (1.4028, 1.4030, 1.4032, 1.4035, 1.4040, 1.4046)) + nang(x),     # môi dưới
-                       lambda x: np.interp(x / rm, xm, (1.3942, 1.3946, 1.3960, 1.3984, 1.4016, 1.4044)) + nang(x), .0012, 7, .0052),
+                       lambda x: dm(np.interp(x / rm, xm, (1.3942, 1.3946, 1.3960, 1.3984, 1.4016, 1.4044))) + nang(x), .0012, 7, .0052),
                   dan([(x, y + nang(x)) for x, y in zip(xm * rm, (1.4030, 1.4031, 1.4033, 1.4036, 1.4040, 1.4048))], .0040))                       # khe môi khép
 
     def ve(L):
@@ -514,7 +517,7 @@ def _mat_nga(da=None, so=(13000, 1800), phong=None, toc=False, mat=None, mai=Fal
             L.ong(tren, [q * m.get('mi', 1.0) for q in (.0014, .0036, .0014)], DEN_TOC, canh=5, muot=1)
             L.ong(duoi, [.0007, .0012, .0006], MI_DUOI, canh=4, muot=1)
             for v, t in (mtr, mdu):
-                L.them(v, np.tile((s * .15, 0, 1.0), (len(v), 1)), t, SON_MOI)
+                L.them(v, np.tile((s * .15, 0, 1.0), (len(v), 1)), t, m.get('moi') or SON_MOI)
             L.ong(khe, [.0011, .0010, .0005], KHE_MOI, canh=4, muot=1)
 
     return [(D, so[0], so[1], phong), (Luoi(ve), True, False, phong)]
