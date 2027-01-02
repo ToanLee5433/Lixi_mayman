@@ -2,7 +2,7 @@
 // Các tờ thao tác bằng tay ở xuan-le-nghi.js.
 // Web không nhận tiền, không xin xỏ được mất; web không hỏi và không lưu điều người chơi khấn. Cảnh ở xuan-chua.js.
 import { nghiLe, KHAN, ngayKhan, choDung } from './xuan-le-nghi.js?v=ln6';
-import { DIEM, leDen } from './xuan-le-diem.js?v=cd26';
+import { DIEM, leDen } from './xuan-le-diem.js?v=cd27';
 
 const Z0 = -300, PI = Math.PI;
 
@@ -80,7 +80,7 @@ export async function diLe(m) {
     const TI_SAN = .6, TI_DIEN = .85;
     const vaoTrong = () => { c.ngoai = false; c.san = null; p.ti = TI_DIEN; };
     async function moQuanThe(hoiNao) {
-        const mo = await doi(import('./xuan-hoi-canh.js?v=cd26')); ZH = mo.ZH; quanThe = canh.hoi(mo.dungHoi); await doi(quanThe.san);
+        const mo = await doi(import('./xuan-hoi-canh.js?v=cd27')); ZH = mo.ZH; quanThe = canh.hoi(mo.dungHoi); await doi(quanThe.san);
         c.ngoai = true; c.dem = false; c.hoi = hoiNao; c.san = () => []; S.anToi = false; p.y = 0; p.v = 0; p.dang = ''; p.tay = ''; p.ti = TI_SAN;
     }
     /** Vẽ xong khung hình đầu của cảnh mới thì màn chờ mới mờ đi. */
@@ -99,13 +99,13 @@ export async function diLe(m) {
     /** Đang dạo ngoài sân mà bước vào điện: mờ sang cảnh trong chùa (đủ ban thờ), ngắm xong thì trở ra. */
     async function vaoDien() {
         const san = c.san; await toi(true); vaoTrong(); S.chua.xuyen = false;
-        dung(-1.5, -6.6); may(0, 2.9, -2.4, 0, 2.6, -14, 60); S.nhinDuoc = true; S.nhin = [0, 0]; canh.catMay(); await toi(false);
+        dung(-2.9, -6.4); may(0, 2.9, -2.4, 0, 2.6, -14, 60); S.nhinDuoc = true; S.nhin = [0, 0]; canh.catMay(); await toi(false);
         const $v = bang('Trong điện Phật', 'Chính giữa là ban Tam bảo, hai bên là ban Đức Ông và ban Đức Thánh Hiền. Kéo để nhìn quanh.', '<button class="btn btn-gold btn-block" data-v="g">Trở ra ống muống</button>', false);
         await bam($v('g')); await toi(true); c.ngoai = true; c.san = san; p.ti = TI_SAN; canh.catMay(); await toi(false);
     }
     /** Đi dạo tự do quanh chùa (sơ đồ chạm để đi). Đang đứng ở cảnh ngoài trời. */
     async function dao(batDau, xong) {
-        const mo = await doi(import('./xuan-keo-dao.js?v=cd26')); het();
+        const mo = await doi(import('./xuan-keo-dao.js?v=cd27')); het();
         await mo.daoChua(m, { dungH, mayH, bang, doi, het, ZH, vaoDien }, { batDau, xong }); an();
     }
     /** Ngày thường: qua tam quan ngoại, đi vòng đường hồ, qua cổng đá bên tam quan nội tới trước chùa Phật. */

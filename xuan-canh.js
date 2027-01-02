@@ -4,7 +4,7 @@
 // Vẽ bằng three.js (giấy phép MIT). Trục: bắc là +z, tây là +x.
 import * as T from './three.js?v=188';
 import { tai as moGoi } from './chay-canh.js?v=viec1';
-import { dungChua, Z0 } from './xuan-chua.js?v=cd26';
+import { dungChua, Z0 } from './xuan-chua.js?v=cd27';
 /* global XuanCore */ const C = XuanCore;
 const taiDau = cg => moGoi(null, `art/3d/duxuan-dau${cg}.bin?v=xuan4`);
 export const tai = async (bao, cg = 7) => { const [than, dau] = await Promise.all([moGoi(bao, 'art/3d/duxuan-nguoi.bin?v=xuan4'), taiDau(cg)]); return { ...than, ...dau }; };
