@@ -38,7 +38,7 @@ export async function daoChua(m, g, { batDau = 'cong', xong = 'Xong' } = {}) {
         // Trong hành lang: đi giữa hai hàng cột, máy thấp hơn xà, sát lưng người đi
         if (Math.abs(x) > 11.1 && Math.abs(x) < 13.6 && z < -23.5 && z > -76) {
             const g = Math.sign(x), ex = g * Math.max(11.6, Math.min(13.1, g * (x - Math.sin(h) * 3.2))), ez = z - Math.cos(h) * 3.2;
-            mayH(ex, 1.65, ez, x + Math.sin(h) * 2.5, 1.3, z + Math.cos(h) * 2.5, 64); return;
+            mayH(ex, 1.5, ez, x + Math.sin(h) * 2.5, 1.42, z + Math.cos(h) * 2.5, 64); return;
         }
         const thap = (Math.abs(x) < 7 && z > 25 && z < 38) || (Math.abs(Math.abs(x) - 9.9) < 2 && z > -25 && z < -15), ria = !thap && Math.abs(x) > 12.5 && z < 12;
         const san = !thap && Math.abs(x) < 11 && z < -19 && z > -76;   // sân sau hẹp giữa các mái: đứng thấp hơn diềm mái

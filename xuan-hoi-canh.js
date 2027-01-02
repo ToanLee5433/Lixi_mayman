@@ -54,7 +54,7 @@ float uu=u*6.5+.5*mod(floor(h),2.),hh=h+abs(fract(uu)-.5)*.5;float hang=fract(hh
 c*=1.+xa*((nh(vec2(floor(uu),floor(hh)))-.5)*.3+.28*smoothstep(.15,.75,hang)-.4*smoothstep(.76,1.,hang)-.07);
 float reu=on(vec2(u*3.3,Q.y*5.5))*.6+on(vec2(u*7.,Q.y*11.))*.4;c=mix(c,vec3(.09,.065,.035),smoothstep(.62,.9,reu)*.38); // rêu lấm tấm, không loang thành vệt
 c=mix(c,vec3(.34,.16,.06),smoothstep(.66,.95,on(vec2(u*4.+7.,Q.y*6.5)))*.2);
-if(dot(N,V)<0.){c=vec3(.085,.045,.024)*(.72+.5*step(.55,fract(u*4.2)));}}
+if(dot(N,V)<0.){float t=u*3.2,m=1.-smoothstep(.12,.45,fwidth(t));c=vec3(.085,.045,.024)*(.9+.24*m*(smoothstep(.22,.34,abs(fract(t)-.5))-.4));}}
 else if(k==6.){ // gỗ lim để mộc: thớ dọc, chỗ bạc màu
 float u=(Q.x+Q.z)*11.,t=on(vec2(u,Q.y*1.3))*.7+on(vec2(u*3.,Q.y*3.))*.3;c*=.74+.52*mix(.5,t,.35+.65*xa);
 c=mix(c,vec3(dot(c,vec3(.3,.55,.15)))*1.25,smoothstep(.55,.9,on(Q.xz*1.7+Q.y*2.1))*.4);}
