@@ -104,7 +104,7 @@ const Moi = (() => {
         const { luot, ma } = the, con = () => the?.luot === luot;
         try {
             // Làng Ma Sói nằm ở máy chủ riêng, chỉ hỏi được còn mở hay không.
-            if (TRO[the.k].goc === 'soi') { if (!await SoiBan.coLang(ma) && con() && !the.dang) het('Làng này đã giải tán, hoặc link bị cụt mất chữ. Bạn mở làng mới rồi rủ lại cả nhà nhé.'); return; }
+            if (TRO[the.k].goc === 'soi') { SoiVao.nap().catch(() => { /* Bấm vào làng sẽ báo. */ }); if (!await SoiVao.coLang(ma) && con() && !the.dang) het('Làng này đã giải tán, hoặc link bị cụt mất chữ. Bạn mở làng mới rồi rủ lại cả nhà nhé.'); return; }
             await RoomService.connect(); if (!auth.currentUser) await auth.signInAnonymously(); if (!con()) return;
             // Đọc bằng REST: khách còn đang cầm thẻ thì chưa chiếm chỗ nào trong 100 chỗ nối, bàn kín chỗ vẫn xem được ai đang ngồi.
             const o = TRO[the.k], doc = phan => RoomService.rest(o.goc + '/' + ma + '/' + phan);
@@ -174,7 +174,7 @@ const Moi = (() => {
         if (thay[3]?.tao) return 'phao';
         if (thay[2]?.tao) return Object.keys(TRO).find(k => TRO[k].ma === thay[2].tro);
         // Làng Ma Sói hỏi sau cùng: máy chủ đó có chậm cũng không bắt các trò khác đợi.
-        return typeof SoiBan !== 'undefined' && await SoiBan.coLang(ma).catch(() => false) ? 'soi' : null;
+        return typeof SoiVao !== 'undefined' && await SoiVao.coLang(ma).catch(() => false) ? 'soi' : null;
     }
     /** Mở đúng chỗ theo link hay mã khách dán. Trả về lời báo lỗi, hoặc '' khi đã mở. */
     async function moTheo(chu) {
@@ -192,6 +192,6 @@ const Moi = (() => {
         addEventListener('popstate', () => setTimeout(soat)); // chạy sau khi lui.js và trò chơi đã đổi màn xong
         setTimeout(() => document.documentElement.classList.remove('cho-link'));
     });
-    return { them, ngoi, roi, hieu, moTheo, mo, get link() { return link; }, get the() { return the; } };
+    return { them, cach: tro => vaoTro[tro], ngoi, roi, hieu, moTheo, mo, get link() { return link; }, get the() { return the; } };
 })();
 if (typeof module !== 'undefined') module.exports = Moi;

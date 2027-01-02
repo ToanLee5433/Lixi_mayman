@@ -30,6 +30,10 @@ Ngày 1/1 người dùng chơi bản đầu và chưa ưng (cân bằng kém, í
    Nếu thư mục `.firebase/spark-public` còn tệp của bản đóng gói cũ, lệnh đầu sẽ dừng: xoá thư mục đó rồi chạy lại. CSP trong `firebase.json` đã cho phép địa chỉ máy chủ làng (cả `https` và `wss`).
 6. **Soát trên bản thật.** Mở trang, vào Sói, "Chơi tập với bà con máy" và nghe ông từ đọc. Hỏi Dê Lộc "ma sói chơi sao" và "ai là sói" (Dê phải từ chối đoán). Rồi mở một làng trên hai điện thoại thật: vào bằng link, bắt đầu cần đủ 5 người.
 
+## Tải riêng khi mở trò
+
+Trang chủ chỉ nạp `soi-vao.js`. Tệp đó tải `soi.css` và tám tệp `soi*.js` khi có người mở trò hay cầm link mời. Sửa tệp nào thì tăng số `?v=` trong `soi-vao.js`, không phải trong `index.html` (riêng `soi-vao.js` thì ở `index.html`).
+
 ## Tiếng
 
 `art/giong/soi.mp3` và `soi-giong-moc.js` là một cặp (đang là `?v=3`), đã nằm trong nhánh, không phải thu lại. Câu của ông từ và câu Dê cho bản 24 vai đã thu và gộp từ `claude/giong-ma-soi` (`3e99f46`). Nếu thu lại thì đẩy lên nhánh đó cho GitHub thu, và tăng số `?v=` của cả hai.
