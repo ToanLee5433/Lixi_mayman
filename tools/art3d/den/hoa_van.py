@@ -152,6 +152,21 @@ def rong_chau(w, h, hat=3, vien=True):
     return v.mang()
 
 
+def rong_don(w, h, chieu=1, hat=3, nen=30):
+    """Một rồng trong ô đứng (thân vảy, vây lửa một bên sống, bụng ngấn): đầu nhìn về phía giữa sập, thân cuộn chữ S."""
+    from rong import rong                                       # rong.py mượn _muot ở đây nên nạp khi dùng
+    v = Ve(w, h, nen)
+    may_nen(v, (0, 0, w, h), w * .24, 70, hat)                  # mây nền để chìm, cho đầu và thân nổi rõ
+    X = lambda a: a * w if chieu > 0 else (1 - a) * w
+    than = [(X(.47), h * .29), (X(.26), h * .31), (X(.15), h * .46), (X(.25), h * .62), (X(.54), h * .66), (X(.80), h * .59), (X(.86), h * .75), (X(.66), h * .87), (X(.38), h * .85), (X(.15), h * .90)]
+    rong(v, than, w * .115, w * .17, (.2, .55))
+    v.tron(X(.87), h * .45, w * .065, 245)
+    for i in range(5):
+        q = -PI / 2 + (i - 2) * .55
+        v.lua(X(.87) + math.cos(q) * w * .075, h * .45 + math.sin(q) * w * .075, q, w * .12, 200, .2)
+    return v.mang()
+
+
 def day_hoa(w, h, hat=1, vien=True, nen=40):
     """Dây hoa lá uốn liên tục (diềm, dải chạm)."""
     v = Ve(w, h, nen)

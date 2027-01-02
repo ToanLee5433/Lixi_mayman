@@ -146,21 +146,18 @@ export async function bayDen(goc, { vat, rac, uCam, uT }) {
     // cụm dựng tại chỗ: tâm nhóm đặt ở tâm cụm để biết máy đang xa hay gần
     const cum = (z, ve) => { const g = new T.Group(); g.position.z = z; ve(g); xep(den, gop(g, d.vat, vat, rac, muc), 0, z, { y: 0, s: 1 }); };
 
-    // Giá Roi: nhang án son, lư hương, đôi chân đèn, đôi bình hoa. Mặt án ở y 1,19 (chỗ đặt lễ chay, xem xuan-le-diem.js).
-    cum(-46.6, g => {
-        mon(g, 'an_son', 0, SAN, 0, .95);
-        mon(g, 'lu_huong', 0, 1.19, -.08, .9);
-        for (const s of [-1, 1]) { mon(g, 'chan_den', s * .8, 1.19, -.06, .7); mon(g, 'binh_hoa', s * .55, 1.19, -.12, .62); mon(g, 'hoa_vang', s * .55, 1.45, -.12, .6, s); }
-    });
-    // Thiêu Hương: án bát hương công đồng dưới mái nhỏ
-    cum(-52.4, g => { mon(g, 'an_son', 0, SAN, 0, [.6, .957, 1.2]); mon(g, 'lu_huong_lon', 0, 1.2, 0, .78); });
-
+    // Giá Roi: án gỗ nhỏ giữa toà (mặt án ở y 1,19, chỗ đặt lễ chay, xem xuan-le-diem.js) và lư hương
+    cum(-46.6, g => { mon(g, 'ke_an', 0, SAN, 0, [1.2, 1.047, 1.047]); mon(g, 'lu_huong', 0, 1.19, -.08, .9); });
     // Giá Roi: long đình ở hồi phải, giá chấp kích ở hồi trái (theo ảnh chụp tại đền)
     const datCum = (ten, x, z, o) => xep(den, gop(d.nhom[ten], d.vat, vat, rac, muc), x, z, o);
     datCum('longDinh', 5.9, -45.6, { ry: -Math.PI / 2 });
     datCum('chapKich', -5.9, -45.6, { ry: Math.PI / 2 });
     datCum('thieuTa', 4.7, -53);          // bên tả của Thánh là phía Đông (+x)
     datCum('thieuHuu', -4.7, -53);
+    datCum('thieuHuong', 0, -52.4);       // án công đồng giữa toà, cuốn thư trên cửa phía sau
+    datCum('bienLon', 0, -42.75, { y: 1.72 });   // 李世國師 trên cửa giữa toà Giá Roi
+    datCum('bienNho', 0, -48.6, { y: 1.86 });    // 大法師 phía trong, sau án
+    datCum('cauDoiGiaRoi', 0, -42.28, { y: -.09 });   // đôi ván câu đối áp hai cột ngoài gian giữa
     datCum('phuQuoc', 0, -57.5);          // hương án bảo vật, ngai, cửa võng
     datCum('tuongDong', 0, -60.8);        // ban tượng đồng trước cửa cung cấm
 

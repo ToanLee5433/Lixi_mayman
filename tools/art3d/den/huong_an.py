@@ -198,7 +198,7 @@ def huong_an(L):
     L.hop((0, .95, 0), (1.94, .14, 1.26), SON_CHAM, 0)
     o = o_hoa(96, 96)
     for s in (-1, 1):
-        for truc, n, nua, mat_ in (('x', 11, .99, .665), ('z', 7, .65, 1.005)):
+        for truc, n, nua, mat_ in (('x', 15, .99, .665), ('z', 11, .65, 1.005)):
             diem = (lambda a, y, them_=0.0: (a, y, s * (mat_ + them_))) if truc == 'x' else (lambda a, y, them_=0.0: (s * (mat_ + them_), y, a))
             cot = np.linspace(-nua, nua, n + 1)
             for a in cot:
@@ -230,21 +230,13 @@ def huong_an(L):
     L.hop((0, MAT - .012, 0), (2.24, .024, 1.53), SON_DAM, .004)
     hx = lambda v: 1.14 + .012 * v * v
     hz = lambda v: .785 + .022 * v * v
+    venh = lambda t, v: 1.388 + .118 * v + .030 * v * t ** 6            # thành miệng loe, bốn góc chỉ hếch nhẹ (ảnh N1: không có cuộn)
+    mep = np.linspace(-1, 1, 11)
     for s in (-1, 1):
-        L.tam(lambda u, v, s=s: (s * (2 * u - 1) * hx(v), 1.388 + .128 * v, s * hz(v)), 12, 6, (100, 30, 24, 1), day=.022, ra=(0, 0, s))
-        L.tam(lambda u, v, s=s: (s * hx(v), 1.388 + .128 * v, -s * (2 * u - 1) * hz(v)), 10, 6, (100, 30, 24, 1), day=.022, ra=(s, 0, 0))
-        L.ong([(-hx(1), 1.516, s * hz(1)), (0, 1.516, s * hz(1)), (hx(1), 1.516, s * hz(1))], [.015, .015, .015], THEM_, canh=8, muot=3)
-        L.ong([(s * hx(1), 1.516, -hz(1)), (s * hx(1), 1.516, 0), (s * hx(1), 1.516, hz(1))], [.015, .015, .015], THEM_, canh=8, muot=3)
-    for sx in (-1, 1):
-        cuon = noi([(1.13, 1.39, 0), (1.17, 1.50, 0), (1.22, 1.60, 0), (1.285, 1.665, 0), (1.34, 1.655, 0), (1.35, 1.605, 0), (1.31, 1.59, 0), (1.29, 1.615, 0)])
-        cong = lambda u, v, sx=sx, cuon=cuon: (sx * float(cuon(v)[0]), float(cuon(v)[1]), (2 * u - 1) * (.80 + .03 * min(1.0, v * 2)))
-        L.tam(cong, 14, 22, (104, 30, 22, 1), day=.034, ra=(sx, 0, 0))
-        for sz in (0, 1):
-            ben = [cong(sz, v) for v in np.linspace(0, 1, 20)]
-            L.ong(ben, [.027] * 20, THEM_, canh=8, muot=2)
-            L.ong([(x, y, z + (.012 if sz else -.012)) for x, y, z in ben], [.009] * 20, BAC_CHAM, canh=5, muot=2)
-        for v in (.45, .8):
-            L.ong([cong(u, v) for u in np.linspace(.08, .92, 9)], [.011] * 9, BAC_CHAM, canh=5, muot=4)
+        L.tam(lambda u, v, s=s: (s * (2 * u - 1) * hx(v), venh(abs(2 * u - 1), v), s * hz(v)), 12, 6, (100, 30, 24, 1), day=.022, ra=(0, 0, s))
+        L.tam(lambda u, v, s=s: (s * hx(v), venh(abs(2 * u - 1), v), -s * (2 * u - 1) * hz(v)), 10, 6, (100, 30, 24, 1), day=.022, ra=(s, 0, 0))
+        L.ong([(t * hx(1), venh(abs(t), 1), s * hz(1)) for t in mep], [.015] * 11, THEM_, canh=8, muot=2)
+        L.ong([(s * hx(1), venh(abs(t), 1), t * hz(1)) for t in mep], [.015] * 11, THEM_, canh=8, muot=2)
 
 
 # ---------- ngai phủ áo mũ ----------
@@ -430,10 +422,10 @@ def dinh_nghe(L):
 
 
 def bien_ha(L):
-    """Biển đề trên hương án (chữ vẽ ở cảnh)."""
-    L.hop((0, .012, 0), (.5, .024, .08), SON_DAM, .005)
-    L.hop((0, .135, 0), (.58, .225, .028), (232, 124, 24, 1), .006)
-    L.hop((0, .135, .0155), (.545, .19, .004), (184, 16, 20, 1), 0)
+    """Biển đỏ dựng nghiêng trước hương án (theo ảnh ngày thường; chữ vàng vẽ ở cảnh): tấm son và hai gạch thếp vàng giữa."""
+    L.hop((0, .245, 0), (.82, .49, .026), (184, 20, 18, 1), .008)
+    for s in (-1, 1):
+        L.ong([(s * .035, .255, .016), (s * .235, .255, .016)], [.0055, .0055], (214, 158, 56, 4), canh=5, muot=1)
 
 
 # ---------- cửa võng ----------
@@ -522,7 +514,73 @@ def tranh(hm, nen, noi, sang, thung, ten, bong=7.0, chat=82):
     print(ten, os.path.getsize(ra) // 1024, 'KB', flush=True)
 
 
+def sap_da_cham():
+    """Mặt chạm nông của sập đá (1 điểm = 1 mm): hai trụ bên, dải trên, năm ô giữa, hàng ô dài, dải chân."""
+    w, h = 1180, 610
+    v = Ve(w, h, 70)
+    def dan_(mang, x, y, manh=1.0):
+        a = np.array(v.im, float)
+        m = np.asarray(mang, float)
+        m = m if m.max() > 1.5 else m * 255
+        vung = a[y:y + m.shape[0], x:x + m.shape[1]]
+        vung[:] = np.maximum(vung, m[:vung.shape[0], :vung.shape[1]] * manh)
+        v.im = Image.fromarray(a.astype(np.uint8))
+        v.d = ImageDraw.Draw(v.im)
+    def khung(x0, y0, x1, y1):
+        v.d.rectangle((x0, y0, x1, y1), outline=196, width=7)
+        v.d.rectangle((x0 + 11, y0 + 11, x1 - 11, y1 - 11), outline=40, width=3)
+    dan_(hoa_van.day_hoa(1150, 70, 5, vien=False, nen=70), 15, 12, .82)
+    khung(8, 6, w - 9, 88)
+    for x0 in (10, w - 104):                                # trụ: dây hoa dọc
+        dan_(np.rot90(hoa_van.day_hoa(486, 80, 9, vien=False, nen=70)), x0 + 7, 104, .8)
+        khung(x0, 96, x0 + 94, 598)
+    for i, (x0, x1) in enumerate(((118, 208), (220, 446), (478, 704), (736, 962), (974, 1064))):
+        if i == 2:                                          # ô chính giữa: ảnh không đủ rõ hình chạm, chỉ dây hoa như mặt hông
+            o = np.zeros((250, x1 - x0 - 24))
+            for j in range(3):
+                o[j * 82:j * 82 + 78] = hoa_van.day_hoa(x1 - x0 - 24, 78, 41 + j, vien=False, nen=70)
+        elif x1 - x0 > 120:                                 # hai ô rồng hướng vào
+            o = hoa_van.rong_don(x1 - x0 - 24, 250, 1 if i < 2 else -1, 3 + i * 4)
+        else:
+            o = hoa_van.day_hoa(250, x1 - x0 - 22, 12 + i, vien=False, nen=70)
+            o = np.rot90(o)
+        dan_(o, x0 + 12, 110, .86)
+        khung(x0, 98, x1, 372)
+    for i, (x0, x1) in enumerate(((118, 446), (460, 722), (736, 1064))):
+        dan_(hoa_van.day_hoa(x1 - x0 - 22, 76, 21 + i, vien=False, nen=70), x0 + 11, 397, .8)
+        khung(x0, 386, x1, 484)
+    t = Ve(1044, 96, 70)
+    may_nen(t, (0, 0, 1044, 96), 46, 150, 31)
+    dan_(t.mang(), 68, 500, .74)
+    khung(118, 496, 1064, 600)
+    return v.mang()
+
+
+def sap_da_hong():
+    """Mặt hông sập. Không có ảnh chụp mặt này: chỉ chạy tiếp khung ô và dây hoa của mặt trước, không bịa hình rồng."""
+    w, h = 560, 610
+    v = Ve(w, h, 70)
+    a = np.array(v.im, float)
+    for mang, x, y, manh in ((hoa_van.day_hoa(530, 70, 7, vien=False, nen=70), 15, 12, .82),
+                             *[(hoa_van.day_hoa(452, 78, 31 + i, vien=False, nen=70), 54, 118 + i * 82, .8) for i in range(3)],
+                             (hoa_van.day_hoa(452, 76, 33, vien=False, nen=70), 54, 397, .8),
+                             (hoa_van.day_hoa(452, 72, 37, vien=False, nen=70), 54, 512, .74)):
+        m = np.asarray(mang, float) * 255 * manh
+        vung = a[y:y + m.shape[0], x:x + m.shape[1]]
+        vung[:] = np.maximum(vung, m[:vung.shape[0], :vung.shape[1]])
+    v.im = Image.fromarray(a.astype(np.uint8))
+    v.d = ImageDraw.Draw(v.im)
+    for x0, y0, x1, y1 in ((8, 6, w - 9, 88), (40, 98, w - 41, 372), (40, 386, w - 41, 484), (40, 496, w - 41, 600)):
+        v.d.rectangle((x0, y0, x1, y1), outline=196, width=7)
+        v.d.rectangle((x0 + 11, y0 + 11, x1 - 11, y1 - 11), outline=40, width=3)
+    return v.mang()
+
+
 def tranh_ra():
+    da_ = ((108, 112, 110), (136, 140, 136), (170, 172, 166))
+    tranh(sap_da_cham(), *da_, -1, 'cham-sap-da', bong=4.2, chat=80)
+    tranh(hoa_van.day_hoa(1344, 66, 7, nen=70), *da_, -1, 'cham-sap-mep', bong=3.6, chat=80)
+    tranh(sap_da_hong(), *da_, -1, 'cham-sap-hong', bong=4.2, chat=80)
     tranh(da_ca(1536, 350, 11), (52, 18, 14), (58, 46, 40), (112, 96, 82), .16, 'cham-da-ca', bong=6.0)
     tranh(da_ca(1024, 350, 17), (52, 18, 14), (58, 46, 40), (112, 96, 82), .16, 'cham-da-ca-hong', bong=6.0)
     tranh(hm_cua_vong(1360, 800), (88, 50, 8), (184, 124, 24), (244, 198, 80), .16, 'cua-vong', bong=8.0, chat=78)

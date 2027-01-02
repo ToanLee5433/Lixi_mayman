@@ -354,15 +354,12 @@ export function dungKeo({ goc, luoi, nhom, rac, nhe = false, nuoc }) {
         anTam = nhom(t => { t.them(hop(1.7, .8, .6), '#8f150f', 1, { p: [0, .7, -46.6] }); t.them(hop(1.9, .1, .7), '#f0b448', 2, { p: [0, 1.14, -46.6] }); t.them(tien([[0, 1.18], [.14, 1.2], [.22, 1.38], [0, 1.44]], 10), '#b9883a', 2, { p: [0, 0, -46.6] });
             t.them(hop(1.0, .9, 1.0), '#8f150f', 1, { p: [0, .75, -52.4] }); });
         for (const s of [-1, 1]) { nha.them(cau(10), '#c89a30', 2, { p: [s * 4.4, 1.3, -46.4], s: [.4, .4, .08] }); for (const d of [-.5, .5]) nha.them(ong([[s * 4.4 + d, .3, -46.4], [s * 4.4 + d, 1.9, -46.4]], .04, 4), '#6a2a14', 1); nha.them(ong([[s * 4.4 - .5, 1.9, -46.4], [s * 4.4 + .5, 1.9, -46.4]], .04, 4), '#6a2a14', 1); }
-        nha.them(hop(2.4, .56, .1), '#c08a30', 2, { p: [0, 2.16, -42.75] }); nha.them(hop(2.16, .36, .12), '#6a1a10', 1, { p: [0, 2.16, -42.73] });
         for (const x of [-1.34, 1.34, -3.6, 3.6]) nha.them(hop(.17, 1.4, .04), '#8f150f', 1, { p: [x, 1.35, -42.66] });
         // Hai bộ bát bửu là đồ lễ: ngày lễ bày hai bên nhang án Giá Roi, ngày thường cất trên giá ở hai gian đầu Thiêu Hương
         const batBuu = (t, x, z, y0, cao) => { t.them(ong([[x, y0, z], [x, cao, z]], .028, 4), '#8f150f', 1); t.them(cau(8), '#f0b448', 2, { p: [x, cao + .12, z], s: [.13, .17, .05] }); };
         doLe = nhom(t => { for (const s of [-1, 1]) for (let i = 0; i < 4; i++) batBuu(t, s * (1.5 + i * .4), -46.8, .3, 2.0); });
         doCat = nhom(t => { for (const s of [-1, 1]) { const x = s * 4.7; for (let i = 0; i < 4; i++) batBuu(t, x + (i - 1.5) * .25, -54.2, .3, 1.75); for (const y of [.55, 1.35]) t.them(hop(1.15, .07, .12), '#6a2a14', 1, { p: [x, y, -54.2] }); for (const d of [-.56, .56]) t.them(hop(.08, 1.1, .3), '#6a2a14', 1, { p: [x + d, .85, -54.2] }); } });
         doLe.visible = false;
-        // Thiêu Hương: án bát hương công đồng có mái nhỏ
-        for (const x of [-.42, .42]) for (const z of [-.42, .42]) nha.them(ong([[x, 1.2, -52.4 + z], [x, 1.8, -52.4 + z]], .045, 5), '#f0b448', 2); mai(nha, { y: 1.8, z: -52.4, w: 1.5, d: 1.5, cao: .42, mau: '#8f150f', nhac: .3, kim: false, nhe: true });
         // Phụ Quốc: hai vườn nhỏ, mỗi bên một bể nước 5,5 × 3,8 m
         for (const s of [-1, 1]) { nha.them(hop(3.85, .5, 2.66), DA_, 8, { p: [s * 5.25, .25, -58.1] }); nha.them(hop(3.45, .04, 2.26), '#27505a', 1, { p: [s * 5.25, .51, -58.1] }); }
 

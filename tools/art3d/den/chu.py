@@ -1,94 +1,63 @@
-# Chép chữ Hán trên hoành phi, câu đối đền Thánh chùa Keo theo đúng nét chữ trong ảnh.
-#   python chu.py <thư mục ảnh mẫu>
-# Chỉ lấy hình nét chữ (đen trắng), không lấy ảnh: ảnh mẫu có bản quyền nằm ngoài kho mã.
-# Cần trong thư mục ảnh mẫu:
-#   ck1.img  chuakeo.com.vn/uploads/images/tòa-giá-roi.jpg
-#   v05.jpg, v17.jpg  ảnh 07 và 35 trong bài VTC News ar851546
-import os, sys
+# Chữ Hán trên hai biển đại tự toà Giá Roi, bức cuốn thư Thiêu Hương và đôi câu đối cột ngoài toà Giá Roi,
+# viết bằng phông Khải (xem phong_khai.py), không lấy điểm ảnh nào từ ảnh chụp (kho mã công khai).
+# Chữ theo ảnh chụp tại chỗ, chỉ đưa vào cảnh những chữ đọc chắc trên ảnh.
+#   PHONG_KHAI=<đường dẫn phông> python chu.py
+import os
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image
 from scipy import ndimage
+from phong_khai import mat_chu
 
 DICH = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..', 'art', 'den-thanh'))
-NGUON = sys.argv[1] if len(sys.argv) > 1 else '.'
 
 
-def nan(ten, tu, w, h):
-    """Kéo thẳng tứ giác tu = (trên trái, trên phải, dưới phải, dưới trái) thành khung w x h."""
-    tl, tr, br, bl = tu
-    im = Image.open(os.path.join(NGUON, ten)).convert('RGB')
-    return np.asarray(im.transform((w, h), Image.QUAD, (*tl, *bl, *br, *tr), Image.BICUBIC), float)
+def bien_gia_roi():
+    # đọc phải sang trái 李世國師 và 大法師; chỗ đặt chữ theo bố cục thấy trên ảnh
+    mat_chu('師國世李', [(x, 203) for x in (213, 445, 694, 945)], (1176, 400), 262, 3).save(
+        os.path.join(DICH, 'ly-the-quoc-su.webp'), lossless=True, quality=100)
+    mat_chu('師法大', [(x, 203) for x in (185, 462, 742)], (940, 400), 250, 3).save(
+        os.path.join(DICH, 'dai-phap-su.webp'), lossless=True, quality=100)
 
 
-def lam_mo(a, r):
-    return ndimage.gaussian_filter(a, r)
+def cuon_thu():
+    # 覺世洪鐘 đọc phải sang trái. Bức thật khắc lối triện, ở đây viết chữ Khải cho đúng và dễ đọc
+    mat_chu('覺世洪鐘', [(440, 130), (313, 60), (180, 55), (48, 122)], (490, 188), 94, 1.6, k=4).resize((784, 300), Image.LANCZOS).save(
+        os.path.join(DICH, 'cuon-thu-chu.webp'), 'WEBP', quality=90)
 
 
-def nen_mo(v, k, phan_tram):
-    """Nền quanh mỗi điểm: tính trên bản thu nhỏ 3 lần cho nhanh."""
-    nen = ndimage.percentile_filter(v[::3, ::3], phan_tram, size=(k // 3) | 1)
-    return np.asarray(Image.fromarray(nen.astype(np.float32), 'F').resize((v.shape[1], v.shape[0]), Image.BILINEAR))
+# đôi câu đối ván sơn son chữ vàng trên hai cột ngoài toà Giá Roi (ảnh đọc chắc đủ 22 chữ; ảnh ghi 方)
+CAU = {'cau-phap-thu': '法手濟群方李代特生之聖',    # treo bên phải người xem, đọc trước
+       'cau-linh-dan': '靈丹扶九鼎南邦不死之神'}    # treo bên trái
 
 
-def mat_na(a, kieu, nguong=None):
-    r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    mx, mn = a.max(-1), a.min(-1)
-    bh = (mx - mn) / np.maximum(mx, 1)
-    if kieu == 'xam':            # chữ xám bạc trên nền đan vàng
-        m = np.clip((.46 - bh) * 9, 0, 1) * np.clip((215 - mx) / 30, 0, 1)
-    elif kieu == 'cau':          # câu đối: chữ nhạt trên son, chân ván loá trắng nên xét cả kênh lục và lam
-        k = int(a.shape[1] * .5) | 1
-        def noi(c):
-            c = ndimage.gaussian_filter(c, .8)
-            return c - nen_mo(c, k, 50)
-        day, ngat = nguong or (14, .75)
-        m = np.clip((np.maximum(noi(g), noi(-b)) / day - ngat) * 2, 0, 1)
-    elif kieu == 'muc':          # chữ mực lam đen trên thếp vàng: nền vàng thì đỏ hơn lam rất nhiều, chữ thì không
-        m = np.clip(((nguong or 62) - (r - b)) / 24, 0, 1) * np.clip((190 - mx) / 30, 0, 1)
-    elif kieu == 'phun':         # chữ phun vàng trên nền nâu đỏ
-        m = np.clip(((g - b) - (nguong or 58)) / 30, 0, 1) * np.clip((r - 140) / 30, 0, 1)
-    return m
-
-
-def gon(m, nho=40):
-    """Bỏ đốm vụn, lấp lỗ kim, làm mép nét mềm."""
-    m = lam_mo(m, 1.1)
-    nhan, n = ndimage.label(m > .45)
-    if n:
-        co = ndimage.sum(np.ones_like(m), nhan, range(1, n + 1))
-        bo = np.isin(nhan, np.nonzero(co < nho)[0] + 1)
-        m[ndimage.binary_dilation(bo, iterations=2)] = 0
-    nguoc, n = ndimage.label(m <= .45)
-    if n:
-        co = ndimage.sum(np.ones_like(m), nguoc, range(1, n + 1))
-        m[np.isin(nguoc, np.nonzero(co < nho * .6)[0] + 1)] = 1
-    return np.clip((lam_mo(m, .8) - .5) * 2.6 + .5, 0, 1)
-
-
-def xoa_vien(m, t, p, d, tr):
-    m[:t] = 0; m[m.shape[0] - p:] = 0; m[:, :d] = 0; m[:, m.shape[1] - tr:] = 0
-    return m
-
-
-def luu(ten, m):
-    os.makedirs(DICH, exist_ok=True)
-    Image.fromarray((np.clip(m, 0, 1) * 255).astype(np.uint8), 'L').save(os.path.join(DICH, ten + '.webp'), lossless=True, quality=100)
+def cau_doi():
+    w, h = 220, 1430
+    mep, le = 16, 40
+    o = (h - 2 * le) / 11
+    for ten, chu in CAU.items():
+        mat = np.asarray(mat_chu(chu, [(w / 2, le + (i + .5) * o) for i in range(11)], (w, h), o * .86, 1.6), float) / 255
+        rng = np.random.default_rng(len(ten))
+        lo = ndimage.gaussian_filter(rng.random((h, w)), 11)
+        lo = (lo - lo.mean()) / lo.std()
+        rgb = np.array((150, 30, 20), float) * (1 + .07 * np.clip(lo, -2, 2))[..., None]          # sơn son loang nhẹ
+        y, x = np.mgrid[0:h, 0:w]
+        vien = np.minimum(np.minimum(x, w - 1 - x), np.minimum(y, h - 1 - y)).astype(float)
+        vang = np.array((214, 156, 52), float)
+        rgb[vien < 5] = vang * .8                                                                # nẹp ngoài, rãnh, chỉ trong
+        rgb[(vien >= 5) & (vien < mep)] *= 1.18
+        rgb[(vien >= mep) & (vien < mep + 3)] = vang
+        bong = np.roll(ndimage.gaussian_filter(mat, 2.0), (4, 3), (0, 1))
+        rgb *= (1 - .45 * bong)[..., None]
+        gy, gx = np.gradient(ndimage.gaussian_filter(mat, 1.4))
+        sang = np.clip(1 + (gx * .9 + gy * 1.4) * 2.2, .6, 1.45)
+        rgb = rgb * (1 - mat[..., None]) + (vang * sang[..., None]) * mat[..., None]
+        Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), 'RGB').save(os.path.join(DICH, ten + '.webp'), 'WEBP', quality=80, method=6)
 
 
 def chinh():
-    # ----- toà Giá Roi -----
-    g = 'ck1.img'
-    luu('ly-the-quoc-su', xoa_vien(gon(mat_na(nan(g, ((712, 108), (1296, 105), (1290, 284), (718, 288)), 1024, 312), 'xam'), 120), 6, 6, 6, 6))
-    luu('dai-phap-su', xoa_vien(gon(mat_na(nan(g, ((906, 436), (1084, 436), (1084, 500), (906, 500)), 512, 200), 'cau', (12, .7)), 30), 3, 3, 3, 3))
-    for ten, tu, w, h, ng in (
-            ('cau-linh-dan', ((157, 110), (243, 112), (180, 1085), (96, 1083)), 128, 1440, None),
-            ('cau-phap-thu', ((1712, 100), (1792, 101), (1842, 1118), (1760, 1117)), 128, 1440, None),
-            ('cau-han-lam', ((681, 634), (718, 634), (709, 916), (672, 914)), 96, 736, (14, 1.15)),
-            ('cau-hai-lap', ((1270, 640), (1306, 640), (1302, 926), (1266, 925)), 96, 736, (14, 1.15))):
-        luu(ten, xoa_vien(gon(mat_na(nan(g, tu, w, h), 'cau', ng), 18), 3, 3, 3, 3))
-    # ----- hai cột sơn thếp đứng hai bên hương án -----
-    luu('cot-trai', xoa_vien(gon(mat_na(nan('v17.jpg', ((48, 0), (196, 0), (190, 866), (36, 866)), 192, 1120), 'muc'), 60), 2, 2, 8, 8))
-    luu('cot-phai', xoa_vien(gon(mat_na(nan('v17.jpg', ((1822, 84), (1878, 84), (1894, 838), (1840, 838)), 96, 1216), 'muc', 48), 16), 2, 2, 6, 6))
+    cuon_thu()
+    bien_gia_roi()
+    cau_doi()
     # Sáu chữ trên khung trước cửa cung cấm (萬古英靈, 嚴肅) tô tay từng nét ở chu_tay.py.
 
 

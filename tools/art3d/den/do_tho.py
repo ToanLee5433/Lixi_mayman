@@ -28,6 +28,33 @@ def an_son(L, W=1.9, D=.72, H=.94):
         L.hop((sx * (W / 2 - .09), .24, 0), (.035, .04, D - .16), SON, .006)
 
 
+def sap_da(L, W=1.40, D=.70, H=.90):
+    """Sập đá xám trước tủ tượng đồng (ảnh AA4, Việt Nam Hương Sắc 10/2025): mặt dày hai đầu cuộn, thân hẹp hơn mặt,
+    chân khoét hai khoang. Mảng chạm nông trên thân là tranh cham-sap-da dựng ở cảnh, ở đây chỉ dựng khối đá."""
+    da, sang, toi = (134, 138, 136, 0), (160, 163, 158, 0), (98, 102, 102, 0)
+    Wb = 1.18
+    L.hop((0, H - .066, 0), (W, .10, D), da, .014)
+    L.hop((0, H - .009, 0), (W + .02, .018, D + .014), sang, .005)
+    L.hop((0, H - .131, 0), (Wb + .07, .03, D - .05), toi, .005)
+    for s in (-1, 1):                                      # hai đầu mặt cuộn lên
+        x = s * (W / 2 + .004)
+        L.ong([(x, H - .004, -D / 2 - .008), (x, H - .004, D / 2 + .008)], [.044, .044], da, canh=L.so(12, 7), muot=1)
+        for z in (D / 2 + .010, -D / 2 - .010):
+            n = L.so(20, 9)
+            L.ong([(x + s * (.036 - .029 * i / n) * math.cos(i * 11 / n), H - .004 + (.036 - .029 * i / n) * math.sin(i * 11 / n), z) for i in range(n)],
+                  [.0055] * n, sang, canh=4, muot=1)
+    y0, y1 = .105, H - .145
+    L.hop((0, (y0 + y1) / 2, 0), (Wb, y1 - y0, D - .10), da, .006)
+    for s in (-1, 1):
+        L.hop((s * (Wb / 2 - .045), .056, 0), (.095, .112, D - .095), da, .008)        # chân
+        L.hop((s * (Wb / 2 - .108), .088, 0), (.035, .042, D - .11), da, .006)        # bậc khoét
+        L.hop((s * (Wb / 2 - .138), .098, 0), (.028, .020, D - .11), da, .004)
+        L.hop((s * .03, .088, 0), (.035, .042, D - .11), da, .006)
+        L.hop((s * (Wb / 2 + .075), .215, -.14), (.13, .43, .30), toi, .012)          # hai trụ đá thấp phía sau
+        L.hop((s * (Wb / 2 + .075), .442, -.14), (.15, .028, .32), da, .006)
+    L.hop((0, .07, 0), (.04, .075, D - .11), da, .006)
+
+
 def binh_hoa(L):
     """Lọ gốm men lam vẽ dây lá."""
     vien = [(0, 0), (.085, 0), (.095, .03), (.13, .14), (.125, .25), (.075, .34), (.055, .4), (.07, .45), (.095, .47), (.075, .48), (0, .47)]
@@ -39,13 +66,20 @@ def binh_hoa(L):
             t = j / k
             muot.append((vien[i][0] + (vien[i + 1][0] - vien[i][0]) * t, vien[i][1] + (vien[i + 1][1] - vien[i][1]) * t))
     muot.append(vien[-1])
-    L.xoay(muot, (0, 0, 0), TRANG, seg=32)
+    L.xoay(muot if L.gan else vien, (0, 0, 0), TRANG, seg=L.so(32, 11))
     # men lam vẽ nét: đai miệng, đai vai, cánh sen chân, dây lá quanh thân và bốn bông cúc
     rr = lambda y: float(np.interp(y, [p[1] for p in vien[1:-1]], [p[0] for p in vien[1:-1]])) + .0016
     P = lambda a, y: (rr(y) * math.sin(a), y, rr(y) * math.cos(a))
     xanh = (30, 60, 150, 1)
     for y, d in ((.022, .004), (.062, .0022), (.285, .0022), (.315, .0045), (.452, .004)):
-        L.vong((0, y, 0), rr(y), rr(y), d, xanh, n=L.so(36, 16), canh=4)
+        if L.gan or y in (.022, .315, .452):
+            L.vong((0, y, 0), rr(y), rr(y), d, xanh, n=L.so(36, 10), canh=L.so(4, 3))
+    if not L.gan:                                           # bản nhẹ: dây lá một vòng và bốn bông, không vẽ li ti
+        day_ = [P(a, .19 + .04 * math.sin(a * 4)) for a in np.linspace(0, 2 * PI, 13)]
+        L.ong(day_, [.006] * len(day_), xanh, canh=3, muot=1)
+        for i in range(4):
+            L.cau(P(PI / 8 + i * PI / 2, .23), (.026, .030, .008), xanh, goc=quay(ry=PI / 8 + i * PI / 2), seg=6)
+        return
     for i in range(12):
         a = i * PI / 6
         L.ong([P(a - .2, .066), P(a - .13, .092), P(a, .108), P(a + .13, .092), P(a + .2, .066)], [.0026] * 5, xanh, canh=4, muot=3)
@@ -69,10 +103,21 @@ def hoa(L, mau=(244, 190, 22, 7), mau2=(255, 222, 70, 7), so=9, cao=.5, rong=.24
     """Bó hoa ly: cành lá và bông sáu cánh; đặt gốc tại miệng lọ."""
     r = np.random.RandomState(hat)
     la = (46, 104, 38, 7)
-    for i in range(so):
+    for i in range(so if L.gan else (so * 2 + 2) // 3):
         a = i * 2.4
         q = rong * math.sqrt((i + .5) / so)
         p = np.array((math.cos(a) * q, cao * (.95 - .45 * q / rong) + r.uniform(-.05, .06), math.sin(a) * q * .7))
+        if not L.gan:                                       # bản nhẹ: cành thẳng gấp, một lá, năm cánh mỗi bông
+            L.ong([(0, -.05, 0), p * (.45, .6, .45), p], [.007, .006, .005], la, canh=3, muot=1)
+            g = p * .45 + (0, .02, 0)
+            ra = np.array((math.cos(a), .25, math.sin(a)))
+            L.ong([g, g + ra * .06, g + ra * .11], [.004, .018, .002], la, canh=3, muot=1)
+            huong = dv(p * (1, 0, 1) + (0, .22, .16))
+            u = dv(np.cross(huong, (0, 1, 0))); v = np.cross(huong, u)
+            for j in range(5):
+                d = u * math.cos(j * 1.2566) + v * math.sin(j * 1.2566)
+                L.ong([p, p + d * .034 + huong * .03, p + d * .064 + huong * .034], [.006, .019, .001], mau if j % 2 else mau2, canh=3, muot=1)
+            continue
         L.ong([(0, -.05, 0), p * (.45, .6, .45), p], [.007, .005], la, canh=4, muot=3)
         for k in range(3 if L.gan else 1):
             g = p * (.35 + k * .18) + (0, .02, 0)
@@ -227,13 +272,13 @@ def sen_den(L):
     mau = ((236, 150, 170, 7), (150, 196, 232, 7), (240, 206, 120, 7), (202, 170, 232, 7))
     for i, (x, y, z) in enumerate(((-.085, .16, .02), (.1, .3, .01), (-.1, .45, .02), (.085, .58, .02), (.02, .75, .01))):
         L.ong([(0, y - .08, 0), (x * .6, y - .05, z), (x, y - .02, z)], [.005, .004], vang, canh=4, muot=3)
-        for lop, (n, mo_, cao) in enumerate(((8, .058, .040), (7, .040, .056), (5, .018, .062))):
+        for lop, (n, mo_, cao) in enumerate(((8, .058, .040), (7, .040, .056), (5, .018, .062))[:3 if L.gan else 2]):
             for j in range(n if L.gan else n - 3):
                 a = j / (n if L.gan else n - 3) * 2 * PI + lop * .45
                 d = np.array((math.cos(a), 0, math.sin(a)))
                 goc_ = np.array((x, y - .012, z))
                 L.ong([goc_, goc_ + d * mo_ * .55 + (0, cao * .14, 0), goc_ + d * mo_ * .94 + (0, cao * .48, 0), goc_ + d * mo_ + (0, cao * .82, 0), goc_ + d * mo_ * .9 + (0, cao * 1.08, 0)],
-                      [.006, .0150, .0158, .0095, .0012], mau[(i + lop) % 4], canh=6, muot=2, det=.42)
+                      [.006, .0150, .0158, .0095, .0012], mau[(i + lop) % 4], canh=L.so(6, 4), muot=L.so(2, 1), det=.42)
         L.cau((x, y + .01, z), .014, (255, 236, 150, 3), seg=8)
     for x, y, s in ((.08, .12, 1), (-.08, .32, -1), (.07, .46, 1)):
         L.ong([(0, y - .04, 0), (x * .6, y + .01, .02), (x * 1.5, y + .03, .02)], [.002, .016, .001], vang, canh=4, det=.2)
@@ -297,7 +342,7 @@ def khung_dai_tu(L):
 
 def mon():
     return {
-        'an_son': Khoi(an_son), 'binh_hoa': Khoi(binh_hoa), 'hoa_vang': Khoi(hoa),
+        'an_son': Khoi(an_son), 'sap_da': Khoi(sap_da), 'binh_hoa': Khoi(binh_hoa), 'hoa_vang': Khoi(hoa),
         'hoa_hong': Khoi(lambda L: hoa(L, (226, 70, 110, 7), (246, 196, 40, 7), 13, .36, .22, 7)),
         'chan_den': Khoi(chan_den), 'lu_huong': Khoi(lu_huong), 'huong_vong': Khoi(huong_vong),
         'buoi': Khoi(lambda L: mam_qua(L, (206, 204, 92, 1), .08, (4, 1), .6)),
