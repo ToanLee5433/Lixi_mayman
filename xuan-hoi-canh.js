@@ -4,8 +4,8 @@
 // Dựng bằng mã, đặt xa làng và xa gian chùa; chỉ tải khi đi lễ hoặc xem hội.
 // Nhà cửa, sân, hồ, cây nằm ở xuan-keo-nha.js; tệp này lo trời, nước, người và trò hội.
 import * as T from './three.js?v=188';
-import { tho, hop, tien, tru, cau, ong, cung } from './xuan-chua.js?v=cd19';
-import { dungKeo } from './xuan-keo-nha.js?v=cd19';
+import { tho, hop, tien, tru, cau, ong, cung } from './xuan-chua.js?v=cd20';
+import { dungKeo } from './xuan-keo-nha.js?v=cd20';
 
 export const ZH = -600;
 const PI = Math.PI;
@@ -80,7 +80,7 @@ float zz=vW.z-(${ZH}.);
 if(zz>3.&&zz<30.&&R.z<-.02){float s=(zz-1.5)/-R.z,h=s*R.y+a*.11,x=p.x+s*R.x+a*.05,ax=abs(x),m=0.;vec3 b=vec3(.028,.055,.022);
 if(h<1.5+.55*sin(x*1.7)+.4*sin(x*.63+2.)&&ax<40.)m=1.;
 if(abs(ax-16.)<1.2&&h<3.3){b=vec3(.15,.14,.12);m=1.;}
-if(ax<4.4&&h<2.4){b=vec3(.06,.034,.02);m=1.;}else if(ax<5.4&&h>=2.4&&h<4.4-max(0.,ax-3.)*1.1){b=vec3(.17,.055,.028);m=1.;}
+if(ax<3.9&&h<2.4){b=vec3(.06,.034,.02);m=1.;}else if(ax<4.7&&h>=2.4&&h<4.4-max(0.,ax-2.6)*1.1){b=vec3(.17,.055,.028);m=1.;}
 if(abs(ax+a*.05-9.6)<.16&&h<12.5){b=vec3(.12,.09,.07);m=.32;}
 if(h>11.1&&h<12.4){if(x>9.7&&x<11.5){b=vec3(.45,.025,.018);m=1.;}else if(x>-9.4&&x<-7.9){b=mix(vec3(.03,.09,.34),vec3(.6,.4,.02),step(.5,fract(x*1.7)));m=1.;}}
 ngay=mix(ngay,b,m*.62*(1.-fr*.35));}
@@ -208,13 +208,14 @@ export function dungHoi(uCam, uT, { nhe = false } = {}) {
     const AO = ['#8a2a1c', '#5a2a6a', '#1e4a7a', '#2a6a4a', '#b06a14', '#6a3a1a', '#a8304a', '#2a2a3a', '#c89a2a', '#e8e0cc'];
 
     // ----- Trời, đất, ba hồ -----
-    { const g = new T.SphereGeometry(190, 32, 16), m = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: { uDem: U.uDem, uT }, vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: troiFS }), o = new T.Mesh(g, m); o.renderOrder = -1; o.frustumCulled = false; goc.add(o); rac.push(g, m); }
+    { const g = new T.SphereGeometry(190, 32, 16), m = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: { uDem: U.uDem, uT }, vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}', fragmentShader: troiFS }), o = new T.Mesh(g, m); o.renderOrder = -1; o.frustumCulled = false; goc.add(o); rac.push(g, m); }
     // Đất, ba hồ, toàn bộ nhà cửa, cây và biển theo mặt bằng chùa (xuan-keo-so-do.js).
     const nuoc = new T.ShaderMaterial({ uniforms: U, vertexShader: 'varying vec3 vW,vN;void main(){vN=vec3(0.,1.,0.);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}', fragmentShader: nuocFS }); rac.push(nuoc);
     const keo = dungKeo({ goc, luoi, nhom, rac, nhe, nuoc });
     // Thiêu Hương: đôi ngựa thờ hồng (đỏ son, theo trang của chùa) và bạch đứng trên bệ có bánh, đủ bờm, đuôi, yên cương và tua; quay chếch vào gian giữa
-    for (const [sd, mau, bom, yen] of [[-1, '#b02c18', '#ece6d8', '#1a1210'], [1, '#e9e3d5', '#b9ac93']]) { const g = nhom(t => nguaTho(t, mau, bom, yen)); g.position.set(sd * 4.3, .3, -50.9); g.rotation.y = -sd * .75; }
-    const co = tho(); let iCo = 0; for (const s of [-1, 1]) { for (const x of [5, 13, 20]) coHoi(co, s * x - (s < 0 ? .7 : 0), 3.75, 2.9, iCo++); for (const z of [-5, -10, -15]) coHoi(co, s * 15.3 - (s < 0 ? .8 : 0), z, 3.2, iCo++); for (const z of [7, 14, 21]) coHoi(co, s * 45.3 - (s < 0 ? .8 : 0), z, 3.0, iCo++); } for (const x of [-9.5, 8.8]) coHoi(co, x, -19, 3.8, iCo++);
+    // Ngựa đứng ở hiên, hai đầu, đầu quay vào giữa. Ngày rước thì ngựa theo đoàn nên hiên để trống.
+    const nguaHien = [[-1, '#b02c18', '#ece6d8', '#1a1210'], [1, '#e9e3d5', '#b9ac93']].map(([sd, mau, bom, yen]) => { const g = nhom(t => nguaTho(t, mau, bom, yen)); g.position.set(sd * 4.69, .3, -50.4); g.rotation.y = -sd * 1.42; return g; });
+    const co = tho(); let iCo = 0; for (const s of [-1, 1]) { for (const x of [5, 13, 20]) coHoi(co, s * x - (s < 0 ? .7 : 0), 3.75, 2.9, iCo++); for (const z of [-5, -10, -15]) coHoi(co, s * 15.3 - (s < 0 ? .8 : 0), z, 3.2, iCo++); for (const z of [7, 14, 21]) coHoi(co, s * 42 - (s < 0 ? .8 : 0), z, 3.0, iCo++); } for (const x of [-9.5, 8.8]) coHoi(co, x, -19, 3.8, iCo++);
     for (const z of [-9, -14.5]) { co.them(ong(cung(20, u => [-15.6 + u * 31.2, 3.7 - Math.sin(u * PI) * .6, z]), .012, 3), '#3a1a10', 0); for (const s of [-1, 1]) co.them(ong([[s * 15.6, 0, z], [s * 15.6, 3.75, z]], .05, 5), '#6a4020', 0); for (let i = 1; i < 18; i++) { const u = i / 18; co.them(cau(6), '#ff4a1c', 3, { p: [-15.6 + u * 31.2, 3.48 - Math.sin(u * PI) * .6, z], s: [.17, .2, .17] }); } }
     const coG = new T.Group(); luoi(co, coG); goc.add(coG);
 
@@ -230,7 +231,7 @@ export function dungHoi(uCam, uT, { nhe = false } = {}) {
     }
     const dam = xem.map(t => { const g = new T.Group(); luoi(t, g); goc.add(g); return g; });
     // ngày thường: vài người đi lễ rải rác, người đứng ngắm hồ, người ngồi nghỉ bên hành lang
-    const thuong = nhom(t => { for (const [x, z, h] of [[-2.6, 41, 2.6], [2.9, 35.5, -.4], [-13, 28.8, PI], [-12.3, 28.6, PI - .4], [43.4, 14, -1.9], [-14.2, -7, 1.7], [-13.6, -7.7, 1.2], [8.4, -15, -.6], [-1.8, -16.4, PI - .3], [10.4, -30, -1.4], [-4.4, -39.8, .5], [10.8, -63, -2], [4.6, -39.6, PI + .4], [5.3, -39.2, PI - .2], [-7.4, -70.4, .2], [-5.6, -70.2, 2.6], [3.4, -69.4, -2.7], [4.1, -69, 2.9], [-2.2, -79, .4], [10.6, -50, PI], [2.4, -97.2, PI - .3], [-9, -95.6, 2.4]]) nguoi(t, x, 0, z, h, { ao: chon(['#6a4426', '#3a3a4a', '#5a2a6a', '#1e4a7a', '#7a3a2a']), mu: r() < .4 ? 'non' : 'khan', cao: .86 + r() * .18, tay: r() < .3 ? 'truoc' : 'xuoi' }); });
+    const thuong = nhom(t => { for (const [x, z, h] of [[-2.6, 41, 2.6], [2.9, 35.5, -.4], [-13, 29.9, PI], [-12.3, 29.7, PI - .4], [41.7, 14, -1.9], [-14.2, -7, 1.7], [-13.6, -7.7, 1.2], [8.4, -15, -.6], [-1.8, -15.3, PI - .3], [10.55, -30, -1.4], [-4.4, -39.8, .5], [10.55, -63, -2], [4.6, -39.6, PI + .4], [5.3, -39.2, PI - .2], [-7.4, -70.4, .2], [-5.6, -70.2, 2.6], [3.4, -69.4, -2.7], [4.1, -69, 2.9], [-2.2, -79, .4], [10.65, -50, PI], [2.4, -97.2, PI - .3], [-9, -95.6, 2.4]]) nguoi(t, x, 0, z, h, { ao: chon(['#6a4426', '#3a3a4a', '#5a2a6a', '#1e4a7a', '#7a3a2a']), mu: r() < .4 ? 'non' : 'khan', cao: .86 + r() * .18, tay: r() < .3 ? 'truoc' : 'xuoi' }); });
 
     // ----- Hội xuân -----
     const xuan = new T.Group(); goc.add(xuan);
@@ -264,7 +265,7 @@ export function dungHoi(uCam, uT, { nhe = false } = {}) {
     // ----- Hội thu: đám rước theo thứ tự Cục Di sản liệt kê, đi vòng ra mạn Đông hồ rồi về mạn Tây -----
     // Đường đi qua cửa giữa tam quan nội rồi quanh đầu hồ là cách dựng lại, chưa tìm được nguồn tả lộ trình.
     const thu = new T.Group(); goc.add(thu);
-    const DUONG = [[0, -16], [0, 2.2], [1.6, 2.5], [43.6, 2.5], [43.6, 29], [0, 29], [-43.6, 29], [-43.6, 2.5], [-1.6, 2.5], [0, 2.2]];
+    const DUONG = [[0, -16], [0, 2.2], [1.6, 2.5], [40.3, 2.5], [40.3, 28.5], [0, 28.5], [-40.3, 28.5], [-40.3, 2.5], [-1.6, 2.5], [0, 2.2]];
     const doan = DUONG.map((a, i) => { const b = DUONG[(i + 1) % DUONG.length]; return { a, b, l: Math.hypot(b[0] - a[0], b[1] - a[1]) }; }), DAI = doan.reduce((s, d) => s + d.l, 0);
     const tren = s => { s = ((s % DAI) + DAI) % DAI; for (const d of doan) { if (s <= d.l) { const u = s / d.l; return [d.a[0] + (d.b[0] - d.a[0]) * u, d.a[1] + (d.b[1] - d.a[1]) * u]; } s -= d.l; } return DUONG[0]; };
     const hang = []; let lui = 0;
@@ -313,11 +314,12 @@ export function dungHoi(uCam, uT, { nhe = false } = {}) {
         /** Chỗ đoàn rước đang đi (ở khoảng giữa đoàn), để máy quay bám theo. */
         giuaDoan(t) { return tren(S0 + (t - (lucVao ?? t)) * .55 - 15); },
         thuyen() { return [coCoc.position.x, coCoc.position.z]; },
-        /** c: { hoi: 'xuan' | 'thu' | 'phuon', dem: đêm rằm, bep: 0..1 } */
+        /** c: { hoi: 'xuan' | 'thu' | 'phuon', leHoi: hôm nay là ngày lễ, dem: đêm rằm, bep: 0..1 } */
         ve(c, t, themLua) {
             const laDem = c.hoi === 'thu' && c.dem; U.uDem.value += ((laDem ? 1 : 0) - U.uDem.value) * .08;
             phuon.visible = c.hoi === 'thu' || c.hoi === 'phuon'; xuan.visible = c.hoi === 'xuan'; thu.visible = c.hoi === 'thu' && !laDem; dem.visible = laDem;
             keo.sang(U.uDem.value); keo.cua(c.hoi === 'thu');
+            keo.le(!!(c.hoi || c.leHoi)); for (const g of nguaHien) g.visible = !(c.hoi === 'thu' && !c.dem);
             const theoDe = !c.hoi && c.de; if (theoDe) U.uDe.value.set(c.de.x, c.de.y, c.de.z); doiVat(!!theoDe);
             coG.visible = !!c.hoi; thuong.visible = !c.hoi; dam.forEach((g, i) => { g.visible = !!c.hoi; g.position.y = Math.abs(Math.sin(t * (2.2 + i * .35) + i * 1.9)) * .045; });
             if (xuan.visible) {

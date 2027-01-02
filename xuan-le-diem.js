@@ -1,6 +1,6 @@
 // Chỗ đặt lễ và góc máy của các ban trong buổi đi lễ chùa Keo. Cảnh chùa, đền dựng ở xuan-chua.js, xuan-hoi-canh.js: khi ban dời chỗ thì chỉ sửa ở đây.
 import * as T from './three.js?v=188';
-import { tho, hop, tien, tru, cau } from './xuan-chua.js?v=cd19';
+import { tho, hop, tien, tru, cau } from './xuan-chua.js?v=cd20';
 
 // may: [máy x, y, z, nhìn x, y, z, góc mở]. Chùa Phật tính theo gốc cửa chùa (Z0), đền Thánh theo gốc quần thể (ZH).
 // Ở ngoài trời, xuan.js đẩy khung hình lên cho khỏi bị bảng việc che, nên điểm nhìn đặt cao hơn án khoảng nửa đơn vị.
@@ -13,7 +13,7 @@ export const DIEM = {
         may: [0, 2.4, -42.9, 0, 1.85, -46.6, 58], che: [-1.1, 1.1, 1.1, 1.75, -46.8, -46.2], tam: [0, -46.6], tu: [0, .6, -44.6],   // tu: chỗ món lễ bay lên từ tay người dâng
         mon: { hoa: [-.66, 1.19, -46.42], xoi: [-.34, 1.19, -46.36], nuoc: [0, 1.19, -46.3], oan: [.34, 1.19, -46.38], qua: [.68, 1.19, -46.44] }
     },
-    congDong: { may: [0, 2.3, -49.4, 0, 1.25, -52.4, 50], che: [-.7, .7, .7, 2.1, -52.9, -51.9], tam: [0, -52.4] }
+    congDong: { may: [0, 1.9, -49.4, 0, 1.58, -52.4, 54], che: [-.7, .7, .7, 2.1, -52.9, -51.9], tam: [0, -52.4] }
 };
 
 const VE = {
