@@ -116,6 +116,25 @@ Mỗi thẻ ghi thêm tên quen trong Ma Sói (Tiên Tri, Bảo Vệ, Phù Thủ
 
 | Số người | Sói | Vai làng | Phe thứ ba |
 | --- | --- | --- | --- |
-| 6 đến 8 | 2 | Thầy Bói, Dựng Nêu hoặc Bà Lang, Đốt Pháo, Bà Con | Tối đa Thằng Bờm, từ 7 người |
-| 9 đến 12 | 3 | Thêm Bà Mối, Cụ Thượng Thọ hoặc Trưởng Thôn, 1 đến 2 vai dò tin | Đúng một vai (Bà Mất Gà từ 10) |
-| 13 đến 16 | 4 | Thêm Tuần Đinh, 2 đến 3 vai dò tin | Tối đa hai: một vai đấu phiếu, một vai đi săn |
+| 6 đến 8 | 6 người: 1. Từ 7 người: 2 | Thầy Bói, Dựng Nêu hoặc Bà Lang, Đốt Pháo, Bà Con | Tối đa Thằng Bờm, từ 7 người |
+| 9 đến 12 | 2 tới 11 người, 3 từ 12 người | Thêm Bà Mối, Cụ Thượng Thọ hoặc Trưởng Thôn, 1 đến 2 vai dò tin | Đúng một vai (Bà Mất Gà từ 10) |
+| 13 đến 16 | 3, thử thêm 4 khi 15 đến 16 | Thêm Tuần Đinh, 2 đến 3 vai dò tin | Tối đa hai: một vai đấu phiếu, một vai đi săn |
+
+Số sói đã kiểm lại: [luật Village](https://rulespal.com/werewolves-miller-hollow-village/rulebook) ghi 8 đến 11 người 2 sói, 12 đến 18 người 3 sói; [bản Best Of](https://rulespal.com/werewolves-miller-hollow-best-of/rulebook) khuyên không quá một phần tư. Các bộ dựng sẵn đang có 3 sói ở làng 9 đến 11 người là do cân theo bộ vai cũ, phải mô phỏng lại từ mức 2 sói.
+
+## Bác Hàng Xóm và Thím Nấu Rượu: ai biết gì, lúc nào
+
+Bác Hàng Xóm, theo vai Empath của [Blood on the Clocktower](https://wiki.bloodontheclocktower.com/Empath) và Bear Tamer của Thiên Hắc:
+
+- Sáng nào chỉ riêng bác nhận thư: tên hai người còn sống ngồi gần nhất hai bên, và trong hai người đó có mấy sói (0, 1 hay 2). Không biết là ai.
+- Tính sau khi đã trừ người mất trong đêm. Ghế người đã bị loại thì bỏ qua, tính người còn sống kế tiếp. Làng còn hai người thì chỉ có một hàng xóm.
+- Sói Đội Nón đếm là dân, người bị Sói Vu Oan đổ tội đếm là sói, Sói Ăn Mảnh đếm là sói.
+- Bác say hoặc làng mất phép thì không có tin.
+
+Thím Nấu Rượu, theo vai Escort chặn lượt của Town of Salem (các trang luật Thiên Hắc đã đọc không có vai chặn lượt đêm):
+
+- Đêm thím chọn một người, không phải mình, không lặp người hai đêm liền. Người đó vẫn bấm chọn như thường, nhưng lượt không được tính, nên đêm không lộ gì.
+- Sáng ra người được mời nhận thư "say mèm, đêm qua không làm được gì", kể cả người vốn không có phép, nên thư không cho biết ai có phép. Không ghi ai mời.
+- Thím chỉ biết mình đã mời ai. Thím không được báo người đó có phép hay không. Cả làng không được báo gì.
+- Say chỉ chặn việc làm ban đêm. Không tắt phép bị động (Cụ chịu một lần cắn, Đốt Pháo, Trưởng Thôn phiếu đôi), không cấm nói và bỏ phiếu.
+- Say thì không tốn bình thuốc hay gậy. Một sói say thì cả bầy vẫn đi săn; say hết bầy thì đêm đó không ai bị cắn.
