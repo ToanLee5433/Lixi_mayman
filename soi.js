@@ -427,6 +427,7 @@ const Soi = (() => {
         }
         function veGhe() {
             const ul = $('ghe'), con = new Set();
+            ul.classList.toggle('soi-dong', v.ghe.filter(g => g?.choi).length >= 10); // làng đông thì bảng tên nhỏ lại
             v.ghe.forEach((g, i) => {
                 if (!g || !(g.choi || v.pha === 'cho')) return;
                 con.add(i);
@@ -540,11 +541,11 @@ const Soi = (() => {
         const dauDe = (chu, phu = '') => `<div class="soi-dau-de"><b>${chu}</b>${phu ? `<span>${phu}</span>` : ''}</div>`;
         const taoThe = () => {
             const me = toi();
-            return `<div class="soi-tao"><b>Bạn đã lên trời làm Táo</b><span>${me.thien ? 'Thiên nhãn đang mở: bạn thấy hết. Đừng mách người dưới trần nha.' : me.so ? 'Còn một lá phiếu sớ. Đoán sói ở dưới để cuối ván lãnh giải.' : 'Đoán sói ở dưới để cuối ván lãnh giải.'}</span></div>`;
+            return `<div class="soi-tao"><b>Bạn đã lên trời làm Táo</b><span>${me.thien ? 'Bạn thấy hết rồi. Đừng mách người dưới trần nha.' : me.so ? 'Còn một lá phiếu sớ.' : 'Đoán trúng sói thì cuối ván lãnh giải.'}</span></div>`;
         };
         const hanhTao = () => {
             const me = toi();
-            return `<div class="soi-hang"><button type="button" class="btn soi-banh" data-a="banh">Gói bánh · ${me.banhChung || 0}</button>${me.thien ? '' : `<button type="button" class="btn" data-a="thien">Mở thiên nhãn</button>`}</div>${ban.local ? '<button type="button" class="btn btn-gold btn-block" data-a="tua">Tua tới hết ván</button>' : ''}`;
+            return `<div class="soi-hang soi-tao-nut"><button type="button" class="btn soi-banh" data-a="banh">Gói bánh · ${me.banhChung || 0}</button>${me.thien ? '' : `<button type="button" class="btn" data-a="thien">Thiên nhãn</button>`}${ban.local ? '<button type="button" class="btn btn-gold" data-a="tua">Tua hết ván</button>' : ''}</div>`;
         };
         /** Chữ và nút của chặng đang chơi (người và cảnh đã nằm trên sân khấu). */
         function veChang() {
