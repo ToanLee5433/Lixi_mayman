@@ -4,7 +4,7 @@
 import * as T from './three.js?v=188';
 import { napKho, dungDenThanh } from './xuan-den-thanh.js?v=cd26';
 import { tai } from './chay-canh.js?v=viec1';
-import { tho, hop, tien, tru, datTamBao, datBanBen } from './xuan-chua.js?v=cd26';
+import { tho, hop, tien, tru, datTamBao, datBanBen, mangTot } from './xuan-chua.js?v=cd26';
 
 const TI_LE = .72, SAN = .3;   // SAN: mặt nền các toà
 
@@ -72,7 +72,7 @@ export async function baySoSinh(goc, { vat, rac, uCam, nhe }) {
     return () => {
         nhom.updateWorldMatrix(true, false); const o = giua.setFromMatrixPosition(nhom.matrixWorld), xa = Math.hypot(uCam.value.x - o.x, uCam.value.z - o.z);
         nhom.visible = xa < 16;
-        if (!nhe && !dep && xa < 3.5) dep = lay('', 'gan').then(() => { nhom.remove(...tam); }).catch(e => console.warn(e));
+        if (!nhe && !dep && xa < 3.5) dep = !mangTot('chua-so-sinh') ? true : lay('', 'gan').then(() => { nhom.remove(...tam); }).catch(e => console.warn(e));
     };
 }
 

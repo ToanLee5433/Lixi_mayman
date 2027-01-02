@@ -206,6 +206,14 @@ const chamRong = () => anh(1024, 320, (c, w, h) => {
 const chuTho = (nen = '#17204a') => anh(256, 256, (c, w) => { c.fillStyle = nen; c.fillRect(0, 0, w, w); c.strokeStyle = '#4a1c10'; c.lineWidth = 15; c.strokeRect(8, 8, w - 16, w - 16); c.lineWidth = 11; c.beginPath(); c.arc(w / 2, w / 2, 92, 0, 7); c.stroke(); for (let i = 0; i < 8; i++) { const a = i * PI / 4; c.beginPath(); c.moveTo(w / 2 + Math.cos(a) * 44, w / 2 + Math.sin(a) * 44); c.lineTo(w / 2 + Math.cos(a) * 180, w / 2 + Math.sin(a) * 180); c.stroke(); } c.beginPath(); c.arc(w / 2, w / 2, 44, 0, 7); c.stroke(); c.strokeRect(w / 2 - 20, w / 2 - 20, 40, 40); });
 
 // ---------- Dựng cảnh ----------
+/** Có nên tải thêm bản đẹp của gói này không (cả chùa chừng 6 MB): không khi bật tiết kiệm dữ liệu, mạng được máy báo là chậm,
+ *  hay bản nhẹ vừa tải quá 2,5 giây. iPhone không báo loại mạng nên phải đo; lấy từ bộ nhớ máy thì gần 0 giây, coi như mạng tốt. */
+export const mangTot = goiTen => {
+    const m = navigator.connection;
+    if (m?.saveData || (m?.effectiveType && m.effectiveType !== '4g')) return false;
+    const lan = performance.getEntriesByType('resource').filter(e => e.name.includes(`/${goiTen}-nhe.bin`)).at(-1);
+    return !lan || lan.duration < 2500;
+};
 export function dungChua(uCam, uT, { nhe = false } = {}) {
     const goc = new T.Group(); goc.position.z = Z0; const rac = [];
     const DEN = nhe ? 6 : 12, FS = vatFS(DEN);
@@ -290,7 +298,7 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
             xep((ten, x, y, z, co, ngang = 1) => { for (const q of kho[ten] || []) if (q.n === khuc) { const m = new T.Mesh(q.g, matTuong); m.position.set(x, y, z); m.scale.set(co * ngang, co, co * ngang); trong.add(m); cac.push(m); } });
             return cac;
         });
-        return lay('-nhe', 'xa').then(tam => { if (!nhe) hang = hang.then(() => lay('', 'gan')).then(() => { trong.remove(...tam); }).catch(e => console.warn(e)); });
+        return lay('-nhe', 'xa').then(tam => { if (!nhe && mangTot(goiTen)) hang = hang.then(() => lay('', 'gan')).then(() => { trong.remove(...tam); }).catch(e => console.warn(e)); });
     };
     napTuong('chua-tuong', datTamBao).catch(e => console.warn(e));
     // bệ gỗ kê sau hàng trên của ban Đức Ông
