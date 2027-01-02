@@ -43,7 +43,7 @@ const tamGiac = (a, b, c, n) => ({ p: [...a, ...b, ...c], n: [...n, ...n, ...n],
  * Mái ngói, nóc chạy theo trục x. chia: phần mái bốn phía tính từ giọt tranh lên (0 = mái hai dốc bít đốc).
  * nhac: độ vểnh của góc đao; kim: có con kìm hai đầu nóc.
  */
-function mai(t, { x = 0, y, z = 0, w, d, cao, chia = .58, nhac = .5, mau = NGOI, kim = true, nhe = false, day = false }) {
+function mai(t, { x = 0, y, z = 0, w, d, cao, chia = .58, nhac = .5, mau = NGOI, kim = true, nhe = false, day = false, voi = VOI, noc = NOC }) {
     const W = w / 2, D = d / 2, Rr = chia ? Math.max(W * .4, W - D * .72) : W, g = chia;
     const nuaW = v => g && v < g ? W - (W - Rr) * (v / g) : Rr, Y = (u, v) => y + cao * (.52 * v + .48 * v * v) + nhac * Math.pow(Math.abs(u), 5) * Math.pow(1 - v, 3);
     const n = nhe ? 8 : 12, m = nhe ? 5 : 8, canhVien = nhe ? 3 : 4, hang = j => !g ? j : j < .5 ? j * 2 * g : g + (j - .5) * 2 * (1 - g);
@@ -56,17 +56,17 @@ function mai(t, { x = 0, y, z = 0, w, d, cao, chia = .58, nhac = .5, mau = NGOI,
         // đầu hồi: vỉ gỗ, hai bờ chảy quét vôi, miếng che nóc chạm
         const ya = Y(0, g), yc = Y(0, 1), dz = D * (1 - g), gx = x + s * (Rr - .03);
         t.them(tamGiac([gx, ya, z + dz], [gx, ya, z - dz], [gx, yc, z], [s, 0, 0]), GO_DAM, 6);
-        for (const k of [1, -1]) t.them(ong(cung(6, a => { const v = g + (1 - g) * a; return [x + s * (Rr + .08), Y(0, v) + .03, z + k * D * (1 - v)]; }), .095, 5), VOI, 8);
-        t.them(cau(8), VOI, 8, { p: [x + s * (Rr + .1), yc - .34 * Math.min(1, cao), z], s: [.07, .24 * Math.min(1, cao), .16 * Math.min(1, cao)] });
+        for (const k of [1, -1]) t.them(ong(cung(6, a => { const v = g + (1 - g) * a; return [x + s * (Rr + .08), Y(0, v) + .03, z + k * D * (1 - v)]; }), .095, 5), voi, 8);
+        t.them(cau(8), voi, 8, { p: [x + s * (Rr + .1), yc - .34 * Math.min(1, cao), z], s: [.07, .24 * Math.min(1, cao), .16 * Math.min(1, cao)] });
         // bờ guột và đầu đao cong ở bốn góc
         for (const k of [1, -1]) {
-            if (g) t.them(ong(cung(8, a => { const v = g * (1 - a); return [x + s * nuaW(v), Y(1, v) + .06, z + k * D * (1 - v)]; }), .095, 5), NOC, 8);
-            if (g && nhac > .2) { const c = [x + s * W, Y(1, 0) + .02, z + k * D], q = (a, b) => [c[0] + s * a, c[1] + b, c[2] + k * a]; t.them(day ? ong([c, q(.18, .09), q(.28, .24), q(.22, .36)], a => .18 - .1 * a, 5) : ong([c, q(.2, .12), q(.3, .36), q(.22, .56), q(.08, .52)], a => .11 - .08 * a, 5), NOC, 8); }
+            if (g) t.them(ong(cung(8, a => { const v = g * (1 - a); return [x + s * nuaW(v), Y(1, v) + .06, z + k * D * (1 - v)]; }), .095, 5), noc, 8);
+            if (g && nhac > .2) { const c = [x + s * W, Y(1, 0) + .02, z + k * D], q = (a, b) => [c[0] + s * a, c[1] + b, c[2] + k * a]; t.them(day ? ong([c, q(.18, .09), q(.28, .24), q(.22, .36)], a => .18 - .1 * a, 5) : ong([c, q(.2, .12), q(.3, .36), q(.22, .56), q(.08, .52)], a => .11 - .08 * a, 5), noc, 8); }
         }
     }
     // bờ nóc và con kìm
     const yr = Y(0, 1);
-    t.them(hop(Rr * 2, .26, .2), NOC, 8, { p: [x, yr + .09, z] }); t.them(hop(Rr * 2 + .06, .07, .28), DA_DAM, 8, { p: [x, yr + .25, z] });
+    t.them(hop(Rr * 2, .26, .2), noc, 8, { p: [x, yr + .09, z] }); t.them(hop(Rr * 2 + .06, .07, .28), DA_DAM, 8, { p: [x, yr + .25, z] });
     if (kim) for (const s of [1, -1]) { t.them(ong([[x + s * (Rr - .05), yr + .14, z], [x + s * (Rr + .16), yr + .36, z], [x + s * (Rr + .06), yr + .66, z], [x + s * (Rr - .2), yr + .68, z], [x + s * (Rr - .22), yr + .52, z]], a => .15 - .1 * a, 6), DA_DAM, 8); t.them(cau(8), DA_DAM, 8, { p: [x + s * (Rr - .05), yr + .26, z], s: [.17, .17, .13] }); }
 }
 
@@ -172,7 +172,7 @@ function hanhLang(t, x0, z0, x1, z1, gian, trong, nhe, thong = []) {
     for (let i = 0; i <= gian; i++) { const a = -dai / 2 + .1 + i * (dai - .2) / gian; cot(q, a, s * (ngang / 2 - .25), h, .12, nen); cot(q, a, -s * (ngang / 2 - .25), h, .12, nen); q.them(ong([[a, h - .02, s * (ngang / 2 - .25)], [a, h + .16, s * (ngang / 2 + .18)]], .07, 4), GO, 6); }
     for (const b of [s, -s]) q.them(hop(dai, .15, .16), GO_DAM, 6, { p: [0, h + nen, b * (ngang / 2 - .25)] });
     // ván bưng phía ngoài: từng gian một, có gờ nẹp
-    for (let i = 0; i < gian; i++) { if (thong.includes(i)) continue; const a = -dai / 2 + .1 + (i + .5) * (dai - .2) / gian, r = (dai - .2) / gian - .2; q.them(hop(r, van, .08), GO, 6, { p: [a, nen + van / 2, -s * (ngang / 2 - .25)] }); q.them(hop(r, .08, .13), GO_DAM, 6, { p: [a, nen + .8, -s * (ngang / 2 - .25)] }); q.them(hop(r, .08, .13), GO_DAM, 6, { p: [a, nen + van, -s * (ngang / 2 - .25)] }); }
+    for (let i = 0; i < gian; i++) { const a = -dai / 2 + .1 + (i + .5) * (dai - .2) / gian, r = (dai - .2) / gian - .2; if (thong.includes(i)) { const cua = .92, c = (r - cua) / 2, zc = -s * (ngang / 2 - .25); for (const k of [-1, 1]) { q.them(hop(c, van, .08), GO, 6, { p: [a + k * (cua + c) / 2, nen + van / 2, zc] }); q.them(hop(.09, h - .08, .15), GO_DAM, 6, { p: [a + k * cua / 2, nen + (h - .08) / 2, zc] }); } q.them(hop(cua + .09, .1, .15), GO_DAM, 6, { p: [a, nen + 1.48, zc] }); q.them(hop(.06, 1.42, cua - .06), GO_BAC, 6, { p: [a - cua / 2 + .07, nen + .73, zc - s * (cua / 2 + .02)] }); continue; } q.them(hop(r, van, .08), GO, 6, { p: [a, nen + van / 2, -s * (ngang / 2 - .25)] }); q.them(hop(r, .08, .13), GO_DAM, 6, { p: [a, nen + .8, -s * (ngang / 2 - .25)] }); q.them(hop(r, .08, .13), GO_DAM, 6, { p: [a, nen + van, -s * (ngang / 2 - .25)] }); }
     mai(q, { y: h + .26, w: dai + .3, d: ngang + 1.15, cao: 1.05, chia: 0, nhac: .06, mau: NGOI_CU, kim: false, nhe });
 }
 
@@ -354,13 +354,14 @@ export function dungKeo({ goc, luoi, nhom, rac, nhe = false, nuoc }) {
             const GZ = -75.5; // chừa sân giữa Thượng Điện và gác chuông như trong ảnh chụp
             nha.them(hop(6.6, .4, 6.9), DA_, 8, { p: [0, .2, GZ] }); nha.them(hop(6.9, .16, 7.2), DA_DAM, 8, { p: [0, .08, GZ] }); for (let i = 0; i < 2; i++) nha.them(hop(1.4, .13, .3), DA_, 8, { p: [0, .07 + (1 - i) * .13, GZ + 3.6 + i * .27] });
             for (const x of [-1.25, 1.25]) for (const z of [-1.3, 1.3]) { nha.them(tien([[0, 0], [.46, 0], [.4, .18], [.3, .3], [0, .3]], 12), DA_, 8, { p: [x, .4, GZ + z] }); nha.them(ong([[x, .66, GZ + z], [x * .95, 3.6, GZ + z * .95], [x * .9, 6.9, GZ + z * .9]], u => .25 - .09 * u, 9), GO, 6); }
-            const GO_XAM = '#5c4738', GO_XAM_DAM = '#3a2b21', NGOI_GAC = '#6c3524';   // gỗ lim bạc nắng ngả nâu, ngói loang rêu sẫm (ảnh hiện trạng)
+            const BO_GAC = '#554a40', BO_GAC_V = '#93897a', GO_XAM = '#5c4738', GO_XAM_DAM = '#3a2b21', NGOI_GAC = '#6c3524';   // gỗ lim bạc nắng ngả nâu, ngói loang rêu sẫm (ảnh hiện trạng)
             const quanh = (nuaX, nuaZ, y, cao, buoc, lan, cacMat = [-nuaZ, nuaZ]) => {
                 for (let x = -nuaX; x <= nuaX + .01; x += nuaX * 2 / Math.round(nuaX * 2 / buoc)) for (const z of cacMat) nha.them(hop(.08, cao, .08), GO_BAC, 6, { p: [x, y + cao / 2, GZ + z] });
                 for (let z = -nuaZ; z <= nuaZ + .01; z += nuaZ * 2 / Math.round(nuaZ * 2 / buoc)) for (const s of [-nuaX, nuaX]) nha.them(hop(.08, cao, .08), GO_BAC, 6, { p: [s, y + cao / 2, GZ + z] });
                 if (lan) for (const yy of [y, y + cao]) { for (const z of cacMat) nha.them(hop(nuaX * 2 + .1, .09, .1), GO_DAM, 6, { p: [0, yy, GZ + z] }); for (const s of [-nuaX, nuaX]) nha.them(hop(.1, .09, nuaZ * 2 + .1), GO_DAM, 6, { p: [s, yy, GZ] }); }
             };
             for (const [x, z] of [[-2.9, -3.05], [-1, -3.05], [1, -3.05], [2.9, -3.05], [-2.9, 3.05], [-1, 3.05], [1, 3.05], [2.9, 3.05], [-2.9, -1.05], [-2.9, 1.05], [2.9, -1.05], [2.9, 1.05]]) cot(nha, x, GZ + z, 1.8, .16, .4);
+            for (const x of [-1.08, 1.08]) for (const z of [-1.12, 1.12]) cot(nha, x, GZ + z, 6.09, .228, .4); // bốn cột cái suốt ba tầng
             // tầng một: lan can cao 1,25 m, mặt Nam chừa ba lối vào rộng 1,3 m
             quanh(2.86, 3.0, .52, .87, .24, true, [-3]);
             for (const [a, b] of [[-2.86, -2.4], [-1.5, -.46], [.46, 1.5], [2.4, 2.86]]) { for (const yy of [.52, 1.39]) nha.them(hop(b - a, .09, .1), GO_DAM, 6, { p: [(a + b) / 2, yy, GZ + 3] }); for (let x = a + .06; x < b; x += .22) nha.them(hop(.08, .87, .08), GO_BAC, 6, { p: [x, .955, GZ + 3] }); }
@@ -371,31 +372,31 @@ export function dungKeo({ goc, luoi, nhom, rac, nhe = false, nuoc }) {
             const cotGac = (nua, y0, y1) => { for (const x of [-nua, 0, nua]) for (const z of [-nua, 0, nua]) if (x || z) nha.them(ong([[x, y0, GZ + z], [x, y1, GZ + z]], .12, 6), GO_XAM, 6); };
             // Sàn tầng hai cao 3,92 m (5,7 × 5,9 m), tầng ba 6,46 m (3,6 × 3,8 m), thượng lương khoảng 11,5 m
             // Mái đua vừa phải và đặt cao theo ảnh chụp, để thấy rõ diềm, lan can, cột và các lớp đấu củng giữa ba tầng mái.
-            mai(nha, { y: 2.25, z: GZ, w: 8.3, d: 8.5, cao: .82, chia: .999, nhac: .5, kim: false, nhe, day: true, mau: NGOI_GAC });
+            mai(nha, { y: 2.25, z: GZ, w: 8.3, d: 8.5, cao: .82, chia: .999, nhac: .5, kim: false, nhe, day: true, mau: NGOI_GAC, voi: BO_GAC_V, noc: BO_GAC });
             // tầng hai: ván cổ mái, diềm chạm, lan can, cột, đấu củng, mái
             for (const s of [-1, 1]) { nha.them(hop(3.9, .46, .06), GO_DAM, 6, { p: [0, 2.72, GZ + s * 2.0] }); nha.them(hop(.06, .46, 4.06), GO_DAM, 6, { p: [s * 1.95, 2.72, GZ] }); }
             nha.them(hop(3.98, .16, 4.13), GO_DAM, 6, { p: [0, 3.14, GZ] }); for (const s of [-1, 1]) { nha.them(hop(4.04, .3, .08), GO_XAM, 6, { p: [0, 3.0, GZ + s * 2.08] }); nha.them(hop(.08, .3, 4.2), GO_XAM, 6, { p: [s * 2.02, 3.0, GZ] }); }
             // dải chạm nổi dưới lan can tầng hai: từng ô hoa lá xen gờ
             for (let i = -6; i <= 6; i++) for (const s of [-1, 1]) { nha.them(cau(6), GO_BAC, 6, { p: [i * .31, 3.0, GZ + s * 2.13], s: [.11, .1, .03] }); nha.them(cau(6), GO_BAC, 6, { p: [s * 2.07, 3.0, GZ + i * .32], s: [.03, .1, .11] }); }
             quanh(1.93, 2.0, 3.22, .52, .17, true); cotGac(1.7, 3.2, 5.0); quanh(1.6, 1.66, 3.8, .55, .34, false); dui(1.72, 1.77, 4.4, 4);
-            mai(nha, { y: 5.08, z: GZ, w: 6.5, d: 6.7, cao: .6, chia: .999, nhac: .45, kim: false, nhe, day: true, mau: NGOI_GAC });
+            mai(nha, { y: 5.08, z: GZ, w: 6.5, d: 6.7, cao: .6, chia: .999, nhac: .45, kim: false, nhe, day: true, mau: NGOI_GAC, voi: BO_GAC_V, noc: BO_GAC });
             // tầng ba và mái trên cùng (nóc chạy Bắc Nam nên đầu hồi tam giác ngó ra sân)
             nha.them(hop(2.5, .14, 2.65), GO_DAM, 6, { p: [0, 4.92, GZ] }); cotGac(1.08, 4.95, 6.85); quanh(1.22, 1.3, 5.4, .36, .16, true); quanh(1.0, 1.06, 5.8, .36, .3, false); dui(1.1, 1.16, 6.12, 4);
             nha.them(hop(2.41, .1, 2.5), GO_DAM, 6, { p: [0, 6.12, GZ] });   // sàn thượng lương, khuất trong mái trên cùng
-            mai(xoay(nha, PI / 2, 0, GZ), { y: 6.86, w: 5.9, d: 5.7, cao: 1.38, chia: .34, nhac: .45, nhe, day: true, mau: NGOI_GAC });
+            mai(xoay(nha, PI / 2, 0, GZ), { y: 6.86, w: 5.9, d: 5.7, cao: 1.38, chia: .34, nhac: .45, nhe, day: true, mau: NGOI_GAC, voi: BO_GAC_V, noc: BO_GAC });
             // khánh đá tầng một, chuông lớn tầng hai, chuông nhỏ tầng trên
-            nha.them(ong([[-.85, 2.0, GZ + 1.35], [.85, 2.0, GZ + 1.35]], .06, 5), GO_DAM, 6); nha.them(tien([[0, 0], [.42, .02], [.3, .27], [.07, .42], [0, .42]], 12), '#6a7068', 8, { p: [0, 1.28, GZ + 1.35], s: [1, 1, .14] }); for (const x of [-.16, .16]) nha.them(ong([[x, 1.64, GZ + 1.35], [x, 2.0, GZ + 1.35]], .012, 3), '#3a2a1a', 0);
-            nha.them(tien([[.3, 0], [.26, .22], [.24, .72], [.17, 1.1], [.06, 1.26], [0, 1.26]], 14), DONG, 1, { p: [0, 3.24, GZ + 1.3] }); // chuông lớn đúc 1698, tầng hai: cao 1,8 m
-            nha.them(tien([[.2, 0], [.17, .15], [.15, .48], [.1, .78], [0, .854]], 12), DONG, 1, { p: [0, 5.06, GZ + .75] }); // chuông tầng ba: cao 1,22 m
-            nha.them(tien([[.14, 0], [.12, .12], [.06, .56], [0, .63]], 10), DONG, 1, { p: [0, 6.22, GZ] }); // chuông trên cùng: cao 0,9 m
+            nha.them(ong([[-.85, 2.0, GZ + 1.35], [.85, 2.0, GZ + 1.35]], .06, 5), GO_DAM, 6); nha.them(tien([[0, 0], [.42, .02], [.3, .27], [.07, .42], [0, .42]], 12), '#b3ada0', 8, { p: [0, 1.28, GZ + 1.35], s: [1, 1, .14] }); for (const x of [-.16, .16]) nha.them(ong([[x, 1.64, GZ + 1.35], [x, 2.0, GZ + 1.35]], .012, 3), '#3a2a1a', 0);
+            nha.them(tien([[.35, 0], [.31, .08], [.3, .3], [.27, .74], [.2, 1.1], [.07, 1.26], [0, 1.26]], 14), DONG, 1, { p: [0, 3.24, GZ + 1.3] }); // chuông lớn đúc 1698, tầng hai: cao 1,8 m
+            nha.them(tien([[.245, 0], [.215, .06], [.203, .2], [.18, .52], [.12, .79], [0, .854]], 12), DONG, 1, { p: [0, 5.06, GZ + .75] }); // chuông tầng ba: cao 1,22 m
+            nha.them(tien([[.165, 0], [.145, .05], [.14, .15], [.12, .4], [.07, .58], [0, .63]], 10), DONG, 1, { p: [0, 6.22, GZ] }); // chuông trên cùng: cao 0,9 m
             // thang gỗ lên tầng và hai bảng chữ xanh ở tầng trệt
             for (const d of [-.3, .3]) nha.them(ong([[-1.6 + d, .4, GZ + .6], [-1.6 + d, 3.14, GZ - 1.6]], .055, 4), GO, 6); for (let i = 1; i < 10; i++) nha.them(hop(.66, .06, .2), GO_BAC, 6, { p: [-1.6, .4 + i * .274, GZ + .6 - i * .22] });
             for (const x of [-.7, 1.9]) { nha.them(hop(.62, .5, .06), '#1c4a9a', 0, { p: [x, 1.25, GZ + 2.4] }); for (const d of [-.22, .22]) nha.them(hop(.05, .65, .05), GO_DAM, 6, { p: [x + d, .72, GZ + 2.4] }); }
         }
         await nghi();
         // ---------- Hai hành lang: 28 gian thẳng 2,75 m, một gian nối phía trước, 4 gian ngoặt vào hai bên gác chuông ----------
-        // Gian thứ 4 tính từ phía Bắc để trống ván: lối sang hàng cây ven hồ.
-        for (const s of [-1, 1]) { const x = s * 12.35; hanhLang(nha, x, -77.1, x, -23.2, 28, s, nhe, [4]); hanhLang(nha, x, -23.2, x, -20.9, 1, s, nhe); hanhLang(nha, s * 3.65, -75.7, s * 11.35, -75.7, 4, s, nhe); }
+        // Mỗi dãy hai cửa sau ra hai hồ (chuakeo.com.vn); nguồn không ghi ở gian nào: đặt ở gian 5 và 19 tính từ phía Bắc.
+        for (const s of [-1, 1]) { const x = s * 12.35; hanhLang(nha, x, -77.1, x, -23.2, 28, s, nhe, [4, 18]); hanhLang(nha, x, -23.2, x, -20.9, 1, s, nhe); hanhLang(nha, s * 3.65, -75.7, s * 11.35, -75.7, 4, s, nhe); }
         // ---------- Phía sau: nhà Tổ giữa, nhà Mẫu bên Đông, nhà Tứ Ân bên Tây ----------
         for (const s of [-1, 1]) toa(xoay(nha, -s * PI / 2, s * 16.4, -89.5), { z: 0, w: 15, d: 4.6, gian: 7, h: 1.75, hCai: 2.4, caoMai: 1.7, chia: 0, nhac: .08, cuaGiua: 3, mau: NGOI_CU, nhe });
         toa(nha, { z: -103, w: 17, d: 6, gian: 7, h: 1.85, hCai: 2.6, caoMai: 2.4, cuaGiua: 5, nhe });
@@ -470,9 +471,11 @@ export function dungKeo({ goc, luoi, nhom, rac, nhe = false, nuoc }) {
         const bui = (x, z, to = .42) => { cay.them(cau(8), '#3f6c30', 7, { p: [x, to * .92, z], s: [to, to * .86, to] }); cay.them(tru(.07, .07, to * .4, 5), '#4a3626', 6, { p: [x, 0, z] }); };
         for (const s of [-1, 1]) for (const x of [2.6, 5.5, 8.4, 11.3]) bui(s * x, -13.2, .64);
         for (const s of [-1, 1]) for (const x of [5.8, 12.4, 18.8, 25.2, 31.6, 38]) bui(s * x, 4.15, .72);
-        const cau_ = (x, z, h) => { cay.them(ong([[x, 0, z], [x + .08, h * .5, z], [x + .02, h, z]], .09, 5), '#9a9484', 6); cay.them(ong([[x + .02, h, z], [x + .02, h + .5, z]], .11, 5), '#5a8a3a', 0); for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2; cay.them(ong([[x, h + .45, z], [x + Math.cos(a) * .55, h + .8, z + Math.sin(a) * .55], [x + Math.cos(a) * 1.15, h + .35, z + Math.sin(a) * 1.15]], u => .11 - .09 * u, 3), '#3e7a2c', 7); } };
-        for (const x of [-8.7, -6, -3.2, 3.2, 6, 8.7]) cau_(x, -4.4 - (Math.abs(x) % 2) * .25, 1.25 + r() * .3);
-        for (const s of [-1, 1]) { bang(s * 7.2, -2.4, 1.05); bang(s * 12.9, -8.5 - r() * 3, 1.05); cau_(s * 12.9, -14.6, 5.4 + r()); }
+        const cau_ = (x, z, h) => { cay.them(ong([[x, 0, z], [x + .08, h * .5, z], [x + .02, h, z]], .075, 5), '#9a9484', 6); cay.them(ong([[x + .02, h, z], [x + .02, h + .5, z]], .1, 5), '#5a8a3a', 0); for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2 + x + z, cx = Math.cos(a), cz = Math.sin(a), len = i % 2 ? 1.05 : 1.3; cay.them(mat((u, j) => { const d = len * j, w = .24 * Math.sin(PI * (j * .88 + .08)), y = h + .45 + (i % 2 ? 1.05 : .75) * j - (i % 2 ? .75 : .95) * j * j - Math.abs(u) * w * .6; return [x + cx * d - cz * u * w, y, z + cz * d + cx * u * w]; }, 2, 4), i % 2 ? '#4a8a30' : '#3a7228', 7); } };   // tàu lá bản dẹt rủ hai mép
+        for (const s of [-1, 1]) { for (const z of [-4.2, -6.9, -9.6, -12.3]) cau_(s * 13.15, z, 4.5 + r() * .8); for (const x of [6.2, 9.7]) cau_(s * x, -3.75, 4.5 + r() * .8); for (const x of [4, 7, 10]) cau_(s * x, -12.35, 4.5 + r() * .8); }
+        for (const s of [-1, 1]) bang(s * 7.2, -2.4, 1.05);
+        // hàng rào cây cắt thấp quanh sân cỏ (ảnh Nhân Dân U4)
+        for (const [w, d, x, z] of [[27.1, .3, 0, -3.42], [27.1, .3, 0, -13.42], [.3, 9.7, -13.52, -8.42], [.3, 9.7, 13.52, -8.42]]) cay.them(hop(w, .3, d), '#456f2c', 7, { p: [x, .17, z] });
         // hàng cây trên dải bờ hẹp giữa hành lang và hai hồ bên
         for (const s of [-1, 1]) for (let z = -7; z > -66; z -= 5.4) bang(s * (15.35 + r() * .4), z + r() * 1.4, 1.0 + r() * .35);
         // đa cổ thụ bên cổng ngoài, có rễ phụ
