@@ -17,7 +17,8 @@ Cần ảnh chụp rõ tại đền thì mới thêm được.
 - Khung trước cửa cung cấm (萬古英靈, 嚴肅, tô tay ở chu_tay.py từ ảnh VTC News): bảng đối chiếu (chỉ soát ảnh AA4) không đọc được 古英 và chưa chắc 嚴.
 
 ## Không có ảnh hoặc ảnh không đủ rõ
-- Ba ô giữa mặt trước sập đá: ảnh AA4 chỉ thấy là chạm rồng; hổ phù ở ô giữa là suy đoán, dáng rồng hai ô bên cũng vẽ theo lối chung.
+- Ô chính giữa mặt trước sập đá: CHỜ ẢNH RÕ. Ảnh AA4 không đủ nét để biết chạm hình gì, nên chỉ để khung ô và dây hoa như hai mặt hông.
+- Hai ô bên: ảnh AA4 thấy là chạm rồng, dáng rồng vẽ theo lối chung.
 - Biển đỏ hương án theo ảnh Y6 (Báo Tin tức, 15/4/2026): HƯƠNG ÁN / BẢO VẬT QUỐC GIA / Quý khách vui lòng không chạm vào hiện vật. Ảnh VTC và ảnh 360 thấy biển khác chữ "HƯƠNG ÁN CHÙA KEO".
 - Hai mặt hông sập đá: chỉ khung ô và dây hoa, không có hình rồng.
 

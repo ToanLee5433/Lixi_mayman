@@ -21,7 +21,7 @@ export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
     for (const [k, g] of Object.entries(nhom)) g.name = k;
 
     // Chữ: nét trắng trên nền đen chép theo ảnh, tô lên tấm gỗ son. Tấm tự sáng theo đèn toà (MeshBasic).
-    const anh = ten => new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = `${goc}art/den-thanh/${ten}.webp?v=den20`; });
+    const anh = ten => new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = `${goc}art/den-thanh/${ten}.webp?v=den21`; });
     const toMau = async (ten, nen, muc, vien) => {
         const a = await anh(ten); if (!a) return null;
         const c = document.createElement('canvas'); c.width = a.width; c.height = a.height;

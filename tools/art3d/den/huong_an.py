@@ -535,9 +535,12 @@ def sap_da_cham():
         dan_(np.rot90(hoa_van.day_hoa(486, 80, 9, vien=False, nen=70)), x0 + 7, 104, .8)
         khung(x0, 96, x0 + 94, 598)
     for i, (x0, x1) in enumerate(((118, 208), (220, 446), (478, 704), (736, 962), (974, 1064))):
-        if x1 - x0 > 120:                                   # ba ô giữa: rồng hướng vào, hổ phù, rồng hướng vào
-            rw = x1 - x0 - 24
-            o = hoa_van.ho_phu(rw, 250, 11) if i == 2 else hoa_van.rong_don(rw, 250, 1 if i < 2 else -1, 3 + i * 4)
+        if i == 2:                                          # ô chính giữa: ảnh không đủ rõ hình chạm, chỉ dây hoa như mặt hông
+            o = np.zeros((250, x1 - x0 - 24))
+            for j in range(3):
+                o[j * 82:j * 82 + 78] = hoa_van.day_hoa(x1 - x0 - 24, 78, 41 + j, vien=False, nen=70)
+        elif x1 - x0 > 120:                                 # hai ô rồng hướng vào
+            o = hoa_van.rong_don(x1 - x0 - 24, 250, 1 if i < 2 else -1, 3 + i * 4)
         else:
             o = hoa_van.day_hoa(250, x1 - x0 - 22, 12 + i, vien=False, nen=70)
             o = np.rot90(o)
