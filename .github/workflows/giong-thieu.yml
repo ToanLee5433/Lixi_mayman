@@ -1,9 +1,10 @@
-# Chỉ thu những câu của mẹ còn thiếu tệp (không thu lại câu đã có), trên máy GitHub. Chạy khi đẩy nhánh claude/me-mua-loc.
-name: Thu thêm lời mẹ
+# Chỉ thu những câu đổi chữ hoặc mới thêm còn thiếu tệp (không thu lại câu đã có), trên máy GitHub. Chạy khi đẩy nhánh claude/thu-tieng-*.
+# Trừ câu ở Chen Chợ (cho-loi.json): mỗi vai phải chọn giọng A hay B nên thu bằng giong.yml.
+name: Thu câu còn thiếu
 on:
   push:
-    branches: ['claude/me-mua-loc']
-    paths: ['tools/giong/**', '.github/workflows/giong-me.yml']
+    branches: ['claude/thu-tieng-**']
+    paths: ['tools/giong/**', '.github/workflows/giong-thieu.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -28,10 +29,10 @@ jobs:
           PYTHONPATH=tools/giong python - <<'PY'
           import json, os, shutil, tao
           moi = []
-          for cau in [c for ds in tao.loi_le('me').values() for c in ds]:
+          for bo, cau in [(b, c) for b in tao.LE_TUNG_CAU if not b.startswith('cho_') for ds in tao.loi_le(b).values() for c in ds]:
               tep = f'art/giong/c/{tao.ma(cau)}.mp3'
               if not os.path.exists(tep):
-                  tao.ghi_mp3(tao.noi(cau, 'me')[0], tep, 40)
+                  tao.ghi_mp3(tao.noi(cau, tao.LE_TUNG_CAU[bo])[0], tep, 40)
                   moi.append(tep)
           tao.bang_co()
           for tep in moi + ['giong-co.js']:
@@ -42,6 +43,6 @@ jobs:
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: giong-me
+          name: giong-thieu
           path: ra
           retention-days: 14

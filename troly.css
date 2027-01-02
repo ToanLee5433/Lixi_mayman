@@ -27,9 +27,14 @@
 .tl-bong {max-width:88%;padding:9px 14px;border:var(--vien);border-radius:18px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
 .tl-de {background:var(--soft);border-bottom-left-radius:4px}
 .tl-ban {align-self:flex-end;background:var(--cham);color:#fff;border-bottom-right-radius:4px}
-.tl-cho {font-size:1.4rem;line-height:1;font-weight:700;animation:tl-cho 1s ease-in-out infinite alternate}
-.tl-cho.tl-dem {font-size:inherit;line-height:1.5;font-weight:400;font-style:italic;animation:none}
-@keyframes tl-cho {to {opacity:.35}}
+.tl-cho {display:flex;align-items:center;gap:6px;min-height:42px}
+.tl-cho i {width:9px;height:9px;border-radius:50%;background:currentColor;opacity:.3;animation:tl-cho .9s ease-in-out infinite}
+.tl-cho i:nth-child(2) {animation-delay:.15s}
+.tl-cho i:nth-child(3) {animation-delay:.3s}
+.tl-cho.tl-dem {display:block;font-style:italic}
+@keyframes tl-cho {40% {opacity:1;transform:translateY(-5px)}}
+.tl-viet::after {content:'';display:inline-block;width:2px;height:1.05em;margin-left:3px;vertical-align:-2px;background:currentColor;animation:tl-viet .8s steps(1) infinite}
+@keyframes tl-viet {50% {opacity:0}}
 .tl-san[data-trang=nghi] .tl-anh {animation:tl-nghi 1.6s ease-in-out infinite alternate}
 @keyframes tl-nghi {from {rotate:-4deg} to {rotate:5deg}}
 .tl-ghichu {align-self:center;border:0;padding:0 6px;font-size:.82rem;color:var(--text-muted);text-align:center}
@@ -65,4 +70,4 @@
     .tl-san {grid-area:1 / 1 / -1 / 2;height:auto;border-bottom:0;border-right:var(--vien)}
     .tl-loi,.tl-goi,.tl-hoi,.tl-nho {grid-column:2}
 }
-@media(prefers-reduced-motion:reduce) {.tl-hop[open],.tl-vien,.tl-mic[aria-pressed=true],.tl-anh,.tl-cho {animation:none !important}}
+@media(prefers-reduced-motion:reduce) {.tl-hop[open],.tl-vien,.tl-mic[aria-pressed=true],.tl-anh,.tl-cho i,.tl-viet::after {animation:none !important}.tl-cho i {opacity:.7}}

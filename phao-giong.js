@@ -8,7 +8,7 @@ const PhaoGiong = (() => {
     const kho = new Map(), dang = new Set();
     let xong = 0, muc = 0;
     const tai = who => {
-        if (!kho.has(who)) kho.set(who, AmTep(`art/giong/phao-${who}.mp3?v=vn1`, 24000, 1).catch(() => { kho.delete(who); return null; }));
+        if (!kho.has(who)) { const goi = AmGoi(`art/giong/phao-${who}.mp3?v=vn1`); kho.set(who, goi); goi.xong.catch(() => kho.delete(who)); }
         return kho.get(who);
     };
     const nghe = () => { try { return Sound.on && Sound.init() && Sound.ctx && typeof PhaoGiongMoc !== 'undefined'; } catch { return false; } };
@@ -28,13 +28,13 @@ const PhaoGiong = (() => {
             const dai = doan.reduce((s, d) => s + d[1], 0) * 1000; muc = nang; xong = Math.max(now, xong) + dai;
             const cho = Math.max(0, xong - dai - now); // đang có người nói câu ngang hàng thì đợi nói xong
             if (cho > 1800) { xong -= dai; return; }
-            tai(who).then(buffer => {
-                const tre = performance.now() - now; if (!buffer || tre > 1200 || !nghe()) return; // tải chậm quá thì thôi, nói trễ còn kỳ hơn
+            const goi = tai(who); Promise.all(doan.map(d => goi.cau(...d))).catch(() => null).then(cac => {
+                const tre = performance.now() - now; if (!cac || tre > 1200 || !nghe()) return; // tải chậm quá thì thôi, nói trễ còn kỳ hơn
                 const ctx = Sound.ctx; let at = ctx.currentTime + Math.max(0, cho - tre) / 1000;
-                for (const [bd, len] of doan) {
-                    const src = ctx.createBufferSource(), gain = ctx.createGain(), side = ctx.createStereoPanner?.(); src.buffer = buffer; gain.gain.value = 1.45;
+                for (const [i, [, len]] of doan.entries()) {
+                    const src = ctx.createBufferSource(), gain = ctx.createGain(), side = ctx.createStereoPanner?.(); src.buffer = cac[i].buffer; gain.gain.value = 1.45;
                     if (side) { side.pan.value = pan; src.connect(gain).connect(side).connect(Sound.out); } else src.connect(gain).connect(Sound.out);
-                    src.start(at, bd, len); at += len + .09; dang.add(src); src.onended = () => dang.delete(src);
+                    src.start(at, cac[i].tu, len); at += len + .09; dang.add(src); src.onended = () => dang.delete(src);
                 }
             });
         },

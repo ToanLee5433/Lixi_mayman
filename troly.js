@@ -340,7 +340,7 @@ const TroLy = (() => {
             if (l.loai === 'goi-y') {
                 vuaNhac = l.ids[0];
                 const loi = l.doan ? 'Dê đoán bạn muốn cái này, bấm là tới liền.' : l.nguoi === 1 ? 'Một mình thì mấy món này vui nè.' : l.nguoi ? 'Có ' + l.nguoi + ' người thì mấy trò này vừa bàn nè.'
-                    : 'Đông người thì Nổ Như Pháo cho rôm rả, hai ba người thì làm ván Tiến lên, một mình thì Dê chạy Tết. Chọn đi bạn!';
+                    : 'Đông người thì Nổ Như Pháo cho rôm rả, hai ba người thì làm ván Tiến lên, một mình thì chạy trốn mẹ trong Mẹ đếm tới ba. Chọn đi bạn!';
                 // Tên trò nằm trên nút, nhớ kèm để câu "cái đầu tiên" còn có nghĩa.
                 ghiLich(loi + ' Gồm: ' + l.ids.map(id => VIEC[id].ten).join(', ') + '.');
                 return noi(loi, l.ids.map(id => button(VIEC[id].ten, 'btn btn-sm', () => moViec(id))));
@@ -377,10 +377,13 @@ const TroLy = (() => {
         if (may.serious) return khanCap(may);
         if (may.chac || !AiMay.bat() || AiMay.riengTu(text)) return traMay(may);
         trangThai('nghi');
-        const cham = bong('de tl-cho', '…');
+        // Ba chấm nhảy hiện ngay lúc gửi; chữ về tới đâu thì có con trỏ nháy tới đó.
+        const cham = bong('de tl-cho', '');
+        cham.append(make('i'), make('i'), make('i'));
+        cham.setAttribute('aria-label', 'Dê đang nghĩ');
         // Đợi hơi lâu thì Dê lên tiếng trước cho đỡ im (chỉ hiện chữ, không đọc).
         const dem = [[1200, chon(['Để Dê nghĩ cái đã…', 'Hừm, Dê đang nhai câu này…', 'Chờ Dê một nhịp nha…'])], [4500, 'Đường mạng hơi đông, Dê sắp nói xong rồi nè…']]
-            .map(([ms, chu]) => setTimeout(() => { cham.classList.add('tl-dem'); cham.textContent = chu; el.loi.scrollTop = el.loi.scrollHeight; }, ms));
+            .map(([ms, chu]) => setTimeout(() => { cham.classList.add('tl-dem'); cham.removeAttribute('aria-label'); cham.textContent = chu; el.loi.scrollTop = el.loi.scrollHeight; }, ms));
         const thoiDem = () => dem.forEach(clearTimeout);
         // Mục đang được nhắc, đang mở hay vừa nói tới: máy chủ chỉ chép luật của những mục này vào lời dặn.
         const ve = [...new Set([...nhacToi(text), manHoi(), vuaNhac])].filter(id => Object.hasOwn(VIEC, id)).slice(0, 3);
@@ -390,6 +393,8 @@ const TroLy = (() => {
             // Chữ hiện dần trong bong bóng chờ; xong mới đọc thành tiếng cả câu.
             thoiDem();
             cham.classList.remove('tl-cho', 'tl-dem');
+            cham.classList.add('tl-viet');
+            cham.removeAttribute('aria-label');
             cham.textContent = t;
             el.loi.scrollTop = el.loi.scrollHeight;
         });

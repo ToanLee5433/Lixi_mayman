@@ -7,14 +7,15 @@ const CHO_MANG = 4000; // sóng chập chờn quá lâu thì mở bản đã gi�
 
 const giuDuoc = url => url.origin === self.location.origin && url.pathname !== '/sw.js' &&
     !/^\/(__|vendor)\//.test(url.pathname) && !/^\/(?!art\/(?:am|giong)\/).*\.mp3$/.test(url.pathname);
-const laHinh = url => /^\/art\/(?:3d|anh|fonts|am|giong)\/.+\.(?:webp|woff2|mp3)$/.test(url.pathname);
+const laHinh = url => /^\/art\/(?:3d|anh|den-thanh|fonts|am|giong)\/.+\.(?:webp|woff2|mp3)$/.test(url.pathname);
 // Hình ở kho GitHub và hình ở đây là một, nên giữ chung dưới địa chỉ ở đây.
 const veNha = dia => new URL(KHO_ANH && dia.startsWith(KHO_ANH) ? dia.slice(KHO_ANH.length) : dia, self.location.href);
 async function lay(request, url) {
     if (KHO_ANH && laHinh(url)) {
-        const response = await fetch(KHO_ANH + url.pathname.slice(1) + url.search, { credentials: 'omit' }).catch(() => null);
+        const khuc = request.headers?.get('range'); // xin một khúc của gói tiếng; lúc cất sẵn thì request chỉ là địa chỉ
+        const response = await fetch(KHO_ANH + url.pathname.slice(1) + url.search, { ...(khuc && { headers: { Range: khuc } }), credentials: 'omit', priority: url.pathname.startsWith('/art/giong/') ? 'low' : 'auto' }).catch(() => null);
         if (response?.ok) return response;
-        return fetch(url.href); // kho hỏng thì lấy bản trên Firebase
+        return fetch(khuc ? request : url.href); // kho hỏng thì lấy bản trên Firebase
     }
     return fetch(request);
 }
@@ -87,7 +88,9 @@ async function moTep(event, url) {
     const cu = await kho.match(url.href);
     if (cu && url.search && laHinh(url)) return cu; // hình đổi thì ?v= đổi, khỏi hỏi lại mạng
     const mang = lay(request, url).then(async response => {
-        await cat(kho, url.href, response.clone());
+        const giu = cat(kho, url.href, response.clone());
+        // Gói tiếng nói: trả về ngay cho trang dùng dần, cất vào kho sau.
+        if (url.pathname.startsWith('/art/giong/')) event.waitUntil(giu.catch(() => {})); else await giu;
         return response;
     });
     event.waitUntil(mang.catch(() => {}));
