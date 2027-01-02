@@ -535,8 +535,9 @@ def sap_da_cham():
         dan_(np.rot90(hoa_van.day_hoa(486, 80, 9, vien=False, nen=70)), x0 + 7, 104, .8)
         khung(x0, 96, x0 + 94, 598)
     for i, (x0, x1) in enumerate(((118, 208), (220, 446), (478, 704), (736, 962), (974, 1064))):
-        if x1 - x0 > 120:
-            o = hoa_van.rong_chau(x1 - x0 - 24, 250, 3 + i * 4, vien=False)
+        if x1 - x0 > 120:                                   # ba ô giữa: rồng hướng vào, hổ phù, rồng hướng vào
+            rw = x1 - x0 - 24
+            o = hoa_van.ho_phu(rw, 250, 11) if i == 2 else hoa_van.rong_don(rw, 250, 1 if i < 2 else -1, 3 + i * 4)
         else:
             o = hoa_van.day_hoa(250, x1 - x0 - 22, 12 + i, vien=False, nen=70)
             o = np.rot90(o)
@@ -552,10 +553,31 @@ def sap_da_cham():
     return v.mang()
 
 
+def sap_da_hong():
+    """Mặt hông sập. Không có ảnh chụp mặt này: chỉ chạy tiếp khung ô và dây hoa của mặt trước, không bịa hình rồng."""
+    w, h = 560, 610
+    v = Ve(w, h, 70)
+    a = np.array(v.im, float)
+    for mang, x, y, manh in ((hoa_van.day_hoa(530, 70, 7, vien=False, nen=70), 15, 12, .82),
+                             *[(hoa_van.day_hoa(452, 78, 31 + i, vien=False, nen=70), 54, 118 + i * 82, .8) for i in range(3)],
+                             (hoa_van.day_hoa(452, 76, 33, vien=False, nen=70), 54, 397, .8),
+                             (hoa_van.day_hoa(452, 72, 37, vien=False, nen=70), 54, 512, .74)):
+        m = np.asarray(mang, float) * 255 * manh
+        vung = a[y:y + m.shape[0], x:x + m.shape[1]]
+        vung[:] = np.maximum(vung, m[:vung.shape[0], :vung.shape[1]])
+    v.im = Image.fromarray(a.astype(np.uint8))
+    v.d = ImageDraw.Draw(v.im)
+    for x0, y0, x1, y1 in ((8, 6, w - 9, 88), (40, 98, w - 41, 372), (40, 386, w - 41, 484), (40, 496, w - 41, 600)):
+        v.d.rectangle((x0, y0, x1, y1), outline=196, width=7)
+        v.d.rectangle((x0 + 11, y0 + 11, x1 - 11, y1 - 11), outline=40, width=3)
+    return v.mang()
+
+
 def tranh_ra():
     da_ = ((108, 112, 110), (136, 140, 136), (170, 172, 166))
     tranh(sap_da_cham(), *da_, -1, 'cham-sap-da', bong=4.2, chat=80)
     tranh(hoa_van.day_hoa(1344, 66, 7, nen=70), *da_, -1, 'cham-sap-mep', bong=3.6, chat=80)
+    tranh(sap_da_hong(), *da_, -1, 'cham-sap-hong', bong=4.2, chat=80)
     tranh(da_ca(1536, 350, 11), (52, 18, 14), (58, 46, 40), (112, 96, 82), .16, 'cham-da-ca', bong=6.0)
     tranh(da_ca(1024, 350, 17), (52, 18, 14), (58, 46, 40), (112, 96, 82), .16, 'cham-da-ca-hong', bong=6.0)
     tranh(hm_cua_vong(1360, 800), (88, 50, 8), (184, 124, 24), (244, 198, 80), .16, 'cua-vong', bong=8.0, chat=78)

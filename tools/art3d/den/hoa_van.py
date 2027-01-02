@@ -152,6 +152,53 @@ def rong_chau(w, h, hat=3, vien=True):
     return v.mang()
 
 
+def rong_don(w, h, chieu=1, hat=3, nen=30):
+    """Một rồng trong ô đứng: đầu lớn ở trên, nhìn về phía giữa sập, thân cuộn chữ S xuống đáy."""
+    v = Ve(w, h, nen)
+    may_nen(v, (0, 0, w, h), w * .24, 84, hat)                  # mây nền để chìm, cho đầu và thân nổi rõ
+    X = lambda a: a * w if chieu > 0 else (1 - a) * w
+    than = [(X(.40), h * .31), (X(.20), h * .42), (X(.17), h * .60), (X(.38), h * .70), (X(.66), h * .62), (X(.84), h * .70), (X(.78), h * .87), (X(.52), h * .91), (X(.30), h * .80), (X(.12), h * .90)]
+    than_rong(v, than, w * .095)
+    for i, a in ((1, PI * .95), (4, -PI * .35), (6, PI * .15)):
+        chan_rong(v, than[i][0], than[i][1], a if chieu > 0 else PI - a, w * .2)
+    dau_rong(v, X(.52), h * .27, w * .25, chieu)
+    v.tron(X(.87), h * .43, w * .07, 245)
+    for i in range(5):
+        a = -PI / 2 + (i - 2) * .55
+        v.lua(X(.87) + math.cos(a) * w * .08, h * .43 + math.sin(a) * w * .08, a, w * .14, 200, .2)
+    return v.mang()
+
+
+def ho_phu(w, h, hat=5, nen=30):
+    """Mặt rồng nhìn thẳng (hổ phù) ngậm vòng, hai chân trước giơ hai bên."""
+    v = Ve(w, h, nen)
+    may_nen(v, (0, 0, w, h), w * .24, 84, hat)
+    m, y = w / 2, h * .46
+    r = min(w, h) * .5
+    for s in (-1, 1):
+        X = lambda a: m + s * a * r
+        for k, (a0, b0, g) in enumerate(((.62, -.30, -.75), (.72, -.08, -.35), (.74, .16, .02), (.66, .38, .40))):   # bờm lửa toả hai bên
+            v.lua(X(a0), y + b0 * r, g if s > 0 else PI - g, r * .36, 190, .28 * s)
+        v.net([(X(.20), y - .50 * r), (X(.42), y - .78 * r), (X(.40), y - 1.02 * r), (X(.62), y - .96 * r)], r * .075, 2, 235)       # sừng
+        v.net([(X(.10), y - .30 * r), (X(.30), y - .46 * r), (X(.58), y - .36 * r)], r * .11, r * .06, 240)                           # mày
+        v.xoan(X(.64), y - .40 * r, r * .10, s, 0, 230)
+        v.tron(X(.29), y - .19 * r, r * .17, 225)                                                                                     # mắt lồi
+        v.tron(X(.29), y - .18 * r, r * .07, 255)
+        v.net([(X(.16), y + .12 * r), (X(.46), y + .10 * r), (X(.70), y - .06 * r), (X(.86), y + .02 * r)], r * .05, 2, 235)          # râu mép
+        v.net([(X(.02), y + .30 * r), (X(.36), y + .26 * r), (X(.56), y + .40 * r), (X(.52), y + .22 * r)], r * .10, r * .05, 230)    # môi trên cuộn
+        for a in (.10, .26, .41):                                                                                                     # răng
+            v.net([(X(a), y + .33 * r), (X(a), y + .45 * r)], r * .055, 2, 250)
+        v.net([(X(.34), y + .70 * r), (X(.18), y + .84 * r), (X(0), y + .86 * r)], r * .09, r * .09, 220)                             # hàm dưới
+        chan_rong(v, X(.86), y + .86 * r, -PI / 2 + s * .18, r * .36)
+    v.tron(m, y + .06 * r, r * .17, 235)                        # mũi
+    for s in (-1, 1):
+        v.tron(m + s * r * .11, y + .10 * r, r * .075, 250)
+    for k in range(-2, 3):                                      # đao lửa trên trán
+        v.lua(m + k * r * .07, y - .44 * r, -PI / 2 + k * .34, r * (.40 - abs(k) * .06), 225, .18 * (1 if k >= 0 else -1))
+    v.d.ellipse((m - r * .24, y + .46 * r, m + r * .24, y + .80 * r), outline=245, width=max(4, int(r * .07)))                       # ngậm vòng
+    return v.mang()
+
+
 def day_hoa(w, h, hat=1, vien=True, nen=40):
     """Dây hoa lá uốn liên tục (diềm, dải chạm)."""
     v = Ve(w, h, nen)

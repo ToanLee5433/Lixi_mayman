@@ -6,7 +6,7 @@ import numpy as np
 import nen
 import tuong as T
 
-DONG = (150, 118, 66, 2)
+DONG = (100, 78, 46, 2)
 SANG = (196, 164, 98, 2)                                   # gờ mòn bóng: răng nanh, tròng mắt, đầu mày
 SAM = (52, 36, 20, 1)                                      # lòng miệng, con ngươi
 PI = math.pi
@@ -130,7 +130,7 @@ class Nghe:
             self.gan_ = (v, n, c, t)
         if gan:
             return self.gan_
-        return nen.giam(*self.gan_, 3600)                 # bản nhẹ gộp từ bản đẹp: dựng thẳng lưới thô thì ngọn lửa vỡ nát
+        return nen.giam(*self.gan_, 2800)                 # bản nhẹ gộp từ bản đẹp: dựng thẳng lưới thô thì ngọn lửa vỡ nát
 
 
 def mon():

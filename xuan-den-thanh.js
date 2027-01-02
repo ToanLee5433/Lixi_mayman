@@ -1,12 +1,12 @@
 // Đồ thờ khu đền Thánh chùa Keo (Thiền sư Dương Không Lộ), dựng rời để cảnh chùa ghép vào.
 // Khối ở art/3d/den-thanh*.bin (tools/art3d/den/), chữ Hán ở art/den-thanh/*.webp (chép nét theo ảnh).
-// dungDenThanh(U) trả { vat, nhom: { tuongDong, phuQuoc, thieuHuong, giaRoi, nguaHong, nguaBach, longDinh, chapKich, thieuTa, thieuHuu, thuyenRong, bienLon, bienNho } },
+// dungDenThanh(U) trả { vat, nhom: { tuongDong, phuQuoc, thieuHuong, giaRoi, nguaHong, nguaBach, longDinh, chapKich, thieuTa, thieuHuu, thuyenRong, bienLon, bienNho, cauDoiGiaRoi } },
 // mỗi cụm gốc ở giữa sàn, mặt trước nhìn +z, đơn vị mét.
 import * as T from './three.js?v=188';
 import { tai } from './chay-canh.js?v=sua1';
 import { vatVS, vatFS } from './xuan-chua.js';
 
-export const napKho = (nhe, goc = '') => tai(null, `${goc}art/3d/den-thanh${nhe ? '-nhe' : ''}.bin?v=den15`);
+export const napKho = (nhe, goc = '') => tai(null, `${goc}art/3d/den-thanh${nhe ? '-nhe' : ''}.bin?v=den18`);
 
 export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
     const FS = vatFS(U.uDenC.value.length / 4), rac = [];
@@ -17,11 +17,11 @@ export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
         for (const p of kho[ten] || []) g.add(new T.Mesh(p.g, vat));
         nhom.add(g); return g;
     };
-    const nhom = { tuongDong: new T.Group(), phuQuoc: new T.Group(), thieuHuong: new T.Group(), giaRoi: new T.Group(), nguaHong: new T.Group(), nguaBach: new T.Group(), longDinh: new T.Group(), chapKich: new T.Group(), thieuTa: new T.Group(), thieuHuu: new T.Group(), thuyenRong: new T.Group(), bienLon: new T.Group(), bienNho: new T.Group() };
+    const nhom = { tuongDong: new T.Group(), phuQuoc: new T.Group(), thieuHuong: new T.Group(), giaRoi: new T.Group(), nguaHong: new T.Group(), nguaBach: new T.Group(), longDinh: new T.Group(), chapKich: new T.Group(), thieuTa: new T.Group(), thieuHuu: new T.Group(), thuyenRong: new T.Group(), bienLon: new T.Group(), bienNho: new T.Group(), cauDoiGiaRoi: new T.Group() };
     for (const [k, g] of Object.entries(nhom)) g.name = k;
 
     // Chữ: nét trắng trên nền đen chép theo ảnh, tô lên tấm gỗ son. Tấm tự sáng theo đèn toà (MeshBasic).
-    const anh = ten => new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = `${goc}art/den-thanh/${ten}.webp?v=den12`; });
+    const anh = ten => new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = `${goc}art/den-thanh/${ten}.webp?v=den15b`; });
     const toMau = async (ten, nen, muc, vien) => {
         const a = await anh(ten); if (!a) return null;
         const c = document.createElement('canvas'); c.width = a.width; c.height = a.height;
@@ -90,6 +90,7 @@ export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
     await Promise.all([
         cham(td, 'cham-sap-da', 1.18, .65, 0, .43, .723), cham(td, 'cham-sap-da', 1.18, .65, 0, .43, .117, { ry: Math.PI }),
         cham(td, 'cham-sap-mep', 1.38, .084, 0, .834, .772),
+        ...[-1, 1].map(d => cham(td, 'cham-sap-hong', .58, .65, d * .593, .43, .42, { ry: d * Math.PI / 2 })),
     ]);
     const M = .90;
     dat(td, 'lu_huong', 0, M, .4, { s: .82 });
@@ -169,7 +170,7 @@ export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
         dat(ban, 'hoa_hong', s * .35, ML + .02, -.05, { s: .48 });
     }
     dat(ban, 'tao', 0, ML, -.01, { s: .68 });
-    for (const t of [-1, 1]) hom(pq, t * 1.5, 0, 1.3, { ry: -t * .25, s: .85, chu: chuNhang, cao: .19 });
+    for (const t of [-1, 1]) hom(pq, t * 2.06, 0, 1.12, { ry: -t * .3, s: .85, chu: chuNhang, cao: .19 });
 
     // ----- Hai biển đại tự toà Giá Roi (gốc giữa cạnh dưới, mặt +z, ngả ra trước cho người dưới nhìn): lớn 李世國師, nhỏ 大法師 -----
     {
@@ -240,6 +241,41 @@ export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
         const bg = new T.MeshBasicMaterial({ color: '#8e1c14' }), hinh = new T.PlaneGeometry(.5, .15); rac.push(bg, hinh);
         const a = new T.Mesh(hinh, bg); a.position.set(0, .56, .345); const chu_ = new T.Mesh(hinh, chuViet(['THUYỀN RỒNG'], 512, 154, 60)); chu_.position.z = .002; a.add(chu_); nhom.thuyenRong.add(a);
     }
+
+
+    // ----- Toà Thiêu Hương, án công đồng giữa toà (ảnh 360): gốc giữa đáy án, mặt +z. Cuốn thư 覺世洪鐘 trên cửa phía sau -----
+    {
+        const th = nhom.thieuHuong, A = .94;
+        dat(th, 'an_son', 0, 0, 0);
+        dat(th, 'thap_hop_vang', -.66, A, .02); dat(th, 'thap_hop_do', .68, A, 0);
+        for (const [x, s] of [[-.40, -1], [.44, 1]]) { dat(th, 'binh_hoa', x, A, 0, { s: .62 }); dat(th, 'hoa_vang', x, A + .28, 0, { s: .72, ry: s }); }
+        dat(th, 'thung_son', -.22, A, -.26); dat(th, 'thung_son', .27, A, -.26);
+        dat(th, 'thap_lon', -.24, A, -.12); dat(th, 'thap_lon', .31, A, -.12);
+        dat(th, 'ke_dinh', .03, A, -.14); dat(th, 'dinh_nghe', .03, A + .222, -.14, { s: .9 });
+        dat(th, 'tao', -.22, A, .19, { s: .55 }); dat(th, 'tao', .27, A, .19, { s: .55, ry: 2 });
+        dat(th, 'gio_qua', .02, A, .10); dat(th, 'den_ly', .01, A, .28);
+        dat(th, 'bo_huong', .72, A, .28, { ry: .16 });
+        hom(th, 0, 0, .74, { s: .85, chu: chuNhang, cao: .19 });
+        for (const s of [-1, 1]) {
+            dat(th, 'binh_khi_' + (s < 0 ? 0 : 2), s * 1.14, 0, -.08);
+            dat(th, 'binh_khi_' + (s < 0 ? 1 : 3), s * 1.36, 0, -.22);
+        }
+        const ct = new T.Group(); ct.name = 'cuon_thu_treo'; ct.position.set(0, 2.06, -.52); ct.rotation.x = .08; th.add(ct);
+        dat(ct, 'cuon_thu', 0, 0, 0);
+        await cham(ct, 'cuon-thu-nen', 1.4, .66, 0, .33, -.002);
+        const a = await anh('cuon-thu-chu');
+        if (a) {
+            const map = new T.CanvasTexture(a); map.anisotropy = 4;
+            const m = new T.MeshBasicMaterial({ color: '#2c463f', alphaMap: map, alphaTest: .45 }), h = new T.PlaneGeometry(.858, .328); rac.push(map, m, h);
+            const o = new T.Mesh(h, m); o.position.set(-.009, .23, .072); o.name = 'cuon-thu-chu'; ct.add(o);
+        }
+    }
+
+    // án gỗ nhỏ giữa toà Giá Roi (gốc giữa đáy, mặt +z). Câu đối cột toà này chờ phông chữ
+    dat(nhom.giaRoi, 'ke_an', 0, 0, 0);
+
+    // đôi câu đối ván sơn son hai cột ngoài toà Giá Roi (gốc giữa hai cột, mặt +z); người ghép đặt áp vào cột
+    await Promise.all([[-1, 'cau-linh-dan'], [1, 'cau-phap-thu']].map(([s, ten]) => cham(nhom.cauDoiGiaRoi, ten, .42, 2.73, s * 1.6, 1.9, 0)));
 
     return { vat, nhom, rac };
 }

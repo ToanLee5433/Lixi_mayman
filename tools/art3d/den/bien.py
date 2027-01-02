@@ -1,5 +1,5 @@
 # Hai biển đại tự toà Giá Roi: biển lớn 李世國師 (chữ xám xanh trên nền gấm vàng) và biển nhỏ 大法師 (chữ vàng trên nền đỏ tía).
-# Nét chữ lấy từ art/den-thanh/*.webp (chu.py chép hình nét từ ảnh 360), dựng thành khối nổi thật; khung chạm là hình khối.
+# Nét chữ lấy từ art/den-thanh/*.webp (chu.py dựng bằng phông chữ, không lấy từ ảnh), dựng thành khối nổi; khung chạm là hình khối.
 # Biển quay mặt về +z, gốc ở giữa cạnh dưới. Nền biển do cảnh trải: tranh gam-dai-tu.webp (ghi ở đây) hoặc màu trơn.
 #   python dong_goi.py bien
 import math
@@ -16,6 +16,7 @@ LON, NHO_ = (2.50, .85), (1.20, .51)
 CHU_LON, CHU_VANG = (134, 150, 172, 1), (228, 172, 70, 4)
 SON_KHUNG = (150, 60, 40, 1)
 VANG_K, VANG_T = (196, 142, 48, 4), (134, 88, 28, 4)
+HOA_DO = (178, 44, 30, 1)
 
 
 def chu_noi(ten, rong, cao, mau, day, gan):
@@ -58,21 +59,38 @@ def cuon(L, x, y, z, r, s, mau, day):
     L.ong(ds, list(np.linspace(day, day * .45, 16)), mau, canh=4, muot=1)
 
 
+def hoa_khung(L, x, y, z=.042, r=.022):
+    """Một đoá hồng sơn son chạm trên diềm thếp vàng: vành cánh xoắn dần vào nhuỵ nổi."""
+    n = L.so(13, 8)
+    ds = [(x + r * (1 - .72 * t) * math.cos(t * 3.6 * PI), y + r * (1 - .72 * t) * math.sin(t * 3.6 * PI), z + .006 * t) for t in np.linspace(0, 1, n)]
+    L.ong(ds, list(np.linspace(r * .34, r * .2, n)), HOA_DO, canh=L.so(4, 3), muot=1)
+    L.cau((x, y, z + .008), (r * .3, r * .3, r * .26), HOA_DO, seg=L.so(7, 5))
+
+
 def than_lon(L):
     W, H = LON
     L.hop((0, H / 2, -.036), (W, H, .07), (110, 70, 30, 1), r=.01)
     b = .068
-    for y in (b / 2, H - b / 2):
-        L.hop((0, y, .018), (W, b, .044), SON_KHUNG, r=.012)
-        so = int(W / .21)
-        L.ong(duong_vin(-W / 2 + .04, y, W / 2 - .04, y, .043, .017, so), [.0062] * max(9, so * 8), VANG_K, canh=4, muot=1)
+    for y in (b / 2, H - b / 2):                                # khung thếp vàng, sống ngoài sơn son
+        L.hop((0, y, .018), (W, b, .044), VANG_T, r=.012)
+        L.ong([(-W / 2 + .008, y + math.copysign(b / 2 - .008, y - H / 2), .036), (W / 2 - .008, y + math.copysign(b / 2 - .008, y - H / 2), .036)], [.008] * 2, SON_KHUNG, canh=5, muot=1)
     for x in (-W / 2 + b / 2, W / 2 - b / 2):
-        L.hop((x, H / 2, .019), (b, H - 2 * b, .044), SON_KHUNG, r=.012)
-        L.ong(duong_vin(x, b, x, H - b, .044, .017, 4), [.0062] * 32, VANG_K, canh=4, muot=1)
-    for i in range(int(W / .21) * 2):                           # lá móc xen giữa hai lượn dây
-        x = -W / 2 + .09 + i * (W - .18) / (int(W / .21) * 2 - 1)
-        for y in (b / 2, H - b / 2):
-            cuon(L, x, y + (.009 if i % 2 else -.009), .042, .017, 1 if i % 2 else -1, VANG_T, .0045)
+        L.hop((x, H / 2, .019), (b, H - 2 * b, .044), VANG_T, r=.012)
+        L.ong([(x + math.copysign(b / 2 - .008, x), .008, .037), (x + math.copysign(b / 2 - .008, x), H - .008, .037)], [.008] * 2, SON_KHUNG, canh=5, muot=1)
+    # dây hoa hồng quanh khung: hoa đỏ, giữa hai đoá một lá vàng lật
+    ngang, doc_ = np.linspace(-W / 2 + .038, W / 2 - .038, 27), np.linspace(b + .05, H - b - .05, 7)
+    for y in (b / 2, H - b / 2):
+        for i, x in enumerate(ngang):
+            hoa_khung(L, x, y)
+            if i:
+                xm, s_ = (x + ngang[i - 1]) / 2, 1 if i % 2 else -1
+                L.ong([(xm - .022, y - .012 * s_, .04), (xm, y + .004 * s_, .047), (xm + .022, y + .014 * s_, .04)], [.002, .011, .002], VANG_K, canh=L.so(4, 3), muot=1)
+    for x in (-W / 2 + b / 2, W / 2 - b / 2):
+        for i, y in enumerate(doc_):
+            hoa_khung(L, x, y)
+            if i:
+                ym, s_ = (y + doc_[i - 1]) / 2, 1 if i % 2 else -1
+                L.ong([(x - .012 * s_, ym - .022, .04), (x + .004 * s_, ym, .047), (x + .014 * s_, ym + .022, .04)], [.002, .011, .002], VANG_K, canh=L.so(4, 3), muot=1)
     for y in (b, H - b):                                        # gờ chỉ trong
         L.ong([(-W / 2 + b, y, .03), (W / 2 - b, y, .03)], [.007] * 2, VANG_K, canh=5, muot=1)
     for x in (-W / 2 + b, W / 2 - b):

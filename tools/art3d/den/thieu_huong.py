@@ -88,21 +88,21 @@ def khanh(L):
 
     day_ = .036
     for z in (-1, 1):
-        L.tam(lambda u, v, z=z: (tam_(u, v)[0], tam_(u, v)[1], z * day_ / 2), 40, 6, DONG_CU, day=.004, ra=(0, 0, z))
+        L.tam(lambda u, v, z=z: (tam_(u, v)[0], tam_(u, v)[1], z * day_ / 2), L.so(40, 14), L.so(6, 3), DONG_CU, day=.004, ra=(0, 0, z))
     for v in (0, 1):                                        # thành trên, thành dưới
-        L.tam(lambda u, w, v=v: (tam_(u, v)[0], tam_(u, v)[1], (w - .5) * day_), 40, 2, DONG_CU, day=.004, ra=(0, 2 * v - 1, 0))
-    n = 41
+        L.tam(lambda u, w, v=v: (tam_(u, v)[0], tam_(u, v)[1], (w - .5) * day_), L.so(40, 14), 2, DONG_CU, day=.004, ra=(0, 2 * v - 1, 0))
+    n = L.so(41, 13)
     for v in (0, 1):
-        L.ong([tam_(i / (n - 1), v) for i in range(n)], [.018] * n, DONG_GO, canh=6, muot=1)
+        L.ong([tam_(i / (n - 1), v) for i in range(n)], [.018] * n, DONG_GO, canh=L.so(6, 4), muot=1)
     for s in (-1, 1):                                   # hai đầu vai cuộn
         xoan(L, s * .45, -.43, 0, .045, s, DONG_GO, .014)
         xoan(L, s * .16, -.33, .022, .040, -s, DONG_GO, .008)
-        for z in (-.022, .022):
+        for z in (-.022, .022) if L.gan else ():
             day_la(L, s * .17 - .13, s * .17 + .13, -.635, z, .030, DONG_GO, .006)
     for z in (-.02, .02):                               # núm gõ giữa, hoa bao quanh
-        L.cau((0, -.47, z), (.045, .045, .022), DONG_GO, seg=14)
+        L.cau((0, -.47, z), (.045, .045, .022), DONG_GO, seg=L.so(14, 8))
         for a in np.linspace(0, 2 * PI, 9)[:-1]:
-            L.cau((.072 * math.cos(a), -.47 + .072 * math.sin(a), z * .85), (.026, .026, .010), DONG_GO, seg=8)
+            L.cau((.072 * math.cos(a), -.47 + .072 * math.sin(a), z * .85), (.026, .026, .010), DONG_GO, seg=L.so(8, 5))
     xoan(L, 0, -.20, 0, .038, 1, DONG_GO, .014)
     for s in (-1, 1):
         xich(L, s * .04, -.02, -.20)
@@ -356,11 +356,11 @@ def mat_roi(L, p, mau_da, mau_moi=DO_TUOI, mo=False):
         L.ong([P(s * x, y, .002) for x, y in ((.010, .007), (.022, .012 + .0048 * mo), (.037, .010))], [.0016, .0030, .0014], DEN, canh=4, muot=3)
         L.ong([P(s * x, y - .003 * mo, .001) for x, y in ((.011, .004), (.023, .003 - .0004 * mo), (.035, .008))], [.0010, .0014, .0010], DEN, canh=4, muot=2)
         if mo:                                          # mắt rối mở: lòng trắng, con ngươi đen
-            L.cau(P(s * .0232, .0058, -.0025 if L.gan else -.0008), (.0128, .0088, .0044), (240, 236, 226, 1), seg=10)
-            L.cau(P(s * .0226, .0058, .0018 if L.gan else .0040), (.0052, .0064, .0024), DEN, seg=8)
+            L.cau(P(s * .0232, .0058, -.0025 if L.gan else -.0008), (.0128, .0088, .0044), (240, 236, 226, 1), seg=L.so(10, 6))
+            L.cau(P(s * .0226, .0058, .0018 if L.gan else .0040), (.0052, .0064, .0024), DEN, seg=L.so(8, 5))
         else:
             L.cau(P(s * .023, .0065, .0), (.006, .0036, .0022), DEN, seg=8)
-        L.cau(p(s * .060, -.004, -.004), (.008, .022, .013), mau_da, seg=10)          # tai dài
+        L.cau(p(s * .060, -.004, -.004), (.008, .022, .013), mau_da, seg=L.so(10, 5))          # tai dài
     L.ong([P(x, y, .002) for x, y in ((-.017, -.034), (-.006, -.032), (0, -.0345), (.006, -.032), (.017, -.034))], [.0015, .0036, .0028, .0036, .0015], mau_moi, canh=5, muot=2)
     L.ong([P(x, y, .0015) for x, y in ((-.014, -.039), (0, -.043), (.014, -.039))], [.0015, .0038, .0015], mau_moi, canh=5, muot=3)
 
@@ -636,7 +636,7 @@ class KhayRoi:
             khay_roi(L)
 
         a = Khoi(than).luoi(gan)
-        a = giam(*a, 22000 if gan else 9000)               # bản nhẹ không còn đăng ten, thêu li ti nên gộp không vỡ
+        a = giam(*a, 22000 if gan else 3400)               # bản nhẹ không còn đăng ten, thêu li ti nên gộp không vỡ
         b = Khoi(lambda M: [ve(M) for ve in gom]).luoi(gan)
         return (np.concatenate([a[0], b[0]]), np.concatenate([a[1], b[1]]), np.concatenate([a[2], b[2]]),
                 np.concatenate([a[3], b[3] + len(a[0])]))
