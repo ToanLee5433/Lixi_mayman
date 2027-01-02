@@ -463,11 +463,11 @@ const Wheel = {
         c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 421, a - arc / 2, a + arc / 2); c.closePath(); c.lineWidth = 16; c.strokeStyle = '#fff3b0'; c.stroke();
         c.restore();
     },
-    label(p, i) {
+    label(p, i, n = 8) {
         if (p.value === -1) return '+1 lượt';
         if (p.value === 0) { // tên ngắn thì ghi thẳng, tên dài ghi số rồi giải nghĩa ở bảng giải
             const name = String(p.name).normalize('NFC').trim();
-            return /^chúc may mắn/i.test(name) ? 'May mắn' : name && name.length <= 8 ? name : 'Quà ' + (i + 1);
+            return /^chúc may mắn/i.test(name) ? 'May mắn' : name && name.length <= (n > 8 ? 8 : 18) ? name : 'Quà ' + (i + 1);
         }
         if (p.value >= 1e6 && p.value % 1e6 === 0) return (p.value / 1e6) + ' Tr';
         if (p.value >= 1000 && p.value % 1000 === 0) return (p.value / 1000).toLocaleString('vi-VN') + 'K';
@@ -499,14 +499,20 @@ const Wheel = {
         this.prizes.forEach((p,i) => {
             const a = i * arc - Math.PI / 2;
             const radius = n > 8 ? 271 : 255;
-            const label = this.label(p, i);
+            const label = this.label(p, i, n), words = label.split(' ');
             c.fillStyle = this.palette[i % this.palette.length][1];
             c.textAlign = 'center'; c.textBaseline = 'middle';
             const max = n > 8 ? 110 : n > 6 ? 150 : 188;
-            let size = n > 8 ? 52 : n > 6 ? 62 : 76;
+            // Tên dài thì xuống hai dòng, chỗ cắt sao cho hai dòng gần bằng nhau.
+            let lines = [label];
+            if (label.length > 8 && words.length > 1) {
+                const cat = words.slice(1).map((_, k) => [words.slice(0, k + 1).join(' '), words.slice(k + 1).join(' ')]);
+                lines = cat.reduce((hay, moi) => Math.max(moi[0].length, moi[1].length) < Math.max(hay[0].length, hay[1].length) ? moi : hay);
+            }
+            let size = lines.length > 1 ? 52 : n > 8 ? 52 : n > 6 ? 62 : 76;
             do { c.font = '900 ' + size + 'px "Phudu",sans-serif'; size -= 2; }
-            while (c.measureText(label).width > max && size > 29);
-            c.fillText(label, radius * Math.cos(a), radius * Math.sin(a) + 2, max);
+            while (Math.max(...lines.map(t => c.measureText(t).width)) > max && size > 29);
+            lines.forEach((t, j) => c.fillText(t, radius * Math.cos(a), radius * Math.sin(a) + 2 + (j - (lines.length - 1) / 2) * (size + 6), max));
             if (Giai.bac(p.value, this.prizes) === 4) { c.font = '900 46px sans-serif'; c.fillText('★', 392 * Math.cos(a), 392 * Math.sin(a) + 2); }
         });
         c.restore();
@@ -745,7 +751,7 @@ const App = {
             const known = preferences.getItem('lixi-auth-active');
             const connect = () => RoomService.connect().catch(() => this.showToast('Chưa kết nối lại được phòng. Các tiện ích Tết vẫn dùng được.'));
             if (known && known !== '1') document.getElementById('account-name').textContent = known;
-            if (State.load()?.roomCode) connect(); // Đang dở trong phòng thì nối lại ngay
+            if (State.load()?.roomCode) { this.showToast('Đang quay lại phòng của bạn…'); connect(); } // Đang dở trong phòng thì nối lại ngay
             else if (known) this.whenCalm(connect);
         }
         Sound.primeOnGesture();
@@ -1410,7 +1416,7 @@ const App = {
             line.style.setProperty('--swatch', Wheel.palette[i % Wheel.palette.length][0]);
             text.textContent = item.value > 0 ? this.formatMoney(item.value) : item.name;
             if (Giai.bac(item.value, room.initialPrizes || room.prizes) === 4) line.className = 'dinh';
-            if (room.mode === 'wheel' && item.value === 0 && Wheel.label(item, i) === 'Quà ' + (i + 1)) text.textContent = 'Quà ' + (i + 1) + ' · ' + item.name;
+            if (room.mode === 'wheel' && item.value === 0 && Wheel.label(item, i, room.prizes.length) === 'Quà ' + (i + 1)) text.textContent = 'Quà ' + (i + 1) + ' · ' + item.name;
             value.textContent = (100 * item.weight / total).toLocaleString('vi-VN', { maximumFractionDigits: 3 }) + '%';
             line.append(text, value);
             details.append(line);
@@ -1862,6 +1868,11 @@ const App = {
             duoc.textContent = [o.tien ? this.formatMoney(o.tien) : '', ...o.qua].filter(Boolean).join(' + ') || 'Lời chúc';
             li.append(ten, duoc); return li;
         }));
+        if (dinh && ai.get(toi)?.tien === dinh) {
+            const tung = Object.assign(document.createElement('button'), { type: 'button', className: 'btn btn-outline btn-block ca-nha-tung', textContent: 'Bạn may nhất, tung lại một đợt' });
+            tung.onclick = () => { box.close(); Giat.open(); };
+            box.querySelector('form').before(tung);
+        }
         box.addEventListener('close', () => { box.remove(); if (het) this.showScreen('screen-home'); });
         document.body.append(box); box.showModal();
     },
@@ -1935,7 +1946,7 @@ const App = {
         const { code, limit } = this.currentRoom || {};
         const moi = Math.min(400, limit + 5);
         if (!limit || !await this.ask('Tung thêm ' + (moi - limit) + ' bao? Phòng sẽ có ' + moi + ' bao và không giảm lại được.', 'Thêm bao')) return;
-        try { await Fair.addBags(code, moi); this.showToast('Đã thêm, phòng có ' + moi + ' bao.', 'success'); Sound.play('xu'); }
+        try { await Fair.addBags(code, moi, this.currentRoom.name); this.showToast('Đã thêm, phòng có ' + moi + ' bao.', 'success'); Sound.play('xu'); }
         catch { this.showToast('Chưa thêm được. Kiểm tra mạng rồi thử lại.', 'error'); }
     },
     async shareRoom() {

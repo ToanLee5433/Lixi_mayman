@@ -11,7 +11,10 @@ const Fair = {
     now() { return firebase.firestore.FieldValue.serverTimestamp(); },
     // Phòng đặt số bao thì hết bao là hết; phòng nào cũng dừng ở 400 lượt.
     full(room) { return (room.events?.length || 0) >= Math.min(400, room.limit || 400); },
-    addBags(code, limit) { return this.online(this.room(code).update({ limit })); },
+    async addBags(code, limit, name) { await this.online(this.room(code).update({ limit })); void this.setCover(code, name, limit); },
+    // Bìa thư mời (tên phòng, số bao) cho người chưa vào xem. Thiếu cũng không sao, thẻ mời vẫn dùng được.
+    cover(code) { return this.room(code).collection('bia').doc('bia'); },
+    setCover(code, name, limit) { return this.online(this.cover(code).set({ name, ...(limit && { limit }) })).catch(() => {}); },
     // Dấu máy đã băm theo từng phòng, chỉ chủ phòng đọc được: để nhắc khi hai người có vẻ dùng chung một máy.
     async mark(code) {
         const may = [code, navigator.userAgent, screen.width, screen.height, devicePixelRatio, navigator.language,
@@ -42,6 +45,7 @@ const Fair = {
                 if (e.code !== 'permission-denied') throw e;
                 continue;
             }
+            void this.setCover(code, room.name, room.limit);
             return this.view((await this.read(this.room(code))).data());
         }
         throw new Error(data.openAt ? 'Chưa đặt được giờ hẹn. Kiểm tra lại giờ, hoặc chọn “Mở ngay khi tạo”.'

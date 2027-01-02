@@ -94,7 +94,19 @@ const Moi = (() => {
         b.onclick = () => { dong(); Hoi.open(k); }; $('moi-form').replaceWith(b);
     }
     function mo(moi) {
-        dong(true); the = { ...moi, luot: Symbol() }; ve(); App.showScreen('screen-moi'); if (TRO[the.k]) xem();
+        dong(true); the = { ...moi, luot: Symbol() }; ve(); App.showScreen('screen-moi'); if (TRO[the.k]) xem(); else bia();
+    }
+    // Phòng lì xì: đọc bìa thư mời để khách biết đúng phòng nào. Nối sẵn luôn nên bấm vào cũng nhanh hơn.
+    async function bia() {
+        const { luot, ma } = the, con = () => the?.luot === luot && !the.dang;
+        if (ma.length !== 7) return;
+        try {
+            await RoomService.connect(); if (!auth.currentUser) await auth.signInAnonymously(); await window.loadFairDb();
+            const b = (await Fair.cover(ma).get()).data();
+            if (!b || !con()) return;
+            $('moi-ai').textContent = 'Bạn được mời bóc lì xì'; $('moi-tieu').textContent = b.name;
+            if (b.limit) $('moi-ghi').textContent = 'Có ' + b.limit + ' bao, ai nhanh thì được. Không cần tài khoản.';
+        } catch { /* mạng chập chờn: thẻ vẫn dùng được */ }
     }
     function dong(giu) { tat?.(); tat = null; the = null; if (!giu) { nho(''); diaChi(''); } }
 
