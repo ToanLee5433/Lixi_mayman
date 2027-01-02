@@ -148,7 +148,7 @@ Thím Nấu Rượu, theo vai Escort chặn lượt của Town of Salem (các tr
 - Trang chơi thử đã cập nhật (`python tools/art2d/dong-goi.py <tệp ra>`).
 
 Còn lại:
-1. Cân tỉ lệ. Đo nhỏ, làng 9 người cơ bản thêm một vai: Hồ Ly ~66%, Anh Kẹo Kéo ~46%, Thằng Bờm ~37%, Sói Ăn Mảnh ~17%. Mục tiêu mỗi phe ba 10-20%, Làng ngang Sói. BO_SO đang trống nên thiết lập làng tự đo bằng người máy. Người máy treo gần như hú hoạ, nên Bờm cao; có thể bắt người máy đòi chứng cứ hơn khi bộ có Bờm. Đo nặng (`tools/can-bang-soi.cjs`) chờ máy rảnh.
+1. Cân tỉ lệ: bộ "Làng quen" đã chỉnh bằng đo nhỏ (150-200 ván). Phe ba 7-38% (cao nhất là làng 11 có Bờm), Làng 36-67%, Sói 14-48%. Bộ "Làng loạn" còn lệch ở 10, 12, 13, 15, 16 (Kẹo Kéo, Hồ Ly 40-50%), chấp nhận được cho bộ loạn nhưng nên đo lại. Bộ "Làng mới" Làng thắng ~78% vì Sói máy yếu. Người máy giờ dè dặt hơn khi bộ có Bờm hay Bà Mất Gà. Đo nặng (`tools/can-bang-soi.cjs`) chờ máy rảnh.
 2. Đợt 3: cảnh riêng từng vai, cảnh thắng riêng từng phe, kể lại ván (ai làm gì đêm nào, bước ngoặt), việc cho người đã bị loại, người máy nói lý do nghi ngờ.
 3. Cập nhật THIET-KE.md (còn ghi luật cũ). Thử trên điện thoại thật.
 4. Chưa triển khai. Khi triển khai: máy chủ (may-chu/soi) trước, web sau.

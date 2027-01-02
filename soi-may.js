@@ -71,6 +71,8 @@ const SoiMay = (() => {
         const t = doc(o, dau, rnd), { toi, song, ngo, biet } = t;
         const khac = song.filter(k => k !== toi), bay = me.bay || [], toiSoi = soi(me.vai);
         const la = khac.filter(k => !toiSoi || !bay.includes(k)); // không phải đồng bọn
+        // Làng có người muốn bị đuổi (Bờm, Bà Mất Gà) thì người ta dè dặt hơn: phải nghi thật mới treo.
+        const deDat = !toiSoi && (o.bai?.includes('bom') || o.bai?.includes('no'));
         const nghiNhat = (ds = la, nhieu = 14) => cao(ds, k => ngo[k] || 0, rnd, nhieu);
         const tinNhat = (ds = khac) => cao(ds, k => -(ngo[k] || 0), rnd, 14);
         const thayBoi = () => t.khaiSong('boi').filter(k => !bay.includes(k));
@@ -164,7 +166,7 @@ const SoiMay = (() => {
             let x;
             if (doiGa) x = keTrom;
             else if (toiSoi) { const dong = la.filter(k => phieu[k]); x = cao(dong.length ? dong : la, k => (ngo[k] || 0) * .5 + (phieu[k] || 0) * 14 + (thayBoi().includes(k) ? 20 : 0), rnd, 20); if (rnd() < .35) { const ban = bay.filter(k => k !== toi && o.ghe[k]?.song && phieu[k]); if (ban.length) x = ban[0]; } }
-            else { x = cao(khac.filter(k => k !== keTrom), k => (ngo[k] || 0) + (phieu[k] || 0) * 3, rnd, 30); if ((ngo[x] || 0) < 8 && rnd() < .15) x = -1; }
+            else { x = cao(khac.filter(k => k !== keTrom), k => (ngo[k] || 0) + (phieu[k] || 0) * 3, rnd, 30); if ((ngo[x] || 0) < (deDat ? 24 : 8) && rnd() < (deDat ? .7 : .15)) x = -1; }
             // Bỏ lại thì chỉ chọn trong những người hoà; đôi uyên ương không bỏ phiếu nhau.
             const duoc = k => k !== me.thuong && (!o.boLai || o.boLai.includes(k));
             if (x >= 0 && !duoc(x)) x = cao(khac.filter(duoc), k => (toiSoi && bay.includes(k) ? -200 : ngo[k] || 0) + (phieu[k] || 0) * 3, rnd, 20) ?? -1;
@@ -177,7 +179,7 @@ const SoiMay = (() => {
             if (toiSoi) duoi = !bay.includes(o.bi) || (ngo[o.bi] > 120 && rnd() < .3);
             else if (keTrom >= 0 && o.bi === keTrom) duoi = doiGa;
             else if (biet[o.bi] !== undefined) duoi = biet[o.bi];
-            else { const c = o.khai.filter(c => c.g === o.bi).at(-1), tinDuoc = c && c.vai !== 'dan' && (t.theoVai[c.vai]?.size || 0) === 1 && t.tin[o.bi] > 0; duoi = (ngo[o.bi] || 0) + rnd() * 50 - (tinDuoc ? 34 : 0) > 16; }
+            else { const c = o.khai.filter(c => c.g === o.bi).at(-1), tinDuoc = c && c.vai !== 'dan' && (t.theoVai[c.vai]?.size || 0) === 1 && t.tin[o.bi] > 0; duoi = (ngo[o.bi] || 0) + rnd() * 50 - (tinDuoc ? 34 : 0) > (deDat ? 40 : 16); }
             ra.push({ t: 'phan', duoi: duoi && o.bi !== me.thuong });
         }
         return ra;
