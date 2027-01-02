@@ -2712,7 +2712,7 @@ const App = {
         const line = document.getElementById('result-trao'), co = !!room && !room.preview && value > 0;
         line.hidden = !co;
         line.dataset.co = co ? '1' : '';
-        line.textContent = co ? 'Bạn trúng ' + this.formatMoney(value) + '\u00a0· Chờ\u00a0chủ\u00a0phòng\u00a0trao' : '';
+        line.textContent = co ? 'Bạn trúng\u00a0' + this.formatMoney(value).replace(/\s/g, '\u00a0') + '\u00a0· Chờ\u00a0chủ\u00a0phòng\u00a0trao' : '';
     },
     // Phòng nhiều lượt: trúng thêm sau lúc chủ phòng đánh dấu đã trao thì phần đó vẫn chưa trao (giống thẻ
     // "Trúng thêm" bên chủ phòng). Người chơi không ghi đè được dấu, nên chỉ còn cách đưa mã cho chủ phòng.
