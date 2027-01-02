@@ -1,7 +1,7 @@
 // Cửa vào "Sói Về Ăn Tết": trò nặng gần 280 KB mã, nên chỉ tải khi có người mở trò hay cầm link mời.
 // Tệp nào của trò đổi thì tăng số ?v= ở đây (soi-tho.js cũng ghi số của soi-core.js và soi-may.js).
 const SoiVao = (() => {
-    const TEP = ['soi-core.js?v=8', 'soi-may.js?v=4', 'soi-ban.js?v=6', 'soi-giong-moc.js?v=3', 'soi-am.js?v=2', 'soi-san.js?v=3', 'soi-lap.js?v=6', 'soi.js?v=12'];
+    const TEP = ['soi-core.js?v=8', 'soi-may.js?v=4', 'soi-ban.js?v=6', 'soi-giong-moc.js?v=4', 'soi-am.js?v=2', 'soi-san.js?v=3', 'soi-lap.js?v=6', 'soi.js?v=13'];
     let dang = null;
     const the = (ten, dat) => new Promise((ok, hong) => {
         const o = Object.assign(document.createElement(ten), dat, { onload: ok, onerror: () => { o.remove(); hong(new Error('Chưa tải được trò. Kiểm tra mạng rồi thử lại nhé.')); } });
