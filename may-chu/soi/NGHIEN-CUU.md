@@ -138,3 +138,17 @@ Thím Nấu Rượu, theo vai Escort chặn lượt của Town of Salem (các tr
 - Thím chỉ biết mình đã mời ai. Thím không được báo người đó có phép hay không. Cả làng không được báo gì.
 - Say chỉ chặn việc làm ban đêm. Không tắt phép bị động (Cụ chịu một lần cắn, Đốt Pháo, Trưởng Thôn phiếu đôi), không cấm nói và bỏ phiếu.
 - Say thì không tốn bình thuốc hay gậy. Một sói say thì cả bầy vẫn đi săn; say hết bầy thì đêm đó không ai bị cắn.
+
+## Đang dở (cập nhật 03/01/2027, nhánh claude/ma-soi-chuan)
+
+Đã xong, đã đẩy:
+- Luật 24 vai theo danh sách đã chốt, người máy, bài thử (`node tests/soi-core.cjs`, `node tests/soi-kin.cjs`).
+- Màn chơi, thiết lập làng, hướng dẫn hình, thẻ vai, giọng ông từ theo luật mới.
+- Nhịp thong thả (cfg.nhip: thong/vua/nhanh), thanh bước, bảng đêm qua, kiểm phiếu, công bố Tha/Đuổi; làng tập chờ người chơi bấm đi tiếp ở buổi sáng và lúc công bố.
+- Trang chơi thử đã cập nhật (`python tools/art2d/dong-goi.py <tệp ra>`).
+
+Còn lại:
+1. Cân tỉ lệ. Đo nhỏ, làng 9 người cơ bản thêm một vai: Hồ Ly ~66%, Anh Kẹo Kéo ~46%, Thằng Bờm ~37%, Sói Ăn Mảnh ~17%. Mục tiêu mỗi phe ba 10-20%, Làng ngang Sói. BO_SO đang trống nên thiết lập làng tự đo bằng người máy. Người máy treo gần như hú hoạ, nên Bờm cao; có thể bắt người máy đòi chứng cứ hơn khi bộ có Bờm. Đo nặng (`tools/can-bang-soi.cjs`) chờ máy rảnh.
+2. Đợt 3: cảnh riêng từng vai, cảnh thắng riêng từng phe, kể lại ván (ai làm gì đêm nào, bước ngoặt), việc cho người đã bị loại, người máy nói lý do nghi ngờ.
+3. Cập nhật THIET-KE.md (còn ghi luật cũ). Thử trên điện thoại thật.
+4. Chưa triển khai. Khi triển khai: máy chủ (may-chu/soi) trước, web sau.
