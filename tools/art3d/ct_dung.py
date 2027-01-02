@@ -3,6 +3,8 @@
 #   python tools/art3d/ct_dung.py --xem ten --ra anh.png [--goc 0,40,90] [--cao 900] [--khung x0,y0,x1,y1]
 import argparse, glob, importlib, os, sys, time
 import numpy as np
+import fast_simplification
+from scipy.spatial import cKDTree
 
 DAY = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, DAY)
@@ -28,7 +30,12 @@ class Xa:
         self.p = p
 
     def luoi(self, x):
-        return self.p.luoi(False)
+        v, n, c, t = self.p.luoi(False)
+        if len(t) <= 2400:
+            return v, n, c, t
+        v2, t2 = fast_simplification.simplify(v, t.astype(np.int32), 1 - 1800 / len(t), agg=7)
+        gan = cKDTree(v).query(v2)[1]
+        return v2.astype(np.float32), n[gan], c[gan], t2.astype(t.dtype)
 
 
 def goc_khoi(o):

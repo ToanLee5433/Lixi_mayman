@@ -145,7 +145,7 @@ MAT_MAC_DINH = dict(
     da=(212, 178, 136, 1), moi=MOI_SON, may=MAY_SON, trong_mat=(236, 226, 206, 1),
     rong=1.0, dai=1.0, ham=1.0, ma=1.0, go_ma=1.0, hoc=0.0, mui=1.0, mieng=1.0, cuoi=.5, mo_mat=.5,
     may_day=1.0, may_cong=1.0, nhan=0.0, gay=0.0, co=1.0, ve_trong=True, cam=1.0,
-    toc=None, tai={}, nep_co=0, lan=.0036, so=1.0, chom=0.0, mat_cuoi=False, ve_nhan=False, ran=(), min_=.91, day_moi=1.0, thai_duong=0.0, giu_bong=.4, co_day=((0, 1.47, -.03), (0, 1.16, -.05)),
+    toc=None, tai={}, nep_co=0, lan=.0036, so=1.0, chom=0.0, mat_cuoi=False, ve_nhan=False, ran=(), min_=.91, day_moi=1.0, thai_duong=0.0, giu_bong=.4, may_diem=None, may_sang=True, may_r=None, mat_cup=False, bong_mat=0.0, co_day=((0, 1.47, -.03), (0, 1.16, -.05)),
 )
 
 
@@ -179,6 +179,8 @@ def _net_mat(N, p, Y):
 
     # gờ mày đắp vào khối, một rãnh mí trên: nếp là hình khối thật, không vẽ thêm vòng nào quanh mắt
     may_x = lambda s: [(s * x, Y(y)) for x, y in ((.017, 1.580), (.030, 1.594 + .003 * c), (.056, 1.603 + .006 * c), (.086, 1.600 + .006 * c), (.115, 1.589 + .002 * c), (.136, 1.573), (.150, 1.555))]
+    if p['may_diem']:
+        may_x = lambda s: [(s * x, Y(y)) for x, y in p['may_diem']]
     for s in (-1, 1):
         N.nep(N.dan(may_x(s)), .014, -.0062)                                                   # gờ xương mày dưới nét sơn
         N.nep(N.dan([(s * x, Y(y)) for x, y in ((.040, 1.566), (.060, 1.5745), (.082, 1.575), (.108, 1.565))]), .004, .0034)   # một rãnh mí trên
@@ -187,7 +189,10 @@ def _net_mat(N, p, Y):
         cuoi_ = p['mat_cuoi']
         x0, x1 = (.040, .112) if cuoi_ else (.040, .108)
         t = lambda x, x0=x0, x1=x1: min(max((abs(x) - x0) / (x1 - x0), 0.0), 1.0)
-        if cuoi_:                                                   # khe cong lên như đang cười
+        if p['mat_cup']:                                            # mắt hẹp, đuôi cụp xuống
+            giua_ = lambda x, t=t: 1.5478 + .0040 * math.sin(PI * t(x)) - .0040 * t(x) ** 2
+            cao_tren, cao_duoi = .0064, .0036
+        elif cuoi_:                                                 # khe cong lên như đang cười
             giua_ = lambda x, t=t: 1.5455 + .0050 * t(x) + .0062 * math.sin(PI * t(x))
             cao_tren, cao_duoi = .0064, .0036
         else:
@@ -211,8 +216,9 @@ def _net_mat(N, p, Y):
             dia.append((xm, ym, .0038 + .0010 * min(mo, .8), len_, xuong, DEN, .0048))
         # lông mày: nét sơn nổi, đầu trong tròn, thân đầy, đuôi vuốt nhọn
         duong_may = [bam(x, y, .0046) for x, y in [q[:2] for q in duong([(x, y, 0) for x, y in may_x(s)], 5)]]
-        net.append((duong_may, [.0012 * md, .0029 * md, .0031 * md, .0022 * md, .0009], MAY, 1.0))
-        net.append(([v + np.array((0, .0012 * md, .0019 * md)) for v in duong_may[3:-6]], [.0003, .0008 * md, .0003], (82, 64, 50, 1), 1.0))   # sống mày bắt sáng
+        net.append((duong_may, p['may_r'] or [.0012 * md, .0029 * md, .0031 * md, .0022 * md, .0009], MAY, 1.0))
+        if p['may_sang']:
+            net.append(([v + np.array((0, .0012 * md, .0019 * md)) for v in duong_may[3:-6]], [.0003, .0008 * md, .0003], (82, 64, 50, 1), 1.0))   # sống mày bắt sáng
     w, q = .056 * p['mieng'], .015 * p['cuoi']
     u = lambda x: min(abs(x) / w, 1.0)
     giua = lambda x: Y(1.4130 + q * u(x) ** 2)
@@ -321,6 +327,10 @@ def dau(**kw):
         N.cau((s * .074, Y(1.562), .196), (.052, .030 + .008 * p['hoc'], .028 + .006 * p['hoc']), DA, .02, cat=True)
         N.cau((s * .072, Y(1.552), .150), (.042, .022, .032), DA, .012)
     N.nep(N.dan([(0, Y(1.453)), (0, Y(1.438))]), .0045, .0028)
+    if p['bong_mat']:                                                # bọng mắt nhiều nếp
+        for s in (-1, 1):
+            for dy, sau in ((0.0, .0048), (-.014, .0036)):
+                N.nep(N.dan([(s * x, Y(y + dy)) for x, y in ((.036, 1.532), (.056, 1.5235), (.084, 1.524), (.110, 1.531))]), .0046, sau * p['bong_mat'])
     if p['nhan'] > 0:
         a = p['nhan']
         for s in (-1, 1):
@@ -339,6 +349,7 @@ def dau(**kw):
                 N.nep(N.dan([(s * x, Y(y)) for x, y in ((.096, 1.488), (.110, 1.460), (.108, 1.428), (.092, 1.402))]), .009, .0052 * a)
                 N.nep(N.dan([(s * x, Y(y)) for x, y in ((.032, 1.484), (.060, 1.460), (.078, 1.434), (.080, 1.408), (.068, 1.392))]), .008, .0040 * a)
     tai_lien(N, DA, **p['tai'])
+    N.tran = [N.dan([(x, Y(y + (.008 + .004 * i) * math.cos(x * 34) - x * x * (1.2 - .5 * i))) for x in np.linspace(-.10 + .014 * i, .10 - .014 * i, 9)]) for i, y in enumerate((1.652, 1.684, 1.716))] if p['nhan'] > 0 else []
     N.phu = []
     net = _net_mat(N, p, Y)
     N.phu += [(Luoi(net), True, False), (Thua(net), False, True)]
