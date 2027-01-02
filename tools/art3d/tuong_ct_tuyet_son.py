@@ -111,22 +111,27 @@ def vien_do(A):
 class Cu:
     """Nước sơn ngà cũ: loang vàng nâu, chỗ đậm chỗ nhạt, chỉ tô lên phần sơn da."""
 
-    def __init__(self, p):
-        self.khoi = p
-        self.phu = [(Cu(q), g, x) for q, g, x in getattr(p, 'phu', [])]
+    def __init__(self, p, loang=.34, san=0.0):
+        self.khoi, self.loang, self.san = p, loang, san
+        self.phu = [(Cu(q, loang, san), g, x) for q, g, x in getattr(p, 'phu', [])]
 
     def luoi(self, x):
         v, n, c, t = C.them_hat(self.khoi, x, self.khoi.luoi(x))
         c = c.copy()
         r, g, b = (c[:, i].astype(int) for i in range(3))
         da = (g > 80) & (b > 50) & (r - g < 60) & (r >= g) & (g >= b)
-        a = np.clip(C.nhieu(v[:, 0], v[:, 1], v[:, 2], 1.5) * 1.3 - .05, 0, 1)[:, None] * .34
+        a = np.clip(C.nhieu(v[:, 0], v[:, 1], v[:, 2], 1.5) * 1.3 - .05, 0, 1)[:, None] * self.loang
         toi = 1 - .12 * np.clip(C.nhieu(v[:, 0] + 3.1, v[:, 1], v[:, 2], 3.6) * 1.5, 0, 1)[:, None]
         moi = (c[:, :3] * (1 - a) + np.array((150, 114, 70)) * a) * toi
         sau = np.clip(1 - c[:, :3].astype(np.float32).mean(1) / np.mean(NGA[:3]), 0, 1)[:, None]      # kẽ sâu ám nâu
         k = np.clip(sau * 2.2, 0, .6)
         moi = moi * (1 - k) + np.array((146, 100, 56)) * k * (moi.mean(1, keepdims=True) / 104)
+        moi = np.maximum(moi, np.array(NGA[:3]) * self.san * np.array((1.0, .96, .90)))                # rãnh không đọng thành đốm xám
         c[da, :3] = np.clip(moi[da], 0, 255).astype(np.uint8)
+        if self.san:                                   # đốm tối do đổ bóng nướng sẵn: kéo về tối thiểu một màu da
+            toi_ = (g > 30) & (b > 18) & (r - g < 62) & (r >= g) & (g >= b) & (c[:, 3] == NGA[3])
+            san_ = np.array(NGA[:3]) * self.san * np.array((1.0, .96, .90))
+            c[toi_, :3] = np.maximum(c[toi_, :3], san_).astype(np.uint8)
         return v, n, c, t
 
 
@@ -221,7 +226,7 @@ def chi():
     return N
 
 
-MOC = (166, 84, 72, 1)                  # móng đỏ nhạt
+MOC = (132, 38, 30, 1)                  # móng đỏ nhạt
 NGON = ((.074, .0150, .468), (.050, .0114, .473), (.031, .0106, .467), (.013, .0100, .458), (-.004, .0093, .446))
 
 
@@ -287,12 +292,12 @@ def mong_chan(L):
     for x, r, z in NGON:
         tam = np.array((x * 1.01, .493, z))
         V, N_ = [tam + d * r * 1.10], [d]
-        for g in (.34, .66):
+        for g in (.24, .46):
             for k in range(n):
                 t = 2 * PI * k / n
                 h = d * math.cos(g) + (ngang * .78 * math.cos(t) + doc * math.sin(t)) * math.sin(g)
                 h /= np.linalg.norm(h)
-                V.append(tam + h * r * (1.09 if g < .5 else 1.02))
+                V.append(tam + h * r * (1.09 if g < .35 else 1.03))
                 N_.append(h)
         F = []
         for k in range(n):
@@ -323,9 +328,16 @@ def ong_chan_dung(L):
           [.052, .041, .035, .029, .0275, .033, .030, .024], NGA, .8, canh=12, muot=4)
 
 
-def ong_chan(L):
-    """Ống chân xếp thò ra bên phải bàn chân rồi luồn vào vạt áo, như pho thật."""
-    L.ong([(.205, .548, .290), (.28, .547, .282), (.34, .547, .252), (.38, .546, .175), (.385, .545, .095)], [.022, .024, .021, .014, .008], NGA, .8, canh=10, muot=4)
+def sen_hong(L):
+    """Bông sen hồng trên bệ đá, ngay trước cổ chân co."""
+    tam = np.array((.048, .452, .438))
+    for vong, (ra, cao, n, mau) in enumerate((((.074), .020, 9, (196, 104, 118, 1)), (.056, .036, 8, (214, 132, 142, 1)), (.034, .046, 6, (232, 172, 176, 1)))):
+        for k in range(n):
+            a = 2 * PI * (k + .5 * vong) / n
+            d = np.array((math.cos(a), 0, math.sin(a) * .8))
+            P = [tam + d * ra * .18, tam + d * ra * .62 + (0, cao * .38, 0), tam + d * ra * .92 + (0, cao * .8, 0), tam + d * ra + (0, cao * 1.12, 0)]
+            L.ong([tuple(q) for q in P], [ra * .14, ra * .25, ra * .17, ra * .02], mau, .6, canh=6, muot=2, det=.6)
+    L.hot(tuple(tam + (0, .026, 0)), .016, (206, 170, 80, 1), det=.25)
 
 
 TAY = (((.110, 1.322, .258), (-1, -.30, .36), (0, -1, .16), .74, 1, 1.08), ((-.062, 1.340, .268), (1, -.20, .40), (0, -1, .18), .62, -1, 1.14))
@@ -488,16 +500,22 @@ def ao():
     return N
 
 
-def tuyet_son():
-    D = C.dau(da=NGA, gay=.80, nhan=1.85, rong=.90, dai=1.0, ham=.84, ma=.80, go_ma=1.3, hoc=.62, mui=1.14, mieng=.70, cuoi=.22, day_moi=.56, mat_cup=True, bong_mat=1.0, thai_duong=1.0, giu_bong=.75, mo_mat=.5, may=(22, 16, 12, 0), may_sang=False,
-              may_diem=((.014, 1.572), (.030, 1.590), (.058, 1.606), (.088, 1.605), (.114, 1.592), (.136, 1.574)), may_r=[.0026, .0082, .0108, .0070, .0010],
-              may_day=2.9, may_cong=1.4, cam=.92, co=.56, trong_mat=(204, 190, 156, 1), moi=(112, 38, 30, 1), co_day=((0, 1.47, -.02), (0, 1.43, -.052)),
+def dau_ts():
+    D = C.dau(da=NGA, gay=.55, nhan=1.5, rong=.93, dai=1.0, ham=.92, ma=.98, go_ma=1.35, hoc=.55, mui=1.14, mieng=.96, cuoi=.88, day_moi=.88, mat_cup=True, bong_mat=1.0,
+              thai_duong=0.0, giu_bong=.94, mo_mat=.5, may=(22, 16, 12, 0), may_sang=False, may_noi=.0045, tran_cung=True, ma_tao=1.0, cam_len=.016,
+              may_diem=((.018, 1.589), (.040, 1.608), (.066, 1.617), (.094, 1.611), (.118, 1.594), (.132, 1.576), (.137, 1.562)), may_r=[.0062, .0094, .0108, .0094, .0056],
+              may_day=2.9, may_cong=1.4, cam=1.16, co=.56, trong_mat=(204, 190, 156, 1), moi=(118, 36, 30, 1), co_day=((0, 1.47, -.02), (0, 1.43, -.052)),
               so=.83, chom=1.08, mat_cuoi=True, min_=.8)
-    dat = C.xoay_quanh((0, 1.34, .04), quay=.30, cui=.12, nghieng=-.02, doi=(.040, .000, .168), phong=1.07)
+    dat = C.xoay_quanh((0, 1.34, .04), quay=.30, cui=.12, nghieng=-.02, doi=(.040, -.016, .168), phong=1.07)
+    return D, dat
+
+
+def tuyet_son():
+    D, dat = dau_ts()
     duoi, tren = tay()
     T, A, Nu = than(), ao(), nui()
-    return [(Cu(C.Bien(D, dat)), 17000, 2200), (Cu(T), 7000, 2000), (Cu(chi()), 5200, 800), (Cu(duoi[0]), True, False), (Cu(tren[0]), True, False),
-            (Cu(ban_chan()), 5600, 600), (Cu(Luoi(ong_chan_dung)), True, False), (Cu(Luoi(ong_chan)), True, False), (Luoi(mong_chan), True, False), (Luoi(mong_tay), True, False),
+    return [(Cu(C.Bien(D, dat), .18, .78), 17000, 2200), (Cu(T), 7000, 2000), (Cu(chi()), 5200, 800), (Cu(duoi[0]), True, False), (Cu(tren[0]), True, False),
+            (Cu(ban_chan()), 5600, 600), (Cu(Luoi(ong_chan_dung)), True, False), (Luoi(sen_hong), True, False), (Luoi(mong_chan), True, False), (Luoi(mong_tay), True, False),
             (A, 13000, 1900), (Luoi(vien_do(A)), True, False),
             (Nu, 7200, 550), (Luoi(mang_da(Nu)), True, False),
             (C.Bien(C.Thua(net_ve(D, D.tran, .0042, .0050)), dat), False, True), (C.Thua(net_ve(T, T.suon, .0065, .0055)), False, True)]
