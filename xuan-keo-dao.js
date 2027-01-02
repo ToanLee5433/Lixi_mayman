@@ -36,7 +36,8 @@ export async function daoChua(m, g, { batDau = 'cong', xong = 'Xong' } = {}) {
             mayH(ex, 1.9, ez, x + Math.sin(h) * 1.2, .9, z + Math.cos(h) * 1.2, 68); return;
         }
         const thap = (Math.abs(x) < 7 && z > 25 && z < 38) || (Math.abs(Math.abs(x) - 9.9) < 2 && z > -25 && z < -15), ria = !thap && Math.abs(x) > 12.5 && z < 12;
-        const xa = thap ? 3.4 : ria ? 4.2 : 4.6, cao = thap ? 1.75 : ria ? 3.6 : 2.3;   // ngang tầm người đứng sau, mái vươn lên trên đầu
+        const san = !thap && Math.abs(x) < 11 && z < -19 && z > -76;   // sân sau hẹp giữa các mái: đứng thấp hơn diềm mái
+        const xa = thap ? 3.4 : ria ? 4.2 : san ? 3.8 : 4.6, cao = thap ? 1.75 : ria ? 3.6 : san ? 1.95 : 2.3;   // ngang tầm người đứng sau, mái vươn lên trên đầu
         let ex = x - Math.sin(h) * xa, ez = z - Math.cos(h) * xa;
         if (Math.abs(x) < 11 && z < -19 && z > -76) ex = Math.max(-10, Math.min(10, ex)); // trong sân không chui vào mái hành lang
         mayH(ex, cao, ez, x + Math.sin(h) * 1.5, 1.1, z + Math.cos(h) * 1.5, 62);

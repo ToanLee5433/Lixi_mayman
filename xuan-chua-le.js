@@ -147,7 +147,7 @@ export async function diLe(m) {
         await chang('Thiêu Hương', 'Hai đầu hiên có đôi ngựa gỗ, một hồng một bạch. Trong cùng là Thượng Điện, cung cấm, thường đóng cửa.', 'Ra gác chuông');
         await toi(true); p.y = 0; dungH(2, -40.2); mayH(-3.6, 2.6, -40.2, 5.5, 1.2, -40.6, 60); canh.catMay(); await toi(false);
         await di([[2, -40.2], [9.9, -40.8], [9.9, -68.5], [2.2, -70.6]], 5600, 3.0, 5.0);
-        dungH(2.2, -70.6, PI + .4); mayH(...(nen.clientHeight < 640 ? [16, 10, -54, 0, 7.5, -75.5, 72] : [8, 2.3, -65.1, 0, 4.9, -75.5, 74]));   // màn hình thấp: tờ việc chiếm hai phần ba, lùi máy cho đủ ba tầng
+        dungH(2.2, -70.6, PI + .4); mayH(...(nen.clientHeight < 640 ? [9.2, 2.8, -66, 0, 8.4, -75.5, 86] : [8, 2.3, -65.1, 0, 4.9, -75.5, 74]));   // màn hình thấp: tờ việc chiếm hai phần ba, đứng góc đông nhìn ngước cho đủ ba tầng mái
         const $g = bang('Gác chuông', 'Ba tầng, mười hai mái. Tầng một treo khánh đá, tầng hai treo chuông đồng lớn, trên cùng là chuông nhỏ.', '<div class="cap-nut"><button class="btn" data-v="c">Nghe chuông</button><button class="btn btn-gold" data-v="g">Lễ xong</button></div><button class="btn btn-block ln-que-nut" data-v="q">Ra đình xin một quẻ đầu năm</button><p class="ln-nho">Xin quẻ là tục dân gian ở đình, đền, không phải nghi thức nhà Phật. Mỗi ngày một quẻ.</p><button class="text-button xuan-dao" data-v="dao">Đi dạo quanh chùa</button>');
         $g('c').onclick = () => keu('chuong', { vol: .8, pitch: .75 }); const chon = await doi(new Promise(r => { $g('g').onclick = () => r(false); $g('dao').onclick = () => r(true); $g('q').onclick = () => { xinQue = true; r(false); }; })); het(); an();
         if (chon) await dao('gacchuong', 'Lễ xong');

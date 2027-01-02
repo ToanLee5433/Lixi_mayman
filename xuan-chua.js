@@ -42,7 +42,9 @@ export function tho() {
     function xong() {
         const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('normal', new T.BufferAttribute(new Float32Array(N), 3)); g.setAttribute('aC', new T.BufferAttribute(new Uint8Array(C), 4)); g.setAttribute('uv', new T.BufferAttribute(new Float32Array(U), 2)); g.setIndex(new T.BufferAttribute(new Uint32Array(I), 1)); g.computeBoundingSphere(); return g;
     }
-    return { them, xong };
+    // thu nhỏ mọi khối nặn từ mốc `tu` về đúng cỡ người, giữ chân tại chỗ (x, z)
+    const moc = () => P.length, thu = (tu, x, z, k) => { for (let i = tu; i < P.length; i += 3) { P[i] = x + (P[i] - x) * k; P[i + 1] *= k; P[i + 2] = z + (P[i + 2] - z) * k; } };
+    return { them, xong, moc, thu };
 }
 export const hop = (w, h, d) => {
     const p = [], n = [], i = [], a = w / 2, b = h / 2, c = d / 2;

@@ -425,13 +425,14 @@ export function dungKeo({ goc, luoi, nhom, rac, nhe = false, nuoc }) {
         const do_ = tho();
         {
             // lư hương đồng ba chân giữa hai cột đèn đồng, trước chùa Ông Hộ
-            const z = -17.4;
+            const z = -17.4, tuLu = do_.moc();
             do_.them(tru(.86, .8, .16, 20), DA_, 8, { p: [0, 0, z] });
             for (let i = 0; i < 3; i++) { const a = i / 3 * PI * 2; do_.them(ong([[Math.sin(a) * .42, .62, z + Math.cos(a) * .42], [Math.sin(a) * .56, .36, z + Math.cos(a) * .56], [Math.sin(a) * .5, .16, z + Math.cos(a) * .5]], u => .12 - .05 * u, 6), DONG, 1); }
             do_.them(tien([[0, .46], [.34, .5], [.6, .72], [.64, .98], [.52, 1.14], [.56, 1.2], [.6, 1.3], [.48, 1.3], [0, 1.22]], 18), DONG, 1, { p: [0, 0, z] });
             for (const s of [-1, 1]) do_.them(ong([[s * .55, 1.0, z], [s * .86, 1.14, z], [s * .82, 1.4, z], [s * .6, 1.5, z], [s * .62, 1.3, z]], .055, 6), DONG, 1);
             for (let i = 0; i < 26; i++) { const x = (r() - .5) * .7, dz = (r() - .5) * .6, cao = 1.62 + r() * .3; do_.them(ong([[x, 1.26, z + dz], [x * 1.2, cao, z + dz * 1.2]], .009, 3), '#8a2a14', 0); do_.them(cau(4), '#c9c2b4', 0, { p: [x * 1.2, cao + .01, z + dz * 1.2], s: [.015, .025, .015] }); }
             for (const s of [-1, 1]) { const x = s * 1.9; do_.them(tien([[0, 0], [.34, 0], [.3, .14], [.14, .24], [.1, .92], [.17, 1.0], [.1, 1.06], [0, 1.06]], 12), DONG, 1, { p: [x, 0, z] }); do_.them(cau(10), DONG, 1, { p: [x, 1.24, z], s: [.22, .2, .22] }); do_.them(cau(6), '#1c140a', 0, { p: [x, 1.24, z], s: [.17, .11, .23] }); for (const [y, k] of [[1.46, 1], [1.78, .74]]) { do_.them(tien([[0, 0], [.4 * k, 0], [.3 * k, .07], [.09 * k, .17], [0, .19]], 8), DONG, 1, { p: [x, y, z] }); do_.them(tru(.07, .07, .14, 6), DONG, 1, { p: [x, y + .17 * k, z] }); } do_.them(tien([[0, 0], [.09, .06], [.07, .14], [0, .26]], 8), DONG, 1, { p: [x, 2.02, z] }); }
+            do_.thu(tuLu, 0, z, .74);   // miệng lư ngang ngực người, đúng như ảnh chụp trước chùa Hộ
             // bàn để tiền dầu nhang sau lư
             do_.them(hop(1.1, .08, .5), '#6a2a14', 1, { p: [3.6, .98, -19.9] }); for (const x of [-.46, .46]) do_.them(hop(.08, .64, .4), '#6a2a14', 1, { p: [3.6 + x, .64, -19.9] }); do_.them(hop(.5, .34, .34), '#161210', 1, { p: [3.6, 1.18, -19.9] }); do_.them(hop(.34, .1, .02), '#d8a848', 2, { p: [3.6, 1.2, -19.72] });
             // hai bia đá dưới hiên, có hàng lan can gỗ
@@ -542,6 +543,8 @@ function bienTen({ goc, luoi, rac }) {
         ['LỐI XUỐNG', 'NHÀ TỔ, NHÀ MẪU', 12.6, 1.3, -79.6, 0, 1.8, 'do', 1],
         ['NHÀ TỔ', '← Tứ Ân · Phủ Mẫu →', 4.6, 1.5, -95.4, 0, 2.2, 'go', 1]
     ];
+    // biển cắm cọc ngoài lối đi: hạ và thu cho vừa tầm người, khỏi che cả màn khi máy đi ngang
+    for (const b of BIEN) if (b[8]) { b[3] *= .7; b[6] *= .76; }
     const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 1024; const c = cv.getContext('2d'), O = [512, 128];
     const KIEU = { go: ['#f3e4c0', '#5a2a14', '#4a1408'], do: ['#b3160f', '#f6d060', '#fff1c0'], xanh: ['#1c4a9a', '#dfe8ff', '#ffffff'] };
     BIEN.forEach(([a, b, , , , , , kieu], i) => {
