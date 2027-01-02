@@ -55,19 +55,6 @@ def sap_da(L, W=1.40, D=.70, H=.90):
     L.hop((0, .07, 0), (.04, .075, D - .11), da, .006)
 
 
-def don_do(L):
-    """Đôn gỗ sơn son thếp chỉ vàng đặt lễ cạnh cột (cao 0,90)."""
-    son, dam, vang = (140, 26, 20, 1), (86, 20, 16, 1), (190, 140, 50, 4)
-    L.hop((0, .878, 0), (.46, .044, .40), son, .01)
-    L.hop((0, .852, 0), (.47, .012, .41), vang, .003)
-    L.hop((0, .80, 0), (.38, .09, .32), dam, .008)
-    L.hop((0, .22, 0), (.38, .05, .32), dam, .008)
-    for x in (-.17, .17):
-        for z in (-.14, .14):
-            L.hop((x, .42, z), (.05, .84, .048), son, .012)
-            L.cau((x * 1.1, .025, z * 1.1), (.036, .028, .036), vang, seg=8)
-
-
 def binh_hoa(L):
     """Lọ gốm men lam vẽ dây lá."""
     vien = [(0, 0), (.085, 0), (.095, .03), (.13, .14), (.125, .25), (.075, .34), (.055, .4), (.07, .45), (.095, .47), (.075, .48), (0, .47)]
@@ -337,7 +324,7 @@ def khung_dai_tu(L):
 
 def mon():
     return {
-        'an_son': Khoi(an_son), 'sap_da': Khoi(sap_da), 'don_do': Khoi(don_do), 'binh_hoa': Khoi(binh_hoa), 'hoa_vang': Khoi(hoa),
+        'an_son': Khoi(an_son), 'sap_da': Khoi(sap_da), 'binh_hoa': Khoi(binh_hoa), 'hoa_vang': Khoi(hoa),
         'hoa_hong': Khoi(lambda L: hoa(L, (226, 70, 110, 7), (246, 196, 40, 7), 13, .36, .22, 7)),
         'chan_den': Khoi(chan_den), 'lu_huong': Khoi(lu_huong), 'huong_vong': Khoi(huong_vong),
         'buoi': Khoi(lambda L: mam_qua(L, (206, 204, 92, 1), .08, (4, 1), .6)),

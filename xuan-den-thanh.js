@@ -91,16 +91,6 @@ export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
         cham(td, 'cham-sap-da', 1.18, .65, 0, .43, .723), cham(td, 'cham-sap-da', 1.18, .65, 0, .43, .117, { ry: Math.PI }),
         cham(td, 'cham-sap-mep', 1.38, .084, 0, .834, .772),
     ]);
-    // đôi câu đối sơn then chữ vàng hai cột trước ban (chép nét từ ảnh AA4). Vế trái người xem chỉ đọc được tám chữ trên,
-    // bốn chữ dưới bị đồ lễ che ở mọi ảnh nên đặt đôn hoa đứng trước đúng chỗ ấy, không đoán chữ
-    const then = new T.MeshBasicMaterial({ color: '#0b1014' }); rac.push(then);
-    for (const [ten, x] of [['cau-nguu-chau', -1.62], ['cau-long-xa', 1.62]]) {
-        const h = new T.PlaneGeometry(.30, 2.54); rac.push(h);
-        const o = new T.Mesh(h, then); o.position.set(x, 2.2, -.005); o.name = ten + '-van'; td.add(o);
-        await tam(td, ten, x, 2.2, .001, .27, 2.5, '#16222b', '#e39a45', '#04070a');
-    }
-    dat(td, 'don_do', -1.62, 0, .2);
-    dat(td, 'binh_hoa', -1.62, .9, .2, { s: .82 }); dat(td, 'hoa_vang', -1.62, 1.2, .2, { s: .7 });
     const M = .90;
     dat(td, 'lu_huong', 0, M, .4, { s: .82 });
     for (const s of [-1, 1]) {

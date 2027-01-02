@@ -3,12 +3,9 @@
 # Chỉ lấy hình nét chữ (đen trắng), không lấy ảnh: ảnh mẫu có bản quyền nằm ngoài kho mã.
 # Cần trong thư mục ảnh mẫu:
 #   vr-19-gia-roi.jpg  ảnh 360 toà Giá Roi (chuakeo.com.vn), dùng cho hai biển đại tự
-#   ck1.img  chuakeo.com.vn/uploads/images/tòa-giá-roi.jpg
-#   AA4.jpg  ảnh AA4 trong bộ 89 ảnh (Việt Nam Hương Sắc 10/2025), dùng cho đôi câu đối trước ban Thánh
-#   v05.jpg, v17.jpg  ảnh 07 và 35 trong bài VTC News ar851546
 import os, sys
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage
 
 DICH = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..', 'art', 'den-thanh'))
@@ -144,55 +141,49 @@ def _luu_co(ten, m, w, h):
     luu(ten, np.asarray(Image.fromarray((m * 255).astype(np.uint8)).resize((w, h), Image.LANCZOS), float) / 255)
 
 
-def cau_ban_thanh():
-    """Đôi câu đối sơn then trước ban Thánh (ảnh AA4 trong bộ 89 ảnh, chỉ chép nét). Vế trái người xem chỉ đọc
-    được tám chữ trên (牛洲天不遠同辰徐), phần dưới bị đồ lễ che nên để trống. Vế phải đủ mười hai chữ
-    (龍蛇地可居歷世李黎幾滄海)."""
-    a = np.asarray(Image.open(os.path.join(NGUON, 'AA4.jpg')).convert('RGB'), float)
-    k = 1900 / 1400
-    zl = lambda x, y: (395 * k + x * 85 * k / 300, 125 * k + y * 325 * k / 1150)
-    zr = lambda x, y: (968 * k + x * 92 * k / 260, 135 * k + y * 410 * k / 1160)
-    for ten, tu, trai, phai, day, cao in (
-            ('cau-nguu-chau', [zl(95, 30), zl(262, 40), zl(180, 1150), zl(22, 1150)], 16, 40, 1030, 954),
-            ('cau-long-xa', [zr(13, 20), zr(128, 25), zr(245, 1140), zr(120, 1145)], 30, 22, 1255, 1190)):
-        o = _keo(a, tu, 192, 1280)
-        g = ndimage.gaussian_filter(o[..., 0] * .7 + o[..., 1] * .5 - o[..., 2] * .9, .7)
-        u = g + 1.2 * (g - ndimage.gaussian_filter(g, 5))
-        nen_ = ndimage.percentile_filter(g[::4, ::4], 30, (24, 24))
-        nen_ = ndimage.zoom(nen_, 4, order=1)[:g.shape[0], :g.shape[1]]
-        dinh = ndimage.uniform_filter(ndimage.maximum_filter(g - nen_, (70, 60)), (60, 60))
-        m = (u - nen_) > np.clip(.49 * dinh, 24, 60)      # ngưỡng theo từng chữ vì ảnh loá giữa ván
-        m[:24] = False
-        m[day:] = False
-        nh, n = ndimage.label(m)
-        s = ndimage.sum(m, nh, np.arange(1, n + 1))
-        m = np.isin(nh, 1 + np.flatnonzero(s >= 30))
-        m[:, :trai] = m[:, -phai:] = False
-        khung = Image.new('L', (128, 1190), 0)
-        khung.paste(Image.fromarray(ndimage.gaussian_filter(m * 255., .6).astype(np.uint8)).resize((128, cao), Image.LANCZOS), (0, 0))
-        if ten == 'cau-long-xa':                          # chữ thứ sáu 歷 nằm đúng vệt loá, nét ảnh vỡ: viết lại bằng phông Minh
-            khung.paste(0, (0, 505, 128, 600))
-            chu = Image.new('L', (200, 200), 0)
-            ImageDraw.Draw(chu).text((100, 100), '歷', 255, ImageFont.truetype('simsun.ttc', 120), anchor='mm', stroke_width=4, stroke_fill=255)
-            chu = chu.filter(ImageFilter.GaussianBlur(2.5))
-            khung.paste(chu.crop(chu.getbbox()).resize((60, 64), Image.LANCZOS), (34, 519))
-        khung.save(os.path.join(DICH, ten + '.webp'), 'WEBP', quality=90)
+# Bốn chữ lối triện trên bức cuốn thư Thiêu Hương (phải sang trái), tô tay theo ảnh 360 vr-20: toạ độ trong khung
+# 400 x 440 quanh từng chữ (ảnh nguồn nhoè nên tách màu tự động không ra nét).
+CUON_THU = (
+    ((1165, 420), (((190, 72), (245, 66)), ((193, 100), (250, 96)), ((262, 58), (300, 44)), ((280, 84), (345, 78)), ((290, 118), (342, 112)),
+                   ((300, 150), (346, 150)), ((182, 128), (242, 176)), ((244, 128), (180, 176)), ((186, 152), (254, 150)),
+                   ((120, 158), (150, 148), (240, 165), (318, 188), (350, 232), (346, 300), (326, 356), (300, 372)),
+                   ((140, 165), (100, 222), (76, 298), (56, 334)), ((156, 214), (292, 234)), ((148, 242), (286, 258)), ((140, 272), (274, 290)),
+                   ((150, 198), (138, 302)), ((288, 212), (272, 302)), ((176, 308), (128, 336), (90, 346), (46, 350)),
+                   ((192, 314), (198, 366), (230, 398), (262, 408), (284, 414)))),
+    ((910, 280), (((104, 82), (88, 180), (80, 206)), ((56, 212), (92, 190), (132, 194)), ((90, 198), (90, 276), (118, 296), (170, 290), (186, 256), (180, 202)),
+                  ((198, 62), (194, 148), (190, 246), (198, 288)), ((240, 24), (234, 100), (250, 142)), ((140, 132), (200, 130)),
+                  ((200, 180), (268, 170)), ((196, 240), (268, 230)), ((268, 84), (282, 120), (280, 196), (244, 212), (232, 216)),
+                  ((198, 292), (252, 300), (282, 344), (298, 386)))),
+    ((645, 270), (((100, 44), (96, 396)), ((50, 142), (172, 128)), ((98, 152), (60, 246)), ((102, 150), (160, 236)),
+                  ((262, 32), (262, 118), (266, 188)), ((198, 124), (322, 114)), ((226, 188), (264, 186), (318, 160)),
+                  ((224, 228), (330, 224)), ((258, 230), (300, 262), (332, 302), (350, 348), (372, 370)),
+                  ((324, 228), (290, 254), (244, 298), (210, 322)))),
+    ((380, 405), (((44, 104), (82, 142), (132, 160)), ((46, 152), (72, 222), (82, 298), (96, 362)), ((182, 62), (268, 58)), ((170, 92), (290, 94)),
+                  ((152, 124), (300, 130)), ((142, 156), (262, 160)), ((150, 188), (290, 194)), ((152, 218), (300, 226)),
+                  ((202, 62), (214, 150), (232, 226)), ((104, 288), (130, 368)), ((150, 282), (192, 352)),
+                  ((156, 262), (330, 250), (362, 332), (300, 370), (204, 382)), ((244, 262), (262, 360)))),
+)
+
+
+def cuon_thu():
+    k = 4                                                   # vẽ to 4 lần rồi thu nhỏ cho mép mịn
+    goc, w, h = (385, 270), 980, 375
+    im = Image.new('L', (w * k, h * k), 0)
+    d = ImageDraw.Draw(im)
+    for (x0, y0), net in CUON_THU:
+        net_ = 10 if len(net) > 12 and x0 != 645 else 14     # chữ nhiều nét tô mảnh hơn cho khỏi dính
+        for duong in net:
+            ds = [((x0 - goc[0] + x / 2) * k, (y0 - goc[1] + y / 2) * k) for x, y in duong]
+            d.line(ds, fill=255, width=net_ * k, joint='curve')
+            for x, y in (ds[0], ds[-1]):
+                d.ellipse((x - net_ * k / 2, y - net_ * k / 2, x + net_ * k / 2, y + net_ * k / 2), fill=255)
+    im.resize((784, 300), Image.LANCZOS).save(os.path.join(DICH, 'cuon-thu-chu.webp'), 'WEBP', quality=90)
 
 
 def chinh():
-    cau_ban_thanh()
+    cuon_thu()
     # ----- toà Giá Roi -----
     bien_gia_roi()
-    g = 'ck1.img'
-    for ten, tu, w, h, ng in (
-            ('cau-linh-dan', ((157, 110), (243, 112), (180, 1085), (96, 1083)), 128, 1440, None),
-            ('cau-phap-thu', ((1712, 100), (1792, 101), (1842, 1118), (1760, 1117)), 128, 1440, None),
-            ('cau-han-lam', ((681, 634), (718, 634), (709, 916), (672, 914)), 96, 736, (14, 1.15)),
-            ('cau-hai-lap', ((1270, 640), (1306, 640), (1302, 926), (1266, 925)), 96, 736, (14, 1.15))):
-        luu(ten, xoa_vien(gon(mat_na(nan(g, tu, w, h), 'cau', ng), 18), 3, 3, 3, 3))
-    # ----- hai cột sơn thếp đứng hai bên hương án -----
-    luu('cot-trai', xoa_vien(gon(mat_na(nan('v17.jpg', ((48, 0), (196, 0), (190, 866), (36, 866)), 192, 1120), 'muc'), 60), 2, 2, 8, 8))
-    luu('cot-phai', xoa_vien(gon(mat_na(nan('v17.jpg', ((1822, 84), (1878, 84), (1894, 838), (1840, 838)), 96, 1216), 'muc', 48), 16), 2, 2, 6, 6))
     # Sáu chữ trên khung trước cửa cung cấm (萬古英靈, 嚴肅) tô tay từng nét ở chu_tay.py.
 
 
