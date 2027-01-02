@@ -252,6 +252,13 @@ for (const [n, mang] of [[C.SUC.khachTu - 1, 0], [C.SUC.khachTu, 1]]) { // Làng
     C.lam(S, 'u0', { t: 'bat' }, 0, seeded(1));
     assert.equal(Object.values(S.van.p).find(p => p.vai === 'khach').mang, mang, `${n} người`);
 }
+{ // Lá "tha hay đuổi" chỉ người bỏ mới thấy mình chọn gì.
+    const S = vanDinhSan(['soi', 'dan', 'dan', 'dan', 'dan', 'dan']);
+    S.van.bi = 0; S.van.phan = {}; S.van.pha = 'phan'; S.van.het = S.van.tu + 10000;
+    assert.ok(lam(S, 2, { t: 'phan', duoi: true }).ok);
+    assert.equal(C.xem(S, 'u2', 0).phanToi, true);
+    assert.equal(C.xem(S, 'u3', 0).phanToi, undefined);
+}
 { // Khách Ở Đậu đỡ được một đòn đêm.
     const S = vanDinhSan(['soi', 'khach', 'dan', 'dan', 'dan', 'dan']);
     lam(S, 0, { t: 'chon', x: 1 }); qua(S); assert.ok(S.van.p[1].song); assert.equal(thu(S, 1).k, 'cu');

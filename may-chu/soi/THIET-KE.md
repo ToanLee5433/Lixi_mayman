@@ -37,7 +37,8 @@ Ban ngày ai cũng được "Nhận vai" (nói thật hoặc xạo), lời khai 
 ## Cân bộ vai
 
 - `soi-may.js` là người máy suy luận: chỉ đọc `C.xem` của chính nó, dùng cho làng tập và để đo.
-- `tools/can-bang-soi.cjs` cân 36 bộ chọn sẵn (5 đến 16 người, ba chế độ) rồi `--ghi` chép vào `BO` và `BO_SO` trong `soi-core.js`. Số đo từng bộ nằm ở `tools/can-bang-soi.json` (120 ván mỗi bộ). Đổi luật hay đổi người máy thì đo lại.
+- `tools/can-bang-soi.cjs` cân 36 bộ chọn sẵn (5 đến 16 người, ba chế độ) rồi `--ghi` chép vào `BO` và `BO_SO` trong `soi-core.js`. Số đo từng bộ nằm ở `tools/can-bang-soi.json` (1000 ván mỗi bộ). Đổi luật hay đổi người máy thì đo lại.
+- Chuẩn cho bộ chọn sẵn: tỉ lệ Làng thắng và Sói thắng chênh nhau không quá 6 điểm, không cho phe nào nhỉnh sẵn. Thước trên màn thiết lập ghi "Cân" khi chênh tới 6, "Hơi lệch" tới 16, quá nữa là "Lệch".
 - Màn thiết lập (`soi-lap.js`) hiện số đo sẵn cho bộ chọn sẵn, bộ tự chọn thì đo ngay trên máy (`soi-tho.js`).
 - Giới hạn: đây là số người máy chơi với người máy. Người thật phối hợp, nói dối và nghe giọng khác hẳn, nên chỉ nên đọc là gợi ý và chỉnh lại sau khi có người chơi thật.
 

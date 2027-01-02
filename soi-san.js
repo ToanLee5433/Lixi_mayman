@@ -65,7 +65,7 @@ const SoiSan = (() => {
         /** Xếp vòng người cho vừa vùng trống giữa lời dẫn và nút bấm. */
         function vua() {
             const [tren, duoi] = anToan || [H * .12, H * .88], s = ti0();
-            const ry = kep(((duoi - tren) / s - 260) / 2, 170, 318);
+            const ry = kep(((duoi - tren) / s - 260) / 2, 145, 318); // màn thấp thì ép vòng dẹt thêm cho khỏi lấn nút
             const giua = ((tren + duoi) / 2 - H / 2) / s; // giữa vùng trống lệch giữa màn bao nhiêu
             const y = kep(955 - giua, H / 2 / s, Math.max(H / 2 / s, CAO - H / 2 / s));
             const vy = kep(y + giua + 4, 860, 1120); // máy quay kẹt ở mép thì dời cả vòng người

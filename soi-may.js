@@ -221,13 +221,13 @@ const SoiMay = (() => {
     }
     // ---------- Tự cân: thử đổi từng chút (thêm bớt sói, thêm bớt một vai) cho tới khi hai phe ngang sức ----------
     const tiLe = k => { const lang = k.phe.lang / k.van * 100, soi = k.phe.soi / k.van * 100; return { lang: Math.round(lang), soi: Math.round(soi), ba: Math.max(0, 100 - Math.round(lang) - Math.round(soi)), van: k.van, rieng: Object.fromEntries(Object.entries(k.rieng || {}).map(([v, x]) => [v, Math.round(x / k.van * 100)])) }; };
-    const lech = r => Math.abs(r.lang - r.soi - 4) + Math.max(0, r.ba - 20);
+    const lech = r => Math.abs(r.lang - r.soi) + Math.max(0, r.ba - 20);
     function canTu(bai, { soVan = 70, vong = 6, khiThu, hetGio = 20000 } = {}) {
         const n = bai.length, t0 = Date.now(), nho = {};
         const doi = (b, bo, them) => { const m = b.slice(); const i = m.indexOf(bo); if (i < 0) return null; m[i] = them; return m; };
         const doThu = b => { const khoa = b.slice().sort().join(); if (nho[khoa]) return nho[khoa]; const r = tiLe(thu(b, soVan, 5)); khiThu?.(Object.keys(nho).length + 1); return nho[khoa] = { bai: b, ...r }; };
         let tot = doThu(bai);
-        for (let v = 0; v < vong && lech(tot) > 12 && Date.now() - t0 < hetGio; v++) {
+        for (let v = 0; v < vong && lech(tot) > 6 && Date.now() - t0 < hetGio; v++) {
             const b = tot.bai, yeuLang = tot.lang > tot.soi, ung = [], co = new Set(b);
             if (yeuLang) { // làng đang mạnh: thêm sức cho sói
                 ung.push(doi(b, 'dan', 'soi'));

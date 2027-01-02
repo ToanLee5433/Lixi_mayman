@@ -13,7 +13,7 @@ const LOI = path.join(__dirname, '..', 'soi-core.js');
 const SOTIM = 150;   // số ván khi dò bộ vai
 const SOVAN = workerData?.van || Number(process.argv.find(a => a.startsWith('--van='))?.slice(6)) || 500; // số ván đo lại bộ được chọn
 const HET = workerData?.het || process.argv.includes('--het');
-const NGHIENG = 4;   // làng được phép nhỉnh hơn sói chừng này: người thật phối hợp sói tốt hơn máy
+const NGHIENG = 0;   // làng được phép nhỉnh hơn sói chừng này; chuẩn là ngang nhau vì chưa có số đo người thật
 
 const dacSoi = v => C.laSoi(v) && v !== 'soi';
 const baiCua = (s, vai, n) => { const bai = [...Array(Math.max(0, s - vai.filter(dacSoi).length)).fill('soi'), ...vai]; while (bai.length < n) bai.push('dan'); return bai; };

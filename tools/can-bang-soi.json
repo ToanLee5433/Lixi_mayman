@@ -2,90 +2,90 @@
  "quen7": {
   "che": "quen",
   "n": 7,
-  "bo": "2 boi phao hang",
-  "lang": 57,
-  "soi": 43,
+  "bo": "2 boi phao hang non",
+  "lang": 47,
+  "soi": 53,
   "ba": 0,
   "rieng": {},
-  "van": 500
+  "van": 1000
  },
  "quen6": {
   "che": "quen",
   "n": 6,
-  "bo": "1 non boi mai",
-  "lang": 58,
-  "soi": 40,
-  "ba": 2,
+  "bo": "1 non boi mut",
+  "lang": 52,
+  "soi": 48,
+  "ba": 0,
   "rieng": {},
-  "van": 500
+  "van": 1000
  },
  "quen10": {
   "che": "quen",
   "n": 10,
-  "bo": "3 non boi neu mai hang bom truong lang",
-  "lang": 56,
-  "soi": 44,
-  "ba": 0,
+  "bo": "3 non boi neu mai bom truong lang",
+  "lang": 50,
+  "soi": 49,
+  "ba": 1,
   "rieng": {
-   "bom": 44
+   "bom": 46
   },
-  "van": 500
+  "van": 1000
  },
  "quen9": {
   "che": "quen",
   "n": 9,
   "bo": "3 boi neu lang phao bom nha mai",
-  "lang": 53,
-  "soi": 46,
+  "lang": 52,
+  "soi": 47,
   "ba": 1,
   "rieng": {
    "bom": 36
   },
-  "van": 500
+  "van": 1000
  },
  "quen11": {
   "che": "quen",
   "n": 11,
-  "bo": "3 non boi lang phao mut nha",
-  "lang": 52,
-  "soi": 48,
+  "bo": "3 non boi ruou phao mut nha",
+  "lang": 53,
+  "soi": 47,
   "ba": 0,
   "rieng": {},
-  "van": 500
+  "van": 1000
  },
  "quen12": {
   "che": "quen",
   "n": 12,
   "bo": "4 non boi neu lang canh truong no",
-  "lang": 53,
-  "soi": 47,
+  "lang": 52,
+  "soi": 48,
   "ba": 0,
   "rieng": {
-   "no": 16
+   "no": 17
   },
-  "van": 500
+  "van": 1000
  },
  "quen13": {
   "che": "quen",
   "n": 13,
-  "bo": "3 non nha boi lang phao hang bom",
-  "lang": 57,
-  "soi": 43,
+  "bo": "3 non nha boi lang phao mai bom",
+  "lang": 52,
+  "soi": 48,
   "ba": 0,
   "rieng": {
-   "bom": 47
+   "bom": 46
   },
-  "van": 500
+  "van": 1000
  },
  "quen14": {
   "che": "quen",
   "n": 14,
   "bo": "5 non nha boi neu lang phao mut",
   "lang": 49,
-  "soi": 51,
+  "soi": 52,
   "ba": 0,
   "rieng": {},
-  "van": 500
+  "van": 1000
  },
  "quen15": {
   "che": "quen",
@@ -95,133 +95,129 @@
   "soi": 48,
   "ba": 0,
   "rieng": {
-   "no": 9
+   "no": 10
   },
-  "van": 500
+  "van": 1000
  },
  "quen5": {
   "che": "quen",
   "n": 5,
-  "bo": "1 boi bom tai",
-  "lang": 65,
-  "soi": 35,
+  "bo": "1 boi non tho hang",
+  "lang": 52,
+  "soi": 48,
   "ba": 0,
-  "rieng": {
-   "bom": 22
-  },
-  "van": 500
+  "rieng": {},
+  "van": 1000
  },
  "moi5": {
   "che": "moi",
   "n": 5,
   "bo": "1 boi non tho",
-  "lang": 49,
-  "soi": 51,
+  "lang": 51,
+  "soi": 49,
   "ba": 0,
   "rieng": {},
-  "van": 500
+  "van": 1000
  },
  "moi7": {
   "che": "moi",
   "n": 7,
-  "bo": "2 boi phao hang",
-  "lang": 57,
-  "soi": 43,
+  "bo": "2 boi phao hang non",
+  "lang": 47,
+  "soi": 53,
   "ba": 0,
   "rieng": {},
-  "van": 500
+  "van": 1000
  },
  "moi6": {
   "che": "moi",
   "n": 6,
   "bo": "1 boi non",
-  "lang": 51,
-  "soi": 49,
+  "lang": 49,
+  "soi": 51,
   "ba": 0,
   "rieng": {},
-  "van": 500
+  "van": 1000
  },
  "moi8": {
   "che": "moi",
   "n": 8,
-  "bo": "2 boi phao",
-  "lang": 54,
-  "soi": 46,
+  "bo": "2 boi phao non",
+  "lang": 52,
+  "soi": 48,
   "ba": 0,
   "rieng": {},
-  "van": 500
+  "van": 1000
  },
  "moi10": {
   "che": "moi",
   "n": 10,
-  "bo": "2 boi non",
-  "lang": 54,
-  "soi": 46,
+  "bo": "3 boi phao tho hang",
+  "lang": 52,
+  "soi": 48,
   "ba": 0,
   "rieng": {},
-  "van": 500
+  "van": 1000
  },
  "quen8": {
   "che": "quen",
   "n": 8,
-  "bo": "2 boi lang bom tai",
-  "lang": 59,
-  "soi": 41,
+  "bo": "2 boi tuan tai truong",
+  "lang": 51,
+  "soi": 49,
   "ba": 0,
-  "rieng": {
-   "bom": 37
-  },
-  "van": 500
+  "rieng": {},
+  "van": 1000
  },
  "moi11": {
   "che": "moi",
   "n": 11,
-  "bo": "3 boi phao tho hang",
-  "lang": 54,
-  "soi": 46,
+  "bo": "3 boi phao tho non",
+  "lang": 51,
+  "soi": 49,
   "ba": 0,
   "rieng": {},
-  "van": 500
+  "van": 1000
  },
  "moi9": {
   "che": "moi",
   "n": 9,
-  "bo": "3 boi neu phao hang",
-  "lang": 53,
-  "soi": 47,
+  "bo": "3 boi neu phao tho non",
+  "lang": 50,
+  "soi": 50,
   "ba": 0,
   "rieng": {},
-  "van": 500
+  "van": 1000
  },
  "moi13": {
   "che": "moi",
   "n": 13,
   "bo": "4 boi neu phao",
-  "lang": 48,
-  "soi": 52,
+  "lang": 49,
+  "soi": 51,
   "ba": 0,
   "rieng": {},
-  "van": 500
+  "van": 1000
  },
  "moi15": {
   "che": "moi",
   "n": 15,
   "bo": "5 boi neu phao tho",
-  "lang": 52,
-  "soi": 48,
+  "lang": 53,
+  "soi": 47,
   "ba": 0,
   "rieng": {},
-  "van": 500
+  "van": 1000
  },
  "moi16": {
   "che": "moi",
   "n": 16,
   "bo": "4 boi phao",
-  "lang": 45,
-  "soi": 55,
+  "lang": 47,
+  "soi": 53,
   "ba": 0,
   "rieng": {},
-  "van": 500
+  "van": 1000
  },
  "moi14": {
   "che": "moi",
@@ -231,66 +227,66 @@
   "soi": 53,
   "ba": 0,
   "rieng": {},
-  "van": 500
+  "van": 1000
  },
  "quen16": {
   "che": "quen",
   "n": 16,
-  "bo": "5 non nha con boi neu lang phao mut tho",
-  "lang": 59,
-  "soi": 41,
+  "bo": "5 non nha con boi neu lang phao tho",
+  "lang": 47,
+  "soi": 53,
   "ba": 0,
   "rieng": {},
-  "van": 500
+  "van": 1000
  },
  "loan6": {
   "che": "loan",
   "n": 6,
   "bo": "1 mut bom khach",
-  "lang": 51,
-  "soi": 49,
+  "lang": 49,
+  "soi": 51,
   "ba": 0,
   "rieng": {
-   "khach": 44,
-   "bom": 37
+   "khach": 43,
+   "bom": 36
   },
-  "van": 500
+  "van": 1000
  },
  "loan5": {
   "che": "loan",
   "n": 5,
   "bo": "1 mai khach tuan",
   "lang": 48,
-  "soi": 46,
-  "ba": 6,
+  "soi": 45,
+  "ba": 7,
   "rieng": {
-   "khach": 33
+   "khach": 36
   },
-  "van": 500
+  "van": 1000
  },
  "loan9": {
   "che": "loan",
   "n": 9,
   "bo": "2 con hang ruou tuan no",
-  "lang": 51,
-  "soi": 49,
+  "lang": 52,
+  "soi": 48,
   "ba": 0,
   "rieng": {
-   "no": 15
+   "no": 17
   },
-  "van": 500
+  "van": 1000
  },
  "loan7": {
   "che": "loan",
   "n": 7,
-  "bo": "2 canh no dia phao ruou",
-  "lang": 44,
+  "bo": "2 canh no phao ruou",
+  "lang": 49,
   "soi": 51,
-  "ba": 5,
+  "ba": 0,
   "rieng": {
-   "no": 14
+   "no": 18
   },
-  "van": 500
+  "van": 1000
  },
  "moi12": {
   "che": "moi",
@@ -300,92 +296,94 @@
   "soi": 49,
   "ba": 0,
   "rieng": {},
-  "van": 500
+  "van": 1000
  },
  "loan11": {
   "che": "loan",
   "n": 11,
-  "bo": "3 trao con boi neu mut dia tai",
-  "lang": 54,
-  "soi": 32,
-  "ba": 14,
-  "rieng": {},
-  "van": 500
+  "bo": "3 trao con boi neu hang dia no",
+  "lang": 42,
+  "soi": 40,
+  "ba": 18,
+  "rieng": {
+   "no": 19
+  },
+  "van": 1000
  },
  "loan13": {
   "che": "loan",
   "n": 13,
-  "bo": "3 non con boi neu lang mut tuan mai no dia",
-  "lang": 55,
-  "soi": 33,
-  "ba": 12,
-  "rieng": {
-   "no": 11
-  },
-  "van": 500
+  "bo": "3 non con boi neu mut ruou mai ho dia nha",
+  "lang": 41,
+  "soi": 38,
+  "ba": 21,
+  "rieng": {},
+  "van": 1000
  },
  "loan10": {
   "che": "loan",
   "n": 10,
-  "bo": "2 nha canh lang ho mut",
-  "lang": 54,
-  "soi": 25,
-  "ba": 21,
+  "bo": "2 canh tuan dia non",
+  "lang": 39,
+  "soi": 45,
+  "ba": 16,
   "rieng": {},
-  "van": 500
+  "van": 1000
  },
  "loan14": {
   "che": "loan",
   "n": 14,
-  "bo": "4 non nha trao boi neu lang canh hang phao ho bom mut",
-  "lang": 49,
-  "soi": 32,
-  "ba": 19,
+  "bo": "4 tai nha trao boi phao neu hang no bom mut non",
+  "lang": 53,
+  "soi": 47,
+  "ba": 0,
   "rieng": {
-   "bom": 48
+   "bom": 43,
+   "no": 12
   },
-  "van": 500
+  "van": 1000
  },
  "loan16": {
   "che": "loan",
   "n": 16,
-  "bo": "4 non nha trao con boi neu lang mut hang tuan dia khach",
-  "lang": 45,
-  "soi": 32,
-  "ba": 23,
+  "bo": "4 non nha trao con boi neu lang mut hang tuan bom khach",
+  "lang": 53,
+  "soi": 47,
+  "ba": 0,
   "rieng": {
-   "khach": 60
+   "bom": 55,
+   "khach": 57
   },
-  "van": 500
+  "van": 1000
  },
  "loan12": {
   "che": "loan",
   "n": 12,
   "bo": "3 nha tai boi lang canh ruou ho",
-  "lang": 40,
+  "lang": 41,
   "soi": 36,
-  "ba": 24,
+  "ba": 23,
   "rieng": {},
-  "van": 500
+  "van": 1000
  },
  "loan8": {
   "che": "loan",
   "n": 8,
   "bo": "2 non boi neu dia nha mai",
-  "lang": 42,
-  "soi": 39,
+  "lang": 41,
+  "soi": 40,
   "ba": 19,
   "rieng": {},
-  "van": 500
+  "van": 1000
  },
  "loan15": {
   "che": "loan",
   "n": 15,
   "bo": "5 tai nha boi neu lang mut ruou truong dia non",
   "lang": 41,
-  "soi": 37,
-  "ba": 22,
+  "soi": 36,
+  "ba": 23,
   "rieng": {},
-  "van": 500
+  "van": 1000
  }
 }

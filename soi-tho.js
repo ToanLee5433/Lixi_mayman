@@ -1,9 +1,9 @@
 // Người máy chơi thử ở luồng riêng (Web Worker) để đo cán cân bộ vai mà màn hình không khựng.
-importScripts('soi-core.js?v=5', 'soi-may.js?v=2');
+importScripts('soi-core.js?v=6', 'soi-may.js?v=3');
 onmessage = e => {
     const { id, lenh, bai, soVan } = e.data;
     if (lenh === 'do') {
-        const cuoi = bai.length > 12 ? 100 : soVan || 160, mocs = [40, cuoi]; // làng đông thì mỗi ván lâu hơn nhiều
+        const cuoi = bai.length > 12 ? 200 : soVan || 400, mocs = [40, cuoi]; // làng đông thì mỗi ván lâu hơn nhiều; số hiện dần
         let tong = null;
         for (let k = 0, moc = 0; moc < mocs.length; moc++) {
             for (; k < mocs[moc]; k++) {

@@ -485,7 +485,7 @@ const Soi = (() => {
             const n = Math.max(C.IT_NHAT, v.ghe.filter(g => g && !g.off).length), cfg = v.cfg;
             const bai = v.bai || C.boVai(n, cfg.che, cfg.tuy), dem_ = {}; bai.forEach(x => { dem_[x] = (dem_[x] || 0) + 1; });
             const so = SoiLap.daDo(bai);
-            return `<p>Bộ vai cho ${bai.length} người. Chạm vào vai để xem việc.</p><ul class="soi-bo">${Object.entries(dem_).map(([x, k]) => `<li><button type="button" data-xemvai="${x}"><img src="${anhVai(x)}" alt=""><span>${C.VAI[x].ten}${k > 1 ? ` ×${k}` : ''}</span></button></li>`).join('')}</ul>${so ? `<p>Người máy chơi thử: Làng thắng ${so.lang}%, Sói ${so.soi}%${so.ba ? `, phe ba ${so.ba}%` : ''}.</p>` : ''}<div data-m="vaigiai">${xemVai ? `<div class="soi-gioi"><span class="soi-bai"><img src="${hinh('the-' + xemVai)}" alt=""><b>${C.VAI[xemVai].ten}</b></span><div><p class="phe">${PHE[C.VAI[xemVai].phe]}</p><p>${THE[xemVai][1]}</p><p><i>Thắng khi: ${thongTinVai(xemVai).thang}</i></p></div></div>` : ''}</div>`;
+            return `<p>Bộ vai cho ${bai.length} người. Chạm vào vai để xem việc.</p><ul class="soi-bo">${Object.entries(dem_).map(([x, k]) => `<li><button type="button" data-xemvai="${x}"><img src="${anhVai(x)}" alt=""><span>${C.VAI[x].ten}${k > 1 ? ` ×${k}` : ''}</span></button></li>`).join('')}</ul>${so ? `<p><b class="soi-can-nhan ${SoiLap.danhGia(so).muc}">${SoiLap.danhGia(so).nhan}</b> Người máy chơi thử: Làng thắng ${so.lang}%, Sói ${so.soi}%${so.ba ? `, phe ba ${so.ba}%` : ''}.</p>` : ''}<div data-m="vaigiai">${xemVai ? `<div class="soi-gioi"><span class="soi-bai"><img src="${hinh('the-' + xemVai)}" alt=""><b>${C.VAI[xemVai].ten}</b></span><div><p class="phe">${PHE[C.VAI[xemVai].phe]}</p><p>${THE[xemVai][1]}</p><p><i>Thắng khi: ${thongTinVai(xemVai).thang}</i></p></div></div>` : ''}</div>`;
         }
         // ---------- Nhận vai trước làng ----------
         let nhap = { vai: '', x: -1, y: -1, kq: null };
@@ -565,24 +565,24 @@ const Soi = (() => {
             let tren = tao ? taoThe() : '', hanh = tao ? hanhTao() : '', loi = '';
             if (p === 'dem' || p === 'dem2') {
                 if (song && ban.local) { tren = dauDe(haiNguoi() ? 'Chạm hai người' : 'Chạm một người'); loi = viecDemNay(me); } // chơi với máy thì chẳng ai nhìn trộm: nói thẳng việc, khỏi thì thầm che
-                else if (song) { tren = dauDe(haiNguoi() ? 'Chạm hai người' : 'Chạm một người'); hanh = `<div class="soi-cau" role="group" aria-label="Câu thì thầm"><p>Thì thầm (ai cũng có, để khỏi lộ)</p>${C.CAU_DEM.map((c, k) => `<button type="button" data-cau="${k}">${c}</button>`).join('')}</div>`; loi = `Chạm ${haiNguoi() ? 'hai người' : 'một người'} trong sân. Giữ nút xem thẻ để biết chạm làm gì.`; }
+                else if (song) { tren = dauDe(haiNguoi() ? 'Chạm hai người' : 'Chạm một người'); hanh = `<div class="soi-cau" role="group" aria-label="Câu thì thầm"><p>Thì thầm (ai cũng có, để khỏi lộ)</p>${C.CAU_DEM.map((c, k) => `<button type="button" data-cau="${k}">${c}</button>`).join('')}</div>`; loi = 'Giữ nút xem thẻ để biết chạm làm gì.'; }
                 else loi = me.dem ? (me.dem.soiChon >= 0 ? `Sói đã nhắm ${esc(ten(me.dem.soiChon))}.` : 'Chấm màu là người này đang được ai chọn.') : 'Chạm để đánh dấu người bạn đoán là sói.';
             } else if (p === 'sang') {
                 if (me.vietSo) { tren = dauDe('Viết lá sớ để lại', 'Bạn nghi ai?') + tren; loi = 'Chạm một người để tâu lên trời. Chỉ một lần.'; }
-                else loi = 'Ai cũng có thư đêm. Giữ nút xem thẻ để đọc.';
+                else loi = 'Giữ nút xem thẻ để đọc thư đêm.';
             } else if (p === 'ban') {
                 const sanSang = v.san.includes(v.toi), can = Math.ceil(songDs().filter(i => !ghe(i).off).length * .66);
-                if (song) { hanh = `<div class="soi-hang soi-ban-nut">${v.cam === v.toi ? '' : '<button type="button" class="btn" data-a="khai">Nhận vai</button>'}<button type="button" class="btn btn-gold" data-a="san" ${sanSang ? 'disabled' : ''}>${sanSang ? 'Đợi cả làng' : 'Bỏ phiếu'} · ${v.san.length}/${can}</button></div>`; loi = v.cam === v.toi ? 'Bạn bị dính mạch nha, hôm nay không nói và không chỉ được. Vẫn bỏ phiếu được.' : `Chạm ai đó để chỉ tay. Đủ ${can} người bấm Bỏ phiếu là qua.`; }
+                if (song) { hanh = `<div class="soi-hang soi-ban-nut">${v.cam === v.toi ? '' : '<button type="button" class="btn" data-a="khai">Nhận vai</button>'}<button type="button" class="btn btn-gold" data-a="san" ${sanSang ? 'disabled' : ''}>${sanSang ? 'Đợi cả làng' : 'Bỏ phiếu'} · ${v.san.length}/${can}</button></div>`; const chi = v.nghi?.[v.toi]; loi = v.cam === v.toi ? 'Bạn bị dính mạch nha: không nói, không chỉ, vẫn bỏ phiếu.' : chi >= 0 ? `Bạn đang chỉ <b>${esc(ten(chi))}</b>.` : 'Chạm một người để chỉ tay.'; }
             } else if (p === 'bo') {
                 const dem_ = demPhieu(), minh = v.bo?.[v.toi], duocBo = song || (me.so && !me.thien);
-                if (duocBo) { hanh = `<button type="button" class="btn ${minh === -1 ? 'btn-gold' : ''} btn-block" data-a="hoa" aria-pressed="${minh === -1}">Không đuổi ai${dem_[-1] ? ` (${dem_[-1].length})` : ''}</button>`; loi = song ? 'Chạm vào người bạn muốn đuổi. Đổi ý được tới khi hết giờ.' : 'Bạn còn đúng một lá phiếu sớ. Dùng lúc nào tuỳ bạn.'; }
+                if (duocBo) { hanh = `<button type="button" class="btn ${minh === -1 ? 'btn-gold' : ''} btn-block" data-a="hoa" aria-pressed="${minh === -1}">Không đuổi ai${dem_[-1] ? ` (${dem_[-1].length})` : ''}</button>`; loi = minh >= 0 ? `Phiếu của bạn: <b>${esc(ten(minh))}</b>. Còn giờ thì đổi được.` : minh === -1 ? 'Bạn chọn không đuổi ai.' : song ? 'Chạm người bạn muốn đuổi.' : 'Bạn còn đúng một lá phiếu sớ.'; }
             } else if (p === 'bien') {
                 const toiBi = v.bi === v.toi;
                 loi = toiBi ? (ban.local ? 'Tới lượt bạn phân trần. Gõ vào Chuyện làng hay bấm Nhận vai, rồi bấm Nói xong.' : 'Tới lượt bạn phân trần. Nói bằng mic hoặc nhắn vào chuyện làng.') : `Nghe ${esc(ten(v.bi))} phân trần.`;
                 if (song) hanh = toiBi ? `<div class="soi-hang soi-ban-nut">${v.cam === v.toi ? '' : '<button type="button" class="btn" data-a="khai">Nhận vai</button>'}<button type="button" class="btn btn-gold" data-a="san">Nói xong</button></div>` : '<button type="button" class="btn btn-block" data-a="chat">Hỏi một câu</button>';
             } else if (p === 'phan') {
                 loi = `${v.daPhan?.length || 0} người đã bỏ`;
-                if (song) { const roi_ = v.daPhan?.includes(v.toi); hanh = v.bi === v.toi ? '' : `<div class="soi-phan"><button type="button" class="btn" data-phan="0" aria-pressed="${roi_ && !v.phan}">Tha</button><button type="button" class="btn btn-gold" data-phan="1">Đuổi</button></div>`; if (v.bi === v.toi) loi = 'Làng đang quyết số phận bạn.'; }
+                if (song) { hanh = v.bi === v.toi ? '' : `<div class="soi-phan"><button type="button" class="btn" data-phan="0" aria-pressed="${v.phanToi === false}">Tha</button><button type="button" class="btn btn-gold" data-phan="1" aria-pressed="${v.phanToi === true}">Đuổi</button></div>`; if (v.phanToi !== undefined) loi = `Bạn chọn <b>${v.phanToi ? 'Đuổi' : 'Tha'}</b>. ${loi}.`; if (v.bi === v.toi) loi = 'Làng đang quyết số phận bạn.'; }
             } else if (p === 'xu') {
                 const phieu = Object.values(v.phan || {}), duoiN = phieu.filter(Boolean).length;
                 loi = phieu.length ? `Đuổi ${duoiN} · Tha ${phieu.length - duoiN}` : '';

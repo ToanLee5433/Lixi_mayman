@@ -18,15 +18,23 @@ const SoiLap = (() => {
         }
         return null;
     }
+    /** Làng và Sói chênh nhau không quá 6 điểm mới gọi là cân. */
+    function danhGia(r) {
+        const lech = Math.abs(r.lang - r.soi);
+        if (r.ba > 25 || lech > 16) return { muc: 'lech', nhan: 'Lệch' };
+        return lech > 6 ? { muc: 'hoi', nhan: 'Hơi lệch' } : { muc: 'can', nhan: 'Cân' };
+    }
     /** Lời khuyên bằng tiếng người từ con số đo được. */
     function loiKhuyen(r, bai) {
         const co = new Set(bai), ten = v => C.VAI[v].ten, soSoi = bai.filter(C.laSoi).length;
         if (r.ba > 25) { const ai = ['ho', 'dia', 'mai'].find(v => co.has(v)); return `Phe thứ ba dễ thắng quá${ai ? `, thử bỏ ${ten(ai)}` : ''}.`; }
         const lech = r.lang - r.soi;
-        if (Math.abs(lech) <= 16) return 'Cân rồi: phe nào cũng có cửa thắng.';
-        if (lech > 0) { const bot = ['boi', 'canh', 'hang', 'lang', 'neu'].find(v => co.has(v)); return `Phe Làng đang lợi${Math.abs(lech) > 45 ? ' nhiều' : ''}. Thử thêm một Sói${bot ? ` hoặc bớt ${ten(bot)}` : ''}.`; }
+        if (Math.abs(lech) <= 6) return 'Phe nào cũng có cửa thắng.';
+        const nho = bai.length === 5 ? ' Làng 5 người quá ít nên khó cân hẳn.' : '';
+        const muc = Math.abs(lech) <= 16 ? ' nhỉnh hơn một chút' : Math.abs(lech) > 45 ? ' đang lợi nhiều' : ' đang lợi';
+        if (lech > 0) { const bot = ['boi', 'canh', 'hang', 'lang', 'neu'].find(v => co.has(v)); return `Phe Làng${muc}. Thử thêm một Sói${bot ? ` hoặc bớt ${ten(bot)}` : ''}.${nho}`; }
         const them = ['boi', 'neu', 'lang', 'hang', 'phao'].find(v => !co.has(v));
-        return `Phe Sói đang lợi${Math.abs(lech) > 45 ? ' nhiều' : ''}. ${soSoi > 1 ? 'Thử bớt một Sói' : 'Thử thêm người giúp làng'}${them ? `${soSoi > 1 ? ' hoặc thêm ' : ': '}${ten(them)}` : ''}.`;
+        return `Phe Sói${muc}. ${soSoi > 1 ? 'Thử bớt một Sói' : 'Thử thêm người giúp làng'}${them ? `${soSoi > 1 ? ' hoặc thêm ' : ': '}${ten(them)}` : ''}.${nho}`;
     }
 
     /** Nói rõ vai phe ba nào giành được cả ván, vai nào chỉ thắng kèm (không tính vào cột Phe ba). */
@@ -97,7 +105,8 @@ const SoiLap = (() => {
             can.classList.toggle('dang-do', !!dangDo);
             if (r) {
                 for (const [lop, x] of [['l', r.lang], ['b', r.ba], ['s', r.soi]]) { can.querySelector(`.soi-can-thanh .${lop}`).style.flexGrow = x; can.querySelector(`.soi-can-so .${lop} b`).textContent = x + '%'; }
-                $('loi').textContent = loiKhuyen(r, bai());
+                const d = danhGia(r);
+                $('loi').innerHTML = `<b class="soi-can-nhan ${d.muc}">${d.nhan}</b> ${loiKhuyen(r, bai())}`;
                 $('ba').textContent = noiPheBa(r, bai());
             }
         }
@@ -127,8 +136,8 @@ const SoiLap = (() => {
             if (san) { ketQua = san; veCan(san); $('do').textContent = `Đo sẵn: người máy đã chơi thử ${san.van} ván.`; return; }
             $('can').classList.add('dang-do'); $('do').textContent = 'Người máy đang chơi thử…'; $('loi').textContent = 'Chờ chút để đo cán cân nhé.';
             henDo = setTimeout(() => {
-                const gui = moTho(m => { ketQua = m; veCan(m, !m.xong && m.van < 40); $('do').textContent = m.xong ? `Người máy đã chơi thử ${m.van} ván.` : `Đã chơi thử ${m.van} ván…`; if (m.xong) dungTho(); });
-                gui({ lenh: 'do', bai: bai(), soVan: 160 });
+                const gui = moTho(m => { ketQua = m; veCan(m, !m.xong && m.van < 40); $('do').textContent = m.xong ? `Người máy đã chơi thử ${m.van} ván, số có thể xê dịch vài điểm.` : `Đã chơi thử ${m.van} ván…`; if (m.xong) dungTho(); });
+                gui({ lenh: 'do', bai: bai(), soVan: 400 });
             }, 350);
         }
         function tuCan() {
@@ -139,8 +148,9 @@ const SoiLap = (() => {
                 if (!m.xong) { $('do').textContent = `Đang thử bộ vai thứ ${m.thu}…`; return; }
                 xongNut(); dungTho();
                 const truoc = bai().slice().sort().join();
-                tuy = dem(m.bai); cfg.che = 'tuy'; ketQua = m; ve(); veCan(m);
-                $('do').textContent = truoc === m.bai.slice().sort().join() ? `Bộ này cân nhất trong các cách đã thử (${m.van} ván).` : `Đã đổi vai cho cân hơn (${m.van} ván).`;
+                tuy = dem(m.bai); cfg.che = 'tuy'; ve();
+                App.showToast(truoc === m.bai.slice().sort().join() ? 'Chưa tìm được cách đổi nào cân hơn.' : 'Đã đổi vai. Đo lại cho chắc nhé.', 'info');
+                doCan(); // số lúc dò ít ván và dễ đẹp hơn thật, nên đo lại từ đầu
             });
             $('can').classList.add('dang-do');
             gui({ lenh: 'can', bai: bai() });
@@ -202,5 +212,5 @@ const SoiLap = (() => {
         return { dong: () => dongMan(false), doiN: doiNguoi };
     }
 
-    return { mo, dem, daDo, loiKhuyen, tho: 'soi-tho.js?v=3' };
+    return { mo, dem, daDo, danhGia, loiKhuyen, tho: 'soi-tho.js?v=4' };
 })();
