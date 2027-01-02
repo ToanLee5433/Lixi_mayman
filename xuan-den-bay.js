@@ -3,6 +3,7 @@
 // Mỗi cụm được gộp thành một khối và dùng chung chất liệu với nhà cửa, để máy yếu chỉ thêm vài lượt vẽ.
 import * as T from './three.js?v=188';
 import { napKho, dungDenThanh } from './xuan-den-thanh.js?v=cd22';
+import { tai } from './chay-canh.js?v=viec1';
 
 const TI_LE = .72, SAN = .3;   // SAN: mặt nền các toà
 
@@ -53,6 +54,23 @@ function gop(nhom, cu, moi, rac, muc) {
     });
     hai[1].visible = false; muc.push([nhom, ...hai]);
     return nhom;
+}
+
+/** Thích Ca sơ sinh trong khám Cửu Long trên bệ giữa toà Ống Muống. Mô hình 1 đơn vị chừng 0,32 m, khám nhìn về +z (phía khách vào).
+ *  Bản nhẹ hiện trước; máy khoẻ tới sát mới tải bản đẹp thay vào. Trả hàm theoMay gọi mỗi khung hình. */
+export async function baySoSinh(goc, { vat, rac, uCam, nhe }) {
+    const nhom = new T.Group(); nhom.position.set(0, 1.02, -30.4); nhom.scale.setScalar(.32 * .7); goc.add(nhom);
+    const lay = async (duoi, khuc) => {
+        const kho = await tai(null, `art/3d/chua-so-sinh${duoi}.bin?v=cd22`), ds = [];
+        for (const ten in kho) if (ten !== 'so_sinh_than') for (const q of kho[ten]) if (q.n === khuc) { const o = new T.Mesh(q.g, vat); o.frustumCulled = false; nhom.add(o); ds.push(o); }   // so_sinh_than là mình trần lớp dưới, không hiện cùng áo
+        return ds;
+    };
+    const tam = await lay('-nhe', 'xa'), giua = new T.Vector3(); let dep = null;
+    return () => {
+        nhom.updateWorldMatrix(true, false); const o = giua.setFromMatrixPosition(nhom.matrixWorld), xa = Math.hypot(uCam.value.x - o.x, uCam.value.z - o.z);
+        nhom.visible = xa < 16;
+        if (!nhe && !dep && xa < 3.5) dep = lay('', 'gan').then(() => { nhom.remove(...tam); }).catch(e => console.warn(e));
+    };
 }
 
 /** Trả { den, ngua, thuyen, theoMay }: đồ thờ trong đền, đôi ngựa (ẩn khi ngựa theo đám rước), thuyền rồng ngày hội và hàm đổi mức chi tiết mỗi khung hình. */

@@ -6,7 +6,7 @@
 import * as T from './three.js?v=188';
 import { tho, hop, tien, tru, cau, ong, cung } from './xuan-chua.js?v=cd22';
 import { dungKeo } from './xuan-keo-nha.js?v=cd22';
-import { bayDen } from './xuan-den-bay.js?v=cd22';
+import { bayDen, baySoSinh } from './xuan-den-bay.js?v=cd22';
 
 export const ZH = -600;
 const PI = Math.PI;
@@ -311,7 +311,8 @@ export function dungHoi(uCam, uT, { nhe = false } = {}) {
     let lucVao = null, den = null;
     // Đồ thờ đền Thánh chỉ tải khi khách sắp tới: đi quá sân cỏ, vào chùa lễ, hay ngày hội.
     let dangTaiDen = null;
-    const taiDen = () => dangTaiDen ||= keo.san.then(() => bayDen(goc, { vat, rac, uCam, uT })).then(x => { den = x; const tam = keo.anTam(); if (tam) tam.visible = false; daDoi = -1; }).catch(e => console.warn('Chưa tải được đồ thờ đền Thánh', e));
+    let soSinh = null;
+    const taiDen = () => dangTaiDen ||= keo.san.then(() => { baySoSinh(goc, { vat, rac, uCam, nhe }).then(f => { soSinh = f; daDoi = -1; }).catch(e => console.warn('Chưa tải được khám Cửu Long', e)); }).then(() => bayDen(goc, { vat, rac, uCam, uT })).then(x => { den = x; const tam = keo.anTam(); if (tam) tam.visible = false; daDoi = -1; }).catch(e => console.warn('Chưa tải được đồ thờ đền Thánh', e));
     return {
         goc, san: keo.san, taiDen,
         batDau() { lucVao = null; },
@@ -323,9 +324,11 @@ export function dungHoi(uCam, uT, { nhe = false } = {}) {
             const laDem = c.hoi === 'thu' && c.dem; U.uDem.value += ((laDem ? 1 : 0) - U.uDem.value) * .08;
             phuon.visible = c.hoi === 'thu' || c.hoi === 'phuon'; xuan.visible = c.hoi === 'xuan'; thu.visible = c.hoi === 'thu' && !laDem; dem.visible = laDem;
             keo.sang(U.uDem.value); keo.cua(c.hoi === 'thu');
-            keo.le(!!(c.hoi || c.leHoi)); const coNgua = !(c.hoi === 'thu' && !c.dem); for (const g of nguaHien) g.visible = coNgua && !den;
-            if (den) { for (const g of den.ngua) g.visible = coNgua; den.den.visible = uCam.value.z - ZH < -24; den.thuyen.visible = c.hoi === 'thu'; den.theoMay(); }   // đứng ngoài xa thì khỏi vẽ đồ trong đền
+            keo.le(!!(c.hoi || c.leHoi)); const coNgua = !(c.hoi === 'thu' && !c.dem); const cz = uCam.value.z - ZH, trongChua = Math.abs(uCam.value.x) < 4.5 && cz < -27.5 && cz > -38.5 && uCam.value.y < 3;   // trong chùa Phật: vách che đền và các dãy phía sau
+            keo.khuat(trongChua); for (const g of nguaHien) g.visible = coNgua && !den && cz < -24 && !trongChua;
+            if (den) { for (const g of den.ngua) g.visible = coNgua; den.den.visible = cz < -24 && !trongChua; den.thuyen.visible = c.hoi === 'thu'; den.theoMay(); }   // đứng ngoài xa thì khỏi vẽ đồ trong đền
             if (!dangTaiDen && (c.hoi === 'thu' || uCam.value.z - ZH < -10)) taiDen();
+            soSinh?.();
             const theoDe = !c.hoi && c.de; if (theoDe) U.uDe.value.set(c.de.x, c.de.y, c.de.z); doiVat(!!theoDe);
             coG.visible = !!c.hoi; thuong.visible = !c.hoi; dam.forEach((g, i) => { g.visible = !!c.hoi; g.position.y = Math.abs(Math.sin(t * (2.2 + i * .35) + i * 1.9)) * .045; });
             if (xuan.visible) {

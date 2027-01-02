@@ -172,7 +172,7 @@ function hanhLang(t, x0, z0, x1, z1, gian, trong, nhe, thong = []) {
     for (let i = 0; i <= gian; i++) { const a = -dai / 2 + .1 + i * (dai - .2) / gian; cot(q, a, s * (ngang / 2 - .25), h, .12, nen); cot(q, a, -s * (ngang / 2 - .25), h, .12, nen); q.them(ong([[a, h - .02, s * (ngang / 2 - .25)], [a, h + .16, s * (ngang / 2 + .18)]], .07, 4), GO, 6); }
     for (const b of [s, -s]) q.them(hop(dai, .15, .16), GO_DAM, 6, { p: [0, h + nen, b * (ngang / 2 - .25)] });
     // ván bưng phía ngoài: chân xây gạch, ván dọc hẹp đã bạc màu, nẹp trên (ảnh VietnamPlus O10)
-    const vanBac = (a, r) => { const z = -s * (ngang / 2 - .25), n = Math.max(2, Math.round(r / .25)), w = r / n; q.them(hop(r, .24, .11), '#9a5238', 4, { p: [a, nen + .12, z] }); for (let k = 0; k < n; k++) q.them(hop(w - .022, van - .24, .07), (k * 5 + Math.round(a * 3)) % 3 ? '#806a54' : '#6c5947', 6, { p: [a - r / 2 + (k + .5) * w, nen + .24 + (van - .24) / 2, z] }); q.them(hop(r, .09, .13), GO_DAM, 6, { p: [a, nen + van, z] }); };
+    const vanBac = (a, r) => { const z = -s * (ngang / 2 - .25), n = Math.max(2, Math.round(r / .25)), w = r / n; q.them(hop(r, .24, .11), '#9a5238', 4, { p: [a, nen + .12, z] }); for (let k = 0; k < n; k++) q.them(hop(w - .034, van - .24, .07), ['#8c7358', '#6c5843', '#7d654d'][(k * 5 + Math.round(a * 3) + 90) % 3], 6, { p: [a - r / 2 + (k + .5) * w, nen + .24 + (van - .24) / 2, z] }); q.them(hop(r, .09, .13), GO_DAM, 6, { p: [a, nen + van, z] }); };
     for (let i = 0; i < gian; i++) { const a = -dai / 2 + .1 + (i + .5) * (dai - .2) / gian, r = (dai - .2) / gian - .2; if (thong.includes(i)) { const cua = .92, c = (r - cua) / 2, zc = -s * (ngang / 2 - .25); for (const k of [-1, 1]) { vanBac(a + k * (cua + c) / 2, c); q.them(hop(.09, h - .08, .15), GO_DAM, 6, { p: [a + k * cua / 2, nen + (h - .08) / 2, zc] }); } q.them(hop(cua + .09, .1, .15), GO_DAM, 6, { p: [a, nen + 1.48, zc] }); q.them(hop(.06, 1.42, cua - .06), GO_BAC, 6, { p: [a - cua / 2 + .07, nen + .73, zc - s * (cua / 2 + .02)] }); continue; } vanBac(a, r); }
     mai(q, { y: h + .26, w: dai + .3, d: ngang + 1.15, cao: 1.05, chia: 0, nhac: .06, mau: NGOI_CU, kim: false, nhe });
 }
@@ -185,13 +185,13 @@ function chiaVung(o, rac) {
         let q = ds.get(k); if (!q) ds.set(k, q = []); q.push(I[i], I[i + 1], I[i + 2]);
     }
     g.computeBoundingSphere();
-    for (const q of ds.values()) {
+    for (const [k, q] of ds) {
         const h = new g.constructor(); for (const ten in g.attributes) h.setAttribute(ten, g.attributes[ten]);
         h.setIndex(new g.index.constructor(new I.constructor(q), 1));
         let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9;
         for (let i = 0; i < q.length; i++) { const a = q[i] * 3, x = P[a], y = P[a + 1], z = P[a + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; }
         h.boundingSphere = g.boundingSphere.clone(); h.boundingSphere.center.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); h.boundingSphere.radius = Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2 + .2;
-        const m = new o.constructor(h, o.material); m.matrixAutoUpdate = false; o.parent.add(m); m.updateMatrix(); rac.push(h); // đứng yên, khỏi tính lại mỗi khung
+        const m = new o.constructor(h, o.material); m.matrixAutoUpdate = false; m.userData.bac = k % 4; if (o.userData.ngoaiRia) m.userData.ngoaiRia = true; o.parent.add(m); m.updateMatrix(); rac.push(h); // đứng yên, khỏi tính lại mỗi khung
     }
     o.parent.remove(o);
 }
@@ -314,8 +314,12 @@ export function dungKeo({ goc, luoi, nhom, rac, nhe = false, nuoc }) {
         });
         // Ống muống 7 × 9 m, vách gỗ, mỗi bên hai cửa nách ra vườn (gian 1 và 3), có hiên hẹp
         ongMuong(nha, { z: -30.4, w: 4.8, d: 6.3, h: 1.54, hCai: 2.22, nen: .22, cotTrong: 1.05, cuaGian: [0, 2], hien: .7, nhe });
-        // bàn thờ gian giữa ống muống: sập sơn son, bát hương công đồng (tượng do phần nặn tượng dựng)
-        nha.them(hop(.8, .55, .6), '#8f150f', 1, { p: [0, .52, -30.4] }); nha.them(hop(.92, .06, .7), '#f0b448', 2, { p: [0, .82, -30.4] }); nha.them(tien([[0, 0], [.1, .01], [.16, .16], [0, .2]], 10), '#b9883a', 2, { p: [0, .85, -30.4] });
+        // bàn thờ gian giữa ống muống: bệ sơn son đỡ khám Cửu Long (xuan-den-bay.js đặt khám lên mặt bệ, y 1,02),
+        // lưng bệ có tấm vách để đi vòng ra sau không nhìn vào lưng khám (chưa có ảnh lưng), trước là kỷ thấp đặt bát hương
+        nha.them(hop(.74, .73, .56), '#8f150f', 1, { p: [0, .585, -30.4] }); nha.them(hop(.84, .07, .64), '#b8862c', 2, { p: [0, .985, -30.4] }); for (const y of [.33, .84]) nha.them(hop(.77, .035, .59), '#b8862c', 2, { p: [0, y, -30.4] }); nha.them(hop(.4, .26, .01), '#5a0c0a', 1, { p: [0, .59, -30.118] }); nha.them(hop(.44, .02, .015), '#b8862c', 2, { p: [0, .73, -30.116] });
+        nha.them(hop(.46, .58, .04), '#6a100d', 1, { p: [0, 1.31, -30.62] }); nha.them(hop(.54, .05, .06), '#c9972f', 2, { p: [0, 1.62, -30.62] });
+        nha.them(hop(.5, .34, .22), '#6a100d', 1, { p: [0, .39, -29.99] }); nha.them(hop(.56, .04, .26), '#b8862c', 2, { p: [0, .58, -29.99] }); nha.them(tien([[0, 0], [.07, .01], [.11, .11], [0, .13]], 10), '#b9883a', 2, { p: [0, .6, -29.99] });
+        for (const k of [-1, 0, 1]) { nha.them(ong([[k * .025, .7, -29.99], [k * .045, .93, -29.99]], .006, 4), '#7a2418', 1); nha.them(cau(5), '#e87a2a', 3, { p: [k * .045, .935, -29.99], s: [.012, .016, .012] }); }   // ba nén hương
         // Điện Phật (Tam bảo) 9 × 6,9 m, mặt trước thông sang ống muống, hai hiên bên 1,2 m
         toa(nha, { z: -35.8, w: 6.3, d: 4.8, gian: 3, h: 1.8, hCai: 2.65, caoMai: 2.15, nen: .22, truoc: false, mau: NGOI_CU, nhe, cotX: [-3.15, -1.05, 1.05, 3.15] });
         for (const s of [-1, 1]) { for (const z of [-33.65, -35.1, -36.55, -38]) cot(nha, s * 3.99, z, 1.62, .11, .22); nha.them(hop(.14, .13, 4.5), GO_DAM, 6, { p: [s * 3.99, 1.86, -35.8] }); nha.them(hop(1.05, .22, 5.1), DA_DAM, 8, { p: [s * 3.75, .11, -35.8] }); }
@@ -498,13 +502,14 @@ export function dungKeo({ goc, luoi, nhom, rac, nhe = false, nuoc }) {
         const xom = tho();
         for (let i = 0; i < (nhe ? 12 : 22); i++) { const x = -53 - r() * 22, z = -70 + r() * 110, w = 4 + r() * 3, d = 3 + r() * 2, h = 1.8 + r() * 1.8; xom.them(hop(w, h, d), chon(['#d8d0c0', '#c8b49a', '#b8c4c0', '#e0d4b0']), 0, { p: [x, h / 2, z] }); mai(xom, { x, y: h, z, w: w + .6, d: d + .6, cao: 1.1, chia: 0, nhac: 0, mau: chon(['#a8402a', '#8a3a2a', '#3a6a8a']), kim: false, nhe: true }); }
         for (let i = 0; i < 9; i++) { const z = -38 + i * 9.4; for (const x of [49.6, 53.4]) for (const dz of [-3.6, 3.6]) xom.them(ong([[x, 0, z + dz], [x, 2, z + dz]], .08, 4), '#6a6a66', 0); mai(xoay(xom, PI / 2, 51.5, z), { y: 2, w: 8.4, d: 5, cao: .9, chia: 0, nhac: 0, mau: '#b8382a', kim: false, nhe: true }); }
-        luoi(xom);
+        const rung = luoi(xom); rung.userData.ngoaiRia = true; chiaVung(rung, rac);   // chia vùng để xóm ngoài tầm mắt khỏi vẽ
 
         bien = bienTen({ goc, luoi, rac }); lan++;
     })();
     let mo = 0;
     /** sang: làm tối biển về đêm; cua: mở (true) hay đóng hai cánh cửa giữa tam quan nội. */
-    return { san, anTam: () => anTam, lan: () => lan, sang: k => bien?.sang(k), le(bat) { if (doLe) { doLe.visible = bat; doCat.visible = !bat; } }, cua(m) { mo += ((m ? 1 : 0) - mo) * .08; for (const [g, s] of la_) g.rotation.y = -s * 1.45 * mo; } };
+    // khuat(true): khách đang ở trong chùa Phật, cất xóm ngoài rìa và dãy nhà phía Bắc (sau đền Thánh, vách và mái che hết)
+    return { san, khuat(an) { for (const o of goc.children) if (o.userData.bac === 0 || o.userData.ngoaiRia) o.visible = !an; }, anTam: () => anTam, lan: () => lan, sang: k => bien?.sang(k), le(bat) { if (doLe) { doLe.visible = bat; doCat.visible = !bat; } }, cua(m) { mo += ((m ? 1 : 0) - mo) * .08; for (const [g, s] of la_) g.rotation.y = -s * 1.45 * mo; } };
 }
 
 /** Biển chữ: ba biển thật của chùa (đỏ, xanh) và các biển chỉ đường kiểu gỗ. Gộp chung một ảnh, một lệnh vẽ. */
