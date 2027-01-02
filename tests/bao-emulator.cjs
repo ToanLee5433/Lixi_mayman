@@ -145,6 +145,17 @@ async function run() {
     await updateDoc(room(b, code), settlement(chained));
     assert.equal((await read(room(owner, code))).events.length, 2);
     ok('12 giải, hẹn giờ, đặt số bao: tạo, bốc và ghi gộp đều chạy');
+
+    code = newCode();
+    await setDoc(room(owner, code), configuration(owner, code));
+    const cover = who => doc(room(who, code), "bia", "bia");
+    await setDoc(cover(owner), { name: "Tết nhà Chú Ba", limit: 10 });
+    assert.equal((await read(cover(a))).name, "Tết nhà Chú Ba");
+    await deny(setDoc(cover(a), { name: "Giả mạo" }), "guest rewrites the invitation");
+    await deny(setDoc(cover(owner), { name: "x".repeat(61) }), "name too long");
+    await deny(setDoc(cover(owner), { name: "Tết", note: "chuyển khoản trước nhé" }), "extra text on the invitation");
+    await deny(setDoc(doc(room(owner, code), "bia", "khac"), { name: "Tết" }), "second cover");
+    ok('Bìa thư mời: chỉ chủ phòng ghi, ai có mã đọc được, chỉ có tên và số bao');
 }
 run().then(() => console.log('Envelope cap rules OK.'))
     .catch(error => { console.error(error); process.exitCode = 1; })

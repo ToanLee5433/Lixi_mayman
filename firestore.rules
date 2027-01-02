@@ -147,6 +147,16 @@ service cloud.firestore {
       allow create: if signed() && validRoom(request.resource.data);
       allow update: if signed() && update(resource.data,request.resource.data);
 
+      // Cover of the invitation: room name and number of envelopes, nothing else.
+      match /bia/{id} {
+        function cover(c) {
+          return id == 'bia' && c.keys().hasOnly(['name','limit']) && c.name is string && c.name.size() > 0 && c.name.size() <= 60
+            && (!('limit' in c) || (c.limit is int && c.limit >= 1 && c.limit <= 400));
+        }
+        allow get: if signed();
+        allow create, update: if signed() && getAfter(/databases/$(database)/documents/tetRooms/$(code)).data.ownerId == request.auth.uid
+          && cover(request.resource.data);
+      }
       match /entrants/{uid} {
         function validEntry(r,p) {
           return !owner(r) && open(r) && eligible(r) && p.keys().hasOnly(['uid','name','joinedAt','approved','may'])

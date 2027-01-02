@@ -25,6 +25,13 @@ const Giat = {
         }
         return parts;
     },
+    // Chia đều thì tổng phải chia hết cho số phần, tính theo nghìn; không thì gợi ý hai con số gần nhất.
+    uneven(total, count) {
+        const buoc = count * this.STEP;
+        if (!(total % buoc)) return '';
+        const vnd = n => n.toLocaleString('vi-VN') + 'đ';
+        return 'Chia đều ' + count + ' phần thì tổng lộc nên là ' + vnd(total - total % buoc) + ' hoặc ' + vnd(total - total % buoc + buoc) + '.';
+    },
     // Nhiều lộc nhất là vua giật, ít nhất là tay thối. Bằng nhau thì ai giật trước được gọi tên.
     rank(claims) {
         if (claims.length < 2) return {};
@@ -52,14 +59,14 @@ const Giat = {
         if (!auth.currentUser) await auth.signInAnonymously();
         return auth.currentUser.uid;
     },
-    async create({ ownerName, message, total, count, openAt }) {
+    async create({ ownerName, message, total, count, openAt, deu }) {
         const ownerId = await this.signIn();
         const bag = window.fairDb.collection('baoGiat').doc();
         const data = { ownerId, ownerName, message, total, count, taken: [], createdAt: firebase.firestore.FieldValue.serverTimestamp() };
         if (openAt) data.openAt = firebase.firestore.Timestamp.fromMillis(openAt);
         const batch = window.fairDb.batch();
         batch.set(bag, data);
-        this.split(total, count).forEach((amount, i) => batch.set(bag.collection('parts').doc(String(i)), { amount }));
+        (deu ? Array(count).fill(total / count) : this.split(total, count)).forEach((amount, i) => batch.set(bag.collection('parts').doc(String(i)), { amount }));
         await Fair.online(batch.commit());
         return bag.id;
     },
@@ -96,6 +103,11 @@ const Giat = {
 
     // ---------- Màn gói bao ----------
     when: '',
+    chia: '',
+    note() {
+        this.el('giat-cach').textContent = (this.chia ? 'Ai giật cũng được số bằng nhau. ' : 'Lộc chia ngẫu nhiên, mỗi phần một số. ')
+            + { '': 'Giật được ngay.', giaothua: 'Đúng giao thừa mới giật được.', chon: 'Tới giờ bạn chọn mới giật được.' }[this.when];
+    },
     buildForm() {
         this.form = this.node(`<form class="khung gui-form" id="giat-form" novalidate>
             <label>Tên bạn<input class="input-field" id="giat-ten" maxlength="24" placeholder="Chú Ba" autocomplete="nickname"></label>
@@ -104,6 +116,9 @@ const Giat = {
                 <label>Số phần<input class="input-field" id="giat-phan" type="number" inputmode="numeric" min="2" max="${this.MAX}" value="5"></label>
             </div>
             <div class="gui-chips" role="group" aria-label="Chọn nhanh tổng lộc">${['50.000đ', '100.000đ', '200.000đ', '500.000đ'].map(c => `<button type="button" data-tong="${c}">${c}</button>`).join('')}</div>
+            <fieldset><legend>Chia sao</legend>
+                <div class="gui-chips"><button type="button" data-chia="" aria-pressed="true">Hên xui</button><button type="button" data-chia="deu">Chia đều</button></div>
+            </fieldset>
             <label>Lời nhắn<input class="input-field" id="giat-loi" maxlength="120" value="Lộc đầu năm, ai nhanh tay thì được!"></label>
             <fieldset><legend>Bao giờ giật được</legend>
                 <div class="gui-chips"><button type="button" data-when="" aria-pressed="true">Giật được ngay</button><button type="button" data-when="giaothua">Đúng giao thừa</button><button type="button" data-when="chon">Chọn giờ</button></div>
@@ -119,11 +134,16 @@ const Giat = {
             const button = event.target.closest('button');
             if (!button) return;
             if (button.dataset.tong) this.el('giat-tong').value = button.dataset.tong;
+            if ('chia' in button.dataset) {
+                this.chia = button.dataset.chia;
+                for (const b of this.form.querySelectorAll('[data-chia]')) b.setAttribute('aria-pressed', String(b === button));
+                this.note();
+            }
             if ('when' in button.dataset) {
                 this.when = button.dataset.when;
                 for (const b of this.form.querySelectorAll('[data-when]')) b.setAttribute('aria-pressed', String(b === button));
                 this.el('giat-gio-khung').hidden = this.when !== 'chon';
-                this.el('giat-cach').textContent = 'Lộc chia ngẫu nhiên, mỗi phần một số. ' + { '': 'Giật được ngay.', giaothua: 'Đúng giao thừa mới giật được.', chon: 'Tới giờ bạn chọn mới giật được.' }[this.when];
+                this.note();
             }
         };
         this.form.oninput = () => { this.el('giat-bao-loi').textContent = ''; };
@@ -136,7 +156,7 @@ const Giat = {
         const ownerName = Gui.clean(value('giat-ten'), 24);
         if (!ownerName) return fail('Ghi tên bạn đã, cả nhóm còn biết cảm ơn ai.', 'giat-ten');
         const total = SoLoc.parseMoney(value('giat-tong')), count = Number(value('giat-phan'));
-        const wrong = this.check(total, count);
+        const wrong = this.check(total, count) || (this.chia && this.uneven(total, count));
         if (wrong) return fail(wrong, total && !/phần/.test(wrong) ? 'giat-tong' : 'giat-phan');
         let openAt = 0;
         if (this.when === 'giaothua') openAt = Date.UTC(2027, 1, 5, 17);
@@ -145,7 +165,7 @@ const Giat = {
             return fail(this.when === 'chon' ? 'Chọn một giờ phía trước, trong vòng 60 ngày.' : 'Giao thừa còn xa hơn 60 ngày, chọn giờ khác nha.', this.when === 'chon' ? 'giat-gio' : 'giat-goi');
         }
         this.remember('lixi-gui-ten', ownerName);
-        return { ownerName, message: Gui.clean(value('giat-loi'), 120), total, count, openAt };
+        return { ownerName, message: Gui.clean(value('giat-loi'), 120), total, count, openAt, deu: !!this.chia };
     },
     async send() {
         const data = this.read(), button = this.el('giat-goi');

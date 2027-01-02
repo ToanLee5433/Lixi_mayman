@@ -3,7 +3,7 @@
 window.PhongNhanh = (() => {
     const $ = id => document.getElementById(id);
     const screen = $('screen-host-create');
-    const MODES = { wheel: 'Vòng quay', envelope: 'Bốc thăm', scratch: 'Cào thẻ' };
+    const MODES = { wheel: 'Vòng quay', envelope: 'Bốc bao', scratch: 'Cào thẻ' };
     let chonSan = false;
 
     const hopLe = prizes => prizes.length >= 2 && prizes.every(p => p.weight >= .01 && p.value <= 1e9 && +p.weight.toFixed(2) === p.weight)
