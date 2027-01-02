@@ -18,6 +18,11 @@ assert.equal(hieu('đọc số tài khoản của mình').loai, 'tien');
 assert.equal(hieu('chơi gì bây giờ').loai, 'goi-y');
 for (const cau of ['kể chuyện về con mèo nhà mình', 'đi ăn quán không', 'tết này về nhà sớm nha', 'bà bán cua ở chợ', 'mình không muốn chơi bầu cua nữa đâu buồn lắm', 'bầu cua tôm cá ngày xưa ông bà hay chơi vui lắm', 'chúc Tết ông bà', 'cô hỏi bao giờ cưới', 'mấy ngày nữa tết', 'đừng mở tiến lên', 'mình nhớ nhà quá'])
     assert.equal(hieu(cau), null, cau);
+// Ma Sói: mở được, chỉ được luật, còn hỏi vai ai thì Dê đứng ngoài
+for (const cau of ['mở ma sói', 'choi ma soi', 'mở sói về ăn tết']) assert.deepEqual([hieu(cau)?.loai, hieu(cau)?.id], ['mo', 'soi'], cau);
+for (const cau of ['ma sói chơi sao', 'luật ma sói']) assert.deepEqual([hieu(cau)?.loai, hieu(cau)?.id], ['chi', 'soi'], cau);
+for (const cau of ['ai là sói', 'Dê ơi đoán giúp ai là sói', 'chú Ba có phải sói không', 'tui là vai gì', 'vai của nó là gì']) assert.equal(hieu(cau)?.loai, 'vai', cau);
+for (const cau of ['nước có phải sôi không', 'con ma sói đó đáng sợ không ta']) assert.equal(hieu(cau), null, cau);
 // Giọng ba miền và chữ máy chép lệch vẫn ra đúng trò
 for (const [cau, id] of Object.entries({ 'tiếng nên': 'tienlen', 'mở tiếng lênh đi': 'tienlen', 'cho tui chơi lô tô hông': 'loto', 'mở dê chại': 'dechay', 'mở chen trợ tết': 'chencho', 'sin trữ ông đồ': 'xinchu',
     'mở gộp wả': 'gopqua', 'bầu qua': 'baucua', 'vẻ đoáng': 'vedoan', 'mở pháo wa': 'phaohoa', 'nổ nhu pháo': 'phao', 'coi lịch cái nè': 'lich' }))

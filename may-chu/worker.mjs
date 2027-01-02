@@ -76,6 +76,7 @@ export const SO = {
     lacuoi: 'Lá Cuối: tối đa 6 người, mỗi người 7 lá, đánh lá cùng màu hoặc cùng số, không có thì rút. Có lá cộng 2 và cộng 4: bị cộng thì được chồng để đẩy sang người sau, bị cộng 2 thì đỡ được bằng lá cộng 2 hoặc lá cộng 4, bị cộng 4 thì chỉ đỡ được bằng lá cộng 4, không đỡ được thì rút hết số cộng dồn; chủ bàn tắt được luật chồng. Lá đặc biệt: Ngủ nướng (người sau mất lượt), Quay xe (đảo chiều), Khách tới (cộng 2), Đổi gió (chọn màu), Họ hàng (cộng 4). Còn một lá phải hô "Lá cuối!", quên bị bắt thì rút 2.',
     chencho: 'Chen Chợ Tết: tối đa 4 người, chợ họp 8 hoặc 12 phiên. Mỗi phiên chọn một lá bước 1 đến 6 rồi chọn ô cách đúng bấy nhiêu bước, cả bàn lật cùng lúc. Tới sạp một mình thì được hàng, đụng nhau ai đi ít bước hơn được, bằng nhau thì không ai được. Có sạp vàng và pháo đuổi người. Hết phiên cuối ai nhiều lộc nhất thắng; muốn vậy thì gom hàng cho đủ bộ (mâm quả, bánh chưng, câu đối) và để dành lá nhỏ lúc tranh sạp.',
     phao: 'Nổ Như Pháo: trò nói xạo. Úp 1 đến 3 lá và nói là món của vòng; người kế tin thì úp tiếp, không tin thì hô "Xạo!" để lật. Ai sai phải châm pháo, nổ là ra; còn một người thì thắng. Có kiểu lắc bầu cua đoán số con.',
+    soi: 'Sói Về Ăn Tết (Ma Sói): 5 đến 16 người, mỗi người một điện thoại, một người mở làng rồi gửi link. Mỗi người một vai bí mật, giữ nút xem thẻ mới thấy. Đêm Sói chọn người tha về hang, Thầy Bói soi, Chú Dựng Nêu giữ nhà; sáng nghe ông từ báo tin, bàn, bỏ phiếu, người nhiều phiếu phân trần rồi làng quyết tha hay đuổi. Làng thắng khi hết Sói, Sói thắng khi đông bằng số còn lại. Ai rời làng thì làm Táo trên trời. Một mình thì chơi tập với bà con máy. Dê không biết vai của ai và không đoán giùm ai là sói.',
     duxuan: 'Du xuân rước lộc: đi một vòng làng đêm giao thừa, làm lễ, xin xăm, xin lửa rồi che gió rước về nhà. Đi theo tên chặng trên cùng, không có thua.',
     dechay: 'Mẹ đếm tới ba! (tên cũ Dê chạy Tết): dê tự chạy trốn mẹ, vuốt trái phải đổi làn, vuốt lên nhảy, vuốt xuống trượt, máy tính dùng phím mũi tên. Vấp thì mẹ áp sát đếm, chạy sạch tới khi mẹ thôi đếm là thoát, vấp nữa là bị bắt; đâm thẳng xe hay băng rôn là hết lượt.',
     vedoan: 'Vẽ đoán: chơi một mình thì vẽ theo đề cho Dê đoán; chơi cả bàn tối đa 8 người thì một người vẽ, người khác gõ đáp án, không cần bỏ dấu. Còn có Tam sao thất bản, Thi vẽ, Dê giả.',
@@ -102,7 +103,7 @@ export const SO = {
     mungtet: 'Tục "mùng Một Tết cha, mùng Hai Tết mẹ, mùng Ba Tết thầy": mùng Một chúc bên nội, mùng Hai về bên ngoại, mùng Ba thăm thầy cô.'
 };
 // Nghe ra mục đang nhắc khi trang không gửi kèm mã (bản cũ, hay câu nói tiếp).
-const NHAC = [[/tien len|chat heo|tlmn/, 'tienlen'], [/la cuoi|uno|\bla (ho hang|ngu nuong|quay xe|khach toi|doi gio)\b/, 'lacuoi'], [/chen cho/, 'chencho'], [/no nhu phao|noi xao/, 'phao'], [/du xuan|ruoc loc/, 'duxuan'], [/de chay|me dem|tron me/, 'dechay'],
+const NHAC = [[/tien len|chat heo|tlmn/, 'tienlen'], [/la cuoi|uno|\bla (ho hang|ngu nuong|quay xe|khach toi|doi gio)\b/, 'lacuoi'], [/chen cho/, 'chencho'], [/no nhu phao|noi xao/, 'phao'], [/ma soi|soi ve an tet/, 'soi'], [/du xuan|ruoc loc/, 'duxuan'], [/de chay|me dem|tron me/, 'dechay'],
     [/ve doan|tam sao|thi ve/, 'vedoan'], [/gop qua/, 'gopqua'], [/ngu phuc/, 'nguphuc'], [/bau cua/, 'baucua'], [/lo to\b|loto/, 'loto'], [/an quan/, 'oanquan'], [/do vui/, 'dovui'], [/ngu qua/, 'nguqua'],
     [/ong (tao|cong)\b/, 'ongtao'], [/\b(mung|mong) (1|2|3|mot|hai|ba)\b/, 'mungtet'],
     [/ong do|xin chu/, 'xinchu'], [/phao hoa/, 'phaohoa'], [/gieo que|xin que/, 'que'], [/tao phong|mo phong/, 'taophong'], [/vao phong|ma phong|nhap ma/, 'vaophong'], [/bao giat/, 'giat'], [/gui bao|gui li xi/, 'guibao'],
@@ -119,7 +120,7 @@ export function soCan(tin, ve) {
     return [...ra].map(id => SO[id]).join(' ');
 }
 export const LENH = {
-    tienlen: 'bài Tiến lên (tối đa 4 người)', lacuoi: 'bài Lá Cuối (tối đa 6 người)', chencho: 'Chen Chợ Tết (tối đa 4 người)', phao: 'Nổ Như Pháo (nói xạo)', duxuan: 'Du xuân rước lộc', dechay: 'Mẹ đếm tới ba!', vedoan: 'Vẽ đoán (tối đa 8 người)', gopqua: 'Gộp quả', nguphuc: 'Săn Ngũ Phúc',
+    tienlen: 'bài Tiến lên (tối đa 4 người)', lacuoi: 'bài Lá Cuối (tối đa 6 người)', chencho: 'Chen Chợ Tết (tối đa 4 người)', phao: 'Nổ Như Pháo (nói xạo)', soi: 'Ma Sói (5 đến 16 người)', duxuan: 'Du xuân rước lộc', dechay: 'Mẹ đếm tới ba!', vedoan: 'Vẽ đoán (tối đa 8 người)', gopqua: 'Gộp quả', nguphuc: 'Săn Ngũ Phúc',
     baucua: 'Bầu cua', loto: 'Lô tô', oanquan: 'Ô ăn quan', dovui: 'Đố vui', nhip: 'Đọc theo nhịp', nguqua: 'Mâm ngũ quả', xinchu: 'Xin chữ ông đồ', phaohoa: 'Bắn pháo hoa', lich: 'Lịch Tết', thiep: 'Làm thiệp', que: 'Gieo quẻ', thuthach: 'Thử thách',
     anh: 'Tiệm ảnh Tết', hohang: 'Đấu trí họ hàng', chiso: 'Chỉ số Tết', ve: 'Vè theo tên', taophong: 'Tạo phòng lì xì', vaophong: 'Vào phòng bằng mã', giat: 'Bao giật', guibao: 'Gửi một bao', doilixi: 'Đòi lì xì', caychuc: 'Cây lời chúc', giaothua: 'Đón giao thừa'
 };
@@ -174,7 +175,7 @@ const DU_KHAY = 6;
 const MODEL_NGHE = '@cf/openai/whisper-large-v3-turbo';
 // Mồi cho máy chép chữ: người nói hay gọi tên trò và tên mục của web, giọng Bắc, Trung hay Nam.
 export const BIA = /subscribe|đăng k[ýí] kênh|ghiền mì gõ|la la school|video hấp dẫn|hẹn gặp lại các bạn/i;
-export const MOI_NGHE = 'Dê Lộc ơi, Tết này lì xì, bánh chưng, bánh tét, hoa mai, hoa đào, mứt, hột dưa. Mở Tiến lên, Lá Cuối, Chen Chợ Tết, Nổ Như Pháo, Du xuân rước lộc, Mẹ đếm tới ba, Vẽ đoán, Gộp quả, Săn Ngũ Phúc, Bầu cua, Lô tô, Ô ăn quan, Đố vui, ' +
+export const MOI_NGHE = 'Dê Lộc ơi, Tết này lì xì, bánh chưng, bánh tét, hoa mai, hoa đào, mứt, hột dưa. Mở Tiến lên, Lá Cuối, Chen Chợ Tết, Nổ Như Pháo, Ma Sói, Du xuân rước lộc, Mẹ đếm tới ba, Vẽ đoán, Gộp quả, Săn Ngũ Phúc, Bầu cua, Lô tô, Ô ăn quan, Đố vui, ' +
     'Mâm ngũ quả, Xin chữ ông đồ, Bắn pháo hoa, Gieo quẻ, Lịch Tết, Tạo phòng lì xì, Vào phòng, Bao giật, Đòi lì xì, Cây lời chúc. Chơi sao, chỉ tui chơi, kể chuyện cười.';
 
 // Chỉ những mã không trùng chữ tiếng Việt viết không dấu.

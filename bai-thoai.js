@@ -11,6 +11,8 @@ const BaiThoai = (() => {
     const STUN = { urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] };
     let ice = [STUN], fetching = null, turn = 0; // turn đổi mỗi lần tắt, để lần bật đang dở biết mà thôi
     let table = null, hooks = null, mine = 0, mic = null, muted = false, deaf = false, inbox = null, onMail = null, timer = 0, box = null, audio = null, meters = new Map(); // muted: tắt micro mình, deaf: tắt tiếng bàn
+    let locked = ''; // trò đang giữ micro lại (ví dụ làng đang ngủ): chứa câu giải thích
+    const ganMic = () => mic?.getAudioTracks().forEach(t => { t.enabled = !muted && !locked; });
     const peers = new Map(); // ghế -> { pc, v, el, stream, packets, heardAt, upAt, state, since, wait, tries, away }
     const old = new Map(); // ghế -> đường cũ còn mang tiếng, giữ tới khi đường mới thông (bật hay rời micro không ngắt tiếng)
     // Mỗi ghế một khung tiếng, dùng lại khi nối lại: iPhone chặn khung mới tạo lúc không ai chạm. Rời bàn mới bỏ.
@@ -50,7 +52,7 @@ const BaiThoai = (() => {
     }
     function lights() {
         for (const [key, m] of meters) {
-            m.node.getByteTimeDomainData(m.data); let sum = 0; for (const v of m.data) sum += (v - 128) ** 2; const loud = Math.sqrt(sum / m.data.length) > 7 && !(key === table.seat && muted); if (loud) m.lit = Date.now();
+            m.node.getByteTimeDomainData(m.data); let sum = 0; for (const v of m.data) sum += (v - 128) ** 2; const loud = Math.sqrt(sum / m.data.length) > 7 && !(key === table.seat && (muted || locked)); if (loud) m.lit = Date.now();
             const lit = Date.now() - m.lit < 450, g = key === table.seat ? 'toi' : Object.entries(table.data?.van?.cho || {}).find(([, i]) => Number(i) === key)?.[0];
             const mat = g === 'toi' ? hooks.root.querySelector('#b-mat') : g === undefined ? null : hooks.matOf(Number(g)); mat?.classList.toggle('dang-noi', lit);
         }
@@ -220,7 +222,7 @@ const BaiThoai = (() => {
         if (!table || mine || ticket !== turn) { stream.getTracks().forEach(t => t.stop()); return; }
         ice = [STUN, ...found];
         join(); bridging = [...peers.values()].some(p => p.state === 'xong'); [...peers.keys()].forEach(retire); // đường chỉ nghe không mang tiếng của mình: làm đường mới, đường cũ giữ để nghe tiếp
-        mic = stream; muted = false; mine = 1 + Math.floor(Math.random() * 999999998); meter(table.seat, stream);
+        mic = stream; muted = false; ganMic(); mine = 1 + Math.floor(Math.random() * 999999998); meter(table.seat, stream);
         RoomService.keep?.('thoai'); // đang nói thì tab ẩn lâu cũng không bị ngắt khỏi bàn
         try { await table.voice(mine); } catch { hush(); App.showToast('Chưa bật được. Kiểm tra mạng rồi thử lại nhé.', 'error'); return; }
         tuck = true; step();
@@ -235,7 +237,7 @@ const BaiThoai = (() => {
     function stop() { // Rời bàn
         clearInterval(timer); timer = 0;
         if (onMail) { inbox.child(String(at)).off('value', onMail); inbox.child(String(at)).remove().catch(() => {}); } onMail = null; inbox = null; at = -1; heard.clear(); told.clear(); warned.clear(); wanted.clear(); retried = 0;
-        hush(); seatsHeld().forEach(drop); meters.clear(); outs.forEach(el => el.remove()); outs.clear();
+        locked = ''; hush(); seatsHeld().forEach(drop); meters.clear(); outs.forEach(el => el.remove()); outs.clear();
     }
     function retry() { // Người nghe bấm "Thử nối lại": bên gọi thì gọi lại, bên đợi thì nhờ bạn chơi gọi lại
         const now = Date.now(); if (now - retried < 3000 || !table) return; retried = now;
@@ -252,8 +254,8 @@ const BaiThoai = (() => {
         const button = hooks?.root.querySelector('[data-b=thoai]'), list = others(), talking = list.filter(([, s]) => s.v > 0), missing = talking.filter(([seat]) => late(seat));
         // Bảng thu lại thì nút micro cho biết: đang bật, tạm tắt, đang nối, chưa nhận được tiếng, hay có người đang nói.
         const broken = missing.length || (on() && list.some(([seat]) => peers.get(seat)?.state === 'hong'));
-        const state = broken ? 'loi-tieng' : !on() ? (talking.length ? 'co-tieng' : '') : muted ? 'tam-tat' : list.some(([seat]) => peers.get(seat)?.state !== 'xong') ? 'dang-cho' : '';
-        button?.classList.toggle('bat', on() && !muted); ['co-tieng', 'loi-tieng', 'tam-tat', 'dang-cho'].forEach(name => button?.classList.toggle(name, name === state));
+        const state = broken ? 'loi-tieng' : !on() ? (talking.length ? 'co-tieng' : '') : muted || locked ? 'tam-tat' : list.some(([seat]) => peers.get(seat)?.state !== 'xong') ? 'dang-cho' : '';
+        button?.classList.toggle('bat', on() && !muted && !locked); ['co-tieng', 'loi-tieng', 'tam-tat', 'dang-cho'].forEach(name => button?.classList.toggle(name, name === state));
         if (!box?.isConnected || box.hidden) return;
         const all = [...peers.values(), ...old.values()], failed = [...peers.values()].some(p => p.state === 'hong');
         const label = (seat, v) => {
@@ -265,7 +267,7 @@ const BaiThoai = (() => {
             if (peer?.state !== 'xong' || (v && !hearing(peer))) return old.has(seat) ? 'Đang nối mic…' : 'Đang nối…';
             return v ? 'Nghe và nói được' : 'Đang nghe bạn';
         };
-        const html = `${box.dataset.dong ? '<button type="button" class="bai-thoai-dong" data-th="dong" aria-label="Đóng">×</button>' : ''}<p>Nói chuyện với cả bàn</p>${missing.length ? `<div class="bai-thoai-loi" role="alert"><span>Chưa nhận được tiếng của ${esc(missing.map(([seat]) => nameOf(seat)).join(', '))}.</span><button class="btn btn-gold btn-block" data-th="lai">Thử nối lại</button></div>` : bridging && [...old.values()].some(p => p.el) ? '<div class="bai-thoai-loi" role="status"><span>Đang nối mic, tiếng có thể ngắt vài giây.</span></div>' : ''}${on() ? `<div class="bai-thoai-nut"><button class="btn ${muted ? '' : 'btn-gold'}" data-th="tat" aria-pressed="${muted}">${muted ? 'Mở lại mic' : 'Tạm tắt mic'}</button><button class="btn" data-th="roi">Rời mic, vẫn nghe</button></div>` : `<button class="btn btn-gold btn-block" data-th="vao">${talking.length ? 'Bật micro để trả lời' : 'Bật micro'}</button>`}
+        const html = `${box.dataset.dong ? '<button type="button" class="bai-thoai-dong" data-th="dong" aria-label="Đóng">×</button>' : ''}<p>Nói chuyện với cả bàn</p>${locked ? `<small role="status">${esc(locked)}</small>` : ''}${missing.length ? `<div class="bai-thoai-loi" role="alert"><span>Chưa nhận được tiếng của ${esc(missing.map(([seat]) => nameOf(seat)).join(', '))}.</span><button class="btn btn-gold btn-block" data-th="lai">Thử nối lại</button></div>` : bridging && [...old.values()].some(p => p.el) ? '<div class="bai-thoai-loi" role="status"><span>Đang nối mic, tiếng có thể ngắt vài giây.</span></div>' : ''}${on() ? `<div class="bai-thoai-nut"><button class="btn ${muted ? '' : 'btn-gold'}" data-th="tat" aria-pressed="${muted}">${muted ? 'Mở lại mic' : 'Tạm tắt mic'}</button><button class="btn" data-th="roi">Rời mic, vẫn nghe</button></div>` : `<button class="btn btn-gold btn-block" data-th="vao">${talking.length ? 'Bật micro để trả lời' : 'Bật micro'}</button>`}
             <ul>${list.length ? list.map(([seat, s]) => `<li><b>${esc(nameOf(seat))}</b><span class="${peers.get(seat)?.state === 'hong' || late(seat) ? 'mat-mang' : ''}">${label(seat, s.v || 0)}</span></li>`).join('') : '<li><span>Chưa có ai khác trong bàn.</span></li>'}</ul>
             ${all.some(p => p.blocked) ? '<button class="btn btn-block" data-th="nghe">Bấm để nghe</button>' : ''}
             ${all.some(p => p.el) ? `<button class="btn btn-block" data-th="im" aria-pressed="${deaf}">${deaf ? 'Mở loa bàn' : 'Tắt loa bàn'}</button>` : ''}
@@ -275,7 +277,7 @@ const BaiThoai = (() => {
     function click(event) {
         const act = event.target.closest('[data-th]')?.dataset.th; if (!act) return; event.stopPropagation();
         if (act === 'vao') start(); if (act === 'roi') hush(); if (act === 'lai') retry();
-        if (act === 'tat') { muted = !muted; mic?.getAudioTracks().forEach(t => { t.enabled = !muted; }); paint(); }
+        if (act === 'tat') { muted = !muted; ganMic(); paint(); }
         if (act === 'im') { deaf = !deaf; [...old, ...peers].forEach(([seat, p]) => { if (p.el) { p.el.muted = deaf; if (!deaf) play(seat, p); } }); paint(); }
         if (act === 'nghe') unlock();
         if (act === 'dong') box.hidden = true;
@@ -283,6 +285,8 @@ const BaiThoai = (() => {
     return {
         attach(t, h) { if (table && table !== t) stop(); table = t; hooks = h; t.onGone = () => { stop(); table = null; }; join(); paint(); },
         open(el, t) { if (box !== el) { box = el; el.addEventListener('click', click); } table = t; delete box.dataset.html; paint(); },
+        /** Trò khóa micro (chu: câu giải thích) hoặc mở lại (chu: ''). Đang khóa thì bật micro cũng chưa ai nghe thấy. */
+        khoa(chu) { if (locked === (chu || '')) return; locked = chu || ''; ganMic(); paint(); },
         stop, get on() { return on(); }
     };
 })();
