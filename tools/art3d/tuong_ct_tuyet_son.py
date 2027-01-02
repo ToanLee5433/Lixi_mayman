@@ -212,7 +212,6 @@ def chi():
     # chân co: đùi ra trước, ống chân thẳng xuống, bàn chân đặt trên đá
     N.ong([(-.07, .70, -.05), (.035, 1.235, .235)], [.085, .052], NGA, .02)
     N.cau((.035, 1.245, .245), .064, NGA, .015)
-    N.ong([(.035, 1.235, .25), (.038, .90, .30), (.040, .565, .314)], [.052, .036, .027], NGA, .012)
     N.nep([(.035, 1.17, .30), (.040, .64, .345)], .010, -.006)                      # sống ống chân
     # chân xếp bằng phía trong, bàn chân ló sang phải người xem
     N.ong([(.05, .66, -.06), (.40, .565, .13)], [.085, .052], NGA, .02)
@@ -230,6 +229,7 @@ def ban_chan():
     """Hai bàn chân trần đủ ngón: chân co đặt trên đá, ngón chúc ra trước; chân xếp nằm ngang, ngửa lòng ra ngoài."""
     N = C.khoi((-.05, .43, .22), (.34, .69, .50), .0028, min_=.7, kim=.12, mau_nen=NGA)
     C.da_sang(N, NGA, .8)
+    lien_co_chan(N, lambda v: np.where(v[:, 0] < .09, np.clip((v[:, 1] - .535) / .035, 0, 1), 0))
 
     def khe(a, b, r):                                  # rãnh tách hai ngón
         a, b = np.array(a, float), np.array(b, float)
@@ -242,7 +242,6 @@ def ban_chan():
         N.khoet(np.minimum(a, b) - r - .01, np.maximum(a, b) + r + .01, ham, .002)
 
     # chân co (chân phải của tượng): ngón cái ở phía trong, tức bên phải người xem
-    N.ong([(.040, .638, .312), (.040, .585, .314), (.040, .525, .318)], [.030, .0345, .030], NGA, .012)              # cổ chân
     N.cau((.040, .510, .305), (.030, .028, .032), NGA, .015)                              # gót
     N.ong([(.040, .522, .330), (.042, .506, .385), (.042, .500, .410)], [.031, .026, .022], NGA, .018)
     for x, r, z in NGON:
@@ -280,13 +279,48 @@ def _hat(L, tam, r, mau):
 
 
 def mong_chan(L):
-    """Năm móng đỏ nhạt, tròn, ôm đầu ngón chân co."""
-    n = 14 if L.gan else 6
+    """Năm móng đỏ bầu dục, ôm mặt trên trước của đầu ngón chân co."""
+    n = 12 if L.gan else 6
+    d = np.array((0., .74, .67))
+    ngang = np.array((1., 0., 0.))
+    doc = np.cross(d, ngang)
     for x, r, z in NGON:
-        tam = np.array((x * 1.01, .4942 + r * 1.07, z - .006))
-        V = [tam + (0, r * .2, 0)]
-        V += [tam + (r * .46 * math.cos(2 * PI * k / n), -r * .05 - .10 * r * max(0, math.sin(2 * PI * k / n)), r * .62 * math.sin(2 * PI * k / n)) for k in range(n)]
-        L.them(np.array(V), np.tile((0., 1., .15), (n + 1, 1)), [(0, 1 + (k + 1) % n, 1 + k) for k in range(n)], MOC, .8)
+        tam = np.array((x * 1.01, .493, z))
+        V, N_ = [tam + d * r * 1.10], [d]
+        for g in (.34, .66):
+            for k in range(n):
+                t = 2 * PI * k / n
+                h = d * math.cos(g) + (ngang * .78 * math.cos(t) + doc * math.sin(t)) * math.sin(g)
+                h /= np.linalg.norm(h)
+                V.append(tam + h * r * (1.09 if g < .5 else 1.02))
+                N_.append(h)
+        F = []
+        for k in range(n):
+            j = (k + 1) % n
+            F += [(0, 1 + k, 1 + j), (1 + k, 1 + n + k, 1 + n + j), (1 + k, 1 + n + j, 1 + j)]
+        V, N_ = np.array(V), np.array(N_)
+        if np.cross(V[F[0][1]] - V[0], V[F[0][2]] - V[0]) @ d < 0:
+            F = [(a_, c_, b_) for a_, b_, c_ in F]
+        L.them(V, N_, F, MOC, .8)
+
+
+def lien_co_chan(N, vung):
+    """Hai mảnh chồng nhau ở cổ chân tô cùng một màu, khỏi thành đường nối."""
+    goc = N._nuong
+
+    def nuong(v, n, c):
+        out = goc(v, n, c)
+        w = np.where((c == np.array(NGA, c.dtype)).all(axis=1), vung(v), 0)[:, None]
+        out[:, :3] = (out[:, :3] * (1 - w) + np.array(NGA[:3]) * w).astype(np.uint8)
+        return out
+
+    N._nuong = nuong
+
+
+def ong_chan_dung(L):
+    """Ống chân co liền một ống từ gối xuống bàn chân (mắt cá hơi phình), khỏi nối hai mảnh."""
+    L.ong([(.035, 1.235, .25), (.037, 1.06, .275), (.038, .90, .30), (.039, .74, .308), (.040, .64, .313), (.040, .585, .315), (.040, .548, .317), (.040, .515, .320)],
+          [.052, .041, .035, .029, .0275, .033, .030, .024], NGA, .8, canh=12, muot=4)
 
 
 def ong_chan(L):
@@ -463,7 +497,7 @@ def tuyet_son():
     duoi, tren = tay()
     T, A, Nu = than(), ao(), nui()
     return [(Cu(C.Bien(D, dat)), 17000, 2200), (Cu(T), 7000, 2000), (Cu(chi()), 5200, 800), (Cu(duoi[0]), True, False), (Cu(tren[0]), True, False),
-            (Cu(ban_chan()), 5600, 600), (Cu(Luoi(ong_chan)), True, False), (Luoi(mong_chan), True, False), (Luoi(mong_tay), True, False),
+            (Cu(ban_chan()), 5600, 600), (Cu(Luoi(ong_chan_dung)), True, False), (Cu(Luoi(ong_chan)), True, False), (Luoi(mong_chan), True, False), (Luoi(mong_tay), True, False),
             (A, 13000, 1900), (Luoi(vien_do(A)), True, False),
             (Nu, 7200, 550), (Luoi(mang_da(Nu)), True, False),
             (C.Bien(C.Thua(net_ve(D, D.tran, .0042, .0050)), dat), False, True), (C.Thua(net_ve(T, T.suon, .0065, .0055)), False, True)]
