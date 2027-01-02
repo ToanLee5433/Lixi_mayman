@@ -1673,7 +1673,7 @@ def dat_suon(noi, ben):
         x, zz, _ = nua_tiet_dien(float(y), 160)
         i = np.argsort(zz)
         xm = float(np.interp(z, zz[i], x[i]))
-        h = float(noi.lay('h', np.array([z]), np.array([y]))[0])
+        h = float(noi.lay('h', np.array([z]), np.array([y]))[0]) * float(1 - .45 * smooth(.13, .29, z))   # như vo_kham, kẻo nét lơ lửng
         xx, zz2, _ = nua_tiet_dien(float(y) + .02, 160)
         j = np.argsort(zz2)
         dy = (float(np.interp(z, zz2[j], xx[j])) - xm) / .02
