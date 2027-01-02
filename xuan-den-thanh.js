@@ -6,7 +6,7 @@ import * as T from './three.js?v=188';
 import { tai } from './chay-canh.js?v=viec1';
 import { vatVS, vatFS } from './xuan-chua.js?v=cd21';
 
-export const napKho = (nhe, goc = '') => tai(null, `${goc}art/3d/den-thanh${nhe ? '-nhe' : ''}.bin?v=den8`);
+export const napKho = (nhe, goc = '') => tai(null, `${goc}art/3d/den-thanh${nhe ? '-nhe' : ''}.bin?v=den9`);
 
 export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
     const FS = vatFS(U.uDenC.value.length / 4), rac = [];
@@ -21,7 +21,7 @@ export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
     for (const [k, g] of Object.entries(nhom)) g.name = k;
 
     // Chữ: nét trắng trên nền đen chép theo ảnh, tô lên tấm gỗ son. Tấm tự sáng theo đèn toà (MeshBasic).
-    const anh = ten => new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = `${goc}art/den-thanh/${ten}.webp?v=den8`; });
+    const anh = ten => new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = `${goc}art/den-thanh/${ten}.webp?v=den9`; });
     const toMau = async (ten, nen, muc, vien) => {
         const a = await anh(ten); if (!a) return null;
         const c = document.createElement('canvas'); c.width = a.width; c.height = a.height;
@@ -123,7 +123,7 @@ export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
     }
     dat(pq, 'lu_huong_lon', .02, MA, .3);
     dat(pq, 'huong_vong', .13, MA + .27, .3, { s: .7 });
-    dat(pq, 'dinh_nghe', -.34, MA, .33);
+    dat(pq, 'dinh_nghe', -.34, MA, .33); dat(pq, 'nghe', -.34, MA, .33);
     const bien = dat(pq, 'bien_ha', 0, MA, .68);
     const chuBien = (() => {
         const c = document.createElement('canvas'); c.width = 512; c.height = 180;
@@ -169,8 +169,10 @@ export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
         const hinh = new T.PlaneGeometry(1, 1, 8, 32); rac.push(hinh);
         const p = hinh.attributes.position, uv = hinh.attributes.uv;
         for (let i = 0; i < p.count; i++) {
-            const a = (uv.getY(i) - .5) * 3.5;
-            p.setXYZ(i, .244 * Math.sin(a), 1.185 + .252 * Math.cos(a), -.25 + .4 * uv.getX(i));
+            // tấm phủ to: ôm lưng rồi rủ thẳng xuống hai bên sườn, gấu hơi xoè
+            const d = (uv.getY(i) - .5) * 1.2, r = .25, q = r * Math.PI / 2, ra = Math.max(0, Math.abs(d) - q), z = -.31 + .52 * uv.getX(i);
+            const a = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, d / r));
+            p.setXYZ(i, r * Math.sin(a) + Math.sign(d) * ra * (.16 + .05 * Math.sin(z * 38)), 1.185 + .254 * Math.cos(a) - ra, z);
         }
         for (const cum of [nhom.nguaHong, nhom.nguaBach]) { const o = new T.Mesh(hinh, m); o.name = 'yem'; cum.add(o); }
     }

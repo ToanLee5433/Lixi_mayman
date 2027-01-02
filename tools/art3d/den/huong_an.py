@@ -269,7 +269,8 @@ def _ao_r(a, y):
     """Bán kính tà áo theo góc và độ cao, nếp rủ sâu."""
     r = np.interp(y, [.16, .24, .38, .52, .6, .66], [.275, .255, .215, .185, .158, .126])
     s = np.clip((.66 - y) / .28, 0, 1)
-    return r * (1 + (.19 * _gon(a, y) + .03 * math.sin(a * 23 + 1)) * min(1.0, s * 1.6))
+    ra_mo = float(np.clip((abs(a) - _ho(y) - .5) / .4, 0, 1))         # sát vạt mở thì nếp lặng, lớp trong ngoài khỏi xuyên nhau
+    return r * (1 + (.19 * _gon(a, y) + .03 * math.sin(a * 23 + 1)) * min(1.0, s * 1.6) * (.12 + .88 * ra_mo))
 
 
 def _ao(a, y, k=1.0):
@@ -320,18 +321,18 @@ def ngai_ao(L):
                 return (s * (x + lech), y + lech, z)
             L.tam(vat, 12 if rong > .1 else 4, 14, mau, day=.006, ra=(s, 1, 0))
     # áo trong xanh, bốn dải vàng, hai vạt áo đỏ
-    L.tam(lambda u, v: _ao((u - .5) * 1.5, .56 - .4 * v, .84), 18, 10, LAM_LUA, day=.006)
+    L.tam(lambda u, v: _ao((u - .5) * 1.5, .56 - .4 * v, .80), 18, 10, LAM_LUA, day=.006)
     for i, a0 in enumerate((-.19, -.065, .065, .19)):
         day_ = .175 + .018 * (i % 2)
-        L.tam(lambda u, v, a0=a0, day_=day_: _ao(a0 * (.45 + .75 * v) + (u - .5) * .07 * (1 + .6 * v), .55 - (.55 - day_) * v, .9 + .012 * math.sin(v * 9)), 3, 12, VANG_LUA, day=.005)
+        L.tam(lambda u, v, a0=a0, day_=day_: _ao(a0 * (.45 + .75 * v) + (u - .5) * .07 * (1 + .6 * v), .55 - (.55 - day_) * v, .875 + .008 * math.sin(v * 9)), 4, 14, VANG_LUA, day=.005)
     for s in (-1, 1):
         goc_a = lambda u, v, s=s: s * (_ho(.66 - .5 * v) + (PI - _ho(.66 - .5 * v)) * u)
         L.tam(lambda u, v: _ao(goc_a(u, v), .66 - .5 * v), 64, 18, DO, day=.008, ra=(0, 0, 1))
         _to_bong(L, 64, 18, lambda u, v: 1 + .3 * _gon(goc_a(u, v), .66 - .5 * v) * min(1.0, v * 2.5 + .25))
         # vạt mở lật ra ngoài, lộ lót vàng
-        L.tam(lambda u, v, s=s: _ao(s * (_ho(.56 - .4 * v) + .008 + u * (.1 + .5 * v) * (1.12 if s > 0 else .88)), .56 - .4 * v, 1.045 - .02 * u),
-              8, 16, VANG_LUA, day=.006, ra=(0, 0, 1))
-        vien = [_ao(s * (_ho(y) + .006), y, 1.055) for y in np.linspace(.555, .165, 14)]
+        L.tam(lambda u, v, s=s: _ao(s * (_ho(.56 - .4 * v) + .008 + u * (.08 + .34 * v) * (1.12 if s > 0 else .88)), .56 - .4 * v, 1.07 - .015 * u),
+              14, 20, VANG_LUA, day=.006, ra=(0, 0, 1))
+        vien = [_ao(s * (_ho(y) + .006), y, 1.08) for y in np.linspace(.555, .165, 20)]
         L.ong(vien, [.007] * len(vien), VANG_LUA, canh=5, muot=2)
     # viền thắt ngang vai áo
     that = [_ao(a, .66, 1.03) for a in np.linspace(-PI, PI, 25)]
@@ -415,7 +416,7 @@ def lu_huong_lon(L):
 
 
 def dinh_nghe(L):
-    """Đỉnh đồng ba chân, quai mây, nắp có con nghê ngồi."""
+    """Đỉnh đồng ba chân, quai mây; con nghê trên nắp là khối nặn riêng (nghe.py)."""
     d, d2 = (124, 98, 60, 4), (154, 122, 70, 4)
     for q in (PI / 2, PI * 7 / 6, PI * 11 / 6):
         c, s_ = math.cos(q), math.sin(q)
@@ -426,27 +427,6 @@ def dinh_nghe(L):
         L.ong([(s * .1, .14, 0), (s * .165, .17, 0), (s * .17, .24, 0), (s * .14, .285, 0), (s * .12, .27, 0), (s * .135, .25, 0)], [.018, .015, .012, .012, .009, .006], d2, canh=6)
     L.xoay([(0, .238), (.09, .24), (.078, .262), (.045, .282), (0, .288)], (0, 0, 0), d, seg=24)
     d3 = (176, 142, 84, 4)
-    # nghê ngồi chầu: ngực ưỡn, hai chân trước chống, đầu to ngoảnh ra, bờm cuộn quanh cổ, đuôi lửa dựng
-    L.ong([(0, .298, -.045), (0, .312, -.012), (0, .345, .012)], [.032, .03, .025], d2, canh=10, muot=3)
-    for s in (-1, 1):
-        L.cau((s * .026, .302, -.036), (.02, .022, .028), d2, seg=10)
-        L.ong([(s * .02, .342, .02), (s * .025, .31, .042), (s * .026, .284, .048)], [.012, .01, .0095], d2, canh=8, muot=3)
-        L.cau((s * .026, .284, .056), (.012, .008, .014), d2, seg=8)
-    L.cau((0, .382, .03), (.033, .03, .029), d2, seg=14)
-    L.cau((0, .37, .056), (.022, .013, .016), d2, seg=12)
-    L.cau((0, .354, .05), (.017, .007, .016), d, seg=10)
-    L.cau((0, .378, .072), (.009, .007, .006), d3, seg=8)
-    for s in (-1, 1):
-        L.cau((s * .014, .392, .054), (.0085, .0075, .007), d3, seg=8)
-        L.ong([(s * .004, .404, .054), (s * .018, .41, .05), (s * .033, .402, .036)], [.004, .0055, .0025], d3, canh=5, muot=3)
-        L.ong([(s * .026, .404, .02), (s * .042, .426, .006), (s * .038, .434, .0)], [.008, .005, .002], d2, canh=5, muot=3)
-    for i in range(11):
-        a = -PI / 2 + (i - 5) * .44
-        cx, cy = math.cos(a), -math.sin(a)
-        goc_ = (cx * .028, .38 + cy * .028, .012)
-        L.ong([goc_, (cx * .048, .38 + cy * .046, -.002), (cx * .05 + cy * .012, .38 + cy * .052 - cx * .012, -.016)], [.0085, .0062, .0022], d3 if i % 2 else d, canh=5, muot=4)
-    for dx, h in ((-.018, .39), (0, .42), (.018, .386)):
-        L.ong([(0, .31, -.062), (dx * .6, .345, -.082), (dx, h - .02, -.07), (dx * 1.4, h, -.056)], [.011, .01, .007, .002], d3 if dx == 0 else d, canh=5, muot=4)
 
 
 def bien_ha(L):

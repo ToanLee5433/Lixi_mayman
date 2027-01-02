@@ -13,7 +13,7 @@ from hoa_van import Ve
 from rong import rong
 
 DO_SON = (138, 22, 12, 1)
-TRANG = (224, 219, 205, 1)
+TRANG = (242, 239, 229, 1)
 MONG = (22, 15, 12, 1)
 MAT_TRANG = (232, 226, 208, 1)
 VIEN_MAT = (40, 18, 12, 1)
@@ -34,8 +34,11 @@ def than(gan, mau):
     K.bang = [mau]
     K.min_ = .5
     # mình: mông, bụng, ngực, u vai
-    K.ong([(0, 1.25, -.42), (0, 1.17, -.18), (0, 1.17, .10), (0, 1.23, .30)], [.212, .222, .222, .21], mau, .05)
-    K.cau((0, 1.28, -.42), (.228, .232, .248), mau, .05)
+    K.ong([(0, 1.22, -.43), (0, 1.18, -.20), (0, 1.17, .10), (0, 1.23, .30)], [.198, .218, .222, .21], mau, .08)
+    K.cau((0, 1.235, -.39), (.196, .188, .225), mau, .11)
+    K.cau((0, 1.205, -.50), (.150, .145, .150), mau, .10)
+    for s in (-1, 1):                                                    # bắp đùi chảy từ mông xuống khoeo
+        K.ong([(s * .085, 1.23, -.44), (s * .120, 1.10, -.40), (s * .137, .93, -.38)], [.105, .100, .055], mau, .09)
     K.cau((0, 1.22, .30), (.205, .248, .218), mau, .05)
     K.cau((0, 1.36, .22), (.125, .115, .18), mau, .06)
     # cổ cao cong, dẹt hai bên
@@ -69,7 +72,7 @@ def than(gan, mau):
         K.ong([(x, .398, .358), (x, .335, .374)], [.045, .060], MONG, .004)
         # chân sau: đùi nở, ống gập khoeo
         x = s * .138
-        K.ong([(x * .8, 1.28, -.41), (x, 1.02, -.33)], [.13, .078], mau, .055)
+        K.ong([(x * .75, 1.23, -.40), (x, 1.02, -.33)], [.122, .078], mau, .085)
         K.ong([(x, 1.02, -.33), (x, .78, -.49)], [.078, .042], mau, .03)
         K.cau((x, .772, -.502), (.040, .058, .056), mau, .016)
         K.ong([(x, .762, -.492), (x, .48, -.455)], [.035, .032], mau, .014)
@@ -95,6 +98,44 @@ def be_banh(L):
         for s in (-1, 1):
             L.xoay([(0, -.034), (.125, -.034), (.14, -.022), (.14, .022), (.125, .034), (0, .034)], (s * .305, .14, z), GO_BANH, seg=24, goc=quay(rz=PI / 2))
             L.cau((s * .345, .14, z), (.018, .036, .036), VANG_NG, seg=12)
+
+
+def om_than(than_, tam, p):
+    """Chiếu điểm p ra đúng da ngựa theo tia từ tam (trong thân): trả (điểm trên da, hướng ra)."""
+    v, t = than_[0], than_[3]
+    o, d = np.array(tam, float), np.array(p, float) - np.array(tam, float)
+    d /= np.linalg.norm(d)
+    a = v[t[:, 0]]
+    e1, e2 = v[t[:, 1]] - a, v[t[:, 2]] - a
+    h = np.cross(d, e2)
+    det = (e1 * h).sum(1)
+    tot = np.abs(det) > 1e-12
+    f = np.where(tot, 1 / np.where(tot, det, 1), 0)
+    s = o - a
+    u = f * (s * h).sum(1)
+    q = np.cross(s, e1)
+    w = f * (q @ d)
+    xa = f * (e2 * q).sum(1)
+    trung = tot & (u >= -1e-6) & (w >= -1e-6) & (u + w <= 1 + 1e-6) & (xa > 1e-5)
+    k = xa[trung].min() if trung.any() else np.linalg.norm(np.array(p, float) - o)
+    return o + d * k, d
+
+
+def day_dai_om(L, than_, tam_cua, duong, ngang, mau, n):
+    """Dây da bản dẹt ôm sát thân: duong(u) là đường đi, ngang là véc tơ bề rộng; mỗi điểm được chiếu lên da."""
+    ngang = np.array(ngang, float)
+
+    def mat(noi_):
+        def f(u, v):
+            p = np.array(duong(u), float) + ngang * (v - .5)
+            q, d = om_than(than_, tam_cua(u), p)
+            return tuple(q + d * noi_)
+        return f
+
+    noi_ = .006 if L.gan else .011                       # bản nhẹ: da gộp mặt nên kê dây cao hơn
+    L.tam(mat(noi_), n if L.gan else n * 2, 3, mau, day=.006, ra=(0, 0, 1))
+    for v in (0, 1):
+        L.ong([mat(noi_ + .002)(u, v) for u in np.linspace(0, 1, n)], [.0048] * n, VANG_NG, canh=5, muot=1)
 
 
 def dai(L, tam, a, b, day, mau, n=28, dau=0.0, cuoi=2 * PI):
@@ -127,7 +168,7 @@ def mat_mieng(L, s):
     L.ong([(0, 1.712, .958), (s * .040, 1.716, .942), (s * .056, 1.728, .900), (s * .055, 1.746, .862)], [.0036, .0040, .0036, .0022], MONG, canh=5, muot=4)
 
 
-def do_ngua(L, bom, yen):
+def do_ngua(L, bom, yen, than_):
     be_banh(L)
     rng = np.random.default_rng(7)
     # yên: lòng yên cong, mũi yên và đuôi yên vểnh, viền lót
@@ -145,16 +186,28 @@ def do_ngua(L, bom, yen):
         L.ong(vien, [.017] * 15, lot, canh=8, muot=2)
     for u in (0, 1):
         L.ong([mat_yen(u, v) for v in np.linspace(0, 1, 11)], [.011] * 11, VANG_NG, canh=6, muot=2)
-    for z, h in ((.085, .095), (-.235, .075)):
-        L.ong([(-.10, 1.47, z), (-.055, 1.49 + h * .6, z), (0, 1.49 + h, z + (.012 if z > 0 else -.012)), (.055, 1.49 + h * .6, z), (.10, 1.47, z)], [.022, .03, .034, .03, .022], yen, canh=10, muot=4)
-    # đai bụng
-    dai(L, (0, 1.19, .06), (.232, 0, 0), (0, .238, 0), .012, DO_TUA)
-    # đai ngực và túm tua giữa ngực
-    nguc = [(s * math.cos(t) * .232, 1.30 - math.sin(t) * .17, .14 + math.sin(t) * .385) for s in (-1,) for t in np.linspace(0, PI / 2, 9)]
-    nguc += [(-x, y, z) for x, y, z in nguc[::-1][1:]]
-    L.ong(nguc, [.014] * len(nguc), DO_TUA, canh=6, muot=3)
-    L.cau((0, 1.13, .535), .032, VANG_NG, seg=12)
-    tua(L, (0, 1.11, .545), .15, VANG_TUA, .035, 10)
+    for z, h, huong in ((.07, .125, 1), (-.22, .095, -1)):
+        def mom(u, v, z=z, h=h, huong=huong):           # tấm dày cong, chân ôm lòng yên, đỉnh vểnh
+            a = (u - .5) * 1.5
+            chan = mat_yen(.5 + a / 1.9, (z + .245) / .34)
+            cao = h * math.cos(a / 1.5 * PI) ** .7 if abs(a) < .75 else 0.0
+            return (chan[0] * (1 - .35 * v), chan[1] - .01 + cao * v, z + huong * .035 * v * v)
+        L.tam(mom, 13, 6, yen, day=.05, ra=(0, 0, huong))
+        L.ong([mom(u, 1) for u in np.linspace(0, 1, 15)], [.014] * 15, VANG_NG, canh=6, muot=2)
+        dinh = mom(.5, 1)
+        L.cau((dinh[0], dinh[1] + .012, dinh[2]), (.03, .022, .026), yen, seg=12)
+    # đai bụng và đai ngực: dây da ôm liền thân, túm tua giữa ngực
+    tam_bung = (0, 1.19, .06)
+    day_dai_om(L, than_, lambda u: tam_bung, lambda u: (.3 * math.sin(u * 2 * PI), 1.19 + .3 * math.cos(u * 2 * PI), .06), (0, 0, .05), DO_TUA, L.so(41, 25))
+
+    def duong_nguc(u):
+        a = (u - .5) * PI                       # từ sườn trái vòng trước ngực sang sườn phải
+        return (.34 * math.sin(a), 1.30 - .19 * math.cos(a) ** 2, .14 + .52 * math.cos(a))
+
+    day_dai_om(L, than_, lambda u: (0, 1.26, .16), duong_nguc, (0, .05, 0), DO_TUA, L.so(37, 19))
+    giua = om_than(than_, (0, 1.26, .16), duong_nguc(.5))[0]
+    L.cau((0, giua[1], giua[2] + .014), .03, VANG_NG, seg=12)
+    tua(L, (0, giua[1] - .02, giua[2] + .03), .15, VANG_TUA, .035, 10)
     # vòng cổ thếp vàng đeo nhạc
     tam, a, b = (0, 1.50, .475), (.118, 0, 0), (0, -.085, .128)
     ds = dai(L, tam, a, b, .021, VANG_NG, 32)
@@ -220,7 +273,7 @@ class Ngua:
 
     def luoi(self, gan):
         a = than(gan, self.mau)
-        b = Khoi(lambda L: do_ngua(L, self.bom, self.yen)).luoi(gan)
+        b = Khoi(lambda L: do_ngua(L, self.bom, self.yen, a)).luoi(gan)
         return (np.concatenate([a[0], b[0]]).astype(np.float32), np.concatenate([a[1], b[1]]).astype(np.float32),
                 np.concatenate([a[2], b[2]]).astype(np.uint8), np.concatenate([a[3], b[3] + len(a[0])]))
 

@@ -194,6 +194,64 @@ class Khoi(tuong_cd.Luoi):
             self.C[-1][:, :3] = np.clip(col * .45, 0, 255)
 
 
+def giam(v, n, c, t, so):
+    """Gộp bớt mặt cho nhẹ máy, còn chừng so tam giác. Pháp tuyến và màu lấy lại từ lưới gốc theo đúng phía mặt,
+    nên cạnh gấp vẫn sắc, mặt cong vẫn mịn, chạm nông còn lại bằng màu và pháp tuyến."""
+    import fast_simplification as fs
+    v, n, c, t = np.asarray(v, float), np.asarray(n, float), np.asarray(c, float), np.asarray(t, np.int64)
+    if len(t) <= so:
+        return v.astype(np.float32), n.astype(np.float32), c.astype(np.uint8), t
+    _, dau, vi = np.unique(np.round(v * 2500).astype(np.int64), axis=0, return_index=True, return_inverse=True)
+    vi = vi.reshape(-1)
+    P, F = v[dau], vi[t]
+    F = F[(F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 2] != F[:, 0])]
+    P32, F32 = P.astype(np.float32), F.astype(np.int32)
+    dien = lambda Q, G: np.linalg.norm(np.cross(Q[G[:, 1]] - Q[G[:, 0]], Q[G[:, 2]] - Q[G[:, 0]]), axis=1).sum()
+    goc_dt = dien(P, F)
+    while True:
+        _, _, gop = fs.simplify(P32, F32, target_reduction=max(0.0, 1 - so / len(F)), agg=5, return_collapses=True)
+        Q, G, moi = fs.replay_simplification(P32, F32, gop)
+        Q, G = np.asarray(Q, float), np.asarray(G, np.int64)
+        # tấm mỏng, khối nhỏ bị gộp quá tay thì thủng, co lại: mất hơn một phần tám diện tích là nới trần rồi gộp lại
+        if dien(Q, G) >= .87 * goc_dt:
+            break
+        so = int(so * 1.4)
+        if so >= .9 * len(F):
+            return v.astype(np.float32), n.astype(np.float32), c.astype(np.uint8), t
+    fn = np.cross(Q[G[:, 1]] - Q[G[:, 0]], Q[G[:, 2]] - Q[G[:, 0]])
+    dt = np.linalg.norm(fn, axis=1)
+    G, fn = G[dt > 1e-10], fn[dt > 1e-10]
+    fn /= np.linalg.norm(fn, axis=1, keepdims=True)
+    u_cu = np.asarray(moi, np.int64)[vi]                    # đỉnh gốc -> đỉnh mới
+    thu = np.argsort(u_cu, kind='stable')
+    dau_u = np.searchsorted(u_cu[thu], np.arange(len(Q) + 1))
+    goc_u = G.reshape(-1)
+    thu_g = np.argsort(goc_u, kind='stable')
+    dau_g = np.searchsorted(goc_u[thu_g], np.arange(len(Q) + 1))
+    Ng, Cg = np.repeat(fn, 3, axis=0), np.zeros((len(goc_u), 4))
+    for u in range(len(Q)):
+        goc = thu_g[dau_g[u]:dau_g[u + 1]]
+        if not goc.size:
+            continue
+        cu = thu[dau_u[u]:dau_u[u + 1]]
+        if not cu.size:
+            cu = np.array([np.argmin(((v - Q[u]) ** 2).sum(1))])
+        M = n[cu]
+        cos = fn[goc // 3] @ M.T
+        chon = (cos > .45).astype(float)
+        trong = chon.sum(1) == 0
+        chon[trong, cos[trong].argmax(1)] = 1
+        Ng[goc] = chon @ M
+        w = chon / chon.sum(1, keepdims=True)
+        Cg[goc, :3] = w @ c[cu, :3]
+        Cg[goc, 3] = c[cu[cos.argmax(1)], 3]
+    Ng /= np.linalg.norm(Ng, axis=1, keepdims=True) + 1e-12
+    khoa = np.column_stack([goc_u, np.round(Ng * 12).astype(np.int64), np.round(Cg[:, :3] / 12).astype(np.int64), Cg[:, 3].astype(np.int64)])
+    _, dau, nguoc = np.unique(khoa, axis=0, return_index=True, return_inverse=True)
+    return (Q[goc_u[dau]].astype(np.float32), Ng[dau].astype(np.float32), np.clip(np.rint(Cg[dau]), 0, 255).astype(np.uint8),
+            nguoc.reshape(-1, 3).astype(np.int64))
+
+
 def tach(v, n, c, t, toi_da=60000):
     """Chia lưới lớn thành nhiều mảnh vừa chỉ số 16 bit."""
     if len(v) <= toi_da:
