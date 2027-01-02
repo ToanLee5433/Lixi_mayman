@@ -6,7 +6,7 @@ import * as T from './three.js?v=188';
 import { tai } from './chay-canh.js?v=sua1';
 import { vatVS, vatFS } from './xuan-chua.js';
 
-export const napKho = (nhe, goc = '') => tai(null, `${goc}art/3d/den-thanh${nhe ? '-nhe' : ''}.bin?v=den20`);
+export const napKho = (nhe, goc = '') => tai(null, `${goc}art/3d/den-thanh${nhe ? '-nhe' : ''}.bin?v=den22`);
 
 export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
     const FS = vatFS(U.uDenC.value.length / 4), rac = [];

@@ -66,7 +66,7 @@ def binh_hoa(L):
             t = j / k
             muot.append((vien[i][0] + (vien[i + 1][0] - vien[i][0]) * t, vien[i][1] + (vien[i + 1][1] - vien[i][1]) * t))
     muot.append(vien[-1])
-    L.xoay(muot if L.gan else vien, (0, 0, 0), TRANG, seg=L.so(32, 11))
+    L.xoay(muot if L.gan else vien, (0, 0, 0), TRANG, seg=L.so(32, 8))
     # men lam vẽ nét: đai miệng, đai vai, cánh sen chân, dây lá quanh thân và bốn bông cúc
     rr = lambda y: float(np.interp(y, [p[1] for p in vien[1:-1]], [p[0] for p in vien[1:-1]])) + .0016
     P = lambda a, y: (rr(y) * math.sin(a), y, rr(y) * math.cos(a))
@@ -103,7 +103,7 @@ def hoa(L, mau=(244, 190, 22, 7), mau2=(255, 222, 70, 7), so=9, cao=.5, rong=.24
     """Bó hoa ly: cành lá và bông sáu cánh; đặt gốc tại miệng lọ."""
     r = np.random.RandomState(hat)
     la = (46, 104, 38, 7)
-    for i in range(so if L.gan else (so * 2 + 2) // 3):
+    for i in range(so if L.gan else (so + 1) // 2):
         a = i * 2.4
         q = rong * math.sqrt((i + .5) / so)
         p = np.array((math.cos(a) * q, cao * (.95 - .45 * q / rong) + r.uniform(-.05, .06), math.sin(a) * q * .7))
@@ -114,8 +114,8 @@ def hoa(L, mau=(244, 190, 22, 7), mau2=(255, 222, 70, 7), so=9, cao=.5, rong=.24
             L.ong([g, g + ra * .06, g + ra * .11], [.004, .018, .002], la, canh=3, muot=1)
             huong = dv(p * (1, 0, 1) + (0, .22, .16))
             u = dv(np.cross(huong, (0, 1, 0))); v = np.cross(huong, u)
-            for j in range(5):
-                d = u * math.cos(j * 1.2566) + v * math.sin(j * 1.2566)
+            for j in range(4):
+                d = u * math.cos(j * 1.5708) + v * math.sin(j * 1.5708)
                 L.ong([p, p + d * .034 + huong * .03, p + d * .064 + huong * .034], [.006, .019, .001], mau if j % 2 else mau2, canh=3, muot=1)
             continue
         L.ong([(0, -.05, 0), p * (.45, .6, .45), p], [.007, .005], la, canh=4, muot=3)

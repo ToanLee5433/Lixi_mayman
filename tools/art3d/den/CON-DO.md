@@ -1,6 +1,6 @@
 # Đền Thánh: chỗ còn dở (2/1/2027)
 
-Số đo ở trang soát: bản máy yếu 129 nghìn tam giác, bản đẹp 681 nghìn. Chưa thử trên điện thoại thật.
+Số đo ở trang soát: bản máy yếu 137 nghìn tam giác, bản đẹp 680 nghìn. Chưa thử trên điện thoại thật.
 
 ## Chữ Hán chưa đưa vào cảnh vì chưa chắc (theo bảng đối chiếu chữ, ảnh đi trước blog)
 - Đôi câu đối bảng đen chữ cam trước ban Thánh: chữ 厯 bị loá, bốn chữ 覺一神仙 chỉ có blog.

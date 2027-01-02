@@ -636,7 +636,7 @@ class KhayRoi:
             khay_roi(L)
 
         a = Khoi(than).luoi(gan)
-        a = giam(*a, 22000 if gan else 3400)               # bản nhẹ không còn đăng ten, thêu li ti nên gộp không vỡ
+        a = giam(*a, 22000 if gan else 2400)               # bản nhẹ không còn đăng ten, thêu li ti nên gộp không vỡ
         b = Khoi(lambda M: [ve(M) for ve in gom]).luoi(gan)
         return (np.concatenate([a[0], b[0]]), np.concatenate([a[1], b[1]]), np.concatenate([a[2], b[2]]),
                 np.concatenate([a[3], b[3] + len(a[0])]))
