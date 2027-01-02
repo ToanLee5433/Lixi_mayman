@@ -6,7 +6,7 @@ import * as T from './three.js?v=188';
 import { tai } from './chay-canh.js?v=sua1';
 import { vatVS, vatFS } from './xuan-chua.js';
 
-export const napKho = (nhe, goc = '') => tai(null, `${goc}art/3d/den-thanh${nhe ? '-nhe' : ''}.bin?v=den13`);
+export const napKho = (nhe, goc = '') => tai(null, `${goc}art/3d/den-thanh${nhe ? '-nhe' : ''}.bin?v=den14`);
 
 export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
     const FS = vatFS(U.uDenC.value.length / 4), rac = [];
@@ -52,9 +52,10 @@ export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
         const m = new T.MeshBasicMaterial({ map: t, transparent: true }); rac.push(m); return m;
     };
     const chuHom = chuViet(['HÒM CÔNG ĐỨC']);
-    const hom = (nhomX, x, y, z, { ry = 0, s = 1 } = {}) => {
+    const chuNhang = chuViet(['HÒM', 'TIỀN DẦU NHANG'], 512, 230, 60);   // hai hòm trước hương án (ảnh 360 và ảnh 4/2026)
+    const hom = (nhomX, x, y, z, { ry = 0, s = 1, chu = chuHom, cao = .13 } = {}) => {
         const g = dat(nhomX, 'hom', x, y, z, { ry, s });
-        const o = new T.Mesh(new T.PlaneGeometry(.42, .13), chuHom); o.position.set(0, .52, .19); g.add(o); return g;
+        const o = new T.Mesh(new T.PlaneGeometry(.42, cao), chu); o.position.set(0, .52, .19); g.add(o); return g;
     };
     const kinh = new T.MeshBasicMaterial({ color: '#cfe6e0', transparent: true, opacity: .06, depthWrite: false }); rac.push(kinh);
 
@@ -164,7 +165,7 @@ export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
         dat(ban, 'hoa_hong', s * .35, ML + .02, -.05, { s: .48 });
     }
     dat(ban, 'tao', 0, ML, -.01, { s: .68 });
-    hom(pq, -1.5, 0, 1.3, { ry: .25, s: .85 }); hom(pq, 1.5, 0, 1.3, { ry: -.25, s: .85 });
+    for (const t of [-1, 1]) hom(pq, t * 1.5, 0, 1.3, { ry: -t * .25, s: .85, chu: chuNhang, cao: .19 });
 
     // ----- Hai biển đại tự toà Giá Roi (gốc giữa cạnh dưới, mặt +z, ngả ra trước cho người dưới nhìn): lớn 李世國師, nhỏ 大法師 -----
     {
