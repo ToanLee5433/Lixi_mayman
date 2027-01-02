@@ -56,8 +56,8 @@ Kết luận: đúng như người chơi mong ở Ultimate Werewolf, Thiên Hắ
 | Sói Tráo Bao | Framer (ToS) | Đúng | Giữ |
 | Sói Con | Wolf Cub (UW) | Đúng | Giữ |
 | Sói Tai Thính | Consigliere (ToS) | Đúng | Giữ |
-| Thằng Bờm | Chán đời / Fool | **Sai**: ván đi tiếp, chỉ "thắng riêng" | Bị treo là ván dừng, Bờm thắng một mình |
-| Chủ Nợ Cuối Năm | Headhunter / Executioner | **Sai**: ván đi tiếp; mất con nợ thì thắng bằng cách sống sót | Đuổi đúng con nợ là ván dừng, thắng một mình. Con nợ chết cách khác thì hoá Thằng Bờm (luật ToS) |
+| Thằng Bờm | Đạt (người dùng đã chơi và thấy hợp lý) | Giữ tên và luật: bị làng đuổi là thắng một mình, ván dừng |
+| Chủ Nợ Cuối Năm | Trượt câu 1, 2, 3 | Đề xuất **Bà Mất Gà**, chờ người dùng chốt. Siết: chỉ tính từ ngày hai, bà còn sống và chính bà bỏ phiếu đuổi, làng từ 10 người. Người bị nghi do máy chọn ngẫu nhiên trong phe Làng, chỉ bà biết. Trượt điều kiện thì hoá Bờm |
 | Khách Ở Đậu | Survivor (ToS) | **Trái** "thắng một mình": chỉ thắng kèm. Đỡ đòn ở làng đông là tự nghĩ | Bỏ, thay bằng Sói Trắng |
 | Hồ Ly Tinh | Sát nhân đơn độc | **Tự nghĩ**: ba đêm mới giết, bị soi là chết | Theo Serial Killer: đêm nào cũng giết, sói cắn không chết, sống cuối thì thắng |
 | Ông Địa | Thổi sáo (TC, VN) | **Lệch**: rủ 1 người, thêm điều kiện nửa làng | Theo Thổi sáo: mê 2 người mỗi đêm, họ nhận ra nhau, ai còn lại cũng mê là thắng |
@@ -103,3 +103,19 @@ Khớp luật chưa đủ: người dùng chỉ ra "Chủ Nợ thắng khi con n
 | Ông Địa | Trượt câu 1 và 2 | Ông thần hiền mà đi mê hoặc cả làng. Đổi thành **Anh Kẹo Kéo**: mở loa hát cho cả làng mê |
 
 Mỗi thẻ ghi thêm tên quen trong Ma Sói (Tiên Tri, Bảo Vệ, Phù Thủy, Thợ Săn...) để người biết chơi nhận ra ngay.
+
+## Nghiên cứu bù về phe thứ ba (3/1/2027)
+
+- Đọc trọn: [Executioner](https://townofsalem.wiki.gg/wiki/Executioner) và [Jester](https://townofsalem.wiki.gg/wiki/Jester) trên wiki.gg. Cả hai là Town of Salem 2. Thắng không dừng ván. Đao Phủ phải còn sống khi mục tiêu bị xử, mục tiêu chết cách khác thì hoá Kẻ Hề. Trang không nói có phải tự bỏ phiếu không.
+- Chỉ đọc đoạn trích tìm kiếm: Town of Salem 1 (hướng dẫn cũ bản 1.5.11 ghi Jester thắng khoảng 30%, Đao Phủ khoảng 20%), Wolvesville Fool và Headhunter.
+- Feign: chỉ có [bài bên thứ ba 2022](https://tipsmake.com/roles-and-abilities-of-the-characters-in-feign).
+- Không đọc được: Fandom (402), wolvesville.com (403), hướng dẫn Steam (từ chối kết nối), trang Role List của Town of Salem (404).
+- Không nguồn nào cho số người tối thiểu hay tối đa vai thứ ba một ván. Bộ vai theo cỡ làng là đề xuất riêng, phải thử bằng mô phỏng.
+
+## Bộ vai đề xuất theo cỡ làng
+
+| Số người | Sói | Vai làng | Phe thứ ba |
+| --- | --- | --- | --- |
+| 6 đến 8 | 2 | Thầy Bói, Dựng Nêu hoặc Bà Lang, Đốt Pháo, Bà Con | Tối đa Thằng Bờm, từ 7 người |
+| 9 đến 12 | 3 | Thêm Bà Mối, Cụ Thượng Thọ hoặc Trưởng Thôn, 1 đến 2 vai dò tin | Đúng một vai (Bà Mất Gà từ 10) |
+| 13 đến 16 | 4 | Thêm Tuần Đinh, 2 đến 3 vai dò tin | Tối đa hai: một vai đấu phiếu, một vai đi săn |
