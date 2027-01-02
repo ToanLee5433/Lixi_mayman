@@ -40,7 +40,7 @@ void main(){
 // Vật nhỏ, mảnh (cột, ngựa, cây) mờ nguyên cả vật; mảng lớn (mái, tường) chỉ mở đúng hình nón từ máy tới người đi (rộng dần về phía dê),
 // mở hẳn ở giữa, chỉ viền hẹp là lấm tấm: mở rộng thì cột mái bên đường tan thành đám chấm nhiễu
 float mo=vMo;
-if(vNho<.5&&vW.y>uDe.y-.55){vec3 a=uDe-uCam,f=vW-uCam;float L=length(a),t=dot(f,a)/L;if(t<L-.4&&t>-1.){float q=length(f-a*(t/L)),r=.25+.75*clamp(t/L,0.,1.);mo=max(1.-smoothstep(r,r+.3,q),1.-smoothstep(1.3,1.8,length(f)));}}
+if(vNho<.5&&vW.y>uDe.y-.4){vec3 a=uDe-uCam,f=vW-uCam;float L=length(a),t=dot(f,a)/L;if(t<L-.4&&t>-1.){float q=length(f-a*(t/L)),r=.18+.55*clamp(t/L,0.,1.);mo=max(1.-smoothstep(r,r+.3,q),1.-smoothstep(1.3,1.8,length(f)));}}
 if(mo>0.&&fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))))<mo*1.01)discard;
 #endif
 float k=floor(vK+.5);vec3 c=vC,N=normalize(vN),V=normalize(uCam-vW);
@@ -161,7 +161,7 @@ function nguaTho(t, mau, bom, yen) {
     for (let i = 0; i <= 6; i++) { const a = i / 6 * PI; E(Math.cos(a) * .23, 1.39 - Math.sin(a) * .2, .36 + Math.sin(a) * .23, .03, .03, .03, VANG_, 2); }
     t.them(ong([[0, 1.2, .58], [0, 1.02, .6]], v => .02 + .035 * v, 7), DO, 7);
 }
-function nguoi(t, x, y, z, h, { ao = '#7a3a2a', quan = '#2a2220', mu = 'khan', mauMu = '#1c1412', cao = 1, tay = 'xuoi', dai = '' } = {}) {
+function nguoi(t, x, y, z, h, { ao = '#7a3a2a', quan = '#2a2220', mu = 'khan', mauMu = '#1c1412', cao = .9, tay = 'xuoi', dai = '' } = {}) {
     const c = Math.cos(h), s = Math.sin(h), P = (lx, ly, lz) => [x + (lx * c + lz * s) * cao, y + ly * cao, z + (-lx * s + lz * c) * cao], K = [cao, cao, cao];
     for (const d of [-.085, .085]) t.them(ong([P(d, 0, 0), P(d, .42, 0)], .062 * cao, 4), quan, 0);
     t.them(tien([[0, .34], [.23, .35], [.2, .58], [.17, .86], [.09, .97], [0, .99]], 7), ao, 0, { p: [x, y, z], s: K });

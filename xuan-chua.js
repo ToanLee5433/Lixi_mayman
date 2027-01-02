@@ -265,7 +265,7 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
     // Ba pho Tam Thế ngồi trên bệ lục giác riêng: sơn son, gờ vàng đứng ở góc, mỗi mặt một ô hoa văn (ảnh Tam Bảo chùa Keo, Giác Ngộ 07.03.2025)
     const beSau = (x, y, z, r, h) => {
         const mat = (r0, r1, cao, yy, m, k) => vao.them(tru(r0, r1, cao, 6), m, k, { p: [x, yy, z], r: [0, PI / 6, 0] });
-        mat(r * 1.02, r * 1.1, .07, y + .035, CHIVANG, 2); mat(r * .9, r * .9, h - .12, y + h / 2, LACSON, 1); mat(r * 1.1, r, .06, y + h - .03, CHIVANG, 2);
+        mat(r * 1.02, r * 1.1, .07, y, CHIVANG, 2); mat(r * .9, r * .9, h - .12, y + .06, LACSON, 1); mat(r * 1.1, r, .06, y + h - .06, CHIVANG, 2);   // tru() đặt gốc ở đáy
         for (let i = 0; i < 6; i++) { const g = PI / 6 + i * PI / 3; H(.035, h - .11, .035, x + Math.sin(g) * r * .9, y + h / 2, z + Math.cos(g) * r * .9, VANG, 2); }
         for (const g of [-PI / 3, 0, PI / 3]) {                                   // ba mặt trông thấy
             const xa = r * .9 * .866 + .006, ngang = r * .9, cy = y + h / 2, ch = (h - .12) / 2;
@@ -319,13 +319,13 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
     // hai đầu lân quay vào lối giữa. Khối nặn của luồng Hộ pháp (tuong_ho_phap.py), tải sau.
     for (const s of [-1, 1]) {
         const x = s * 4.22, bau = (rx, rz, h, y, m, k) => vao.them(tru(1, 1, h, nhe ? 20 : 32), m, k, { p: [x, y, HP[2]], s: [rx, 1, rz] });
-        bau(1.1, .68, .07, .035, '#6e6a72', 0); bau(1.04, .63, .24, .19, DA, 0); bau(1.1, .68, .06, .34, '#a09ca4', 0);          // bệ đá, mặt trước cong
+        bau(1.1, .68, .07, 0, '#6e6a72', 0); bau(1.04, .63, .24, .07, DA, 0); bau(1.1, .68, .06, .31, '#a09ca4', 0);          // bệ đá, mặt trước cong
         H(2.5, 3.5, .08, x, 1.75, HP[2] - .72, SONDAM, 1);                                                                   // vách khám
         tam(mCham, 2.5, .62, x, 3.42, HP[2] + .55); H(2.62, .09, .12, x, 3.76, HP[2] + .55, VANG, 2); H(2.5, .035, .06, x, 3.1, HP[2] + .57, VANG, 2);
         for (const d of [-1, 1]) { H(.16, 3.75, .12, x + d * 1.22, 1.88, HP[2] + .55, SON, 1); H(.04, 3.75, .02, x + d * 1.22, 1.88, HP[2] + .62, VANG, 2); On(cung(26, t => [x + d * (1.13 - .3 * (1 - t) ** 2 - .07 * Math.sin(t * PI * 3) * (1 - t)), 2.15 + (1 - t) * .95, HP[2] + .6]), t => .018 + .028 * (1 - t), VANG, 2, 5); }
     }
     // Hai pho Kim Cương đứng cạnh Hộ pháp, phía lối giữa (khối nặn tuong_kim_cuong.py): giáp vảy bên phải người xem, áo đỏ bên trái
-    for (const s of [-1, 1]) { vao.them(tru(.52, .56, .26, nhe ? 14 : 22), DA, 0, { p: [s * KC[0], .13, KC[2]] }); vao.them(tru(.57, .57, .05, nhe ? 14 : 22), '#a09ca4', 0, { p: [s * KC[0], .285, KC[2]] }); }
+    for (const s of [-1, 1]) { vao.them(tru(.52, .56, .26, nhe ? 14 : 22), DA, 0, { p: [s * KC[0], 0, KC[2]] }); vao.them(tru(.57, .57, .05, nhe ? 14 : 22), '#a09ca4', 0, { p: [s * KC[0], .26, KC[2]] }); }
     napTuong('chua-kim-cuong', dat => {
         for (const [ten, s] of [['kim_cuong_2', -1], ['kim_cuong_1', 1]]) dat(ten, s * KC[0], .31, KC[2], .9);
     }).catch(e => console.warn(e));

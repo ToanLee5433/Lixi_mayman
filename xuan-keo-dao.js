@@ -33,13 +33,13 @@ export async function daoChua(m, g, { batDau = 'cong', xong = 'Xong' } = {}) {
         // Trong chùa Ông Hộ, ống muống: máy đứng sát sau lưng, dưới mái, để dê không bị vách che.
         if (Math.abs(x) < 9 && z < -20.5 && z > -33.4) {
             const ria = z < -26.9 ? 1.9 : 8.2, ex = Math.max(-ria, Math.min(ria, x - Math.sin(h) * 3.3)), ez = z - Math.cos(h) * 3.3;
-            mayH(ex, 2.5, ez, x + Math.sin(h) * 1.2, .75, z + Math.cos(h) * 1.2, 68); return;
+            mayH(ex, 1.9, ez, x + Math.sin(h) * 1.2, .9, z + Math.cos(h) * 1.2, 68); return;
         }
         const thap = (Math.abs(x) < 7 && z > 25 && z < 38) || (Math.abs(Math.abs(x) - 9.9) < 2 && z > -25 && z < -15), ria = !thap && Math.abs(x) > 12.5 && z < 12;
-        const xa = thap ? 4.4 : ria ? 5 : 7, cao = thap ? 2.05 : ria ? 7.4 : 4.2;
+        const xa = thap ? 3.4 : ria ? 4.2 : 4.6, cao = thap ? 1.75 : ria ? 3.6 : 2.3;   // ngang tầm người đứng sau, mái vươn lên trên đầu
         let ex = x - Math.sin(h) * xa, ez = z - Math.cos(h) * xa;
         if (Math.abs(x) < 11 && z < -19 && z > -76) ex = Math.max(-10, Math.min(10, ex)); // trong sân không chui vào mái hành lang
-        mayH(ex, cao, ez, x + Math.sin(h) * 1.5, thap ? 1.1 : .9, z + Math.cos(h) * 1.5, 60);
+        mayH(ex, cao, ez, x + Math.sin(h) * 1.5, 1.1, z + Math.cos(h) * 1.5, 62);
     };
 
     /** Chỗ có tên gần (x, z) nhất, để bảng nói đúng nơi đang đứng sau khi chạm đi tự do. */
@@ -67,8 +67,8 @@ export async function daoChua(m, g, { batDau = 'cong', xong = 'Xong' } = {}) {
         const d = duong.slice(1).map((b, k) => Math.hypot(b[0] - duong[k][0], b[1] - duong[k][1])), L = d.reduce((a, b) => a + b, 0);
         if (n != null) i = n;
         if (L < (n == null ? 1.5 : .3)) { di = null; if (n != null) { toiNoi(); bangXem(); } return; }
-        // đi 7 đơn vị (10 mét) mỗi giây; đường xa thì nhanh hơn để không quá 9 giây
-        di = { duong, d, L, s: 0, n, toc: Math.max(7, L / 9) * (calm ? 2 : 1), luc: performance.now(), h: null };
+        // đi 5,5 đơn vị (chừng 8 mét) mỗi giây; đường xa thì nhanh hơn để không quá 10 giây
+        di = { duong, d, L, s: 0, n, toc: Math.max(5.5, L / 10) * (calm ? 2 : 1), luc: performance.now(), h: null };
         S.nhin = [0, 0]; S.chua.xuyen = true; bangDi(ten);
     };
     const diToi = n => { so.hidden = true; keu('dap', { vol: .35 }); const q = NOI[n], nut = Object.keys(NUT).reduce((a, k) => Math.hypot(NUT[k][0] - q.stand[0], NUT[k][1] - q.stand[1]) < Math.hypot(NUT[a][0] - q.stand[0], NUT[a][1] - q.stand[1]) ? k : a); buoc([...duongDi(...o(), nut), ...(q.qua || []), q.stand], n, q.ten); };
