@@ -19,5 +19,6 @@ Thumbs.db
 .history/
 
 __pycache__/
-
+tools/art3d/.tuong/
+.nho/
 .wrangler/
