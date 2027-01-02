@@ -8,12 +8,14 @@ const KE = [ // [tên, x, y, z, lời kể, máy đứng cách bao xa]
     ['Phổ Hiền', -1.9, 2.7, -12.9, 'Bồ Tát Phổ Hiền chắp tay ngồi đài sen trên lưng voi trắng, ở bên trái ban Tam Bảo nhìn từ ngoài vào. Voi tượng cho sức bền làm trọn hạnh lành.', 4.2, 2.75],
     ['Văn Thù', 1.9, 2.7, -12.9, 'Bồ Tát Văn Thù chắp tay ngồi trên lưng sư tử xanh, ở bên phải ban Tam Bảo nhìn từ ngoài vào. Sư tử tượng cho trí tuệ không sợ hãi.', 4.2, 2.75],
     ['Quan Âm nhiều tay', 0, 3.31, -13.9, 'Pho Quan Âm nhiều tay ngồi đài sen ở lớp giữa ban Tam Bảo, trước ba pho Tam Thế. Đôi tay trước ngực chắp lại, đôi tay trong lòng kết ấn, các tay kia xoè sang hai bên.', 5.2, 3.76],
-    ['Tam Thế', 1.5, 4.54, -15.2, 'Ba pho Tam Thế ngự đài sen ở bậc cao nhất của Tam bảo, tượng trưng cho chư Phật quá khứ, hiện tại và vị lai. Hai tay kết ấn thiền định.', 5.6, 4.09],
+    ['Tam Thế', 1.5, 4.76, -15.2, 'Ba pho Tam Thế ngự đài sen ở bậc cao nhất của Tam bảo, tượng trưng cho chư Phật quá khứ, hiện tại và vị lai. Hai tay kết ấn thiền định.', 5.6, 3.75],
     ['Chuông gia trì', -2.3, 1.05, -10.35, 'Tiếng chuông mở đầu, kết thúc khóa lễ và báo từng lạy, để cả điện cùng cúi một nhịp.', 3.6],
     ['Mõ', 1.7, .95, -10.08, 'Mõ giữ nhịp tụng kinh. Mõ tạc hình cá vì cá không bao giờ nhắm mắt, nhắc người tu chớ lơ là.', 3.6],
     ['Hương vòng', 1.9, 4.45, -8.9, 'Vòng hương lớn treo cao, cháy chậm suốt ngày đêm, bên dưới thả một dải giấy cầu an.', 4],
     ['Hộ pháp Khuyến Thiện', 4.2, 1.5, -7.6, 'Ông Thiện, vị Hộ pháp khuyến điều lành: mặt sáng, hiền, tay giơ viên ngọc, ngồi trên mình lân.', 4.2, 1.6, 1.2],
     ['Hộ pháp Trừng Ác', -4.2, 1.5, -7.6, 'Ông Ác, vị Hộ pháp răn điều dữ: mặt đỏ, mắt mở to, tay giữ cán binh khí, ngồi trên mình lân.', 4.2, 1.6, 1.2],
+    ['Kim Cương giáp vảy', 2.35, 1.6, -6.6, 'Kim Cương là những vị hộ vệ Phật pháp. Pho này mặc giáp vảy, cầm đại đao, đứng cạnh Hộ pháp ở chùa Hộ.', 4.6, 1.62],
+    ['Kim Cương áo đỏ', -2.35, 1.6, -6.6, 'Pho Kim Cương bên trái khoác bào đỏ, cầm đại đao, cùng pho bên kia canh giữ lối vào chỗ thờ Phật.', 4.6, 1.62],
     ['Đức Thánh Hiền', 6.15, 1.45, -5.6, 'Ban Đức Thánh Hiền, thường được hiểu là ngài A Nan, người học trò nghe nhiều nhớ lâu nhất của Phật.', 4.6, 2.35, 1.1],
     ['Đức Ông', -6.15, 1.45, -5.6, 'Ban Đức Ông, vị coi giữ đất đai, cửa chùa. Pho giữa râu bạc, mũ đỏ, hai vị quan đội mũ cánh chuồn ngồi hầu hai bên, ba vị nữa ngồi trên bậc cao phía sau.', 4.6, 2.35, 1.12],
     ['Hòm công đức', -2.05, 1.0, -11.0, 'Hòm tiền dầu nhang góp vào việc giữ gìn chùa. Công đức tùy tâm, không phải cứ nhiều tiền là nhiều phúc. Ở đây chỉ là tượng trưng.', 3.4]
@@ -49,7 +51,7 @@ export async function diLe(m) {
     const mayH = (ex, ey, ez, nx, ny, nz, f = 56) => { S.may = { e: [ex, ey, ZH + ez], n: [nx, ny, ZH + nz], f, xa: 0 }; };
     const dungH = (x, z, h = PI) => { p.x = x; p.z = ZH + z; p.h = h; };
     async function moQuanThe(hoiNao) {
-        const mo = await doi(import('./xuan-hoi-canh.js?v=cd20')); ZH = mo.ZH; quanThe = canh.hoi(mo.dungHoi);
+        const mo = await doi(import('./xuan-hoi-canh.js?v=cd21')); ZH = mo.ZH; quanThe = canh.hoi(mo.dungHoi);
         c.ngoai = true; c.dem = false; c.hoi = hoiNao; c.san = () => []; S.anToi = false; p.y = 0; p.v = 0; p.dang = ''; p.tay = ''; p.ti = .9;
     }
     /** Đi bộ theo các điểm, máy quay theo sau lưng. */

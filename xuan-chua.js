@@ -3,7 +3,7 @@
 import * as T from './three.js?v=188';
 import { tai as taiGoi } from './chay-canh.js?v=sua1';
 
-export const LU = [0, 0, 5.6], HOM = [2.05, 0, -11.0], HP = [4.2, 0, -7.6];
+export const LU = [0, 0, 5.6], HOM = [2.05, 0, -11.0], HP = [4.2, 0, -7.6], KC = [2.35, 0, -6.6];
 export const Z0 = -300; // cửa chùa nằm ở z = Z0, đi vào là z giảm dần, bàn Phật ở Z0 - 15
 const PI = Math.PI;
 
@@ -243,16 +243,21 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
     const bac = (w, h, d, z) => { H(w, h, d, 0, h / 2, z, LACSON, 1); H(w + .08, .05, d + .08, 0, h, z, CHIVANG, 2); H(w + .04, .06, d + .04, 0, h - .13, z, LACSON, 1); H(w + .06, .025, d + .06, 0, h - .18, z, CHIVANG, 2); H(w + .06, .08, d + .06, 0, .05, z, CHIVANG, 2); };
     bac(5.0, 1.55, 1.0, -13.2); bac(4.6, 2.3, 1.1, -14.3); bac(4.2, 2.75, 1.4, -15.7);
     for (const s of [-1, 1]) tam(mRong, 2.36, 1.14, s * 1.22, .72, -12.688);
-    // Ba pho Tam Thế và pho Chuẩn Đề ngồi trên bệ lục giác riêng, sơn son gờ vàng (ảnh Tam Bảo chùa Keo, Giác Ngộ 07.03.2025)
+    // Ba pho Tam Thế ngồi trên bệ lục giác riêng: sơn son, gờ vàng đứng ở góc, mỗi mặt một ô hoa văn (ảnh Tam Bảo chùa Keo, Giác Ngộ 07.03.2025)
     const beSau = (x, y, z, r, h) => {
         const mat = (r0, r1, cao, yy, m, k) => vao.them(tru(r0, r1, cao, 6), m, k, { p: [x, yy, z], r: [0, PI / 6, 0] });
-        mat(r * 1.02, r * 1.1, .05, y + .025, CHIVANG, 2); mat(r * .9, r * .9, h - .08, y + h / 2, LACSON, 1); mat(r * 1.1, r, .045, y + h - .022, CHIVANG, 2);
-        const mz = z + r * .9 * .866 + .004, my = y + h / 2;
-        On(cung(16, t => [x + Math.cos(t * PI * 2) * .075, my + Math.sin(t * PI * 2) * h * .2, mz]), .008, VANG, 2, 4);
-        for (const s of [-1, 1]) On(cung(8, t => [x + s * (.1 + t * (r * .4 - .1)), my + Math.sin(t * PI * 2) * h * .13, mz]), .007, VANG, 2, 4);
+        mat(r * 1.02, r * 1.1, .07, y + .035, CHIVANG, 2); mat(r * .9, r * .9, h - .12, y + h / 2, LACSON, 1); mat(r * 1.1, r, .06, y + h - .03, CHIVANG, 2);
+        for (let i = 0; i < 6; i++) { const g = PI / 6 + i * PI / 3; H(.035, h - .11, .035, x + Math.sin(g) * r * .9, y + h / 2, z + Math.cos(g) * r * .9, VANG, 2); }
+        for (const g of [-PI / 3, 0, PI / 3]) {                                   // ba mặt trông thấy
+            const xa = r * .9 * .866 + .006, ngang = r * .9, cy = y + h / 2, ch = (h - .12) / 2;
+            const p = (u, v) => [x + Math.sin(g) * xa + Math.cos(g) * u, cy + v, z + Math.cos(g) * xa - Math.sin(g) * u];
+            On([[-.36, -.72], [.36, -.72], [.36, .72], [-.36, .72], [-.36, -.72]].map(([a, b]) => p(a * ngang, b * ch)), .007, VANG, 2, 4);
+            On(cung(14, t => p(Math.cos(t * PI * 2) * ngang * .17, Math.sin(t * PI * 2) * ch * .42)), .011, VANG, 2, 4);
+        }
     };
-    for (const x of [-1.5, 0, 1.5]) beSau(x, 2.75, -15.35, .56, .24);
-    beSau(0, 2.3, -14.3, .6, .18);
+    for (const x of [-1.5, 0, 1.5]) beSau(x, 2.75, -15.35, .58, .46);
+    // pho Chuẩn Đề ngồi trên bệ giật cấp chữ nhật
+    for (const [w, d, h, yy, m, k] of [[1.42, .82, .06, .03, CHIVANG, 2], [1.24, .68, .09, .105, LACSON, 1], [1.34, .76, .04, .16, CHIVANG, 2]]) H(w, h, d, 0, 2.3 + yy, -14.3, m, k);
     for (const [w, y, z] of [[4.5, 1.86, -13.738], [4.1, 2.47, -14.988]]) for (const s of [-1, 1]) tam(mRong, w / 2 - .06, .34, s * w / 4, y, z);
 
     // ----- Tượng: dáng ngồi thiền trên đài sen, vàng son, đặt cao và trang nghiêm -----
@@ -279,7 +284,7 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
     // Tượng nặn tải theo gói từng khu: bản nhẹ hiện ngay, máy khoẻ thay bản đẹp sau, lần lượt để khỏi tranh đường truyền
     let hang = Promise.resolve();
     const napTuong = (goiTen, xep) => {
-        const lay = (duoi, khuc) => taiGoi(null, `art/3d/${goiTen}${duoi}.bin?v=cd20`).then(kho => {
+        const lay = (duoi, khuc) => taiGoi(null, `art/3d/${goiTen}${duoi}.bin?v=cd21`).then(kho => {
             const cac = [];
             xep((ten, x, y, z, co, ngang = 1) => { for (const q of kho[ten] || []) if (q.n === khuc) { const m = new T.Mesh(q.g, matTuong); m.position.set(x, y, z); m.scale.set(co * ngang, co, co * ngang); trong.add(m); cac.push(m); } });
             return cac;
@@ -289,14 +294,14 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
     { const k = .9, cho = [-1.5, 0, 1.5];
         napTuong('chua-tuong', dat => {
             const ngoi = (x, day, z, co, than, ngang = 1) => { dat('dai_sen', x, day + .56 * co, z, co, ngang); for (const ten of than) dat(ten, x, day + .56 * co, z, co); };
-            for (const x of cho) ngoi(x, 2.96, -15.35, k, ['than_ngoi', 'dau_phat']);
+            for (const x of cho) ngoi(x, 3.18, -15.35, k, ['than_ngoi', 'dau_phat']);
             // lớp giữa, trước ba pho Tam Thế: Quan Âm Chuẩn Đề mười hai tay
             ngoi(0, 2.46, -14.3, .86, ['than_cd', 'dau_cd', 'cd_tay'], 1.2);
             // hai góc trước: Phổ Hiền cưỡi voi trắng bên trái người xem, Văn Thù cưỡi sư tử xanh bên phải
             for (const [x, con, mu] of [[-1.9, 'voi', 'dau_ph'], [1.9, 'su_tu', 'dau_vt']]) { dat(con, x, 1.57, -13.2, .6); ngoi(x, 1.57 + .7 * .6, -13.25, .62, ['than_cd', mu, 'tay_bt']); }
             // đứng trước bệ: Phật A Di Đà tiếp dẫn
             dat('dai_sen', 0, .74, -12.3, .42); dat('than_dung', 0, .74, -12.3, .8); dat('dau_phat', 0, .74 + 2.42 * .8 - 1.3 * .68, -12.3, .68);   // đầu nhỏ hơn thân cho đúng dáng người đứng
-        }).catch(e => { console.warn(e); const t = tho(), cu = vao; vao = t; for (const x of cho) tuong(x, 2.96, -15.35, k); luoi(t); vao = cu; }); }
+        }).catch(e => { console.warn(e); const t = tho(), cu = vao; vao = t; for (const x of cho) tuong(x, 3.18, -15.35, k); luoi(t); vao = cu; }); }
     // bệ gỗ kê sau hàng trên của ban Đức Ông
     H(1.9, .07, .18, -6.15, 2.43, -5.98, SON, 1); H(1.9, .012, .02, -6.15, 2.44, -5.885, VANG, 2);
     napTuong('chua-ban-ben', dat => {
@@ -304,11 +309,22 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
             dat('than_duc_ong', -6.15, 1.51, -5.72, .82); dat('quan_hau_1', -6.84, 1.31, -5.93, .6); dat('quan_hau_2', -5.46, 1.31, -5.93, .6);
             dat('quan_sau_1', -6.74, 2.46, -5.97, .5); dat('quan_sau_2', -6.15, 2.6, -5.99, .48); dat('quan_sau_3', -5.56, 2.46, -5.97, .5);
             // ban Đức Thánh Hiền: pho chính, hai chú tiểu đứng hầu
-            dat('than_thanh_hien', 6.15, 1.51, -5.72, .84); dat('tieu_dong', 5.4, 1.31, -5.86, .74); dat('tieu_dong', 6.9, 1.31, -5.86, .74);
+            dat('than_thanh_hien', 6.15, 1.51, -5.72, .84); dat('tieu_dong', 5.4, 1.31, -5.86, .72); dat('tieu_dong', 6.9, 1.31, -5.86, .72);
     }).catch(e => console.warn(e));
     // Hai pho Hộ pháp ở lớp chùa Hộ, trước Tam Bảo: ông Thiện bên phải người xem, ông Ác bên trái (theo lệ chung),
     // hai đầu lân quay vào lối giữa. Khối nặn của luồng Hộ pháp (tuong_ho_phap.py), tải sau.
-    for (const s of [-1, 1]) { H(2.1, .34, 1.15, s * HP[0], .17, HP[2], '#6a100d', 1); H(2.18, .05, 1.23, s * HP[0], .345, HP[2], '#c9972f', 2); }
+    for (const s of [-1, 1]) {
+        const x = s * 4.22, bau = (rx, rz, h, y, m, k) => vao.them(tru(1, 1, h, nhe ? 20 : 32), m, k, { p: [x, y, HP[2]], s: [rx, 1, rz] });
+        bau(1.1, .68, .07, .035, '#6e6a72', 0); bau(1.04, .63, .24, .19, DA, 0); bau(1.1, .68, .06, .34, '#a09ca4', 0);          // bệ đá, mặt trước cong
+        H(2.5, 3.5, .08, x, 1.75, HP[2] - .72, SONDAM, 1);                                                                   // vách khám
+        tam(mCham, 2.5, .62, x, 3.42, HP[2] + .55); H(2.62, .09, .12, x, 3.76, HP[2] + .55, VANG, 2); H(2.5, .035, .06, x, 3.1, HP[2] + .57, VANG, 2);
+        for (const d of [-1, 1]) { H(.16, 3.75, .12, x + d * 1.22, 1.88, HP[2] + .55, SON, 1); H(.04, 3.75, .02, x + d * 1.22, 1.88, HP[2] + .62, VANG, 2); On(cung(26, t => [x + d * (1.13 - .3 * (1 - t) ** 2 - .07 * Math.sin(t * PI * 3) * (1 - t)), 2.15 + (1 - t) * .95, HP[2] + .6]), t => .018 + .028 * (1 - t), VANG, 2, 5); }
+    }
+    // Hai pho Kim Cương đứng cạnh Hộ pháp, phía lối giữa (khối nặn tuong_kim_cuong.py): giáp vảy bên phải người xem, áo đỏ bên trái
+    for (const s of [-1, 1]) { vao.them(tru(.52, .56, .26, nhe ? 14 : 22), DA, 0, { p: [s * KC[0], .13, KC[2]] }); vao.them(tru(.57, .57, .05, nhe ? 14 : 22), '#a09ca4', 0, { p: [s * KC[0], .285, KC[2]] }); }
+    napTuong('chua-kim-cuong', dat => {
+        for (const [ten, s] of [['kim_cuong_2', -1], ['kim_cuong_1', 1]]) dat(ten, s * KC[0], .31, KC[2], .9);
+    }).catch(e => console.warn(e));
     napTuong('chua-ho-phap', dat => {
         for (const [ten, s] of [['ho_phap_ac', -1], ['ho_phap_thien', 1]]) dat(ten, s * HP[0], .37, HP[2], .9);
     }).catch(e => console.warn(e));
@@ -360,11 +376,11 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
     };
 
     function banBen(s, z) {
-        const x = s * 6.15; H(2.1, 1.25, .95, x, .62, z, SON, 1); H(2.2, .09, 1.05, x, 1.27, z, VANG, 2); tam(mCham, 1.8, .82, x, .62, z + .487);
+        const x = s * 6.15; H(2.1, 1.25, .95, x, .62, z, SON, 1); H(2.2, .09, 1.05, x, 1.27, z, '#7a100a', 1); H(2.22, .025, .02, x, 1.29, z + .53, VANG, 2); tam(mCham, 1.8, .82, x, .62, z + .487);
         H(1.35, 2.2, .14, x, 2.45, z - .5, SONDAM, 1); H(1.55, .2, .2, x, 3.62, z - .48, VANG, 2); for (const d of [-1, 1]) H(.12, 2.2, .18, x + d * .72, 2.45, z - .48, VANG, 2);
         tam(mCham, 1.5, .42, x, 3.95, z - .38);
         // bệ gỗ đỏ kê pho chính: mặt bệ dày có gờ chỉ trên dưới, hai chân
-        H(1.16, .07, .72, x, 1.465, z - .07, SON, 1); H(1.2, .022, .74, x, 1.502, z - .07, '#a81c12', 1); H(1.19, .02, .73, x, 1.426, z - .07, '#7a100a', 1); H(1.17, .008, .02, x, 1.47, z + .292, VANG, 2); for (const d of [-1, 1]) H(.16, .11, .66, x + d * .46, 1.365, z - .07, SON, 1);
+        H(1.16, .07, .72, x, 1.465, z - .07, SON, 1); H(1.2, .022, .74, x, 1.502, z - .07, '#a81c12', 1); H(1.19, .02, .73, x, 1.426, z - .07, '#7a100a', 1); H(1.17, .008, .02, x, 1.47, z + .292, VANG, 2); for (const d of [-1, 1]) for (const dz of [-.3, .27]) H(.09, .11, .09, x + d * .5, 1.365, z - .07 + dz, SON, 1);   // bốn chân phản
         for (const d of [-1, 1]) { denSen(x + d * .9, 1.31, z + .4, 3, d === s * -1 ? 3.4 : 0); }
         bayQua(x - s * .42, 1.31, z + .42); batHuong(x + s * .42, 1.31, z + .42);
         nhang.push([x + s * .42, 1.89, z + .42]);
@@ -435,7 +451,7 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
     const treo = [];
     const dongTreo = (x, y, z, ve, bien, cha = trong) => { const g = new T.Group(), t = tho(); ve(t); luoi(t, vat, g); g.position.set(x, y, z); cha.add(g); treo.push({ g, pha: x * 1.7 + z, bien }); return g; };
     const denLong = t => { t.them(ong([[0, 0, 0], [0, -.7, 0]], .012, 4), VANG, 2); t.them(tien([[0, -1.38], [.16, -1.36], [.3, -1.18], [.32, -1.02], [.28, -.86], [.14, -.72], [0, -.7]], 14), '#ff3a1c', 3); for (const y of [-.72, -1.37]) t.them(tru(.15, .15, .06, 12), VANG, 2, { p: [0, y - .03, 0] }); for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2; t.them(ong(cung(8, u => { const b = -PI / 2 + u * PI; return [Math.sin(a) * (.14 + .185 * Math.cos(b)), -1.04 + .34 * Math.sin(b), Math.cos(a) * (.14 + .185 * Math.cos(b))]; }), .008, 4), VANG, 2); } t.them(ong([[0, -1.4, 0], [0, -1.68, 0]], .03, 5), '#ffb020', 7); };
-    for (const s of [-1, 1]) { dongTreo(s * 4.25, 5.6, -5.4, denLong, .05); dongTreo(s * 4.25, 5.6, -10.2, denLong, .05); dongTreo(s * 2.08, 4.45, 1.5, denLong, .06, goc); }
+    for (const s of [-1, 1]) { dongTreo(s * 4.25, 5.6, -10.2, denLong, .05); dongTreo(s * 2.08, 4.45, 1.5, denLong, .06, goc); }
     const vong = [[-1.9, -8.9], [1.9, -8.9], [-4.3, -12.9], [4.3, -12.9]];
     for (const [x, z] of vong) dongTreo(x, 5.6, z, t => {
         t.them(ong([[0, 0, 0], [0, -.55, 0]], .008, 4), DONG, 2); t.them(ong(cung(nhe ? 90 : 170, u => [Math.cos(u * PI * 12) * (.07 + u * .36), -.55 - u * .78, Math.sin(u * PI * 12) * (.07 + u * .36)]), .016, nhe ? 4 : 5), '#c9952c', 7); t.them(hop(.2, .5, .012), '#ff3a2a', 1, { p: [0, -1.62, 0] }); t.them(hop(.14, .03, .02), VANG, 2, { p: [0, -1.48, 0] }); t.them(cau(6), '#ffb050', 3, { p: [Math.cos(PI * 12) * .43, -1.33, 0], s: [.03, .03, .03] });
