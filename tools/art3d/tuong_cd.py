@@ -261,7 +261,7 @@ XOE = {
 }
 
 
-def _khoi(L, lat, ngang, mau, w, canh):
+def _khoi(L, lat, ngang, mau, w, canh, kin=False):
     """Khối thuôn dọc một đường: lat = [(tâm, nửa rộng, nửa dày)], ngang là chiều rộng; hai đầu khép tròn."""
     P = np.array([p for p, _, _ in lat], float)
     D = dv(np.gradient(P, axis=0))
@@ -271,6 +271,9 @@ def _khoi(L, lat, ngang, mau, w, canh):
     vong = [(P[0] - D[0] * lat[0][2] * .7, lat[0][1] * .45, lat[0][2] * .45, 0, -D[0] * 1.3)]
     vong += [(P[i], rb, rn, i, 0) for i, (_, rb, rn) in enumerate(lat)]
     vong += [(P[-1] + D[-1] * lat[-1][2] * .8, lat[-1][1] * .45, lat[-1][2] * .45, len(lat) - 1, D[-1] * 1.3)]
+    if kin:              # đậy chóp hai đầu, khỏi hở lỗ nhìn vào trong
+        vong = ([(P[0] - D[0] * lat[0][2] * .95, 1e-5, 1e-5, 0, -D[0] * 40)] + vong
+                + [(P[-1] + D[-1] * lat[-1][2] * 1.08, 1e-5, 1e-5, len(lat) - 1, D[-1] * 40)])
     V, N = [], []
     for p, rb, rn, i, nghieng in vong:
         x, y = U[i], W[i]
@@ -285,7 +288,7 @@ def _khoi(L, lat, ngang, mau, w, canh):
     L.them(np.concatenate(V), np.concatenate(N), t, mau, w)
 
 
-def ban_tay_luoi(L, goc, huong, phap, co=.3, ben=1, k=1.0, mau=None, an=False, w=.62, chap=False):
+def ban_tay_luoi(L, goc, huong, phap, co=.3, ben=1, k=1.0, mau=None, an=False, w=.62, chap=False, mong=None, om=None):
     """Một bàn tay liền khối, ngón thuôn tách rõ: cổ tay ở goc, ngón theo huong, lòng quay về phap, ben là phía
     ngón cái, co ngón chừng co, an là ấn ngón cái chạm ngón trỏ thành vòng."""
     mau = mau or T.DA
@@ -301,7 +304,11 @@ def ban_tay_luoi(L, goc, huong, phap, co=.3, ben=1, k=1.0, mau=None, an=False, w
         d = np.array(T.duong([tuple(p) for p in diem], muot if L.gan else 2), float)
         rr = np.interp(np.linspace(0, 1, len(d)), np.linspace(0, 1, len(r)), r) * k
         to = rr.max() > .0045 * k                                    # ống mảnh là đường khe, tô sẫm
-        _khoi(L, [(p, q, q * day) for p, q in zip(d, rr)], b, mau if to else KHE_TAY, w if to else .3, canh if L.gan else 5)
+        _khoi(L, [(p, q, q * day) for p, q in zip(d, rr)], b, mau if to else KHE_TAY, w if to else .3, canh if L.gan else 5, kin=to)
+        if mong and to and len(d) > 3:                                # móng sơn đỏ trên lưng đốt cuối
+            h_ = dv(d[-1] - d[-3])
+            len_ = -n * rr[-1] * day * .72
+            _khoi(L, [(d[-1] + len_ - h_ * rr[-1] * q, rr[-1] * r_, rr[-1] * r_ * .45) for q, r_ in ((1.3, .4), (.55, .62), (-.2, .42))], b, mong, .5, 7, kin=True)
 
     # lòng và mu bàn tay: cổ tay tròn, xoè rộng dần tới chân ngón, dày hơn ở gò ngón cái
     xs = np.linspace(-.03 if chap else -.018, .082, so)         # cổ tay vừa ngậm vào đầu cẳng tay
@@ -309,12 +316,18 @@ def ban_tay_luoi(L, goc, huong, phap, co=.3, ben=1, k=1.0, mau=None, an=False, w
                np.interp(x, (-.045, -.01, .03, .065, .082), (.025, .027, .039, .044, .042)) * k,
                np.interp(x, (-.045, -.01, .03, .065, .082), (.0215, .0205, .0205, .0155, .012)) * k) for x in xs], b, mau, w, canh + 2 if L.gan else 6)
     for thu, (off, dai_, r0) in enumerate(((.0325, .086, .0118), (.0108, .096, .0122), (-.0108, .09, .0117), (-.0315, .072, .0104))):
-        if an and thu == 0:
+        if om:              # cầm: ngón đi vòng tròn bán kính om quanh vật nằm phía lòng bàn tay, tâm ở (0,075, om)
+            g1 = (.66, .72, .68, .5)[thu] * PI
+            theo([P(.05, off), P(.066, off)] + [P(.075 + om * math.cos(a), off * 1.02, om + om * math.sin(a)) for a in np.linspace(-.4 * PI, g1, 6)],
+                 (r0, r0, r0 * .95, r0 * .9, r0 * .85, r0 * .8, r0 * .72, r0 * .64))
+        elif an and thu == 0:
             theo([P(.066, off), P(.104, off * 1.12, .016), P(.112, off * 1.28, .044), P(.097, .05, .056)], (r0, r0 * .88, r0 * .74, r0 * .6))
         else:
             theo([P(.066, off), P(.082 + dai_ * .42, off * 1.03, co * dai_ * .16), P(.082 + dai_ * .72, off * 1.06, co * dai_ * .42),
                   P(.082 + dai_ * (1 - co * .18), off * 1.08, co * dai_ * .7)], (r0, r0 * .92, r0 * .82, r0 * .66))
-    if an:
+    if om:
+        theo([P(.0, .02), P(.026, .044, .016), P(.046, .046, om * .95), P(.062, .04, om * 1.75), P(.084, .032, om * 2.05)], (.018, .0138, .0122, .0105, .0085))
+    elif an:
         theo([P(.005, .022), P(.046, .054, .02), P(.08, .058, .046), P(.097, .05, .056)], (.0175, .0128, .0105, .008))
     elif chap:          # chắp tay: ngón cái tách ra phía mu bàn tay cho nhìn thấy, hai ngón cái hai bên
         theo([P(.0, .022, -.004), P(.032, .036, -.022), P(.066, .034, -.031), P(.094, .024, -.028)], (.0175, .0135, .0112, .008))
