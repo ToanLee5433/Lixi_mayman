@@ -6,6 +6,7 @@ const Bai = (() => {
     const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n);
     let store = { name: '', chong: true, rivals: 3, dong: 5, wins: {}, ban: 'coi', xep: 'so', so: {}, ngay: {}, dem: true, mat: Math.floor(Math.random() * 4) };
     try { store = { ...store, ...JSON.parse(localStorage.getItem(storeKey)) }; } catch { /* Trình duyệt chặn lưu trữ. */ }
+    store.ban = { gu: 'dieu', ni: 'dao' }[store.ban] || store.ban; // Sập gụ, Nỉ xanh đã thay bằng hai mặt Tết
     const save = () => { try { localStorage.setItem(storeKey, JSON.stringify(store)); } catch { /* Chỉ giữ trong tab này. */ } };
     const titles = { tienlen: 'Tiến lên miền Nam', lacuoi: 'Lá Cuối' };
     const phrases = ['Bao giờ cưới?', 'Từ từ, để coi bài', 'Đỡ nổi không?', 'Bài này ông bà độ', 'Rửa chén nha!', 'Lương tháng nhiêu?', 'Ăn miếng mứt đã', 'Hên thôi, hên thôi'];
@@ -60,7 +61,7 @@ const Bai = (() => {
         tin: [[/cưới|người yêu|bồ|ghệ/i, ['Hỏi câu đó là phạt uống trà.', 'Cưới thì phải mời cả bàn nha.', 'Tết này chưa, Tết sau tính.']], [/lương|thưởng|tiền|lì xì/i, ['Lương đủ mua trà đá.', 'Ăn hết bài rồi lì xì.', 'Hỏi tiền là chuyện nhạy cảm.']], [/heo|chặt/i, ['Heo của tui đừng ai đụng.', 'Thử ra heo coi!']], [/thua|xui|đen/i, ['Đổi chỗ ngồi thử coi.', 'Thua bài thì rửa chén, vậy thôi.']], [/chúc|năm mới|tết/i, ['Năm mới dồi dào sức khoẻ nha!', 'Chúc lại, mà bài thì không nhường.']], [/nhanh|lẹ|lâu/i, ['Từ từ, già rồi tay chậm.', 'Suy nghĩ mới ra nước hay.']], [/./, ['Ừa.', 'Nói gì đó, lo đánh đi.', 'Haha, nghe cũng có lý.', 'Bài đẹp hay sao mà nói nhiều vậy?', 'Để coi hết ván ai cười.']]]
     };
     const throws = [['h-dep', 'Ném dép'], ['i-phao', 'Đốt pháo'], ['h-hoamai', 'Tặng hoa'], ['h-lixi', 'Lì xì'], ['h-banhchung', 'Mời bánh'], ['h-ga', 'Thả gà']];
-    const tables = { coi: 'Chiếu hoa', gu: 'Sập gụ', ni: 'Nỉ xanh' }, ranks = [[0, 'Lính mới'], [3, 'Tay ngang'], [10, 'Chiếu giữa'], [25, 'Chiếu trên'], [60, 'Vua chiếu'], [120, 'Huyền thoại xóm']];
+    const tables = { coi: 'Chiếu hoa', dieu: 'Chiếu điều', dao: 'Hoa đào' }, ranks = [[0, 'Lính mới'], [3, 'Tay ngang'], [10, 'Chiếu giữa'], [25, 'Chiếu trên'], [60, 'Vua chiếu'], [120, 'Huyền thoại xóm']];
     const rankOf = n => { const i = ranks.findLastIndex(([need]) => n >= need); return { i, name: ranks[i][1], next: ranks[i + 1] }; };
 
     // ==================== CHIẾU ĐANG CHƠI ====================

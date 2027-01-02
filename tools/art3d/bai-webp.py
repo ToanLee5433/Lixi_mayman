@@ -1,10 +1,10 @@
-# Ghép mặt lá bài và dệt ba mặt bàn từ ảnh bai.py dựng ra: python3 bai-webp.py <thư mục PNG> [la|ban]
-# Cần pillow, numpy, fonttools, brotli. Ra art/3d: bai-tl (52 lá, 13 cột x 4 hàng), bai-lc (14 cột x 4 hàng), bai-lung, ban-*.
+# Ghép mặt lá bài từ ảnh bai.py dựng ra: python3 bai-webp.py <thư mục PNG>. Mặt bàn do chieu.py và ban-tet.cjs vẽ.
+# Cần pillow, numpy, fonttools, brotli. Ra art/3d: bai-tl (52 lá, 13 cột x 4 hàng), bai-lc (14 cột x 4 hàng), bai-lung.
 import io, math, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageChops
 from fontTools.ttLib import TTFont
-here = os.path.dirname(os.path.abspath(__file__)); src = sys.argv[1]; want = sys.argv[2:] or ['la', 'ban']; out = os.path.join(here, '..', '..', 'art', '3d')
+here = os.path.dirname(os.path.abspath(__file__)); src = sys.argv[1]; want = sys.argv[2:] or ['la']; out = os.path.join(here, '..', '..', 'art', '3d')
 W, H, S = 208, 302, 3  # cỡ một lá trong tấm ghép, dựng gấp ba rồi thu lại
 w, h = W * S, H * S
 SUITS = ['bich', 'chuon', 'ro', 'co']; NAMES = ['3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A', '2']
@@ -133,44 +133,3 @@ if 'la' in want:
             lay = Image.new('RGBA', (900, 1300)); lay.alpha_composite(la, (450 - la.width // 2, 60)); lay = lay.rotate(-(k - 2) * 15, Image.BICUBIC, center=(450, 60 + la.height * 1.28)); lay = lay.crop((0, 0, 900, 640)); s = Image.new('RGBA', o.size); s.putalpha(ImageChops.offset(lay.getchannel('A'), -7, 9).filter(ImageFilter.GaussianBlur(9)).point(lambda v: int(v * .5))); o.alpha_composite(s); o.alpha_composite(lay)
         o = o.crop(o.getbbox()); o = o.resize((480, round(o.height * 480 / o.width)), Image.LANCZOS); save(o, name, 80)
     quat(TL, [(7, 0), (8, 2), (10, 3), (11, 1), (12, 3)], 'bai-quat-tl'); quat(sheet, [(7, 0), (5, 1), (13, 0), (10, 2), (13, 1)], 'bai-quat-lc')
-
-# ---------- Mặt bàn: mỗi bàn một tấm lặp và một viền cắt chín ô ----------
-def tint(c, n): return np.array(rgb(c), float) + n
-def pick(*pairs): # chồng màu theo mặt nạ
-    base = pairs[0]
-    for m, c in pairs[1:]: base = np.where(m[..., None], np.array(rgb(c), float), base)
-    return base
-def octave(W2, H2, cells, seed): # nhiễu lặp khít hai chiều
-    z = np.zeros((H2, W2)); r = np.random.default_rng(seed)
-    for (cx, cy), k in cells:
-        g = r.random((cy, cx)); g = np.pad(g, 3, mode='wrap'); sx, sy = W2 / cx, H2 / cy; im = Image.fromarray((g * 255).astype('uint8')).resize((round(sx * (cx + 6)), round(sy * (cy + 6))), Image.BICUBIC); q = np.asarray(im, float)[round(3 * sy):round(3 * sy) + H2, round(3 * sx):round(3 * sx) + W2] / 255 - .5; z += q * k
-    return z
-def nacre(mask, depth=3): # khảm xà cừ: óng xanh, hồng, vàng theo chỗ
-    Wm, Hm = mask.size; n = octave(Wm, Hm, [((9, 9), 1), ((22, 22), .6), ((60, 60), .4)], 8); hue = n * 5 + np.linspace(0, 3, Wm)[None]; c = np.stack([225 + 30 * np.sin(hue), 232 + 22 * np.sin(hue + 2.1), 226 + 29 * np.sin(hue + 4.2)], -1) + octave(Wm, Hm, [((90, 90), 40)], 3)[..., None]
-    m = np.asarray(mask.filter(ImageFilter.GaussianBlur(depth)), float) / 255; gy, gx = np.gradient(m); L = np.clip((gx + gy) * 4, -1, 1)[..., None]; c = np.where(L > 0, c * (1 - L * .45), c); i = Image.fromarray(c.clip(0, 255).astype('uint8'), 'RGB').convert('RGBA'); i.putalpha(mask); return i
-def go_(Wm, Hm, seed=4, a='#6b2716', b='#230805'):
-    z = octave(Wm, Hm, [((5, 2), 1.2), ((14, 3), .35)], seed); y = np.linspace(0, 1, Hm, endpoint=False)[:, None]; g = .5 + .5 * np.sin((y * 14 + z * 2.6) * 2 * np.pi); fine = octave(Wm, Hm, [((9, 170), .5), ((30, 300), .35)], seed + 1); t = (g * .55 + .28 + fine * .8).clip(0, 1)[..., None]
-    return Image.fromarray((np.array(rgb(a)) * t + np.array(rgb(b)) * (1 - t)).clip(0, 255).astype('uint8'), 'RGB').convert('RGBA')
-def flower_mask(d, x, y, r, n=5, rot=0):
-    for k in range(n): a = rot + 2 * math.pi * k / n; d.ellipse((x + r * .58 * math.cos(a) - r * .4, y + r * .58 * math.sin(a) - r * .4, x + r * .58 * math.cos(a) + r * .4, y + r * .58 * math.sin(a) + r * .4), fill=255)
-    d.ellipse((x - r * .2, y - r * .2, x + r * .2, y + r * .2), fill=0)
-def leaf_mask(d, x, y, r, a): p = [(x + r * t * math.cos(a) - s * r * .3 * math.sin(math.pi * t) * math.sin(a), y + r * t * math.sin(a) + s * r * .3 * math.sin(math.pi * t) * math.cos(a)) for s, ts in ((1, range(0, 11)), (-1, range(10, -1, -1))) for t in (k / 10 for k in ts)]; d.polygon(p, fill=255)
-def gu():
-    save(go_(640, 480).convert('RGB'), 'ban-gu', 72); N, B, X = 480, 84, 2; i = go_(N * X, N * X, 14, '#541c10', '#1a0503'); m = Image.new('L', i.size); d = ImageDraw.Draw(m); n = N * X
-    for q, t in ((8, 5), (150, 5)): d.rectangle((q, q, n - q - 1, n - q - 1), outline=255, width=t)
-    for side in range(4): # dây hoa mai leo quanh viền, lặp mỗi 104 điểm
-        lay = Image.new('L', i.size); e = ImageDraw.Draw(lay); P = 104
-        for k in range(6):
-            x0 = 168 + k * P; e.line([(x0 + t, 80 + 26 * math.sin(2 * math.pi * t / P)) for t in range(0, P + 2, 2)], fill=255, width=6, joint='curve'); flower_mask(e, x0 + P * .25, 58, 25, 5, -math.pi / 2); flower_mask(e, x0 + P * .75, 102, 19, 5, math.pi / 2)
-            for t, a in ((.42, 1.0), (.55, -1.0), (.95, -.6), (.06, 2.5)): leaf_mask(e, x0 + t * P, 80 + 26 * math.sin(2 * math.pi * t), 30, a)
-        m = ImageChops.lighter(m, lay.rotate(90 * side))
-    e = ImageDraw.Draw(m)
-    for x in (80, n - 81):
-        for y in (80, n - 81): flower_mask(e, x, y, 50, 6); [leaf_mask(e, x + 44 * math.cos(q), y + 44 * math.sin(q), 26, q) for q in (math.pi / 6 + k * math.pi / 3 for k in range(6))]
-    i.alpha_composite(nacre(m)); hole = Image.new('L', i.size, 255); ImageDraw.Draw(hole).rectangle((B * X, B * X, n - B * X - 1, n - B * X - 1), fill=0); i.putalpha(hole); save(i.resize((N, N), Image.LANCZOS), 'ban-gu-vien', 80)
-    M = 860; m = Image.new('L', (M, M)); d = ImageDraw.Draw(m); c = M / 2
-    for r, t in ((420, 6), (396, 3), (238, 5)): d.ellipse((c - r, c - r, c + r, c + r), outline=255, width=t)
-    for k in range(12): a = 2 * math.pi * k / 12; x, y = c + 318 * math.cos(a), c + 318 * math.sin(a); flower_mask(d, x, y, 54 if k % 2 else 40, 5, a); [leaf_mask(d, x + 40 * math.cos(a + q), y + 40 * math.sin(a + q), 46, a + q * 1.1) for q in (1.5, -1.5)]
-    flower_mask(d, c, c, 120, 8); [leaf_mask(d, c + 128 * math.cos(q), c + 128 * math.sin(q), 88, q) for q in (math.pi / 8 + k * math.pi / 4 for k in range(8))]
-    i = nacre(m, 4); i.putalpha(i.getchannel('A').point(lambda v: int(v * .8))); save(i.resize((430, 430), Image.LANCZOS), 'ban-gu-hoa', 76)
-if 'ban' in want: gu()
