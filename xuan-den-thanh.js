@@ -6,7 +6,7 @@ import * as T from './three.js?v=188';
 import { tai } from './chay-canh.js?v=sua1';
 import { vatVS, vatFS } from './xuan-chua.js';
 
-export const napKho = (nhe, goc = '') => tai(null, `${goc}art/3d/den-thanh${nhe ? '-nhe' : ''}.bin?v=den14`);
+export const napKho = (nhe, goc = '') => tai(null, `${goc}art/3d/den-thanh${nhe ? '-nhe' : ''}.bin?v=den15`);
 
 export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
     const FS = vatFS(U.uDenC.value.length / 4), rac = [];
@@ -21,7 +21,7 @@ export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
     for (const [k, g] of Object.entries(nhom)) g.name = k;
 
     // Chữ: nét trắng trên nền đen chép theo ảnh, tô lên tấm gỗ son. Tấm tự sáng theo đèn toà (MeshBasic).
-    const anh = ten => new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = `${goc}art/den-thanh/${ten}.webp?v=den10`; });
+    const anh = ten => new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = `${goc}art/den-thanh/${ten}.webp?v=den12`; });
     const toMau = async (ten, nen, muc, vien) => {
         const a = await anh(ten); if (!a) return null;
         const c = document.createElement('canvas'); c.width = a.width; c.height = a.height;
@@ -42,6 +42,17 @@ export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
         const map = await toMau(ten, nen, muc, vien); if (!map) return null;
         const m = new T.MeshBasicMaterial({ map }); rac.push(m);
         const o = new T.Mesh(new T.PlaneGeometry(w, h), m); o.position.set(x, y, z); o.name = ten; nhomX.add(o); return o;
+    };
+    const cham = async (cha, ten, w, h, x, y, z, { ry = 0, phong = 0 } = {}) => {
+        const a = await anh(ten); if (!a) return;
+        let nguon = a;
+        if (nhe) { nguon = document.createElement('canvas'); nguon.width = a.width >> 1; nguon.height = a.height >> 1; nguon.getContext('2d').drawImage(a, 0, 0, nguon.width, nguon.height); }
+        const map = new T.CanvasTexture(nguon); map.colorSpace = 'srgb'; map.anisotropy = 4; rac.push(map);
+        const m = new T.MeshBasicMaterial({ map, alphaTest: .5, side: T.DoubleSide, color: '#e6dccf' }); rac.push(m);
+        const hinh = new T.PlaneGeometry(w, h, 1, phong ? 8 : 1); rac.push(hinh);
+        const p = hinh.attributes.position;
+        for (let i = 0; i < p.count; i++) { const v = p.getY(i) / h + .5; p.setZ(i, phong * v * v); }
+        const o = new T.Mesh(hinh, m); o.position.set(x, y, z); o.rotation.y = ry; o.name = ten; cha.add(o);
     };
     // chữ Việt trên hòm và biển (chép đúng chữ thấy ở đền)
     const chuViet = (dong, w = 512, h = 160, co = 62) => {
@@ -76,35 +87,38 @@ export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
     }
     // sập đá xám đặt lễ phía trước (đúng như ảnh chụp tại chỗ)
     dat(td, 'sap_da', 0, 0, .42);
-    const M = .81;
+    await Promise.all([
+        cham(td, 'cham-sap-da', 1.18, .65, 0, .43, .723), cham(td, 'cham-sap-da', 1.18, .65, 0, .43, .117, { ry: Math.PI }),
+        cham(td, 'cham-sap-mep', 1.38, .084, 0, .834, .772),
+    ]);
+    // đôi câu đối sơn then chữ vàng hai cột trước ban (chép nét từ ảnh AA4). Vế trái người xem chỉ đọc được tám chữ trên,
+    // bốn chữ dưới bị đồ lễ che ở mọi ảnh nên đặt đôn hoa đứng trước đúng chỗ ấy, không đoán chữ
+    const then = new T.MeshBasicMaterial({ color: '#0b1014' }); rac.push(then);
+    for (const [ten, x] of [['cau-nguu-chau', -1.62], ['cau-long-xa', 1.62]]) {
+        const h = new T.PlaneGeometry(.30, 2.54); rac.push(h);
+        const o = new T.Mesh(h, then); o.position.set(x, 2.2, -.005); o.name = ten + '-van'; td.add(o);
+        await tam(td, ten, x, 2.2, .001, .27, 2.5, '#16222b', '#e39a45', '#04070a');
+    }
+    dat(td, 'don_do', -1.62, 0, .2);
+    dat(td, 'binh_hoa', -1.62, .9, .2, { s: .82 }); dat(td, 'hoa_vang', -1.62, 1.2, .2, { s: .7 });
+    const M = .90;
     dat(td, 'lu_huong', 0, M, .4, { s: .82 });
     for (const s of [-1, 1]) {
-        dat(td, 'binh_hoa', s * .66, M, .34, { s: .8 }); dat(td, 'hoa_vang', s * .66, M + .36, .34, { s: .85, ry: s });
-        dat(td, 'chan_den', s * .47, M, .44, { s: .78 });
-        dat(td, s < 0 ? 'buoi' : 'cam', s * .27, M, .5, { s: .62 });
+        dat(td, 'binh_hoa', s * .58, M, .34, { s: .8 }); dat(td, 'hoa_vang', s * .58, M + .36, .34, { s: .85, ry: s });
+        dat(td, 'chan_den', s * .42, M, .44, { s: .78 });
+        dat(td, s < 0 ? 'buoi' : 'cam', s * .24, M, .5, { s: .62 });
     }
     dat(td, 'tao', -.3, M, .24, { s: .7 }); dat(td, 'oan', .33, M, .24, { s: .62 });
-    // hòm công đức đứng trước án, lệch trái về phía mõ (theo ảnh chụp chéo)
-    hom(td, -.5, 0, 1.0, { s: .88, ry: .1 });
+    // hòm công đức đứng lệch trái về phía mõ, không che mặt chạm của sập
+    hom(td, -1.12, 0, .96, { s: .88, ry: .3 });
     dat(td, 'huong_vong', .17, M, .3, { s: .8 });
-    dat(td, 'hop_le', -.52, M, .22, { s: .62 }); dat(td, 'hop_le_xanh', .53, M, .22, { s: .55 });
+    dat(td, 'hop_le', -.47, M, .22, { s: .62 }); dat(td, 'hop_le_xanh', .48, M, .22, { s: .55 });
     dat(td, 'hac', -1.25, 0, .02, { s: .9 }); dat(td, 'hac', 1.25, 0, .02, { s: .9, lat: true });
-    dat(td, 'mo', -1.6, 0, .74, { ry: .35, s: 1.12 }); dat(td, 'chuong', 1.6, 0, .78, { ry: -.35, s: 1.3 });
+    dat(td, 'mo', -2.15, 0, .8, { ry: .4, s: 1.12 }); dat(td, 'chuong', 2.3, 0, .84, { ry: -.4, s: 1.3 });
 
     // ----- Toà Phụ Quốc: hương án bảo vật, ngai phủ áo sau giá kiếm, cửa võng trên cao, án son đặt lễ phía trước -----
     const pq = nhom.phuQuoc, MA = 1.45;
     // tấm chạm thủng: tranh nướng bóng sẵn (tools/art3d/den/huong_an.py), chỗ thủng trong suốt; cong theo dáng chân quỳ
-    const cham = async (cha, ten, w, h, x, y, z, { ry = 0, phong = 0 } = {}) => {
-        const a = await anh(ten); if (!a) return;
-        let nguon = a;
-        if (nhe) { nguon = document.createElement('canvas'); nguon.width = a.width >> 1; nguon.height = a.height >> 1; nguon.getContext('2d').drawImage(a, 0, 0, nguon.width, nguon.height); }
-        const map = new T.CanvasTexture(nguon); map.colorSpace = 'srgb'; map.anisotropy = 4; rac.push(map);
-        const m = new T.MeshBasicMaterial({ map, alphaTest: .5, side: T.DoubleSide, color: '#e6dccf' }); rac.push(m);
-        const hinh = new T.PlaneGeometry(w, h, 1, phong ? 8 : 1); rac.push(hinh);
-        const p = hinh.attributes.position;
-        for (let i = 0; i < p.count; i++) { const v = p.getY(i) / h + .5; p.setZ(i, phong * v * v); }
-        const o = new T.Mesh(hinh, m); o.position.set(x, y, z); o.rotation.y = ry; o.name = ten; cha.add(o);
-    };
     dat(pq, 'cua_vong', 0, 0, -.86);
     // thu về đúng cỡ công bố 2,27 × 1,56 × 1,53 m (mô hình và tranh chạm dựng hơi rộng hơn)
     const an = new T.Group(); an.scale.set(.958, .987, .952); an.name = 'huong_an_go'; pq.add(an);

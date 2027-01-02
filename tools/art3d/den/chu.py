@@ -4,10 +4,11 @@
 # Cần trong thư mục ảnh mẫu:
 #   vr-19-gia-roi.jpg  ảnh 360 toà Giá Roi (chuakeo.com.vn), dùng cho hai biển đại tự
 #   ck1.img  chuakeo.com.vn/uploads/images/tòa-giá-roi.jpg
+#   AA4.jpg  ảnh AA4 trong bộ 89 ảnh (Việt Nam Hương Sắc 10/2025), dùng cho đôi câu đối trước ban Thánh
 #   v05.jpg, v17.jpg  ảnh 07 và 35 trong bài VTC News ar851546
 import os, sys
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from scipy import ndimage
 
 DICH = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..', 'art', 'den-thanh'))
@@ -143,7 +144,43 @@ def _luu_co(ten, m, w, h):
     luu(ten, np.asarray(Image.fromarray((m * 255).astype(np.uint8)).resize((w, h), Image.LANCZOS), float) / 255)
 
 
+def cau_ban_thanh():
+    """Đôi câu đối sơn then trước ban Thánh (ảnh AA4 trong bộ 89 ảnh, chỉ chép nét). Vế trái người xem chỉ đọc
+    được tám chữ trên (牛洲天不遠同辰徐), phần dưới bị đồ lễ che nên để trống. Vế phải đủ mười hai chữ
+    (龍蛇地可居歷世李黎幾滄海)."""
+    a = np.asarray(Image.open(os.path.join(NGUON, 'AA4.jpg')).convert('RGB'), float)
+    k = 1900 / 1400
+    zl = lambda x, y: (395 * k + x * 85 * k / 300, 125 * k + y * 325 * k / 1150)
+    zr = lambda x, y: (968 * k + x * 92 * k / 260, 135 * k + y * 410 * k / 1160)
+    for ten, tu, trai, phai, day, cao in (
+            ('cau-nguu-chau', [zl(95, 30), zl(262, 40), zl(180, 1150), zl(22, 1150)], 16, 40, 1030, 954),
+            ('cau-long-xa', [zr(13, 20), zr(128, 25), zr(245, 1140), zr(120, 1145)], 30, 22, 1255, 1190)):
+        o = _keo(a, tu, 192, 1280)
+        g = ndimage.gaussian_filter(o[..., 0] * .7 + o[..., 1] * .5 - o[..., 2] * .9, .7)
+        u = g + 1.2 * (g - ndimage.gaussian_filter(g, 5))
+        nen_ = ndimage.percentile_filter(g[::4, ::4], 30, (24, 24))
+        nen_ = ndimage.zoom(nen_, 4, order=1)[:g.shape[0], :g.shape[1]]
+        dinh = ndimage.uniform_filter(ndimage.maximum_filter(g - nen_, (70, 60)), (60, 60))
+        m = (u - nen_) > np.clip(.49 * dinh, 24, 60)      # ngưỡng theo từng chữ vì ảnh loá giữa ván
+        m[:24] = False
+        m[day:] = False
+        nh, n = ndimage.label(m)
+        s = ndimage.sum(m, nh, np.arange(1, n + 1))
+        m = np.isin(nh, 1 + np.flatnonzero(s >= 30))
+        m[:, :trai] = m[:, -phai:] = False
+        khung = Image.new('L', (128, 1190), 0)
+        khung.paste(Image.fromarray(ndimage.gaussian_filter(m * 255., .6).astype(np.uint8)).resize((128, cao), Image.LANCZOS), (0, 0))
+        if ten == 'cau-long-xa':                          # chữ thứ sáu 歷 nằm đúng vệt loá, nét ảnh vỡ: viết lại bằng phông Minh
+            khung.paste(0, (0, 505, 128, 600))
+            chu = Image.new('L', (200, 200), 0)
+            ImageDraw.Draw(chu).text((100, 100), '歷', 255, ImageFont.truetype('simsun.ttc', 120), anchor='mm', stroke_width=4, stroke_fill=255)
+            chu = chu.filter(ImageFilter.GaussianBlur(2.5))
+            khung.paste(chu.crop(chu.getbbox()).resize((60, 64), Image.LANCZOS), (34, 519))
+        khung.save(os.path.join(DICH, ten + '.webp'), 'WEBP', quality=90)
+
+
 def chinh():
+    cau_ban_thanh()
     # ----- toà Giá Roi -----
     bien_gia_roi()
     g = 'ck1.img'
