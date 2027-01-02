@@ -436,12 +436,13 @@ def ao_goi(K):
     duong_([(.5 + x, v) for x, v in ((-.15, .10), (-.135, .40), (-.15, .66), (-.10, .86), (0, .90), (.10, .86), (.15, .66), (.135, .40), (.15, .10))], .014, VANG_CU, muot=6, them=.014)
 
 
-def mu(K, chop='la', dai=.40, truoc=1.0, cao_mu=0.0, than_mu=None):
+def mu(K, chop='la', dai=.40, truoc=1.0, cao_mu=0.0, than_mu=None, nen=None):
     """Mũ Hộ pháp: đai chạm dày sát đầu, hàng lá nhỏ, ô đỏ giữa trán; dải mềm chạm hoa ôm má, vòng ra sau gáy."""
     y0, cz = 2.165, .035
+    nen = nen or VANG_CU                    # màu nền thân mũ và dải che tai
     K.than([(0, y0 - .012, cz, .174, .192, 2), (0, y0 + .04, cz - .004, .180, .198, 2), (0, y0 + .10, cz - .010, .188, .204, 2),
             (0, y0 + .135, cz - .016, .162, .176, 2), (0, y0 + .17, cz - .022, .10, .11, 2), (0, y0 + .188, cz - .025, .02, .02, 2)],
-           VANG_CU, nu=48, nv=16)
+           nen, nu=48, nv=16)
 
     def tren(a, y, them=0.0):               # điểm trên vành mũ
         t_ = np.clip((y - y0) / .10, 0, 1)
@@ -527,7 +528,7 @@ def mu(K, chop='la', dai=.40, truoc=1.0, cao_mu=0.0, than_mu=None):
 
     goc_a = np.linspace(A0, 2 * PI - A0, 40)
     xuyen = lambda q: (q - (0, 0, cz)) * (1, 0, 1)
-    K.mat(np.array([[dai_che(a, v_) for a in goc_a] for v_ in np.linspace(0, 1, 14)]), VANG_CU, ra=xuyen)
+    K.mat(np.array([[dai_che(a, v_) for a in goc_a] for v_ in np.linspace(0, 1, 14)]), nen, ra=xuyen)
     K.mat(np.array([[dai_che(a, v_, -.012) for a in goc_a] for v_ in np.linspace(0, 1, 14)]), SON_SAM, ra=lambda q: -xuyen(q))
     for a in (A0, 2 * PI - A0):
         K.ong([dai_che(a, v_, -.004) for v_ in np.linspace(0, 1, 10)], .011, VANG, canh=6, muot=3)
@@ -553,7 +554,7 @@ def mu(K, chop='la', dai=.40, truoc=1.0, cao_mu=0.0, than_mu=None):
             return np.array((x, y, z))
 
         ra_t = lambda q: np.broadcast_to((0, 0, 1.0), q.shape)
-        K.mat(np.array([[dai_truoc(u, v_) for u in np.linspace(0, 1, 6)] for v_ in np.linspace(0, 1, 14)]), VANG_CU, ra=ra_t)
+        K.mat(np.array([[dai_truoc(u, v_) for u in np.linspace(0, 1, 6)] for v_ in np.linspace(0, 1, 14)]), nen, ra=ra_t)
         K.mat(np.array([[dai_truoc(u, v_, -.012) for u in np.linspace(0, 1, 6)] for v_ in np.linspace(0, 1, 14)]), SON_SAM, ra=lambda q: -ra_t(q))
         for u in (0.0, 1.0):
             K.ong([dai_truoc(u, v_, .004) for v_ in np.linspace(0, 1, 10)], .008, VANG, canh=5, muot=2)

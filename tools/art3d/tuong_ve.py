@@ -90,7 +90,8 @@ class Khuon(Luoi):
         self.V, self.N, self.C, self.I = [list(x) for x in zip(*giu)]
         self.nv = moi
 
-    def gon_xa(self, bo=.09, thay=.28, ti_le=.5, loang=False):
+    def gon_xa(self, bo=.09, thay=.28, ti_le=.5, loang=False, nguyen=()):
+        # nguyen: số thứ tự các mảnh đã đủ thưa, giữ y nguyên (gọt thêm là thủng lỗ)
         # loang=True: giảm cả mảnh sơn loang nhiều sắc (da mặt), mỗi đỉnh lấy màu đỉnh gốc gần nhất
         """Bản xa thật nhẹ: mảnh bé hơn `bo` thì bỏ; bé hơn `thay` thì thay bằng khối tám mặt cùng màu
         (đốm thếp, lọn xoắn nhìn xa vẫn còn); mảnh lớn thì giảm ti_le số mặt."""
@@ -102,9 +103,11 @@ class Khuon(Luoi):
             v, n, c, t = self.V[i], self.N[i], self.C[i], self.I[i] - cu
             cu += len(v)
             co = float(np.linalg.norm(np.ptp(v, axis=0)))
-            if co < bo or not len(t):
+            if i in nguyen:
+                pass
+            elif co < bo or not len(t):
                 continue
-            if co < thay:
+            elif co < thay:
                 if len(v) > 6:
                     giua = v.mean(0)
                     truc = np.linalg.svd(v - giua, full_matrices=False)[2]
