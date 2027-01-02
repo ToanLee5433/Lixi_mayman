@@ -35,16 +35,17 @@ export const NHA = [
 
 // Những chỗ đi tới được. stand: chỗ người đứng; qua: điểm đi vòng trước khi tới (tránh đồ trong nhà); may: [x, cao, z, nhìn x, nhìn cao, nhìn z, góc ống kính (không ghi = 60)] khi tới nơi.
 export const NOI = [
-    { id: 'cong', ten: 'Tam quan ngoại', stand: [0, 40], may: [0, 2.4, 48, 0, 2.4, 31], loi: 'Cổng ngoài ba gian hai chái, mở bốn phía, trước có bốn trụ biểu. Qua cổng là hồ nước trước chùa.' },
-    { id: 'ho', ten: 'Hồ trước chùa', stand: [17.5, 28.7], may: [21, 2.6, 33, 4, .4, 8], loi: 'Chùa có ba hồ bao ba mặt. Người đi lễ đi đường lát đá rộng hơn hai mét vòng quanh đầu hồ để sang tam quan nội.' },
-    { id: 'tqnoi', ten: 'Tam quan nội', stand: [1.6, 2.4], may: [5.4, 2.3, 13.5, 0, 2.0, -1], loi: 'Cửa giữa là đôi cánh gỗ chạm rồng chầu, thường đóng. Đi vào bằng hai cổng đá nhỏ hai bên. Trước cổng có hai cột cờ.' },
-    { id: 'ongho', ten: 'Chùa Ông Hộ', stand: [0, -14.6], may: [3.0, 2.1, -7, -.9, 2.1, -19], loi: 'Toà bảy gian đầu tiên của khu thờ Phật. Thắp hương ở lư công đồng ngoài sân, không mang hương vào trong chùa.' },
-    { id: 'ongmuong', ten: 'Ống muống', stand: [-1.0, -33.2], may: [-.4, 1.85, -27.5, 0, 1.05, -36, 62], ro: true, loi: 'Ống muống nối chùa Ông Hộ với điện Phật. Giữa toà là khám Cửu Long với tượng Thích Ca sơ sinh, nhìn vào trong là ban Tam bảo.' },
-    { id: 'vuondai', ten: 'Điện thờ Phật', stand: [8.6, -34.2], may: [10.9, 2.4, -40.4, 5.4, 1.2, -30], loi: 'Hai bên ống muống và điện Phật là vườn cây đại có lan can đá, hành lang chạy dọc phía ngoài.' },
-    { id: 'denthanh', ten: 'Đền Thánh', stand: [3.35, -49.2], qua: [[4.6, -41.3], [4.6, -49.2]], may: [4.8, 1.9, -45.4, 3.9, .9, -50.4, 68], loi: 'Đền thờ Thiền sư Dương Không Lộ ở sau chùa Phật: Giá Roi, Thiêu Hương, Phụ Quốc rồi Thượng Điện.' },
-    { id: 'gacchuong', ten: 'Gác chuông', stand: [4.8, -72.4], may: [10.4, 2.3, -61.5, 0, 4.4, -75.5, 66], loi: 'Gác chuông gỗ ba tầng, mười hai mái đao, cao khoảng 11,5 mét. Tầng dưới treo khánh đá, các tầng trên treo chuông đồng.' },
-    { id: 'vuonthap', ten: 'Vườn tháp', stand: [-.6, -87], may: [1.4, 2.3, -81.5, -2.2, 1.4, -92], loi: 'Sau gác chuông là vườn cây và những ngôi tháp gạch, lối đi xuống nhà Tổ, nhà Mẫu.' },
-    { id: 'nhato', ten: 'Nhà Tổ, nhà Mẫu', stand: [0, -96], may: [0, 2.3, -89, 0, 2.0, -103], loi: 'Nhà Tổ ở chính giữa phía sau, phủ Mẫu ở bên Đông, nhà Tứ Ân ở bên Tây.' }
+    { id: 'cong', ten: 'Tam quan ngoại', stand: [0, 40], may: [-4.4, 1.4, 46.4, 1.9, 2.5, 31, 62], loi: 'Cổng ngoài ba gian hai chái, mở bốn phía, trước có bốn trụ biểu. Qua cổng là hồ nước trước chùa.' },
+    { id: 'ho', ten: 'Hồ trước chùa', stand: [17.5, 28.7], may: [21, 1.8, 33, 4, 2.0, 8], loi: 'Chùa có ba hồ bao ba mặt. Người đi lễ đi đường lát đá rộng hơn hai mét vòng quanh đầu hồ để sang tam quan nội.' },
+    { id: 'tqnoi', ten: 'Tam quan nội', stand: [1.6, 2.4], may: [6.2, 1.4, 11, -.4, 2.3, 0, 62], loi: 'Cửa giữa là đôi cánh gỗ chạm rồng chầu, thường đóng. Đi vào bằng hai cổng đá nhỏ hai bên. Trước cổng có hai cột cờ.' },
+    { id: 'ongho', ten: 'Chùa Ông Hộ', stand: [6.4, -16.2], may: [11.4, 1.4, -12.9, 1, 2.5, -21, 64], loi: 'Toà bảy gian đầu tiên của khu thờ Phật. Thắp hương ở lư công đồng ngoài sân, không mang hương vào trong chùa.' },
+    { id: 'ongmuong', ten: 'Ống muống', stand: [-1.4, -32.85], may: [-.4, 1.85, -27.5, -.3, 1.05, -36, 62], ro: true, loi: 'Ống muống nối chùa Ông Hộ với điện Phật. Giữa toà là khám Cửu Long với tượng Thích Ca sơ sinh, nhìn vào trong là ban Tam bảo.' },
+    { id: 'vuondai', ten: 'Điện thờ Phật', stand: [8.6, -34.2], may: [10.6, 1.5, -40, 6.4, 2.4, -30, 62], loi: 'Hai bên ống muống và điện Phật là vườn cây đại có lan can đá, hành lang chạy dọc phía ngoài.' },
+    { id: 'hanhlang', ten: 'Hành lang', stand: [12.2, -55], may: [12.4, 1.65, -50, 12.2, 1.45, -70, 66], loi: 'Hai dãy hành lang chạy dọc hai bên khu thờ Phật và đền Thánh, cột gỗ mở vào sân, phía ngoài bưng ván.' },
+    { id: 'denthanh', ten: 'Đền Thánh', stand: [3.35, -49.2], qua: [[4.6, -41.3], [4.6, -49.2]], may: [2.2, 1.75, -45, 4.2, 1.05, -50.2, 66], loi: 'Đền thờ Thiền sư Dương Không Lộ ở sau chùa Phật: Giá Roi, Thiêu Hương, Phụ Quốc rồi Thượng Điện.' },
+    { id: 'gacchuong', ten: 'Gác chuông', stand: [3.5, -72.4], may: [8.2, 1.4, -65.2, -.5, 4.6, -75.5, 70], loi: 'Gác chuông gỗ ba tầng, mười hai mái đao, cao khoảng 11,5 mét. Tầng dưới treo khánh đá, các tầng trên treo chuông đồng.' },
+    { id: 'vuonthap', ten: 'Vườn tháp', stand: [-.6, -87], may: [1.4, 1.4, -81.5, -2.2, 1.9, -92], loi: 'Sau gác chuông là vườn cây và những ngôi tháp gạch, lối đi xuống nhà Tổ, nhà Mẫu.' },
+    { id: 'nhato', ten: 'Nhà Tổ, nhà Mẫu', stand: [0, -96], may: [3.4, 1.4, -89.5, -.8, 2.3, -103, 62], loi: 'Nhà Tổ ở chính giữa phía sau, phủ Mẫu ở bên Đông, nhà Tứ Ân ở bên Tây.' }
 ];
 
 // Đường đi: điểm nút và các đoạn nối. Đi lại chỉ theo những đoạn này nên không xuyên tường, không rơi xuống hồ.
@@ -56,12 +57,12 @@ export const NUT = {
     cd: [1.75, -25.8], ct: [-1.75, -25.8], omD: [1.75, -28.4], omT: [-1.75, -28.4], ttD: [1.75, -32.8], ttT: [-1.75, -32.8], tb: [0, -33],
     cgd: [9.9, -17.6], cgt: [-9.9, -17.6], cdd: [9.9, -23], cdt: [-9.9, -23], hd1: [9.4, -33], ht1: [-9.4, -33], hd2: [9.4, -40.9], ht2: [-9.4, -40.9], denthanh: [0, -40.9],
     hd3: [9.4, -68.3], ht3: [-9.4, -68.3], sau: [0, -68.5], ngd: [15.2, -68.3], ngt: [-15.2, -68.3], rd: [15.2, -80.5], rt: [-15.2, -80.5], vd: [9, -80.5], vt: [-9, -80.5], vg: [0, -80.5],
-    vuonthap: [0, -82], s1: [0, -96.5], sd: [11, -96.5], st: [-11, -96.5]
+    hlv: [12.2, -41.5], hlg: [12.2, -55], vuonthap: [0, -82], s1: [0, -96.5], sd: [11, -96.5], st: [-11, -96.5]
 };
-export const DOAN = 'cong-tqng tqng-boN boN-dN boN-tN dN-dB tN-tB dB-gd tB-gt gd-boB boB-gt gd-gdT gt-gtT gdT-mdB gtT-mtB mdB-sdB mtB-stB sdB-ongho stB-ongho ongho-ld ld-lg lg-hoS hoS-hoT hoT-hoG hoG-cd hoG-ct cd-omD ct-omT omD-ttD omT-ttT ttD-tb ttT-tb sdB-cgd stB-cgt cgd-cdd cgt-cdt cdd-hd1 cdt-ht1 hd1-hd2 ht1-ht2 hd2-denthanh ht2-denthanh hd2-hd3 ht2-ht3 hd3-sau ht3-sau hd3-ngd ht3-ngt ngd-rd ngt-rt rd-vd rt-vt vd-vg vt-vg vg-vuonthap vuonthap-s1 s1-sd s1-st'.split(' ').map(d => d.split('-'));
+export const DOAN = 'cong-tqng tqng-boN boN-dN boN-tN dN-dB tN-tB dB-gd tB-gt gd-boB boB-gt gd-gdT gt-gtT gdT-mdB gtT-mtB mdB-sdB mtB-stB sdB-ongho stB-ongho ongho-ld ld-lg lg-hoS hoS-hoT hoT-hoG hoG-cd hoG-ct cd-omD ct-omT omD-ttD omT-ttT ttD-tb ttT-tb sdB-cgd stB-cgt cgd-cdd cgt-cdt cdd-hd1 cdt-ht1 hd1-hd2 ht1-ht2 hd2-denthanh ht2-denthanh hd2-hd3 hd2-hlv hlv-hlg ht2-ht3 hd3-sau ht3-sau hd3-ngd ht3-ngt ngd-rd ngt-rt rd-vd rt-vt vd-vg vt-vg vg-vuonthap vuonthap-s1 s1-sd s1-st'.split(' ').map(d => d.split('-'));
 
 // Những nền nhà đi qua được: [x0, x1, z0, z1, cao]; và các bậu cửa: [z, cao bậu].
-const NEN = [[-4.6, 4.6, 28.5, 34.3, .31], [-8.9, 8.9, -27.5, -19.25, .25], [-3.1, 3.1, -33.6, -27.5, .25], [-3.5, 3.5, -38.5, -33.6, .25], [-6.95, 6.95, -49.3, -42, .3]];
+const NEN = [[-4.6, 4.6, 28.5, 34.3, .31], [-8.9, 8.9, -27.5, -19.25, .25], [-3.1, 3.1, -33.6, -27.5, .25], [-3.5, 3.5, -38.5, -33.6, .25], [-6.95, 6.95, -49.3, -42, .3], [10.95, 13.75, -77, -23.2, .2], [-13.75, -10.95, -77, -23.2, .2]];
 const BAU = [-22.3, -26.82];
 /** Độ cao chân người ở (x, z): lên nền nhà thì cao dần ở mép, qua bậu cửa thì nhấc chân. */
 export function caoNen(x, z) {

@@ -4,7 +4,7 @@ import { HO, NHA, NOI, NUT, duongDi, duongToi, caoNen } from './xuan-keo-so-do.j
 
 const PI = Math.PI;
 // Tên ngắn đặt trên sơ đồ và trên nút, theo đúng thứ tự NOI
-const NGAN = { cong: 'Cổng ngoài', ho: 'Hồ trước', tqnoi: 'Tam quan nội', ongho: 'Chùa Ông Hộ', ongmuong: 'Ống muống', vuondai: 'Điện Phật', denthanh: 'Đền Thánh', gacchuong: 'Gác chuông', vuonthap: 'Vườn tháp', nhato: 'Nhà Tổ, Mẫu' };
+const NGAN = { cong: 'Cổng ngoài', ho: 'Hồ trước', tqnoi: 'Tam quan nội', ongho: 'Chùa Ông Hộ', ongmuong: 'Ống muống', vuondai: 'Điện Phật', hanhlang: 'Hành lang', denthanh: 'Đền Thánh', gacchuong: 'Gác chuông', vuonthap: 'Vườn tháp', nhato: 'Nhà Tổ, Mẫu' };
 
 /** Sơ đồ nhìn từ trên xuống, Bắc ở trên: x của cảnh là ngang, z là dọc. */
 function veSoDo(o, dang) {
@@ -34,6 +34,11 @@ export async function daoChua(m, g, { batDau = 'cong', xong = 'Xong' } = {}) {
         if (Math.abs(x) < 9 && z < -20.5 && z > -33.4) {
             const ria = z < -26.9 ? 1.9 : 8.2, ex = Math.max(-ria, Math.min(ria, x - Math.sin(h) * 3.3)), ez = z - Math.cos(h) * 3.3;
             mayH(ex, 1.9, ez, x + Math.sin(h) * 1.2, .9, z + Math.cos(h) * 1.2, 68); return;
+        }
+        // Trong hành lang: đi giữa hai hàng cột, máy thấp hơn xà, sát lưng người đi
+        if (Math.abs(x) > 11.1 && Math.abs(x) < 13.6 && z < -23.5 && z > -76) {
+            const g = Math.sign(x), ex = g * Math.max(11.6, Math.min(13.1, g * (x - Math.sin(h) * 3.2))), ez = z - Math.cos(h) * 3.2;
+            mayH(ex, 1.65, ez, x + Math.sin(h) * 2.5, 1.3, z + Math.cos(h) * 2.5, 64); return;
         }
         const thap = (Math.abs(x) < 7 && z > 25 && z < 38) || (Math.abs(Math.abs(x) - 9.9) < 2 && z > -25 && z < -15), ria = !thap && Math.abs(x) > 12.5 && z < 12;
         const san = !thap && Math.abs(x) < 11 && z < -19 && z > -76;   // sân sau hẹp giữa các mái: đứng thấp hơn diềm mái

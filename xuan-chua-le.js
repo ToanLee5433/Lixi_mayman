@@ -25,6 +25,9 @@ const KE = [ // [tên, x, y, z, lời kể, máy đứng cách bao xa]
     ['Hòm công đức', -2.05, 1.0, -11.0, 'Hòm tiền dầu nhang góp vào việc giữ gìn chùa. Công đức tùy tâm, không phải cứ nhiều tiền là nhiều phúc. Ở đây chỉ là tượng trưng.', 3.4]
 ];
 
+// Chỗ đặt nhãn tên (chiều cao): ở bệ hay dưới chân tượng, không đè lên mặt và thân pho.
+const NHAN_Y = { 'A Di Đà tiếp dẫn': .62, 'Phổ Hiền': 1.4, 'Văn Thù': 1.4, 'Quan Âm nhiều tay': 2.3, 'Tam Thế': 2.98, 'Chuông gia trì': .5, 'Mõ': .45, 'Hương vòng': 3.9, 'Hộ pháp Khuyến Thiện': .5, 'Hộ pháp Trừng Ác': .5, 'Kim Cương giáp vảy': .45, 'Kim Cương áo đỏ': .45, 'Đức Thánh Hiền': .95, 'Đức Ông': .95, 'Hòm công đức': .5 };
+
 export async function diLe(m) {
     // chiChua: vào từ nút "Đi lễ chùa", không có làng bên ngoài nên lễ xong là về sạp.
     // hoi: lễ hội của ngày hôm nay (hoặc hội đang xem trước), xem xuan-le-hoi.js
@@ -290,7 +293,7 @@ export async function diLe(m) {
         diem = document.createElement('div'); diem.className = 'xuan-diem'; diem.innerHTML = KE.map((k, i) => `<button data-k="${i}">${k[0]}</button>`).join(''); nen.append(diem);
         const nut = [...diem.children]; let dangKe = -1; $v('ke').onclick = () => nut[(dangKe + 1) % nut.length].onclick(); nut.forEach((b, i) => { b.onclick = () => { dangKe = i; const [ten, x, y, z, loi, xa, ny = y - .15, rong = 0] = KE[i], h = Math.atan2(-x * .8, 5 - z * .18), ex = x + Math.sin(h) * xa * .75, ey = Math.max(2.1, Math.min(3.4, ny + .45)), ez = Math.min(-1.2, z + Math.cos(h) * xa); let goc = 48; if (rong) goc = Math.min(68, Math.max(48, 360 / Math.PI * Math.atan(rong / Math.hypot(ex - x, ey - ny, ez - z) / (nen.clientWidth / nen.clientHeight)))); S.nhin = [0, 0]; may(ex, ey, ez, x, ny, z, goc); nen.querySelector('.xuan-le h2').textContent = ten; nen.querySelector('.xuan-le [data-v=loi]').textContent = loi; nut.forEach(q => q.classList.toggle('chon', q === b)); keu(ten === 'Chuông gia trì' ? 'chuong' : ten === 'Mõ' ? 'cac' : 'giay', { vol: .7 }); if (ten === 'Chuông gia trì') c.chuong++; }; });
         const dat = () => { if (!diem?.isConnected || m.dongRoi()) return; const day = nen.querySelector('.xuan-le')?.getBoundingClientRect(), W = nen.clientWidth, dung2 = [];
-            nut.forEach((b, i) => { const [, x, y, z] = KE[i], [sx, sy, truoc] = canh.chieu(x, y, Z0 + z); let an2 = !truoc || sx < 40 || sx > W - 40 || sy < 70 || (day && sx > day.left - 30 && sx < day.right + 30 && sy > day.top - 24); if (!an2) { let yy = sy; for (let k = 0; k < 4 && dung2.some(([a, d]) => Math.abs(a - sx) < 46 && Math.abs(d - yy) < 46); k++) yy += 46; an2 = dung2.some(([a, d]) => Math.abs(a - sx) < 46 && Math.abs(d - yy) < 46); if (!an2) { dung2.push([sx, yy]); b.style.transform = `translate(${Math.round(sx)}px,${Math.round(yy)}px) translate(-50%,-50%)`; } } b.hidden = an2; });
+            nut.forEach((b, i) => { const [ten, x, y, z] = KE[i], [sx, sy, truoc] = canh.chieu(x, NHAN_Y[ten] ?? y, Z0 + z); let an2 = !truoc || sx < 40 || sx > W - 40 || sy < 70 || (day && sx > day.left - 30 && sx < day.right + 30 && sy > day.top - 24); if (!an2) { let yy = sy; for (let k = 0; k < 4 && dung2.some(([a, d]) => Math.abs(a - sx) < 46 && Math.abs(d - yy) < 46); k++) yy += 46; an2 = dung2.some(([a, d]) => Math.abs(a - sx) < 46 && Math.abs(d - yy) < 46); if (!an2) { dung2.push([sx, yy]); b.style.transform = `translate(${Math.round(sx)}px,${Math.round(yy)}px) translate(-50%,-50%)`; } } b.hidden = an2; });
             requestAnimationFrame(dat); }; dat();
         await bam($v('g'));
         diem?.remove(); diem = null; S.nhinDuoc = false; S.nhin = null; an(); het();
