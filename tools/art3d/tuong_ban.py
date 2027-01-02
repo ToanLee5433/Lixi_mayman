@@ -547,9 +547,9 @@ def _than_thanh_hien_ao(da):
     return N
 
 
-def _ban_chan(L, da):
+def _ban_chan(L, da, tai=(.035, .312, .245)):
     """Bàn chân ngửa trong lòng: gót vùi trong áo, năm ngón quay về bên trái người xem, lòng chân hướng lên ra trước."""
-    o, U, Np, W = V3(.035, .312, .245), V3(1, 0, 0), V3(0, .84, .543), V3(0, .543, -.84)
+    o, U, Np, W = V3(*tai), V3(1, 0, 0), V3(0, .84, .543), V3(0, .543, -.84)
     P = lambda u, n, w: o + U * u + Np * n + W * w
     canh = 18 if L.gan else 8
     lat = ((.125, .002, .030, .028), (.085, .0, .040, .030), (.035, -.004, .040, .024), (-.015, .0, .050, .024), (-.055, .002, .055, .022), (-.072, .003, .046, .016))

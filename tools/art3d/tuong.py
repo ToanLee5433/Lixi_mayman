@@ -311,6 +311,8 @@ def _nuong(self, v, n, c):
     nen = np.full(len(v), .4)
     for mau, k in NEN_VANG.items():
         nen[(c == np.array(mau, c.dtype)).all(axis=1)] = k
+    if getattr(self, 'nen_ao', None) is not None:                      # pho thếp còn mới: áo giữ nhiều vàng hơn
+        nen[(c == np.array(AO, c.dtype)).all(axis=1)] = self.nen_ao
     kim = getattr(self, 'kim', 1.0)
     ao_ = getattr(self, 'che_ao', 1.0)   # độ sẫm khe nếp trên áo
     mat_ = (c == np.array(DA, c.dtype)).all(axis=1) | (c == np.array(MOI, c.dtype)).all(axis=1) | (c == np.array(TOC, c.dtype)).all(axis=1)   # da mặt, tay còn thếp dày hơn và không để khe hốc mắt sẫm thành vẻ cau
@@ -701,7 +703,7 @@ def than_dung():
     # tay ngang bụng: ống rộng, vải đổ từ cẳng tay xuống quá gối thành nhiều nếp
     N.ong([(.3, 2.16, -.02), (.43, 1.97, .0), (.49, 1.7, .035), (.47, 1.47, .1)], [.08, .112, .118, .11], AO, .035, det=.85)
     N.ong([(.47, 1.47, .1), (.39, 1.41, .22), (.29, 1.41, .268)], [.095, .07, .046], AO, .025)
-    N.ong([(.47, 1.48, .09), (.53, 1.08, .05), (.55, .7, .03), (.52, .34, .02)], [.075, .11, .115, .06], AO, .03, det=.45)
+    N.ong([(.47, 1.48, .09), (.52, 1.08, .06), (.54, .68, .04), (.5, .28, .02)], [.085, .14, .15, .07], AO, .05, det=.36)
     N.ong([(.43, 1.42, .14), (.45, .98, .13), (.46, .64, .11), (.44, .42, .1)], [.07, .1, .1, .045], AO, .03, det=.45)
     N.ong([(.33, 1.37, .23), (.37, 1.02, .2), (.39, .72, .18), (.385, .54, .17)], [.05, .065, .065, .03], AO, .025, det=.5)
     xep([(.34, 1.3), (.37, 1.0), (.385, .68)])
@@ -710,33 +712,35 @@ def than_dung():
     for s in (-1, 1):                                       # mép hai vạt cà sa hai sườn, và cổ áo bắt chéo
         N.nep(N.dan([(s * .26, 1.88), (s * .25, 1.3), (s * .2, .75), (s * .25, .14)], 0.0, 14), .017, -.012)
         N.nep(N.dan([(s * .292, 1.88), (s * .285, 1.3), (s * .235, .75), (s * .29, .14)], 0.0, 14), .014, .009)
-    N.nep(N.dan([(-.13, 2.28), (-.2, 2.05), (-.19, 1.82), (-.05, 1.63), (.14, 1.55), (.27, 1.57)], 0.0, 12), .02, -.012)
-    N.nep(N.dan([(.13, 2.28), (.19, 2.05), (.23, 1.86), (.31, 1.68)], 0.0, 12), .02, -.012)
+    # vải trùm liền từ vai xuống khuỷu, tay không còn là hai ống tách khỏi thân
+    for q in (-1, 1):
+        N.ong([(q * .24, 2.2, -.03), (q * .38, 2.04, -.02), (q * .42, 1.8, .0), (q * .43, 1.56, .03)], [.075, .11, .105, .085], AO, .085, det=.8)
+    for q in (-1, 1):                                                                   # nếp dài chạy từ vai xuống tay áo
+        xep([(q * .28, 2.17), (q * .39, 1.96), (q * .43, 1.72), (q * .45, 1.52)], .012, .008)
+        xep([(q * .33, 2.06), (q * .34, 1.86), (q * .35, 1.62)], .01, .007)
+
+    def mep_x(y):                                                                       # nửa bề rộng chỗ ngực hở
+        return np.interp(y, [1.0, 1.35, 1.6, 1.85, 2.05, 2.2, 2.33], [.205, .185, .165, .148, .138, .122, .08])
+
+    hom = lambda x, y, z: np.maximum(np.abs(x) - mep_x(y), np.maximum(np.maximum(1.42 - y, y - 2.27), -z))
+    N.lom(hom, .02, .016)                                                               # ngực lõm vào giữa hai vạt
+    for q in (-1, 1):                                                                   # mép áo ngoài rủ mềm từ vai
+        ve = N.dan([(q * (float(mep_x(y)) + .022), y) for y in (2.31, 2.2, 2.05, 1.86, 1.62, 1.38, 1.14, .94)], 0.0, 12)
+        N.dai(ve, .03, -.014)
+        N.nep([(x + q * .04, y, z) for x, y, z in ve], .012, .011)
+        N.nep([(x + q * .072, y, z) for x, y, z in ve], .012, -.007)
+    N.nep(N.dan([(.17, 2.22), (.25, 2.08), (.33, 1.9), (.36, 1.74)], 0.0, 10), .022, -.013)     # vạt lật ở vai trái của tượng
+    N.nep(N.dan([(.15, 2.14), (.22, 2.0), (.29, 1.84), (.31, 1.72)], 0.0, 10), .012, .01)
+
+    for x in (-.09, -.045, 0, .045, .09):                                               # áo trong xếp ly từ nơ xuống
+        ve = N.dan([(x * .7, 1.88), (x, 1.72), (x * 1.15, 1.56), (x * 1.3, 1.44)], 0.0, 10)
+        N.nep(ve, .011, -.009)
+        N.nep([(px + .021, py, pz) for px, py, pz in ve], .01, .008)
 
     def ve_ao(L):
         V3 = lambda *p: np.array(p, float)
         vang = lambda diem, r=.0075, w=.9: L.ong(diem, r, VIEN, w, canh=6, muot=4)
 
-        def vat(diem, rong, cao=.005):                       # vạt cà sa dán theo thân, ba gờ nhỏ, viền hai mép
-            ve = np.array(N.dan(diem, cao, 16), float)
-            t = np.linspace(0, 1, len(ve))
-            d = np.gradient(ve[:, :2], axis=0)
-            d /= np.linalg.norm(d, axis=1)[:, None] + 1e-9
-
-            def diem_(u, v):
-                p = np.array([np.interp(v, t, ve[:, k]) for k in range(3)])
-                nx, ny = -np.interp(v, t, d[:, 1]), np.interp(v, t, d[:, 0])
-                q = (u - .5) * (rong[0] + (rong[1] - rong[0]) * v)
-                x, y = p[0] + nx * q, p[1] + ny * q
-                z = N.truoc(x, y)                            # None khi mép vạt trườn ra ngoài thân
-                return V3(x, y, (p[2] if z is None else max(p[2], z + cao)) + .007 * math.sin(u * 3 * PI) ** 2)
-
-            L.tam(diem_, 7, 22, AO, .5, day=.006)
-            for u, vao in ((0, .2), (1, -.2)):                  # mép vải bản rộng, liền thân vạt
-                L.tam(lambda a, v, u=u, vao=vao: diem_(u + vao * a, v) + V3(0, 0, .005), 3, 22, AO, .57, day=.004)
-
-        vat(((-.12, 2.33), (-.2, 2.17), (-.215, 1.96), (-.16, 1.76), (-.03, 1.61), (.14, 1.54), (.27, 1.57)), (.11, .15))
-        vat(((.12, 2.33), (.19, 2.15), (.22, 1.95), (.26, 1.8), (.31, 1.68)), (.1, .12))
         vang(N.dan([(-.115, 2.2), (-.125, 2.0), (-.12, 1.94)], .01, 8), .006)            # cổ áo trong
         vang(N.dan([(.115, 2.2), (.125, 2.0), (.12, 1.94)], .01, 8), .006)
         day_ = N.dan([(-.13, 1.94), (0, 1.93), (.13, 1.94)], .016, 12)                    # dải thắt và nơ
@@ -750,7 +754,7 @@ def than_dung():
 
     return [(N, 14000, 3600), (tuong_cd.Luoi(ve_ao), True, False),
             tuong_cd.tay_luoi((-.472, 1.16, .114), (0, -1, .08), (0, .05, 1), co=.14, ben=-1, k=2.05, w=.62),    # tay buông, lòng hướng ra
-            tuong_cd.tay_luoi((.27, 1.415, .287), (-1, .05, .06), (0, 1, .18), co=.2, ben=1, k=1.9, w=.62)]      # tay ngang bụng, ngửa lên
+            tuong_cd.tay_luoi((.27, 1.415, .287), (-1, .1, .08), (0, 1, .3), co=.38, ben=1, k=1.9, w=.62, beo=1.55)]      # tay ngang bụng, ngửa lên
 
 
 def than_ngoi(phap=False):
@@ -764,8 +768,8 @@ def than_ngoi(phap=False):
         N.ong([(s * .36, 1.04, -.05), (s * .41, .8, -.01), (s * .42, .56, .05)], [.09, .1, .105], AO, .07)
         if phap and s < 0:          # tay phải của pho giơ ngang vai: cẳng tay dựng lên, ống áo rủ từ cổ tay xuống gối
             N.ong([(-.42, .57, .05), (-.44, .55, .17)], [.105, .095], AO, .04)
-            N.ong([(-.44, .57, .17), (-.44, .77, .28), (-.41, .96, .31)], [.096, .068, .044], AO, .02)
-            N.ong([(-.43, .87, .26), (-.5, .68, .17), (-.52, .47, .13), (-.47, .33, .18)], [.045, .095, .11, .075], AO, .025, det=.62)
+            N.ong([(-.44, .62, .18), (-.45, .92, .29), (-.4, 1.19, .31)], [.1, .072, .044], AO, .02)
+            N.ong([(-.43, 1.08, .27), (-.5, .82, .18), (-.52, .52, .13), (-.47, .33, .18)], [.045, .095, .11, .075], AO, .025, det=.62)
         else:
             N.ong([(s * .41, .55, .08), (s * .27, .45, .24), (s * .15, .405, .3)], [.105, .078, .052], AO, .04)   # cẳng tay đưa vào lòng
             N.ong([(s * .45, .58, .02), (s * .47, .40, .1), (s * .45, .28, .18)], [.07, .1, .11], AO, .055)      # ống tay rộng rủ xuống
@@ -869,19 +873,26 @@ def than_ngoi(phap=False):
             for x, y, r in ((0, .96, .032), (0, 1.1, .022), (0, .755, .022)):
                 L.hot((x, y, N.truoc(x, y) + .004), r, VIEN, .9)
         if phap:                          # ấn thuyết pháp: ngón cái chạm ngón trỏ, ba ngón dựng, lòng hướng ra
-            tuong_cd.ban_tay_luoi(L, (-.405, .975, .318), (.03, 1, .05), (0, 0, 1), co=.1, ben=1, k=1.6, w=.6, an=True)
-            L.vong((-.41, .955, .315), .05, .045, .01, VIEN, .85)
-        for x, yy, ngang in (((1, .385, -1),) if phap else ((-1, .378, 1), (1, .409, -1))):          # tay trái người xem nằm dưới, tay kia đặt trên
-            tuong_cd.ban_tay_luoi(L, (x * .108, yy, .358), (-x, .03, .05), (0, 1, 0), co=.1, ben=ngang, k=1.12, w=.6)
-            L.ong([(x * .2, yy + .006, .3), (x * .152, yy + .002, .342), (x * .1, yy, .36)], [.045, .036, .027], DA, .52, canh=10)
-        for x in (() if phap else (-1, 1)):                          # hai đầu ngón cái chạm nhau thành vòng
-            L.ong([(x * .086, .42, .386), (x * .062, .462, .38), (x * .034, .488, .374), (x * .004, .499, .372)],
-                  [.0185, .0145, .012, .0092], DA, .62, canh=9)
+            tuong_cd.ban_tay_luoi(L, (-.398, 1.215, .318), (.05, 1, .06), (0, 0, 1), co=.16, ben=1, k=1.75, w=.6, an=True, beo=1.5)
+            L.vong((-.4, 1.19, .315), .052, .047, .01, VIEN, .85)
     N.min_ = .6
     N.min_xa, N.agg = 1.5, 3
     N.nuong = True
     gon = (np.array((.875, 1.0, .93), np.float32), (0, 0, 0))
-    return [(N, 13000, 4800, gon), (tuong_cd.Luoi(an_thien), True, False, gon)]
+    # đôi bàn tay ngửa chồng lên nhau trong lòng, nặn liền khối: ngón khép sát, ngón cái nằm xuôi, không thành quai
+    K = Nan((-.25, .3, .24), (.25, .48, .47), .0042)
+    K.nuong = True
+    K.min_ = .7
+    K.kim = .3
+    for x, yy in (((1, .384),) if phap else ((-1, .372), (1, .404))):       # x: phía cổ tay
+        K.ong([(x * .21, yy + .004, .3), (x * .15, yy, .34), (x * .1, yy, .362)], [.046, .036, .029], DA, .012)
+        K.cau((x * .068, yy, .366), (.05, .0215, .046), DA, .016)
+        for i, dai_ in enumerate((.105, .118, .112, .088)):                  # bốn ngón khép, từ ngoài vào trong
+            z = .398 - i * .0205
+            K.ong([(x * .05, yy, z), (x * (.05 - dai_ * .6), yy + .001, z), (x * (.05 - dai_), yy + .006, z - .002)],
+                  [.0128, .0118, .0096], DA, .004)
+        K.ong([(x * .095, yy + .012, .338), (x * .055, yy + .022, .326), (x * .012, yy + .02, .33)], [.019, .015, .0105], DA, .008)
+    return [(N, 13000, 4800, gon), (tuong_cd.Luoi(an_thien), True, False, gon), (K, 2600, 800, gon)]
 
 # ---------- Quan Âm nhiều tay (Chuẩn Đề) ở giữa ban Tam Bảo: đo trên ảnh chính diện chùa Keo ----------
 def _dv(a):
@@ -922,7 +933,7 @@ def ban_tay(goc, huong, phap, co=.3, ben=1, vong_=True, k=1.0, an=False):
 
 
 # ---------- Phổ Hiền cưỡi voi trắng (bên trái người xem), Văn Thù cưỡi sư tử xanh (bên phải) ----------
-NGA_MAT = (234, 204, 152, 1)      # mặt sơn trắng ngà ngả vàng, bóng
+NGA_MAT = (244, 196, 118, 1)      # mặt sơn trắng ngà ngả vàng ấm, bóng (đèn trong điện làm màu nhạt hơn dễ thành xám)
 VOI = (206, 198, 180, 1)
 NGA_VOI = (236, 228, 206, 1)
 LAM = (36, 104, 156, 1)          # khăn phủ lưng voi

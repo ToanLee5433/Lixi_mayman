@@ -16,7 +16,9 @@ export function datTamBao(dat) {
     // lớp giữa, trước ba pho Tam Thế: Quan Âm Chuẩn Đề mười hai tay
     ngoi(0, 2.55, -14.3, .86, ['than_cd', 'dau_cd', 'cd_tay'], 1.2);
     // hai góc trước: Phổ Hiền cưỡi voi trắng bên trái người xem, Văn Thù cưỡi sư tử xanh bên phải
-    for (const [x, con, mu] of [[-1.9, 'voi', 'dau_ph'], [1.9, 'su_tu', 'dau_vt']]) { dat(con, x, 1.57, -13.2, .6); ngoi(x, 1.57 + .7 * .6, -13.25, .62, ['than_cd', mu, 'tay_bt']); }
+    // ở Keo Phổ Hiền ngồi đài sen trên voi, Văn Thù ngồi thẳng trên lưng sư tử
+    dat('voi', -1.9, 1.85, -13.2, .6); ngoi(-1.9, 2.27, -13.25, .62, ['than_bt', 'dau_ph', 'tay_bt']);
+    dat('su_tu', 1.9, 1.85, -13.2, .6); for (const ten of ['than_bt', 'dau_vt', 'tay_bt']) dat(ten, 1.9, 2.27, -13.25, .62);
     // đứng trước bệ: Phật A Di Đà tiếp dẫn
     dat('dai_sen', 0, .74, -12.3, .42); dat('than_dung', 0, .74, -12.3, .8); dat('dau_phat', 0, .74 + 2.42 * .8 - 1.3 * .68, -12.3, .68);   // đầu nhỏ hơn thân cho đúng dáng người đứng
 }
@@ -272,6 +274,7 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
         }
     };
     for (const x of [-1.5, 0, 1.5]) beSau(x, 2.75, -15.35, .58, .46);
+    for (const x of [-1.9, 1.9]) { H(1.42, .27, .8, x, 1.685, -13.2, LACSON, 1); H(1.48, .032, .86, x, 1.836, -13.2, CHIVANG, 2); }   // bệ gỗ dưới voi và sư tử
     // pho Chuẩn Đề ngồi trên bệ chữ nhật ba bậc thu dần lên, mỗi bậc viền vàng
     for (const [i, w, d] of [[0, 1.62, .94], [1, 1.34, .76], [2, 1.08, .6]]) { const y0 = 2.3 + i * .09; H(w, .065, d, 0, y0 + .032, -14.3, LACSON, 1); H(w + .05, .028, d + .05, 0, y0 + .078, -14.3, CHIVANG, 2); H(w - .16, .012, .012, 0, y0 + .034, -14.3 + d / 2 + .004, VANG, 2); }
     for (const [w, y, z] of [[4.5, 1.86, -13.738], [4.1, 2.47, -14.988]]) for (const s of [-1, 1]) tam(mRong, w / 2 - .06, .34, s * w / 4, y, z);
