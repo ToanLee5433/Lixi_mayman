@@ -208,7 +208,7 @@ export function dungHoi(uCam, uT, { nhe = false } = {}) {
     const AO = ['#8a2a1c', '#5a2a6a', '#1e4a7a', '#2a6a4a', '#b06a14', '#6a3a1a', '#a8304a', '#2a2a3a', '#c89a2a', '#e8e0cc'];
 
     // ----- Trời, đất, ba hồ -----
-    { const g = new T.SphereGeometry(190, 32, 16), m = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: { uDem: U.uDem, uT }, vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: troiFS }), o = new T.Mesh(g, m); o.renderOrder = -1; o.frustumCulled = false; goc.add(o); rac.push(g, m); }
+    { const g = new T.SphereGeometry(190, 32, 16), m = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: { uDem: U.uDem, uT }, vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}', fragmentShader: troiFS }), o = new T.Mesh(g, m); o.renderOrder = -1; o.frustumCulled = false; goc.add(o); rac.push(g, m); }
     // Đất, ba hồ, toàn bộ nhà cửa, cây và biển theo mặt bằng chùa (xuan-keo-so-do.js).
     const nuoc = new T.ShaderMaterial({ uniforms: U, vertexShader: 'varying vec3 vW,vN;void main(){vN=vec3(0.,1.,0.);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}', fragmentShader: nuocFS }); rac.push(nuoc);
     const keo = dungKeo({ goc, luoi, nhom, rac, nhe, nuoc });
