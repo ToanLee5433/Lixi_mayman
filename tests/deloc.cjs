@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const source = ['ai.js', 'deloc-brain.js'].map(f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8')).join('\n');
+const source = ['ai.js', 'tu-lieu-tet.js', 'deloc-brain.js'].map(f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8')).join('\n');
 const load = () => vm.runInNewContext(source + '\nDeLocBrain', {});
 const now = Date.UTC(2026, 11, 24, 5);
 const say = text => load().answer(text, now);
@@ -53,5 +53,22 @@ assert.equal(brain.cleanName('<img src=x>'), 'img srcx');
 for (const [hoiGi, chu] of [['cúng ông táo ngày nào, cúng cái gì', /23 tháng Chạp.*30\/1\/2027/], ['rứa mùng 2 đi mô', /ngoại/], ['sao tết lại kiêng quét nhà vậy dê', /tài lộc/], ['mâm ngũ quả miền bắc gồm những quả gì', /chuối/], ['miền nam mâm ngũ quả có quả gì', /mãng cầu/]]) {
     const dap = say(hoiGi); assert.ok(dap.chac, hoiGi); assert.match(dap.text, chu, hoiGi);
 }
-for (const hoiGi of ['kể chuyện ông táo cho con nghe', 'mùng 2 này tui buồn quá', 'viết thơ về mâm ngũ quả miền bắc']) assert.doesNotMatch(say(hoiGi).text, /tháng Chạp|Tết mẹ|Nải chuối/, hoiGi);
+for (const hoiGi of ['mùng 2 này tui buồn quá', 'viết thơ về mâm ngũ quả miền bắc']) assert.doesNotMatch(say(hoiGi).text, /tháng Chạp|Tết mẹ|Nải chuối/, hoiGi);
+// Sự tích, công thức có định lượng, chúc đùa: đáp từ tư liệu, và nhường AI khi hỏi kiểu khác.
+for (const [hoiGi, chu] of [['kể chuyện ông táo cho con nghe', /Trọng Cao.*Phạm Lang.*hai ông một bà/s], ['vì sao tết người ta dựng cây nêu', /áo cà sa.*lá dứa/s],
+    ['sự tích bánh chưng', /Lang Liêu/], ['kho thịt hột vịt cho 10 người cần bao nhiêu', /cho 10 người: 1,7 kg thịt ba rọi, 10 quả/], ['gói 5 cái bánh chưng thế nào', /cho 5 cái: 2,3 kg gạo nếp/],
+    ['câu chúc xéo cho đứa bạn ế', /chúc/i], ['chúc vui vui cho đồng nghiệp hay đi trễ', /giờ|dậy|kẹt xe|tới sớm/]]) {
+    const dap = say(hoiGi); assert.ok(dap.chac, hoiGi); assert.match(dap.text, chu, hoiGi);
+}
+for (const hoiGi of ['vì sao bánh chưng bị lại gạo', 'cách làm bánh chưng chay', 'kể chuyện cười về ông táo', 'chúc các bạn năm mới vui vẻ', 'viết câu chúc hài cho thằng Tuấn ham ăn', 'chúc xéo ông nội một câu'])
+    assert.doesNotMatch(say(hoiGi).text, /Lang Liêu|Trọng Cao|gạo nếp|tổ tiên|sổ lộc|Chúc bạn/, hoiGi);
+const noi = load();
+assert.match(noi.answer('công thức mứt dừa', now).text, /cho 10 người: 1 kg cùi dừa/);
+assert.match(noi.answer('làm gấp đôi thì sao', now).text, /cho 20 người: 2 kg cùi dừa bánh tẻ, 1 kg đường/);
+const dua = noi.answer('chúc đám bạn một câu lầy lầy', now).text;
+assert.notEqual(noi.answer('câu khác đi', now).text, dua);
+assert.match(noi.answer('thêm câu nữa', now).text, /chúc/i);
+assert.match(say('làm nem rán cho 6 người thì cần gì').text, /600 g thịt nạc vai/);
+assert.match(say('ý nghĩa của việc mừng tuổi là gì').text, /^Mừng tuổi là mừng/);
+assert.match(say('kiếm câu chúc lầy cho đứa bạn mê ngủ nướng').text, /ngủ|dậy|gối|hạ nêu|mơ/);
 console.log('Dê Lộc tests passed.');

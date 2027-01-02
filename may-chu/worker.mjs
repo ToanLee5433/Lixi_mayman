@@ -1,5 +1,6 @@
 // Máy chủ AI cho Lì Xì May Mắn. Lời nhắc hệ thống nằm ở đây để không ai mượn máy chủ làm việc khác.
 // Không lưu, không ghi log nội dung người dùng gõ.
+import TuLieuTet from '../tu-lieu-tet.js'; // cùng một tư liệu với trang: sự tích, công thức có định lượng
 const MODEL = '@cf/google/gemma-4-26b-a4b-it';
 const MODEL_DU = '@cf/aisingapore/gemma-sea-lion-v4-27b-it';
 const TRANG = ['https://lixi-may-man.web.app', 'https://lixi-may-man.firebaseapp.com'];
@@ -150,15 +151,17 @@ export const laToan = tin => TOAN.test(cauVua(tin));
 const DAN_THEM = [
     [BUON, 'Người này đang buồn hay bực. Nói như một người bạn đang ngồi nghe. Câu đầu đáp đúng chuyện cụ thể họ vừa kể, bằng lời của mình, đừng mở bằng "Bạn đang thấy". Câu sau hỏi thăm đúng chuyện đó, hoặc gợi một việc nhỏ làm được ngay. Không đùa, không chúc vui, không nói "đừng buồn", không khuyên chung chung kiểu dọn dẹp, nghe nhạc, không rủ chơi; lenh để "", trừ khi họ tự xin chơi. '],
     [TOAN, 'Gặp phép tính thì nói phép tính trước, ví dụ "mười trừ bốn còn sáu", rồi mới kết luận. '],
-    [/\b(ke|chuyen|truyen|co tich|su tich|cong thuc|cach lam|cach nau|mon|xeo|ca khia|troll)\b/, 'Nếu được nhờ kể chuyện hay sự tích: 6 đến 8 câu ngắn, có mở, có thắt, có kết, nhân vật có tên; sự tích thì kể tới đoạn kết; xin ngắn thì 4 câu vẫn đủ kết. Chuyện cười thì dựng tình huống rồi chốt một câu bất ngờ. Công thức thì đủ nguyên liệu kèm lượng, các bước theo thứ tự, một mẹo nhỏ. Chúc xéo thì có một hình ảnh cụ thể buồn cười, không chê ngoại hình. Những loại này được dài tới 150 chữ. '],
+    [/\b(ke|chuyen|truyen|co tich|su tich|cong thuc|cach lam|cach nau|mon|xeo|ca khia|troll)\b/, 'Nếu được nhờ kể chuyện hay sự tích: 6 đến 8 câu ngắn, có mở, có thắt, có kết, nhân vật có tên; sự tích thì kể tới đoạn kết; xin ngắn thì 4 câu vẫn đủ kết. Chuyện cười thì dựng tình huống rồi chốt một câu bất ngờ. Công thức thì nói cho mấy người ăn, đủ nguyên liệu kèm lượng, các bước theo thứ tự, một mẹo nhỏ. Chúc xéo thì có một hình ảnh cụ thể buồn cười, không chê ngoại hình. Những loại này được dài tới 150 chữ. '],
+    [/\b(ca khia|troll|xeo|choc|lay|lay loi|vui vui|cau chuc hai|hai huoc)\b/, 'Câu chúc đùa: nửa đầu chúc tử tế, nửa sau bẻ lái đúng vào tật được kể, thành một cảnh cụ thể buồn cười, ví dụ "Chúc bạn tiền vô như nước, rồi cho nước chảy một ít về lại túi tui nha". Nghĩ câu mới, đừng chép ví dụ. '],
     [/\b(chuc|tho|viet|cau doi|ngan|chuyen|ke)\b/, 'Làm đúng yêu cầu: giới hạn số chữ thì đếm; thơ 4 câu là 4 dòng ngăn bằng \\n, có vần; xin ngắn hơn thì còn chừng một nửa; nhờ viết lời chúc thì chỉ trả đúng một lời chúc, không mày tao. '],
     [/\b(hoi|giuc|che|ho hang|co|di|chu|bac|thim|mo|luong|nguoi yeu|cuoi|lay vo|lay chong)\b/, 'Bị họ hàng hỏi xoáy thì đưa luôn một câu đáp khéo trong ngoặc kép. ']
 ];
 const HOI_NGAY = /\b(tet|giao thua|mung|mong|ong tao|ong cong|chap|gieng|banh|mai|dao|ram|nam moi|ngay|bao gio|khi nao|am lich)\b/;
 /** Lời dặn cho trợ lý, ghép theo hai câu người dùng vừa nói. */
 export function loiDan(tin, ve, now = Date.now()) {
-    const vua = cauVua(tin);
-    return homNay(now) + (HOI_NGAY.test(vua) ? SO_TAY_GON : '') + WEB + soCan(tin, ve) + ' ' + TRO_LY + ' ' + DAN_THEM.filter(([re]) => re.test(vua)).map(d => d[1]).join('') + CHUNG_GON;
+    const vua = cauVua(tin), tl = TuLieuTet.tuLieu(vua);
+    return homNay(now) + (HOI_NGAY.test(vua) ? SO_TAY_GON : '') + WEB + soCan(tin, ve) + ' ' + TRO_LY + ' ' + DAN_THEM.filter(([re]) => re.test(vua)).map(d => d[1]).join('') +
+        (tl ? 'Tư liệu đã kiểm, hỏi tới thì dựa đúng vào đây, đừng thêm chi tiết lạ: ' + tl + ' ' : '') + CHUNG_GON;
 }
 /** Lượt cũ chỉ giữ ba cặp, lời Dê ở lượt xa thì cắt ngắn: đủ hiểu "cái đó" mà đỡ tốn hạn mức. */
 export const lichGon = tin => tin.slice(-7).map((m, i, a) => m.vai === 'model' && i < a.length - 2 ? { ...m, chu: m.chu.slice(0, 200) } : m);
