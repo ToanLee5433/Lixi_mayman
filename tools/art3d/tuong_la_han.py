@@ -268,9 +268,9 @@ def than(K, S, p, muc):
             if p.get('goi'):                              # cà sa phủ gối đổ thành vạt rộng xuống bệ
                 N.ong([(s * .36, g_ - .02, .22), (s * .40, g_ * .55, .25), (s * .40, .07, .30)], [.085, .125, .150], ao, .05, det=.75)
                 N.ong([(s * .34, g_ * .80, .27), (s * .17, g_ * .34, .30), (s * .02, .09, .33)], [.055, .075, .065], ao, .06, det=.7)
-                N.ong([(s * .36, g_ - .06, .27), (s * .37, .075, .39)], [.055, .072], ao, .05)          # ống chân gối dựng
-                N.ong([(-s * .06, .20, .17), (-s * .07, .075, .36)], [.085, .068], ao, .06)              # lòng áo phủ chân
-                N.ong([(s * .38, .07, .36), (0, .072, .38), (-s * .34, .07, .30)], [.064, .066, .062], ao, .05)
+                N.ong([(s * .36, g_ - .07, .25), (s * .37, .065, .35)], [.042, .052], ao, .04)          # ống chân gối dựng
+                N.ong([(-s * .06, .18, .15), (-s * .07, .062, .32)], [.068, .048], ao, .05)              # lòng áo phủ chân
+                N.ong([(s * .38, .055, .32), (0, .056, .33), (-s * .34, .06, .27)], [.044, .046, .048], ao, .04)
     else:                                                 # buông chân
         y = cao_ghe
         N.cau((0, y + .14, .03), (.34, .15, .24), ao, .06)
@@ -369,7 +369,7 @@ def than(K, S, p, muc):
         z0 = None
         for u in np.linspace(-1, 1, nu_):
             x = dx(y) + u * w
-            z = truoc_san(N, x, y, .0045, z0 if z0 is not None else .1)
+            z = truoc_san(N, x, y, .0045 if muc > .8 else .018, z0 if z0 is not None else .1)
             z0 = z
             if p.get('gay'):                                  # người già gầy: hằn xương sườn
                 z += .008 * max(0, math.sin((y - cao_ghe) * 150 + abs(u) * 2.2)) * min(1, abs(u) * 2.5) * (q < .75) - .004
