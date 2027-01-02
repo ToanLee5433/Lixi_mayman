@@ -3,8 +3,8 @@
 // dungDenThanh(U) trả { vat, nhom: { tuongDong, phuQuoc, thieuHuong, giaRoi, nguaHong, nguaBach, longDinh, chapKich, thieuTa, thieuHuu, thuyenRong } },
 // mỗi cụm gốc ở giữa sàn, mặt trước nhìn +z, đơn vị mét.
 import * as T from './three.js?v=188';
-import { tai } from './chay-canh.js?v=sua1';
-import { vatVS, vatFS } from './xuan-chua.js';
+import { tai } from './chay-canh.js?v=viec1';
+import { vatVS, vatFS } from './xuan-chua.js?v=cd21';
 
 export const napKho = (nhe, goc = '') => tai(null, `${goc}art/3d/den-thanh${nhe ? '-nhe' : ''}.bin?v=den8`);
 

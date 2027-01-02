@@ -4,8 +4,9 @@
 // Dựng bằng mã, đặt xa làng và xa gian chùa; chỉ tải khi đi lễ hoặc xem hội.
 // Nhà cửa, sân, hồ, cây nằm ở xuan-keo-nha.js; tệp này lo trời, nước, người và trò hội.
 import * as T from './three.js?v=188';
-import { tho, hop, tien, tru, cau, ong, cung } from './xuan-chua.js?v=cd20';
-import { dungKeo } from './xuan-keo-nha.js?v=cd20';
+import { tho, hop, tien, tru, cau, ong, cung } from './xuan-chua.js?v=cd21';
+import { dungKeo } from './xuan-keo-nha.js?v=cd21';
+import { bayDen } from './xuan-den-bay.js?v=cd21';
 
 export const ZH = -600;
 const PI = Math.PI;
@@ -307,7 +308,9 @@ export function dungHoi(uCam, uT, { nhe = false } = {}) {
     nhom(t => { t.them(tien([[0, .6], [.4, .62], [.52, .98], [.4, 1.34], [0, 1.36]], 12), '#a8241a', 1, { p: [4.2, 0, -5] }); nguoi(t, 4.2, 0, -4, PI, { ao: '#b8241c', mauMu: '#b8241c', tay: 'truoc' }); for (const x of [-3.6, 3.6]) for (const z of [-16, -11, -6]) { t.them(ong([[x, 0, z], [x, 1.25, z]], .03, 4), '#6a4020', 0); t.them(cau(8), '#ff7a2a', 3, { p: [x, 1.42, z], s: [.17, .21, .17] }); } }, dem);
 
     const S0 = 66;   // đầu đoàn rước lúc mở màn đứng ở mạn Đông bờ hồ
-    let lucVao = null;
+    let lucVao = null, den = null;
+    // Đồ thờ đền Thánh tải sau, không bắt người chơi đợi ở cổng.
+    keo.san.then(() => bayDen(goc, { vat, rac, uCam, uT })).then(x => { den = x; const tam = keo.anTam(); if (tam) tam.visible = false; daDoi = -1; }).catch(e => console.warn('Chưa tải được đồ thờ đền Thánh', e));
     return {
         goc, san: keo.san,
         batDau() { lucVao = null; },
@@ -319,7 +322,8 @@ export function dungHoi(uCam, uT, { nhe = false } = {}) {
             const laDem = c.hoi === 'thu' && c.dem; U.uDem.value += ((laDem ? 1 : 0) - U.uDem.value) * .08;
             phuon.visible = c.hoi === 'thu' || c.hoi === 'phuon'; xuan.visible = c.hoi === 'xuan'; thu.visible = c.hoi === 'thu' && !laDem; dem.visible = laDem;
             keo.sang(U.uDem.value); keo.cua(c.hoi === 'thu');
-            keo.le(!!(c.hoi || c.leHoi)); for (const g of nguaHien) g.visible = !(c.hoi === 'thu' && !c.dem);
+            keo.le(!!(c.hoi || c.leHoi)); const coNgua = !(c.hoi === 'thu' && !c.dem); for (const g of nguaHien) g.visible = coNgua && !den;
+            if (den) { for (const g of den.ngua) g.visible = coNgua; den.den.visible = uCam.value.z - ZH < -24; den.theoMay(); }   // đứng ngoài xa thì khỏi vẽ đồ trong đền
             const theoDe = !c.hoi && c.de; if (theoDe) U.uDe.value.set(c.de.x, c.de.y, c.de.z); doiVat(!!theoDe);
             coG.visible = !!c.hoi; thuong.visible = !c.hoi; dam.forEach((g, i) => { g.visible = !!c.hoi; g.position.y = Math.abs(Math.sin(t * (2.2 + i * .35) + i * 1.9)) * .045; });
             if (xuan.visible) {

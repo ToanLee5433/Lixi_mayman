@@ -5,8 +5,8 @@
 // Phần dựng giản lược: chạm khắc, vì kèo chi tiết, đồ thờ; nhà Tổ, nhà Mẫu, nhà Tứ Ân và vườn tháp chỉ ước theo ảnh trên cao.
 // Nội dung thắp hương theo biển đỏ chụp tại chùa 12/2025 (ảnh che mất một phần chữ).
 import * as T from './three.js?v=188';
-import { tho, hop, tien, tru, cau, ong, cung } from './xuan-chua.js?v=cd20';
-import { HO } from './xuan-keo-so-do.js?v=cd20';
+import { tho, hop, tien, tru, cau, ong, cung } from './xuan-chua.js?v=cd21';
+import { HO } from './xuan-keo-so-do.js?v=cd21';
 
 const PI = Math.PI;
 const GO = '#6a4a34', GO_DAM = '#3e2a1e', GO_BAC = '#85705c', DA_ = '#a29d92', DA_DAM = '#77736a', NGOI = '#9c4a2c', NGOI_CU = '#7d3f2a', NOC = '#8d877a', VOI = '#cfc7b6';
@@ -200,7 +200,7 @@ export function dungKeo({ goc, luoi, nhom, rac, nhe = false, nuoc }) {
     let hat = 11; const r = () => (hat = (hat * 16807) % 2147483647) / 2147483647, chon = a => a[Math.floor(r() * a.length)];
 
     const la_ = [];   // hai cánh cửa giữa tam quan nội
-    let doLe = null, doCat = null;   // đồ lễ bày ra ngày lễ, và lúc cất
+    let doLe = null, doCat = null, anTam = null;   // đồ lễ bày ra ngày lễ, và lúc cất
     // Dựng từng khối rồi trả máy cho trình duyệt một nhịp, điện thoại yếu không đứng hình lúc mở chùa.
     let lan = 0, bien = null;
     const nghi = () => new Promise(r => setTimeout(r));
@@ -333,8 +333,10 @@ export function dungKeo({ goc, luoi, nhom, rac, nhe = false, nuoc }) {
         ongMuong(nha, { z: -58.1, w: 4.8, d: 6.53, h: 2.0, hCai: 2.82, caoMai: 1.75, cotTrong: 1.1, cuaGian: [2], hien: .7, song: true, nhe });
         toa(nha, { z: -64.4, w: 7, d: 6, gian: 3, h: 2.0, hCai: 2.9, caoMai: 2.6, cuaGiua: 3, nhac: .6, nen: .49, mau: NGOI_CU, nhe });   // Thượng Điện: nền cao 0,7 m, cửa đóng
         // Giá Roi: nhang án, lư hương, giá chiêng hai đầu, đại tự và câu đối (đồ bày quanh năm)
-        nha.them(hop(1.7, .8, .6), '#8f150f', 1, { p: [0, .7, -46.6] }); nha.them(hop(1.9, .1, .7), '#f0b448', 2, { p: [0, 1.14, -46.6] }); nha.them(tien([[0, 1.18], [.14, 1.2], [.22, 1.38], [0, 1.44]], 10), '#b9883a', 2, { p: [0, 0, -46.6] });
-        for (const s of [-1, 1]) { nha.them(cau(10), '#c89a30', 2, { p: [s * 5.2, 1.3, -46.4], s: [.4, .4, .08] }); for (const d of [-.5, .5]) nha.them(ong([[s * 5.2 + d, .3, -46.4], [s * 5.2 + d, 1.9, -46.4]], .04, 4), '#6a2a14', 1); nha.them(ong([[s * 5.2 - .5, 1.9, -46.4], [s * 5.2 + .5, 1.9, -46.4]], .04, 4), '#6a2a14', 1); }
+        // án tạm bằng khối: xuan-den-bay.js ẩn đi khi đồ thờ đã nặn tải xong (mất mạng thì vẫn còn án)
+        anTam = nhom(t => { t.them(hop(1.7, .8, .6), '#8f150f', 1, { p: [0, .7, -46.6] }); t.them(hop(1.9, .1, .7), '#f0b448', 2, { p: [0, 1.14, -46.6] }); t.them(tien([[0, 1.18], [.14, 1.2], [.22, 1.38], [0, 1.44]], 10), '#b9883a', 2, { p: [0, 0, -46.6] });
+            t.them(hop(1.0, .9, 1.0), '#8f150f', 1, { p: [0, .75, -52.4] }); });
+        for (const s of [-1, 1]) { nha.them(cau(10), '#c89a30', 2, { p: [s * 4.4, 1.3, -46.4], s: [.4, .4, .08] }); for (const d of [-.5, .5]) nha.them(ong([[s * 4.4 + d, .3, -46.4], [s * 4.4 + d, 1.9, -46.4]], .04, 4), '#6a2a14', 1); nha.them(ong([[s * 4.4 - .5, 1.9, -46.4], [s * 4.4 + .5, 1.9, -46.4]], .04, 4), '#6a2a14', 1); }
         nha.them(hop(2.4, .56, .1), '#c08a30', 2, { p: [0, 2.16, -42.75] }); nha.them(hop(2.16, .36, .12), '#6a1a10', 1, { p: [0, 2.16, -42.73] });
         for (const x of [-1.34, 1.34, -3.6, 3.6]) nha.them(hop(.17, 1.4, .04), '#8f150f', 1, { p: [x, 1.35, -42.66] });
         // Hai bộ bát bửu là đồ lễ: ngày lễ bày hai bên nhang án Giá Roi, ngày thường cất trên giá ở hai gian đầu Thiêu Hương
@@ -343,7 +345,7 @@ export function dungKeo({ goc, luoi, nhom, rac, nhe = false, nuoc }) {
         doCat = nhom(t => { for (const s of [-1, 1]) { const x = s * 4.7; for (let i = 0; i < 4; i++) batBuu(t, x + (i - 1.5) * .25, -54.2, .3, 1.75); for (const y of [.55, 1.35]) t.them(hop(1.15, .07, .12), '#6a2a14', 1, { p: [x, y, -54.2] }); for (const d of [-.56, .56]) t.them(hop(.08, 1.1, .3), '#6a2a14', 1, { p: [x + d, .85, -54.2] }); } });
         doLe.visible = false;
         // Thiêu Hương: án bát hương công đồng có mái nhỏ
-        nha.them(hop(1.0, .9, 1.0), '#8f150f', 1, { p: [0, .75, -52.4] }); for (const x of [-.42, .42]) for (const z of [-.42, .42]) nha.them(ong([[x, 1.2, -52.4 + z], [x, 1.8, -52.4 + z]], .045, 5), '#f0b448', 2); mai(nha, { y: 1.8, z: -52.4, w: 1.5, d: 1.5, cao: .42, mau: '#8f150f', nhac: .3, kim: false, nhe: true });
+        for (const x of [-.42, .42]) for (const z of [-.42, .42]) nha.them(ong([[x, 1.2, -52.4 + z], [x, 1.8, -52.4 + z]], .045, 5), '#f0b448', 2); mai(nha, { y: 1.8, z: -52.4, w: 1.5, d: 1.5, cao: .42, mau: '#8f150f', nhac: .3, kim: false, nhe: true });
         // Phụ Quốc: hai vườn nhỏ, mỗi bên một bể nước 5,5 × 3,8 m
         for (const s of [-1, 1]) { nha.them(hop(3.85, .5, 2.66), DA_, 8, { p: [s * 5.25, .25, -58.1] }); nha.them(hop(3.45, .04, 2.26), '#27505a', 1, { p: [s * 5.25, .51, -58.1] }); }
 
@@ -352,7 +354,7 @@ export function dungKeo({ goc, luoi, nhom, rac, nhe = false, nuoc }) {
             const GZ = -75.5; // chừa sân giữa Thượng Điện và gác chuông như trong ảnh chụp
             nha.them(hop(6.6, .4, 6.9), DA_, 8, { p: [0, .2, GZ] }); nha.them(hop(6.9, .16, 7.2), DA_DAM, 8, { p: [0, .08, GZ] }); for (let i = 0; i < 2; i++) nha.them(hop(1.4, .13, .3), DA_, 8, { p: [0, .07 + (1 - i) * .13, GZ + 3.6 + i * .27] });
             for (const x of [-1.25, 1.25]) for (const z of [-1.3, 1.3]) { nha.them(tien([[0, 0], [.46, 0], [.4, .18], [.3, .3], [0, .3]], 12), DA_, 8, { p: [x, .4, GZ + z] }); nha.them(ong([[x, .66, GZ + z], [x * .95, 3.6, GZ + z * .95], [x * .9, 6.9, GZ + z * .9]], u => .25 - .09 * u, 9), GO, 6); }
-            const GO_XAM = '#74665a', GO_XAM_DAM = '#4c423a';
+            const GO_XAM = '#5c4738', GO_XAM_DAM = '#3a2b21', NGOI_GAC = '#6c3524';   // gỗ lim bạc nắng ngả nâu, ngói loang rêu sẫm (ảnh hiện trạng)
             const quanh = (nuaX, nuaZ, y, cao, buoc, lan, cacMat = [-nuaZ, nuaZ]) => {
                 for (let x = -nuaX; x <= nuaX + .01; x += nuaX * 2 / Math.round(nuaX * 2 / buoc)) for (const z of cacMat) nha.them(hop(.08, cao, .08), GO_BAC, 6, { p: [x, y + cao / 2, GZ + z] });
                 for (let z = -nuaZ; z <= nuaZ + .01; z += nuaZ * 2 / Math.round(nuaZ * 2 / buoc)) for (const s of [-nuaX, nuaX]) nha.them(hop(.08, cao, .08), GO_BAC, 6, { p: [s, y + cao / 2, GZ + z] });
@@ -369,16 +371,18 @@ export function dungKeo({ goc, luoi, nhom, rac, nhe = false, nuoc }) {
             const cotGac = (nua, y0, y1) => { for (const x of [-nua, 0, nua]) for (const z of [-nua, 0, nua]) if (x || z) nha.them(ong([[x, y0, GZ + z], [x, y1, GZ + z]], .12, 6), GO_XAM, 6); };
             // Sàn tầng hai cao 3,92 m (5,7 × 5,9 m), tầng ba 6,46 m (3,6 × 3,8 m), thượng lương khoảng 11,5 m
             // Mái đua vừa phải và đặt cao theo ảnh chụp, để thấy rõ diềm, lan can, cột và các lớp đấu củng giữa ba tầng mái.
-            mai(nha, { y: 2.25, z: GZ, w: 8.3, d: 8.5, cao: .82, chia: .999, nhac: .5, kim: false, nhe, day: true });
+            mai(nha, { y: 2.25, z: GZ, w: 8.3, d: 8.5, cao: .82, chia: .999, nhac: .5, kim: false, nhe, day: true, mau: NGOI_GAC });
             // tầng hai: ván cổ mái, diềm chạm, lan can, cột, đấu củng, mái
             for (const s of [-1, 1]) { nha.them(hop(3.9, .46, .06), GO_DAM, 6, { p: [0, 2.72, GZ + s * 2.0] }); nha.them(hop(.06, .46, 4.06), GO_DAM, 6, { p: [s * 1.95, 2.72, GZ] }); }
-            nha.them(hop(3.98, .16, 4.13), GO_DAM, 6, { p: [0, 3.14, GZ] }); for (const s of [-1, 1]) { nha.them(hop(4.04, .3, .08), GO_BAC, 6, { p: [0, 3.0, GZ + s * 2.08] }); nha.them(hop(.08, .3, 4.2), GO_BAC, 6, { p: [s * 2.02, 3.0, GZ] }); }
+            nha.them(hop(3.98, .16, 4.13), GO_DAM, 6, { p: [0, 3.14, GZ] }); for (const s of [-1, 1]) { nha.them(hop(4.04, .3, .08), GO_XAM, 6, { p: [0, 3.0, GZ + s * 2.08] }); nha.them(hop(.08, .3, 4.2), GO_XAM, 6, { p: [s * 2.02, 3.0, GZ] }); }
+            // dải chạm nổi dưới lan can tầng hai: từng ô hoa lá xen gờ
+            for (let i = -6; i <= 6; i++) for (const s of [-1, 1]) { nha.them(cau(6), GO_BAC, 6, { p: [i * .31, 3.0, GZ + s * 2.13], s: [.11, .1, .03] }); nha.them(cau(6), GO_BAC, 6, { p: [s * 2.07, 3.0, GZ + i * .32], s: [.03, .1, .11] }); }
             quanh(1.93, 2.0, 3.22, .52, .17, true); cotGac(1.7, 3.2, 5.0); quanh(1.6, 1.66, 3.8, .55, .34, false); dui(1.72, 1.77, 4.4, 4);
-            mai(nha, { y: 5.08, z: GZ, w: 6.5, d: 6.7, cao: .6, chia: .999, nhac: .45, kim: false, nhe, day: true });
+            mai(nha, { y: 5.08, z: GZ, w: 6.5, d: 6.7, cao: .6, chia: .999, nhac: .45, kim: false, nhe, day: true, mau: NGOI_GAC });
             // tầng ba và mái trên cùng (nóc chạy Bắc Nam nên đầu hồi tam giác ngó ra sân)
             nha.them(hop(2.5, .14, 2.65), GO_DAM, 6, { p: [0, 4.92, GZ] }); cotGac(1.08, 4.95, 6.85); quanh(1.22, 1.3, 5.4, .36, .16, true); quanh(1.0, 1.06, 5.8, .36, .3, false); dui(1.1, 1.16, 6.12, 4);
             nha.them(hop(2.41, .1, 2.5), GO_DAM, 6, { p: [0, 6.12, GZ] });   // sàn thượng lương, khuất trong mái trên cùng
-            mai(xoay(nha, PI / 2, 0, GZ), { y: 6.86, w: 5.9, d: 5.7, cao: 1.38, chia: .34, nhac: .45, nhe, day: true });
+            mai(xoay(nha, PI / 2, 0, GZ), { y: 6.86, w: 5.9, d: 5.7, cao: 1.38, chia: .34, nhac: .45, nhe, day: true, mau: NGOI_GAC });
             // khánh đá tầng một, chuông lớn tầng hai, chuông nhỏ tầng trên
             nha.them(ong([[-.85, 2.0, GZ + 1.35], [.85, 2.0, GZ + 1.35]], .06, 5), GO_DAM, 6); nha.them(tien([[0, 0], [.42, .02], [.3, .27], [.07, .42], [0, .42]], 12), '#6a7068', 8, { p: [0, 1.28, GZ + 1.35], s: [1, 1, .14] }); for (const x of [-.16, .16]) nha.them(ong([[x, 1.64, GZ + 1.35], [x, 2.0, GZ + 1.35]], .012, 3), '#3a2a1a', 0);
             nha.them(tien([[.3, 0], [.26, .22], [.24, .72], [.17, 1.1], [.06, 1.26], [0, 1.26]], 14), DONG, 1, { p: [0, 3.24, GZ + 1.3] }); // chuông lớn đúc 1698, tầng hai: cao 1,8 m
@@ -460,7 +464,7 @@ export function dungKeo({ goc, luoi, nhom, rac, nhe = false, nuoc }) {
         };
         for (const s of [-1, 1]) {
             vuonDai(s * 5.4, -32.9, 2.3, 10.8); dai(s * 5.4, -29.4, 1.5); dai(s * 5.4, -35.4, 1.3);   // vườn đại 3,25 × 15,45 m
-            dai(s * 10.5, -39.6, 1.2); dai(s * 8.3, -67.6, 1.5); la(s * 7.6, .42, -58.1, .34, .3, '#3e6a2e');
+            dai(s * 10.5, -39.6, 1.2); dai(s * 10.6, -70.2, 1.5); la(s * 7.6, .42, -58.1, .34, .3, '#3e6a2e');
         }
         /** Bụi cắt tròn. */
         const bui = (x, z, to = .42) => { cay.them(cau(8), '#3f6c30', 7, { p: [x, to * .92, z], s: [to, to * .86, to] }); cay.them(tru(.07, .07, to * .4, 5), '#4a3626', 6, { p: [x, 0, z] }); };
@@ -495,7 +499,7 @@ export function dungKeo({ goc, luoi, nhom, rac, nhe = false, nuoc }) {
     })();
     let mo = 0;
     /** sang: làm tối biển về đêm; cua: mở (true) hay đóng hai cánh cửa giữa tam quan nội. */
-    return { san, lan: () => lan, sang: k => bien?.sang(k), le(bat) { if (doLe) { doLe.visible = bat; doCat.visible = !bat; } }, cua(m) { mo += ((m ? 1 : 0) - mo) * .08; for (const [g, s] of la_) g.rotation.y = -s * 1.45 * mo; } };
+    return { san, anTam: () => anTam, lan: () => lan, sang: k => bien?.sang(k), le(bat) { if (doLe) { doLe.visible = bat; doCat.visible = !bat; } }, cua(m) { mo += ((m ? 1 : 0) - mo) * .08; for (const [g, s] of la_) g.rotation.y = -s * 1.45 * mo; } };
 }
 
 /** Biển chữ: ba biển thật của chùa (đỏ, xanh) và các biển chỉ đường kiểu gỗ. Gộp chung một ảnh, một lệnh vẽ. */
