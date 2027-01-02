@@ -303,7 +303,7 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
     // Tượng nặn tải theo gói từng khu: bản nhẹ hiện ngay, máy khoẻ thay bản đẹp sau, lần lượt để khỏi tranh đường truyền
     let hang = Promise.resolve();
     const napTuong = (goiTen, xep) => {
-        const lay = (duoi, khuc) => taiGoi(null, `art/3d/${goiTen}${duoi}.bin?v=cd22`).then(kho => {
+        const lay = (duoi, khuc) => taiGoi(null, `art/3d/${goiTen}${duoi}.bin?v=cd23`).then(kho => {
             const cac = [];
             xep((ten, x, y, z, co, ngang = 1) => { for (const q of kho[ten] || []) if (q.n === khuc) { const m = new T.Mesh(q.g, matTuong); m.position.set(x, y, z); m.scale.set(co * ngang, co, co * ngang); trong.add(m); cac.push(m); } });
             return cac;
@@ -530,8 +530,10 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
             });
             gQ.attributes.co.needsUpdate = true; if (dot > dotCu) { for (const n of ngon) if (n.dot > dotCu && n.dot <= dot) moi?.(n.x, n.y, n.z + Z0); } dotCu = dot;
             // Đèn lồng ngoài hiên và quầng sáng bàn Phật
-            ds.push([-2.6, 3.2, Z0 + 1.6, 4.6], [2.6, 3.2, Z0 + 1.6, 4.6], [0, 4.4, Z0 - 13.6, 5.2 + 1.6 * (c.sang || 0)], [0, 3.6, Z0 - 8.6, 4.4 + 3.2 * (c.sang || 0)], [0, 4.6, Z0 - 3.4, 6.5]);
-            const p = [c.x || 0, 1.5, Z0 + (c.z || 0)]; ds.sort((a, b) => b[3] / (1 + Math.hypot(b[0] - p[0], b[2] - p[2]) * .18) - a[3] / (1 + Math.hypot(a[0] - p[0], a[2] - p[2]) * .18)); denU.fill(0); ds.slice(0, DEN).forEach((d, i) => denU.set(d, i * 4));
+            const cam = uCam.value; if (cam.z > Z0 - 1.5) ds.push([-2.6, 3.2, Z0 + 1.6, 4.6], [2.6, 3.2, Z0 + 1.6, 4.6]);   // đèn hiên chỉ tính khi máy còn ở ngoài cửa
+            ds.push([0, 4.4, Z0 - 13.6, 5.2 + 1.6 * (c.sang || 0)], [0, 3.6, Z0 - 8.6, 4.4 + 3.2 * (c.sang || 0)], [0, 4.6, Z0 - 3.4, 6.5]);
+            const p = [cam.x, 1.5, cam.z];   // máy yếu chỉ đủ vài đèn: ưu tiên đèn gần chỗ đang nhìn, để ban bên cũng có đèn soi mặt tượng
+            ds.sort((a, b) => b[3] / (1 + Math.hypot(b[0] - p[0], b[2] - p[2]) * .18) - a[3] / (1 + Math.hypot(a[0] - p[0], a[2] - p[2]) * .18)); denU.fill(0); ds.slice(0, DEN).forEach((d, i) => denU.set(d, i * 4));
             for (const v of treo) { v.g.rotation.z = Math.sin(t * .9 + v.pha) * v.bien; v.g.rotation.x = Math.sin(t * .67 + v.pha * 2) * v.bien * .6; }
             // Sư thầy: gõ mõ đều, đầu gật nhẹ
             const nhip = c.mo ? (t * 1.55) % 1 : .5, go = c.mo ? (nhip < .14 ? nhip / .14 : Math.max(0, 1 - (nhip - .14) / .34)) : 0; dui.rotation.set(-.35 + go * .82, .34, 0); dauThay.rotation.x = .1 + (c.mo ? Math.sin(t * 1.55 * PI * 2 / 4) * .05 : 0);

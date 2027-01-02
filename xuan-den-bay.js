@@ -2,9 +2,9 @@
 // Toạ độ theo gốc quần thể; mô hình tính bằng mét, còn cảnh 1 đơn vị = 1/0,7 m.
 // Mỗi cụm được gộp thành một khối và dùng chung chất liệu với nhà cửa, để máy yếu chỉ thêm vài lượt vẽ.
 import * as T from './three.js?v=188';
-import { napKho, dungDenThanh } from './xuan-den-thanh.js?v=cd22';
+import { napKho, dungDenThanh } from './xuan-den-thanh.js?v=cd23';
 import { tai } from './chay-canh.js?v=viec1';
-import { tho, hop, tien, tru, datTamBao, datBanBen } from './xuan-chua.js?v=cd22';
+import { tho, hop, tien, tru, datTamBao, datBanBen } from './xuan-chua.js?v=cd23';
 
 const TI_LE = .72, SAN = .3;   // SAN: mặt nền các toà
 
@@ -64,7 +64,7 @@ export async function baySoSinh(goc, { vat, rac, uCam, nhe }) {
     // áo vàng chanh dưới ánh sáng ngoài trời chói như dạ quang: hạ về sắc lụa vàng cũ
     const diu = g => { const h = g.clone(), a = h.attributes.aC; for (let i = 0; i < a.count; i++) a.setXYZ(i, a.getX(i) * .8, a.getY(i) * .66, a.getZ(i) * .75); rac.push(h); return h; };
     const lay = async (duoi, khuc) => {
-        const kho = await tai(null, `art/3d/chua-so-sinh${duoi}.bin?v=cd22`), ds = [];
+        const kho = await tai(null, `art/3d/chua-so-sinh${duoi}.bin?v=cd23`), ds = [];
         for (const ten in kho) if (ten !== 'so_sinh_than') for (const q of kho[ten]) if (q.n === khuc) { const o = new T.Mesh(ten === 'so_sinh_ao' ? diu(q.g) : q.g, vat); o.frustumCulled = false; nhom.add(o); ds.push(o); }   // so_sinh_than là mình trần lớp dưới, không hiện cùng áo
         return ds;
     };
@@ -80,7 +80,7 @@ export async function baySoSinh(goc, { vat, rac, uCam, nhe }) {
  *  thu nhỏ cho vừa toà ngoài trời, dồn thưa đỉnh vì chỉ nhìn qua cửa hay đứng ngoài bệ. Trả hàm theoMay gọi mỗi khung hình.
  *  Chỗ đặt Đức Ông, Thánh Hiền (hai đầu chùa Ông Hộ) và Hộ pháp (hai bên lối sang ống muống) theo lệ chung của chùa Bắc. */
 export async function bayPhat(goc, { vat, rac, uCam }) {
-    const kho = {}; await Promise.all(['chua-tuong', 'chua-ban-ben', 'chua-ho-phap', 'chua-kim-cuong'].map(async ten => { kho[ten] = await tai(null, `art/3d/${ten}-nhe.bin?v=cd22`); }));
+    const kho = {}; await Promise.all(['chua-tuong', 'chua-ban-ben', 'chua-ho-phap', 'chua-kim-cuong'].map(async ten => { kho[ten] = await tai(null, `art/3d/${ten}-nhe.bin?v=cd23`); }));
     const tamVat = new T.MeshBasicMaterial(), muc = [], cum = [];
     const nhom = (x, z, s) => { const g = new T.Group(); g.position.set(x, .22, z); g.scale.setScalar(s); return g; };
     const dat = (g, bo) => (ten, x, y, z, co, ngang = 1) => { for (const q of kho[bo][ten] || []) if (q.n === 'xa') { const m = new T.Mesh(q.g, tamVat); m.position.set(x, y, z); m.scale.set(co * ngang, co, co * ngang); g.add(m); } };

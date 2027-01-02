@@ -2,7 +2,7 @@
 // Các tờ thao tác bằng tay ở xuan-le-nghi.js.
 // Web không nhận tiền, không xin xỏ được mất; web không hỏi và không lưu điều người chơi khấn. Cảnh ở xuan-chua.js.
 import { nghiLe, KHAN, ngayKhan, choDung } from './xuan-le-nghi.js?v=ln6';
-import { DIEM, leDen } from './xuan-le-diem.js?v=cd22';
+import { DIEM, leDen } from './xuan-le-diem.js?v=cd23';
 
 const Z0 = -300, PI = Math.PI;
 
@@ -74,7 +74,7 @@ export async function diLe(m) {
     const mayH = (ex, ey, ez, nx, ny, nz, f = 56) => { S.may = { e: [ex, ey, ZH + ez], n: [nx, ny, ZH + nz], f, xa: 0 }; };
     const dungH = (x, z, h = PI) => { p.x = x; p.z = ZH + z; p.h = h; };
     async function moQuanThe(hoiNao) {
-        const mo = await doi(import('./xuan-hoi-canh.js?v=cd22')); ZH = mo.ZH; quanThe = canh.hoi(mo.dungHoi); await doi(quanThe.san);
+        const mo = await doi(import('./xuan-hoi-canh.js?v=cd23')); ZH = mo.ZH; quanThe = canh.hoi(mo.dungHoi); await doi(quanThe.san);
         c.ngoai = true; c.dem = false; c.hoi = hoiNao; c.san = () => []; S.anToi = false; p.y = 0; p.v = 0; p.dang = ''; p.tay = ''; p.ti = .9;
     }
     /** Vẽ xong khung hình đầu của cảnh mới thì màn chờ mới mờ đi. */
@@ -99,7 +99,7 @@ export async function diLe(m) {
     }
     /** Đi dạo tự do quanh chùa (sơ đồ chạm để đi). Đang đứng ở cảnh ngoài trời. */
     async function dao(batDau, xong) {
-        const mo = await doi(import('./xuan-keo-dao.js?v=cd22')); het();
+        const mo = await doi(import('./xuan-keo-dao.js?v=cd23')); het();
         await mo.daoChua(m, { dungH, mayH, bang, doi, het, ZH, vaoDien }, { batDau, xong }); an();
     }
     /** Ngày thường: qua tam quan ngoại, đi vòng đường hồ, qua cổng đá bên tam quan nội tới trước chùa Phật. */
