@@ -4,9 +4,9 @@
 // Dựng bằng mã, đặt xa làng và xa gian chùa; chỉ tải khi đi lễ hoặc xem hội.
 // Nhà cửa, sân, hồ, cây nằm ở xuan-keo-nha.js; tệp này lo trời, nước, người và trò hội.
 import * as T from './three.js?v=188';
-import { tho, hop, tien, tru, cau, ong, cung } from './xuan-chua.js?v=cd23';
-import { dungKeo } from './xuan-keo-nha.js?v=cd23';
-import { bayDen, baySoSinh, bayPhat } from './xuan-den-bay.js?v=cd23';
+import { tho, hop, tien, tru, cau, ong, cung } from './xuan-chua.js?v=cd24';
+import { dungKeo } from './xuan-keo-nha.js?v=cd24';
+import { bayDen, baySoSinh, bayPhat } from './xuan-den-bay.js?v=cd24';
 
 export const ZH = -600;
 const PI = Math.PI;

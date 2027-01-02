@@ -4,7 +4,7 @@
 // mỗi cụm gốc ở giữa sàn, mặt trước nhìn +z, đơn vị mét.
 import * as T from './three.js?v=188';
 import { tai } from './chay-canh.js?v=viec1';
-import { vatVS, vatFS } from './xuan-chua.js?v=cd23';
+import { vatVS, vatFS } from './xuan-chua.js?v=cd24';
 
 export const napKho = (nhe, goc = '') => tai(null, `${goc}art/3d/den-thanh${nhe ? '-nhe' : ''}.bin?v=den9`);
 

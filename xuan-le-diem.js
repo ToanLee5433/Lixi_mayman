@@ -1,6 +1,6 @@
 // Chỗ đặt lễ và góc máy của các ban trong buổi đi lễ chùa Keo. Cảnh chùa, đền dựng ở xuan-chua.js, xuan-hoi-canh.js: khi ban dời chỗ thì chỉ sửa ở đây.
 import * as T from './three.js?v=188';
-import { tho, hop, tien, tru, cau } from './xuan-chua.js?v=cd23';
+import { tho, hop, tien, tru, cau } from './xuan-chua.js?v=cd24';
 
 // mat: những điểm quanh mặt tượng, xuan.js đẩy khung hình cho mặt nằm trọn phía trên bảng việc. rong: người lễ chỉ nép trong khoảng |x| này (toà hẹp).
 // may: [máy x, y, z, nhìn x, y, z, góc mở]. Chùa Phật tính theo gốc cửa chùa (Z0), đền Thánh theo gốc quần thể (ZH).

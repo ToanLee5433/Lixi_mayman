@@ -12,9 +12,9 @@ const mau = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), pars
 /** Chỗ đứng của tượng, dùng chung cho cảnh trong chùa và điện Phật nhìn thấy trên bản đồ đi bộ. dat(tên, x, y, z, cỡ, bè ngang). */
 export function datTamBao(dat) {
     const ngoi = (x, day, z, co, than, ngang = 1) => { dat('dai_sen', x, day + .56 * co, z, co, ngang); for (const ten of than) dat(ten, x, day + .56 * co, z, co); };
-    for (const x of [-1.5, 0, 1.5]) ngoi(x, 3.18, -15.35, .9, ['than_ngoi', 'dau_phat']);
+    for (const x of [-1.5, 0, 1.5]) ngoi(x, 3.18, -15.35, .9, [x < 0 ? 'than_ngoi_phap' : 'than_ngoi', 'dau_phat']);   // ở Keo pho bên trái người xem giơ tay
     // lớp giữa, trước ba pho Tam Thế: Quan Âm Chuẩn Đề mười hai tay
-    ngoi(0, 2.46, -14.3, .86, ['than_cd', 'dau_cd', 'cd_tay'], 1.2);
+    ngoi(0, 2.55, -14.3, .86, ['than_cd', 'dau_cd', 'cd_tay'], 1.2);
     // hai góc trước: Phổ Hiền cưỡi voi trắng bên trái người xem, Văn Thù cưỡi sư tử xanh bên phải
     for (const [x, con, mu] of [[-1.9, 'voi', 'dau_ph'], [1.9, 'su_tu', 'dau_vt']]) { dat(con, x, 1.57, -13.2, .6); ngoi(x, 1.57 + .7 * .6, -13.25, .62, ['than_cd', mu, 'tay_bt']); }
     // đứng trước bệ: Phật A Di Đà tiếp dẫn
@@ -267,16 +267,13 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
         const mat = (r0, r1, cao, yy, m, k) => vao.them(tru(r0, r1, cao, 6), m, k, { p: [x, yy, z], r: [0, PI / 6, 0] });
         mat(r * 1.02, r * 1.1, .07, y + .035, CHIVANG, 2); mat(r * .9, r * .9, h - .12, y + h / 2, LACSON, 1); mat(r * 1.1, r, .06, y + h - .03, CHIVANG, 2);
         for (let i = 0; i < 6; i++) { const g = PI / 6 + i * PI / 3; H(.035, h - .11, .035, x + Math.sin(g) * r * .9, y + h / 2, z + Math.cos(g) * r * .9, VANG, 2); }
-        for (const g of [-PI / 3, 0, PI / 3]) {                                   // ba mặt trông thấy
-            const xa = r * .9 * .866 + .006, ngang = r * .9, cy = y + h / 2, ch = (h - .12) / 2;
-            const p = (u, v) => [x + Math.sin(g) * xa + Math.cos(g) * u, cy + v, z + Math.cos(g) * xa - Math.sin(g) * u];
-            On([[-.36, -.72], [.36, -.72], [.36, .72], [-.36, .72], [-.36, -.72]].map(([a, b]) => p(a * ngang, b * ch)), .007, VANG, 2, 4);
-            On(cung(14, t => p(Math.cos(t * PI * 2) * ngang * .17, Math.sin(t * PI * 2) * ch * .42)), .011, VANG, 2, 4);
+        for (const g of [-PI / 3, 0, PI / 3]) {                                   // ba mặt trông thấy chạm rồng
+            const xa = r * .9 * .866 + .006; tam(mRong, r * .8, h - .16, x + Math.sin(g) * xa, y + h / 2, z + Math.cos(g) * xa, g);
         }
     };
     for (const x of [-1.5, 0, 1.5]) beSau(x, 2.75, -15.35, .58, .46);
-    // pho Chuẩn Đề ngồi trên bệ giật cấp chữ nhật
-    for (const [w, d, h, yy, m, k] of [[1.42, .82, .06, .03, CHIVANG, 2], [1.24, .68, .09, .105, LACSON, 1], [1.34, .76, .04, .16, CHIVANG, 2]]) H(w, h, d, 0, 2.3 + yy, -14.3, m, k);
+    // pho Chuẩn Đề ngồi trên bệ chữ nhật ba bậc thu dần lên, mỗi bậc viền vàng
+    for (const [i, w, d] of [[0, 1.62, .94], [1, 1.34, .76], [2, 1.08, .6]]) { const y0 = 2.3 + i * .09; H(w, .065, d, 0, y0 + .032, -14.3, LACSON, 1); H(w + .05, .028, d + .05, 0, y0 + .078, -14.3, CHIVANG, 2); H(w - .16, .012, .012, 0, y0 + .034, -14.3 + d / 2 + .004, VANG, 2); }
     for (const [w, y, z] of [[4.5, 1.86, -13.738], [4.1, 2.47, -14.988]]) for (const s of [-1, 1]) tam(mRong, w / 2 - .06, .34, s * w / 4, y, z);
 
     // ----- Tượng: dáng ngồi thiền trên đài sen, vàng son, đặt cao và trang nghiêm -----
@@ -303,7 +300,7 @@ export function dungChua(uCam, uT, { nhe = false } = {}) {
     // Tượng nặn tải theo gói từng khu: bản nhẹ hiện ngay, máy khoẻ thay bản đẹp sau, lần lượt để khỏi tranh đường truyền
     let hang = Promise.resolve();
     const napTuong = (goiTen, xep) => {
-        const lay = (duoi, khuc) => taiGoi(null, `art/3d/${goiTen}${duoi}.bin?v=cd23`).then(kho => {
+        const lay = (duoi, khuc) => taiGoi(null, `art/3d/${goiTen}${duoi}.bin?v=cd24`).then(kho => {
             const cac = [];
             xep((ten, x, y, z, co, ngang = 1) => { for (const q of kho[ten] || []) if (q.n === khuc) { const m = new T.Mesh(q.g, matTuong); m.position.set(x, y, z); m.scale.set(co * ngang, co, co * ngang); trong.add(m); cac.push(m); } });
             return cac;
