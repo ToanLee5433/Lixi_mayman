@@ -72,7 +72,7 @@ def dung(gan):
 
 class Nghe:
     def luoi(self, gan):
-        v, n, c, t = dung(gan).luoi(8000 if gan else 1100)
+        v, n, c, t = dung(gan).luoi(12000 if gan else 1100)
         # khe sẫm, gờ sáng nhẹ theo hướng mặt cho khối đọc rõ
         k = np.clip(.86 + .16 * n[:, 1] + .06 * n[:, 2], .66, 1.08)
         c = c.copy()

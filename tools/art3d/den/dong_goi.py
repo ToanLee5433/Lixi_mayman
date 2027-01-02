@@ -20,7 +20,7 @@ TRAN = {
     'dinh_nghe': (3.5, .7), 'cua_vong': (4, .7), 'den_tho': (6, 1), 'cot_cau_doi': (5, .8), 'dau_rong': (8, 1.0), 'dau_rong_vang': (8, .9),
     'dau_rong_nho': (2, .6), 'ngua_hong': (32, 8), 'ngua_bach': (32, 8), 'long_dinh_do': (15, 2.6), 'long_dinh_vang': (15, 2.6),
     'gia_chap_kich': (9, 4), 'chuong_treo': (4.5, 1.2), 'khanh': (4.5, 1.8), 'kham_do': (7, 2.2), 'do_kham': (2.5, .6), 'an_den': (4.5, 1),
-    'bat_su': (2, .6), 'khay_roi': (16, 4.5), 'thuyen_nho': (5, 1.5), 'thuyen_rong': (8, 3), 'kieu_mui': (5, 1.8), 'hom_dau': (.5, .2),
+    'bat_su': (2, .6), 'khay_roi': (16, 4.5), 'thuyen_nho': (5, 1.5), 'thuyen_rong': (8, 3), 'kieu_mui': (7, 2), 'hom_dau': (.5, .2),
 }
 
 

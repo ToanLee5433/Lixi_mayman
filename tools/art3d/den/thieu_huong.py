@@ -490,10 +490,17 @@ def kieu_mui(L):
             L.ong([(e * .265, y, -.15), (e * .265, y, .15)], [.012, .012], DO_KHAM, canh=5, muot=1)
         for z in (-.15, .15):
             L.ong([(e * .265, .63, z), (e * .265, .97, z)], [.012, .012], DO_KHAM, canh=5, muot=1)
-        for y in (.70, .80, .90):
-            for z in (-.075, .075):
-                ds = [(e * .268, y + .040 * (1 - .65 * t) * math.sin(t * 3.4 * PI), z + (1 if z > 0 else -1) * .040 * (1 - .65 * t) * math.cos(t * 3.4 * PI)) for t in np.linspace(0, 1, 12)]
-                L.ong(ds, list(np.linspace(.009, .004, 12)), THEP, canh=4, muot=1)
+        x = e * .268                                            # hoa cúc giữa, dây lá uốn trên dưới, cuộn bốn góc
+        L.cau((x, .80, 0), (.012, .022, .022), THEP, seg=12)
+        for i in range(8):
+            q = i * PI / 4
+            L.cau((x, .80 + .040 * math.sin(q), .040 * math.cos(q)), (.008, .016, .016), THEP, seg=8)
+        for y in (.69, .91):
+            L.ong([(x, y + .016 * math.sin(t * 4 * PI), -.125 + .25 * t) for t in np.linspace(0, 1, 25)], [.007] * 25, THEP, canh=4, muot=1)
+        for sy in (-1, 1):
+            for sz in (-1, 1):
+                ds = [(x, .80 + sy * (.058 + .030 * (1 - .7 * t) * math.cos(t * 3.2 * PI)), sz * (.085 + .030 * (1 - .7 * t) * math.sin(t * 3.2 * PI))) for t in np.linspace(0, 1, 26)]
+                L.ong(ds, list(np.linspace(.008, .0035, 26)), THEP, canh=4, muot=1)
     def mui_(u, v):
         x = (u - .5) * .76
         a = (v - .5) * 2.2
