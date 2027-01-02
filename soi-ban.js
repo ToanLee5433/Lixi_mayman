@@ -120,12 +120,11 @@ const SoiBan = (() => {
     /** Làng tập: n người, bộ vai theo cfg; bà con máy suy luận bằng SoiMay, chỉ biết đúng phần của mình. */
     function lang(ten, mat, n = 8, cfg = {}) {
         const C = SoiCore, t = khung(); t.local = true; t.ma = 'TAPCHOI';
-        let S = C.taoPhong('TAPCHO', Date.now()), hen = [], dong = false, chang = '', daKhai = 0;
+        let S = C.taoPhong('TAPCHO', Date.now()), hen = [], dong = false, chang = '', daKhai = 0, daGop = '';
         const u = i => i ? 'may' + i : 'ban';
         C.vao(S, 'ban', ten, mat);
         TEN_MAY.slice().sort(() => Math.random() - .5).slice(0, n - 1).forEach((x, k) => C.vao(S, u(k + 1), x, k + 1));
         C.lam(S, 'ban', { t: 'cfg', che: 'moi', ...cfg }, Date.now());
-        const nhanh = !!S.cfg.nhanh;
         S.cfg.tapChoi = true;
         let dau = [];
         const phat = () => { if (!dong) t.nhan(C.xem(S, 'ban', Date.now())); };
@@ -146,7 +145,7 @@ const SoiBan = (() => {
                 const v = S.van; if (!v || v.pha === 'het') return;
                 const viec = nghi(i);
                 for (const a of viec) {
-                    if (v.pha === 'ban' && a.t === 'san') { sau((6000 + Math.random() * 9000) * (v.p[0]?.song ? 1 : .3), () => lam(i, a)); continue; }
+                    if (v.pha === 'ban' && a.t === 'san') continue; // bà con máy đợi người thật bàn xong đã
                     lam(i, a);
                     if (a.t === 'nghi' && a.x >= 0 && Math.random() < .5) sau(700 + Math.random() * 1500, () => lam(i, { t: 'chat', s: noi(i, a.x) }));
                     if (a.t === 'san' && v.pha === 'bien') break;
@@ -155,7 +154,7 @@ const SoiBan = (() => {
         }
         function mayChoi() {
             const v = S.van; if (!v || v.pha === 'het') return;
-            const gap = v.p[0]?.song ? 1 : .35; // mình đã về trời thì bà con máy làm lẹ, khỏi bắt ngồi coi lâu
+            const gap = v.p[0]?.song ? 1 : .7; // đã về trời thì nhanh hơn chút, muốn lẹ hẳn thì bấm Tua
             for (let i = 1; i < n; i++) {
                 const p = v.p[i]; if (!p) continue;
                 if (v.pha === 'chia') luot(i, 600 + Math.random() * 2500);
@@ -163,7 +162,7 @@ const SoiBan = (() => {
                 else if (v.pha === 'sang') { if (!p.song) luot(i, 2500); }
                 else if (v.pha === 'ban') luot(i, (2500 + Math.random() * 17000) * gap);
                 else if (v.pha === 'bo') luot(i, (1500 + Math.random() * 7000) * gap);
-                else if (v.pha === 'bien') { if (v.bi === i) sau(1500, () => { lam(i, { t: 'chat', s: boc(NOI_BAN.do) }); luot(i, 1800 * gap); sau(5000 * gap, () => lam(i, { t: 'san' })); }); }
+                else if (v.pha === 'bien') { if (v.bi === i) sau(1500, () => { lam(i, { t: 'chat', s: boc(NOI_BAN.do) }); luot(i, 2500 * gap); sau(11000 * gap, () => lam(i, { t: 'san' })); }); }
                 else if (v.pha === 'phan') { if (p.song && i !== v.bi) luot(i, (1200 + Math.random() * 4000) * gap); }
                 else if (v.pha === 'phao') { if (v.cho[0] === i) luot(i, 2500); }
             }
@@ -186,7 +185,7 @@ const SoiBan = (() => {
         function rutDem() {
             const v = S.van; if (!v || (v.pha !== 'dem' && v.pha !== 'dem2')) return;
             const me = C.xem(S, 'ban', Date.now()).me, dai = v.pha === 'dem';
-            const xong = chonLuc > v.tu ? Math.max(v.tu + (dai ? 6000 : 4500), chonLuc + (dai ? 3000 : 2500))
+            const xong = chonLuc > v.tu ? Math.max(v.tu + (dai ? 8000 : 5500), chonLuc + (dai ? 4000 : 3000))
                 : !me.song || !me.duoc?.length ? v.tu + (dai ? 6000 : 4500)
                     : me.viec === 'nghi' || me.viec === 'tin' ? v.tu + (dai ? 12000 : 6000) : Infinity;
             if (Date.now() >= xong - 3000 && xong < v.het) { v.het = xong; phat(); }
@@ -194,18 +193,26 @@ const SoiBan = (() => {
         // Đồng hồ làng tập: tới hạn thì chuyển chặng; chặng mới thì bà con máy nghĩ việc mới.
         const nhip = setInterval(() => {
             if (dong) return;
-            if (S.van) S.cfg.nhanh = nhanh || !S.van.p[0]?.song; // mình đã về trời thì làng tập đi nhanh tới hồi kết
             rutDem();
             if (S.van && C.den(S, Date.now())) phat();
             const moi = S.van ? S.soVan + ':' + S.van.d + S.van.pha + S.van.tu : '';
-            if (moi !== chang) { chang = moi; daKhai = S.van?.khai.length || 0; hen.forEach(clearTimeout); hen = []; mayChoi(); }
+            if (moi !== chang) {
+                chang = moi; daKhai = S.van?.khai.length || 0; hen.forEach(clearTimeout); hen = []; mayChoi();
+                // Buổi sáng và lúc công bố thì người chơi tự bấm đi tiếp, khỏi bị cuốn đi khi chưa kịp đọc.
+                if (S.van && (S.van.pha === 'sang' || S.van.pha === 'xu')) { S.van.het = S.van.tu + 90000; phat(); }
+            }
+            // Bàn bạc: bà con máy chỉ chịu đi bỏ phiếu sau khi người chơi đã bàn xong (hoặc đã về trời).
+            else if (S.van?.pha === 'ban' && daGop !== chang && (S.van.san[0] || !S.van.p[0]?.song)) {
+                daGop = chang;
+                for (let i = 1; i < n; i++) if (S.van.p[i]?.song) sau((S.van.p[0]?.song ? 700 : 9000) + Math.random() * 3500, () => lam(i, { t: 'san' }));
+            }
             // Có người vừa xưng vai hay tố ai: người bị nhắc tới đáp lại liền.
             else if (S.van?.pha === 'ban' && S.van.khai.length > daKhai) {
                 for (const c of S.van.khai.slice(daKhai)) for (let i = 1; i < n; i++) if (S.van.p[i]?.song && c.g !== i && (c.x === i || c.vai === S.van.p[i].vai && c.vai !== 'dan')) luot(i, 2000 + Math.random() * 3000);
                 daKhai = S.van.khai.length;
             }
         }, 250);
-        t.gui = m => { if (m.t === 'thoai') return false; if (m.t === 'bat') { S.van = null; S.cfg.nhanh = nhanh; dau = []; } const kq = C.lam(S, 'ban', m, Date.now()); if (kq.ok && m.t === 'chon') chonLuc = Date.now(); if (!kq.ok) t.onTu?.('', m); else phat(); return true; };
+        t.gui = m => { if (m.t === 'thoai') return false; if (m.t === 'tiep') { if (S.van && (S.van.pha === 'sang' || S.van.pha === 'xu')) S.van.het = Date.now(); return true; } if (m.t === 'bat') { S.van = null; dau = []; } const kq = C.lam(S, 'ban', m, Date.now()); if (kq.ok && m.t === 'chon') chonLuc = Date.now(); if (!kq.ok) t.onTu?.('', m); else phat(); return true; };
         t.dong = () => { dong = true; clearInterval(nhip); hen.forEach(clearTimeout); };
         t.mail = null; t.connected = true;
         t.gui({ t: 'bat' });

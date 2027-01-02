@@ -41,7 +41,9 @@ const SoiCore = (() => {
     // hoCach: mấy đêm Hồ Ly tha một người (1 là đêm nào cũng tha, đổi được để so khi cân).
     const SUC = { hoCach: 1 };
     const NHANH = { chia: 14, dem: 16, dem2: 10, sang: 9, sangYen: 6, bo: 30, bien: 10, phan: 10, xu: 7, phao: 10 };
-    const giayBan = (song, nhanh) => nhanh ? 25 : Math.min(150, 45 + song * 9);
+    // Nhịp mặc định là thong thả: mỗi chuyện đủ lâu để đọc và hiểu trước khi sang chuyện sau.
+    const THONG = { chia: 40, dem: 35, dem2: 20, sang: 26, sangYen: 15, bo: 60, bien: 40, phan: 22, xu: 16, phao: 20 };
+    const giayBan = (song, nhip) => nhip === 'nhanh' ? 25 : nhip === 'vua' ? Math.min(150, 45 + song * 9) : Math.min(210, 75 + song * 12);
 
     const soSoi = n => n <= 6 ? 1 : n <= 11 ? 2 : 3; // như luật Thiên Hắc: 2 sói tới 11 người, 3 từ 12 người
     /*BO_VAI*/
@@ -97,7 +99,7 @@ const SoiCore = (() => {
     const sach = (chu, dai) => String(chu ?? '').normalize('NFC').replace(/[\u0000-\u001f<>\u202a-\u202e\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim().slice(0, dai);
     const che = chu => chu.replace(/\d[\d .-]{6,}\d/g, '•••'); // số dài (tài khoản, điện thoại) không cho lọt vào làng
     function taoPhong(ma, now) {
-        return { ma, tao: now, chu: '', cfg: { che: 'quen', tuy: {}, latBai: true, yen: true, xuNhanh: false, nhanh: false, soTao: false }, ghe: Array(TOI_DA).fill(null), van: null, chat: [], soVan: 0, soTin: 0 };
+        return { ma, tao: now, chu: '', cfg: { che: 'quen', tuy: {}, latBai: true, yen: true, xuNhanh: false, nhip: 'thong', nhanh: false, soTao: false }, ghe: Array(TOI_DA).fill(null), van: null, chat: [], soVan: 0, soTin: 0 };
     }
     const gheCua = (S, u) => S.ghe.findIndex(g => g?.u === u);
     const dangChoi = S => !!S.van && S.van.pha !== 'het';
@@ -156,7 +158,8 @@ const SoiCore = (() => {
         S.van.tin.push(t); if (S.van.tin.length > 40) S.van.tin.shift(); return t;
     }
     function chang(S, pha, giay, now) { const v = S.van; v.pha = pha; v.tu = now; v.het = now + giay * 1000; v.san = {}; }
-    const gio = S => S.cfg.nhanh ? NHANH : GIO;
+    const nhipCua = S => S.cfg.nhanh ? 'nhanh' : S.cfg.nhip || 'thong';
+    const gio = S => ({ nhanh: NHANH, vua: GIO }[nhipCua(S)] || THONG);
 
     function batDau(S, now, rnd) {
         const ai = S.ghe.map((g, i) => g && !g.off ? i : -1).filter(i => i >= 0);
@@ -436,7 +439,7 @@ const SoiCore = (() => {
     function batBan(S, now) {
         const v = S.van; v.boLai = null; v.bo = {}; v.phan = {}; v.bi = -1; v.nghi = {};
         for (const i of nguoiVan(S)) v.p[i].nghi = -1;
-        chang(S, 'ban', giayBan(conSong(S).length, S.cfg.nhanh), now);
+        chang(S, 'ban', giayBan(conSong(S).length, nhipCua(S)), now);
         baoTin(S, 'ban');
     }
     function batBo(S, now) { S.van.bo = {}; S.van.boLai = null; chang(S, 'bo', gio(S).bo, now); baoTin(S, 'bo'); }
@@ -478,6 +481,7 @@ const SoiCore = (() => {
     }
     function hetPhan(S, now) {
         const v = S.van, phieu = Object.values(v.phan), d = phieu.filter(x => x).length;
+        const bo = v.log.findLast(l => l.k === 'bo'); if (bo) bo.phan = { ...v.phan }; // lá Tha/Đuổi công khai lúc công bố, ghi vào sổ
         if (d > phieu.length - d) return duoi(S, now);
         v.bi = -1; chang(S, 'xu', gio(S).xu, now); v.sau = 'dem'; baoTin(S, 'tha');
     }
@@ -560,6 +564,7 @@ const SoiCore = (() => {
             if (['quen', 'moi', 'loan', 'tuy'].includes(m.che)) c.che = m.che;
             if (m.tuy && typeof m.tuy === 'object') { c.tuy = {}; for (const k of DAC_BIET) if (m.tuy[k]) c.tuy[k] = 1; c.tuy.soi = Number.isInteger(m.tuy.soi) ? Math.max(0, Math.min(5, m.tuy.soi)) : 1; }
             for (const k of ['latBai', 'yen', 'xuNhanh', 'nhanh', 'soTao']) if (typeof m[k] === 'boolean') c[k] = m[k];
+            if (['thong', 'vua', 'nhanh'].includes(m.nhip)) { c.nhip = m.nhip; c.nhanh = m.nhip === 'nhanh'; }
             return ok();
         }
         if (m.t === 'bat') { if (!chuLang) return ko('chu'); if (dangChoi(S)) return ko('dang'); return batDau(S, now, rnd); }
@@ -675,7 +680,7 @@ const SoiCore = (() => {
         if (v.matPhep) o.matPhep = true;
         if (v.pha === 'bo' && v.boLai) o.boLai = v.boLai;
         // Sổ làng: chỉ những gì cả làng đã thấy tận mắt.
-        o.soLang = v.log.map(l => l.k === 'dem' ? { d: l.d, k: 'dem', ra: l.ra } : { d: l.d, k: 'bo', bo: l.bo, bi: l.bi });
+        o.soLang = v.log.map(l => l.k === 'dem' ? { d: l.d, k: 'dem', ra: l.ra } : { d: l.d, k: 'bo', bo: l.bo, bi: l.bi, ...(l.phan && !(v.pha === 'phan' && l === v.log.at(-1)) ? { phan: l.phan } : {}) });
         if (v.pha === 'het') Object.assign(o, { thang: v.thang, nhatKy: v.log, doi: v.doi, banh: nguoiVan(S).reduce((t, k) => t + v.p[k].banh, 0) });
         if (p) {
             const me = { vai: p.vai, song: p.song, ghi: p.ghi, chon: p.chon, chon2: p.chon2, viec: viecDem(S, i), kenh: kenhDuoc(S, i), cuu: !!p.cuu };

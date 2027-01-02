@@ -2,7 +2,8 @@
 const SoiLap = (() => {
     const C = SoiCore;
     const anh = v => `art/2d/soi/vai-${v}.webp?v=3`;
-    const LUAT = [['latBai', 'Lật thẻ khi ai rời làng'], ['yen', 'Đêm đầu chưa ai bị tha'], ['xuNhanh', 'Xử nhanh, khỏi phân trần'], ['nhanh', 'Đồng hồ nhanh, ván ngắn'], ['soTao', 'Táo còn một lá phiếu sớ (luật nhà)']];
+    const LUAT = [['latBai', 'Lật thẻ khi ai rời làng'], ['yen', 'Đêm đầu chưa ai bị tha'], ['xuNhanh', 'Xử nhanh, khỏi phân trần'], ['soTao', 'Táo còn một lá phiếu sớ (luật nhà)']];
+    const NHIP = [['thong', 'Thong thả'], ['vua', 'Vừa'], ['nhanh', 'Nhanh']];
     const CHE = [['moi', 'Làng mới'], ['quen', 'Làng quen'], ['loan', 'Làng loạn'], ['tuy', 'Tự chọn']];
     const NHOM = [['soi', 'Phe Sói'], ['lang', 'Phe Làng'], ['rieng', 'Phe thứ ba']];
     const MUC = { 1: 'Dễ', 2: 'Vừa', 3: 'Khó' };
@@ -52,6 +53,7 @@ const SoiLap = (() => {
     function mo(opt) {
         let n = opt.n, dong = false, tho = null, dungDan = null, henDo = 0, lan = 0, ketQua = null, theMo = '';
         const cfg = { che: 'quen', latBai: true, yen: true, xuNhanh: false, nhanh: false, soTao: false, ...opt.cfg };
+        cfg.nhip = cfg.nhanh ? 'nhanh' : cfg.nhip || 'thong';
         let tuy = cfg.che === 'tuy' && cfg.tuy ? { ...cfg.tuy } : dem(C.boVai(n, cfg.che));
         const nen = document.createElement('div'); nen.className = 'soi-lap'; nen.setAttribute('role', 'dialog'); nen.setAttribute('aria-modal', 'true'); nen.setAttribute('aria-label', 'Thiết lập làng');
         nen.innerHTML = `<div class="soi-lap-khung">
@@ -69,6 +71,7 @@ const SoiLap = (() => {
                 ${NHOM.map(([phe, ten]) => `<section class="soi-nhom phe-${phe}"><h3>${ten} <span data-dem="${phe}"></span></h3>
                     ${phe === 'soi' ? `<div class="soi-buoc"><img src="${anh('soi')}" alt=""><b>Sói thường</b><button type="button" data-soi="-1" aria-label="Bớt sói">−</button><output data-m="soi"></output><button type="button" data-soi="1" aria-label="Thêm sói">+</button></div>` : ''}
                     <ul>${C.DAC_BIET.filter(v => C.VAI[v].phe === phe).map(v => `<li data-o="${v}"><button type="button" class="the" data-the="${v}" aria-label="Xem thẻ ${C.VAI[v].ten}"><img src="${anh(v)}" alt="" loading="lazy" width="192" height="192"><b>${C.VAI[v].ten}</b><small>${MUC[C.VAI[v].muc]}</small></button><button type="button" class="chon" data-bat="${v}" aria-pressed="false"><i aria-hidden="true"></i></button></li>`).join('')}</ul></section>`).join('')}
+                <section class="soi-nhom"><h3>Nhịp ván</h3><div class="soi-che soi-nhip" role="group" aria-label="Nhịp ván">${NHIP.map(([k, t]) => `<button type="button" data-nhip="${k}" aria-pressed="${cfg.nhip === k}">${t}</button>`).join('')}</div></section>
                 <section class="soi-nhom"><h3>Luật làng</h3><div class="soi-luat">${LUAT.map(([k, t]) => `<label><input type="checkbox" data-luat="${k}" ${cfg[k] ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div></section>
             </div>
             <footer><p data-m="tom"></p><button type="button" class="btn btn-gold btn-lg btn-block" data-l="xong">${opt.nut}</button></footer>
@@ -191,8 +194,9 @@ const SoiLap = (() => {
             if (d.l === 'dong') dongMan();
             else if (d.l === 'gap') gapThe();
             else if (d.l === 'can') tuCan();
-            else if (d.l === 'xong') { const ra = { che: cfg.che, tuy, latBai: cfg.latBai, yen: cfg.yen, xuNhanh: cfg.xuNhanh, nhanh: cfg.nhanh, soTao: cfg.soTao }; dongMan(false); opt.xong(ra, n); }
+            else if (d.l === 'xong') { const ra = { che: cfg.che, tuy, latBai: cfg.latBai, yen: cfg.yen, xuNhanh: cfg.xuNhanh, nhip: cfg.nhip, nhanh: cfg.nhip === 'nhanh', soTao: cfg.soTao }; dongMan(false); opt.xong(ra, n); }
             else if (d.che) doiBo(d.che);
+            else if (d.nhip) { cfg.nhip = d.nhip; nen.querySelectorAll('[data-nhip]').forEach(x => x.setAttribute('aria-pressed', x === o)); }
             else if (d.the) moThe(d.the);
             else if (d.bat) bat(d.bat);
             else if (d.n) doiNguoi(n + Number(d.n));
@@ -211,5 +215,5 @@ const SoiLap = (() => {
         return { dong: () => dongMan(false), doiN: doiNguoi };
     }
 
-    return { mo, dem, daDo, danhGia, loiKhuyen, tho: 'soi-tho.js?v=5' };
+    return { mo, dem, daDo, danhGia, loiKhuyen, tho: 'soi-tho.js?v=6' };
 })();
