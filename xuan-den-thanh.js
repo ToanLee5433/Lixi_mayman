@@ -6,7 +6,7 @@ import * as T from './three.js?v=188';
 import { tai } from './chay-canh.js?v=sua1';
 import { vatVS, vatFS } from './xuan-chua.js';
 
-export const napKho = (nhe, goc = '') => tai(null, `${goc}art/3d/den-thanh${nhe ? '-nhe' : ''}.bin?v=den12`);
+export const napKho = (nhe, goc = '') => tai(null, `${goc}art/3d/den-thanh${nhe ? '-nhe' : ''}.bin?v=den13`);
 
 export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
     const FS = vatFS(U.uDenC.value.length / 4), rac = [];
@@ -73,8 +73,8 @@ export async function dungDenThanh(U, { nhe = false, goc = '' } = {}) {
     for (const s of [-1, 1]) {
         const t = new T.Mesh(new T.PlaneGeometry(1.08, 1.4), kinh); t.position.set(0, Y + .79, -.34 + s * .32); td.add(t);
     }
-    // án lễ phía trước
-    dat(td, 'an_son', 0, 0, .42, { s: .86 });
+    // sập đá xám đặt lễ phía trước (đúng như ảnh chụp tại chỗ)
+    dat(td, 'sap_da', 0, 0, .42);
     const M = .81;
     dat(td, 'lu_huong', 0, M, .4, { s: .82 });
     for (const s of [-1, 1]) {

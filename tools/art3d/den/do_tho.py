@@ -28,6 +28,43 @@ def an_son(L, W=1.9, D=.72, H=.94):
         L.hop((sx * (W / 2 - .09), .24, 0), (.035, .04, D - .16), SON, .006)
 
 
+def sap_da(L, W=1.56, D=.70, H=.81):
+    """Sập đá xám trước tủ tượng đồng: mặt dày hai đầu cuộn, thân chạm ba ô, diềm chân khoét bậc (ảnh Việt Nam Hương Sắc 10/2025)."""
+    da, sang, toi = (134, 138, 136, 0), (166, 169, 164, 0), (92, 96, 96, 0)
+    L.hop((0, H - .035, 0), (W + .12, .07, D + .05), da, .012)
+    L.hop((0, H - .082, 0), (W + .04, .024, D + .01), sang, .006)
+    L.hop((0, H - .108, 0), (W - .02, .028, D - .04), toi, .004)
+    for s in (-1, 1):                                      # hai đầu mặt cuộn lên
+        x = s * (W / 2 + .075)
+        L.ong([(x, H + .004, -D / 2 - .022), (x, H + .004, D / 2 + .022)], [.036, .036], da, canh=12, muot=1)
+        for z in (D / 2 + .024, -D / 2 - .024):
+            L.ong([(x + (.030 - .0013 * i) * math.cos(i * .55), H + .004 + (.030 - .0013 * i) * math.sin(i * .55), z) for i in range(20)], [.0055] * 20, sang, canh=5, muot=1)
+    y0, y1 = .15, H - .125
+    L.hop((0, (y0 + y1) / 2, 0), (W - .04, y1 - y0, D - .08), da, .01)
+    for sz in (-1, 1):
+        z = sz * (D / 2 - .036)
+        for cx, rong in ((-.52, .40), (0, .56), (.52, .40)):                              # ba ô chạm: khung nổi, mây cuộn trong ô
+            cy, cao = (y0 + y1) / 2, y1 - y0 - .07
+            for dy in (-1, 1):
+                L.hop((cx, cy + dy * cao / 2, z), (rong, .022, .016), sang, .004)
+            for dx in (-1, 1):
+                L.hop((cx + dx * rong / 2, cy, z), (.022, cao, .016), sang, .004)
+            for i, (ux, uy, r, chieu) in enumerate(((-.28, .18, .105, 1), (.28, -.16, .105, -1), (.22, .22, .075, -1), (-.24, -.22, .075, 1), (0, 0, .125, 1))):
+                if rong < .5 and i == 4:
+                    r = .09
+                pts = [(cx + ux * rong + chieu * r * (1 - k / 17) * math.cos(k * .62 + i) * min(1.0, rong / .5), cy + uy * cao + r * .8 * (1 - k / 17) * math.sin(k * .62 + i), z) for k in range(15)]
+                L.ong(pts, [.010] * 8 + [.006] * 7, sang if i % 2 else toi, canh=5, muot=2)
+            for i in range(9):                              # hạt và lá nhỏ lấp nền cho dày như chạm đá
+                ux, uy = (-.40, -.40, -.02, .02, .40, .40, -.12, .14, .0)[i], (-.30, .34, .38, -.38, -.32, .34, .06, -.04, .22)[i]
+                q = (cx + ux * rong, cy + uy * cao, z + sz * .002)
+                L.ong([q, (q[0] + .028 * math.cos(i * 2.3), q[1] + .028 * math.sin(i * 2.3), q[2])], [.009, .003], sang if i % 3 else toi, canh=4, muot=1)
+    L.hop((0, y0 - .012, 0), (W + .03, .028, D - .02), sang, .005)
+    for s in (-1, 1):                                      # chân và diềm khoét bậc
+        L.hop((s * (W / 2 - .085), .068, 0), (.19, .136, D - .04), da, .012)
+        for i, (r, h) in enumerate(((.11, .085), (.10, .048), (.09, .022))):
+            L.hop((s * (W / 2 - .235 - i * .095), y0 - .022 - h / 2, 0), (r, h, D - .07), da, .006)
+
+
 def binh_hoa(L):
     """Lọ gốm men lam vẽ dây lá."""
     vien = [(0, 0), (.085, 0), (.095, .03), (.13, .14), (.125, .25), (.075, .34), (.055, .4), (.07, .45), (.095, .47), (.075, .48), (0, .47)]
@@ -297,7 +334,7 @@ def khung_dai_tu(L):
 
 def mon():
     return {
-        'an_son': Khoi(an_son), 'binh_hoa': Khoi(binh_hoa), 'hoa_vang': Khoi(hoa),
+        'an_son': Khoi(an_son), 'sap_da': Khoi(sap_da), 'binh_hoa': Khoi(binh_hoa), 'hoa_vang': Khoi(hoa),
         'hoa_hong': Khoi(lambda L: hoa(L, (226, 70, 110, 7), (246, 196, 40, 7), 13, .36, .22, 7)),
         'chan_den': Khoi(chan_den), 'lu_huong': Khoi(lu_huong), 'huong_vong': Khoi(huong_vong),
         'buoi': Khoi(lambda L: mam_qua(L, (206, 204, 92, 1), .08, (4, 1), .6)),

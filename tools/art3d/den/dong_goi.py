@@ -15,7 +15,7 @@ NHO = os.environ.get('DEN_NHO') or os.path.join(os.path.dirname(os.path.abspath(
 TRAN = {
     'hac': (14, 2.4), 'tuong_thanh': (34, 4.5), 'sen_den': (6, 1.5), 'binh_hoa': (5, .8), 'khung_dai_tu': (9, 1.4), 'hoa_vang': (3.5, .8),
     'hoa_hong': (3.5, .7), 'mo': (3, .5), 'huong_vong': (2, .4), 'oan': (1.8, .5), 'chuong': (2, .4), 'tao': (1.8, .35), 'cam': (1.5, .35),
-    'lu_huong': (1.8, .5), 'an_son': (1.1, .3), 'buoi': (1.2, .25), 'chan_den': (.66, .15), 'hop_le': (.9, .2), 'hop_le_xanh': (.9, .2),
+    'lu_huong': (1.8, .5), 'an_son': (1.1, .3), 'sap_da': (6.5, 1.3), 'buoi': (1.2, .25), 'chan_den': (.66, .15), 'hop_le': (.9, .2), 'hop_le_xanh': (.9, .2),
     'kham_kinh': (.7, .18), 'hom': (.5, .15), 'huong_an': (40, 3.5), 'ngai_ao': (13, 2), 'gia_kiem': (7, 1.2), 'lu_huong_lon': (5, .8),
     'dinh_nghe': (3.5, .7), 'cua_vong': (4, .7), 'den_tho': (6, 1), 'cot_cau_doi': (5, .8), 'dau_rong': (8, 1.0), 'dau_rong_vang': (8, .9),
     'dau_rong_nho': (2, .6), 'ngua_hong': (32, 8), 'ngua_bach': (32, 8), 'long_dinh_do': (15, 2.6), 'long_dinh_vang': (15, 2.6),
