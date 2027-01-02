@@ -1,7 +1,7 @@
 // Buổi lễ: sắm mâm lễ chay, thắp hương ngoài sân, bỏ dép, đẩy cửa, trình Đức Ông, đặt lễ, thắp đèn, khấn, lạy, công đức, đợi tuần hương, hạ lễ; rồi sang đền Thánh.
 // Các tờ thao tác bằng tay ở xuan-le-nghi.js.
 // Web không nhận tiền, không xin xỏ được mất; web không hỏi và không lưu điều người chơi khấn. Cảnh ở xuan-chua.js.
-import { nghiLe, KHAN, ngayKhan, choDung } from './xuan-le-nghi.js?v=ln6';
+import { nghiLe, KHAN, ngayKhan, choDung } from './xuan-le-nghi.js?v=ln7';
 import { DIEM, leDen } from './xuan-le-diem.js?v=cd27';
 
 const Z0 = -300, PI = Math.PI;
