@@ -504,6 +504,15 @@ def _mat_nga(da=None, so=(13000, 1800), phong=None, toc=False, mat=None, mai=Fal
             z_ = D.truoc(s_ * .088, 1.478)
             if z_ is not None:
                 D.cau((s_ * .088, 1.478, z_ - .052 + m['ma']), (.056, .048, .056), da, .055)
+    if m.get('tron_day'):                # mặt bầu như pho ở Keo: má đầy xuống tận hàm, cằm tròn ngắn, dái tai dài, mí trên có khối
+        for s_ in (-1, 1):
+            D.cau((s_ * .064, 1.398, .064), (.078, .068, .092), da, .055)
+            D.cau((s_ * .083, 1.444, .07), (.067, .076, .09), da, .05)
+            D.ong([(s_ * .174, 1.5, -.004), (s_ * .178, 1.43, .012), (s_ * .167, 1.362, .024)], [.014, .023, .019], da, .008)
+        D.cau((0, 1.358, .114), (.084, .048, .072), da, .045)
+        D.min_xa = 1.1                   # bản máy yếu: mặt mịn, không hằn cạnh
+        for s_ in (-1, 1):
+            D.cau((s_ * .08, 1.565, .172), (.054, .02, .032), da, .016)
     if toc:
         D.phu.append((_toc_den(mai), 2600, 480))
     mo, cong, rm = m['mo'], m['cong'], m['mieng']
@@ -551,6 +560,8 @@ def _mat_nga(da=None, so=(13000, 1800), phong=None, toc=False, mat=None, mai=Fal
     def ve(L):
         for s in (-1, 1):
             may, trang, den, tren, duoi, mtr, mdu, khe = net[s]
+            if m.get('tron_day'):                  # ngấn mí đôi phía trên khối mí
+                L.ong(D.dan([(s * x, y) for x, y in ((.04, 1.566), (.06, 1.5715), (.09, 1.5715), (.122, 1.563))], .0012, 10), [.0008, .0018, .0008], MI_DUOI, canh=4, muot=1)
             L.ong(may, [q * m.get('may_day', 1.0) for q in (.0018, .0040, .0012)], m.get('may') or NAU_MAY, canh=5, muot=1)
             for (v, t), mau in ((trang, m.get('trang') or TRANG_MAT), (den, LONG_DEN)):
                 L.them(v, np.tile((s * .12, 0, 1.0), (len(v), 1)), t, mau)
@@ -677,11 +688,11 @@ DIU = {'mi': .6, 'mi_mau': (70, 40, 24, 0), 'trang': (240, 206, 146, 1), 'may': 
 
 
 def dau_ph():
-    return _mat_nga(toc=True, mai=True, mat={'phong': (np.array((1.115, 1.13, 1.14), np.float32), PHONG_CD[1]), 'mo': .66, 'cong': 1.0, 'mieng': .84, 'tron': (.99, .9, .82), 'cuoi': .004, **DIU}) + [(Luoi(mu_ph), True, False)]
+    return _mat_nga(so=(13000, 3400), toc=True, mai=True, mat={'phong': (np.array((1.115, 1.13, 1.14), np.float32), PHONG_CD[1]), 'mo': .66, 'cong': 1.0, 'mieng': .84, 'tron': (.99, .9, .82), 'cuoi': .004, 'tron_day': True, **DIU}) + [(Luoi(mu_ph), True, False)]
 
 
 def dau_vt():
-    return _mat_nga(toc=True, mat={'phong': (np.array((1.03, 1.22, 1.11), np.float32), PHONG_CD[1]), 'mo': .78, 'cong': 1.06, 'mieng': .92, 'tron': (.98, 1.0, .9), 'cuoi': .004, **DIU}) + [(Luoi(mu_vt), True, False)]
+    return _mat_nga(so=(13000, 3400), toc=True, mat={'phong': (np.array((1.03, 1.22, 1.11), np.float32), PHONG_CD[1]), 'mo': .78, 'cong': 1.06, 'mieng': .92, 'tron': (.98, 1.0, .9), 'cuoi': .004, 'tron_day': True, **DIU}) + [(Luoi(mu_vt), True, False)]
 
 
 # ---------- Đầu: mặt nặn, mũ hoa ôm trán, dải mũ rủ hai tai ----------
