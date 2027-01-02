@@ -49,7 +49,7 @@ def dau(K, S, so, eye_y):
     v, n, c, t = tuong_mat.dau(**mat_)
     S.them_san(v * np.array((1.18, 1.045, 1.09)) + np.array((0, eye_y - .0125, .06)), n, c, t)
     M = Khuon(K.muc)
-    H.mu(M, chop='lua' if kc1 else 'nhon', dai=.34, truoc=.72, cao=.14, than_mu=SON if kc1 else XAM_MO)
+    H.mu(M, chop='lua' if kc1 else 'nhon', dai=.34, truoc=.72, cao_mu=.14, than_mu=SON if kc1 else XAM_MO)
     dat(K, M, (0, eye_y - .0125 - 2.05, 0), np.eye(3))
 
 

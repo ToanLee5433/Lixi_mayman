@@ -90,6 +90,42 @@ class Khuon(Luoi):
         self.V, self.N, self.C, self.I = [list(x) for x in zip(*giu)]
         self.nv = moi
 
+    def gon_xa(self, bo=.09, thay=.28, ti_le=.5, loang=False):
+        # loang=True: giảm cả mảnh sơn loang nhiều sắc (da mặt), mỗi đỉnh lấy màu đỉnh gốc gần nhất
+        """Bản xa thật nhẹ: mảnh bé hơn `bo` thì bỏ; bé hơn `thay` thì thay bằng khối tám mặt cùng màu
+        (đốm thếp, lọn xoắn nhìn xa vẫn còn); mảnh lớn thì giảm ti_le số mặt."""
+        import fast_simplification
+        from scipy.spatial import cKDTree
+        cu, moi, giu = 0, 0, []
+        tam_mat = np.array(((0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5)))
+        for i in range(len(self.V)):
+            v, n, c, t = self.V[i], self.N[i], self.C[i], self.I[i] - cu
+            cu += len(v)
+            co = float(np.linalg.norm(np.ptp(v, axis=0)))
+            if co < bo or not len(t):
+                continue
+            if co < thay:
+                if len(v) > 6:
+                    giua = v.mean(0)
+                    truc = np.linalg.svd(v - giua, full_matrices=False)[2]
+                    if np.linalg.det(truc) < 0:
+                        truc[2] = -truc[2]
+                    nua = np.maximum(np.percentile(np.abs((v - giua) @ truc.T), 95, axis=0), .012)
+                    q = np.array([giua + sg * truc[k] * nua[k] for k in range(3) for sg in (1, -1)])
+                    huong = dv(q - giua)
+                    tr = tam_mat.copy()
+                    v, n, c, t = q, huong, np.tile(c.mean(0), (6, 1)), tr
+                    c[:, 3] = np.round(c[:, 3])
+            elif len(t) >= 24 and (np.ptp(c, axis=0).max() <= .5 or (loang and len(v) > 2000)):
+                q, tr = fast_simplification.simplify(v.astype(np.float32), t.astype(np.int32), ti_le, agg=3)
+                if len(tr) >= 4:
+                    j = cKDTree(v).query(q)[1]
+                    v, n, c, t = q.astype(float), n[j], c[j], tr.astype(np.int64)
+            giu.append((v, n, c, t + moi))
+            moi += len(v)
+        self.V, self.N, self.C, self.I = [list(x) for x in zip(*giu)]
+        self.nv = moi
+
     def xong(self):
         return (np.concatenate(self.V).astype(np.float32), np.concatenate(self.N).astype(np.float32),
                 np.concatenate(self.C).astype(np.float32), np.concatenate(self.I))
@@ -109,7 +145,7 @@ class Khuon(Luoi):
             if (n * r).sum() < 0:
                 n = -n
         if self.muc < .8 and np.ndim(mau) == 1:                      # bản xa: bỏ bớt hàng, cột
-            hang = np.unique(np.linspace(0, nv_ - 1, max(2, int(nv_ * self.muc))).astype(int))
+            hang = np.unique(np.linspace(0, nv_ - 1, max(min(nv_, 4), int(nv_ * self.muc))).astype(int))   # dưới 4 hàng là khối bầu dục xẹp mất
             cot = np.unique(np.linspace(0, nu - 1, max(4 if khep_u else 3, int(nu * self.muc))).astype(int))
             if khep_u:
                 cot = np.unique((np.arange(max(5, int(nu * self.muc))) * nu / max(5, int(nu * self.muc))).astype(int))
