@@ -7,25 +7,34 @@ import { tai } from './chay-canh.js?v=viec1';
 import { tho, hop, tien, tru, datTamBao, datBanBen, mangTot } from './xuan-chua.js?v=cd27';
 
 const TI_LE = .72, SAN = .3;   // SAN: mặt nền các toà
+const nghi = () => new Promise(r => setTimeout(r));   // nhường một khung hình giữa hai cụm, máy yếu khỏi đứng hình
 
-/** Bớt tam giác: dồn các đỉnh cùng màu nằm trong một ô vuông cạnh `o` về một đỉnh. */
+/** Bớt tam giác: dồn các đỉnh cùng màu nằm trong một ô vuông cạnh `o` về một đỉnh.
+ *  Tra ô bằng bảng băm số nguyên: ghép khoá bằng chuỗi làm điện thoại yếu đứng hình vài giây. */
 function thua(P, N, C, I, o) {
-    const so = new Map(), moi = new Uint32Array(P.length / 3), dau = [], tong = [], dem = [], m = o > .09 ? 6 : 4;   // nhìn xa thì gộp cả sắc độ gần nhau
-    for (let i = 0; i < moi.length; i++) {
-        const k = Math.round(P[i * 3] / o) + ',' + Math.round(P[i * 3 + 1] / o) + ',' + Math.round(P[i * 3 + 2] / o) + ',' + (C[i * 4] >> m) + ',' + (C[i * 4 + 1] >> m) + ',' + (C[i * 4 + 2] >> m) + ',' + (N[i * 3] * .36 + N[i * 3 + 1] * .8 + N[i * 3 + 2] * .48 > 0) + (o < .03 ? ',' + (N[i * 3] > .3) + (N[i * 3] < -.3) + (N[i * 3 + 2] > .3) + (N[i * 3 + 2] < -.3) : '');   // hai mặt ngược nhau (vải, ván mỏng) không được dồn làm một, kẻo triệt pháp tuyến thành vệt đen
-        let j = so.get(k);
-        if (j === undefined) { j = dau.length; so.set(k, j); dau.push(i); tong.push(0, 0, 0, 0, 0, 0); dem.push(0); }
+    const nv = P.length / 3, moi = new Uint32Array(nv), dau = new Uint32Array(nv), tong = new Float64Array(nv * 6), dem = new Uint32Array(nv), m = o > .09 ? 6 : 4;   // nhìn xa thì gộp cả sắc độ gần nhau
+    let co = 16; while (co < nv * 2) co *= 2;
+    const bang = new Int32Array(co), K = new Int32Array(nv * 4);
+    let n = 0;
+    for (let i = 0; i < nv; i++) {
+        const x = Math.round(P[i * 3] / o), y = Math.round(P[i * 3 + 1] / o), z = Math.round(P[i * 3 + 2] / o), nx = N[i * 3], nz = N[i * 3 + 2];
+        // hai mặt ngược nhau (vải, ván mỏng) không được dồn làm một, kẻo triệt pháp tuyến thành vệt đen
+        const d = (C[i * 4] >> m) | (C[i * 4 + 1] >> m) << 4 | (C[i * 4 + 2] >> m) << 8 | (nx * .36 + N[i * 3 + 1] * .8 + nz * .48 > 0) << 12 | (o < .03 ? (nx > .3) << 13 | (nx < -.3) << 14 | (nz > .3) << 15 | (nz < -.3) << 16 : 0);
+        let h = (Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(z, 83492791) ^ Math.imul(d, 49979687)) & (co - 1), j;
+        while ((j = bang[h] - 1) >= 0 && (K[j * 4] !== x || K[j * 4 + 1] !== y || K[j * 4 + 2] !== z || K[j * 4 + 3] !== d)) h = (h + 1) & (co - 1);
+        if (j < 0) { j = n++; bang[h] = n; K[j * 4] = x; K[j * 4 + 1] = y; K[j * 4 + 2] = z; K[j * 4 + 3] = d; dau[j] = i; }
         for (let t = 0; t < 3; t++) { tong[j * 6 + t] += P[i * 3 + t]; tong[j * 6 + 3 + t] += N[i * 3 + t]; }
         dem[j]++; moi[i] = j;
     }
-    const n = dau.length, P2 = new Float32Array(n * 3), N2 = new Float32Array(n * 3), C2 = new Uint8Array(n * 4), I2 = [];
+    const P2 = new Float32Array(n * 3), N2 = new Float32Array(n * 3), C2 = new Uint8Array(n * 4), I2 = new Uint32Array(I.length);
     for (let j = 0; j < n; j++) {
         const dai = Math.hypot(tong[j * 6 + 3], tong[j * 6 + 4], tong[j * 6 + 5]) || 1;
         for (let t = 0; t < 3; t++) { P2[j * 3 + t] = tong[j * 6 + t] / dem[j]; N2[j * 3 + t] = tong[j * 6 + 3 + t] / dai; }
         C2.set(C.subarray(dau[j] * 4, dau[j] * 4 + 4), j * 4);
     }
-    for (let i = 0; i < I.length; i += 3) { const a = moi[I[i]], b = moi[I[i + 1]], c = moi[I[i + 2]]; if (a !== b && b !== c && a !== c) I2.push(a, b, c); }
-    return [P2, N2, C2, new Uint32Array(I2)];
+    let s = 0;
+    for (let i = 0; i < I.length; i += 3) { const a = moi[I[i]], b = moi[I[i + 1]], c = moi[I[i + 2]]; if (a !== b && b !== c && a !== c) { I2[s++] = a; I2[s++] = b; I2[s++] = c; } }
+    return [P2, N2, C2, I2.slice(0, s)];
 }
 
 /** Gộp mọi khối cùng chất liệu `cu` trong `nhom` thành khối dùng chất liệu `moi`; tấm chữ giữ riêng. */
@@ -86,7 +95,7 @@ export async function bayPhat(goc, { vat, rac, uCam }) {
     const dat = (g, bo) => (ten, x, y, z, co, ngang = 1) => { for (const q of kho[bo][ten] || []) if (q.n === 'xa') { const m = new T.Mesh(q.g, tamVat); m.position.set(x, y, z); m.scale.set(co * ngang, co, co * ngang); g.add(m); } };
     const khoi = (g, ve) => { const t = tho(); ve(t); const h = t.xong(); rac.push(h); g.add(new T.Mesh(h, tamVat)); };
     const be = (t, w, h, d, x, z, mau = '#7d1410') => { t.them(hop(w, h, d), mau, 1, { p: [x, h / 2, z] }); t.them(hop(w + .08, .06, d + .08), '#a87a28', 2, { p: [x, h - .03, z] }); t.them(hop(w + .03, .03, d + .03), '#a87a28', 2, { p: [x, .06, z] }); };
-    const xong = (g, o, hien) => { goc.add(g); gop(g, tamVat, vat, rac, muc, o); cum.push([g, hien]); };
+    const xong = async (g, o, hien) => { await nghi(); gop(g, tamVat, vat, rac, muc, o); goc.add(g); cum.push([g, hien]); };
     const trongTam = (x, z) => Math.abs(x) < 10 && z < -8 && z > -42, trongHo = (x, z) => Math.abs(x) < 14 && z < -8 && z > -40;
 
     // Tam bảo: đo theo cảnh trong chùa, thu .46, lưng tầng cao nhất sát vách Bắc điện Phật (z -38)
@@ -101,16 +110,16 @@ export async function bayPhat(goc, { vat, rac, uCam }) {
         t.them(tien([[0, 0], [.16, 0], [.25, .06], [.27, .2], [.2, .27], [.23, .32], [0, .3]], 12), '#b9883a', 2, { p: [0, 1.08, -11.45] });
         for (const s of [-1, 1]) { t.them(tru(.05, .09, .42, 8), '#b9883a', 2, { p: [s * .8, 1.08, -11.45] }); t.them(tru(.035, .035, .24, 8), '#c8241c', 1, { p: [s * .8, 1.5, -11.45] }); t.them(tru(.02, .045, .11, 6), '#ffb84a', 3, { p: [s * .8, 1.74, -11.45] }); }
     });
-    xong(tam, [.075, .17], trongTam);
+    await xong(tam, [.075, .17], trongTam);
 
     // Đức Ông (bên trái người vào) và Đức Thánh Hiền (bên phải) ở hai đầu chùa Ông Hộ
     const ben = [-1, 1].map(s => nhom(s * 6.2 - s * .6 * 6.15, -26.35 + .6 * 5.72, .6)), d0 = dat(ben[0], 'chua-ban-ben'), d1 = dat(ben[1], 'chua-ban-ben');
     datBanBen((ten, x, ...con) => (x < 0 ? d0 : d1)(ten, x, ...con));
-    ben.forEach((g, i) => {
+    for (const [i, g] of ben.entries()) {
         const x = (i ? 1 : -1) * 6.15;
         khoi(g, t => { be(t, 2.1, 1.31, .8, x, -5.75, '#6a100d'); be(t, 1, 1.51, .7, x, -5.68); be(t, 2, 2.46, .22, x, -6.05, '#6a100d'); });
-        xong(g, [.05, .11], trongHo);
-    });
+        await xong(g, [.05, .11], trongHo);
+    }
 
     // Hai pho Hộ pháp trong khám trên bệ đá (ông Ác bên trái, ông Thiện bên phải người vào); mỗi bên thêm một pho Kim Cương phía lối giữa
     for (const [ten, kim, s] of [['ho_phap_ac', 'kim_cuong_2', -1], ['ho_phap_thien', 'kim_cuong_1', 1]]) {
@@ -122,11 +131,11 @@ export async function bayPhat(goc, { vat, rac, uCam }) {
             t.them(hop(2.5, .5, .06), '#6a100d', 1, { p: [0, 3.42, .55] }); t.them(hop(2.62, .09, .12), '#a87a28', 2, { p: [0, 3.76, .55] }); t.them(hop(2.5, .035, .06), '#a87a28', 2, { p: [0, 3.14, .57] });
         });
         dat(g, 'chua-ho-phap')(ten, 0, .37, 0, .9);
-        xong(g, [.05, .11], trongHo);
+        await xong(g, [.05, .11], trongHo);
         const k = nhom(s * 2.34, -25.65, .6);
         khoi(k, t => { t.them(tru(.52, .56, .26, 14), '#8a857c', 0); t.them(tru(.57, .57, .05, 14), '#a09ca4', 0, { p: [0, .26, 0] }); });
         dat(k, 'chua-kim-cuong')(kim, 0, .31, 0, .9);
-        xong(k, [.05, .11], trongHo);
+        await xong(k, [.05, .11], trongHo);
     }
     const o = new T.Vector3();
     return () => {
@@ -144,23 +153,24 @@ export async function bayDen(goc, { vat, rac, uCam, uT }) {
     const xep = (cha, g, x, z, { y = SAN, ry = 0, s = TI_LE } = {}) => { g.position.set(x, y, z); g.rotation.y = ry; typeof s === 'number' ? g.scale.setScalar(s) : g.scale.set(...s); cha.add(g); return g; };
     const mon = (cha, ten, x, y, z, s, ry = 0) => { const g = new T.Group(); for (const p of kho[ten] || []) g.add(new T.Mesh(p.g, d.vat)); return xep(cha, g, x, z, { y, ry, s }); };
     // cụm dựng tại chỗ: tâm nhóm đặt ở tâm cụm để biết máy đang xa hay gần
-    const cum = (z, ve) => { const g = new T.Group(); g.position.z = z; ve(g); xep(den, gop(g, d.vat, vat, rac, muc), 0, z, { y: 0, s: 1 }); };
+    const cum = async (z, ve) => { await nghi(); const g = new T.Group(); g.position.z = z; ve(g); xep(den, gop(g, d.vat, vat, rac, muc), 0, z, { y: 0, s: 1 }); };
 
     // Giá Roi: án gỗ nhỏ giữa toà (mặt án ở y 1,19, chỗ đặt lễ chay, xem xuan-le-diem.js) và lư hương
-    cum(-46.6, g => { mon(g, 'ke_an', 0, SAN, 0, [1.2, 1.047, 1.047]); mon(g, 'lu_huong', 0, 1.19, -.08, .9); });
+    await cum(-46.6, g => { mon(g, 'ke_an', 0, SAN, 0, [1.2, 1.047, 1.047]); mon(g, 'lu_huong', 0, 1.19, -.08, .9); });
     // Giá Roi: long đình ở hồi phải, giá chấp kích ở hồi trái (theo ảnh chụp tại đền)
-    const datCum = (ten, x, z, o) => xep(den, gop(d.nhom[ten], d.vat, vat, rac, muc), x, z, o);
-    datCum('longDinh', 5.9, -45.6, { ry: -Math.PI / 2 });
-    datCum('chapKich', -5.9, -45.6, { ry: Math.PI / 2 });
-    datCum('thieuTa', 4.7, -53);          // bên tả của Thánh là phía Đông (+x)
-    datCum('thieuHuu', -4.7, -53);
-    datCum('thieuHuong', 0, -52.4);       // án công đồng giữa toà, cuốn thư trên cửa phía sau
-    datCum('bienLon', 0, -42.75, { y: 1.72 });   // 李世國師 trên cửa giữa toà Giá Roi
-    datCum('bienNho', 0, -48.6, { y: 1.86 });    // 大法師 phía trong, sau án
-    datCum('cauDoiGiaRoi', 0, -42.28, { y: -.09 });   // đôi ván câu đối áp hai cột ngoài gian giữa
-    datCum('phuQuoc', 0, -57.5);          // hương án bảo vật, ngai, cửa võng
-    datCum('tuongDong', 0, -60.8);        // ban tượng đồng trước cửa cung cấm
+    const datCum = async (ten, x, z, o) => { await nghi(); xep(den, gop(d.nhom[ten], d.vat, vat, rac, muc), x, z, o); };
+    await datCum('longDinh', 5.9, -45.6, { ry: -Math.PI / 2 });
+    await datCum('chapKich', -5.9, -45.6, { ry: Math.PI / 2 });
+    await datCum('thieuTa', 4.7, -53);          // bên tả của Thánh là phía Đông (+x)
+    await datCum('thieuHuu', -4.7, -53);
+    await datCum('thieuHuong', 0, -52.4);       // án công đồng giữa toà, cuốn thư trên cửa phía sau
+    await datCum('bienLon', 0, -42.75, { y: 1.72 });   // 李世國師 trên cửa giữa toà Giá Roi
+    await datCum('bienNho', 0, -48.6, { y: 1.86 });    // 大法師 phía trong, sau án
+    await datCum('cauDoiGiaRoi', 0, -42.28, { y: -.09 });   // đôi ván câu đối áp hai cột ngoài gian giữa
+    await datCum('phuQuoc', 0, -57.5);          // hương án bảo vật, ngai, cửa võng
+    await datCum('tuongDong', 0, -60.8);        // ban tượng đồng trước cửa cung cấm
 
+    await nghi();
     for (const [ten, s] of [['nguaHong', -1], ['nguaBach', 1]]) ngua.push(xep(goc, gop(d.nhom[ten], d.vat, vat, rac, muc), s * 4.69, -50.4, { ry: -s * 1.42 }));
     // Thuyền rồng rước hội: ngày thường cất, chỉ bày trong hội thu; chỗ đặt trước tam quan nội là ước (chưa có ảnh chỉ vị trí)
     const thuyen = xep(goc, gop(d.nhom.thuyenRong, d.vat, vat, rac, muc), -6.9, .35, { y: .02 }); thuyen.visible = false;
