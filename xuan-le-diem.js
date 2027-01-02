@@ -1,6 +1,6 @@
 // Chỗ đặt lễ và góc máy của các ban trong buổi đi lễ chùa Keo. Cảnh chùa, đền dựng ở xuan-chua.js, xuan-hoi-canh.js: khi ban dời chỗ thì chỉ sửa ở đây.
 import * as T from './three.js?v=188';
-import { tho, hop, tien, tru, cau } from './xuan-chua.js?v=cd24';
+import { tho, hop, tien, tru, cau } from './xuan-chua.js?v=cd25';
 
 // mat: những điểm quanh mặt tượng, xuan.js đẩy khung hình cho mặt nằm trọn phía trên bảng việc. rong: người lễ chỉ nép trong khoảng |x| này (toà hẹp).
 // may: [máy x, y, z, nhìn x, y, z, góc mở]. Chùa Phật tính theo gốc cửa chùa (Z0), đền Thánh theo gốc quần thể (ZH).
@@ -16,7 +16,7 @@ export const DIEM = {
     },
     // pho tượng đồng ở hiên sau toà Phụ Quốc, trước cửa cung cấm: lễ Đức Thánh tại đây
     tuongDong: { may: [0, 1.85, -58.6, 0, 1.45, -61, 50], che: [-.5, .5, 1.0, 1.8, -61.3, -60.4], tam: [0, -60.5], rong: 1.75, mat: [[0, 1.35, -60.9], [0, 1.78, -60.9]] },
-    congDong: { may: [0, 1.75, -48.75, -.1, 1.2, -52.4, 56], che: [-.7, .7, .7, 2.1, -52.9, -51.9], tam: [0, -52.4] }
+    congDong: { may: [0, 1.75, -48.75, -.1, 1.2, -52.4, 56], che: [-.7, .7, .7, 2.1, -52.9, -51.9], tam: [0, -52.4], mat: [[0, 1.2, -52.4], [0, 1.85, -52.4]] }
 };
 
 const VE = {
