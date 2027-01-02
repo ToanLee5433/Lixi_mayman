@@ -43,7 +43,7 @@ function vanNgauNhien(n, seed, che) {
     for (const v of C.DAC_BIET) if (rnd() < .3) tuy[v] = 1;
     // Bộ tự chọn bốc bừa mà không chơi được thì lùi về bộ quen.
     if (che === 'tuy' && C.loiBo(C.baiTuy(n, tuy), n)) che = 'quen';
-    const S = lang(n, { che, tuy, latBai: rnd() < .7, yen: rnd() < .5, xuNhanh: rnd() < .3 });
+    const S = lang(n, { che, tuy, latBai: rnd() < .7, yen: rnd() < .5, xuNhanh: rnd() < .3, soTao: rnd() < .4 });
     let now = 1000;
     assert.ok(C.lam(S, 'u0', { t: 'bat' }, now, rnd).ok);
     const lenh = ['chon', 'chon', 'chon', 'nghi', 'bo', 'bo', 'phan', 'san', 'chat', 'so', 'thien', 'doan', 'banh', 'go', 'mic', 'khai'];
@@ -77,7 +77,7 @@ for (let n = C.IT_NHAT; n <= C.TOI_DA; n++) for (const che of ['quen', 'moi', 'l
 function vanDinhSan(bai, cfg = {}) {
     const S = lang(bai.length, { yen: false, ...cfg });
     C.lam(S, 'u0', { t: 'bat' }, 0, seeded(1));
-    bai.forEach((vai, i) => { const p = S.van.p[i]; p.vai = vai; p.mang = vai === 'tho' || vai === 'khach' ? 1 : 0; p.dan = vai === 'tuan' ? 1 : 0; p.muc = -1; p.songThang = false; });
+    bai.forEach((vai, i) => { const p = S.van.p[i]; p.vai = vai; p.mang = vai === 'tho' ? 1 : 0; p.dan = vai === 'tuan' ? 1 : 0; p.muc = -1; p.hoaBom = false; });
     S.van.bai = bai.slice();
     qua(S); assert.equal(S.van.pha, 'dem');
     return S;
@@ -126,23 +126,37 @@ const lam = (S, i, m) => C.lam(S, 'u' + i, m, S.van.tu, seeded(3));
     assert.ok(lam(S, 1, { t: 'chon', x: 0 }).ok); C.den(S, S.van.het); qua(S);
     assert.equal(S.van.pha, 'het'); assert.equal(S.van.thang.phe, 'lang');
 }
-{ // Thằng Bờm bị làng đuổi thì thắng riêng, ván vẫn chơi tiếp.
+{ // Thằng Bờm bị làng đuổi thì ván dừng, một mình Bờm thắng.
     const S = vanDinhSan(['soi', 'bom', 'dan', 'dan', 'dan', 'dan'], { xuNhanh: true });
     qua(S); qua(S); qua(S); assert.equal(S.van.pha, 'bo');
-    const truoc = songCua(S);
-    for (const i of truoc) if (i !== 1) lam(S, i, { t: 'bo', x: 1 });
-    qua(S); assert.equal(S.van.p[1].thangRieng, true); assert.notEqual(S.van.pha, 'het');
+    for (const i of songCua(S)) if (i !== 1) lam(S, i, { t: 'bo', x: 1 });
+    qua(S); assert.equal(S.van.pha, 'het'); assert.equal(S.van.thang.phe, 'bom'); assert.deepEqual(S.van.thang.ai, [1]);
 }
-{ // Phiếu hoà thì không ai phải đi; Táo còn đúng một phiếu sớ; Trưởng Thôn gõ mõ thì phiếu tính đôi.
-    const S = vanDinhSan(['soi', 'truong', 'dan', 'dan', 'dan', 'dan'], { xuNhanh: true });
-    lam(S, 0, { t: 'chon', x: 5 }); qua(S); qua(S); qua(S);
+{ // Sói cắn Bờm thì Bờm chẳng được gì.
+    const S = vanDinhSan(['soi', 'bom', 'dan', 'dan', 'dan', 'dan']);
+    lam(S, 0, { t: 'chon', x: 1 }); qua(S); qua(S); assert.equal(S.van.p[1].song, false); assert.notEqual(S.van.pha, 'het');
+}
+const toiBo = S => { for (let k = 0; S.van.pha !== 'bo' && k < 8; k++) qua(S); assert.equal(S.van.pha, 'bo'); };
+{ // Hoà ở đầu bảng thì bỏ lại đúng một lần, chỉ trong những người hoà; vẫn hoà thì không ai đi.
+    const S = vanDinhSan(['soi', 'dan', 'dan', 'dan', 'dan', 'dan'], { xuNhanh: true });
+    toiBo(S); lam(S, 0, { t: 'bo', x: 2 }); lam(S, 3, { t: 'bo', x: 0 }); qua(S);
+    assert.equal(S.van.pha, 'bo'); assert.deepEqual(S.van.boLai, [0, 2]); assert.deepEqual(C.xem(S, 'u1', 0).boLai, [0, 2]);
+    assert.equal(lam(S, 1, { t: 'bo', x: 4 }).ok, false);
     lam(S, 0, { t: 'bo', x: 2 }); lam(S, 3, { t: 'bo', x: 0 }); qua(S);
-    assert.equal(S.van.tin.at(-1).k, 'hoa'); qua(S); lam(S, 0, { t: 'chon', x: -1 });
-    qua(S); qua(S); qua(S); assert.equal(S.van.pha, 'bo');
+    assert.equal(S.van.tin.at(-1).k, 'hoa'); assert.ok(songCua(S).includes(0) && songCua(S).includes(2));
+}
+{ // Trưởng Thôn gõ mõ thì phiếu tính đôi; luật nhà cho Táo còn đúng một phiếu sớ.
+    const S = vanDinhSan(['soi', 'truong', 'dan', 'dan', 'dan', 'dan'], { xuNhanh: true, soTao: true });
+    lam(S, 0, { t: 'chon', x: 5 }); qua(S); toiBo(S);
     assert.ok(lam(S, 5, { t: 'bo', x: 0 }).ok); assert.ok(lam(S, 1, { t: 'go' }).ok);
     const x = songCua(S).find(i => i > 1);
     lam(S, 1, { t: 'bo', x: 0 }); lam(S, 0, { t: 'bo', x }); lam(S, x, { t: 'bo', x: 2 === x ? 3 : 2 }); qua(S);
     assert.equal(S.van.p[0].song, false); assert.equal(S.van.p[5].so, 0);
+}
+{ // Mặc định người đã rời làng không còn lá phiếu nào.
+    const S = vanDinhSan(['soi', 'dan', 'dan', 'dan', 'dan', 'dan']);
+    lam(S, 0, { t: 'chon', x: 5 }); qua(S); toiBo(S);
+    assert.equal(lam(S, 5, { t: 'bo', x: 0 }).ok, false);
 }
 { // Đôi uyên ương khác phe còn lại hai đứa thì thắng chung.
     const S = vanDinhSan(['soi', 'mai', 'dan', 'dan', 'dan']);
@@ -159,7 +173,7 @@ const lam = (S, i, m) => C.lam(S, 'u' + i, m, S.van.tu, seeded(3));
     assert.ok(!C.xem(S, 'la', 0).ghe.some(g => g?.vai));
 }
 { // Sớ để lại phải viết trước khi được mở thiên nhãn.
-    const S = vanDinhSan(['soi', 'boi', 'dan', 'dan', 'dan', 'dan']);
+    const S = vanDinhSan(['soi', 'boi', 'dan', 'dan', 'dan', 'dan'], { soTao: true });
     lam(S, 0, { t: 'chon', x: 2 }); qua(S);
     assert.equal(lam(S, 2, { t: 'thien' }).ok, false);
     assert.ok(lam(S, 2, { t: 'so', x: 0 }).ok); assert.equal(lam(S, 2, { t: 'so', x: 1 }).ok, false);
@@ -209,48 +223,93 @@ const toiDem = S => { for (let k = 0; S.van.pha !== 'dem' && k < 8; k++) qua(S);
     const truoc = songCua(S).length; lam(S, 1, { t: 'chon', x: 2 }); qua(S);
     assert.equal(songCua(S).length, truoc - 2);
 }
-{ // Hồ Ly Tinh chỉ tha vào đêm thứ ba, sói cắn được như ai, làng dưới chín người thì không có.
+{ // Hồ Ly: đêm nào cũng giết, sói cắn không chết, bói ra không phải sói, còn nó thì sói chưa thắng.
     assert.ok(C.loiBo(C.baiTuy(8, { soi: 1, ho: 1 }), 8));
     assert.equal(C.loiBo(C.baiTuy(9, { soi: 2, ho: 1 }), 9), '');
-    const S = vanDinhSan(['soi', 'ho', 'dan', 'dan', 'dan', 'dan', 'dan', 'dan', 'dan']);
-    assert.equal(C.xem(S, 'u1', 0).me.viec, 'nghi');
-    S.van.d = 3; assert.equal(C.xem(S, 'u1', 0).me.viec, 'ho');
-    lam(S, 1, { t: 'chon', x: 4 }); lam(S, 0, { t: 'chon', x: 1 }); qua(S);
-    assert.equal(S.van.p[4].song, false); assert.equal(S.van.p[1].song, false);
-}
-{ // Thầy Bói soi trúng Hồ Ly thì nó mất mạng ngay đêm đó, chỉ Thầy Bói biết vì sao.
     const S = vanDinhSan(['soi', 'ho', 'boi', 'dan', 'dan', 'dan', 'dan', 'dan', 'dan']);
-    lam(S, 2, { t: 'chon', x: 1 }); lam(S, 0, { t: 'chon', x: 4 }); qua(S);
-    assert.equal(S.van.p[1].song, false);
-    assert.equal(S.van.p[2].ghi.find(g => g.k === 'boi').duoi, true);
+    assert.equal(C.xem(S, 'u1', 0).me.viec, 'ho');
+    lam(S, 1, { t: 'chon', x: 4 }); lam(S, 0, { t: 'chon', x: 1 }); lam(S, 2, { t: 'chon', x: 1 }); qua(S);
+    assert.equal(S.van.p[4].song, false); assert.equal(S.van.p[1].song, true);
+    assert.equal(thu(S, 1).hut, true); assert.equal(thu(S, 2).soi, false);
+    for (const i of [2, 3, 5]) S.van.p[i].song = false;
+    for (const i of [6]) S.van.p[i].song = false;
+    toiDem(S); lam(S, 1, { t: 'chon', x: 7 }); lam(S, 0, { t: 'chon', x: 8 }); qua(S); qua(S);
+    assert.notEqual(S.van.thang?.phe, 'soi'); assert.equal(S.van.thang.phe, 'ho'); assert.deepEqual(S.van.thang.ai, [1]);
 }
-{ // Ông Địa mỗi đêm rủ một người; đội phải từng rủ được nửa làng và ai còn lại cũng trong đội.
-    const S = vanDinhSan(['soi', 'dia', 'dan', 'dan', 'dan']);
-    assert.equal(C.xem(S, 'u1', 0).me.lanCan, 3);
-    lam(S, 1, { t: 'chon', x: 2 }); lam(S, 0, { t: 'chon', x: 4 }); qua(S);
-    assert.deepEqual(C.xem(S, 'u1', 0).me.lan, [2]); assert.equal(C.xem(S, 'u2', 0).me.trongLan, true);
-    assert.equal(S.van.p[2].ghi.find(g => g.k === 'lan').n, 1);
-    toiDem(S); lam(S, 1, { t: 'chon', x: 3 }); lam(S, 0, { t: 'chon', x: 3 }); qua(S); toiDem(S);
-    lam(S, 1, { t: 'chon', x: 0 }); lam(S, 0, { t: 'chon', x: -1 }); qua(S);
-    if (S.van.pha !== 'het') qua(S);
-    assert.equal(S.van.thang.phe, 'dia');
+{ // Anh Kẹo Kéo mỗi đêm mê hai người, người bị mê nhận ra nhau; ai còn lại cũng mê thì thắng.
+    const S = vanDinhSan(['soi', 'dia', 'dan', 'dan', 'dan', 'dan']);
+    lam(S, 1, { t: 'chon', x: 2, y: 3 }); lam(S, 0, { t: 'chon', x: 4 }); qua(S);
+    assert.deepEqual(C.xem(S, 'u1', 0).me.lan, [2, 3]); assert.deepEqual(C.xem(S, 'u2', 0).me.lan, [2, 3]);
+    assert.equal(C.xem(S, 'u5', 0).me.lan, undefined);
+    toiDem(S); lam(S, 1, { t: 'chon', x: 0, y: 5 }); lam(S, 0, { t: 'chon', x: 3 }); qua(S); qua(S);
+    assert.equal(S.van.pha, 'het'); assert.equal(S.van.thang.phe, 'dia');
 }
-{ // Đội lân còn non thì dù ai còn lại cũng trong đội, Ông Địa vẫn chưa thắng.
-    const S = vanDinhSan(['soi', 'dia', 'dan', 'dan', 'dan', 'dan', 'dan', 'dan', 'dan']);
-    for (const i of [0, 3, 4, 5, 6, 7, 8]) S.van.p[i].song = false;
-    lam(S, 1, { t: 'chon', x: 2 }); qua(S); if (S.van.pha !== 'het') qua(S);
-    assert.equal(S.van.thang.phe, 'lang');
+{ // Sói Ăn Mảnh đi cùng bầy (bầy không biết), cách đêm cắn một con sói, thắng khi chỉ còn mình nó là sói.
+    assert.ok(C.loiBo(C.baiTuy(8, { soi: 0, trang: 1 }), 8)); assert.equal(C.loiBo(C.baiTuy(8, { soi: 1, trang: 1 }), 8), '');
+    const S = vanDinhSan(['trang', 'soi', 'boi', 'dan', 'dan', 'dan', 'dan', 'dan']);
+    assert.equal(C.xem(S, 'u1', 0).ghe[0].vai, 'soi'); assert.equal(C.xem(S, 'u1', 0).me.viec, 'can');
+    lam(S, 2, { t: 'chon', x: 0 }); lam(S, 0, { t: 'chon', x: 3 }); qua(S);
+    assert.equal(C.xem(S, 'u0', 0).me.viec, 'tin'); qua(S); assert.equal(thu(S, 2).soi, true);
+    toiDem(S); lam(S, 0, { t: 'chon', x: 4 }); qua(S);
+    assert.equal(C.xem(S, 'u0', 0).me.viec, 'trang'); assert.ok(lam(S, 0, { t: 'chon', x: 1 }).ok);
+    for (const i of [6, 7]) S.van.p[i].song = false;
+    qua(S); assert.equal(S.van.p[1].song, false); qua(S);
+    assert.notEqual(S.van.pha, 'het', 'còn ba người thì chưa xong');
+    toiDem(S); lam(S, 0, { t: 'chon', x: 2 }); qua(S); qua(S); qua(S);
+    assert.equal(S.van.thang.phe, 'trang'); assert.deepEqual(S.van.thang.ai, [0]);
 }
-{ // Chủ Nợ: làng đuổi đúng con nợ thì chủ nợ thắng riêng.
-    const S = vanDinhSan(['soi', 'no', 'dan', 'dan', 'dan', 'dan'], { xuNhanh: true });
-    S.van.p[1].muc = 2; qua(S); toiBan(S); qua(S);
-    for (const i of songCua(S)) if (i !== 2) lam(S, i, { t: 'bo', x: 2 });
-    qua(S); assert.equal(S.van.p[1].thangRieng, true);
+const duoiNguoi = (S, x, ai) => { toiBo(S); for (const i of ai) lam(S, i, { t: 'bo', x }); qua(S); };
+{ // Bà Mất Gà: từ ngày hai, bà còn sống và chính bà bỏ phiếu đuổi đúng người bà nghi thì bà thắng.
+    assert.ok(C.loiBo(C.baiTuy(9, { soi: 2, no: 1 }), 9)); assert.equal(C.loiBo(C.baiTuy(10, { soi: 2, no: 1 }), 10), '');
+    const bai = ['soi', 'no', 'dan', 'dan', 'dan', 'dan'];
+    const moiVan = () => { const S = vanDinhSan(bai, { xuNhanh: true }); S.van.p[1].muc = 2; return S; };
+    let S = moiVan(); duoiNguoi(S, 2, [1, 3, 4]);
+    assert.equal(S.van.p[2].song, false); assert.notEqual(S.van.pha, 'het', 'ngày đầu chưa tính'); assert.equal(S.van.p[1].hoaBom, true);
+    S = moiVan(); S.van.d = 2; duoiNguoi(S, 2, [1, 3, 4]);
+    assert.equal(S.van.thang.phe, 'no'); assert.deepEqual(S.van.thang.ai, [1]);
+    S = moiVan(); S.van.d = 2; duoiNguoi(S, 2, [3, 4]);
+    assert.notEqual(S.van.pha, 'het', 'bà không bỏ phiếu thì không tính'); assert.equal(S.van.p[1].hoaBom, true);
+    S = moiVan(); lam(S, 0, { t: 'chon', x: 2 }); qua(S);
+    assert.equal(S.van.p[1].hoaBom, true); assert.ok(S.van.p[1].ghi.some(g => g.k === 'matno'));
+    S.van.d = 2; duoiNguoi(S, 1, [0, 3, 4]); assert.equal(S.van.thang.phe, 'bom'); assert.deepEqual(S.van.thang.ai, [1]);
 }
-for (const [n, mang] of [[C.SUC.khachTu - 1, 0], [C.SUC.khachTu, 1]]) { // Làng đông Khách mới đỡ được một đòn.
-    const S = lang(n, { yen: false, che: 'tuy', tuy: { soi: 2, khach: 1 } });
-    C.lam(S, 'u0', { t: 'bat' }, 0, seeded(1));
-    assert.equal(Object.values(S.van.p).find(p => p.vai === 'khach').mang, mang, `${n} người`);
+{ // Có phiên phân trần thì tính lá "đuổi" cuối cùng của bà.
+    for (const duoi of [true, false]) {
+        const S = vanDinhSan(['soi', 'no', 'dan', 'dan', 'dan', 'dan']); S.van.p[1].muc = 2; S.van.d = 2;
+        duoiNguoi(S, 2, [1, 3, 4]); qua(S); assert.equal(S.van.pha, 'phan');
+        lam(S, 1, { t: 'phan', duoi }); for (const i of [0, 3, 4]) lam(S, i, { t: 'phan', duoi: true }); qua(S);
+        assert.equal(S.van.thang?.phe, duoi ? 'no' : undefined);
+    }
+}
+{ // Bà Lang dùng được cả hai bình trong một đêm.
+    const S = vanDinhSan(['soi', 'lang', 'dan', 'dan', 'dan', 'dan', 'dan']);
+    lam(S, 0, { t: 'chon', x: 2 }); qua(S);
+    assert.ok(lam(S, 1, { t: 'chon', cuu: true }).ok); assert.ok(lam(S, 1, { t: 'chon', x: 0 }).ok); qua(S);
+    assert.equal(S.van.p[2].song, true); assert.equal(S.van.p[0].song, false); assert.deepEqual(S.van.thuoc, { cuu: 0, doc: 0 });
+}
+{ // Bà Lang say thì không tốn bình.
+    const S = vanDinhSan(['soi', 'ruou', 'lang', 'dan', 'dan', 'dan', 'dan']);
+    lam(S, 1, { t: 'chon', x: 2 }); lam(S, 0, { t: 'chon', x: 3 }); qua(S); lam(S, 2, { t: 'chon', cuu: true }); qua(S);
+    assert.equal(S.van.p[3].song, false); assert.deepEqual(S.van.thuoc, { cuu: 1, doc: 1 }); assert.equal(thu(S, 2).k, 'say');
+}
+{ // Làng tự tay đuổi Cụ thì phe làng mất phép: bói không còn, Trưởng Thôn không gõ mõ được.
+    const S = vanDinhSan(['soi', 'tho', 'boi', 'truong', 'phao', 'dan', 'dan'], { xuNhanh: true });
+    duoiNguoi(S, 1, [0, 2, 3, 5]);
+    assert.equal(S.van.matPhep, true); assert.equal(S.van.tin.at(-1).phep, true); assert.equal(C.xem(S, 'u6', 0).matPhep, true);
+    toiDem(S); assert.equal(C.xem(S, 'u2', 0).me.viec, 'nghi'); assert.equal(C.xem(S, 'u2', 0).me.hetPhep, true);
+    assert.equal(lam(S, 3, { t: 'go' }).ok, false);
+    lam(S, 0, { t: 'chon', x: 4 }); qua(S); qua(S); assert.notEqual(S.van.pha, 'phao');
+}
+{ // Sói cắn Cụ hai lần thì làng không mất phép.
+    const S = vanDinhSan(['soi', 'tho', 'boi', 'dan', 'dan', 'dan', 'dan']);
+    lam(S, 0, { t: 'chon', x: 1 }); qua(S); assert.equal(thu(S, 1).k, 'cu'); toiDem(S);
+    lam(S, 0, { t: 'chon', x: 1 }); qua(S); assert.equal(S.van.p[1].song, false); assert.equal(S.van.matPhep, false);
+}
+{ // Đôi uyên ương không bỏ phiếu đuổi nhau.
+    const S = vanDinhSan(['soi', 'mai', 'dan', 'dan', 'dan', 'dan']);
+    lam(S, 1, { t: 'chon', x: 2, y: 3 }); lam(S, 0, { t: 'chon', x: -1 }); qua(S); toiBo(S);
+    assert.equal(lam(S, 2, { t: 'bo', x: 3 }).ok, false); assert.equal(lam(S, 3, { t: 'bo', x: 2 }).ok, false);
+    assert.ok(lam(S, 2, { t: 'bo', x: 0 }).ok); assert.equal(C.xem(S, 'u2', 0).me.thuong, 3);
 }
 { // Lá "tha hay đuổi" chỉ người bỏ mới thấy mình chọn gì.
     const S = vanDinhSan(['soi', 'dan', 'dan', 'dan', 'dan', 'dan']);
@@ -258,10 +317,6 @@ for (const [n, mang] of [[C.SUC.khachTu - 1, 0], [C.SUC.khachTu, 1]]) { // Làng
     assert.ok(lam(S, 2, { t: 'phan', duoi: true }).ok);
     assert.equal(C.xem(S, 'u2', 0).phanToi, true);
     assert.equal(C.xem(S, 'u3', 0).phanToi, undefined);
-}
-{ // Khách Ở Đậu đỡ được một đòn đêm.
-    const S = vanDinhSan(['soi', 'khach', 'dan', 'dan', 'dan', 'dan']);
-    lam(S, 0, { t: 'chon', x: 1 }); qua(S); assert.ok(S.van.p[1].song); assert.equal(thu(S, 1).k, 'cu');
 }
 { // Thím Nấu Rượu mời ai say thì người đó mất lượt.
     const S = vanDinhSan(['soi', 'ruou', 'boi', 'dan', 'dan', 'dan']);
@@ -275,7 +330,12 @@ for (const [n, mang] of [[C.SUC.khachTu - 1, 0], [C.SUC.khachTu, 1]]) { // Làng
     assert.ok(lam(S, 1, { t: 'chon', x: 0 }).ok); qua(S);
     assert.equal(S.van.p[0].song, false); assert.equal(S.van.p[1].dan, 0);
 }
-{ // Bác Hàng Xóm đếm sói ngồi sát; Cô Hàng Mứt so phe; Bác Canh Bánh thấy ai ghé.
+{ // Hàng xóm mất trong đêm thì Bác tính người còn sống kế tiếp.
+    const S = vanDinhSan(['soi', 'hang', 'dan', 'dan', 'dan', 'dan']);
+    lam(S, 0, { t: 'chon', x: 2 }); qua(S);
+    assert.deepEqual(thu(S, 1).ai, [0, 3]); assert.equal(thu(S, 1).n, 1);
+}
+{ // Bác Hàng Xóm đếm sói ngồi sát; Bà Tám Chuyện so phe; Bác Canh Bánh thấy ai ghé.
     const S = vanDinhSan(['soi', 'hang', 'mut', 'canh', 'dan', 'dan', 'dan']);
     lam(S, 0, { t: 'chon', x: 5 }); lam(S, 2, { t: 'chon', x: 0, y: 4 }); lam(S, 3, { t: 'chon', x: 5 }); qua(S);
     assert.equal(thu(S, 1).n, 1); assert.equal(thu(S, 2).cung, false);

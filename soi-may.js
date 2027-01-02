@@ -91,12 +91,13 @@ const SoiMay = (() => {
             else if (v === 'ruou') x = nghiNhat(d, 20);
             else if (v === 'tuan') { x = nghiNhat(d.filter(k => k !== toi), 10); if ((ngo[x] || 0) < 38) x = toi; }
             else if (v === 'ho') { const quy = chonDuoc(thayBoi()); x = quy.length && rnd() < .5 ? boc(quy, rnd) : boc(d, rnd); }
-            else if (v === 'dia') x = boc(d, rnd);
+            else if (v === 'dia') { x = boc(d, rnd); y = boc(d.filter(k => k !== x), rnd); }
+            else if (v === 'trang') { const dan = d.filter(k => bay.includes(k)); x = dan.length && rnd() < (dan.length > 1 ? .8 : .4) ? boc(dan, rnd) : -1; }
             else if (v === 'doi') { x = boc(d, rnd); y = boc(d.filter(k => k !== x), rnd); }
             else if (v === 'thuoc') {
-                if (me.can >= 0 && (me.can === toi || thayBoi().includes(me.can) || rnd() < .45)) return [{ t: 'chon', cuu: true }];
-                const ai = nghiNhat(d.filter(k => k !== toi), 8);
-                x = me.thuoc.doc && o.d >= 2 && (ngo[ai] || 0) > 48 ? ai : -1;
+                const cuu = me.can >= 0 && (me.can === toi || thayBoi().includes(me.can) || rnd() < .45);
+                const ai = nghiNhat(d.filter(k => k !== toi && k !== me.can), 8);
+                return [{ t: 'chon', cuu, x: me.thuoc.doc && o.d >= 2 && (ngo[ai] || 0) > 48 ? ai : -1 }];
             }
             else if (v === 'nha') { const ds = chonDuoc([...new Set(o.khai.map(c => c.g))]); x = ds.length ? boc(ds, rnd) : boc(d, rnd); }
             else if (v === 'trao') x = rnd() < .6 ? nghiNhat(d, 30) : boc(d, rnd);
@@ -131,6 +132,8 @@ const SoiMay = (() => {
             if (x !== undefined) khai('boi', { x, kq: true });
         };
         const ep = pha === 'bien' && o.bi === toi; // đang phải phân trần
+        const keTrom = me.vai === 'no' && me.muc >= 0 && o.ghe[me.muc]?.song ? me.muc : -1; // người Bà Mất Gà đang nghi
+        const doiGa = keTrom >= 0 && o.d >= 2; // từ ngày hai mới tính
 
         if ((pha === 'ban' || ep) && me.song && o.cam !== toi && !daKhai) {
             if (toiSoi) {
@@ -138,8 +141,8 @@ const SoiMay = (() => {
                 else if (biTo.length) { if (rnd() < .85) nhanGia(); else khai('dan'); }
                 else if (ep) { if (rnd() < .45) nhanGia(); else khai('dan'); }
                 else if (rnd() < (thayBoi().length ? .3 : .08) && !bay.some(k => o.khai.some(c => c.g === k && c.vai === 'boi'))) nhanGia();
-            } else if (me.vai === 'bom') { if (rnd() < .08) nhanGia(); }
-            else if (me.vai === 'no' && me.muc >= 0 && o.ghe[me.muc]?.song) { if (rnd() < .45) khai('boi', { x: me.muc, kq: true }); }
+            } else if (me.vai === 'bom' || me.hoaBom) { if (rnd() < .08) nhanGia(); }
+            else if (keTrom >= 0) { if (doiGa && rnd() < .45) khai('boi', { x: keTrom, kq: true }); }
             else if (C.VAI[me.vai].phe === 'rieng') { if (ep) khai('dan'); }
             else {
                 const g = que();
@@ -151,17 +154,20 @@ const SoiMay = (() => {
 
         if (pha === 'ban') {
             if (!me.song) return ra;
-            const x = me.vai === 'no' && me.muc >= 0 && o.ghe[me.muc]?.song ? me.muc : nghiNhat();
+            const x = doiGa ? keTrom : nghiNhat(la.filter(k => k !== keTrom));
             if (x !== undefined && o.cam !== toi) ra.push({ t: 'nghi', x });
-            if (me.vai === 'truong' && o.d >= 2 && rnd() < .5) ra.push({ t: 'go' });
+            if (me.vai === 'truong' && !o.matPhep && o.d >= 2 && rnd() < .5) ra.push({ t: 'go' });
             ra.push({ t: 'san' });
         } else if (pha === 'bo') {
             if (!me.song) { if (me.so && !me.thien) ra.push({ t: 'bo', x: nghiNhat(khac, 10) ?? -1 }); return ra; }
             const phieu = {}; for (const x of Object.values(o.bo || {})) if (x >= 0) phieu[x] = (phieu[x] || 0) + 1;
             let x;
-            if (me.vai === 'no' && me.muc >= 0 && o.ghe[me.muc]?.song) x = me.muc;
+            if (doiGa) x = keTrom;
             else if (toiSoi) { const dong = la.filter(k => phieu[k]); x = cao(dong.length ? dong : la, k => (ngo[k] || 0) * .5 + (phieu[k] || 0) * 14 + (thayBoi().includes(k) ? 20 : 0), rnd, 20); if (rnd() < .35) { const ban = bay.filter(k => k !== toi && o.ghe[k]?.song && phieu[k]); if (ban.length) x = ban[0]; } }
-            else { x = cao(khac, k => (ngo[k] || 0) + (phieu[k] || 0) * 3, rnd, 30); if ((ngo[x] || 0) < 8 && rnd() < .15) x = -1; }
+            else { x = cao(khac.filter(k => k !== keTrom), k => (ngo[k] || 0) + (phieu[k] || 0) * 3, rnd, 30); if ((ngo[x] || 0) < 8 && rnd() < .15) x = -1; }
+            // Bỏ lại thì chỉ chọn trong những người hoà; đôi uyên ương không bỏ phiếu nhau.
+            const duoc = k => k !== me.thuong && (!o.boLai || o.boLai.includes(k));
+            if (x >= 0 && !duoc(x)) x = cao(khac.filter(duoc), k => (toiSoi && bay.includes(k) ? -200 : ngo[k] || 0) + (phieu[k] || 0) * 3, rnd, 20) ?? -1;
             if (x !== undefined) ra.push({ t: 'bo', x });
         } else if (pha === 'bien') {
             if (ep) ra.push({ t: 'san' });
@@ -169,10 +175,10 @@ const SoiMay = (() => {
             if (!me.song || o.bi === toi) return ra;
             let duoi;
             if (toiSoi) duoi = !bay.includes(o.bi) || (ngo[o.bi] > 120 && rnd() < .3);
-            else if (me.vai === 'no' && o.bi === me.muc) duoi = true;
+            else if (keTrom >= 0 && o.bi === keTrom) duoi = doiGa;
             else if (biet[o.bi] !== undefined) duoi = biet[o.bi];
             else { const c = o.khai.filter(c => c.g === o.bi).at(-1), tinDuoc = c && c.vai !== 'dan' && (t.theoVai[c.vai]?.size || 0) === 1 && t.tin[o.bi] > 0; duoi = (ngo[o.bi] || 0) + rnd() * 50 - (tinDuoc ? 34 : 0) > 16; }
-            ra.push({ t: 'phan', duoi });
+            ra.push({ t: 'phan', duoi: duoi && o.bi !== me.thuong });
         }
         return ra;
     }
@@ -199,12 +205,12 @@ const SoiMay = (() => {
             if (S.van.pha !== pha) continue;
             now = Math.max(now, S.van.het); C.den(S, now, rnd);
         }
-        const v = S.van, ds = Object.keys(v.p).map(Number);
-        if (v.pha !== 'het') return { phe: 'hoa', d: v.d, rieng: [] };
-        return { phe: v.thang.phe, d: v.d, rieng: ds.filter(i => v.p[i].thangRieng).map(i => v.p[i].vai) };
+        const v = S.van;
+        return { phe: v.pha === 'het' ? v.thang.phe : 'hoa', d: v.d };
     }
-    const moi = () => ({ van: 0, phe: { lang: 0, soi: 0, ho: 0, dia: 0, doi: 0, hoa: 0 }, rieng: {}, ngay: 0 });
-    function cong(ket, r) { if (!r) return; ket.van++; ket.phe[r.phe]++; ket.ngay += r.d; for (const v of r.rieng) ket.rieng[v] = (ket.rieng[v] || 0) + 1; }
+    const BA = ['doi', 'bom', 'no', 'trang', 'ho', 'dia']; // các kiểu thắng không thuộc Làng hay Sói
+    const moi = () => ({ van: 0, phe: { lang: 0, soi: 0, doi: 0, bom: 0, no: 0, trang: 0, ho: 0, dia: 0, hoa: 0 }, ngay: 0 });
+    function cong(ket, r) { if (!r) return; ket.van++; ket.phe[r.phe]++; ket.ngay += r.d; }
     function thu(bai, soVan = 300, seed = 1) { const ket = moi(); for (let k = 0; k < soVan; k++) cong(ket, van(bai, seed * 7919 + k)); return ket; }
     /** Chơi thử từng đợt nhỏ để máy yếu không bị đứng hình. Trả về hàm dừng. */
     function thuDan(bai, soVan, khiCo, seed = 1) {
@@ -220,7 +226,7 @@ const SoiMay = (() => {
         return () => { dung = true; };
     }
     // ---------- Tự cân: thử đổi từng chút (thêm bớt sói, thêm bớt một vai) cho tới khi hai phe ngang sức ----------
-    const tiLe = k => { const lang = k.phe.lang / k.van * 100, soi = k.phe.soi / k.van * 100; return { lang: Math.round(lang), soi: Math.round(soi), ba: Math.max(0, 100 - Math.round(lang) - Math.round(soi)), van: k.van, rieng: Object.fromEntries(Object.entries(k.rieng || {}).map(([v, x]) => [v, Math.round(x / k.van * 100)])) }; };
+    const tiLe = k => { const lang = k.phe.lang / k.van * 100, soi = k.phe.soi / k.van * 100; return { lang: Math.round(lang), soi: Math.round(soi), ba: Math.max(0, 100 - Math.round(lang) - Math.round(soi)), van: k.van, rieng: Object.fromEntries(BA.filter(v => k.phe[v]).map(v => [v, Math.round(k.phe[v] / k.van * 100)])) }; };
     const lech = r => Math.abs(r.lang - r.soi) + Math.max(0, r.ba - 20);
     function canTu(bai, { soVan = 70, vong = 6, khiThu, hetGio = 20000 } = {}) {
         const n = bai.length, t0 = Date.now(), nho = {};
