@@ -131,6 +131,7 @@ export function nghiLe(u) {
     async function samLe(den = false) {
         const dau = den ? 'Sắm lễ chay dâng Đức Thánh.' : 'Bàn Phật dâng đồ chay.';
         const $v = to('Sắm mâm lễ chay', 'Chạm món muốn dâng. Chạm lại để bỏ ra.', `<div class="ln-khay sam" data-v="khay">${mam([])}</div><p class="ln-loi" data-v="noi" role="status">${dau}</p><div class="ln-chon">${LE_VAT.map(v => `<button data-id="${v.id}" aria-pressed="false">${hinhVat(v.id)}<span>${v.ten}</span></button>`).join('')}</div>${nut('Bưng mâm lễ đi')}`);
+        $v.goc.classList.add('ln-sam');
         const chon = [];
         $v('g').disabled = true;
         for (const b of $v.qa('.ln-chon button')) b.onclick = () => {
