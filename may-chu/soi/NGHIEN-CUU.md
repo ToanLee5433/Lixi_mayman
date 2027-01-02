@@ -76,3 +76,30 @@ Kết luận: đúng như người chơi mong ở Ultimate Werewolf, Thiên Hắ
 - Số sói: VN 8 đến 11 người 2 sói, 12 trở lên 3 đến 4; TC khuyên không quá một phần tư. Bảng của mình (5-6: 1, 7-10: 2, 11-13: 3, 14-16: 4) nằm trong khoảng này.
 - Thứ tự đêm TC: Cupid, Tiên tri, Bầy sói (Sói Trắng cách đêm), Phù thủy, Thổi sáo, người bị mê. Mình cho mọi người chọn cùng lúc rồi xử theo thứ tự cố định để không lộ vai qua nhịp; kết quả giống thứ tự trên.
 - Đêm đầu bình yên và biểu quyết tha/đuổi sau phần biện hộ là tuỳ chọn hợp lệ (VN cũng cho biện hộ khoảng một phút).
+
+## Soi lại 24 vai theo động cơ (3/1/2027)
+
+Khớp luật chưa đủ: người dùng chỉ ra "Chủ Nợ thắng khi con nợ bị đuổi" là vô lý, vì chủ nợ phải mong con nợ còn đó để đòi. Mỗi vai được hỏi bốn câu:
+
+1. Đọc tên có đoán đúng mình muốn gì không.
+2. Người thật ở vai đó có hành xử vậy không.
+3. Cách thắng có ép người chơi làm điều vô lý hay phá ván không.
+4. Người mới đọc thẻ một lần có hiểu ai biết gì, biết bằng cách nào không.
+
+| Vai | Kết quả | Lý do và cách sửa |
+| --- | --- | --- |
+| Bà Con, Thầy Bói, Chú Dựng Nêu, Bác Hàng Xóm, Bác Canh Bánh, Thím Nấu Rượu, Anh Tuần Đinh, Trưởng Thôn, Bà Mối | Đạt | Tên gợi đúng việc (dựng nêu trừ tà giữ nhà, thức canh nồi bánh thì thấy ai qua lại) |
+| Anh Đốt Pháo | Đạt | Thẻ nói rõ: lúc rời làng mới châm pháo |
+| Bà Lang | Đạt sau khi đổi lời | Thầy thuốc cầm "thuốc độc" thì trái tính. Bình thứ hai là thuốc ngủ li bì cho kẻ bà tin là sói |
+| Cụ Thượng Thọ | Đạt sau khi đổi lời | Thẻ và lời báo nói rõ: làng tự tay hại cụ thì tổ tiên giận, bà con hết phép |
+| Cô Hàng Mứt | Trượt câu 1 | Bán mứt thì sao biết ai cùng phe. Đổi thành **Bà Tám Chuyện**: nghe ngóng xem hai người có cùng một giuộc |
+| Sói, Sói Đội Nón, Sói Mạch Nha (kẹo dính miệng), Sói Con, Sói Tai Thính | Đạt | |
+| Sói Tráo Bao | Trượt câu 1 | "Tráo bao" không gợi chuyện đổ tội. Đổi thành **Sói Vu Oan** |
+| Thằng Bờm | Trượt câu 1 và 2 | Bờm trong đồng dao chỉ cần nắm xôi, không hề muốn bị đuổi. Đổi thành **Chú Ăn Vạ**: muốn bị làng đuổi oan để nằm ăn vạ |
+| Chủ Nợ Cuối Năm | Trượt câu 1, 2, 3 | Đổi thành **Bà Mất Gà**: mất gà cúng, đinh ninh một người bắt (có khi oan). Máy chọn người đó ngẫu nhiên trong phe Làng, chỉ báo riêng cho bà, người bị nghi không biết |
+| Khách Ở Đậu | Bỏ | Chỉ thắng ké |
+| Sói Trắng | Trượt câu 1 | Tên không nói là ăn cả đồng bọn. Gọi là **Sói Ăn Mảnh** |
+| Hồ Ly Tinh | Đạt | Yêu tinh săn một mình. Thẻ nói rõ sói cắn không chết |
+| Ông Địa | Trượt câu 1 và 2 | Ông thần hiền mà đi mê hoặc cả làng. Đổi thành **Anh Kẹo Kéo**: mở loa hát cho cả làng mê |
+
+Mỗi thẻ ghi thêm tên quen trong Ma Sói (Tiên Tri, Bảo Vệ, Phù Thủy, Thợ Săn...) để người biết chơi nhận ra ngay.
