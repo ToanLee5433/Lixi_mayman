@@ -26,7 +26,22 @@ const KE = [ // [tên, x, y, z, lời kể, máy đứng cách bao xa]
 ];
 
 // Chỗ đặt nhãn tên (chiều cao): ở bệ hay dưới chân tượng, không đè lên mặt và thân pho.
-const NHAN_Y = { 'A Di Đà tiếp dẫn': .62, 'Phổ Hiền': 1.4, 'Văn Thù': 1.4, 'Quan Âm nhiều tay': 2.3, 'Tam Thế': 2.98, 'Chuông gia trì': .5, 'Mõ': .45, 'Hương vòng': 3.9, 'Hộ pháp Khuyến Thiện': .5, 'Hộ pháp Trừng Ác': .5, 'Kim Cương giáp vảy': .45, 'Kim Cương áo đỏ': .45, 'Đức Thánh Hiền': .95, 'Đức Ông': .95, 'Hòm công đức': .5 };
+const NHAN_Y = { 'A Di Đà tiếp dẫn': .62, 'Phổ Hiền': 1.4, 'Văn Thù': 1.4, 'Quan Âm nhiều tay': 2.3, 'Tam Thế': 2.98, 'Chuông gia trì': .5, 'Mõ': .45, 'Hương vòng': 3.9, 'Hộ pháp Khuyến Thiện': .2, 'Hộ pháp Trừng Ác': .2, 'Kim Cương giáp vảy': .18, 'Kim Cương áo đỏ': .18, 'Đức Thánh Hiền': .95, 'Đức Ông': .95, 'Hòm công đức': .5 };
+const NHAN_X = { 'Quan Âm nhiều tay': -.9 };   // pho A Di Đà đứng ngay trước, dời nhãn sang bên kẻo đè lên ngực pho ấy
+// Khung mặt và thân các pho [trái, phải, đáy, đỉnh, mặt trước]: nhãn của bất cứ thứ gì lọt vào đây thì ẩn đi.
+const THAN_TUONG = {
+    'A Di Đà tiếp dẫn': [[-.5, .5, .74, 3.18, -12.3]],
+    'Quan Âm nhiều tay': [[-1.06, 1.05, 3.03, 4.98, -14.3]],
+    'Tam Thế': [[-2.1, -.9, 3.66, 5.52, -15.3], [-.6, .6, 3.66, 5.52, -15.3], [.9, 2.1, 3.66, 5.52, -15.3]],
+    'Phổ Hiền': [[-2.47, -1.33, 1.84, 2.65, -13.25], [-2.22, -1.58, 2.65, 3.9, -13.25]],
+    'Văn Thù': [[1.33, 2.52, 1.85, 2.65, -13.25], [1.58, 2.22, 2.65, 3.49, -13.25]],
+    'Đức Ông': [[-7.2, -5.1, 1.31, 3.57, -5.75]],
+    'Đức Thánh Hiền': [[5.14, 7.16, 1.31, 3.09, -5.75]],
+    'Hộ pháp Khuyến Thiện': [[3.11, 5.17, .36, 2.54, -7.3]],
+    'Hộ pháp Trừng Ác': [[-5.44, -3.11, .36, 2.8, -7.3]],
+    'Kim Cương giáp vảy': [[1.55, 3.25, .31, 3.6, -6.4]],
+    'Kim Cương áo đỏ': [[-3.25, -1.55, .31, 3.44, -6.4]]
+};
 
 export async function diLe(m) {
     // chiChua: vào từ nút "Đi lễ chùa", không có làng bên ngoài nên lễ xong là về sạp.
@@ -293,7 +308,9 @@ export async function diLe(m) {
         diem = document.createElement('div'); diem.className = 'xuan-diem'; diem.innerHTML = KE.map((k, i) => `<button data-k="${i}">${k[0]}</button>`).join(''); nen.append(diem);
         const nut = [...diem.children]; let dangKe = -1; $v('ke').onclick = () => nut[(dangKe + 1) % nut.length].onclick(); nut.forEach((b, i) => { b.onclick = () => { dangKe = i; const [ten, x, y, z, loi, xa, ny = y - .15, rong = 0] = KE[i], h = Math.atan2(-x * .8, 5 - z * .18), ex = x + Math.sin(h) * xa * .75, ey = Math.max(2.1, Math.min(3.4, ny + .45)), ez = Math.min(-1.2, z + Math.cos(h) * xa); let goc = 48; if (rong) goc = Math.min(68, Math.max(48, 360 / Math.PI * Math.atan(rong / Math.hypot(ex - x, ey - ny, ez - z) / (nen.clientWidth / nen.clientHeight)))); S.nhin = [0, 0]; banLe = null; may(ex, ey, ez, x, ny, z, goc);   /* đang ngắm một món: khung hình thôi giữ mặt tượng Tam bảo, kẻo món thấp (chuông, mõ, hòm) bị đẩy khỏi màn */ nen.querySelector('.xuan-le h2').textContent = ten; nen.querySelector('.xuan-le [data-v=loi]').textContent = loi; nut.forEach(q => q.classList.toggle('chon', q === b)); keu(ten === 'Chuông gia trì' ? 'chuong' : ten === 'Mõ' ? 'cac' : 'giay', { vol: .7 }); if (ten === 'Chuông gia trì') c.chuong++; }; });
         const dat = () => { if (!diem?.isConnected || m.dongRoi()) return; const day = nen.querySelector('.xuan-le')?.getBoundingClientRect(), W = nen.clientWidth, dung2 = [];
-            nut.forEach((b, i) => { const [ten, x, y, z] = KE[i], [sx, sy, truoc] = canh.chieu(x, NHAN_Y[ten] ?? y, Z0 + z); let an2 = i === dangKe || !truoc || sx < 40 || sx > W - 40 || sy < 70 || (day && sx > day.left - 30 && sx < day.right + 30 && sy > day.top - 24); if (!an2) { let yy = sy; for (let k = 0; k < 4 && dung2.some(([a, d]) => Math.abs(a - sx) < 46 && Math.abs(d - yy) < 46); k++) yy += 46; an2 = dung2.some(([a, d]) => Math.abs(a - sx) < 46 && Math.abs(d - yy) < 46); if (!an2) { dung2.push([sx, yy]); b.style.transform = `translate(${Math.round(sx)}px,${Math.round(yy)}px) translate(-50%,-50%)`; } } b.hidden = an2; });
+            const than = []; for (const [ten, ds] of Object.entries(THAN_TUONG)) for (const [x0, x1, y0, y1, z] of ds) { const g = [[x0, y0], [x1, y0], [x0, y1], [x1, y1]].map(([x, y]) => canh.chieu(x, y, Z0 + z)); if (g.every(d => d[2])) than.push([ten, Math.min(...g.map(d => d[0])), Math.max(...g.map(d => d[0])), Math.min(...g.map(d => d[1])), Math.max(...g.map(d => d[1]))]); }
+            const deTuong = (ten, sx, sy) => than.some(([t, a, b, c, d]) => { const ria = t === ten ? 0 : 8; return sx > a - ria && sx < b + ria && sy > c - ria && sy < d + ria; });
+            nut.forEach((b, i) => { const [ten, x, y, z] = KE[i], [sx, sy, truoc] = canh.chieu(NHAN_X[ten] ?? x, NHAN_Y[ten] ?? y, Z0 + z); let an2 = i === dangKe || !truoc || sx < 40 || sx > W - 40 || sy < 70 || (day && sx > day.left - 30 && sx < day.right + 30 && sy > day.top - 24); if (!an2) { let yy = sy; for (let k = 0; k < 4 && dung2.some(([a, d]) => Math.abs(a - sx) < 46 && Math.abs(d - yy) < 46); k++) yy += 46; an2 = deTuong(ten, sx, yy) || dung2.some(([a, d]) => Math.abs(a - sx) < 46 && Math.abs(d - yy) < 46); if (!an2) { dung2.push([sx, yy]); b.style.transform = `translate(${Math.round(sx)}px,${Math.round(yy)}px) translate(-50%,-50%)`; } } b.hidden = an2; });
             requestAnimationFrame(dat); }; dat();
         await bam($v('g'));
         diem?.remove(); diem = null; S.nhinDuoc = false; S.nhin = null; an(); het();
