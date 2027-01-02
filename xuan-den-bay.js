@@ -55,7 +55,7 @@ function gop(nhom, cu, moi, rac, muc) {
     return nhom;
 }
 
-/** Trả { den, ngua, theoMay }: đồ thờ trong đền, đôi ngựa (ẩn khi ngựa theo đám rước) và hàm đổi mức chi tiết mỗi khung hình. */
+/** Trả { den, ngua, thuyen, theoMay }: đồ thờ trong đền, đôi ngựa (ẩn khi ngựa theo đám rước), thuyền rồng ngày hội và hàm đổi mức chi tiết mỗi khung hình. */
 export async function bayDen(goc, { vat, rac, uCam, uT }) {
     const [d, kho] = await Promise.all([dungDenThanh({ uDenC: { value: new Float32Array(4) }, uCam, uT }, { nhe: true }), napKho(true)]);
     rac.push(...d.rac);
@@ -84,11 +84,13 @@ export async function bayDen(goc, { vat, rac, uCam, uT }) {
     datCum('tuongDong', 0, -60.8);        // ban tượng đồng trước cửa cung cấm
 
     for (const [ten, s] of [['nguaHong', -1], ['nguaBach', 1]]) ngua.push(xep(goc, gop(d.nhom[ten], d.vat, vat, rac, muc), s * 4.69, -50.4, { ry: -s * 1.42 }));
+    // Thuyền rồng rước hội: ngày thường cất, chỉ bày trong hội thu; chỗ đặt trước tam quan nội là ước (chưa có ảnh chỉ vị trí)
+    const thuyen = xep(goc, gop(d.nhom.thuyenRong, d.vat, vat, rac, muc), -6.9, .35, { y: .02 }); thuyen.visible = false;
     goc.add(den);
     const tam = new T.Vector3();
     /** Chọn mức chi tiết theo chỗ máy quay đang đứng. */
     const theoMay = () => {
         for (const [nhom, gan, xa] of muc) { const o = tam.setFromMatrixPosition(nhom.matrixWorld), sat = Math.hypot(uCam.value.x - o.x, uCam.value.z - o.z) < 5.6; gan.visible = sat; xa.visible = !sat; }
     };
-    return { den, ngua, theoMay };
+    return { den, ngua, thuyen, theoMay };
 }

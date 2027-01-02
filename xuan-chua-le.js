@@ -107,11 +107,12 @@ export async function diLe(m) {
         dungH(3.2, 2.4); mayH(3.5, 4.6, 15, 1.2, 1.4, 0, 58);
         await chang('Tam quan nội', 'Đôi cánh cửa giữa chạm rồng đóng lại, người đi lễ vào bằng cổng đá bên.', 'Vào cổng bên');
         await di([[3.2, 2.4], [16, 2.4], [16, -.6], [15, -4], [14.3, -16.4], [0, -16.4]], 5200, 4.4, 6.5);
+        quanThe.taiDen();   // khách đã tới trước chùa: tải đồ đền Thánh dần trong lúc lễ Phật
         await toi(true); c.ngoai = false; c.san = null; c.hoi = hoi?.id || null;
     }
     /** Lễ Phật xong: sang đền Thánh ở phía sau rồi ra gác chuông. */
     async function sangDen() {
-        await toi(true); const truoc = c.hoi; await moQuanThe(null);
+        await toi(true); const truoc = c.hoi; await moQuanThe(null); await doi(quanThe.taiDen());   // đền Thánh: đợi đồ thờ sau màn mờ
         dungH(9.9, -18); mayH(9.9, 4.8, -10.5, 9.9, .8, -21, 58); canh.catMay(); await toi(false);
         await di([[9.9, -18], [9.9, -40.6], [0, -41.2]], 4800);
         await toi(true); dungH(-.6, -43.4); mayH(.15, 1.8, -40.1, -.1, 1.25, -46.6, 64); banLe = DIEM.giaRoi; canh.catMay(); await toi(false);   // mờ rồi mới vào trong toà, máy không lao xuyên mái
