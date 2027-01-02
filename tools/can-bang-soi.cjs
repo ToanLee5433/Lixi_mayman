@@ -1,5 +1,6 @@
 // Cân các bộ vai chọn sẵn của Sói Về Ăn Tết: người máy chơi thử, đổi từng chút cho tới khi hai phe ngang sức.
 //   node tools/can-bang-soi.cjs [moi quen loan] [--n=7,8] [--luong=4]   đo và cân, ghi kết quả vào tools/can-bang-soi.json
+//   node tools/can-bang-soi.cjs loan --n=10 --het              bộ nào còn lệch: thử hết mọi cách đổi một vai, lấy cách tốt nhất
 //   node tools/can-bang-soi.cjs --ghi                          chép bộ vai và số đo từ tệp đó vào soi-core.js
 const fs = require('node:fs');
 const path = require('node:path');
@@ -11,6 +12,7 @@ const KET = path.join(__dirname, 'can-bang-soi.json');
 const LOI = path.join(__dirname, '..', 'soi-core.js');
 const SOTIM = 150;   // số ván khi dò bộ vai
 const SOVAN = workerData?.van || Number(process.argv.find(a => a.startsWith('--van='))?.slice(6)) || 500; // số ván đo lại bộ được chọn
+const HET = workerData?.het || process.argv.includes('--het');
 const NGHIENG = 4;   // làng được phép nhỉnh hơn sói chừng này: người thật phối hợp sói tốt hơn máy
 
 const dacSoi = v => C.laSoi(v) && v !== 'soi';
@@ -57,11 +59,11 @@ function can(che, n) {
         if (tot.ba > 20) for (const v of tot.vai.filter(x => C.VAI[x].phe === 'rieng' || x === 'mai')) ung.push([tot.s, tot.vai.filter(x => x !== v)]);
         ung.sort(() => Math.random() - .5);
         let hon = false;
-        for (const [s, vai] of ung.slice(0, 5)) {
+        for (const [s, vai] of HET ? ung : ung.slice(0, 5)) {
             const r = do_(s, vai);
-            if (r && r.diem < tot.diem - 2) { tot = r; hon = true; break; }
+            if (r && r.diem < tot.diem - 2) { tot = r; hon = true; if (!HET) break; }
         }
-        if (!hon && vong > 2) break;
+        if (!hon && (HET || vong > 2)) break;
     }
     const cuoi = M.tiLe(M.thu(baiCua(tot.s, tot.vai, n), SOVAN, 11));
     return { che, n, bo: [tot.s, ...tot.vai].join(' '), lang: cuoi.lang, soi: cuoi.soi, ba: cuoi.ba, rieng: cuoi.rieng, van: cuoi.van };
@@ -101,7 +103,7 @@ if (!isMainThread) {
     try { ket = JSON.parse(fs.readFileSync(KET, 'utf8')); } catch { /* Lần đo đầu. */ }
     let con = viec.length;
     for (let i = 0; i < luong; i++) {
-        const w = new Worker(__filename, { workerData: { van: SOVAN } });
+        const w = new Worker(__filename, { workerData: { van: SOVAN, het: HET } });
         const tiep = () => { const v = viec.shift(); if (v) w.postMessage(v); else w.terminate(); };
         w.on('message', r => {
             ket[r.che + r.n] = r;

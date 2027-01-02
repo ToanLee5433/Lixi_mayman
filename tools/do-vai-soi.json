@@ -1,0 +1,560 @@
+[
+ {
+  "n": 7,
+  "vai": "",
+  "lang": 58,
+  "soi": 42,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 7,
+  "vai": "phao",
+  "lang": 64,
+  "soi": 36,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 7,
+  "vai": "lang",
+  "lang": 72,
+  "soi": 28,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 7,
+  "vai": "hang",
+  "lang": 67,
+  "soi": 33,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 7,
+  "vai": "mut",
+  "lang": 76,
+  "soi": 24,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 7,
+  "vai": "canh",
+  "lang": 70,
+  "soi": 30,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 7,
+  "vai": "ruou",
+  "lang": 59,
+  "soi": 41,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 7,
+  "vai": "tuan",
+  "lang": 62,
+  "soi": 38,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 7,
+  "vai": "tho",
+  "lang": 67,
+  "soi": 33,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 7,
+  "vai": "truong",
+  "lang": 63,
+  "soi": 37,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 7,
+  "vai": "mai",
+  "lang": 57,
+  "soi": 42,
+  "ba": 1,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 7,
+  "vai": "non",
+  "lang": 41,
+  "soi": 59,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 7,
+  "vai": "nha",
+  "lang": 47,
+  "soi": 53,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 7,
+  "vai": "trao",
+  "lang": 57,
+  "soi": 43,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 7,
+  "vai": "con",
+  "lang": 49,
+  "soi": 51,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 7,
+  "vai": "tai",
+  "lang": 59,
+  "soi": 41,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 7,
+  "vai": "bom",
+  "lang": 49,
+  "soi": 51,
+  "ba": 0,
+  "van": 500,
+  "rieng": {
+   "bom": 33
+  }
+ },
+ {
+  "n": 7,
+  "vai": "no",
+  "lang": 47,
+  "soi": 53,
+  "ba": 0,
+  "van": 500,
+  "rieng": {
+   "no": 23
+  }
+ },
+ {
+  "n": 7,
+  "vai": "khach",
+  "lang": 62,
+  "soi": 38,
+  "ba": 0,
+  "van": 500,
+  "rieng": {
+   "khach": 83
+  }
+ },
+ {
+  "n": 7,
+  "vai": "dia",
+  "lang": 45,
+  "soi": 34,
+  "ba": 21,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 9,
+  "vai": "",
+  "lang": 67,
+  "soi": 33,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 9,
+  "vai": "phao",
+  "lang": 73,
+  "soi": 27,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 9,
+  "vai": "lang",
+  "lang": 73,
+  "soi": 27,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 9,
+  "vai": "hang",
+  "lang": 74,
+  "soi": 26,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 9,
+  "vai": "mut",
+  "lang": 86,
+  "soi": 14,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 9,
+  "vai": "canh",
+  "lang": 81,
+  "soi": 19,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 9,
+  "vai": "ruou",
+  "lang": 73,
+  "soi": 27,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 9,
+  "vai": "tuan",
+  "lang": 66,
+  "soi": 34,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 9,
+  "vai": "tho",
+  "lang": 76,
+  "soi": 24,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 9,
+  "vai": "truong",
+  "lang": 72,
+  "soi": 28,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 9,
+  "vai": "mai",
+  "lang": 71,
+  "soi": 29,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 9,
+  "vai": "non",
+  "lang": 56,
+  "soi": 44,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 9,
+  "vai": "nha",
+  "lang": 66,
+  "soi": 34,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 9,
+  "vai": "trao",
+  "lang": 67,
+  "soi": 33,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 9,
+  "vai": "con",
+  "lang": 66,
+  "soi": 34,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 9,
+  "vai": "tai",
+  "lang": 71,
+  "soi": 29,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 9,
+  "vai": "bom",
+  "lang": 63,
+  "soi": 37,
+  "ba": 0,
+  "van": 500,
+  "rieng": {
+   "bom": 36
+  }
+ },
+ {
+  "n": 9,
+  "vai": "no",
+  "lang": 68,
+  "soi": 32,
+  "ba": 0,
+  "van": 500,
+  "rieng": {
+   "no": 20
+  }
+ },
+ {
+  "n": 9,
+  "vai": "khach",
+  "lang": 71,
+  "soi": 29,
+  "ba": 0,
+  "van": 500,
+  "rieng": {
+   "khach": 76
+  }
+ },
+ {
+  "n": 9,
+  "vai": "ho",
+  "lang": 49,
+  "soi": 29,
+  "ba": 22,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 9,
+  "vai": "dia",
+  "lang": 59,
+  "soi": 25,
+  "ba": 16,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 12,
+  "vai": "",
+  "lang": 57,
+  "soi": 43,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 12,
+  "vai": "phao",
+  "lang": 61,
+  "soi": 39,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 12,
+  "vai": "lang",
+  "lang": 58,
+  "soi": 42,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 12,
+  "vai": "hang",
+  "lang": 64,
+  "soi": 36,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 12,
+  "vai": "mut",
+  "lang": 76,
+  "soi": 24,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 12,
+  "vai": "canh",
+  "lang": 64,
+  "soi": 36,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 12,
+  "vai": "ruou",
+  "lang": 59,
+  "soi": 41,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 12,
+  "vai": "tuan",
+  "lang": 54,
+  "soi": 46,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 12,
+  "vai": "tho",
+  "lang": 61,
+  "soi": 39,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 12,
+  "vai": "truong",
+  "lang": 64,
+  "soi": 36,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 12,
+  "vai": "mai",
+  "lang": 58,
+  "soi": 41,
+  "ba": 1,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 12,
+  "vai": "non",
+  "lang": 50,
+  "soi": 50,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 12,
+  "vai": "nha",
+  "lang": 54,
+  "soi": 46,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 12,
+  "vai": "trao",
+  "lang": 61,
+  "soi": 39,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 12,
+  "vai": "con",
+  "lang": 50,
+  "soi": 50,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 12,
+  "vai": "tai",
+  "lang": 61,
+  "soi": 39,
+  "ba": 0,
+  "van": 500,
+  "rieng": {}
+ },
+ {
+  "n": 12,
+  "vai": "bom",
+  "lang": 59,
+  "soi": 41,
+  "ba": 0,
+  "van": 500,
+  "rieng": {
+   "bom": 37
+  }
+ },
+ {
+  "n": 12,
+  "vai": "no",
+  "lang": 58,
+  "soi": 42,
+  "ba": 0,
+  "van": 500,
+  "rieng": {
+   "no": 15
+  }
+ },
+ {
+  "n": 12,
+  "vai": "khach",
+  "lang": 54,
+  "soi": 46,
+  "ba": 0,
+  "van": 500,
+  "rieng": {
+   "khach": 62
+  }
+ }
+]

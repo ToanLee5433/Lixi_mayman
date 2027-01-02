@@ -50,15 +50,15 @@ const SoiCore = (() => {
     /*BO_VAI*/
     // Bộ vai chọn sẵn cho từng cỡ làng, đã cho máy chơi thử để cân (tools/can-bang-soi.cjs). Số đầu là tổng số sói.
     const BO = {
-        moi: { 5: '1 boi non tho', 6: '1 boi non', 7: '2 boi phao hang', 8: '2 boi phao', 9: '3 boi neu phao', 10: '2 boi non', 11: '3 boi phao tho hang', 12: '4 boi neu phao tho', 13: '4 boi neu phao', 14: '4 boi phao tho hang', 15: '5 boi neu phao tho', 16: '4 boi neu phao' },
-        quen: { 5: ['1 boi bom tai'], 6: ['1 non boi mai'], 7: ['2 boi phao hang'], 8: ['2 boi lang bom tai'], 9: ['3 boi neu lang phao bom nha'], 10: ['3 non boi neu mai hang bom truong'], 11: ['3 non boi lang phao mut nha'], 12: ['4 non boi neu lang canh truong no'], 13: ['3 non nha boi lang phao hang bom'], 14: ['5 non nha boi neu lang phao mut'], 15: ['4 non trao boi neu lang ruou tuan hang no'], 16: ['5 non nha con boi neu lang phao mut tho'] },
-        loan: { 5: ['1 mai khach tuan'], 6: ['1 mut bom khach'], 7: ['2 hang canh no dia phao'], 8: ['2 non boi neu dia nha mai'], 9: ['2 con hang ruou tuan no'], 10: ['2 nha canh lang ho mut'], 11: ['3 trao con boi neu mut hang dia tai'], 12: ['3 nha tai boi lang canh ruou ho khach'], 13: ['3 non con boi neu lang mut tuan mai no dia'], 14: ['4 non nha trao boi neu lang canh hang phao ho bom mut'], 15: ['5 tai nha boi neu lang mut ruou truong dia non'], 16: ['4 non nha trao con boi neu lang mut canh hang tuan dia khach'] }
+        moi: { 5: '1 boi non tho', 6: '1 boi non', 7: '2 boi phao hang', 8: '2 boi phao', 9: '3 boi neu phao hang', 10: '2 boi non', 11: '3 boi phao tho hang', 12: '4 boi neu phao tho', 13: '4 boi neu phao', 14: '4 boi phao tho hang', 15: '5 boi neu phao tho', 16: '4 boi phao' },
+        quen: { 5: ['1 boi bom tai'], 6: ['1 non boi mai'], 7: ['2 boi phao hang'], 8: ['2 boi lang bom tai'], 9: ['3 boi neu lang phao bom nha mai'], 10: ['3 non boi neu mai hang bom truong lang'], 11: ['3 non boi lang phao mut nha'], 12: ['4 non boi neu lang canh truong no'], 13: ['3 non nha boi lang phao hang bom'], 14: ['5 non nha boi neu lang phao mut'], 15: ['4 non trao boi neu lang ruou tuan hang no'], 16: ['5 non nha con boi neu lang phao mut tho'] },
+        loan: { 5: ['1 mai khach tuan'], 6: ['1 mut bom khach'], 7: ['2 canh no dia phao ruou'], 8: ['2 non boi neu dia nha mai'], 9: ['2 con hang ruou tuan no'], 10: ['2 nha canh lang ho mut'], 11: ['3 trao con boi neu mut dia tai'], 12: ['3 nha tai boi lang canh ruou ho'], 13: ['3 non con boi neu lang mut tuan mai no dia'], 14: ['4 non nha trao boi neu lang canh hang phao ho bom mut'], 15: ['5 tai nha boi neu lang mut ruou truong dia non'], 16: ['4 non nha trao con boi neu lang mut hang tuan dia khach'] }
     };
-    // Số đo của chính các bộ trên: [phần trăm làng thắng, phần trăm sói thắng] qua 120 ván người máy chơi.
+    // Số đo của chính các bộ trên: [% làng thắng, % sói thắng, số ván người máy chơi, % ván mỗi vai thắng kèm đạt ý nguyện].
     const BO_SO = {
-        moi: { 5: [52, 48], 6: [55, 45], 7: [53, 48], 8: [52, 48], 9: [50, 50], 10: [53, 48], 11: [57, 43], 12: [48, 53], 13: [51, 49], 14: [54, 46], 15: [49, 51], 16: [54, 46] },
-        quen: { 5: [56, 44], 6: [52, 46], 7: [53, 48], 8: [55, 45], 9: [50, 50], 10: [53, 47], 11: [49, 51], 12: [54, 46], 13: [53, 48], 14: [53, 47], 15: [51, 49], 16: [50, 50] },
-        loan: { 5: [46, 45], 6: [54, 46], 7: [37, 32], 8: [39, 33], 9: [49, 51], 10: [43, 34], 11: [46, 33], 12: [37, 36], 13: [47, 38], 14: [42, 33], 15: [38, 36], 16: [45, 34] }
+        moi: { 5: [49, 51, 500, {}], 6: [51, 49, 500, {}], 7: [57, 43, 500, {}], 8: [54, 46, 500, {}], 9: [53, 47, 500, {}], 10: [54, 46, 500, {}], 11: [54, 46, 500, {}], 12: [51, 49, 500, {}], 13: [48, 52, 500, {}], 14: [47, 53, 500, {}], 15: [52, 48, 500, {}], 16: [45, 55, 500, {}] },
+        quen: { 5: [65, 35, 500, {'bom':22}], 6: [58, 40, 500, {}], 7: [57, 43, 500, {}], 8: [59, 41, 500, {'bom':37}], 9: [53, 46, 500, {'bom':36}], 10: [56, 44, 500, {'bom':44}], 11: [52, 48, 500, {}], 12: [53, 47, 500, {'no':16}], 13: [57, 43, 500, {'bom':47}], 14: [49, 51, 500, {}], 15: [52, 48, 500, {'no':9}], 16: [59, 41, 500, {}] },
+        loan: { 5: [48, 46, 500, {'khach':33}], 6: [51, 49, 500, {'khach':44, 'bom':37}], 7: [44, 51, 500, {'no':14}], 8: [42, 39, 500, {}], 9: [51, 49, 500, {'no':15}], 10: [54, 25, 500, {}], 11: [54, 32, 500, {}], 12: [40, 36, 500, {}], 13: [55, 33, 500, {'no':11}], 14: [49, 32, 500, {'bom':48}], 15: [41, 37, 500, {}], 16: [45, 32, 500, {'khach':60}] }
     };
     /*HET_BO_VAI*/
     function tachBo(chuoi, n) {
