@@ -5,7 +5,8 @@ import numpy as np
 from PIL import Image, ImageDraw
 from nen import *
 import hoa_van
-from hoa_van import Ve, may_nen, dau_rong, than_rong
+from hoa_van import Ve, may_nen
+from rong import rong, dai, dap, chan
 from huong_an import tranh
 from long_dinh import mui, CAN
 
@@ -190,7 +191,7 @@ def _tam_cuon(L, tren, duoi, z, mau):
 
 
 def cuon_thu(L):
-    """Cuốn thư gỗ: ba đoạn uốn, hai trục cuộn đặt xiên, núm tròn trên đỉnh, mặt hổ phù dưới; nền rồng mây là tranh."""
+    """Cuốn thư gỗ: ba đoạn uốn, hai trục cuộn đặt xiên, núm tròn trên đỉnh, nền rồng mây và mặt hổ phù dưới là tranh."""
     do_ = (96, 40, 30, 1)
     _tam_cuon(L, [(-.22, .46), (-.11, .492), (0, .505), (.11, .492), (.22, .46)], [(-.20, .14), (-.10, .175), (0, .185), (.10, .175), (.20, .14)], .052, do_)
     for s in (-1, 1):
@@ -207,13 +208,6 @@ def cuon_thu(L):
             L.cau(tuple(q + d * .03), .040, NAU, seg=L.so(14, 8))
     L.cau((0, .575, .06), (.052, .052, .045), (104, 62, 56, 1), seg=L.so(18, 10))
     L.vong((0, .528, .05), .045, .045, .010, NAU_SANG, n=L.so(20, 10), canh=L.so(5, 3))
-    L.cau((0, .10, .05), (.085, .065, .038), NAU, seg=L.so(16, 8))                  # hổ phù
-    for s in (-1, 1):
-        L.cau((s * .034, .122, .086), (.017, .015, .010), NAU_SANG, seg=L.so(10, 6))
-        L.cau((s * .034, .122, .095), (.007, .007, .004), (30, 18, 14, 1), seg=8)
-        L.ong([(s * .012, .078, .086), (s * .07, .062, .07), (s * .13, .09, .05), (s * .12, .125, .05)], [.012, .016, .010, .004], NAU_SANG, canh=L.so(6, 4), muot=L.so(4, 2))
-        L.ong([(s * .015, .148, .08), (s * .06, .165, .07), (s * .095, .148, .055)], [.009, .010, .003], NAU_SANG, canh=L.so(5, 4), muot=L.so(4, 2))
-    L.ong([(-.045, .078, .088), (0, .066, .092), (.045, .078, .088)], [.008, .010, .008], NAU_SANG, canh=L.so(6, 4), muot=L.so(3, 1))
 
 
 def nen_cuon_thu(w=1400, h=660):
@@ -223,8 +217,7 @@ def nen_cuon_thu(w=1400, h=660):
     m = w / 2
     for s in (-1, 1):
         X = lambda a: m + s * a
-        than_rong(v, [(X(90), 130), (X(200), 70), (X(300), 160), (X(410), 80), (X(520), 150), (X(610), 90), (X(660), 190)], 40)
-        dau_rong(v, X(175), 120, 66, -s)
+        rong(v, [(X(215), 108), (X(290), 150), (X(350), 150), (X(420), 82), (X(520), 148), (X(605), 92), (X(660), 185)], 36, 50, (.24, .6))
         for i in range(7):
             v.lua(X(640), 170 + i * 66, (0 if s > 0 else math.pi) + (i - 3) * .12, 92, 196, .22 * s)
             v.xoan(X(600), 190 + i * 64, 38, s, i, 175, .2, 1.4)
@@ -239,8 +232,72 @@ def nen_cuon_thu(w=1400, h=660):
     return np.where(np.asarray(cat) > 128, a, 0)
 
 
+def ho_phu_cuon(w=720, h=400):
+    """Hổ phù đỡ dưới cuốn thư (1 điểm = 0,5 mm): mặt rồng nhìn thẳng, mắt lồi, mày và bờm đao lửa, sừng nhánh,
+    mũi sư tử, hàm rộng nhe răng nanh, râu mép cuộn, hai chân trước bám hai bên."""
+    v = Ve(w, h, 0)
+    m = w / 2
+
+    def mang(diem, cao, tron, vien=5):
+        im = Image.new('L', (w, h), 0)
+        ImageDraw.Draw(im).polygon(diem, fill=255)
+        dap(v, im, cao, tron, vien)
+
+    def tron_(x, y, rx, ry, cao, tr=14, vien=4):
+        im = Image.new('L', (w, h), 0)
+        ImageDraw.Draw(im).ellipse((x - rx, y - ry, x + rx, y + ry), fill=255)
+        dap(v, im, cao, tr, vien)
+
+    for s in (-1, 1):
+        X = lambda a: m + s * a
+        # bờm đao lửa toả hai bên, xa mặt thì mảnh dần
+        for (a0, b0), (a1, b1), (a2, b2), (a3, b3), r in (
+                ((96, 120), (170, 92), (230, 108), (300, 52), 17), ((108, 165), (190, 148), (250, 178), (352, 128), 18),
+                ((112, 210), (180, 205), (260, 250), (345, 212), 17), ((104, 250), (165, 265), (225, 320), (318, 300), 15),
+                ((84, 100), (130, 55), (185, 60), (215, 14), 14)):
+            dai(v, [(X(a0), b0), (X(a1), b1), (X(a2), b2), (X(a3), b3)], r, 2, 196)
+            dai(v, [(X(a1), b1 + 20), (X((a1 + a2) / 2 + 8), (b1 + b2) / 2 + 22), (X(a2 + 30), b2 + 6)], r * .5, 1.5, 180)
+        chan(v, X(150), 372, -math.pi / 2 + s * .62, 88)                                       # chân trước bám
+        dai(v, [(X(34), 92), (X(62), 56), (X(52), 30), (X(86), 12)], 13, 4, 226)              # sừng nhánh
+        dai(v, [(X(60), 54), (X(92), 50), (X(112), 30)], 9, 3, 222)
+    # khối mặt: trán rộng, gò má, hàm
+    nua = [(0, 72), (62, 78), (112, 112), (124, 160), (150, 196), (128, 236), (150, 268), (112, 300), (60, 318), (0, 322)]
+    mang([(m + a, b) for a, b in nua] + [(m - a, b) for a, b in reversed(nua)], 205, 34, 6)
+    # hốc miệng tối rồi tới môi, răng, lưỡi
+    v.d.polygon([(m - 112, 248), (m - 60, 236), (m, 244), (m + 60, 236), (m + 112, 248), (m + 78, 300), (m, 316), (m - 78, 300)], fill=62)
+    for s in (-1, 1):
+        X = lambda a: m + s * a
+        dai(v, [(X(6), 240), (X(52), 226), (X(100), 238), (X(138), 226), (X(146), 196), (X(126), 192)], 15, 6, 236)      # môi trên cuộn mép
+        for a in (14, 36, 58):                                                                                           # răng cửa
+            mang([(X(a - 9), 248), (X(a + 9), 246), (X(a + 7), 268), (X(a - 7), 269)], 240, 6, 2)
+        mang([(X(76), 242), (X(100), 244), (X(92), 296), (X(84), 282)], 248, 7, 3)                                       # nanh trên
+        mang([(X(62), 304), (X(80), 296), (X(70), 266)], 236, 6, 3)                                                      # nanh dưới
+    mang([(m - 34, 292), (m, 268), (m + 34, 292), (m + 20, 314), (m - 20, 314)], 196, 14, 3)                            # lưỡi
+    dai(v, [(m - 96, 296), (m - 48, 328), (m, 334), (m + 48, 328), (m + 96, 296)], 13, 13, 225)                          # môi dưới
+    for k in (-2, -1, 0, 1, 2):                                                                                          # râu cằm
+        dai(v, [(m + k * 30, 332), (m + k * 40, 358), (m + k * 40 + (12 if k >= 0 else -12), 384)], 12, 2, 190)
+    for s in (-1, 1):
+        X = lambda a: m + s * a
+        tron_(X(62), 150, 34, 31, 248, 20, 7)                                                                            # mắt lồi
+        v.d.ellipse((X(58) - 12, 142, X(58) + 12, 166), fill=84)
+        v.d.ellipse((X(58) - 4, 148, X(58) + 2, 154), fill=240)
+        dai(v, [(X(12), 128), (X(40), 100), (X(78), 98), (X(112), 120), (X(132), 100), (X(122), 84)], 17, 5, 252)        # mày xếch cuộn đuôi
+        for i in range(3):
+            dai(v, [(X(34 + i * 24), 100 + i * 2), (X(46 + i * 28), 78 + i * 2), (X(68 + i * 30), 66 + i * 6)], 8, 1.5, 232)
+        tron_(X(30), 204, 23, 20, 246, 14, 4)                                                                            # cánh mũi
+        v.d.ellipse((X(33) - 8, 206, X(33) + 8, 218), fill=90)
+        dai(v, [(X(44), 196), (X(96), 178), (X(150), 206), (X(196), 196), (X(204), 166), (X(182), 160), (X(180), 178)], 8, 3, 240)   # râu mép
+    dai(v, [(m, 130), (m, 176)], 11, 16, 232)                                                                            # sống mũi
+    tron_(m, 196, 25, 22, 254, 16, 4)
+    tron_(m, 100, 15, 15, 250, 9, 4)                                                                                     # ngọc trán
+    for k in (-1, 0, 1):
+        dai(v, [(m + k * 10, 86), (m + k * 22, 66), (m + k * 20 + k * 8, 46)], 7, 1.5, 234)
+    return v.mang()
+
+
 def mon():
     tranh(nen_cuon_thu(), (44, 20, 15), (96, 48, 36), (158, 96, 70), .16, 'cuon-thu-nen', bong=7.0, chat=80)
+    tranh(ho_phu_cuon(), (44, 20, 15), (108, 52, 38), (178, 112, 82), .16, 'cuon-thu-ho', bong=7.0, chat=80)
     ra = {ten: Khoi(ham) for ten, ham in (('thap_hop_vang', thap_hop_vang), ('thap_hop_do', thap_hop_do), ('thap_lon', thap_lon),
                                           ('thung_son', thung_son), ('gio_qua', gio_qua), ('den_ly', den_ly), ('bo_huong', bo_huong), ('ke_dinh', ke_dinh), ('ke_an', ke_an), ('cuon_thu', cuon_thu))}
     for i, kieu in enumerate((0, 2, 5, 7)):

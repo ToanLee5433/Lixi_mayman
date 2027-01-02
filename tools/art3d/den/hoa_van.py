@@ -153,19 +153,17 @@ def rong_chau(w, h, hat=3, vien=True):
 
 
 def rong_don(w, h, chieu=1, hat=3, nen=30):
-    """Một rồng trong ô đứng: đầu lớn ở trên, nhìn về phía giữa sập, thân cuộn chữ S xuống đáy."""
+    """Một rồng trong ô đứng (thân vảy, vây lửa một bên sống, bụng ngấn): đầu nhìn về phía giữa sập, thân cuộn chữ S."""
+    from rong import rong                                       # rong.py mượn _muot ở đây nên nạp khi dùng
     v = Ve(w, h, nen)
-    may_nen(v, (0, 0, w, h), w * .24, 84, hat)                  # mây nền để chìm, cho đầu và thân nổi rõ
+    may_nen(v, (0, 0, w, h), w * .24, 70, hat)                  # mây nền để chìm, cho đầu và thân nổi rõ
     X = lambda a: a * w if chieu > 0 else (1 - a) * w
-    than = [(X(.40), h * .31), (X(.20), h * .42), (X(.17), h * .60), (X(.38), h * .70), (X(.66), h * .62), (X(.84), h * .70), (X(.78), h * .87), (X(.52), h * .91), (X(.30), h * .80), (X(.12), h * .90)]
-    than_rong(v, than, w * .095)
-    for i, a in ((1, PI * .95), (4, -PI * .35), (6, PI * .15)):
-        chan_rong(v, than[i][0], than[i][1], a if chieu > 0 else PI - a, w * .2)
-    dau_rong(v, X(.52), h * .27, w * .25, chieu)
-    v.tron(X(.87), h * .43, w * .07, 245)
+    than = [(X(.47), h * .29), (X(.26), h * .31), (X(.15), h * .46), (X(.25), h * .62), (X(.54), h * .66), (X(.80), h * .59), (X(.86), h * .75), (X(.66), h * .87), (X(.38), h * .85), (X(.15), h * .90)]
+    rong(v, than, w * .115, w * .17, (.2, .55))
+    v.tron(X(.87), h * .45, w * .065, 245)
     for i in range(5):
-        a = -PI / 2 + (i - 2) * .55
-        v.lua(X(.87) + math.cos(a) * w * .08, h * .43 + math.sin(a) * w * .08, a, w * .14, 200, .2)
+        q = -PI / 2 + (i - 2) * .55
+        v.lua(X(.87) + math.cos(q) * w * .075, h * .45 + math.sin(q) * w * .075, q, w * .12, 200, .2)
     return v.mang()
 
 

@@ -16,10 +16,13 @@ Cần ảnh chụp rõ tại đền thì mới thêm được.
 - Cuốn thư 覺世洪鐘: bức thật khắc lối triện, ở đây viết chữ Khải.
 - Khung trước cửa cung cấm (萬古英靈, 嚴肅, tô tay ở chu_tay.py từ ảnh VTC News): bảng đối chiếu (chỉ soát ảnh AA4) không đọc được 古英 và chưa chắc 嚴.
 
-## Không có ảnh, vẽ nối theo mặt trước
+## Không có ảnh hoặc ảnh không đủ rõ
+- Ba ô giữa mặt trước sập đá: ảnh AA4 chỉ thấy là chạm rồng; hổ phù ở ô giữa là suy đoán, dáng rồng hai ô bên cũng vẽ theo lối chung.
+- Biển đỏ hương án theo ảnh Y6 (Báo Tin tức, 15/4/2026): HƯƠNG ÁN / BẢO VẬT QUỐC GIA / Quý khách vui lòng không chạm vào hiện vật. Ảnh VTC và ảnh 360 thấy biển khác chữ "HƯƠNG ÁN CHÙA KEO".
 - Hai mặt hông sập đá: chỉ khung ô và dây hoa, không có hình rồng.
 
 ## Việc nhỏ
+- Bậc khoét ở chân sập đá chưa giống đường viền trên ảnh AA4.
 - Hai đèn thờ, mũ cột chạm có đế sen, râu rồng sắc nét hơn, nếp áo, đầu rồng long đình to hơn.
 - Khánh đồng sẫm hơn và viền sóng, kiệu chạm dày hơn, mấu yên ngựa đỏ trông như quai túi.
 
